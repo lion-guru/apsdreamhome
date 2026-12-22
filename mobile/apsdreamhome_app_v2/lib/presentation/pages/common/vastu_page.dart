@@ -91,17 +91,17 @@ class _VastuPageState extends State<VastuPage> {
       padding: const EdgeInsets.fromLTRB(20, 40, 20, 30),
       child: Column(
         children: [
-          GestureDetector(
-            onTap: () => context.pop(),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: IconButton(
+                tooltip: 'Back',
+                onPressed: () => context.pop(),
+                icon: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
               ),
             ),
           ),
@@ -147,9 +147,9 @@ class _VastuPageState extends State<VastuPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _ctaButton('Consult Expert', Icons.phone_rounded, AppTheme.warningColor, () => _launchPhone()),
+              Expanded(child: _ctaButton('Consult Expert', Icons.phone_rounded, AppTheme.warningColor, () => _launchPhone())),
               const SizedBox(width: 12),
-              _ctaButton('View Colonies', Icons.apartment_rounded, Colors.white.withValues(alpha: 0.2), () => context.go('/colonies')),
+              Expanded(child: _ctaButton('View Colonies', Icons.apartment_rounded, Colors.white.withValues(alpha: 0.2), () => context.go('/colonies'))),
             ],
           ),
         ],
@@ -159,24 +159,22 @@ class _VastuPageState extends State<VastuPage> {
 
   Widget _ctaButton(String label, IconData icon, Color bgColor, VoidCallback onTap,
       {Color? fgColor}) {
-    return Expanded(
-      child: SizedBox(
-        height: 52,
-        child: ElevatedButton.icon(
-          onPressed: onTap,
-          icon: Icon(icon, size: 20),
-          label: Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: bgColor,
-            foregroundColor: fgColor ??
-                (bgColor == Colors.white.withValues(alpha: 0.2)
-                    ? Colors.white
-                    : AppTheme.primaryColor),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            side: bgColor == Colors.white.withValues(alpha: 0.2)
-                ? BorderSide(color: Colors.white.withValues(alpha: 0.3))
-                : BorderSide.none,
-          ),
+    return SizedBox(
+      height: 52,
+      child: ElevatedButton.icon(
+        onPressed: onTap,
+        icon: Icon(icon, size: 20),
+        label: Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: bgColor,
+          foregroundColor: fgColor ??
+              (bgColor == Colors.white.withValues(alpha: 0.2)
+                  ? Colors.white
+                  : AppTheme.primaryColor),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          side: bgColor == Colors.white.withValues(alpha: 0.2)
+              ? BorderSide(color: Colors.white.withValues(alpha: 0.3))
+              : BorderSide.none,
         ),
       ),
     );
@@ -546,7 +544,9 @@ class _VastuPageState extends State<VastuPage> {
                 padding: EdgeInsets.zero,
                 opacity: 0.08,
                 blur: 6,
-                child: ExpansionTile(
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ExpansionTile(
                   tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   iconColor: AppTheme.accentColor,
                   collapsedIconColor: const Color(0xFF9E9E9E),
@@ -563,6 +563,7 @@ class _VastuPageState extends State<VastuPage> {
                       ),
                     ),
                   ],
+                  ),
                 ),
               ),
             );

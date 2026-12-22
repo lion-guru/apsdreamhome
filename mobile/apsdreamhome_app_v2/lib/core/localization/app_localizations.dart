@@ -2754,6 +2754,201 @@ class AppLocalizations {
   String get agentDealEmptyHint => _t('agentDealEmptyHint');
   String get agentDealFallbackName => _t('agentDealFallbackName');
 
+  // Agent portal - shared
+  String get agentUserNotFound => _t('agentUserNotFound');
+
+  // Agent portal - dashboard
+  String get agentDashRecentLeads => _t('agentDashRecentLeads');
+  String get agentDashRecentLeadsSubtitle =>
+      _t('agentDashRecentLeadsSubtitle');
+  String get agentDashAgentStatus => _t('agentDashAgentStatus');
+  String get agentDashActiveHandling => _t('agentDashActiveHandling');
+  String get agentDashTotalEarnings => _t('agentDashTotalEarnings');
+  String get agentDashPendingPayout => _t('agentDashPendingPayout');
+  String get agentDashThisMonth => _t('agentDashThisMonth');
+  String get agentDashActiveReferrals => _t('agentDashActiveReferrals');
+  String get agentDashLeadBoard => _t('agentDashLeadBoard');
+  String get agentDashPipeline => _t('agentDashPipeline');
+  String get agentDashEarnings => _t('agentDashEarnings');
+  String get agentDashAddLead => _t('agentDashAddLead');
+  String get agentDashLeaderboard => _t('agentDashLeaderboard');
+  String get agentDashWallet => _t('agentDashWallet');
+  String get agentDashRank => _t('agentDashRank');
+  String get agentDashAnalytics => _t('agentDashAnalytics');
+  String get agentDashBookings => _t('agentDashBookings');
+  String get agentDashDocuments => _t('agentDashDocuments');
+  String get agentDashFollowUps => _t('agentDashFollowUps');
+  String get agentDashQuickSend => _t('agentDashQuickSend');
+  String get agentDashProperties => _t('agentDashProperties');
+  String get agentDashSiteVisits => _t('agentDashSiteVisits');
+  String get agentDashMyTeam => _t('agentDashMyTeam');
+  String get agentDashOffers => _t('agentDashOffers');
+  String get agentDashSalary => _t('agentDashSalary');
+  String get agentDashCollections => _t('agentDashCollections');
+  String get agentDashEmiCollect => _t('agentDashEmiCollect');
+  String get agentDashCrm => _t('agentDashCrm');
+  String get agentDashIdCard => _t('agentDashIdCard');
+  String get agentDashCustomerDocs => _t('agentDashCustomerDocs');
+  String get agentDashComplaints => _t('agentDashComplaints');
+  String get agentDashChangeSponsor => _t('agentDashChangeSponsor');
+  String get agentDashBonanza => _t('agentDashBonanza');
+  String get agentDashPosters => _t('agentDashPosters');
+  String get agentDashTdsDesk => _t('agentDashTdsDesk');
+  String get agentDashQuickActions => _t('agentDashQuickActions');
+  String get agentDashCouldNotLoadLeads => _t('agentDashCouldNotLoadLeads');
+  String get agentDashPullToRefresh => _t('agentDashPullToRefresh');
+  String get agentDashNoLeadsYet => _t('agentDashNoLeadsYet');
+  String get agentDashStartAddingLead => _t('agentDashStartAddingLead');
+
+  // Agent portal - CRM page
+  String get agentCrmTitle => _t('agentCrmTitle');
+  String get agentCrmSubtitle => _t('agentCrmSubtitle');
+  String get agentCrmNewLead => _t('agentCrmNewLead');
+  String get agentCrmTotalLeads => _t('agentCrmTotalLeads');
+  String get agentCrmHotLeads => _t('agentCrmHotLeads');
+  String get agentCrmFollowUps => _t('agentCrmFollowUps');
+  String get agentCrmSearchHint => _t('agentCrmSearchHint');
+  String agentCrmAllLoaded(int n) =>
+      _t('agentCrmAllLoaded').replaceFirst('{n}', '$n');
+  String get agentCrmEmptyTitle => _t('agentCrmEmptyTitle');
+  String get agentCrmEmptyHint => _t('agentCrmEmptyHint');
+  String get agentCrmNoActivity => _t('agentCrmNoActivity');
+  String agentCrmAddInteractionTitle(String type) {
+    final label = type == 'follow_up' ? agentCrmFollowUpUpper : agentCrmNoteUpper;
+    return _t('agentCrmAddInteractionTitle').replaceFirst('{t}', label);
+  }
+
+  String get agentCrmNoteUpper => _t('agentCrmNoteUpper');
+  String get agentCrmFollowUpUpper => _t('agentCrmFollowUpUpper');
+  String agentCrmLeadLine(String name) =>
+      _t('agentCrmLeadLine').replaceFirst('{n}', name);
+  String get agentCrmOutbound => _t('agentCrmOutbound');
+  String get agentCrmInbound => _t('agentCrmInbound');
+  String get agentCrmSubjectOrNotes => _t('agentCrmSubjectOrNotes');
+  String get agentCrmInteractionAdded => _t('agentCrmInteractionAdded');
+  String get agentCrmAddNewLead => _t('agentCrmAddNewLead');
+  String get agentCrmNameRequired => _t('agentCrmNameRequired');
+  String get agentCrmPhoneRequired => _t('agentCrmPhoneRequired');
+  String get agentCrmPropertyInterest => _t('agentCrmPropertyInterest');
+  String get agentCrmPropertyHint => _t('agentCrmPropertyHint');
+  String get agentCrmBudgetRange => _t('agentCrmBudgetRange');
+  String get agentCrmBudgetHint => _t('agentCrmBudgetHint');
+  String get agentCrmSource => _t('agentCrmSource');
+  String get agentCrmInitialNotes => _t('agentCrmInitialNotes');
+  String get agentCrmNamePhoneRequired => _t('agentCrmNamePhoneRequired');
+  String get agentCrmCreateLead => _t('agentCrmCreateLead');
+  String agentCrmLeadCreated(String name) =>
+      _t('agentCrmLeadCreated').replaceFirst('{name}', name);
+  String agentCrmLeadMoved(String stage) =>
+      _t('agentCrmLeadMoved').replaceFirst('{stage}', stage);
+  String get agentCrmNoteAction => _t('agentCrmNoteAction');
+  String get agentCrmFollowUpAction => _t('agentCrmFollowUpAction');
+  String get agentCrmTimeline => _t('agentCrmTimeline');
+  String get agentCrmNoInteractions => _t('agentCrmNoInteractions');
+  String get agentCrmNow => _t('agentCrmNow');
+
+  /// Localized chip caption for a CRM lead category. The API value stays
+  /// English; only the caption is translated.
+  String agentLeadCategoryLabel(String category) {
+    switch (category) {
+      case 'all':
+        return _t('filterAll');
+      case 'hot':
+        return _t('agentChipHot');
+      case 'warm':
+        return _t('agentChipWarm');
+      case 'lukewarm':
+        return _t('agentChipLukewarm');
+      case 'cold':
+        return _t('agentChipCold');
+      case 'new':
+        return _t('agentChipNew');
+      default:
+        return category;
+    }
+  }
+
+  // Agent portal - bookings page
+  String get agentBookSubtitle => _t('agentBookSubtitle');
+  String get agentBookNoInStatus => _t('agentBookNoInStatus');
+  String get agentBookFilterPaid => _t('agentBookFilterPaid');
+  String get agentBookEmptyTitle => _t('agentBookEmptyTitle');
+  String get agentBookEmptyHint => _t('agentBookEmptyHint');
+  String get agentBookPropertyFallback => _t('agentBookPropertyFallback');
+  String agentBookPlotLine(String plot) =>
+      _t('agentBookPlotLine').replaceFirst('{n}', plot);
+  String agentBookDue(String amount) =>
+      _t('agentBookDue').replaceFirst('{x}', amount);
+  String agentBookOverdue(int count) =>
+      _t('agentBookOverdue').replaceFirst('{n}', '$count');
+  String agentBookNextDue(String date) =>
+      _t('agentBookNextDue').replaceFirst('{d}', date);
+  String get agentBookConfirm => _t('agentBookConfirm');
+  String get agentBookConfirmNote => _t('agentBookConfirmNote');
+  String get agentBookLoadFailed => _t('agentBookLoadFailed');
+
+  // Agent portal - documents page
+  String get agentDocsSubtitle => _t('agentDocsSubtitle');
+  String get agentDocsUploadTooltip => _t('agentDocsUploadTooltip');
+  String get agentDocsEmptyTitle => _t('agentDocsEmptyTitle');
+  String get agentDocsEmptyHint => _t('agentDocsEmptyHint');
+  String get agentDocsUploaded => _t('agentDocsUploaded');
+  String get agentDocsUploadFailed => _t('agentDocsUploadFailed');
+  String agentDocsUploadFailedWith(String error) =>
+      _t('agentDocsUploadFailedWith').replaceFirst('{e}', error);
+  String get agentDocsStatusVerified => _t('agentDocsStatusVerified');
+  String get agentDocsStatusRejected => _t('agentDocsStatusRejected');
+  String get agentDocsStatusDraft => _t('agentDocsStatusDraft');
+  String get agentDocsUntitled => _t('agentDocsUntitled');
+  String get agentDocsTypeFallback => _t('agentDocsTypeFallback');
+  String agentDocsCreated(String date) =>
+      _t('agentDocsCreated').replaceFirst('{d}', date);
+  String agentDocsSize(String size) =>
+      _t('agentDocsSize').replaceFirst('{s}', size);
+  String get agentDocsCannotOpen => _t('agentDocsCannotOpen');
+  String get agentDocsNoApp => _t('agentDocsNoApp');
+  String agentDocsDownloadFailed(String error) =>
+      _t('agentDocsDownloadFailed').replaceFirst('{e}', error);
+  String agentDocsSaveFailed(String error) =>
+      _t('agentDocsSaveFailed').replaceFirst('{e}', error);
+  String agentDocsShareFailed(String error) =>
+      _t('agentDocsShareFailed').replaceFirst('{e}', error);
+  String get agentDocsEmptyFile => _t('agentDocsEmptyFile');
+  String agentDocsShareType(String type) =>
+      _t('agentDocsShareType').replaceFirst('{t}', type);
+  String get agentDocsTypePaymentReceipt =>
+      _t('agentDocsTypePaymentReceipt');
+  String get agentDocsTypeIdProof => _t('agentDocsTypeIdProof');
+  String get agentDocsTypeGeneral => _t('agentDocsTypeGeneral');
+
+  // Agent portal - site visits page
+  String get agentVisitTitle => _t('agentVisitTitle');
+  String get agentVisitSubtitle => _t('agentVisitSubtitle');
+  String get agentVisitAppBarSubtitle => _t('agentVisitAppBarSubtitle');
+  String get agentVisitUpcoming => _t('agentVisitUpcoming');
+  String get agentVisitPast => _t('agentVisitPast');
+  String get agentVisitEmptyTitle => _t('agentVisitEmptyTitle');
+  String get agentVisitEmptyHint => _t('agentVisitEmptyHint');
+  String get agentVisitUnknownLead => _t('agentVisitUnknownLead');
+  String agentVisitWhen(String date) =>
+      _t('agentVisitWhen').replaceFirst('{d}', date);
+  String get agentVisitSendPin => _t('agentVisitSendPin');
+  String get agentVisitOutcome => _t('agentVisitOutcome');
+  String get agentVisitStart => _t('agentVisitStart');
+  String get agentVisitDetails => _t('agentVisitDetails');
+  String get agentVisitOutcomeTitle => _t('agentVisitOutcomeTitle');
+  String get agentVisitSaveOutcome => _t('agentVisitSaveOutcome');
+  String get agentVisitOutcomeSaved => _t('agentVisitOutcomeSaved');
+  String agentVisitFailed(String error) =>
+      _t('agentVisitFailed').replaceFirst('{e}', error);
+  String agentVisitPinReady(String url) =>
+      _t('agentVisitPinReady').replaceFirst('{url}', url);
+  String get agentVisitPinSent => _t('agentVisitPinSent');
+  String agentVisitSendPinFailed(String error) =>
+      _t('agentVisitSendPinFailed').replaceFirst('{e}', error);
+  String get agentVisitLoadFailed => _t('agentVisitLoadFailed');
+  String get agentVisitFallbackName => _t('agentVisitFallbackName');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -5244,6 +5439,153 @@ class AppLocalizations {
       'agentDealEmptyTitle': 'No deals found',
       'agentDealEmptyHint': 'Deals will appear here as you create them',
       'agentDealFallbackName': 'Deal',
+      'agentUserNotFound': 'User not found',
+      'agentDashRecentLeads': 'Recent Leads',
+      'agentDashRecentLeadsSubtitle': 'Your latest assigned leads',
+      'agentDashAgentStatus': 'Agent Status',
+      'agentDashActiveHandling': 'Active • Handling leads professionally',
+      'agentDashTotalEarnings': 'Total Earnings',
+      'agentDashPendingPayout': 'Pending Payout',
+      'agentDashThisMonth': 'This Month',
+      'agentDashActiveReferrals': 'Active Referrals',
+      'agentDashLeadBoard': 'Lead Board',
+      'agentDashPipeline': 'Pipeline',
+      'agentDashEarnings': 'Earnings',
+      'agentDashAddLead': 'Add Lead',
+      'agentDashLeaderboard': 'Leaderboard',
+      'agentDashWallet': 'Wallet',
+      'agentDashRank': 'Rank',
+      'agentDashAnalytics': 'Analytics',
+      'agentDashBookings': 'Bookings',
+      'agentDashDocuments': 'Documents',
+      'agentDashFollowUps': 'Follow-ups',
+      'agentDashQuickSend': 'Quick Send',
+      'agentDashProperties': 'Properties',
+      'agentDashSiteVisits': 'Site Visits',
+      'agentDashMyTeam': 'My Team',
+      'agentDashOffers': 'Offers',
+      'agentDashSalary': 'Salary',
+      'agentDashCollections': 'Collections',
+      'agentDashEmiCollect': 'EMI Collect',
+      'agentDashCrm': 'CRM',
+      'agentDashIdCard': 'ID Card',
+      'agentDashCustomerDocs': 'Customer Docs',
+      'agentDashComplaints': 'Complaints',
+      'agentDashChangeSponsor': 'Change Sponsor',
+      'agentDashBonanza': 'Bonanza',
+      'agentDashPosters': 'Posters',
+      'agentDashTdsDesk': 'TDS Desk',
+      'agentDashQuickActions': 'Quick Actions',
+      'agentDashCouldNotLoadLeads': 'Could not load leads',
+      'agentDashPullToRefresh': 'Pull to refresh or try again later',
+      'agentDashNoLeadsYet': 'No leads yet',
+      'agentDashStartAddingLead':
+          'Start by adding your first lead or check back later',
+      'agentCrmTitle': 'My Leads',
+      'agentCrmSubtitle': 'Your assigned leads & follow-ups',
+      'agentCrmNewLead': 'New Lead',
+      'agentCrmTotalLeads': 'Total Leads',
+      'agentCrmHotLeads': 'Hot Leads',
+      'agentCrmFollowUps': 'Follow-ups',
+      'agentCrmSearchHint': 'Search leads by name, phone...',
+      'agentCrmAllLoaded': 'All leads loaded ({n})',
+      'agentCrmEmptyTitle': 'No leads assigned yet',
+      'agentCrmEmptyHint':
+          'New leads will appear here once they are assigned to you by your manager.',
+      'agentCrmNoActivity': 'No activity',
+      'agentCrmAddInteractionTitle': 'Add {t}',
+      'agentCrmNoteUpper': 'NOTE',
+      'agentCrmFollowUpUpper': 'FOLLOW UP',
+      'agentCrmLeadLine': 'Lead: {n}',
+      'agentCrmOutbound': 'Outbound',
+      'agentCrmInbound': 'Inbound',
+      'agentCrmSubjectOrNotes': 'Please add a subject or notes',
+      'agentCrmInteractionAdded': 'Interaction added',
+      'agentCrmAddNewLead': 'Add New Lead',
+      'agentCrmNameRequired': 'Name *',
+      'agentCrmPhoneRequired': 'Phone *',
+      'agentCrmPropertyInterest': 'Property Interest',
+      'agentCrmPropertyHint': 'e.g. 2BHK Flat in Gorakhpur',
+      'agentCrmBudgetRange': 'Budget Range',
+      'agentCrmBudgetHint': 'e.g. 25-35 Lakh',
+      'agentCrmSource': 'Source',
+      'agentCrmInitialNotes': 'Initial Notes',
+      'agentCrmNamePhoneRequired': 'Name and Phone are required',
+      'agentCrmCreateLead': 'Create Lead',
+      'agentCrmLeadCreated': 'Lead created: {name}',
+      'agentCrmLeadMoved': 'Lead moved to {stage}',
+      'agentCrmNoteAction': 'Note',
+      'agentCrmFollowUpAction': 'Follow-up',
+      'agentCrmTimeline': 'Timeline',
+      'agentCrmNoInteractions': 'No interactions yet',
+      'agentCrmNow': 'Now',
+      'agentChipHot': 'Hot',
+      'agentChipWarm': 'Warm',
+      'agentChipLukewarm': 'Lukewarm',
+      'agentChipCold': 'Cold',
+      'agentChipNew': 'New',
+      'agentBookSubtitle': 'Manage your property bookings',
+      'agentBookNoInStatus': 'No bookings in this status',
+      'agentBookFilterPaid': 'Paid',
+      'agentBookEmptyTitle': 'No Bookings Yet',
+      'agentBookEmptyHint': 'Start booking properties for your clients',
+      'agentBookPropertyFallback': 'Property Booking',
+      'agentBookPlotLine': 'Plot: {n}',
+      'agentBookDue': 'Due ₹{x}',
+      'agentBookOverdue': '{n} overdue',
+      'agentBookNextDue': 'Next: {d}',
+      'agentBookConfirm': 'Confirm',
+      'agentBookConfirmNote':
+          'Approval happens after token-payment verification by the admin. The updated status will appear here automatically.',
+      'agentBookLoadFailed': 'Could not load bookings',
+      'agentDocsSubtitle': 'View and manage your property documents',
+      'agentDocsUploadTooltip': 'Upload document',
+      'agentDocsEmptyTitle': 'No Documents Yet',
+      'agentDocsEmptyHint': 'Your property documents will appear here',
+      'agentDocsUploaded':
+          'Document uploaded — it will appear here after verification',
+      'agentDocsUploadFailed': 'Upload failed',
+      'agentDocsUploadFailedWith': 'Upload failed: {e}',
+      'agentDocsStatusVerified': 'Verified',
+      'agentDocsStatusRejected': 'Rejected',
+      'agentDocsStatusDraft': 'Draft',
+      'agentDocsUntitled': 'Untitled Document',
+      'agentDocsTypeFallback': 'Document',
+      'agentDocsCreated': 'Created: {d}',
+      'agentDocsSize': 'Size: {s}',
+      'agentDocsCannotOpen':
+          'This document cannot be opened from the app yet',
+      'agentDocsNoApp': 'No app available to open this file',
+      'agentDocsDownloadFailed': 'Could not download document: {e}',
+      'agentDocsSaveFailed': 'Could not save document: {e}',
+      'agentDocsShareFailed': 'Could not open share sheet: {e}',
+      'agentDocsEmptyFile': 'Empty document file',
+      'agentDocsShareType': 'Type: {t}',
+      'agentDocsTypePaymentReceipt': 'Payment Receipt',
+      'agentDocsTypeIdProof': 'ID Proof',
+      'agentDocsTypeGeneral': 'General',
+      'agentVisitTitle': 'Site Visits',
+      'agentVisitSubtitle': 'Manage scheduled site visits',
+      'agentVisitAppBarSubtitle': 'Scheduled property site visits',
+      'agentVisitUpcoming': 'Upcoming',
+      'agentVisitPast': 'Past',
+      'agentVisitEmptyTitle': 'No Site Visits Yet',
+      'agentVisitEmptyHint': 'Your scheduled site visits will appear here',
+      'agentVisitUnknownLead': 'Unknown Lead',
+      'agentVisitWhen': 'When: {d}',
+      'agentVisitSendPin': 'Send Pin',
+      'agentVisitOutcome': 'Outcome',
+      'agentVisitStart': 'Start Visit',
+      'agentVisitDetails': 'Details',
+      'agentVisitOutcomeTitle': 'Visit Outcome',
+      'agentVisitSaveOutcome': 'Save Outcome',
+      'agentVisitOutcomeSaved': 'Outcome saved',
+      'agentVisitFailed': 'Failed: {e}',
+      'agentVisitPinReady': 'Pin ready: {url}',
+      'agentVisitPinSent': 'Pin sent',
+      'agentVisitSendPinFailed': 'Send pin failed: {e}',
+      'agentVisitLoadFailed': 'Failed to load site visits',
+      'agentVisitFallbackName': 'Site Visit',
     },
     'hi': {
       'navHome': 'होम',
@@ -7591,6 +7933,155 @@ class AppLocalizations {
       'agentDealEmptyTitle': 'कोई डील नहीं मिली',
       'agentDealEmptyHint': 'जैसे ही आप डील बनाएँगे, वे यहाँ दिखेंगी',
       'agentDealFallbackName': 'डील',
+      'agentUserNotFound': 'उपयोगकर्ता नहीं मिला',
+      'agentDashRecentLeads': 'हाल की लीड्स',
+      'agentDashRecentLeadsSubtitle': 'आपको हाल में दी गई लीड्स',
+      'agentDashAgentStatus': 'एजेंट स्टेटस',
+      'agentDashActiveHandling':
+          'सक्रिय • लीड्स प्रोफेशनल तरीके से संभाल रहे हैं',
+      'agentDashTotalEarnings': 'कुल कमाई',
+      'agentDashPendingPayout': 'बाकी भुगतान',
+      'agentDashThisMonth': 'इस महीने',
+      'agentDashActiveReferrals': 'सक्रिय रेफरल',
+      'agentDashLeadBoard': 'लीड बोर्ड',
+      'agentDashPipeline': 'पाइपलाइन',
+      'agentDashEarnings': 'कमाई',
+      'agentDashAddLead': 'लीड जोड़ें',
+      'agentDashLeaderboard': 'लीडरबोर्ड',
+      'agentDashWallet': 'वॉलेट',
+      'agentDashRank': 'रैंक',
+      'agentDashAnalytics': 'एनालिटिक्स',
+      'agentDashBookings': 'बुकिंग',
+      'agentDashDocuments': 'डॉक्यूमेंट',
+      'agentDashFollowUps': 'फॉलो-अप',
+      'agentDashQuickSend': 'क्विक सेंड',
+      'agentDashProperties': 'प्रॉपर्टी',
+      'agentDashSiteVisits': 'साइट विज़िट',
+      'agentDashMyTeam': 'मेरी टीम',
+      'agentDashOffers': 'ऑफर',
+      'agentDashSalary': 'सैलरी',
+      'agentDashCollections': 'कलेक्शन',
+      'agentDashEmiCollect': 'EMI कलेक्शन',
+      'agentDashCrm': 'CRM',
+      'agentDashIdCard': 'ID कार्ड',
+      'agentDashCustomerDocs': 'ग्राहक डॉक्यूमेंट',
+      'agentDashComplaints': 'शिकायतें',
+      'agentDashChangeSponsor': 'स्पॉन्सर बदलें',
+      'agentDashBonanza': 'बोनान्ज़ा',
+      'agentDashPosters': 'पोस्टर',
+      'agentDashTdsDesk': 'TDS डेस्क',
+      'agentDashQuickActions': 'त्वरित काम',
+      'agentDashCouldNotLoadLeads': 'लीड्स लोड नहीं हो सकीं',
+      'agentDashPullToRefresh':
+          'नीचे खींचकर रिफ्रेश करें या बाद में कोशिश करें',
+      'agentDashNoLeadsYet': 'अभी कोई लीड नहीं',
+      'agentDashStartAddingLead':
+          'पहली लीड जोड़कर शुरुआत करें या बाद में देखें',
+      'agentCrmTitle': 'मेरी लीड्स',
+      'agentCrmSubtitle': 'आपको दी गई लीड्स और फॉलो-अप',
+      'agentCrmNewLead': 'नई लीड',
+      'agentCrmTotalLeads': 'कुल लीड्स',
+      'agentCrmHotLeads': 'हॉट लीड्स',
+      'agentCrmFollowUps': 'फॉलो-अप',
+      'agentCrmSearchHint': 'नाम या फोन से लीड खोजें...',
+      'agentCrmAllLoaded': 'सभी लीड्स लोड हो गईं ({n})',
+      'agentCrmEmptyTitle': 'अभी कोई लीड असाइन नहीं हुई',
+      'agentCrmEmptyHint':
+          'जब मैनेजर आपको नई लीड्स असाइन करेंगे, वे यहाँ दिखेंगी।',
+      'agentCrmNoActivity': 'कोई गतिविधि नहीं',
+      'agentCrmAddInteractionTitle': '{t} जोड़ें',
+      'agentCrmNoteUpper': 'नोट',
+      'agentCrmFollowUpUpper': 'फॉलो-अप',
+      'agentCrmLeadLine': 'लीड: {n}',
+      'agentCrmOutbound': 'आउटबाउंड',
+      'agentCrmInbound': 'इनबाउंड',
+      'agentCrmSubjectOrNotes': 'कृपया विषय या नोट्स लिखें',
+      'agentCrmInteractionAdded': 'इंटरैक्शन जोड़ा गया',
+      'agentCrmAddNewLead': 'नई लीड जोड़ें',
+      'agentCrmNameRequired': 'नाम *',
+      'agentCrmPhoneRequired': 'फोन *',
+      'agentCrmPropertyInterest': 'प्रॉपर्टी में रुचि',
+      'agentCrmPropertyHint': 'जैसे गोरखपुर में 2BHK फ्लैट',
+      'agentCrmBudgetRange': 'बजट रेंज',
+      'agentCrmBudgetHint': 'जैसे 25-35 लाख',
+      'agentCrmSource': 'स्रोत',
+      'agentCrmInitialNotes': 'शुरुआती नोट्स',
+      'agentCrmNamePhoneRequired': 'नाम और फोन ज़रूरी हैं',
+      'agentCrmCreateLead': 'लीड बनाएँ',
+      'agentCrmLeadCreated': 'लीड बनी: {name}',
+      'agentCrmLeadMoved': 'लीड {stage} पर पहुँच गई',
+      'agentCrmNoteAction': 'नोट',
+      'agentCrmFollowUpAction': 'फॉलो-अप',
+      'agentCrmTimeline': 'टाइमलाइन',
+      'agentCrmNoInteractions': 'अभी कोई इंटरैक्शन नहीं',
+      'agentCrmNow': 'अभी',
+      'agentChipHot': 'हॉट',
+      'agentChipWarm': 'वार्म',
+      'agentChipLukewarm': 'लुकवार्म',
+      'agentChipCold': 'कोल्ड',
+      'agentChipNew': 'नई',
+      'agentBookSubtitle': 'अपनी प्रॉपर्टी बुकिंग देखें और संभालें',
+      'agentBookNoInStatus': 'इस स्थिति में कोई बुकिंग नहीं',
+      'agentBookFilterPaid': 'भुगतान पूरा',
+      'agentBookEmptyTitle': 'अभी कोई बुकिंग नहीं',
+      'agentBookEmptyHint':
+          'अपने ग्राहकों के लिए प्रॉपर्टी बुक करना शुरू करें',
+      'agentBookPropertyFallback': 'प्रॉपर्टी बुकिंग',
+      'agentBookPlotLine': 'प्लॉट: {n}',
+      'agentBookDue': 'बाकी ₹{x}',
+      'agentBookOverdue': '{n} बकाया',
+      'agentBookNextDue': 'अगली तारीख: {d}',
+      'agentBookConfirm': 'पुष्टि करें',
+      'agentBookConfirmNote':
+          'एडमिन टोकन भुगतान जाँचने के बाद अप्रूवल देगा। अपडेटेड स्थिति यहाँ अपने आप दिखेगी।',
+      'agentBookLoadFailed': 'बुकिंग लोड नहीं हो सकीं',
+      'agentDocsSubtitle': 'अपने प्रॉपर्टी डॉक्यूमेंट देखें और संभालें',
+      'agentDocsUploadTooltip': 'डॉक्यूमेंट अपलोड करें',
+      'agentDocsEmptyTitle': 'अभी कोई डॉक्यूमेंट नहीं',
+      'agentDocsEmptyHint': 'आपके प्रॉपर्टी डॉक्यूमेंट यहाँ दिखेंगे',
+      'agentDocsUploaded':
+          'डॉक्यूमेंट अपलोड हो गया — जाँच के बाद यहाँ दिखेगा',
+      'agentDocsUploadFailed': 'अपलोड नहीं हो सका',
+      'agentDocsUploadFailedWith': 'अपलोड नहीं हो सका: {e}',
+      'agentDocsStatusVerified': 'सत्यापित',
+      'agentDocsStatusRejected': 'अस्वीकृत',
+      'agentDocsStatusDraft': 'ड्राफ़्ट',
+      'agentDocsUntitled': 'बिना नाम का डॉक्यूमेंट',
+      'agentDocsTypeFallback': 'डॉक्यूमेंट',
+      'agentDocsCreated': 'बनाया गया: {d}',
+      'agentDocsSize': 'साइज़: {s}',
+      'agentDocsCannotOpen': 'यह डॉक्यूमेंट अभी ऐप से खोला नहीं जा सकता',
+      'agentDocsNoApp': 'इस फ़ाइल को खोलने के लिए कोई ऐप नहीं है',
+      'agentDocsDownloadFailed': 'डॉक्यूमेंट डाउनलोड नहीं हो सका: {e}',
+      'agentDocsSaveFailed': 'डॉक्यूमेंट सेव नहीं हो सका: {e}',
+      'agentDocsShareFailed': 'शेयर शीट नहीं खुल सकी: {e}',
+      'agentDocsEmptyFile': 'डॉक्यूमेंट फ़ाइल खाली है',
+      'agentDocsShareType': 'प्रकार: {t}',
+      'agentDocsTypePaymentReceipt': 'भुगतान रसीद',
+      'agentDocsTypeIdProof': 'ID प्रमाण',
+      'agentDocsTypeGeneral': 'सामान्य',
+      'agentVisitTitle': 'साइट विज़िट',
+      'agentVisitSubtitle': 'तय साइट विज़िट देखें और संभालें',
+      'agentVisitAppBarSubtitle': 'प्रॉपर्टी की तय साइट विज़िट',
+      'agentVisitUpcoming': 'आगामी',
+      'agentVisitPast': 'पिछली',
+      'agentVisitEmptyTitle': 'अभी कोई साइट विज़िट नहीं',
+      'agentVisitEmptyHint': 'आपकी तय साइट विज़िट यहाँ दिखेंगी',
+      'agentVisitUnknownLead': 'अज्ञात लीड',
+      'agentVisitWhen': 'कब: {d}',
+      'agentVisitSendPin': 'पिन भेजें',
+      'agentVisitOutcome': 'नतीजा',
+      'agentVisitStart': 'विज़िट शुरू करें',
+      'agentVisitDetails': 'विवरण',
+      'agentVisitOutcomeTitle': 'विज़िट का नतीजा',
+      'agentVisitSaveOutcome': 'नतीजा सेव करें',
+      'agentVisitOutcomeSaved': 'नतीजा सेव हो गया',
+      'agentVisitFailed': 'नहीं हो सका: {e}',
+      'agentVisitPinReady': 'पिन तैयार: {url}',
+      'agentVisitPinSent': 'पिन भेज दिया',
+      'agentVisitSendPinFailed': 'पिन भेजने में विफल: {e}',
+      'agentVisitLoadFailed': 'साइट विज़िट लोड नहीं हो सकीं',
+      'agentVisitFallbackName': 'साइट विज़िट',
     },
   };
 }

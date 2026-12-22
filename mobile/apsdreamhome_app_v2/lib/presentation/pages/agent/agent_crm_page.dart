@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../data/models/crm_models.dart';
@@ -41,14 +42,15 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
   String? _filterCategory;
   String _selectedChip = 'all';
 
-  // Category chip data
+  // Category chip data: API value + colour. Captions are localized at
+  // render time so the value sent to the API stays English.
   static const _chips = [
-    ('all', 'All', AppTheme.primaryColor),
-    ('hot', 'Hot', Color(0xFFEF4444)),
-    ('warm', 'Warm', Color(0xFFF59E0B)),
-    ('lukewarm', 'Lukewarm', Color(0xFFF97316)),
-    ('cold', 'Cold', Color(0xFF3B82F6)),
-    ('new', 'New', Color(0xFF8B5CF6)),
+    ('all', AppTheme.primaryColor),
+    ('hot', Color(0xFFEF4444)),
+    ('warm', Color(0xFFF59E0B)),
+    ('lukewarm', Color(0xFFF97316)),
+    ('cold', Color(0xFF3B82F6)),
+    ('new', Color(0xFF8B5CF6)),
   ];
 
   @override
@@ -170,7 +172,11 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Lead moved to ${next.replaceAll('_', ' ').toUpperCase()}'),
+            content: Text(
+              AppLocalizations.of(context).agentCrmLeadMoved(
+                next.replaceAll('_', ' ').toUpperCase(),
+              ),
+            ),
             backgroundColor: AppTheme.successColor,
           ),
         );
@@ -274,7 +280,7 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
             ElevatedButton.icon(
               onPressed: _loadData,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(AppLocalizations.of(context).retry),
             ),
           ],
         ),
@@ -327,8 +333,14 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Center(
-                    child: Text('All leads loaded (${_leads.length})',
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
+                    child: Text(
+                      AppLocalizations.of(context)
+                          .agentCrmAllLoaded(_leads.length),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade500,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -341,20 +353,22 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
   // ─── Header ────────────────────────────────────────────────────────
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
       child: Row(
         children: [
           const Icon(Icons.people_alt, color: AppTheme.primaryColor, size: 26),
           const SizedBox(width: 10),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('My Leads',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                Text('Your assigned leads & follow-ups',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                Text(l10n.agentCrmTitle,
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.bold)),
+                Text(l10n.agentCrmSubtitle,
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
               ],
@@ -363,13 +377,13 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
           IconButton(
             onPressed: _onRefresh,
             icon: const Icon(Icons.refresh, size: 22),
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
           ),
           const SizedBox(width: 4),
           ElevatedButton.icon(
             onPressed: _showCreateLeadDialog,
             icon: const Icon(Icons.add, size: 16),
-            label: const Text('New Lead'),
+            label: Text(l10n.agentCrmNewLead),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.primaryColor,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -384,10 +398,11 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
   // ─── Stats Row ─────────────────────────────────────────────────────
 
   Widget _buildStatsRow() {
+    final l10n = AppLocalizations.of(context);
     final cards = [
-      _StatData('Total Leads', _stats.totalLeads, Icons.people, AppTheme.primaryColor),
-      _StatData('Hot Leads', _stats.wonLeads + _stats.qualifiedLeads, Icons.local_fire_department, const Color(0xFFEF4444)),
-      _StatData('Follow-ups', _stats.pendingTasks + _stats.overdueTasks, Icons.schedule, AppTheme.warningColor),
+      _StatData(l10n.agentCrmTotalLeads, _stats.totalLeads, Icons.people, AppTheme.primaryColor),
+      _StatData(l10n.agentCrmHotLeads, _stats.wonLeads + _stats.qualifiedLeads, Icons.local_fire_department, const Color(0xFFEF4444)),
+      _StatData(l10n.agentCrmFollowUps, _stats.pendingTasks + _stats.overdueTasks, Icons.schedule, AppTheme.warningColor),
     ];
 
     return SizedBox(
@@ -436,7 +451,7 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
       child: TextField(
         controller: _searchCtrl,
         decoration: InputDecoration(
-          hintText: 'Search leads by name, phone...',
+          hintText: AppLocalizations.of(context).agentCrmSearchHint,
           prefixIcon: const Icon(Icons.search, size: 20),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
@@ -460,6 +475,7 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
   // ─── Filter Chips ──────────────────────────────────────────────────
 
   Widget _buildFilterChips() {
+    final l10n = AppLocalizations.of(context);
     return SizedBox(
       height: 48,
       child: ListView.separated(
@@ -468,10 +484,10 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
         itemCount: _chips.length,
         separatorBuilder: (_, _) => const SizedBox(width: 6),
         itemBuilder: (_, i) {
-          final (value, label, color) = _chips[i];
+          final (value, color) = _chips[i];
           final isSelected = _selectedChip == value;
           return FilterChip(
-            label: Text(label,
+            label: Text(l10n.agentLeadCategoryLabel(value),
                 style: TextStyle(
                     fontSize: 12,
                     color: isSelected ? Colors.white : color,
@@ -492,6 +508,7 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
   // ─── Empty State ───────────────────────────────────────────────────
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(40),
@@ -508,19 +525,20 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
               child: Icon(Icons.person_search, size: 48, color: AppTheme.primaryColor.withValues(alpha: 0.4)),
             ),
             const SizedBox(height: 20),
-            const Text('No leads assigned yet',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            Text(l10n.agentCrmEmptyTitle,
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
-            const Text(
-              'New leads will appear here once they are assigned to you by your manager.',
-              style: TextStyle(fontSize: 13, color: Colors.grey),
+            Text(
+              l10n.agentCrmEmptyHint,
+              style: const TextStyle(fontSize: 13, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(
               onPressed: _onRefresh,
               icon: const Icon(Icons.refresh, size: 18),
-              label: const Text('Refresh'),
+              label: Text(l10n.refresh),
             ),
           ],
         ),
@@ -649,7 +667,7 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
                   ] else ...[
                     Icon(Icons.access_time, size: 12, color: Colors.grey.shade400),
                     const SizedBox(width: 4),
-                    Text('No activity',
+                    Text(AppLocalizations.of(context).agentCrmNoActivity,
                         style: TextStyle(fontSize: 11, color: Colors.grey.shade400)),
                   ],
                   const Spacer(),
@@ -805,6 +823,7 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
   // ─── Add Interaction ───────────────────────────────────────────────
 
   void _showAddInteraction(CRMLead lead, String type) {
+    final l10n = AppLocalizations.of(context);
     final bodyCtrl = TextEditingController();
     final subjectCtrl = TextEditingController();
     String direction = 'outbound';
@@ -824,32 +843,35 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Add ${type.replaceAll('_', ' ').toUpperCase()}',
+                Text(l10n.agentCrmAddInteractionTitle(type),
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
-                Text('Lead: ${lead.name}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                Text(l10n.agentCrmLeadLine(lead.name),
+                    style: const TextStyle(fontSize: 12, color: Colors.grey)),
                 const SizedBox(height: 16),
                 TextField(
                   controller: subjectCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Subject',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.subjectLabel,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: bodyCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Notes',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.notesLabel,
+                    border: const OutlineInputBorder(),
                   ),
                   maxLines: 3,
                 ),
                 const SizedBox(height: 12),
                 SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'outbound', label: Text('Outbound')),
-                    ButtonSegment(value: 'inbound', label: Text('Inbound')),
+                  segments: [
+                    ButtonSegment(
+                        value: 'outbound', label: Text(l10n.agentCrmOutbound)),
+                    ButtonSegment(
+                        value: 'inbound', label: Text(l10n.agentCrmInbound)),
                   ],
                   selected: {direction},
                   onSelectionChanged: (v) => direction = v.first,
@@ -862,7 +884,9 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
                       if (bodyCtrl.text.isEmpty && subjectCtrl.text.isEmpty) {
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Please add a subject or notes')),
+                            SnackBar(
+                              content: Text(l10n.agentCrmSubjectOrNotes),
+                            ),
                           );
                         }
                         return;
@@ -877,15 +901,15 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
                       _onRefresh();
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Interaction added'),
+                          SnackBar(
+                            content: Text(l10n.agentCrmInteractionAdded),
                             backgroundColor: AppTheme.successColor,
                           ),
                         );
                       }
                     },
                     style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryColor),
-                    child: const Text('Save'),
+                    child: Text(l10n.saveAction),
                   ),
                 ),
               ],
@@ -899,6 +923,7 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
   // ─── Create Lead Dialog ────────────────────────────────────────────
 
   void _showCreateLeadDialog() {
+    final l10n = AppLocalizations.of(context);
     final nameCtrl = TextEditingController();
     final phoneCtrl = TextEditingController();
     final emailCtrl = TextEditingController();
@@ -924,48 +949,57 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Add New Lead',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Text(l10n.agentCrmAddNewLead,
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 16),
                 TextField(
                   controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: 'Name *', border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                      labelText: l10n.agentCrmNameRequired,
+                      border: const OutlineInputBorder()),
                   textCapitalization: TextCapitalization.words,
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: phoneCtrl,
-                  decoration: const InputDecoration(labelText: 'Phone *', border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                      labelText: l10n.agentCrmPhoneRequired,
+                      border: const OutlineInputBorder()),
                   keyboardType: TextInputType.phone,
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: emailCtrl,
-                  decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                      labelText: l10n.fieldEmail,
+                      border: const OutlineInputBorder()),
                   keyboardType: TextInputType.emailAddress,
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: propertyCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Property Interest',
-                    border: OutlineInputBorder(),
-                    hintText: 'e.g. 2BHK Flat in Gorakhpur',
+                  decoration: InputDecoration(
+                    labelText: l10n.agentCrmPropertyInterest,
+                    border: const OutlineInputBorder(),
+                    hintText: l10n.agentCrmPropertyHint,
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: budgetCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Budget Range',
-                    border: OutlineInputBorder(),
-                    hintText: 'e.g. 25-35 Lakh',
+                  decoration: InputDecoration(
+                    labelText: l10n.agentCrmBudgetRange,
+                    border: const OutlineInputBorder(),
+                    hintText: l10n.agentCrmBudgetHint,
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: sourceCtrl,
-                  decoration: const InputDecoration(labelText: 'Source', border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                      labelText: l10n.agentCrmSource,
+                      border: const OutlineInputBorder()),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -973,9 +1007,9 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         initialValue: selectedPriority,
-                        decoration: const InputDecoration(
-                          labelText: 'Priority',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: l10n.priorityLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         items: ['low', 'medium', 'high']
                             .map((p) => DropdownMenuItem(value: p, child: Text(p.toUpperCase())))
@@ -987,9 +1021,9 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         initialValue: selectedCategory,
-                        decoration: const InputDecoration(
-                          labelText: 'Category',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: l10n.categoryLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         items: ['cold', 'lukewarm', 'warm', 'hot']
                             .map((c) => DropdownMenuItem(value: c, child: Text(c.toUpperCase())))
@@ -1002,9 +1036,9 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: notesCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Initial Notes',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.agentCrmInitialNotes,
+                    border: const OutlineInputBorder(),
                   ),
                   maxLines: 2,
                 ),
@@ -1016,7 +1050,9 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
                       if (nameCtrl.text.isEmpty || phoneCtrl.text.isEmpty) {
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Name and Phone are required')),
+                            SnackBar(
+                                content:
+                                    Text(l10n.agentCrmNamePhoneRequired)),
                           );
                         }
                         return;
@@ -1038,7 +1074,8 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('Lead created: ${lead.name}'),
+                              content:
+                                  Text(l10n.agentCrmLeadCreated(lead.name)),
                               backgroundColor: AppTheme.successColor,
                             ),
                           );
@@ -1046,7 +1083,7 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
                       }
                     },
                     style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryColor),
-                    child: const Text('Create Lead'),
+                    child: Text(l10n.agentCrmCreateLead),
                   ),
                 ),
               ],
@@ -1067,11 +1104,12 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
   }
 
   String _timeAgo(DateTime dt) {
+    final l10n = AppLocalizations.of(context);
     final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inHours < 1) return '${diff.inMinutes}m ago';
-    if (diff.inDays < 1) return '${diff.inHours}h ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
+    if (diff.inMinutes < 1) return l10n.justNow;
+    if (diff.inHours < 1) return l10n.minutesAgoShort(diff.inMinutes);
+    if (diff.inDays < 1) return l10n.hoursAgoShort(diff.inHours);
+    if (diff.inDays < 7) return l10n.daysAgoShort(diff.inDays);
     return DateFormat('dd MMM').format(dt);
   }
 }
@@ -1125,6 +1163,7 @@ class _AgentLeadDetailSheetState extends State<_AgentLeadDetailSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final lead = widget.lead;
     return Container(
       padding: const EdgeInsets.all(20),
@@ -1213,26 +1252,26 @@ class _AgentLeadDetailSheetState extends State<_AgentLeadDetailSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _actionBtn(Icons.call, 'Call', AppTheme.successColor, () {
+              _actionBtn(Icons.call, l10n.callLabel, AppTheme.successColor, () {
                 if (lead.phone != null) {
                   launchUrl(Uri(scheme: 'tel', path: lead.phone));
                 }
               }),
-              _actionBtn(Icons.sms, 'SMS', Colors.blue, () {
+              _actionBtn(Icons.sms, l10n.smsLabel, Colors.blue, () {
                 if (lead.phone != null) {
                   launchUrl(Uri(scheme: 'sms', path: lead.phone));
                 }
               }),
-              _actionBtn(Icons.chat, 'WhatsApp', const Color(0xFF25D366), () {
+              _actionBtn(Icons.chat, l10n.whatsappLabel, const Color(0xFF25D366), () {
                 if (lead.phone != null) {
                   final cleaned = lead.phone!.replaceAll(RegExp(r'[^\d]'), '');
                   launchUrl(Uri.parse('https://wa.me/$cleaned'),
                       mode: LaunchMode.externalApplication);
                 }
               }),
-              _actionBtn(Icons.note_add, 'Note', AppTheme.warningColor,
+              _actionBtn(Icons.note_add, l10n.agentCrmNoteAction, AppTheme.warningColor,
                   () => _showAddInteraction('note')),
-              _actionBtn(Icons.calendar_today, 'Follow-up', const Color(0xFF8B5CF6),
+              _actionBtn(Icons.calendar_today, l10n.agentCrmFollowUpAction, const Color(0xFF8B5CF6),
                   () => _showAddInteraction('follow_up')),
             ],
           ),
@@ -1240,9 +1279,11 @@ class _AgentLeadDetailSheetState extends State<_AgentLeadDetailSheet> {
           const SizedBox(height: 16),
 
           // Timeline header
-          const Align(
+          Align(
             alignment: Alignment.centerLeft,
-            child: Text('Timeline', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+            child: Text(l10n.agentCrmTimeline,
+                style: const TextStyle(
+                    fontWeight: FontWeight.bold, fontSize: 14)),
           ),
           const SizedBox(height: 8),
 
@@ -1251,9 +1292,9 @@ class _AgentLeadDetailSheetState extends State<_AgentLeadDetailSheet> {
             child: _loadingInteractions
                 ? const Center(child: CircularProgressIndicator())
                 : _interactions.isEmpty
-                    ? const Center(
-                        child: Text('No interactions yet',
-                            style: TextStyle(color: Colors.grey)))
+                    ? Center(
+                        child: Text(l10n.agentCrmNoInteractions,
+                            style: const TextStyle(color: Colors.grey)))
                     : ListView.separated(
                         itemCount: _interactions.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 8),
@@ -1372,6 +1413,7 @@ class _AgentLeadDetailSheetState extends State<_AgentLeadDetailSheet> {
   }
 
   void _showAddInteraction(String type) {
+    final l10n = AppLocalizations.of(context);
     final bodyCtrl = TextEditingController();
     final subjectCtrl = TextEditingController();
     String direction = 'outbound';
@@ -1390,30 +1432,32 @@ class _AgentLeadDetailSheetState extends State<_AgentLeadDetailSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Add ${type.replaceAll('_', ' ').toUpperCase()}',
+              Text(l10n.agentCrmAddInteractionTitle(type),
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
               TextField(
                 controller: subjectCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Subject',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.subjectLabel,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: bodyCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Notes',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.notesLabel,
+                  border: const OutlineInputBorder(),
                 ),
                 maxLines: 3,
               ),
               const SizedBox(height: 12),
               SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'outbound', label: Text('Outbound')),
-                  ButtonSegment(value: 'inbound', label: Text('Inbound')),
+                segments: [
+                  ButtonSegment(
+                      value: 'outbound', label: Text(l10n.agentCrmOutbound)),
+                  ButtonSegment(
+                      value: 'inbound', label: Text(l10n.agentCrmInbound)),
                 ],
                 selected: {direction},
                 onSelectionChanged: (v) => setState(() => direction = v.first),
@@ -1434,15 +1478,15 @@ class _AgentLeadDetailSheetState extends State<_AgentLeadDetailSheet> {
                     _loadInteractions();
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Interaction added'),
+                        SnackBar(
+                          content: Text(l10n.agentCrmInteractionAdded),
                           backgroundColor: AppTheme.successColor,
                         ),
                       );
                     }
                   },
                   style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryColor),
-                  child: const Text('Save'),
+                  child: Text(l10n.saveAction),
                 ),
               ),
             ],
@@ -1453,11 +1497,12 @@ class _AgentLeadDetailSheetState extends State<_AgentLeadDetailSheet> {
   }
 
   String _formatTime(DateTime dt) {
+    final l10n = AppLocalizations.of(context);
     final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 1) return 'Now';
-    if (diff.inHours < 1) return '${diff.inMinutes}m ago';
-    if (diff.inDays < 1) return '${diff.inHours}h ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
+    if (diff.inMinutes < 1) return l10n.agentCrmNow;
+    if (diff.inHours < 1) return l10n.minutesAgoShort(diff.inMinutes);
+    if (diff.inDays < 1) return l10n.hoursAgoShort(diff.inHours);
+    if (diff.inDays < 7) return l10n.daysAgoShort(diff.inDays);
     return DateFormat('dd MMM').format(dt);
   }
 }

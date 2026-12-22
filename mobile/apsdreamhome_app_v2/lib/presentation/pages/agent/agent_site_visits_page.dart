@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
@@ -24,7 +25,7 @@ class AgentSiteVisitsPage extends ConsumerWidget {
         data: (user) {
           if (user == null) {
             return AppWidgets.errorWidget(
-              message: 'User not found',
+              message: AppLocalizations.of(context).agentUserNotFound,
               onRetry: () => ref.refresh(currentUserDataProvider),
             );
           }
@@ -40,6 +41,7 @@ class AgentSiteVisitsPage extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref, dynamic user) {
+    final l10n = AppLocalizations.of(context);
     final userId = parseInt(user is Map ? (user['id'] ?? user['userId']) : user.id);
     final filterIndex = ref.watch(_agentSiteVisitFilterProvider);
     final visitsAsync = ref.watch(_agentSiteVisitsProvider(userId));
@@ -56,8 +58,8 @@ class AgentSiteVisitsPage extends ConsumerWidget {
           SliverToBoxAdapter(child: _buildFilterChips(context, ref)),
           SliverToBoxAdapter(
             child: AppWidgets.sectionHeader(
-              title: 'Site Visits',
-              subtitle: 'Manage scheduled site visits',
+              title: l10n.agentVisitTitle,
+              subtitle: l10n.agentVisitSubtitle,
               onSeeAll: () {},
             ),
           ),
@@ -91,6 +93,7 @@ class AgentSiteVisitsPage extends ConsumerWidget {
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
@@ -121,14 +124,14 @@ class AgentSiteVisitsPage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Site Visits',
+                    l10n.agentVisitTitle,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
                         ),
                   ),
                   Text(
-                    'Scheduled property site visits',
+                    l10n.agentVisitAppBarSubtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white.withValues(alpha: 0.8),
                         ),
@@ -165,7 +168,13 @@ class AgentSiteVisitsPage extends ConsumerWidget {
   }
 
   Widget _buildFilterChips(BuildContext context, WidgetRef ref) {
-    final filters = ['All', 'Upcoming', 'Completed', 'Cancelled'];
+    final l10n = AppLocalizations.of(context);
+    final filters = [
+      l10n.filterAll,
+      l10n.agentVisitUpcoming,
+      l10n.statusCompleted,
+      l10n.statusCancelled,
+    ];
     final selected = ref.watch(_agentSiteVisitFilterProvider);
     return Container(
       height: 50,
@@ -195,6 +204,7 @@ class AgentSiteVisitsPage extends ConsumerWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -217,7 +227,7 @@ class AgentSiteVisitsPage extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'No Site Visits Yet',
+              l10n.agentVisitEmptyTitle,
               style: AppTheme.headlineMedium.copyWith(
                 color: Colors.grey[800],
                 fontWeight: FontWeight.w700,
@@ -225,7 +235,7 @@ class AgentSiteVisitsPage extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Your scheduled site visits will appear here',
+              l10n.agentVisitEmptyHint,
               style: TextStyle(color: Colors.grey[600], fontSize: 16),
               textAlign: TextAlign.center,
             ),
@@ -250,7 +260,8 @@ class AgentSiteVisitsPage extends ConsumerWidget {
   }
 
   Widget _buildVisitCard(BuildContext context, WidgetRef ref, int userId, Map<String, dynamic> visit) {
-    final leadName = visit['lead_name']?.toString() ?? 'Unknown Lead';
+    final l10n = AppLocalizations.of(context);
+    final leadName = visit['lead_name']?.toString() ?? l10n.agentVisitUnknownLead;
     final leadPhone = visit['lead_phone']?.toString() ?? '';
     final colonyName =
         visit['colony_name']?.toString() ?? visit['property_title']?.toString() ?? '';
@@ -268,17 +279,17 @@ class AgentSiteVisitsPage extends ConsumerWidget {
       case 'completed':
         statusColor = AppTheme.successColor;
         statusIcon = Icons.check_circle_rounded;
-        statusLabel = 'Completed';
+        statusLabel = l10n.statusCompleted;
         break;
       case 'cancelled':
         statusColor = Colors.red;
         statusIcon = Icons.cancel_rounded;
-        statusLabel = 'Cancelled';
+        statusLabel = l10n.statusCancelled;
         break;
       default:
         statusColor = isUpcoming ? AppTheme.warningColor : Colors.grey;
         statusIcon = Icons.schedule_rounded;
-        statusLabel = isUpcoming ? 'Upcoming' : 'Past';
+        statusLabel = isUpcoming ? l10n.agentVisitUpcoming : l10n.agentVisitPast;
     }
 
     return GlassCard(
@@ -369,7 +380,7 @@ class AgentSiteVisitsPage extends ConsumerWidget {
                     size: 16, color: AppTheme.primaryColor),
                 const SizedBox(width: 8),
                 Text(
-                  'When: ${_formatDateTime(scheduledAt)}',
+                  l10n.agentVisitWhen(_formatDateTime(scheduledAt)),
                   style: TextStyle(color: Colors.grey[700], fontSize: 13),
                 ),
               ],
@@ -396,20 +407,23 @@ class AgentSiteVisitsPage extends ConsumerWidget {
               OutlinedButton.icon(
                 onPressed: visitId.isEmpty ? null : () => _sendPin(context, ref, visitId, userId),
                 icon: const Icon(Icons.share_location, size: 16),
-                label: const Text('Send Pin', style: TextStyle(fontSize: 12)),
+                label: Text(l10n.agentVisitSendPin,
+                    style: const TextStyle(fontSize: 12)),
                 style: OutlinedButton.styleFrom(foregroundColor: AppTheme.successColor, side: BorderSide(color: AppTheme.successColor.withValues(alpha: 0.5))),
               ),
               OutlinedButton.icon(
                 onPressed: visitId.isEmpty ? null : () => _showOutcomeSheet(context, ref, visitId, userId),
                 icon: const Icon(Icons.task_alt, size: 16),
-                label: const Text('Outcome', style: TextStyle(fontSize: 12)),
+                label: Text(l10n.agentVisitOutcome,
+                    style: const TextStyle(fontSize: 12)),
                 style: OutlinedButton.styleFrom(foregroundColor: Colors.orange, side: BorderSide(color: Colors.orange.withValues(alpha: 0.5))),
               ),
               if (isUpcoming && status.toLowerCase() == 'scheduled')
                 ElevatedButton.icon(
                   onPressed: () => _startVisit(context, visitId, visit),
                   icon: const Icon(Icons.play_arrow_rounded, size: 16, color: Colors.white),
-                  label: const Text('Start Visit', style: TextStyle(fontSize: 12)),
+                  label: Text(l10n.agentVisitStart,
+                      style: const TextStyle(fontSize: 12)),
                   style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryColor, foregroundColor: Colors.white),
                 ),
               if (visitId.isNotEmpty)
@@ -419,7 +433,8 @@ class AgentSiteVisitsPage extends ConsumerWidget {
                   // assignees (this page serves all three roles).
                   onPressed: () => _startVisit(context, visitId, visit),
                   icon: const Icon(Icons.info_outline_rounded, size: 16),
-                  label: const Text('Details', style: TextStyle(fontSize: 12)),
+                  label: Text(l10n.agentVisitDetails,
+                      style: const TextStyle(fontSize: 12)),
                   style: OutlinedButton.styleFrom(foregroundColor: AppTheme.infoColor, side: BorderSide(color: AppTheme.infoColor.withValues(alpha: 0.5))),
                 ),
             ],
@@ -442,7 +457,7 @@ class AgentSiteVisitsPage extends ConsumerWidget {
     final id = int.tryParse(visitId);
     final propName = visit['colony_name']?.toString() ??
         visit['property_title']?.toString() ??
-        'Site Visit';
+        AppLocalizations.of(context).agentVisitFallbackName;
     final lat = double.tryParse(
         visit['colony_lat']?.toString() ?? visit['latitude']?.toString() ?? '');
     final lng = double.tryParse(
@@ -465,16 +480,25 @@ class AgentSiteVisitsPage extends ConsumerWidget {
       AppConstants.initBaseUrl();
       final res = await api.sendSiteVisitPin(visitId);
       if (context.mounted) {
+        final l10n = AppLocalizations.of(context);
         final url = res['whatsapp_customer_url']?.toString() ?? res['colony_gps_url']?.toString() ?? '';
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(url.isNotEmpty ? 'Pin ready: $url' : 'Pin sent')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(url.isNotEmpty
+                ? l10n.agentVisitPinReady(url)
+                : l10n.agentVisitPinSent)));
       }
       ref.invalidate(_agentSiteVisitsProvider(userId));
     } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Send pin failed: $e')));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content:
+                Text(AppLocalizations.of(context).agentVisitSendPinFailed('$e'))));
+      }
     }
   }
 
   void _showOutcomeSheet(BuildContext context, WidgetRef ref, String visitId, int userId) {
+    final l10n = AppLocalizations.of(context);
     final outcomes = ['completed', 'interested', 'token_booked', 'not_interested', 'rescheduled'];
     String selected = outcomes.first;
     final notesCtrl = TextEditingController();
@@ -485,16 +509,19 @@ class AgentSiteVisitsPage extends ConsumerWidget {
         padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom, left: 16, right: 16, top: 16),
         child: StatefulBuilder(builder: (ctx, setS) {
           return Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Visit Outcome', style: TextStyle(fontWeight: FontWeight.w700)),
+            Text(l10n.agentVisitOutcomeTitle,
+                style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: selected,
               items: outcomes.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
               onChanged: (v) => setS(() => selected = v ?? outcomes.first),
-              decoration: const InputDecoration(labelText: 'Outcome', border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                  labelText: l10n.agentVisitOutcome,
+                  border: const OutlineInputBorder()),
             ),
             const SizedBox(height: 12),
-            TextField(controller: notesCtrl, decoration: const InputDecoration(labelText: 'Notes (optional)', border: OutlineInputBorder()), maxLines: 3),
+            TextField(controller: notesCtrl, decoration: InputDecoration(labelText: l10n.notesOptional, border: const OutlineInputBorder()), maxLines: 3),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
@@ -505,14 +532,14 @@ class AgentSiteVisitsPage extends ConsumerWidget {
                     AppConstants.initBaseUrl();
                     await api.markSiteVisitOutcome(visitId: visitId, outcome: selected, outcomeNotes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim());
                     if (ctx.mounted) Navigator.pop(ctx);
-                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Outcome saved')));
+                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.agentVisitOutcomeSaved)));
                     ref.invalidate(_agentSiteVisitsProvider(userId));
                   } catch (e) {
-                    if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text('Failed: $e')));
+                    if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(l10n.agentVisitFailed('$e'))));
                   }
                 },
                 style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryColor, foregroundColor: Colors.white),
-                child: const Text('Save Outcome'),
+                child: Text(l10n.agentVisitSaveOutcome),
               ),
             ),
             const SizedBox(height: 16),
@@ -539,6 +566,6 @@ final _agentSiteVisitsProvider =
   }
   // Surface failures to the error widget instead of masquerading as
   // an empty schedule (previous catch-all returned []).
-  throw Exception(
-      response['message']?.toString() ?? 'Failed to load site visits');
+  throw Exception(response['message']?.toString() ??
+      AppLocalizations.current.agentVisitLoadFailed);
 });

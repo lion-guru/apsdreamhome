@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod/legacy.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
@@ -27,7 +28,7 @@ class AgentBookingsPage extends ConsumerWidget {
         data: (user) {
           if (user == null) {
             return AppWidgets.errorWidget(
-              message: 'User not found',
+              message: AppLocalizations.of(context).agentUserNotFound,
               onRetry: () => ref.refresh(currentUserDataProvider),
             );
           }
@@ -43,6 +44,7 @@ class AgentBookingsPage extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final bookingsAsync = ref.watch(_agentBookingsProvider);
 
     return RefreshIndicator(
@@ -57,8 +59,8 @@ class AgentBookingsPage extends ConsumerWidget {
           SliverToBoxAdapter(child: _buildFilterChips(context, ref)),
           SliverToBoxAdapter(
             child: AppWidgets.sectionHeader(
-              title: 'My Bookings',
-              subtitle: 'Manage your property bookings',
+              title: l10n.myBookingsTitle,
+              subtitle: l10n.agentBookSubtitle,
               onSeeAll: () {},
             ),
           ),
@@ -71,11 +73,11 @@ class AgentBookingsPage extends ConsumerWidget {
                 final filter = ref.watch(agentBookingFilterProvider);
                 final filtered = _filterBookings(bookings, filter);
                 if (filtered.isEmpty) {
-                  return const Padding(
-                    padding: EdgeInsets.all(32),
+                  return Padding(
+                    padding: const EdgeInsets.all(32),
                     child: Center(
-                      child: Text('No bookings in this status',
-                          style: TextStyle(color: Colors.grey)),
+                      child: Text(l10n.agentBookNoInStatus,
+                          style: const TextStyle(color: Colors.grey)),
                     ),
                   );
                 }
@@ -101,6 +103,7 @@ class AgentBookingsPage extends ConsumerWidget {
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
@@ -128,14 +131,14 @@ class AgentBookingsPage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'My Bookings',
+                    l10n.myBookingsTitle,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
                         ),
                   ),
                   Text(
-                    'Manage your property bookings',
+                    l10n.agentBookSubtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white.withValues(alpha: 0.8),
                         ),
@@ -174,8 +177,27 @@ class AgentBookingsPage extends ConsumerWidget {
     return bookings.where(matches).toList();
   }
 
+  /// Localized caption for a booking filter. The filter value itself stays
+  /// English because it drives [agentBookingFilterProvider] and
+  /// [_filterBookings].
+  String _filterLabel(AppLocalizations l10n, String filter) {
+    switch (filter) {
+      case 'Pending':
+        return l10n.pendingStatus;
+      case 'Active':
+        return l10n.activeLabel;
+      case 'Paid':
+        return l10n.agentBookFilterPaid;
+      case 'Closed':
+        return l10n.statusClosed;
+      default:
+        return l10n.filterAll;
+    }
+  }
+
   Widget _buildFilterChips(BuildContext context, WidgetRef ref) {
     final filters = ['All', 'Pending', 'Active', 'Paid', 'Closed'];
+    final l10n = AppLocalizations.of(context);
     final selected = ref.watch(agentBookingFilterProvider);
     return Container(
       height: 50,
@@ -187,7 +209,7 @@ class AgentBookingsPage extends ConsumerWidget {
         itemBuilder: (context, index) {
           final isSel = filters[index] == selected;
           return FilterChip(
-            label: Text(filters[index]),
+            label: Text(_filterLabel(l10n, filters[index])),
             selected: isSel,
             onSelected: (_) =>
                 ref.read(agentBookingFilterProvider.notifier).state = filters[index],
@@ -204,6 +226,7 @@ class AgentBookingsPage extends ConsumerWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -227,7 +250,7 @@ class AgentBookingsPage extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'No Bookings Yet',
+              l10n.agentBookEmptyTitle,
               style: AppTheme.headlineMedium.copyWith(
                 color: Colors.grey[800],
                 fontWeight: FontWeight.w700,
@@ -235,7 +258,7 @@ class AgentBookingsPage extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Start booking properties for your clients',
+              l10n.agentBookEmptyHint,
               style: TextStyle(color: Colors.grey[600], fontSize: 16),
               textAlign: TextAlign.center,
             ),
@@ -260,10 +283,13 @@ class AgentBookingsPage extends ConsumerWidget {
   }
 
   Widget _buildBookingCard(BuildContext context, Map<String, dynamic> booking) {
+    final l10n = AppLocalizations.of(context);
     final plotNumber = booking['plot_number']?.toString() ?? '';
     final title = booking['title']?.toString() ??
         booking['property_title']?.toString() ??
-        (plotNumber.isNotEmpty ? 'Plot $plotNumber' : 'Property Booking');
+        (plotNumber.isNotEmpty
+            ? l10n.plotWithNumber(plotNumber)
+            : l10n.agentBookPropertyFallback);
     final location = booking['location']?.toString() ?? '';
     final price = (booking['price'] ??
             booking['plot_price'] ??
@@ -388,7 +414,7 @@ class AgentBookingsPage extends ConsumerWidget {
                     if (plotNumber.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Text('Plot: $plotNumber',
+                        child: Text(l10n.agentBookPlotLine(plotNumber),
                             style:
                                 TextStyle(color: Colors.grey[600], fontSize: 12)),
                       ),
@@ -402,19 +428,20 @@ class AgentBookingsPage extends ConsumerWidget {
                             if (pendingAmount > 0)
                               _buildEmiChip(
                                 Icons.schedule_rounded,
-                                'Due ₹${_formatPrice(pendingAmount.toString())}',
+                                l10n.agentBookDue(
+                                    _formatPrice(pendingAmount.toString())),
                                 AppTheme.warningColor,
                               ),
                             if (overdueCount > 0)
                               _buildEmiChip(
                                 Icons.warning_rounded,
-                                '$overdueCount overdue',
+                                l10n.agentBookOverdue(overdueCount),
                                 Colors.red,
                               ),
                             if (nextDueDate.isNotEmpty)
                               _buildEmiChip(
                                 Icons.event_rounded,
-                                'Next: $nextDueDate',
+                                l10n.agentBookNextDue(nextDueDate),
                                 AppTheme.infoColor,
                               ),
                           ],
@@ -468,7 +495,7 @@ class AgentBookingsPage extends ConsumerWidget {
                       onPressed: () =>
                           context.push('/agent/bookings/$bookingId'),
                       icon: const Icon(Icons.visibility_rounded, size: 15),
-                      label: const Text('View Details'),
+                      label: Text(l10n.viewDetails),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppTheme.primaryColor,
                         side: BorderSide(
@@ -497,7 +524,7 @@ class AgentBookingsPage extends ConsumerWidget {
                         onPressed: () => _confirmBooking(context, bookingId),
                         icon: const Icon(Icons.check_circle_rounded,
                             size: 15, color: AppTheme.primaryColor),
-                        label: const Text('Confirm'),
+                        label: Text(l10n.agentBookConfirm),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
                           shadowColor: Colors.transparent,
@@ -558,10 +585,9 @@ class AgentBookingsPage extends ConsumerWidget {
     // Agent confirm semantics need an owner decision + dedicated
     // agent-scoped endpoint; until then, say exactly that.
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-            'Approval happens after token-payment verification by the admin. The updated status will appear here automatically.'),
-        duration: Duration(seconds: 4),
+      SnackBar(
+        content: Text(AppLocalizations.of(context).agentBookConfirmNote),
+        duration: const Duration(seconds: 4),
       ),
     );
   }
@@ -579,10 +605,10 @@ final _agentBookingsProvider =
       final bookings = (data is List ? data : data['bookings'] ?? []) as List;
       return List<Map<String, dynamic>>.from(bookings);
     }
-    throw Exception('Could not load bookings');
+    throw Exception(AppLocalizations.current.agentBookLoadFailed);
   } catch (_) {
     // No mock fallback: invented bookings on a money pipeline are worse
     // than an honest load error in the page's error branch.
-    throw Exception('Could not load bookings');
+    throw Exception(AppLocalizations.current.agentBookLoadFailed);
   }
 });

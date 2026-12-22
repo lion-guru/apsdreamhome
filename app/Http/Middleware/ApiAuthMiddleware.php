@@ -60,11 +60,14 @@ class ApiAuthMiddleware
                 JOIN users u ON u.id = t.user_id
                 WHERE t.token = ? AND (t.expires_at IS NULL OR t.expires_at > NOW()) AND u.status = 'active'
             ");
+            $stmt->execute([hash('sha256', $token)]);
+            $result = $stmt->fetch(PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
-            // Gracefully handle dropped table ref
+            // Dropped table ref / DB error: the request is simply not
+            // authenticated. Never fatal with an undefined $stmt (500).
+            error_log('ApiAuthMiddleware: token check failed: ' . $e->getMessage());
+            return false;
         }
-        $stmt->execute([hash('sha256', $token)]);
-        $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($result) {
             // Attach user_id + role + tenant_id to globals for later use in controllers

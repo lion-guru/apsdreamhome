@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
@@ -28,7 +29,7 @@ class AgentDocumentsPage extends ConsumerWidget {
         data: (user) {
           if (user == null) {
             return AppWidgets.errorWidget(
-              message: 'User not found',
+              message: AppLocalizations.of(context).agentUserNotFound,
               onRetry: () => ref.refresh(currentUserDataProvider),
             );
           }
@@ -44,6 +45,7 @@ class AgentDocumentsPage extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref, dynamic user) {
+    final l10n = AppLocalizations.of(context);
     final userId = parseInt(user is Map ? (user['id'] ?? user['userId']) : user.id);
     final documentsAsync = ref.watch(_agentDocumentsProvider(userId));
 
@@ -58,8 +60,8 @@ class AgentDocumentsPage extends ConsumerWidget {
           SliverToBoxAdapter(child: _buildAppBar(context, ref, userId)),
           SliverToBoxAdapter(
             child: AppWidgets.sectionHeader(
-              title: 'My Documents',
-              subtitle: 'View and manage your property documents',
+              title: l10n.myDocuments,
+              subtitle: l10n.agentDocsSubtitle,
               onSeeAll: () {},
             ),
           ),
@@ -90,6 +92,7 @@ class AgentDocumentsPage extends ConsumerWidget {
   }
 
   Widget _buildAppBar(BuildContext context, WidgetRef ref, int userId) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
@@ -122,14 +125,14 @@ class AgentDocumentsPage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Documents',
+                        l10n.documentsLabel,
                         style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       Text(
-                        'View and manage your property documents',
+                        l10n.agentDocsSubtitle,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white.withValues(alpha: 0.8),
                         ),
@@ -140,7 +143,7 @@ class AgentDocumentsPage extends ConsumerWidget {
                 IconButton(
                   onPressed: () => _showUploadOptions(context, ref, userId),
                   icon: const Icon(Icons.upload_file_rounded, color: Colors.white),
-                  tooltip: 'Upload document',
+                  tooltip: l10n.agentDocsUploadTooltip,
                 ),
               ],
             ),
@@ -152,6 +155,7 @@ class AgentDocumentsPage extends ConsumerWidget {
   }
 
   Widget _buildEmptyState(BuildContext context, WidgetRef ref, int userId) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -178,7 +182,7 @@ class AgentDocumentsPage extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'No Documents Yet',
+              l10n.agentDocsEmptyTitle,
               style: AppTheme.headlineMedium.copyWith(
                 color: Colors.grey[800],
                 fontWeight: FontWeight.w700,
@@ -186,7 +190,7 @@ class AgentDocumentsPage extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Your property documents will appear here',
+              l10n.agentDocsEmptyHint,
               style: TextStyle(color: Colors.grey[600], fontSize: 16),
               textAlign: TextAlign.center,
             ),
@@ -194,7 +198,7 @@ class AgentDocumentsPage extends ConsumerWidget {
             ElevatedButton.icon(
               onPressed: () => _showUploadOptions(context, ref, userId),
               icon: const Icon(Icons.upload_rounded),
-              label: const Text('Upload Document'),
+              label: Text(l10n.uploadDocument),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -209,6 +213,7 @@ class AgentDocumentsPage extends ConsumerWidget {
   }
 
   void _showUploadOptions(BuildContext context, WidgetRef ref, int userId) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -220,8 +225,8 @@ class AgentDocumentsPage extends ConsumerWidget {
           children: [
             ListTile(
               leading: const CircleAvatar(child: Icon(Icons.camera_alt)),
-              title: const Text('Take Photo'),
-              subtitle: const Text('Capture document using camera'),
+              title: Text(l10n.takePhoto),
+              subtitle: Text(l10n.takePhotoHint),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickAndUpload(context, ref, userId, ImageSource.camera);
@@ -229,8 +234,8 @@ class AgentDocumentsPage extends ConsumerWidget {
             ),
             ListTile(
               leading: const CircleAvatar(child: Icon(Icons.photo_library)),
-              title: const Text('Choose from Gallery'),
-              subtitle: const Text('Select an existing document image'),
+              title: Text(l10n.chooseGallery),
+              subtitle: Text(l10n.chooseGalleryHint),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickAndUpload(context, ref, userId, ImageSource.gallery);
@@ -269,8 +274,8 @@ class AgentDocumentsPage extends ConsumerWidget {
         ref.invalidate(_agentDocumentsProvider(userId));
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Document uploaded — it will appear here after verification'),
+            SnackBar(
+              content: Text(AppLocalizations.of(context).agentDocsUploaded),
               backgroundColor: AppTheme.successColor,
             ),
           );
@@ -278,7 +283,10 @@ class AgentDocumentsPage extends ConsumerWidget {
       } else if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text((response['message'] ?? response['error'] ?? 'Upload failed').toString()),
+            content: Text((response['message'] ??
+                    response['error'] ??
+                    AppLocalizations.of(context).agentDocsUploadFailed)
+                .toString()),
             backgroundColor: Colors.red,
           ),
         );
@@ -287,24 +295,28 @@ class AgentDocumentsPage extends ConsumerWidget {
       if (context.mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Upload failed: $e'), backgroundColor: Colors.red),
+          SnackBar(
+              content: Text(
+                  AppLocalizations.of(context).agentDocsUploadFailedWith('$e')),
+              backgroundColor: Colors.red),
         );
       }
     }
   }
 
   Future<String?> _selectDocumentType(BuildContext context) {
-    const types = <(String, String, IconData)>[
-      ('registry', 'Registry', Icons.assignment),
-      ('payment_receipt', 'Payment Receipt', Icons.receipt_long),
-      ('id_proof', 'ID Proof', Icons.badge),
-      ('agreement', 'Agreement', Icons.description),
-      ('general', 'General', Icons.folder),
+    final l10n = AppLocalizations.of(context);
+    final types = <(String, String, IconData)>[
+      ('registry', l10n.registryLabel, Icons.assignment),
+      ('payment_receipt', l10n.agentDocsTypePaymentReceipt, Icons.receipt_long),
+      ('id_proof', l10n.agentDocsTypeIdProof, Icons.badge),
+      ('agreement', l10n.docTypeAgreement, Icons.description),
+      ('general', l10n.agentDocsTypeGeneral, Icons.folder),
     ];
     return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Document Type'),
+        title: Text(l10n.documentType),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -335,10 +347,11 @@ class AgentDocumentsPage extends ConsumerWidget {
   }
 
   Widget _buildDocumentCard(BuildContext context, Map<String, dynamic> doc) {
+    final l10n = AppLocalizations.of(context);
     // `documents` table has no title/status/created_at columns — map the
     // real ones (document_number/type, verification_status, uploaded_on).
-    final title = (doc['title'] ?? doc['document_number'] ?? doc['type'] ?? 'Untitled Document').toString();
-    final type = (doc['document_type'] ?? doc['type'] ?? 'Document').toString();
+    final title = (doc['title'] ?? doc['document_number'] ?? doc['type'] ?? l10n.agentDocsUntitled).toString();
+    final type = (doc['document_type'] ?? doc['type'] ?? l10n.agentDocsTypeFallback).toString();
     final status = (doc['status'] ?? doc['verification_status'] ?? 'draft').toString();
     final createdAt = (doc['created_at'] ?? doc['uploaded_on'] ?? '').toString();
     final fileSize = doc['file_size']?.toString() ?? '';
@@ -372,27 +385,27 @@ class AgentDocumentsPage extends ConsumerWidget {
     switch (status.toLowerCase()) {
       case 'active':
         statusColor = AppTheme.successColor;
-        statusLabel = 'Active';
+        statusLabel = l10n.activeLabel;
         break;
       case 'pending':
         statusColor = AppTheme.warningColor;
-        statusLabel = 'Pending';
+        statusLabel = l10n.pendingStatus;
         break;
       case 'verified':
         statusColor = AppTheme.successColor;
-        statusLabel = 'Verified';
+        statusLabel = l10n.agentDocsStatusVerified;
         break;
       case 'rejected':
         statusColor = Colors.red;
-        statusLabel = 'Rejected';
+        statusLabel = l10n.agentDocsStatusRejected;
         break;
       case 'expired':
         statusColor = Colors.red;
-        statusLabel = 'Expired';
+        statusLabel = l10n.expired;
         break;
       case 'draft':
         statusColor = AppTheme.infoColor;
-        statusLabel = 'Draft';
+        statusLabel = l10n.agentDocsStatusDraft;
         break;
       default:
         statusColor = Colors.grey;
@@ -468,7 +481,7 @@ class AgentDocumentsPage extends ConsumerWidget {
                 Icon(Icons.calendar_today_rounded, size: 14, color: Colors.grey[600]),
                 const SizedBox(width: 6),
                 Text(
-                  'Created: ${_formatDate(createdAt)}',
+                  l10n.agentDocsCreated(_formatDate(createdAt)),
                   style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),
               ],
@@ -481,7 +494,7 @@ class AgentDocumentsPage extends ConsumerWidget {
                 Icon(Icons.data_object_rounded, size: 14, color: Colors.grey[600]),
                 const SizedBox(width: 6),
                 Text(
-                  'Size: $_formatFileSize(fileSize)',
+                  l10n.agentDocsSize(_formatFileSize(fileSize)),
                   style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),
               ],
@@ -496,7 +509,7 @@ class AgentDocumentsPage extends ConsumerWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => _viewDocument(context, doc),
                     icon: const Icon(Icons.visibility_rounded, size: 16),
-                    label: const Text('View'),
+                    label: Text(l10n.viewAction),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.primaryColor,
                       side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.5)),
@@ -512,7 +525,7 @@ class AgentDocumentsPage extends ConsumerWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => _downloadDocument(context, doc),
                     icon: const Icon(Icons.download_rounded, size: 16),
-                    label: const Text('Download'),
+                    label: Text(l10n.downloadAction),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.primaryColor,
                       side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.5)),
@@ -528,7 +541,7 @@ class AgentDocumentsPage extends ConsumerWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => _shareDocument(context, doc),
                     icon: const Icon(Icons.share_rounded, size: 16),
-                    label: const Text('Share'),
+                    label: Text(l10n.share),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.infoColor,
                       side: BorderSide(color: AppTheme.infoColor.withValues(alpha: 0.5)),
@@ -568,11 +581,12 @@ class AgentDocumentsPage extends ConsumerWidget {
   /// (owner+tenant scoped). Returns a temp File, or null with an
   /// honest SnackBar already shown.
   Future<File?> _fetchDocumentFile(BuildContext context, Map<String, dynamic> doc) async {
+    final l10n = AppLocalizations.of(context);
     final id = int.tryParse('${doc['id'] ?? ''}');
     if (id == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('This document cannot be opened from the app yet'),
+        SnackBar(
+          content: Text(l10n.agentDocsCannotOpen),
           backgroundColor: AppTheme.infoColor,
         ),
       );
@@ -584,7 +598,7 @@ class AgentDocumentsPage extends ConsumerWidget {
       final result = await api.downloadAgentDocument(id);
       final bytes = result['bytes'];
       if (bytes is! List<int> || bytes.isEmpty) {
-        throw Exception('Empty document file');
+        throw Exception(l10n.agentDocsEmptyFile);
       }
       final url = doc['url']?.toString() ?? '';
       final ext = url.contains('.') ? url.split('.').last : 'bin';
@@ -595,7 +609,9 @@ class AgentDocumentsPage extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not download document: $e'), backgroundColor: Colors.red),
+          SnackBar(
+              content: Text(l10n.agentDocsDownloadFailed('$e')),
+              backgroundColor: Colors.red),
         );
       }
       return null;
@@ -608,7 +624,9 @@ class AgentDocumentsPage extends ConsumerWidget {
     final launched = await launchUrl(Uri.file(file.path), mode: LaunchMode.externalApplication);
     if (!launched && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No app available to open this file'), backgroundColor: Colors.red),
+        SnackBar(
+            content: Text(AppLocalizations.of(context).agentDocsNoApp),
+            backgroundColor: Colors.red),
       );
     }
   }
@@ -621,21 +639,25 @@ class AgentDocumentsPage extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save document: $e'), backgroundColor: Colors.red),
+          SnackBar(
+              content: Text(
+                  AppLocalizations.of(context).agentDocsSaveFailed('$e')),
+              backgroundColor: Colors.red),
         );
       }
     }
   }
 
   Future<void> _shareDocument(BuildContext context, Map<String, dynamic> doc) async {
-    final title = (doc['title'] ?? doc['document_number'] ?? doc['type'] ?? 'Document').toString();
-    final type = (doc['document_type'] ?? doc['type'] ?? 'Document').toString();
+    final l10n = AppLocalizations.of(context);
+    final title = (doc['title'] ?? doc['document_number'] ?? doc['type'] ?? l10n.agentDocsTypeFallback).toString();
+    final type = (doc['document_type'] ?? doc['type'] ?? l10n.agentDocsTypeFallback).toString();
     final createdAt = (doc['created_at'] ?? doc['uploaded_on'] ?? '').toString();
     final buffer = StringBuffer()
       ..writeln('📄 $title')
-      ..writeln('Type: $type');
+      ..writeln(l10n.agentDocsShareType(type));
     if (createdAt.isNotEmpty) {
-      buffer.writeln('Created: $createdAt');
+      buffer.writeln(l10n.agentDocsCreated(createdAt));
     }
     // No static file URL in share text: documents are served only via
     // the authenticated download endpoint now.
@@ -648,7 +670,7 @@ class AgentDocumentsPage extends ConsumerWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not open share sheet: $e'),
+          content: Text(l10n.agentDocsShareFailed('$e')),
           backgroundColor: Colors.red,
         ),
       );

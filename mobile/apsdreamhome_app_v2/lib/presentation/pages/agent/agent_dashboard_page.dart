@@ -3,6 +3,7 @@ import '../leads/lead_details_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../data/repositories/mlm_repository.dart';
@@ -26,7 +27,7 @@ class AgentDashboardPage extends ConsumerWidget {
         data: (user) {
           if (user == null) {
             return AppWidgets.errorWidget(
-              message: 'User not found',
+              message: AppLocalizations.of(context).agentUserNotFound,
               onRetry: () => ref.refresh(currentUserDataProvider),
             );
           }
@@ -42,6 +43,7 @@ class AgentDashboardPage extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref, User user) {
+    final l10n = AppLocalizations.of(context);
     final leadRepo = ref.watch(leadRepositoryProvider);
     final commissionAsync = ref.watch(mlmSummaryProvider);
 
@@ -68,8 +70,8 @@ class AgentDashboardPage extends ConsumerWidget {
           // Today's Follow-ups
           SliverToBoxAdapter(
             child: AppWidgets.sectionHeader(
-              title: 'Recent Leads',
-              subtitle: 'Your latest assigned leads',
+              title: l10n.agentDashRecentLeads,
+              subtitle: l10n.agentDashRecentLeadsSubtitle,
               onSeeAll: () => context.push('/agent/leads'),
             ),
           ),
@@ -85,6 +87,7 @@ class AgentDashboardPage extends ConsumerWidget {
   }
 
   Widget _buildAppBar(BuildContext context, User user) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
@@ -183,17 +186,20 @@ class AgentDashboardPage extends ConsumerWidget {
                 children: [
                   const Icon(Icons.star_outline, color: Colors.white),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Agent Status',
-                          style: TextStyle(color: Colors.white70, fontSize: 12),
+                          l10n.agentDashAgentStatus,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                          ),
                         ),
                         Text(
-                          'Active • Handling leads professionally',
-                          style: TextStyle(
+                          l10n.agentDashActiveHandling,
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
@@ -211,9 +217,9 @@ class AgentDashboardPage extends ConsumerWidget {
                       color: AppTheme.successColor,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Text(
-                      'Online',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.online,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -234,29 +240,30 @@ class AgentDashboardPage extends ConsumerWidget {
     WidgetRef ref,
     AsyncValue<MlmSummary> commissionAsync,
   ) {
+    final l10n = AppLocalizations.of(context);
     return commissionAsync.when(
       data: (summary) {
         final stats = [
           {
-            'title': 'Total Earnings',
+            'title': l10n.agentDashTotalEarnings,
             'amount': summary.totalEarnings,
             'icon': Icons.account_balance_wallet_outlined,
             'color': AppTheme.primaryColor,
           },
           {
-            'title': 'Pending Payout',
+            'title': l10n.agentDashPendingPayout,
             'amount': summary.currentBalance,
             'icon': Icons.pending_actions_outlined,
             'color': AppTheme.warningColor,
           },
           {
-            'title': 'This Month',
+            'title': l10n.agentDashThisMonth,
             'amount': summary.thisMonthEarnings,
             'icon': Icons.calendar_month,
             'color': AppTheme.accentColor,
           },
           {
-            'title': 'Active Referrals',
+            'title': l10n.agentDashActiveReferrals,
             'count': summary.activeReferrals,
             'icon': Icons.people_outline,
             'color': AppTheme.successColor,
@@ -354,28 +361,29 @@ class AgentDashboardPage extends ConsumerWidget {
   }
 
   Widget _buildQuickActions(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final actions = [
       {
         'icon': Icons.view_kanban_outlined,
-        'label': 'Lead Board',
+        'label': l10n.agentDashLeadBoard,
         'route': '/agent/leads',
         'color': AppTheme.primaryColor,
       },
       {
         'icon': Icons.local_shipping_outlined,
-        'label': 'Pipeline',
+        'label': l10n.agentDashPipeline,
         'route': '/agent/deals',
         'color': AppTheme.secondaryColor,
       },
       {
         'icon': Icons.monetization_on_outlined,
-        'label': 'Earnings',
+        'label': l10n.agentDashEarnings,
         'route': '/agent/commissions',
         'color': AppTheme.successColor,
       },
       {
         'icon': Icons.person_add_outlined,
-        'label': 'Add Lead',
+        'label': l10n.agentDashAddLead,
         'route': '/agent/leads/create',
         'color': AppTheme.warningColor,
       },
@@ -384,49 +392,49 @@ class AgentDashboardPage extends ConsumerWidget {
     final moreActions = [
       {
         'icon': Icons.emoji_events_outlined,
-        'label': 'Leaderboard',
+        'label': l10n.agentDashLeaderboard,
         'route': '/agent/leaderboard',
         'color': AppTheme.warningColor,
       },
       {
         'icon': Icons.account_balance_wallet_outlined,
-        'label': 'Wallet',
+        'label': l10n.agentDashWallet,
         'route': '/agent/wallet',
         'color': AppTheme.successColor,
       },
       {
         'icon': Icons.military_tech_outlined,
-        'label': 'Rank',
+        'label': l10n.agentDashRank,
         'route': '/agent/rank-progress',
         'color': AppTheme.secondaryColor,
       },
       {
         'icon': Icons.analytics_outlined,
-        'label': 'Analytics',
+        'label': l10n.agentDashAnalytics,
         'route': '/agent/analytics',
         'color': AppTheme.primaryColor,
       },
       {
         'icon': Icons.calendar_month_outlined,
-        'label': 'Bookings',
+        'label': l10n.agentDashBookings,
         'route': '/agent/bookings',
         'color': AppTheme.infoColor,
       },
       {
         'icon': Icons.description_outlined,
-        'label': 'Documents',
+        'label': l10n.agentDashDocuments,
         'route': '/agent/documents',
         'color': AppTheme.accentColor,
       },
       {
         'icon': Icons.flag_outlined,
-        'label': 'Follow-ups',
+        'label': l10n.agentDashFollowUps,
         'route': '/agent/follow-ups',
         'color': AppTheme.errorColor,
       },
       {
         'icon': Icons.sms_outlined,
-        'label': 'Quick Send',
+        'label': l10n.agentDashQuickSend,
         'route': '/quick-send',
         'color': const Color(0xFF0D9488),
       },
@@ -435,37 +443,37 @@ class AgentDashboardPage extends ConsumerWidget {
     final thirdActions = [
       {
         'icon': Icons.home_work_outlined,
-        'label': 'Properties',
+        'label': l10n.agentDashProperties,
         'route': '/agent/properties',
         'color': AppTheme.successColor,
       },
       {
         'icon': Icons.location_on_outlined,
-        'label': 'Site Visits',
+        'label': l10n.agentDashSiteVisits,
         'route': '/agent/site-visits',
         'color': AppTheme.secondaryColor,
       },
       {
         'icon': Icons.groups_outlined,
-        'label': 'My Team',
+        'label': l10n.agentDashMyTeam,
         'route': '/agent/my-team',
         'color': AppTheme.primaryColor,
       },
       {
         'icon': Icons.military_tech_outlined,
-        'label': 'Rank',
+        'label': l10n.agentDashRank,
         'route': '/agent/rank-progress',
         'color': AppTheme.warningColor,
       },
       {
         'icon': Icons.local_offer_outlined,
-        'label': 'Offers',
+        'label': l10n.agentDashOffers,
         'route': '/agent/offers',
         'color': AppTheme.errorColor,
       },
       {
         'icon': Icons.payments_outlined,
-        'label': 'Salary',
+        'label': l10n.agentDashSalary,
         'route': '/agent/salary',
         'color': AppTheme.successColor,
       },
@@ -474,43 +482,43 @@ class AgentDashboardPage extends ConsumerWidget {
     final fourthActions = [
       {
         'icon': Icons.point_of_sale_outlined,
-        'label': 'Collections',
+        'label': l10n.agentDashCollections,
         'route': '/agent/collections',
         'color': const Color(0xFF065F46),
       },
       {
         'icon': Icons.account_balance_wallet_outlined,
-        'label': 'EMI Collect',
+        'label': l10n.agentDashEmiCollect,
         'route': '/agent/emi-collection',
         'color': const Color(0xFF0F766E),
       },
       {
         'icon': Icons.handshake_outlined,
-        'label': 'CRM',
+        'label': l10n.agentDashCrm,
         'route': '/agent/crm',
         'color': const Color(0xFF7C3AED),
       },
       {
         'icon': Icons.badge_outlined,
-        'label': 'ID Card',
+        'label': l10n.agentDashIdCard,
         'route': '/associate/id-card',
         'color': const Color(0xFF0B194C),
       },
       {
         'icon': Icons.folder_shared_outlined,
-        'label': 'Customer Docs',
+        'label': l10n.agentDashCustomerDocs,
         'route': '/associate/customer-documents',
         'color': const Color(0xFF0D9488),
       },
       {
         'icon': Icons.flag_outlined,
-        'label': 'Complaints',
+        'label': l10n.agentDashComplaints,
         'route': '/associate/complaints',
         'color': const Color(0xFFB45309),
       },
       {
         'icon': Icons.swap_horiz,
-        'label': 'Change Sponsor',
+        'label': l10n.agentDashChangeSponsor,
         'route': '/change-sponsor',
         'color': const Color(0xFFB45309),
       },
@@ -519,19 +527,19 @@ class AgentDashboardPage extends ConsumerWidget {
     final fifthActions = [
       {
         'icon': Icons.emoji_events_outlined,
-        'label': 'Bonanza',
+        'label': l10n.agentDashBonanza,
         'route': '/associate/bonanza-races',
         'color': const Color(0xFFD97706),
       },
       {
         'icon': Icons.image_outlined,
-        'label': 'Posters',
+        'label': l10n.agentDashPosters,
         'route': '/associate/marketing-posters',
         'color': const Color(0xFF9333EA),
       },
       {
         'icon': Icons.receipt_long_outlined,
-        'label': 'TDS Desk',
+        'label': l10n.agentDashTdsDesk,
         'route': '/associate/tds',
         'color': const Color(0xFF475569),
       },
@@ -579,7 +587,7 @@ class AgentDashboardPage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Quick Actions',
+            l10n.agentDashQuickActions,
             style: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -604,6 +612,7 @@ class AgentDashboardPage extends ConsumerWidget {
     WidgetRef ref,
     LeadRepository leadRepo,
   ) {
+    final l10n = AppLocalizations.of(context);
     return FutureBuilder<List<LeadModel>>(
       future: leadRepo.getMyLeads(),
       builder: (context, snapshot) {
@@ -630,8 +639,8 @@ class AgentDashboardPage extends ConsumerWidget {
 
         if (snapshot.hasError) {
           return AppWidgets.emptyState(
-            title: 'Could not load leads',
-            subtitle: 'Pull to refresh or try again later',
+            title: l10n.agentDashCouldNotLoadLeads,
+            subtitle: l10n.agentDashPullToRefresh,
             icon: Icons.error_outline,
           );
         }
@@ -639,11 +648,11 @@ class AgentDashboardPage extends ConsumerWidget {
         final leads = snapshot.data ?? [];
         if (leads.isEmpty) {
           return AppWidgets.emptyState(
-            title: 'No leads yet',
-            subtitle: 'Start by adding your first lead or check back later',
+            title: l10n.agentDashNoLeadsYet,
+            subtitle: l10n.agentDashStartAddingLead,
             icon: Icons.person_add_outlined,
             onAction: () => context.push('/agent/leads/create'),
-            actionLabel: 'Add Lead',
+            actionLabel: l10n.agentDashAddLead,
           );
         }
 

@@ -250,17 +250,17 @@ class ToolsHubPage extends StatelessWidget {
   Widget _buildHeader(BuildContext context) {
     return Column(
       children: [
-        GestureDetector(
-          onTap: () => context.pop(),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: IconButton(
+              tooltip: 'Back',
+              onPressed: () => context.pop(),
+              icon: const Icon(
                 Icons.arrow_back,
                 color: AppTheme.primaryColor,
                 size: 22,
@@ -395,49 +395,51 @@ class ToolsHubPage extends StatelessWidget {
           itemCount: category.tools.length,
           itemBuilder: (context, index) {
             final tool = category.tools[index];
-            return GestureDetector(
-              onTap: () => context.push(tool.route),
-              child: GlassCard(
-                padding: const EdgeInsets.all(14),
-                opacity: 0.08,
-                blur: 6,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(tool.icon, color: category.color, size: 24),
-                    const SizedBox(height: 8),
-                    Text(
-                      tool.title,
-                      style: const TextStyle(
-                        color: AppTheme.textPrimaryLight,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      tool.description,
-                      style: TextStyle(
-                        color: Colors.black.withValues(alpha: 0.5),
-                        fontSize: 11,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        const Spacer(),
-                        Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          color: Colors.black.withValues(alpha: 0.4),
-                          size: 14,
+            return MergeSemantics(
+              child: GestureDetector(
+                onTap: () => context.push(tool.route),
+                child: GlassCard(
+                  padding: const EdgeInsets.all(14),
+                  opacity: 0.08,
+                  blur: 6,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(tool.icon, color: category.color, size: 24),
+                      const SizedBox(height: 8),
+                      Text(
+                        tool.title,
+                        style: const TextStyle(
+                          color: AppTheme.textPrimaryLight,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
                         ),
-                      ],
-                    ),
-                  ],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        tool.description,
+                        style: TextStyle(
+                          color: Colors.black.withValues(alpha: 0.5),
+                          fontSize: 11,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const Spacer(),
+                      Row(
+                        children: [
+                          const Spacer(),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: Colors.black.withValues(alpha: 0.4),
+                            size: 14,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
