@@ -324,6 +324,7 @@ import '../../presentation/pages/customer/customer_transactions_page.dart';
 import '../../presentation/pages/customer/pmay_checker_page.dart';
 import '../../presentation/pages/customer/customer_nominee_sheet_page.dart';
 import '../../presentation/pages/customer/customer_insurance_claims_page.dart';
+import '../../presentation/pages/customer/customer_dues_page.dart';
 import '../../presentation/pages/customer/prepayment_calculator_page.dart';
 import '../../presentation/pages/common/wallet_hub_page.dart';
 import '../../presentation/pages/common/bank_accounts_page.dart';
@@ -1006,6 +1007,10 @@ isDisclaimer ||
       GoRoute(
         path: '/nominee-sheet',
         builder: (context, state) => const CustomerNomineeSheetPage(),
+      ),
+      GoRoute(
+        path: '/my-dues',
+        builder: (context, state) => const CustomerDuesPage(),
       ),
       GoRoute(
         path: '/insurance-claims',

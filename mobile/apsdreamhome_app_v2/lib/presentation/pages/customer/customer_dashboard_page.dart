@@ -659,6 +659,12 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
           () => context.push('/wallet'),
         ),
         _buildActionTile(
+          Icons.receipt_long_rounded,
+          'My\nDues',
+          AppTheme.goldColor,
+          () => context.push('/my-dues'),
+        ),
+        _buildActionTile(
           Icons.event_note_rounded,
           'Follow-\nups',
           AppTheme.accentColor,

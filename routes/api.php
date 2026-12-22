@@ -1650,6 +1650,10 @@ $router->get('/api/v2/mobile/property-tax/rates', 'Api\PropertyTaxController@get
 $router->get('/api/v2/mobile/property-tax/search', 'Api\PropertyTaxController@search');
 $router->get('/api/v2/mobile/property-tax/states', 'Api\PropertyTaxController@getStates');
 
+// --- Customer dues API (mobile): property tax + society maintenance, read-only ---
+$router->get('/api/v2/mobile/customer/tax-dues', 'Api\MobileUserApiController@getTaxDues')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/customer/society-dues', 'Api\MobileUserApiController@getSocietyDues')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+
 // --- Landmarks & Neighborhood API (mobile) ---
 $router->get('/api/v2/mobile/landmarks/nearby', 'Api\LandmarksApiController@nearby');
 $router->get('/api/v2/mobile/landmarks/list', 'Api\LandmarksApiController@list');

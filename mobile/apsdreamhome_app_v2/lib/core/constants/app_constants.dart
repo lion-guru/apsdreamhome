@@ -268,6 +268,10 @@ class AppConstants {
   static const String demandLettersEndpoint = '/demand-letters';
   static const String demandLetterDetailSuffix = '/';
 
+  // Customer Dues (property tax + society maintenance, read-only)
+  static const String customerTaxDuesEndpoint = '/customer/tax-dues';
+  static const String customerSocietyDuesEndpoint = '/customer/society-dues';
+
   // Construction Progress & Material Inventory (Phase 6)
   static const String constructionColoniesEndpoint = '/construction/colonies';
   static const String constructionMilestonesSuffix = '/milestones';

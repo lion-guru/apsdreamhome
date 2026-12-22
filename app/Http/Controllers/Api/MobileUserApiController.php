@@ -7648,4 +7648,179 @@ class MobileUserApiController extends BaseController
             echo json_encode(['success' => false, 'error' => 'Failed to submit blog post']);
         }
     }
+
+    // ============================================================
+    // Customer dues (property tax + society maintenance) - read-only
+    // Mirrors the web truth: Front\PropertyTaxController::myDues() and
+    // Front\CustomerInsightsController::societyDues().
+    // ============================================================
+
+    /**
+     * GET /api/v2/mobile/customer/tax-dues
+     *
+     * The caller's own property tax assessments and payments with
+     * assessed / paid / outstanding totals. SELECT only, no writes.
+     *
+     * property_tax_assessments has no customer_id: ownership is proven via
+     * plot_bookings / bookings / plots.customer_id against property_id
+     * (same EXISTS clauses as the web page). Payments carry customer_id
+     * and booking_id directly.
+     */
+    public function getTaxDues() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            $tid = (int)$this->tenantId();
+
+            $tenantWhereA = '';
+            $tenantParamsA = [];
+            if ($tid > 1) {
+                $tenantWhereA = ' AND a.tenant_id = ?';
+                $tenantParamsA = [$tid];
+            }
+            $assessments = $this->db->fetchAll(
+                "SELECT a.id, a.property_id, a.assessment_year, a.property_type,
+                        a.built_up_area_sqft, a.land_area_sqft, a.tax_rate_applied,
+                        a.annual_tax_amount, a.rebate_amount, a.penalty_amount,
+                        a.total_due, a.paid_amount, a.balance_due, a.status,
+                        a.due_date, a.paid_at, a.payment_ref,
+                        p.plot_number, p.block, c.name AS colony_name
+                 FROM property_tax_assessments a
+                 LEFT JOIN plots p ON p.id = a.property_id
+                 LEFT JOIN colonies c ON c.id = p.colony_id
+                 WHERE 1 = 1{$tenantWhereA}
+                   AND (
+                        EXISTS (
+                            SELECT 1 FROM plot_bookings pb
+                            WHERE pb.plot_id = a.property_id
+                              AND (pb.customer_id = ? OR pb.user_id = ?)
+                        )
+                        OR EXISTS (
+                            SELECT 1 FROM bookings b
+                            WHERE b.plot_id = a.property_id
+                              AND (b.customer_id = ? OR b.user_id = ?)
+                        )
+                        OR EXISTS (
+                            SELECT 1 FROM plots p2
+                            WHERE p2.id = a.property_id
+                              AND p2.customer_id = ?
+                        )
+                   )
+                 ORDER BY a.assessment_year DESC, a.due_date ASC, a.id DESC",
+                array_merge($tenantParamsA, [$userId, $userId, $userId, $userId, $userId])
+            ) ?: [];
+
+            $tenantWhereP = '';
+            $tenantParamsP = [];
+            if ($tid > 1) {
+                $tenantWhereP = ' AND pp.tenant_id = ?';
+                $tenantParamsP = [$tid];
+            }
+            $payments = $this->db->fetchAll(
+                "SELECT pp.id, pp.tax_master_id, pp.plot_id, pp.booking_id,
+                        pp.payment_date, pp.payment_mode,
+                        pp.base_tax_paid, pp.penalty_paid, pp.interest_paid,
+                        pp.rebate_availed, pp.total_paid,
+                        pp.receipt_number, pp.receipt_date, pp.status,
+                        p.plot_number, p.block, c.name AS colony_name,
+                        tm.assessment_year AS master_assessment_year,
+                        tm.tax_type AS master_tax_type,
+                        tm.net_tax_amount AS master_net_tax_amount
+                 FROM property_tax_payments pp
+                 LEFT JOIN property_tax_master tm ON tm.id = pp.tax_master_id
+                 LEFT JOIN plots p ON p.id = pp.plot_id
+                 LEFT JOIN colonies c ON c.id = p.colony_id
+                 WHERE 1 = 1{$tenantWhereP}
+                   AND (
+                        pp.customer_id = ?
+                        OR EXISTS (
+                            SELECT 1 FROM plot_bookings pb
+                            WHERE pb.id = pp.booking_id
+                              AND (pb.customer_id = ? OR pb.user_id = ?)
+                        )
+                   )
+                 ORDER BY pp.payment_date DESC, pp.id DESC",
+                array_merge($tenantParamsP, [$userId, $userId, $userId])
+            ) ?: [];
+
+            // Totals are footed from the rows actually displayed, exactly
+            // like the web desk (assessments carry paid_amount/balance_due).
+            $totalAssessed = 0.00;
+            $totalPaid = 0.00;
+            $totalOutstanding = 0.00;
+            foreach ($assessments as $a) {
+                $totalAssessed += (float)($a['total_due'] ?? 0);
+                $totalPaid += (float)($a['paid_amount'] ?? 0);
+                $totalOutstanding += (float)($a['balance_due'] ?? 0);
+            }
+
+            $this->jsonResponse([
+                'success' => true,
+                'data' => [
+                    'assessments' => $assessments,
+                    'payments' => $payments,
+                    'totals' => [
+                        'assessed' => round($totalAssessed, 2),
+                        'paid' => round($totalPaid, 2),
+                        'outstanding' => round($totalOutstanding, 2),
+                    ],
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Tax Dues');
+        }
+    }
+
+    /**
+     * GET /api/v2/mobile/customer/society-dues
+     *
+     * The caller's society maintenance dues (last 36 bills) with
+     * outstanding / paid totals. SELECT only, no writes; billing and
+     * payment recording happen in the existing web/admin flows.
+     */
+    public function getSocietyDues() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            $tid = (int)$this->tenantId();
+            $tidSql = $tid > 1 ? ' AND d.tenant_id = ?' : '';
+            $params = [$userId];
+            if ($tid > 1) {
+                $params[] = $tid;
+            }
+
+            $dues = $this->db->fetchAll(
+                "SELECT d.bill_month, d.bill_year, d.base_amount, d.water_charges, d.security_charges,
+                        d.other_charges, d.total_due, d.paid_amount, d.status, d.due_date, d.paid_at,
+                        c.name AS colony_name
+                 FROM maintenance_dues d
+                 LEFT JOIN colonies c ON c.id = d.colony_id
+                 WHERE d.customer_id = ?{$tidSql}
+                 ORDER BY d.bill_year DESC, d.bill_month DESC LIMIT 36",
+                $params
+            ) ?: [];
+
+            $totals = $this->db->fetchOne(
+                "SELECT COALESCE(SUM(CASE WHEN status = 'pending' THEN total_due ELSE 0 END), 0) AS outstanding,
+                        COALESCE(SUM(paid_amount), 0) AS paid_total
+                 FROM maintenance_dues WHERE customer_id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""),
+                $params
+            ) ?: [];
+
+            $this->jsonResponse([
+                'success' => true,
+                'data' => [
+                    'dues' => $dues,
+                    'totals' => [
+                        'outstanding' => round((float)($totals['outstanding'] ?? 0), 2),
+                        'paid_total' => round((float)($totals['paid_total'] ?? 0), 2),
+                    ],
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Society Dues');
+        }
+    }
 }
