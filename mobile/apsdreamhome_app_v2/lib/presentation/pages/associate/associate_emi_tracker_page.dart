@@ -7,6 +7,7 @@ import '../../../core/services/api_service.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/connectivity_provider.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../widgets/app_widgets.dart';
 import '../../widgets/glass_card.dart';
 
@@ -26,7 +27,7 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
         data: (user) {
           if (user == null) {
             return AppWidgets.errorWidget(
-              message: 'User not found',
+              message: AppLocalizations.of(context).assocEmiUserNotFound,
               onRetry: () => ref.refresh(currentUserDataProvider),
             );
           }
@@ -109,8 +110,9 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
   }
 
   Widget _buildOfflineBanner(BuildContext context, Map<String, dynamic> cacheInfo) {
+    final l10n = AppLocalizations.of(context);
     final hasCache = cacheInfo['hasData'] == true;
-    final count = cacheInfo['count'] ?? 0;
+    final count = (cacheInfo['count'] as num?)?.toInt() ?? 0;
     
     return Container(
       margin: const EdgeInsets.all(16),
@@ -129,7 +131,7 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'You\'re offline',
+                  l10n.assocEmiOfflineTitle,
                   style: TextStyle(
                     color: Colors.orange.shade800,
                     fontWeight: FontWeight.w700,
@@ -138,8 +140,8 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
                 ),
                 Text(
                   hasCache
-                      ? 'Showing $count cached EMI records. Will sync when online.'
-                      : 'No cached data available. Connect to internet to load.',
+                      ? l10n.assocEmiOfflineCached(count)
+                      : l10n.assocEmiOfflineNoCache,
                   style: TextStyle(
                     color: Colors.orange.shade700,
                     fontSize: 11,
@@ -154,10 +156,11 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
   }
 
   Widget _buildStaleBanner(BuildContext context, Map<String, dynamic> cacheInfo) {
+    final l10n = AppLocalizations.of(context);
     final timestamp = cacheInfo['timestamp'] as String?;
     final formattedTime = timestamp != null 
         ? DateTime.parse(timestamp).toLocal().toString().split('.')[0]
-        : 'unknown time';
+        : l10n.assocEmiUnknownTime;
     
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -173,7 +176,7 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Showing cached data from $formattedTime. Pull to refresh.',
+              l10n.assocEmiStaleBanner(formattedTime),
               style: TextStyle(
                 color: Colors.blue.shade800,
                 fontSize: 12,
@@ -186,10 +189,11 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
   }
 
   Widget _buildCacheIndicator(BuildContext context, OfflineEmiResult result) {
+    final l10n = AppLocalizations.of(context);
     final timestamp = result.cacheTimestamp;
     final formattedTime = timestamp != null 
         ? '${timestamp.toLocal().hour.toString().padLeft(2, '0')}:${timestamp.toLocal().minute.toString().padLeft(2, '0')}'
-        : 'cached';
+        : l10n.assocEmiCachedShort;
     
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -204,7 +208,7 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
           Icon(Icons.cached_rounded, size: 14, color: Colors.grey[600]),
           const SizedBox(width: 6),
           Text(
-            'Loaded from cache at $formattedTime${result.isStale ? ' (stale)' : ''}',
+            l10n.assocEmiLoadedFromCache(formattedTime, stale: result.isStale),
             style: TextStyle(
               color: Colors.grey[600],
               fontSize: 11,
@@ -217,6 +221,7 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
@@ -244,14 +249,14 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'EMI Tracker',
+                    l10n.assocDashEmiTracker,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
                         ),
                   ),
                   Text(
-                    'Customer EMIs — upcoming & overdue',
+                    l10n.assocEmiSubtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white.withValues(alpha: 0.8),
                         ),
@@ -267,6 +272,7 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
 
   Widget _buildSummaryHeader(
       BuildContext context, List<Map<String, dynamic>> emis) {
+    final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     double pending = 0;
@@ -292,9 +298,9 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _summaryItem('${emis.length}', 'Upcoming'),
-          _summaryItem('₹${_formatShort(pending)}', 'Pending'),
-          _summaryItem('$overdue', 'Overdue', highlight: overdue > 0),
+          _summaryItem('${emis.length}', l10n.assocEmiUpcoming),
+          _summaryItem('₹${_formatShort(pending)}', l10n.pendingStatus),
+          _summaryItem('$overdue', l10n.overdueShort, highlight: overdue > 0),
         ],
       ),
     );
@@ -335,7 +341,8 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
   }
 
   Widget _buildEmiCard(BuildContext context, Map<String, dynamic> emi) {
-    final customer = '${emi['customer_name'] ?? 'Customer'}';
+    final l10n = AppLocalizations.of(context);
+    final customer = '${emi['customer_name'] ?? l10n.customerFallback}';
     final plot = '${emi['plot_number'] ?? ''}';
     final bookingNo = '${emi['booking_number'] ?? ''}';
     final dueDate = '${emi['due_date'] ?? ''}';
@@ -376,7 +383,7 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  isOverdue ? 'OVERDUE' : status.toUpperCase(),
+                  isOverdue ? l10n.assocEmiOverdueBadge : status.toUpperCase(),
                   style: TextStyle(
                     color: chipColor,
                     fontWeight: FontWeight.w700,
@@ -388,7 +395,7 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           if (plot.isNotEmpty)
-            Text('Plot: $plot${bookingNo.isNotEmpty ? '  •  $bookingNo' : ''}',
+            Text(l10n.assocEmiPlotLine(plot, bookingNo),
                 style: TextStyle(color: Colors.grey[600], fontSize: 12)),
           const SizedBox(height: 8),
           Row(
@@ -399,7 +406,7 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
                   Icon(Icons.event_rounded,
                       size: 14, color: Colors.grey[600]),
                   const SizedBox(width: 4),
-                  Text('Due: $dueDate',
+                  Text(l10n.assocEmiDueLine(dueDate),
                       style: TextStyle(
                           color: isOverdue ? Colors.red : Colors.grey[700],
                           fontSize: 12,
@@ -423,6 +430,7 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -445,13 +453,14 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
                   size: 50, color: AppTheme.successColor),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'All Clear!',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+            Text(
+              l10n.assocEmiAllClear,
+              style: const TextStyle(
+                  fontWeight: FontWeight.w700, fontSize: 18),
             ),
             const SizedBox(height: 8),
             Text(
-              'No upcoming or overdue EMIs for your customers',
+              l10n.assocEmiEmptyHint,
               style: TextStyle(color: Colors.grey[600], fontSize: 14),
               textAlign: TextAlign.center,
             ),
@@ -462,10 +471,11 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
   }
 
   String _formatShort(double value) {
+    final l10n = AppLocalizations.current;
     if (value >= 10000000) {
-      return '${(value / 10000000).toStringAsFixed(2)} Cr';
+      return '${(value / 10000000).toStringAsFixed(2)} ${l10n.croreShort}';
     } else if (value >= 100000) {
-      return '${(value / 100000).toStringAsFixed(2)} L';
+      return '${(value / 100000).toStringAsFixed(2)} ${l10n.lakhShort}';
     }
     return value.toStringAsFixed(0);
   }

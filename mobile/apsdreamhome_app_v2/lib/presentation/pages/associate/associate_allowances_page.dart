@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -45,7 +46,8 @@ class _AssociateAllowancesPageState extends State<AssociateAllowancesPage> {
       final res = await _api.load();
       if (!mounted) return;
       if (res['success'] != true || res['data'] is! Map) {
-        throw Exception(res['error']?.toString() ?? 'Allowances load nahi hue');
+        throw Exception(res['error']?.toString() ??
+            AppLocalizations.current.assocAllowLoadFailedFallback);
       }
       final data = Map<String, dynamic>.from(res['data'] as Map);
       List<Map<String, dynamic>> rows(dynamic raw) => ((raw as List?) ?? const [])
@@ -71,7 +73,10 @@ class _AssociateAllowancesPageState extends State<AssociateAllowancesPage> {
   String _inr(Object? raw) {
     final value =
         raw is num ? raw.toDouble() : double.tryParse('${raw ?? ''}') ?? 0;
-    if (value >= 100000) return '₹${(value / 100000).toStringAsFixed(2)} L';
+    if (value >= 100000) {
+      return '₹${(value / 100000).toStringAsFixed(2)} '
+          '${AppLocalizations.current.lakhShort}';
+    }
     return '₹${value.toStringAsFixed(0)}';
   }
 
@@ -79,7 +84,7 @@ class _AssociateAllowancesPageState extends State<AssociateAllowancesPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Allowances'),
+        title: Text(AppLocalizations.of(context).assocDashAllowances),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -88,15 +93,16 @@ class _AssociateAllowancesPageState extends State<AssociateAllowancesPage> {
   }
 
   Widget _body() {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(l10n.errorWith('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(onPressed: _load, child: Text(l10n.retry)),
           ),
         ],
       );
@@ -118,14 +124,19 @@ class _AssociateAllowancesPageState extends State<AssociateAllowancesPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Office Support · ${_office['label'] ?? 'Leadership'}',
+              Text(
+                  l10n.assocAllowOfficeSupport(_office['label']?.toString() ??
+                      l10n.assocAllowLeadershipFallback),
                   style: const TextStyle(
                       color: Colors.white,
                       fontSize: 13,
                       fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
-              Text('Rank $_rank · ${_office['month_year'] ?? ''}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 11)),
+              Text(
+                  l10n.assocAllowRankLine(
+                      _rank, _office['month_year']?.toString() ?? ''),
+                  style: const TextStyle(
+                      color: Colors.white70, fontSize: 11)),
               const SizedBox(height: 10),
               Text(_inr(_office['allowance_amount']),
                   style: const TextStyle(
@@ -144,29 +155,37 @@ class _AssociateAllowancesPageState extends State<AssociateAllowancesPage> {
               ),
               const SizedBox(height: 6),
               Text(
-                '${_inr(_office['achieved_volume'])} / ${_inr(_office['target_volume'])} volume · ${qualified ? 'Qualified' : 'Not qualified yet'}',
+                l10n.assocAllowVolumeLine(
+                    _inr(_office['achieved_volume']),
+                    _inr(_office['target_volume']),
+                    qualified
+                        ? l10n.assocAllowQualified
+                        : l10n.assocAllowNotQualified),
                 style: const TextStyle(color: Colors.white70, fontSize: 11),
               ),
             ],
           ),
         ),
         const SizedBox(height: 14),
-        _section('Site Visits (fuel claim eligible)', _visits, (v) {
+        _section(l10n.assocAllowSiteVisits, _visits, (v) {
           final claimed = (v['already_claimed'] as num?)?.toInt() ?? 0;
           final date = v['visit_date']?.toString() ?? '';
-          return '$date · ${v['status'] ?? ''} ${claimed > 0 ? '· claimed' : ''}';
+          return l10n.assocAllowVisitLine(
+              date,
+              v['status']?.toString() ?? '',
+              claimed > 0 ? l10n.assocAllowClaimedTag : '');
         }),
         const SizedBox(height: 8),
-        _section('Past Claims', _claims, (c) {
+        _section(l10n.assocAllowPastClaims, _claims, (c) {
           final amount = c['amount'] ?? c['allowance_amount'] ?? '';
           final status = c['status'] ?? c['claim_status'] ?? '';
           final date = c['created_at']?.toString() ?? c['month_year']?.toString() ?? '';
-          return '$date · ${_inr(amount)} · $status';
+          return l10n.assocAllowClaimLine(date, _inr(amount), status.toString());
         }),
         const SizedBox(height: 12),
-        const Text(
-          'Naye office/fuel allowance claims web desk se submit hote hain - approval ke baad payout hota hai.',
-          style: TextStyle(fontSize: 11, color: Colors.black45),
+        Text(
+          l10n.assocAllowClaimsNote,
+          style: const TextStyle(fontSize: 11, color: Colors.black45),
         ),
       ],
     );
@@ -184,10 +203,10 @@ class _AssociateAllowancesPageState extends State<AssociateAllowancesPage> {
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         if (rows.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: Text('Kuch nahi hai.',
-                style: TextStyle(fontSize: 11, color: Colors.black45)),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(AppLocalizations.of(context).assocAllowEmptyRows,
+                style: const TextStyle(fontSize: 11, color: Colors.black45)),
           )
         else
           for (final row in rows)

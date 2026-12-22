@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -17,8 +18,8 @@ final associateIdCardProvider = FutureProvider<Map<String, dynamic>>((ref) async
   if (res['success'] == true && res['data'] is Map) {
     return Map<String, dynamic>.from(res['data'] as Map);
   }
-  throw Exception(
-      res['error']?.toString() ?? 'Could not load ID card. Please retry.');
+  throw Exception(res['error']?.toString() ??
+      AppLocalizations.current.assocIdLoadFailed);
 });
 
 class AssociateIdCardPage extends ConsumerStatefulWidget {
@@ -40,21 +41,22 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
       AppConstants.initBaseUrl();
       final res = await api.post('/api/v2/mobile/user/referral/activate-code');
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       if (res['success'] == true) {
         final code = ((res['data'] as Map?)?['referral_code'] ?? '').toString();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Your referral code is ready: $code'), backgroundColor: Colors.green),
+          SnackBar(content: Text(l10n.assocIdCodeReady(code)), backgroundColor: Colors.green),
         );
         ref.invalidate(associateIdCardProvider);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(res['error']?.toString() ?? 'Could not create code. Try again.'), backgroundColor: Colors.red),
+          SnackBar(content: Text(res['error']?.toString() ?? l10n.assocIdCreateCodeFallback), backgroundColor: Colors.red),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not create code: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).assocIdCreateCodeFailed('$e')), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -64,19 +66,20 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final cardAsync = ref.watch(associateIdCardProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Official Associate ID Card', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        title: Text(l10n.assocIdTitle, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
         actions: [
           IconButton(
             icon: const Icon(Icons.flip),
-            tooltip: 'Flip Card',
+            tooltip: l10n.assocIdFlipTooltip,
             onPressed: () => setState(() => _showBack = !_showBack),
           ),
         ],
@@ -84,12 +87,13 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
       body: cardAsync.when(
         data: (data) => _buildBody(context, data),
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(l10n.errorWith('$e'))),
       ),
     );
   }
 
   Widget _buildBody(BuildContext context, Map<String, dynamic> data) {
+    final l10n = AppLocalizations.of(context);
     // No invented defaults: missing server fields render blank/dash,
     // never a fabricated identity.
     final name = (data['associate_name'] ?? data['name'])?.toString() ?? '';
@@ -122,7 +126,7 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
         Center(
           child: TextButton.icon(
             icon: const Icon(Icons.touch_app, size: 16, color: Color(0xFF0B194C)),
-            label: Text(_showBack ? 'Tap to view Front side' : 'Tap card to flip to QR / Back side', style: const TextStyle(color: Color(0xFF0B194C), fontSize: 13, fontWeight: FontWeight.w600)),
+            label: Text(_showBack ? l10n.assocIdTapFront : l10n.assocIdTapBack, style: const TextStyle(color: Color(0xFF0B194C), fontSize: 13, fontWeight: FontWeight.w600)),
             onPressed: () => setState(() => _showBack = !_showBack),
           ),
         ),
@@ -140,9 +144,15 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 icon: const Icon(Icons.share),
-                label: const Text('Share on WhatsApp', style: TextStyle(fontWeight: FontWeight.w700)),
+                label: Text(l10n.netShareOnWhatsapp, style: const TextStyle(fontWeight: FontWeight.w700)),
                 onPressed: codeIssued ? () async {
-                  final text = '👋 Hello! I am *$name*, authorized real estate channel partner at *APS Dream Home Developers Gorakhpur*.\n\n🆔 Associate Code: *$code*\n🌟 Rank: *$rank*\n📞 Call/WhatsApp: $phone\n\nExplore APS Dream Home townships: https://apsdreamhome.com/ref/$code';
+                  final text = l10n.assocIdShareMessage(
+                    name,
+                    code,
+                    rank,
+                    phone,
+                    'https://apsdreamhome.com/ref/$code',
+                  );
                   final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
                   if (await canLaunchUrl(uri)) await launchUrl(uri, mode: LaunchMode.externalApplication);
                 } : null,
@@ -164,7 +174,7 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
               icon: _activatingCode
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.verified),
-              label: Text(_activatingCode ? 'Code activate ho raha hai…' : 'Activate My Referral Code', style: const TextStyle(fontWeight: FontWeight.w700)),
+              label: Text(_activatingCode ? l10n.assocIdActivating : l10n.assocIdActivateAction, style: const TextStyle(fontWeight: FontWeight.w700)),
               onPressed: _activatingCode ? null : _activateCode,
             ),
           ),
@@ -177,18 +187,18 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.verified, color: Colors.green, size: 20),
-                  SizedBox(width: 8),
-                  Text('Authorized Representation Certificate', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
+                  const Icon(Icons.verified, color: Colors.green, size: 20),
+                  const SizedBox(width: 8),
+                  Text(l10n.assocIdCertificateTitle, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
                 ],
               ),
               const SizedBox(height: 6),
               Text(
                 codeIssued
-                    ? 'This digital identity card confirms that $name ($code) is an authorized representative of APS Dream Home Developers Pvt. Ltd. Clients can verify authenticity by scanning the QR code on the reverse.'
-                    : 'Ye card referral code activate hone ke baad official verification ke liye valid hoga. Upar "Activate My Referral Code" dabayein.',
+                    ? l10n.assocIdCertificateBody(name, code)
+                    : l10n.assocIdCertificateBodyPending,
                 style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
               ),
             ],
@@ -199,6 +209,7 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
   }
 
   Widget _buildCardFront(String name, String code, String rank, String designation, String phone, String validTill, String joined, String sponsorName, String sponsorCode) {
+    final l10n = AppLocalizations.current;
     return Container(
       key: const ValueKey('front'),
       width: 340,
@@ -245,7 +256,7 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(color: const Color(0xFFD4AF37), borderRadius: BorderRadius.circular(6)),
-                      child: const Text('OFFICIAL ID', style: TextStyle(color: Color(0xFF0B194C), fontWeight: FontWeight.w900, fontSize: 9)),
+                      child: Text(l10n.assocIdOfficialBadge, style: const TextStyle(color: Color(0xFF0B194C), fontWeight: FontWeight.w900, fontSize: 9)),
                     ),
                   ],
                 ),
@@ -286,15 +297,15 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Associate Code:', style: TextStyle(color: Colors.white70, fontSize: 11)),
-                          Text(code.isNotEmpty ? code : 'Not issued yet', style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w800, fontSize: 12)),
+                          Text(l10n.assocIdAssociateCodeLabel, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                          Text(code.isNotEmpty ? code : l10n.assocIdNotIssuedYet, style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w800, fontSize: 12)),
                         ],
                       ),
                       const SizedBox(height: 4),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Mobile:', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                          Text(l10n.assocIdMobileLabel, style: const TextStyle(color: Colors.white70, fontSize: 11)),
                           Text(phone, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 11)),
                         ],
                       ),
@@ -302,7 +313,7 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Valid Till:', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                          Text(l10n.assocIdValidTillLabel, style: const TextStyle(color: Colors.white70, fontSize: 11)),
                           Text(validTill.isNotEmpty ? validTill : '—', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 11)),
                         ],
                       ),
@@ -311,7 +322,7 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Sponsor:', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                            Text(l10n.assocIdSponsorLabel, style: const TextStyle(color: Colors.white70, fontSize: 11)),
                             Flexible(
                               child: Text(
                                 sponsorCode.isNotEmpty ? '$sponsorName ($sponsorCode)' : sponsorName,
@@ -335,6 +346,7 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
   }
 
   Widget _buildCardBack(Map<String, dynamic> data, String qrUrl, String code) {
+    final l10n = AppLocalizations.current;
     return Container(
       key: const ValueKey('back'),
       width: 340,
@@ -350,9 +362,9 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
-          const Text('OFFICIAL VERIFICATION QR', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF0B194C), fontSize: 13, letterSpacing: 1.0)),
+          Text(l10n.assocIdVerificationQr, style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF0B194C), fontSize: 13, letterSpacing: 1.0)),
           const SizedBox(height: 4),
-          const Text('Scan to verify authorization & view inventory', style: TextStyle(color: Colors.grey, fontSize: 11)),
+          Text(l10n.assocIdScanToVerify, style: const TextStyle(color: Colors.grey, fontSize: 11)),
           const SizedBox(height: 16),
 
           // QR Code
@@ -361,12 +373,12 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
           else
             const Icon(Icons.qr_code_2, size: 120, color: Color(0xFF0B194C)),
           if (qrUrl.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: Text('Referral code activate hone par QR milega', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 11)),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(l10n.assocIdQrPending, textAlign: TextAlign.center, style: const TextStyle(color: Colors.grey, fontSize: 11)),
             ),
           const SizedBox(height: 8),
-          Text(code.isNotEmpty ? 'Code: $code' : 'Code: Not issued yet', style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C), fontSize: 13)),
+          Text(l10n.assocIdCodeLine(code.isNotEmpty ? code : l10n.assocIdNotIssuedYet), style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C), fontSize: 13)),
           const Divider(height: 24),
 
           // Office Address & Terms
@@ -376,7 +388,7 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
           const SizedBox(height: 4),
           const Text('Helpline: +91 92771 21112 | info@apsdreamhome.com', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 10)),
           const Spacer(),
-          const Text('Strictly non-transferable. Misuse is a punishable legal offense.', textAlign: TextAlign.center, style: TextStyle(color: Colors.redAccent, fontSize: 9, fontStyle: FontStyle.italic)),
+          Text(l10n.assocIdNonTransferable, textAlign: TextAlign.center, style: const TextStyle(color: Colors.redAccent, fontSize: 9, fontStyle: FontStyle.italic)),
         ],
       ),
     );

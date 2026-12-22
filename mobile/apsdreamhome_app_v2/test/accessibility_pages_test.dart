@@ -19,6 +19,11 @@ import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_bonan
 import 'package:apsdreamhome_app_v2/presentation/pages/property/property_auctions_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/agent/cash_drawer_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/agent/agent_collection_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/agent/agent_crm_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/agent/agent_documents_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/agent/agent_bookings_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/agent/deal_pipeline_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_workflows_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_journey_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/loan_foreclosure_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_followups_page.dart';
@@ -580,6 +585,11 @@ void main() {
         const TownshipUtilityDetailPage(type: 'water')),
     ('UserAISuggestionsPage', const UserAISuggestionsPage()),
     ('UserInquiriesPage', const UserInquiriesPage()),
+    ('AgentCRMPage', const AgentCRMPage()),
+    ('AgentDocumentsPage', const AgentDocumentsPage()),
+    ('AgentBookingsPage', const AgentBookingsPage()),
+    ('DealPipelinePage', const DealPipelinePage()),
+    ('AssociateWorkflowsPage', const AssociateWorkflowsPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();

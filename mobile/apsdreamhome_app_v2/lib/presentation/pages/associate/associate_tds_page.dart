@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -16,7 +17,9 @@ final associateTdsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   }
   // No fabricated fallback (previously invented TAN LKNA12345B and
   // ₹3.45L/₹17,250/₹3.28L balances were shown as the user's real TDS).
-  throw Exception((res['error'] ?? res['message'] ?? 'Could not load TDS details.').toString());
+  throw Exception((res['error'] ?? res['message'] ??
+          AppLocalizations.current.assocTdsLoadFailed)
+      .toString());
 });
 
 class AssociateTdsPage extends ConsumerWidget {
@@ -24,18 +27,19 @@ class AssociateTdsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final tdsAsync = ref.watch(associateTdsProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('TDS Certificates & Tax Desk', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        title: Text(l10n.assocTdsTitle, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(associateTdsProvider),
           ),
@@ -44,12 +48,13 @@ class AssociateTdsPage extends ConsumerWidget {
       body: tdsAsync.when(
         data: (data) => _buildBody(context, data),
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(l10n.errorWith('$e'))),
       ),
     );
   }
 
   Widget _buildBody(BuildContext context, Map<String, dynamic> data) {
+    final l10n = AppLocalizations.of(context);
     final summary = (data['summary'] as Map<String, dynamic>?) ?? {};
     final quarters = (data['quarterly_breakdown'] as List<dynamic>?) ?? [];
     final gross = double.tryParse('${summary['gross_commission'] ?? ''}') ?? 0;
@@ -69,7 +74,7 @@ class AssociateTdsPage extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Annual TDS Summary', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF0B194C))),
+                  Text(l10n.assocTdsSummary, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF0B194C))),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(color: const Color(0xFF0B194C), borderRadius: BorderRadius.circular(12)),
@@ -81,9 +86,9 @@ class AssociateTdsPage extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildStat('Gross Payout', '₹${gross.toStringAsFixed(0)}'),
-                  _buildStat(tdsRate != null ? 'TDS Deducted (${tdsRate.toStringAsFixed(0)}%)' : 'TDS Deducted', '₹${tds.toStringAsFixed(0)}', color: Colors.red.shade700),
-                  _buildStat('Net Received', '₹${net.toStringAsFixed(0)}', color: Colors.green.shade700),
+                  _buildStat(l10n.assocTdsGrossPayout, '₹${gross.toStringAsFixed(0)}'),
+                  _buildStat(tdsRate != null ? l10n.assocTdsDeductedRate(tdsRate.toStringAsFixed(0)) : l10n.assocTdsDeducted, '₹${tds.toStringAsFixed(0)}', color: Colors.red.shade700),
+                  _buildStat(l10n.assocTdsNetReceived, '₹${net.toStringAsFixed(0)}', color: Colors.green.shade700),
                 ],
               ),
               const Divider(height: 24),
@@ -91,13 +96,13 @@ class AssociateTdsPage extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Deductor TAN: ${data['deductor_tan']?.toString().isNotEmpty == true ? data['deductor_tan'] : 'Not configured yet'}',
+                      l10n.assocTdsDeductorTan(data['deductor_tan']?.toString().isNotEmpty == true ? data['deductor_tan'].toString() : l10n.assocTdsNotConfigured),
                       softWrap: true,
                       style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text('Section: ${data['section'] ?? '194H'}', style: TextStyle(color: Colors.grey.shade600, fontSize: 11)),
+                  Text(l10n.assocTdsSection((data['section'] ?? '194H').toString()), style: TextStyle(color: Colors.grey.shade600, fontSize: 11)),
                 ],
               )
             ],
@@ -113,12 +118,12 @@ class AssociateTdsPage extends ConsumerWidget {
             children: [
               const Icon(Icons.description_outlined, color: Color(0xFFD4AF37), size: 36),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('TRACES Form 16A Certificate', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
-                    Text('Quarterly Income Tax filing statement with digital signature', style: TextStyle(color: Colors.grey, fontSize: 11)),
+                    Text(l10n.assocTdsForm16aTitle, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
+                    Text(l10n.assocTdsForm16aSubtitle, style: const TextStyle(color: Colors.grey, fontSize: 11)),
                   ],
                 ),
               ),
@@ -137,9 +142,8 @@ class AssociateTdsPage extends ConsumerWidget {
                     // points at the web summary page. Don't dress a web
                     // page up as a download; say so plainly.
                     messenger.showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                            'Form 16A PDF finance desk se email par bheja jayega. Your TDS summary is shown above.'),
+                      SnackBar(
+                        content: Text(l10n.assocTdsForm16aNote),
                       ),
                     );
                     return;
@@ -151,11 +155,11 @@ class AssociateTdsPage extends ConsumerWidget {
                     await launchUrl(uri, mode: LaunchMode.externalApplication);
                   } else {
                     messenger.showSnackBar(
-                      const SnackBar(content: Text('Could not open the certificate link.')),
+                      SnackBar(content: Text(l10n.assocTdsCouldNotOpenLink)),
                     );
                   }
                 },
-                child: const Text('Download', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                child: Text(l10n.downloadAction, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
               )
             ],
           ),
@@ -163,7 +167,7 @@ class AssociateTdsPage extends ConsumerWidget {
         const SizedBox(height: 20),
 
         // Quarterly Breakdown
-        const Text('Quarterly TDS Deposit Breakdown', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Color(0xFF0B194C))),
+        Text(l10n.assocTdsQuarterly, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Color(0xFF0B194C))),
         const SizedBox(height: 12),
         ...quarters.map((item) {
           final q = item as Map<String, dynamic>;
@@ -187,7 +191,7 @@ class AssociateTdsPage extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        isDeposited ? 'DEPOSITED' : 'IN PROGRESS',
+                        isDeposited ? l10n.assocTdsDeposited : l10n.assocTdsInProgress,
                         style: TextStyle(color: isDeposited ? Colors.green.shade700 : Colors.amber.shade800, fontSize: 10, fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -197,12 +201,12 @@ class AssociateTdsPage extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Commission: ₹${double.tryParse('${q['gross'] ?? ''}')?.toStringAsFixed(0) ?? '-'}', style: TextStyle(color: Colors.grey.shade700, fontSize: 13)),
-                    Text('TDS: ₹${double.tryParse('${q['tds_deducted'] ?? ''}')?.toStringAsFixed(0) ?? '-'}', style: TextStyle(color: Colors.red.shade700, fontWeight: FontWeight.w700, fontSize: 13)),
+                    Text(l10n.assocTdsCommission(double.tryParse('${q['gross'] ?? ''}')?.toStringAsFixed(0) ?? '-'), style: TextStyle(color: Colors.grey.shade700, fontSize: 13)),
+                    Text(l10n.assocTdsTds(double.tryParse('${q['tds_deducted'] ?? ''}')?.toStringAsFixed(0) ?? '-'), style: TextStyle(color: Colors.red.shade700, fontWeight: FontWeight.w700, fontSize: 13)),
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text('Challan Ref: ${q['challan'] ?? '-'}', style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
+                Text(l10n.assocTdsChallanRef((q['challan'] ?? '-').toString()), style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
               ],
             ),
           );

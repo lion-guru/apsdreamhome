@@ -74,7 +74,7 @@ class _DealPipelinePageState extends ConsumerState<DealPipelinePage> {
             height: 56,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               itemCount: _stages.length,
               itemBuilder: (context, index) {
                 final stage = _stages[index];
@@ -121,15 +121,17 @@ class _DealPipelinePageState extends ConsumerState<DealPipelinePage> {
       body: _isLoading
           ? Center(
               child: AppWidgets.shimmerLoading(
-                child: Column(
-                  children: List.generate(5, (i) => Container(
-                    height: 90,
-                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  )),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: List.generate(5, (i) => Container(
+                      height: 90,
+                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    )),
+                  ),
                 ),
               ),
             )

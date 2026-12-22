@@ -2217,6 +2217,184 @@ class AppLocalizations {
   String get assocConsentCheckRequired => _t('assocConsentCheckRequired');
   String get assocConsentRecordFailed => _t('assocConsentRecordFailed');
 
+  // Associate portal - EMI tracker
+  String get assocEmiUserNotFound => _t('assocEmiUserNotFound');
+  String get assocEmiOfflineTitle => _t('assocEmiOfflineTitle');
+  String assocEmiOfflineCached(int count) =>
+      _t('assocEmiOfflineCached').replaceFirst('{n}', '$count');
+  String get assocEmiOfflineNoCache => _t('assocEmiOfflineNoCache');
+  String get assocEmiUnknownTime => _t('assocEmiUnknownTime');
+  String assocEmiStaleBanner(String time) =>
+      _t('assocEmiStaleBanner').replaceFirst('{t}', time);
+  String get assocEmiCachedShort => _t('assocEmiCachedShort');
+  String assocEmiLoadedFromCache(String time, {bool stale = false}) =>
+      _t(stale
+              ? 'assocEmiLoadedFromCacheStale'
+              : 'assocEmiLoadedFromCache')
+          .replaceFirst('{t}', time);
+  String get assocEmiSubtitle => _t('assocEmiSubtitle');
+  String get assocEmiUpcoming => _t('assocEmiUpcoming');
+  String get assocEmiOverdueBadge => _t('assocEmiOverdueBadge');
+  String assocEmiPlotLine(String plot, String booking) => _t(
+        booking.isEmpty ? 'assocEmiPlotLine' : 'assocEmiPlotBooking',
+      ).replaceFirst('{p}', plot).replaceFirst('{b}', booking);
+  String assocEmiDueLine(String date) =>
+      _t('assocEmiDueLine').replaceFirst('{d}', date);
+  String get assocEmiAllClear => _t('assocEmiAllClear');
+  String get assocEmiEmptyHint => _t('assocEmiEmptyHint');
+  String get lakhShort => _t('lakhShort');
+  String get croreShort => _t('croreShort');
+
+  // Associate portal - commission advances & loans
+  String get assocAdvTitle => _t('assocAdvTitle');
+  String get assocAdvRequestTitle => _t('assocAdvRequestTitle');
+  String get assocAdvRequestSubtitle => _t('assocAdvRequestSubtitle');
+  String get assocAdvAmountLabel => _t('assocAdvAmountLabel');
+  String get assocAdvTenureLabel => _t('assocAdvTenureLabel');
+  String assocAdvMonths(int n) =>
+      _t('assocAdvMonths').replaceFirst('{n}', '$n');
+  String get assocAdvPurposeLabel => _t('assocAdvPurposeLabel');
+  String get assocAdvInvalidAmount => _t('assocAdvInvalidAmount');
+  String get assocAdvSubmittedFallback => _t('assocAdvSubmittedFallback');
+  String get assocAdvRejectedFallback => _t('assocAdvRejectedFallback');
+  String get assocAdvSubmitAction => _t('assocAdvSubmitAction');
+  String get assocAdvEmergencyTitle => _t('assocAdvEmergencyTitle');
+  String get assocAdvInterestFree => _t('assocAdvInterestFree');
+  String get assocAdvMaxLimit => _t('assocAdvMaxLimit');
+  String get assocAdvAsPerReview => _t('assocAdvAsPerReview');
+  String get assocAdvTotalRecovered => _t('assocAdvTotalRecovered');
+  String get assocAdvActiveTracker => _t('assocAdvActiveTracker');
+  String assocAdvDisbursed(String amt) =>
+      _t('assocAdvDisbursed').replaceFirst('{amt}', amt);
+  String assocAdvTenureShort(String n) =>
+      _t('assocAdvTenureShort').replaceFirst('{n}', n);
+  String assocAdvRecoveredLine(String a, String b) =>
+      _t('assocAdvRecoveredLine')
+          .replaceFirst('{a}', a)
+          .replaceFirst('{b}', b);
+  String get assocAdvHistory => _t('assocAdvHistory');
+  String get assocAdvNoApplications => _t('assocAdvNoApplications');
+  String get assocAdvFallbackPurpose => _t('assocAdvFallbackPurpose');
+  String assocAdvHistoryTitle(String amt, String purpose) =>
+      _t('assocAdvHistoryTitle')
+          .replaceFirst('{amt}', amt)
+          .replaceFirst('{p}', purpose);
+  String assocAdvStatusLine(String s) =>
+      _t('assocAdvStatusLine').replaceFirst('{s}', s);
+  String get assocAdvPolicy => _t('assocAdvPolicy');
+
+  // Associate portal - allowances
+  String get assocAllowLoadFailedFallback =>
+      _t('assocAllowLoadFailedFallback');
+  String assocAllowOfficeSupport(String label) =>
+      _t('assocAllowOfficeSupport').replaceFirst('{label}', label);
+  String get assocAllowLeadershipFallback =>
+      _t('assocAllowLeadershipFallback');
+  String assocAllowRankLine(String rank, String period) =>
+      _t('assocAllowRankLine')
+          .replaceFirst('{r}', rank)
+          .replaceFirst('{m}', period);
+  String assocAllowVolumeLine(
+    String achieved,
+    String target,
+    String status,
+  ) =>
+      _t('assocAllowVolumeLine')
+          .replaceFirst('{a}', achieved)
+          .replaceFirst('{t}', target)
+          .replaceFirst('{s}', status);
+  String get assocAllowQualified => _t('assocAllowQualified');
+  String get assocAllowNotQualified => _t('assocAllowNotQualified');
+  String get assocAllowSiteVisits => _t('assocAllowSiteVisits');
+  String assocAllowVisitLine(String date, String status, String claimed) =>
+      _t('assocAllowVisitLine')
+          .replaceFirst('{d}', date)
+          .replaceFirst('{s}', status)
+          .replaceFirst('{c}', claimed);
+  String get assocAllowClaimedTag => _t('assocAllowClaimedTag');
+  String get assocAllowPastClaims => _t('assocAllowPastClaims');
+  String assocAllowClaimLine(String date, String amount, String status) =>
+      _t('assocAllowClaimLine')
+          .replaceFirst('{d}', date)
+          .replaceFirst('{amt}', amount)
+          .replaceFirst('{s}', status);
+  String get assocAllowClaimsNote => _t('assocAllowClaimsNote');
+  String get assocAllowEmptyRows => _t('assocAllowEmptyRows');
+
+  // Associate portal - TDS desk
+  String get assocTdsLoadFailed => _t('assocTdsLoadFailed');
+  String get assocTdsTitle => _t('assocTdsTitle');
+  String get assocTdsSummary => _t('assocTdsSummary');
+  String get assocTdsGrossPayout => _t('assocTdsGrossPayout');
+  String get assocTdsDeducted => _t('assocTdsDeducted');
+  String assocTdsDeductedRate(String pct) =>
+      _t('assocTdsDeductedRate').replaceFirst('{n}', pct);
+  String get assocTdsNetReceived => _t('assocTdsNetReceived');
+  String assocTdsDeductorTan(String tan) =>
+      _t('assocTdsDeductorTan').replaceFirst('{tan}', tan);
+  String get assocTdsNotConfigured => _t('assocTdsNotConfigured');
+  String assocTdsSection(String s) =>
+      _t('assocTdsSection').replaceFirst('{s}', s);
+  String get assocTdsForm16aTitle => _t('assocTdsForm16aTitle');
+  String get assocTdsForm16aSubtitle => _t('assocTdsForm16aSubtitle');
+  String get assocTdsForm16aNote => _t('assocTdsForm16aNote');
+  String get assocTdsCouldNotOpenLink => _t('assocTdsCouldNotOpenLink');
+  String get assocTdsQuarterly => _t('assocTdsQuarterly');
+  String get assocTdsDeposited => _t('assocTdsDeposited');
+  String get assocTdsInProgress => _t('assocTdsInProgress');
+  String assocTdsCommission(String amt) =>
+      _t('assocTdsCommission').replaceFirst('{amt}', amt);
+  String assocTdsTds(String amt) =>
+      _t('assocTdsTds').replaceFirst('{amt}', amt);
+  String assocTdsChallanRef(String ref) =>
+      _t('assocTdsChallanRef').replaceFirst('{ref}', ref);
+
+  // Associate portal - ID card
+  String get assocIdLoadFailed => _t('assocIdLoadFailed');
+  String assocIdCodeReady(String code) =>
+      _t('assocIdCodeReady').replaceFirst('{code}', code);
+  String get assocIdCreateCodeFallback => _t('assocIdCreateCodeFallback');
+  String assocIdCreateCodeFailed(String e) =>
+      _t('assocIdCreateCodeFailed').replaceFirst('{e}', e);
+  String get assocIdTitle => _t('assocIdTitle');
+  String get assocIdFlipTooltip => _t('assocIdFlipTooltip');
+  String get assocIdTapFront => _t('assocIdTapFront');
+  String get assocIdTapBack => _t('assocIdTapBack');
+  String assocIdShareMessage(
+    String name,
+    String code,
+    String rank,
+    String phone,
+    String url,
+  ) =>
+      _t('assocIdShareMessage')
+          .replaceFirst('{name}', name)
+          .replaceFirst('{code}', code)
+          .replaceFirst('{rank}', rank)
+          .replaceFirst('{phone}', phone)
+          .replaceFirst('{url}', url);
+  String get assocIdActivating => _t('assocIdActivating');
+  String get assocIdActivateAction => _t('assocIdActivateAction');
+  String get assocIdCertificateTitle => _t('assocIdCertificateTitle');
+  String assocIdCertificateBody(String name, String code) =>
+      _t('assocIdCertificateBody')
+          .replaceFirst('{name}', name)
+          .replaceFirst('{code}', code);
+  String get assocIdCertificateBodyPending =>
+      _t('assocIdCertificateBodyPending');
+  String get assocIdOfficialBadge => _t('assocIdOfficialBadge');
+  String get assocIdAssociateCodeLabel => _t('assocIdAssociateCodeLabel');
+  String get assocIdNotIssuedYet => _t('assocIdNotIssuedYet');
+  String get assocIdMobileLabel => _t('assocIdMobileLabel');
+  String get assocIdValidTillLabel => _t('assocIdValidTillLabel');
+  String get assocIdSponsorLabel => _t('assocIdSponsorLabel');
+  String get assocIdVerificationQr => _t('assocIdVerificationQr');
+  String get assocIdScanToVerify => _t('assocIdScanToVerify');
+  String get assocIdQrPending => _t('assocIdQrPending');
+  String assocIdCodeLine(String code) =>
+      _t('assocIdCodeLine').replaceFirst('{code}', code);
+  String get assocIdNonTransferable => _t('assocIdNonTransferable');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -4316,6 +4494,126 @@ class AppLocalizations {
           'You must check this box to confirm acceptance of the Code of Conduct.',
       'assocConsentRecordFailed':
           'Failed to record acceptance. Please try again.',
+      // EMI tracker
+      'assocEmiUserNotFound': 'User not found',
+      'assocEmiOfflineTitle': "You're offline",
+      'assocEmiOfflineCached':
+          'Showing {n} cached EMI records. Will sync when online.',
+      'assocEmiOfflineNoCache':
+          'No cached data available. Connect to internet to load.',
+      'assocEmiUnknownTime': 'unknown time',
+      'assocEmiStaleBanner': 'Showing cached data from {t}. Pull to refresh.',
+      'assocEmiCachedShort': 'cached',
+      'assocEmiLoadedFromCache': 'Loaded from cache at {t}',
+      'assocEmiLoadedFromCacheStale': 'Loaded from cache at {t} (stale)',
+      'assocEmiSubtitle': 'Customer EMIs — upcoming & overdue',
+      'assocEmiUpcoming': 'Upcoming',
+      'assocEmiOverdueBadge': 'OVERDUE',
+      'assocEmiPlotLine': 'Plot: {p}',
+      'assocEmiPlotBooking': 'Plot: {p}  •  {b}',
+      'assocEmiDueLine': 'Due: {d}',
+      'assocEmiAllClear': 'All Clear!',
+      'assocEmiEmptyHint': 'No upcoming or overdue EMIs for your customers',
+      'lakhShort': 'L',
+      'croreShort': 'Cr',
+      // Commission advances & loans
+      'assocAdvTitle': 'Commission Advances & Loans',
+      'assocAdvRequestTitle': 'Request Commission Advance',
+      'assocAdvRequestSubtitle':
+          '0% interest emergency fund recovered automatically from future commission payouts.',
+      'assocAdvAmountLabel': 'Advance Amount (₹)',
+      'assocAdvTenureLabel': 'Repayment Tenure',
+      'assocAdvMonths': '{n} Months',
+      'assocAdvPurposeLabel': 'Purpose',
+      'assocAdvInvalidAmount': 'Please enter a valid amount',
+      'assocAdvSubmittedFallback': 'Advance request submitted!',
+      'assocAdvRejectedFallback':
+          'Advance request was rejected by the server',
+      'assocAdvSubmitAction': 'Submit Advance Application',
+      'assocAdvEmergencyTitle': 'Emergency Welfare Advance',
+      'assocAdvInterestFree': 'Interest-Free (0% APR) for Associates',
+      'assocAdvMaxLimit': 'Max Eligible Limit',
+      'assocAdvAsPerReview': 'As per review',
+      'assocAdvTotalRecovered': 'Total Recovered',
+      'assocAdvActiveTracker': 'Active Repayment Tracker',
+      'assocAdvDisbursed': 'Disbursed: ₹{amt}',
+      'assocAdvTenureShort': 'Tenure: {n} Mo',
+      'assocAdvRecoveredLine': 'Recovered: ₹{a} / ₹{b}',
+      'assocAdvHistory': 'Advance History',
+      'assocAdvNoApplications': 'No advance applications submitted yet.',
+      'assocAdvFallbackPurpose': 'Advance',
+      'assocAdvHistoryTitle': '₹{amt} - {p}',
+      'assocAdvStatusLine': 'Status: {s}',
+      'assocAdvPolicy': 'Advance Policy Guidelines',
+      // Allowances
+      'assocAllowLoadFailedFallback': 'Allowances load nahi hue',
+      'assocAllowOfficeSupport': 'Office Support · {label}',
+      'assocAllowLeadershipFallback': 'Leadership',
+      'assocAllowRankLine': 'Rank {r} · {m}',
+      'assocAllowVolumeLine': '{a} / {t} volume · {s}',
+      'assocAllowQualified': 'Qualified',
+      'assocAllowNotQualified': 'Not qualified yet',
+      'assocAllowSiteVisits': 'Site Visits (fuel claim eligible)',
+      'assocAllowVisitLine': '{d} · {s} {c}',
+      'assocAllowClaimedTag': '· claimed',
+      'assocAllowPastClaims': 'Past Claims',
+      'assocAllowClaimLine': '{d} · {amt} · {s}',
+      'assocAllowClaimsNote':
+          'Naye office/fuel allowance claims web desk se submit hote hain - approval ke baad payout hota hai.',
+      'assocAllowEmptyRows': 'Kuch nahi hai.',
+      // TDS desk
+      'assocTdsLoadFailed': 'Could not load TDS details.',
+      'assocTdsTitle': 'TDS Certificates & Tax Desk',
+      'assocTdsSummary': 'Annual TDS Summary',
+      'assocTdsGrossPayout': 'Gross Payout',
+      'assocTdsDeducted': 'TDS Deducted',
+      'assocTdsDeductedRate': 'TDS Deducted ({n}%)',
+      'assocTdsNetReceived': 'Net Received',
+      'assocTdsDeductorTan': 'Deductor TAN: {tan}',
+      'assocTdsNotConfigured': 'Not configured yet',
+      'assocTdsSection': 'Section: {s}',
+      'assocTdsForm16aTitle': 'TRACES Form 16A Certificate',
+      'assocTdsForm16aSubtitle':
+          'Quarterly Income Tax filing statement with digital signature',
+      'assocTdsForm16aNote':
+          'Form 16A PDF finance desk se email par bheja jayega. Your TDS summary is shown above.',
+      'assocTdsCouldNotOpenLink': 'Could not open the certificate link.',
+      'assocTdsQuarterly': 'Quarterly TDS Deposit Breakdown',
+      'assocTdsDeposited': 'DEPOSITED',
+      'assocTdsInProgress': 'IN PROGRESS',
+      'assocTdsCommission': 'Commission: ₹{amt}',
+      'assocTdsTds': 'TDS: ₹{amt}',
+      'assocTdsChallanRef': 'Challan Ref: {ref}',
+      // ID card
+      'assocIdLoadFailed': 'Could not load ID card. Please retry.',
+      'assocIdCodeReady': 'Your referral code is ready: {code}',
+      'assocIdCreateCodeFallback': 'Could not create code. Try again.',
+      'assocIdCreateCodeFailed': 'Could not create code: {e}',
+      'assocIdTitle': 'Official Associate ID Card',
+      'assocIdFlipTooltip': 'Flip Card',
+      'assocIdTapFront': 'Tap to view Front side',
+      'assocIdTapBack': 'Tap card to flip to QR / Back side',
+      'assocIdShareMessage':
+          '👋 Hello! I am *{name}*, authorized real estate channel partner at *APS Dream Home Developers Gorakhpur*.\n\n🆔 Associate Code: *{code}*\n🌟 Rank: *{rank}*\n📞 Call/WhatsApp: {phone}\n\nExplore APS Dream Home townships: {url}',
+      'assocIdActivating': 'Code activate ho raha hai…',
+      'assocIdActivateAction': 'Activate My Referral Code',
+      'assocIdCertificateTitle': 'Authorized Representation Certificate',
+      'assocIdCertificateBody':
+          'This digital identity card confirms that {name} ({code}) is an authorized representative of APS Dream Home Developers Pvt. Ltd. Clients can verify authenticity by scanning the QR code on the reverse.',
+      'assocIdCertificateBodyPending':
+          'Ye card referral code activate hone ke baad official verification ke liye valid hoga. Upar "Activate My Referral Code" dabayein.',
+      'assocIdOfficialBadge': 'OFFICIAL ID',
+      'assocIdAssociateCodeLabel': 'Associate Code:',
+      'assocIdNotIssuedYet': 'Not issued yet',
+      'assocIdMobileLabel': 'Mobile:',
+      'assocIdValidTillLabel': 'Valid Till:',
+      'assocIdSponsorLabel': 'Sponsor:',
+      'assocIdVerificationQr': 'OFFICIAL VERIFICATION QR',
+      'assocIdScanToVerify': 'Scan to verify authorization & view inventory',
+      'assocIdQrPending': 'Referral code activate hone par QR milega',
+      'assocIdCodeLine': 'Code: {code}',
+      'assocIdNonTransferable':
+          'Strictly non-transferable. Misuse is a punishable legal offense.',
     },
     'hi': {
       'navHome': 'होम',
@@ -6276,6 +6574,126 @@ class AppLocalizations {
       'assocConsentCheckRequired':
           'आचार संहिता स्वीकार करने के लिए यह बॉक्स चेक करना ज़रूरी है।',
       'assocConsentRecordFailed': 'स्वीकृति दर्ज नहीं हो सकी। फिर कोशिश करें।',
+      // EMI tracker
+      'assocEmiUserNotFound': 'उपयोगकर्ता नहीं मिला',
+      'assocEmiOfflineTitle': 'आप ऑफ़लाइन हैं',
+      'assocEmiOfflineCached':
+          '{n} कैश्ड EMI रिकॉर्ड दिख रहे हैं। ऑनलाइन होने पर सिंक हो जाएँगे।',
+      'assocEmiOfflineNoCache':
+          'कोई कैश्ड डेटा नहीं है। लोड करने के लिए इंटरनेट से जुड़ें।',
+      'assocEmiUnknownTime': 'अज्ञात समय',
+      'assocEmiStaleBanner':
+          '{t} का कैश्ड डेटा दिख रहा है। रीफ़्रेश के लिए नीचे खींचें।',
+      'assocEmiCachedShort': 'कैश्ड',
+      'assocEmiLoadedFromCache': '{t} पर कैश से लोड हुआ',
+      'assocEmiLoadedFromCacheStale': '{t} पर कैश से लोड हुआ (पुराना)',
+      'assocEmiSubtitle': 'कस्टमर की EMIs — आने वाली और बकाया',
+      'assocEmiUpcoming': 'आने वाली',
+      'assocEmiOverdueBadge': 'बकाया',
+      'assocEmiPlotLine': 'प्लॉट: {p}',
+      'assocEmiPlotBooking': 'प्लॉट: {p}  •  {b}',
+      'assocEmiDueLine': 'देय: {d}',
+      'assocEmiAllClear': 'सब क्लियर!',
+      'assocEmiEmptyHint': 'आपके कस्टमर की कोई आने वाली या बकाया EMI नहीं है',
+      'lakhShort': 'लाख',
+      'croreShort': 'करोड़',
+      // Commission advances & loans
+      'assocAdvTitle': 'कमीशन एडवांस और लोन',
+      'assocAdvRequestTitle': 'कमीशन एडवांस का अनुरोध करें',
+      'assocAdvRequestSubtitle':
+          '0% ब्याज वाला इमरजेंसी फंड, जो आगे के कमीशन पेआउट से अपने आप वसूल हो जाता है।',
+      'assocAdvAmountLabel': 'एडवांस राशि (₹)',
+      'assocAdvTenureLabel': 'चुकाने की अवधि',
+      'assocAdvMonths': '{n} महीने',
+      'assocAdvPurposeLabel': 'उद्देश्य',
+      'assocAdvInvalidAmount': 'कृपया सही राशि डालें',
+      'assocAdvSubmittedFallback': 'एडवांस अनुरोध सबमिट हो गया!',
+      'assocAdvRejectedFallback': 'सर्वर ने एडवांस अनुरोध अस्वीकार कर दिया',
+      'assocAdvSubmitAction': 'एडवांस आवेदन सबमिट करें',
+      'assocAdvEmergencyTitle': 'इमरजेंसी वेलफेयर एडवांस',
+      'assocAdvInterestFree': 'एसोसिएट्स के लिए ब्याज-मुक्त (0% APR)',
+      'assocAdvMaxLimit': 'अधिकतम पात्र सीमा',
+      'assocAdvAsPerReview': 'समीक्षा के अनुसार',
+      'assocAdvTotalRecovered': 'कुल वसूला गया',
+      'assocAdvActiveTracker': 'सक्रिय चुकौती ट्रैकर',
+      'assocAdvDisbursed': 'वितरित: ₹{amt}',
+      'assocAdvTenureShort': 'अवधि: {n} माह',
+      'assocAdvRecoveredLine': 'वसूला: ₹{a} / ₹{b}',
+      'assocAdvHistory': 'एडवांस इतिहास',
+      'assocAdvNoApplications': 'अभी तक कोई एडवांस आवेदन सबमिट नहीं हुआ।',
+      'assocAdvFallbackPurpose': 'एडवांस',
+      'assocAdvHistoryTitle': '₹{amt} - {p}',
+      'assocAdvStatusLine': 'स्थिति: {s}',
+      'assocAdvPolicy': 'एडवांस पॉलिसी दिशानिर्देश',
+      // Allowances
+      'assocAllowLoadFailedFallback': 'अलाउंस लोड नहीं हुए',
+      'assocAllowOfficeSupport': 'ऑफ़िस सपोर्ट · {label}',
+      'assocAllowLeadershipFallback': 'लीडरशिप',
+      'assocAllowRankLine': 'रैंक {r} · {m}',
+      'assocAllowVolumeLine': '{a} / {t} वॉल्यूम · {s}',
+      'assocAllowQualified': 'योग्य',
+      'assocAllowNotQualified': 'अभी योग्य नहीं',
+      'assocAllowSiteVisits': 'साइट विज़िट (फ्यूल क्लेम योग्य)',
+      'assocAllowVisitLine': '{d} · {s} {c}',
+      'assocAllowClaimedTag': '· क्लेम किया',
+      'assocAllowPastClaims': 'पिछले क्लेम',
+      'assocAllowClaimLine': '{d} · {amt} · {s}',
+      'assocAllowClaimsNote':
+          'नए ऑफ़िस/फ्यूल अलाउंस क्लेम वेब डेस्क से सबमिट होते हैं - मंज़ूरी के बाद पेआउट होता है।',
+      'assocAllowEmptyRows': 'कुछ नहीं है।',
+      // TDS desk
+      'assocTdsLoadFailed': 'TDS जानकारी लोड नहीं हो सकी।',
+      'assocTdsTitle': 'TDS सर्टिफिकेट और टैक्स डेस्क',
+      'assocTdsSummary': 'सालाना TDS सारांश',
+      'assocTdsGrossPayout': 'सकल पेआउट',
+      'assocTdsDeducted': 'TDS कटा',
+      'assocTdsDeductedRate': 'TDS कटा ({n}%)',
+      'assocTdsNetReceived': 'नेट मिला',
+      'assocTdsDeductorTan': 'डिडक्टर TAN: {tan}',
+      'assocTdsNotConfigured': 'अभी कॉन्फ़िगर नहीं है',
+      'assocTdsSection': 'सेक्शन: {s}',
+      'assocTdsForm16aTitle': 'TRACES Form 16A सर्टिफिकेट',
+      'assocTdsForm16aSubtitle': 'डिजिटल सिग्नेचर के साथ तिमाही आयकर विवरण',
+      'assocTdsForm16aNote':
+          'Form 16A PDF फाइनेंस डेस्क से ईमेल पर भेजा जाएगा। आपका TDS सारांश ऊपर दिख रहा है।',
+      'assocTdsCouldNotOpenLink': 'सर्टिफिकेट लिंक नहीं खुल सका।',
+      'assocTdsQuarterly': 'तिमाही TDS जमा विवरण',
+      'assocTdsDeposited': 'जमा किया गया',
+      'assocTdsInProgress': 'प्रक्रिया में',
+      'assocTdsCommission': 'कमीशन: ₹{amt}',
+      'assocTdsTds': 'TDS: ₹{amt}',
+      'assocTdsChallanRef': 'चालान रेफ़: {ref}',
+      // ID card
+      'assocIdLoadFailed': 'ID कार्ड लोड नहीं हो सका। फिर कोशिश करें।',
+      'assocIdCodeReady': 'आपका रेफरल कोड तैयार है: {code}',
+      'assocIdCreateCodeFallback': 'कोड नहीं बन सका। फिर कोशिश करें।',
+      'assocIdCreateCodeFailed': 'कोड नहीं बन सका: {e}',
+      'assocIdTitle': 'आधिकारिक एसोसिएट ID कार्ड',
+      'assocIdFlipTooltip': 'कार्ड पलटें',
+      'assocIdTapFront': 'सामने का हिस्सा देखने के लिए टैप करें',
+      'assocIdTapBack': 'QR / पीछे का हिस्सा देखने के लिए कार्ड पर टैप करें',
+      'assocIdShareMessage':
+          '👋 नमस्ते! मैं *{name}* हूँ, *APS Dream Home Developers गोरखपुर* में अधिकृत रियल एस्टेट चैनल पार्टनर।\n\n🆔 एसोसिएट कोड: *{code}*\n🌟 रैंक: *{rank}*\n📞 कॉल/WhatsApp: {phone}\n\nAPS Dream Home टाउनशिप देखें: {url}',
+      'assocIdActivating': 'कोड एक्टिवेट हो रहा है…',
+      'assocIdActivateAction': 'मेरा रेफरल कोड एक्टिवेट करें',
+      'assocIdCertificateTitle': 'अधिकृत प्रतिनिधित्व प्रमाणपत्र',
+      'assocIdCertificateBody':
+          'यह डिजिटल पहचान कार्ड पुष्टि करता है कि {name} ({code}) APS Dream Home Developers Pvt. Ltd. के अधिकृत प्रतिनिधि हैं। क्लाइंट पीछे के QR कोड को स्कैन करके प्रामाणिकता जाँच सकते हैं।',
+      'assocIdCertificateBodyPending':
+          'यह कार्ड रेफरल कोड एक्टिवेट होने के बाद आधिकारिक वेरिफिकेशन के लिए मान्य होगा। ऊपर "मेरा रेफरल कोड एक्टिवेट करें" दबाएँ।',
+      'assocIdOfficialBadge': 'आधिकारिक ID',
+      'assocIdAssociateCodeLabel': 'एसोसिएट कोड:',
+      'assocIdNotIssuedYet': 'अभी जारी नहीं हुआ',
+      'assocIdMobileLabel': 'मोबाइल:',
+      'assocIdValidTillLabel': 'मान्य तक:',
+      'assocIdSponsorLabel': 'स्पॉन्सर:',
+      'assocIdVerificationQr': 'आधिकारिक वेरिफिकेशन QR',
+      'assocIdScanToVerify':
+          'अधिकृतता जाँचने और इन्वेंटरी देखने के लिए स्कैन करें',
+      'assocIdQrPending': 'रेफरल कोड एक्टिवेट होने पर QR मिलेगा',
+      'assocIdCodeLine': 'कोड: {code}',
+      'assocIdNonTransferable':
+          'पूरी तरह अहस्तांतरणीय। दुरुपयोग दंडनीय कानूनी अपराध है।',
     },
   };
 }
