@@ -4166,6 +4166,26 @@ covered by this entry. Verdict: both files stay in place - `project.php`
 live-routed, `index.php` rendered-but-unrouted - and no zero-includer claim
 is made for either. Registration only.
 
+## Registered LIVE view family - `app/views/universal/` (1 file), KEPT in place (2026-12-22)
+
+Verified 2026-12-22: `app/views/universal/` holds exactly 1 php file today
+(`quick_call_desk.php`) and none is registered in this file (grep
+`views/universal` / `universal/` here returned 0 pre-edit). It is reached
+only through variable view dispatch: `app/Http/Controllers/Universal/QuickCallController.php:71`
+renders `universal/quick_call_desk` (from `index()` at `:22`, class at `:7`;
+`app/Http/Controllers/BaseController.php:47` uses the trait, `app/Http/Controllers/Traits/HasViewRendering.php:86`
+builds the path with include at `:88`). Route: `/quick-call` -
+`routes/web.php:1746` today (`$router->get('/quick-call', 'Universal\\QuickCallController@index');`
+- the coordinator cited `:1743`; the line has moved and is quoted as
+observed), POSTs follow in the same block. Full-path `views/universal` in
+`app/` = 0 today (a quoted-literal-only grep is NOT proof); bare segment
+`universal/` app=1 (the render); dot form 0; concatenation 0.
+`DEAD_VIEWS_REGISTER.md:125` already samples it as live but that is not a
+registration here. Verdict: `quick_call_desk.php` is LIVE keep-in-place -
+never archive or delete it outside a steps 3-6 change that rewires
+QuickCallController, and this is explicitly not a zero-includer claim.
+Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
