@@ -13,8 +13,15 @@ use App\Core\Database\Database;
  */
 class AIEmployeeService
 {
+    /** Minutes after which a 'claimed' task is considered abandoned and reset to pending. */
+    public const STALE_CLAIM_MINUTES = 15;
+
     private $db;
     private array $lastTaskPayload = [];
+    /** Engine/model/fallback audit of the last aiSummary() call. */
+    private array $lastAiMeta = ['engine' => 'none', 'model' => '', 'fallback' => false];
+    /** One stale-claim recovery per PHP process is enough. */
+    private static bool $claimsRecovered = false;
 
     public function __construct()
     {
@@ -158,6 +165,61 @@ class AIEmployeeService
         return null;
     }
 
+    /**
+     * First active employee with exactly the given role that accepts the
+     * task type. Unlike findActiveForTaskType() there is NO cross-role
+     * fallback — money-adjacent work must never drift to another seat.
+     */
+    public function findActiveByRoleForType(string $role, string $type): ?array
+    {
+        [$tSql, $tParams] = $this->tenantWhere();
+        $rows = $this->db->fetchAll(
+            "SELECT * FROM ai_employees WHERE role = ? AND status = 'active'{$tSql} ORDER BY id ASC",
+            array_merge([$role], $tParams)
+        ) ?: [];
+        foreach ($rows as $row) {
+            if ($this->employeeAllowsType($row, $type)) {
+                return $row;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Role a money-adjacent task must run on, or null when any seat may run
+     * it. EMI nudges (notify_stale carrying a schedule_id) are money-adjacent:
+     * only a finance seat may prepare them.
+     */
+    public function requiredRoleForTask(array $task): ?string
+    {
+        $type = (string) ($task['type'] ?? '');
+        $payload = json_decode((string) ($task['payload'] ?? ''), true) ?: [];
+        if ($type === 'notify_stale' && !empty($payload['schedule_id'])) {
+            return 'finance';
+        }
+        return null;
+    }
+
+    /**
+     * Whether this seat may execute this task under the role policy.
+     *
+     * @return array{allowed: bool, reason: string}
+     */
+    public function seatMayRunTask(array $employee, array $task): array
+    {
+        $required = $this->requiredRoleForTask($task);
+        $role = (string) ($employee['role'] ?? '');
+        if ($required === null || $role === $required) {
+            return ['allowed' => true, 'reason' => ''];
+        }
+        $seat = (string) ($employee['name'] ?? ('#' . (int) ($employee['id'] ?? 0)));
+        return [
+            'allowed' => false,
+            'reason' => "Role policy: {$task['type']} task #" . (int) ($task['id'] ?? 0)
+                . " is money-adjacent and may run only on the {$required} seat; {$seat} ({$role}) refused. Task left pending.",
+        ];
+    }
+
     public function enqueue(int $employeeId, string $type, ?int $leadId, array $payload, bool $needsApproval = false): int
     {
         // Human-in-the-loop gate (2026-12-07): admin-manual enqueues carry
@@ -185,6 +247,117 @@ class AIEmployeeService
         );
         $insertRow = $this->db->fetchOne("SELECT LAST_INSERT_ID() as id");
         return (int) ($insertRow['id'] ?? 0);
+    }
+
+    /** True when the lead exists and is not soft-deleted. */
+    public function leadIsLive(int $leadId): bool
+    {
+        if ($leadId <= 0) {
+            return false;
+        }
+        [$tSql, $tParams] = $this->tenantWhere();
+        $row = $this->db->fetch("SELECT id FROM leads WHERE id = ? AND deleted_at IS NULL{$tSql}", array_merge([$leadId], $tParams));
+        return (bool) $row;
+    }
+
+    /**
+     * Id of an already-open (pending/claimed) task that duplicates this one,
+     * or null. Duplicate keys, in order: same followup_id, same schedule_id,
+     * same lead_id for the same task type.
+     */
+    public function findOpenDuplicate(string $type, int $leadId, array $payload = []): ?int
+    {
+        [$tSql, $tParams] = $this->tenantWhere();
+        $rows = $this->db->fetchAll(
+            "SELECT id, lead_id, payload FROM ai_employee_tasks WHERE type = ? AND status IN ('pending','claimed'){$tSql} ORDER BY id ASC",
+            array_merge([$type], $tParams)
+        ) ?: [];
+        $followupId = (int) ($payload['followup_id'] ?? 0);
+        $scheduleId = (int) ($payload['schedule_id'] ?? 0);
+        foreach ($rows as $row) {
+            $p = json_decode((string) ($row['payload'] ?? ''), true) ?: [];
+            if ($followupId > 0 && (int) ($p['followup_id'] ?? 0) === $followupId) {
+                return (int) $row['id'];
+            }
+            if ($scheduleId > 0 && (int) ($p['schedule_id'] ?? 0) === $scheduleId) {
+                return (int) $row['id'];
+            }
+            if ($leadId > 0 && (int) ($row['lead_id'] ?? 0) === $leadId) {
+                return (int) $row['id'];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Atomically claim one pending task. The conditional UPDATE + rowCount
+     * is the lock: two workers racing for the same row, exactly one wins.
+     */
+    public function claimTask(int $taskId): bool
+    {
+        [$tSql, $tParams] = $this->tenantWhere();
+        $stmt = $this->db->execute(
+            "UPDATE ai_employee_tasks SET status = 'claimed', claimed_at = NOW() WHERE id = ? AND status = 'pending'{$tSql}",
+            array_merge([$taskId], $tParams)
+        );
+        return $stmt->rowCount() === 1;
+    }
+
+    /**
+     * Reset abandoned 'claimed' tasks (worker crash / timeout) back to
+     * pending so the queue can never lose a task. Returns rows recovered.
+     */
+    public function recoverStaleClaims(int $minutes = 0): int
+    {
+        $minutes = $minutes > 0 ? $minutes : self::STALE_CLAIM_MINUTES;
+        $cutoff = date('Y-m-d H:i:s', time() - $minutes * 60);
+        // result is JSON-constrained (CHECK json_valid) — write a JSON note and
+        // never destroy an existing result.
+        $note = json_encode(['recovered_from_claim' => true, 'minutes' => $minutes, 'at' => date('Y-m-d H:i:s')]);
+        [$tSql, $tParams] = $this->tenantWhere();
+        $stmt = $this->db->execute(
+            "UPDATE ai_employee_tasks
+                SET status = 'pending', claimed_at = NULL,
+                    result = CASE WHEN result IS NULL THEN ? ELSE result END
+              WHERE status = 'claimed' AND claimed_at IS NOT NULL AND claimed_at < ?{$tSql}",
+            array_merge([$note], [$cutoff], $tParams)
+        );
+        return $stmt->rowCount();
+    }
+
+    /**
+     * Recompute workload from reality: open (pending + claimed) task count.
+     * Worker-side only (cron / runNext) — GET pages must never mutate, so the
+     * desk displays openTaskCounts() instead of writing here.
+     */
+    public function refreshWorkload(?int $employeeId = null): void
+    {
+        [$tSql, $tParams] = $this->tenantWhere();
+        $openCount = "(SELECT COUNT(*) FROM ai_employee_tasks t WHERE t.employee_id = ai_employees.id AND t.status IN ('pending','claimed'))";
+        if ($employeeId !== null && $employeeId > 0) {
+            $this->db->execute("UPDATE ai_employees SET workload = {$openCount} WHERE id = ?{$tSql}", array_merge([$employeeId], $tParams));
+            return;
+        }
+        $this->db->execute("UPDATE ai_employees SET workload = {$openCount} WHERE 1=1{$tSql}", $tParams);
+    }
+
+    /**
+     * Live open-task count per employee id, for read-only display.
+     *
+     * @return array<int, int>
+     */
+    public function openTaskCounts(): array
+    {
+        [$tSql, $tParams] = $this->tenantWhere();
+        $rows = $this->db->fetchAll(
+            "SELECT employee_id, COUNT(*) AS n FROM ai_employee_tasks WHERE status IN ('pending','claimed'){$tSql} GROUP BY employee_id",
+            $tParams
+        ) ?: [];
+        $out = [];
+        foreach ($rows as $r) {
+            $out[(int) $r['employee_id']] = (int) $r['n'];
+        }
+        return $out;
     }
 
     /**
@@ -320,40 +493,66 @@ class AIEmployeeService
         if (!$emp || ($emp['status'] ?? '') !== 'active') {
             return ['success' => false, 'error' => 'Employee not active'];
         }
+        if (!self::$claimsRecovered) {
+            $this->recoverStaleClaims();
+            self::$claimsRecovered = true;
+        }
         // Approval gate: scan oldest pending tasks, claim the first runnable
         // one (system tasks always runnable; manual tasks only after approval).
         [$tSql, $tParams] = $this->tenantWhere();
         $candidates = $this->db->fetchAll("SELECT * FROM ai_employee_tasks WHERE employee_id = ? AND status = 'pending'{$tSql} ORDER BY id ASC LIMIT 10", array_merge([$employeeId], $tParams)) ?: [];
         $task = null;
+        $blocked = [];
         foreach ($candidates as $cand) {
             // Task-type gate (#13): a queued-but-now-disabled type is skipped
             // (left pending), never executed and never failed.
             if (!$this->employeeAllowsType($emp, (string) ($cand['type'] ?? ''))) {
                 continue;
             }
-            if ($this->taskIsRunnable($cand)) {
-                $task = $cand;
-                break;
+            if (!$this->taskIsRunnable($cand)) {
+                continue;
             }
+            // Role policy: money-adjacent tasks never run on a foreign seat.
+            // The task stays pending and carries the reason in its result.
+            $seat = $this->seatMayRunTask($emp, $cand);
+            if (!$seat['allowed']) {
+                $blocked[] = $seat['reason'];
+                $this->db->execute(
+                    "UPDATE ai_employee_tasks SET result = ? WHERE id = ? AND status = 'pending'{$tSql}",
+                    array_merge([json_encode(['refused' => true, 'reason' => $seat['reason']]), $cand['id']], $tParams)
+                );
+                continue;
+            }
+            // Atomic claim: only one worker can flip pending -> claimed.
+            if (!$this->claimTask((int) $cand['id'])) {
+                $blocked[] = "Task #{$cand['id']} was claimed by another worker.";
+                continue;
+            }
+            $task = $cand;
+            break;
         }
         if (!$task) {
+            if ($blocked) {
+                return ['success' => false, 'error' => implode(' ', array_unique($blocked))];
+            }
             return ['success' => false, 'error' => $candidates ? 'No runnable pending tasks (awaiting approval or task type disabled for this employee)' : 'No pending tasks'];
         }
-        $this->db->execute("UPDATE ai_employee_tasks SET status = 'claimed', claimed_at = NOW() WHERE id = ?{$tSql}", array_merge([$task['id']], $tParams));
-        $this->db->execute("UPDATE ai_employees SET workload = workload + 1, last_active = NOW() WHERE id = ?{$tSql}", array_merge([$employeeId], $tParams));
+        $this->db->execute("UPDATE ai_employees SET last_active = NOW() WHERE id = ?{$tSql}", array_merge([$employeeId], $tParams));
 
         try {
             $result = $this->executeTask($emp, $task);
             $this->db->execute(
-                "UPDATE ai_employee_tasks SET status = 'done', result = ?, completed_at = NOW() WHERE id = ?{$tSql}",
+                "UPDATE ai_employee_tasks SET status = 'done', result = ?, completed_at = NOW() WHERE id = ? AND status = 'claimed'{$tSql}",
                 array_merge([json_encode($result), $task['id']], $tParams)
             );
+            $this->refreshWorkload($employeeId);
             return ['success' => true, 'task_id' => (int) $task['id'], 'result' => $result];
         } catch (\Throwable $e) {
             $this->db->execute(
-                "UPDATE ai_employee_tasks SET status = 'failed', result = ?, completed_at = NOW() WHERE id = ?{$tSql}",
+                "UPDATE ai_employee_tasks SET status = 'failed', result = ?, completed_at = NOW() WHERE id = ? AND status = 'claimed'{$tSql}",
                 array_merge([json_encode(['error' => $e->getMessage()]), $task['id']], $tParams)
             );
+            $this->refreshWorkload($employeeId);
             return ['success' => false, 'error' => $e->getMessage()];
         }
     }
@@ -365,7 +564,7 @@ class AIEmployeeService
         $leadId = (int) ($task['lead_id'] ?? 0);
 
         if ($type === 'qualify_lead' && $leadId > 0) {
-            return $this->qualifyLead($leadId, (int) $emp['id']);
+            return $this->qualifyLead($leadId, (int) $emp['id'], (string) ($emp['name'] ?? 'AI'));
         }
         if ($type === 'followup_draft' && $leadId > 0) {
             return $this->draftFollowup($leadId, (int) $emp['id']);
@@ -462,7 +661,7 @@ class AIEmployeeService
         return ['report' => $type, 'snapshot' => $snapshot];
     }
 
-    private function qualifyLead(int $leadId, int $employeeId): array
+    private function qualifyLead(int $leadId, int $employeeId, string $employeeName): array
     {
         $lead = $this->db->fetch("SELECT id, name, phone, status, budget FROM leads WHERE id = ? AND deleted_at IS NULL", [$leadId]);
         if (!$lead) {
@@ -472,11 +671,12 @@ class AIEmployeeService
             "Lead {$lead['name']}, phone {$lead['phone']}, status {$lead['status']}, budget " . ($lead['budget'] ?? 'unknown') .
             ". Write one short qualification note (ready for call? interested?) in Hindi-English mix, under 20 words."
         );
+        // Persona = the seat that actually executed, never a hardcoded name.
         $this->db->execute(
             "INSERT INTO lead_activities (lead_id, activity_type, description, created_by) VALUES (?, 'note', ?, ?)",
-            [$leadId, '[Aira] ' . $summary, $employeeId]
+            [$leadId, '[' . $employeeName . '] ' . $summary, $employeeId]
         );
-        return ['qualified' => true, 'note' => $summary];
+        return ['qualified' => true, 'note' => $summary, 'ai' => $this->lastAiMeta];
     }
 
     private function draftFollowup(int $leadId, int $employeeId): array
@@ -490,7 +690,7 @@ class AIEmployeeService
         $draft = $this->aiSummary(
             "Write a short WhatsApp follow-up message for real-estate lead {$lead['name']} who viewed plots in Gorakhpur. Polite, 2 lines, Hindi-English mix, no price promise.$hint"
         );
-        return ['drafted' => true, 'message' => $draft];
+        return ['drafted' => true, 'message' => $draft, 'ai' => $this->lastAiMeta];
     }
 
     private function notifyStale(int $leadId, int $employeeId): array
@@ -551,17 +751,29 @@ class AIEmployeeService
         ];
     }
 
+    /**
+     * One AI summary with an honest audit trail: lastAiMeta records which
+     * engine/model answered and whether the deterministic fallback text was
+     * used (fallback=true), so task results never look AI-generated when
+     * every provider failed.
+     */
     private function aiSummary(string $prompt): string
     {
+        $this->lastAiMeta = ['engine' => 'none', 'model' => '', 'fallback' => true];
         try {
             $engines = \App\Services\AI\FreeAIEngines::getInstance();
             $out = $engines->generate($prompt, ['max_tokens' => 60, 'temperature' => 0.6]);
             $text = trim((string) ($out['text'] ?? ''));
+            $this->lastAiMeta = [
+                'engine' => (string) ($out['engine'] ?? 'unknown'),
+                'model' => (string) ($out['model'] ?? ''),
+                'fallback' => $text === '',
+            ];
             if ($text !== '') {
                 return $text;
             }
         } catch (\Throwable $e) {
-            // fall through to deterministic note
+            $this->lastAiMeta['error'] = $e->getMessage();
         }
         return 'Checked lead details — needs manual follow-up.';
     }

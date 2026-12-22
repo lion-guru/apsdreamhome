@@ -23,6 +23,12 @@ foreach ($argv as $arg) {
 $svc = new AIEmployeeService();
 $db = App\Core\Database\Database::getInstance();
 
+// Recover abandoned claims (worker crash/timeout) before doing anything.
+$recovered = $svc->recoverStaleClaims();
+if ($recovered > 0) {
+    echo "recovered $recovered stale claimed task(s)\n";
+}
+
 // Ecosystem pre-pass: inquiry capture -> lead -> qualifier chain
 // (telecaller -> qualifier) + due followup drafts (followup role).
 // Employees are resolved by ROLE + accepted task type (#13), never by
@@ -115,19 +121,35 @@ if ($vivaan) {
 if ($sahil) {
     $due = $db->fetchAll("SELECT id, lead_id FROM followups WHERE status = 'pending' AND followup_date <= CURDATE() ORDER BY followup_date ASC LIMIT 3") ?: [];
     foreach ($due as $fu) {
-        if ($dryRun) {
-            printf("dry-run: would queue followup_draft for %s (followup %d, lead %d)\n", $sahil['name'], $fu['id'], (int) ($fu['lead_id'] ?? 0));
+        $leadId = (int) ($fu['lead_id'] ?? 0);
+        // Orphan guard: never queue work for a hard-deleted/missing lead.
+        if ($leadId <= 0 || !$svc->leadIsLive($leadId)) {
+            echo "skip followup {$fu['id']}: lead {$leadId} missing or deleted\n";
             continue;
         }
-        $svc->enqueue((int) $sahil['id'], 'followup_draft', (int) ($fu['lead_id'] ?? 0), ['followup_id' => $fu['id']]);
+        // Dedupe: one open task per followup (or per lead+type) is enough.
+        $dup = $svc->findOpenDuplicate('followup_draft', $leadId, ['followup_id' => (int) $fu['id']]);
+        if ($dup !== null) {
+            echo "skip followup {$fu['id']}: task #{$dup} already open for this followup/lead\n";
+            continue;
+        }
+        if ($dryRun) {
+            printf("dry-run: would queue followup_draft for %s (followup %d, lead %d)\n", $sahil['name'], $fu['id'], $leadId);
+            continue;
+        }
+        $svc->enqueue((int) $sahil['id'], 'followup_draft', $leadId, ['followup_id' => $fu['id']]);
         echo "followup {$fu['id']} (lead {$fu['lead_id']}) -> {$sahil['name']} queued\n";
     }
 }
 
 // EMI nudges (data-ready guard: only overdue WITH user) — finance-role
-// employee accepting notify_stale tasks (#13), resolved by task type.
-$zoya = $svc->findActiveForTaskType('notify_stale', 'finance');
-if ($zoya) {
+// employee accepting notify_stale tasks (#13). Money-adjacent: resolved
+// STRICTLY by role, never the cross-role fallback (a paused finance seat
+// must leave the task pending, not hand EMI drafts to a telecaller).
+$financeSeat = $svc->findActiveByRoleForType('finance', 'notify_stale');
+if (!$financeSeat) {
+    echo "emi nudges skipped: no active finance seat accepting notify_stale\n";
+} else {
     $overdue = $db->fetchAll("SELECT s.id, pb.customer_id AS user_id, (s.amount - COALESCE(s.paid_amount, 0)) AS amount
                               FROM booking_payment_schedules s
                               JOIN plot_bookings pb ON pb.id = s.booking_id
@@ -135,12 +157,17 @@ if ($zoya) {
                                 AND pb.customer_id IS NOT NULL AND s.deleted_at IS NULL
                               ORDER BY s.due_date ASC LIMIT 3") ?: [];
     foreach ($overdue as $od) {
-        if ($dryRun) {
-            printf("dry-run: would queue notify_stale for %s (schedule %d, user %d, Rs %s)\n", $zoya['name'], $od['id'], $od['user_id'], $od['amount']);
+        $dup = $svc->findOpenDuplicate('notify_stale', 0, ['schedule_id' => (int) $od['id']]);
+        if ($dup !== null) {
+            echo "skip emi {$od['id']}: task #{$dup} already open for this schedule\n";
             continue;
         }
-        $svc->enqueue((int) $zoya['id'], 'notify_stale', 0, ['schedule_id' => $od['id'], 'user_id' => $od['user_id'], 'amount' => $od['amount']]);
-        echo "emi overdue {$od['id']} (user {$od['user_id']}, Rs {$od['amount']}) -> {$zoya['name']} queued\n";
+        if ($dryRun) {
+            printf("dry-run: would queue notify_stale for %s (schedule %d, user %d, Rs %s)\n", $financeSeat['name'], $od['id'], $od['user_id'], $od['amount']);
+            continue;
+        }
+        $svc->enqueue((int) $financeSeat['id'], 'notify_stale', 0, ['schedule_id' => $od['id'], 'user_id' => $od['user_id'], 'amount' => $od['amount']]);
+        echo "emi overdue {$od['id']} (user {$od['user_id']}, Rs {$od['amount']}) -> {$financeSeat['name']} queued\n";
     }
 }
 
@@ -158,19 +185,30 @@ foreach ($employees as $emp) {
             // shown as awaiting, never as "would run".
             $pend = $db->fetchAll("SELECT id, type, lead_id, payload FROM ai_employee_tasks WHERE employee_id = ? AND status = 'pending' ORDER BY id ASC LIMIT 10", [$emp['id']]) ?: [];
             $next = null;
+            $refused = 0;
+            $awaiting = 0;
             foreach ($pend as $cand) {
                 // Mirror runNext(): task types disabled for this employee are skipped.
                 if (!$svc->employeeAllowsType($emp, (string) ($cand['type'] ?? ''))) { continue; }
                 $pl = json_decode((string) ($cand['payload'] ?? ''), true) ?: [];
                 $ap = $pl['_approval'] ?? null;
-                if (empty($ap['required']) || ($ap['status'] ?? '') === 'approved') { $next = $cand; break; }
-            }
-            if (!$next) {
-                echo "dry-run: queue empty" . ($pend ? " (" . count($pend) . " awaiting approval)" : "") . "\n";
+                if (!empty($ap['required']) && ($ap['status'] ?? '') !== 'approved') { $awaiting++; continue; }
+                // Mirror runNext(): money-adjacent tasks never run on a foreign seat.
+                $seat = $svc->seatMayRunTask($emp, $cand);
+                if (!$seat['allowed']) { $refused++; continue; }
+                $next = $cand;
                 break;
             }
-            echo "dry-run: would run task {$next['id']} ({$next['type']}, lead {$next['lead_id']})\n";
-            continue;
+            if (!$next) {
+                echo "dry-run: queue empty" . ($awaiting ? " ({$awaiting} awaiting approval)" : "") . ($refused ? " ({$refused} blocked by role policy)" : "") . "\n";
+                break;
+            }
+            $orphan = (int) ($next['lead_id'] ?? 0) > 0 && !$svc->leadIsLive((int) $next['lead_id'])
+                ? " — WARNING: lead {$next['lead_id']} is missing/deleted, the run would fail"
+                : "";
+            echo "dry-run: would run task {$next['id']} ({$next['type']}, lead {$next['lead_id']}){$orphan}\n";
+            // Nothing is consumed in a dry run; show one task per employee, not N copies.
+            break;
         }
         $r = $svc->runNext((int) $emp['id']);
         if (empty($r['success'])) {
@@ -179,5 +217,10 @@ foreach ($employees as $emp) {
         }
         echo "task {$r['task_id']} done\n";
     }
+}
+
+// Persist the derived workload cache once per worker run (never from a GET page).
+if (!$dryRun) {
+    $svc->refreshWorkload();
 }
 exit(0);

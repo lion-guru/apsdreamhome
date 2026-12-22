@@ -47,6 +47,20 @@ class AgenticAIController extends AdminController
     }
 
     /**
+     * Tenant predicate for raw SQL on a tenant-scoped table. Empty string for
+     * the company tenant (1) — the app-wide convention (see TenantAwareTrait).
+     * The tenant id is an int, so interpolation is safe.
+     */
+    private function tenantClause(string $alias = ''): string
+    {
+        $tid = (int) $this->tenantId();
+        if ($tid <= 1) {
+            return '';
+        }
+        return ' AND ' . ($alias !== '' ? $alias . '.' : '') . "tenant_id = {$tid}";
+    }
+
+    /**
      * Main Agentic AI Dashboard — shows all agents, their status, and recent actions
      */
     public function index()
@@ -54,6 +68,7 @@ class AgenticAIController extends AdminController
         $this->requireAdmin();
         $db = $this->db;
         $userId = $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0;
+        $tSql = $this->tenantClause();
 
         // Get each agent's stats
         $agentStats = [];
@@ -65,7 +80,7 @@ class AgenticAIController extends AdminController
                     SUM(CASE WHEN status = 'running' THEN 1 ELSE 0 END) as running,
                     SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed,
                     MAX(created_at) as last_run
-                FROM agent_task_logs WHERE agent_type = ?", [$key]) ?: [];
+                FROM agent_task_logs WHERE agent_type = ?{$tSql}", [$key]) ?: [];
                 $agentStats[$key] = $stat;
             } catch (\Throwable $e) {
                 $agentStats[$key] = ['total_tasks' => 0, 'completed' => 0, 'running' => 0, 'failed' => 0, 'last_run' => null];
@@ -75,12 +90,12 @@ class AgenticAIController extends AdminController
         // System-wide stats
         try {
             $sysStats = $db->fetch("SELECT
-                (SELECT COUNT(*) FROM agent_task_logs WHERE DATE(created_at) = CURDATE()) as today_tasks,
-                (SELECT COUNT(*) FROM agent_task_logs WHERE status = 'running') as running_now,
-                (SELECT COUNT(*) FROM agent_task_logs WHERE status = 'escalated') as escalated,
-                (SELECT COUNT(*) FROM agent_conversations WHERE DATE(created_at) = CURDATE()) as today_conversations,
-                (SELECT COUNT(*) FROM whatsapp_click_log WHERE DATE(clicked_at) = CURDATE()) as wa_clicks,
-                (SELECT COUNT(*) FROM leads WHERE DATE(created_at) = CURDATE()) as new_leads
+                (SELECT COUNT(*) FROM agent_task_logs WHERE DATE(created_at) = CURDATE(){$tSql}) as today_tasks,
+                (SELECT COUNT(*) FROM agent_task_logs WHERE status = 'running'{$tSql}) as running_now,
+                (SELECT COUNT(*) FROM agent_task_logs WHERE status = 'escalated'{$tSql}) as escalated,
+                (SELECT COUNT(*) FROM agent_conversations WHERE DATE(created_at) = CURDATE(){$tSql}) as today_conversations,
+                (SELECT COUNT(*) FROM whatsapp_click_log WHERE DATE(clicked_at) = CURDATE(){$tSql}) as wa_clicks,
+                (SELECT COUNT(*) FROM leads WHERE DATE(created_at) = CURDATE(){$tSql}) as new_leads
             ") ?: [];
         } catch (\Throwable $e) {
             $sysStats = [];
@@ -91,6 +106,7 @@ class AgenticAIController extends AdminController
             $recentActivity = $db->fetchAll("SELECT atl.*, u.name as agent_name
                 FROM agent_task_logs atl
                 LEFT JOIN users u ON atl.triggered_by = u.id
+                WHERE 1=1" . $this->tenantClause('atl') . "
                 ORDER BY atl.created_at DESC LIMIT 20") ?: [];
         } catch (\Throwable $e) {
             $recentActivity = [];
@@ -129,24 +145,25 @@ class AgenticAIController extends AdminController
 
         $db = $this->db;
         $agent = $this->agents[$agentType];
+        $tSql = $this->tenantClause();
 
         // Get agent's tasks
         try {
-            $tasks = $db->fetchAll("SELECT * FROM agent_task_logs WHERE agent_type = ? ORDER BY created_at DESC LIMIT 50", [$agentType]) ?: [];
+            $tasks = $db->fetchAll("SELECT * FROM agent_task_logs WHERE agent_type = ?{$tSql} ORDER BY created_at DESC LIMIT 50", [$agentType]) ?: [];
         } catch (\Throwable $e) {
             $tasks = [];
         }
 
         // Get agent's insights (AI-generated summaries)
         try {
-            $insights = $db->fetchAll("SELECT * FROM agent_insights WHERE agent_type = ? ORDER BY created_at DESC LIMIT 10", [$agentType]) ?: [];
+            $insights = $db->fetchAll("SELECT * FROM agent_insights WHERE agent_type = ?{$tSql} ORDER BY created_at DESC LIMIT 10", [$agentType]) ?: [];
         } catch (\Throwable $e) {
             $insights = [];
         }
 
         // Get pending escalations for this agent
         try {
-            $escalations = $db->fetchAll("SELECT * FROM agent_escalations WHERE agent_type = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 10", [$agentType]) ?: [];
+            $escalations = $db->fetchAll("SELECT * FROM agent_escalations WHERE agent_type = ? AND status = 'pending'{$tSql} ORDER BY created_at DESC LIMIT 10", [$agentType]) ?: [];
         } catch (\Throwable $e) {
             $escalations = [];
         }
@@ -220,6 +237,7 @@ class AgenticAIController extends AdminController
                 FROM agent_conversations ac
                 LEFT JOIN leads l ON ac.lead_id = l.id
                 LEFT JOIN users u ON ac.agent_id = u.id
+                WHERE 1=1" . $this->tenantClause('ac') . "
                 ORDER BY ac.last_message_at DESC LIMIT 100") ?: [];
         } catch (\Throwable $e) {
             $conversations = [];
@@ -238,10 +256,10 @@ class AgenticAIController extends AdminController
         $db = $this->db;
         try {
             $conv = $db->fetch("SELECT ac.*, l.name as lead_name, l.phone as lead_phone
-                FROM agent_conversations ac LEFT JOIN leads l ON ac.lead_id = l.id WHERE ac.id = ?", [$id]);
+                FROM agent_conversations ac LEFT JOIN leads l ON ac.lead_id = l.id WHERE ac.id = ?" . $this->tenantClause('ac'), [$id]);
             $messages = $db->fetchAll("SELECT am.*, u.name as sender_name
                 FROM agent_messages am LEFT JOIN users u ON am.sender_id = u.id
-                WHERE am.conversation_id = ? ORDER BY am.created_at ASC", [$id]) ?: [];
+                WHERE am.conversation_id = ?" . $this->tenantClause('am') . " ORDER BY am.created_at ASC", [$id]) ?: [];
         } catch (\Throwable $e) {
             $conv = null;
             $messages = [];
@@ -272,7 +290,7 @@ class AgenticAIController extends AdminController
             $logs = $db->fetchAll("SELECT atl.*, u.name as agent_name
                 FROM agent_task_logs atl
                 LEFT JOIN users u ON atl.triggered_by = u.id
-                WHERE {$where}
+                WHERE {$where}" . $this->tenantClause('atl') . "
                 ORDER BY atl.created_at DESC LIMIT 200", $params) ?: [];
         } catch (\Throwable $e) {
             $logs = [];
@@ -398,7 +416,7 @@ class AgenticAIController extends AdminController
         try {
             $messages = $this->db->fetchAll("SELECT am.*, u.name as sender_name
                 FROM agent_messages am LEFT JOIN users u ON am.sender_id = u.id
-                WHERE am.conversation_id = ? AND am.created_at > ? ORDER BY am.created_at ASC",
+                WHERE am.conversation_id = ? AND am.created_at > ?" . $this->tenantClause('am') . " ORDER BY am.created_at ASC",
                 [$convId, $after]) ?: [];
             echo json_encode(['success' => true, 'messages' => $messages]);
         } catch (\Throwable $e) {

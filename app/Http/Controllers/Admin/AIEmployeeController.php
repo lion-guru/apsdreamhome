@@ -20,6 +20,13 @@ class AIEmployeeController extends AdminController
         $db = \App\Core\Database\Database::getInstance();
         [$tSql, $tParams] = $this->tenantWhere();
         $employees = $db->fetchAll("SELECT * FROM ai_employees WHERE 1=1{$tSql} ORDER BY id", $tParams) ?: [];
+        // Workload is derived, not a monotonic counter: show the live open-task
+        // count (read-only; the stored column is refreshed by the worker).
+        $openCounts = $this->service->openTaskCounts();
+        foreach ($employees as &$employee) {
+            $employee['workload'] = $openCounts[(int) $employee['id']] ?? 0;
+        }
+        unset($employee);
         $stats = $this->service->getStats();
         $queue = $this->service->getQueue(0, 50);
 

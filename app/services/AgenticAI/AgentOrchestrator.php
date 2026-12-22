@@ -311,9 +311,23 @@ class AgentOrchestrator
         $this->pdo->prepare("INSERT INTO agent_insights ($colStr) VALUES ($placeholders)")->execute($insVals);
     }
 
-    private function createEscalation(string $agentType, string $type, string $description, array $context, string $status = 'pending'): void
+    /**
+     * Record an escalation for the admin desk.
+     *
+     * $priority ('low'|'medium'|'high'|'critical') is NOT the workflow status:
+     * agent_escalations.status is what /admin/agentic-ai filters on
+     * ('pending'), so it is always written as 'pending'. The priority is kept
+     * in the context JSON and appended to the description text so no
+     * information is lost (no schema change).
+     */
+    private function createEscalation(string $agentType, string $type, string $description, array $context, string $priority = 'normal'): void
     {
         $tid = $this->tenantId();
+        $context['priority'] = $priority;
+        $status = 'pending';
+        if ($priority !== '' && $priority !== 'normal') {
+            $description .= " [priority: {$priority}]";
+        }
         $insCols = ['agent_type', 'escalation_type', 'title', 'description', 'context', 'status', 'tenant_id', 'created_at'];
         $insVals = [$agentType, $type, ucwords(str_replace('_', ' ', $type)), $description, json_encode($context), $status, $tid, date('Y-m-d H:i:s')];
         $colStr = implode(', ', $insCols);
