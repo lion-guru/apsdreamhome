@@ -180,6 +180,7 @@ class _AutoDialerDashboardPageState
         title: const Text('Auto-Dialer'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back',
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
@@ -295,9 +296,16 @@ class _AutoDialerDashboardPageState
               ),
               GestureDetector(
                 onTap: () => context.push('/auto-dialer/voice'),
-                child: const Text(
-                  'Voice AI',
-                  style: TextStyle(color: Colors.lightBlueAccent, fontSize: 12),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'Voice AI',
+                    style: TextStyle(
+                      color: Colors.lightBlueAccent,
+                      fontSize: 12,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -413,6 +421,8 @@ class _AutoDialerDashboardPageState
       child: GestureDetector(
         onTap: () => setState(() => _selectedTab = index),
         child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
             border: Border(

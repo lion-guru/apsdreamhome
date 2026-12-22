@@ -2583,6 +2583,81 @@ class AppLocalizations {
   String assocSponsorAdminNote(String n) =>
       _t('assocSponsorAdminNote').replaceFirst('{n}', n);
 
+  // Associate portal - call recordings page
+  String get assocRecTitle => _t('assocRecTitle');
+  String get assocRecLoadFallback => _t('assocRecLoadFallback');
+  String get assocRecNoteSaved => _t('assocRecNoteSaved');
+  String get assocRecEmpty => _t('assocRecEmpty');
+  String get assocRecRecordingFallback => _t('assocRecRecordingFallback');
+  String get assocRecNoteAction => _t('assocRecNoteAction');
+  String get assocRecNoteDialogTitle => _t('assocRecNoteDialogTitle');
+  String get assocRecNoteLabel => _t('assocRecNoteLabel');
+  String assocRecDuration(String m, String s) => _t('assocRecDuration')
+      .replaceFirst('{m}', m)
+      .replaceFirst('{s}', s);
+
+  // Associate portal - commission disputes page
+  String get assocDispTitle => _t('assocDispTitle');
+  String get assocDispRaiseAction => _t('assocDispRaiseAction');
+  String get assocDispLoadFallback => _t('assocDispLoadFallback');
+  String get assocDispRaised => _t('assocDispRaised');
+  String get assocDispRaiseFailed => _t('assocDispRaiseFailed');
+  String get assocDispEmpty => _t('assocDispEmpty');
+  String get assocDispFallbackTitle => _t('assocDispFallbackTitle');
+  String assocDispClaimed(String amount) =>
+      _t('assocDispClaimed').replaceFirst('{a}', amount);
+  String assocDispResolution(String resolution) =>
+      _t('assocDispResolution').replaceFirst('{r}', resolution);
+  String get assocDispSheetTitle => _t('assocDispSheetTitle');
+  String get assocDispTitleLabel => _t('assocDispTitleLabel');
+  String get assocDispDescLabel => _t('assocDispDescLabel');
+  String get assocDispAmountLabel => _t('assocDispAmountLabel');
+  String get assocDispRequired => _t('assocDispRequired');
+  String get assocDispSubmit => _t('assocDispSubmit');
+
+  // Associate portal - complaints page
+  String get assocCompTitle => _t('assocCompTitle');
+  String get assocCompLoadFailed => _t('assocCompLoadFailed');
+  String get assocCompTicketFallback => _t('assocCompTicketFallback');
+  String assocCompBookingId(String id) =>
+      _t('assocCompBookingId').replaceFirst('{id}', id);
+  String assocCompSlaDeadline(String d) =>
+      _t('assocCompSlaDeadline').replaceFirst('{d}', d);
+  String get assocCompSlaBreached => _t('assocCompSlaBreached');
+  String assocCompCallCustomer(String phone) =>
+      _t('assocCompCallCustomer').replaceFirst('{p}', phone);
+  String get assocCompReadOnlyNote => _t('assocCompReadOnlyNote');
+  String get assocCompEmptyTitle => _t('assocCompEmptyTitle');
+  String get assocCompEmptyHint => _t('assocCompEmptyHint');
+
+  // Associate portal - customer documents page
+  String get assocCustDocTitle => _t('assocCustDocTitle');
+  String get assocCustDocLoadFailed => _t('assocCustDocLoadFailed');
+  String get assocCustDocCannotOpen => _t('assocCustDocCannotOpen');
+  String get assocCustDocEmptyFile => _t('assocCustDocEmptyFile');
+  String assocCustDocDownloadFailed(String e) =>
+      _t('assocCustDocDownloadFailed').replaceFirst('{e}', e);
+  String get assocCustDocNoApp => _t('assocCustDocNoApp');
+  String assocCustDocShareFailed(String e) =>
+      _t('assocCustDocShareFailed').replaceFirst('{e}', e);
+  String get assocCustDocFallback => _t('assocCustDocFallback');
+  String get assocCustDocShareSave => _t('assocCustDocShareSave');
+  String get assocCustDocEmptyTitle => _t('assocCustDocEmptyTitle');
+  String get assocCustDocEmptyHint => _t('assocCustDocEmptyHint');
+  String get assocDocPending => _t('assocDocPending');
+
+  // Associate portal - official document vault page
+  String get assocVaultTitle => _t('assocVaultTitle');
+  String get assocVaultDossierTitle => _t('assocVaultDossierTitle');
+  String get assocVaultDossierSubtitle => _t('assocVaultDossierSubtitle');
+  String get assocVaultVerifiedCredentials =>
+      _t('assocVaultVerifiedCredentials');
+  String get assocVaultEmpty => _t('assocVaultEmpty');
+  String get assocVaultOpenTooltip => _t('assocVaultOpenTooltip');
+  String get assocVaultNoFile => _t('assocVaultNoFile');
+  String assocVaultCouldNotOpen(String p) =>
+      _t('assocVaultCouldNotOpen').replaceFirst('{p}', p);
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -4939,6 +5014,72 @@ class AppLocalizations {
       'assocSponsorSending': 'Bhej raha hai...',
       'assocSponsorSubmit': 'Change Request Bhejein',
       'assocSponsorAdminNote': 'Admin note: {n}',
+      // Call recordings page
+      'assocRecTitle': 'Call Recordings',
+      'assocRecLoadFallback': 'Recordings load nahi hui',
+      'assocRecNoteSaved': 'Note saved',
+      'assocRecEmpty': 'Koi call recording nahi hai.',
+      'assocRecRecordingFallback': 'Recording',
+      'assocRecNoteAction': 'Note',
+      'assocRecNoteDialogTitle': 'Recording note',
+      'assocRecNoteLabel': 'Note',
+      'assocRecDuration': '{m}m {s}s',
+      // Commission disputes page
+      'assocDispTitle': 'Commission Disputes',
+      'assocDispRaiseAction': 'Raise dispute',
+      'assocDispLoadFallback': 'Disputes load nahi hue',
+      'assocDispRaised': 'Dispute raise ho gaya',
+      'assocDispRaiseFailed': 'Raise nahi hua',
+      'assocDispEmpty':
+          'Koi commission dispute nahi hai.\nAgar commission galat lage to "Raise dispute" karein.',
+      'assocDispFallbackTitle': 'Dispute',
+      'assocDispClaimed': '₹{a} claimed',
+      'assocDispResolution': 'Resolution: {r}',
+      'assocDispSheetTitle': 'Raise Commission Dispute',
+      'assocDispTitleLabel': 'Title *',
+      'assocDispDescLabel': 'Description *',
+      'assocDispAmountLabel': 'Amount claimed (₹, optional)',
+      'assocDispRequired': 'Title aur description zaroori hain',
+      'assocDispSubmit': 'Submit dispute',
+      // Complaints page
+      'assocCompTitle': 'Assigned Complaints',
+      'assocCompLoadFailed': 'Could not load complaints.',
+      'assocCompTicketFallback': 'Ticket',
+      'assocCompBookingId': 'Booking ID: {id}',
+      'assocCompSlaDeadline': 'SLA deadline: {d}',
+      'assocCompSlaBreached': '(breached)',
+      'assocCompCallCustomer': 'Call customer: {p}',
+      'assocCompReadOnlyNote':
+          'Reply aur status update admin ticket desk se hota hai — ye screen aapko assigned tickets dikhati hai.',
+      'assocCompEmptyTitle': 'Abhi koi complaint assign nahi hui hai',
+      'assocCompEmptyHint':
+          'Admin jab koi support ticket aapko assign karega, woh yahan dikhega.',
+      // Customer documents page
+      'assocCustDocTitle': 'My Customers Documents',
+      'assocCustDocLoadFailed': 'Could not load customer documents.',
+      'assocCustDocCannotOpen':
+          'This document cannot be opened from the app yet',
+      'assocCustDocEmptyFile': 'Empty document file',
+      'assocCustDocDownloadFailed': 'Could not download document: {e}',
+      'assocCustDocNoApp': 'No app available to open this file',
+      'assocCustDocShareFailed': 'Could not share document: {e}',
+      'assocCustDocFallback': 'Document',
+      'assocCustDocShareSave': 'Share / Save',
+      'assocCustDocEmptyTitle': 'Abhi koi customer document nahi hai',
+      'assocCustDocEmptyHint':
+          'Jab aapke through booking karne wala customer apne locker me document upload karega, woh yahan dikhega.',
+      'assocDocPending': 'Pending',
+      // Official document vault page
+      'assocVaultTitle': 'Official Document Vault',
+      'assocVaultDossierTitle': 'Authorized Associate Dossier',
+      'assocVaultDossierSubtitle':
+          'Encrypted digital copies of your empanelment and legal accreditation certificates.',
+      'assocVaultVerifiedCredentials': 'Verified Credentials',
+      'assocVaultEmpty':
+          'No documents issued yet. Your empanelment letter and certificates will appear here once the company issues them.',
+      'assocVaultOpenTooltip': 'Open document',
+      'assocVaultNoFile': 'No file available for this document yet',
+      'assocVaultCouldNotOpen': 'Could not open {p}',
     },
     'hi': {
       'navHome': 'होम',
@@ -7153,6 +7294,71 @@ class AppLocalizations {
       'assocSponsorSending': 'भेजा जा रहा है...',
       'assocSponsorSubmit': 'बदलाव अनुरोध भेजें',
       'assocSponsorAdminNote': 'एडमिन नोट: {n}',
+      // Call recordings page
+      'assocRecTitle': 'कॉल रिकॉर्डिंग्स',
+      'assocRecLoadFallback': 'रिकॉर्डिंग्स लोड नहीं हुईं',
+      'assocRecNoteSaved': 'नोट सेव हो गया',
+      'assocRecEmpty': 'अभी कोई कॉल रिकॉर्डिंग नहीं है।',
+      'assocRecRecordingFallback': 'रिकॉर्डिंग',
+      'assocRecNoteAction': 'नोट',
+      'assocRecNoteDialogTitle': 'रिकॉर्डिंग नोट',
+      'assocRecNoteLabel': 'नोट',
+      'assocRecDuration': '{m} मिनट {s} सेकंड',
+      // Commission disputes page
+      'assocDispTitle': 'कमीशन विवाद',
+      'assocDispRaiseAction': 'विवाद उठाएँ',
+      'assocDispLoadFallback': 'विवाद लोड नहीं हुए',
+      'assocDispRaised': 'विवाद दर्ज हो गया',
+      'assocDispRaiseFailed': 'विवाद दर्ज नहीं हुआ',
+      'assocDispEmpty':
+          'कोई कमीशन विवाद नहीं है।\nअगर कमीशन गलत लगे तो "विवाद उठाएँ" पर टैप करें।',
+      'assocDispFallbackTitle': 'विवाद',
+      'assocDispClaimed': '₹{a} का दावा',
+      'assocDispResolution': 'समाधान: {r}',
+      'assocDispSheetTitle': 'कमीशन विवाद दर्ज करें',
+      'assocDispTitleLabel': 'शीर्षक *',
+      'assocDispDescLabel': 'विवरण *',
+      'assocDispAmountLabel': 'दावा राशि (₹, वैकल्पिक)',
+      'assocDispRequired': 'शीर्षक और विवरण ज़रूरी हैं',
+      'assocDispSubmit': 'विवाद सबमिट करें',
+      // Complaints page
+      'assocCompTitle': 'असाइन की गई शिकायतें',
+      'assocCompLoadFailed': 'शिकायतें लोड नहीं हो सकीं।',
+      'assocCompTicketFallback': 'टिकट',
+      'assocCompBookingId': 'बुकिंग ID: {id}',
+      'assocCompSlaDeadline': 'SLA समय-सीमा: {d}',
+      'assocCompSlaBreached': '(समय-सीमा टूटी)',
+      'assocCompCallCustomer': 'ग्राहक को कॉल करें: {p}',
+      'assocCompReadOnlyNote':
+          'जवाब और स्टेटस अपडेट एडमिन टिकट डेस्क से होता है — यह स्क्रीन आपको असाइन किए गए टिकट दिखाती है।',
+      'assocCompEmptyTitle': 'अभी कोई शिकायत असाइन नहीं हुई है',
+      'assocCompEmptyHint':
+          'जब एडमिन कोई सपोर्ट टिकट आपको असाइन करेगा, वह यहाँ दिखेगा।',
+      // Customer documents page
+      'assocCustDocTitle': 'मेरे ग्राहकों के दस्तावेज़',
+      'assocCustDocLoadFailed': 'ग्राहक दस्तावेज़ लोड नहीं हो सके।',
+      'assocCustDocCannotOpen': 'यह दस्तावेज़ अभी ऐप से नहीं खुल सकता',
+      'assocCustDocEmptyFile': 'दस्तावेज़ फ़ाइल खाली है',
+      'assocCustDocDownloadFailed': 'दस्तावेज़ डाउनलोड नहीं हो सका: {e}',
+      'assocCustDocNoApp': 'इस फ़ाइल को खोलने के लिए कोई ऐप नहीं है',
+      'assocCustDocShareFailed': 'दस्तावेज़ शेयर नहीं हो सका: {e}',
+      'assocCustDocFallback': 'दस्तावेज़',
+      'assocCustDocShareSave': 'शेयर / सेव करें',
+      'assocCustDocEmptyTitle': 'अभी कोई ग्राहक दस्तावेज़ नहीं है',
+      'assocCustDocEmptyHint':
+          'जब आपके ज़रिए बुकिंग करने वाला ग्राहक अपने लॉकर में दस्तावेज़ अपलोड करेगा, वह यहाँ दिखेगा।',
+      'assocDocPending': 'लंबित',
+      // Official document vault page
+      'assocVaultTitle': 'आधिकारिक दस्तावेज़ वॉल्ट',
+      'assocVaultDossierTitle': 'अधिकृत एसोसिएट डोज़ियर',
+      'assocVaultDossierSubtitle':
+          'आपकी एम्पैनलमेंट और कानूनी मान्यता प्रमाणपत्रों की एन्क्रिप्टेड डिजिटल प्रतियाँ।',
+      'assocVaultVerifiedCredentials': 'वेरिफाइड क्रेडेंशियल्स',
+      'assocVaultEmpty':
+          'अभी कोई दस्तावेज़ जारी नहीं हुआ है। कंपनी द्वारा जारी होते ही आपका एम्पैनलमेंट लेटर और प्रमाणपत्र यहाँ दिखेंगे।',
+      'assocVaultOpenTooltip': 'दस्तावेज़ खोलें',
+      'assocVaultNoFile': 'इस दस्तावेज़ के लिए अभी कोई फ़ाइल नहीं है',
+      'assocVaultCouldNotOpen': '{p} नहीं खुल सका',
     },
   };
 }

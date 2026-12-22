@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -24,8 +25,8 @@ final associateCustomerDocsProvider =
           .toList();
     }
   }
-  throw Exception(
-      res['error']?.toString() ?? 'Could not load customer documents.');
+  throw Exception(res['error']?.toString() ??
+      AppLocalizations.current.assocCustDocLoadFailed);
 });
 
 /// Locker documents of customers who booked through this associate
@@ -36,10 +37,11 @@ class AssociateCustomerDocumentsPage extends ConsumerWidget {
 
   Future<File?> _fetchDocumentFile(
       BuildContext context, Map<String, dynamic> doc) async {
+    final l10n = AppLocalizations.of(context);
     final id = int.tryParse('${doc['id'] ?? ''}');
     if (id == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('This document cannot be opened from the app yet'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(l10n.assocCustDocCannotOpen),
         backgroundColor: AppTheme.infoColor,
       ));
       return null;
@@ -50,7 +52,7 @@ class AssociateCustomerDocumentsPage extends ConsumerWidget {
       final result = await api.downloadAssociateCustomerDocument(id);
       final bytes = result['bytes'];
       if (bytes is! List<int> || bytes.isEmpty) {
-        throw Exception('Empty document file');
+        throw Exception(l10n.assocCustDocEmptyFile);
       }
       final name = doc['document_name']?.toString() ?? '';
       final ext = name.contains('.') ? name.split('.').last.toLowerCase() : 'bin';
@@ -61,7 +63,7 @@ class AssociateCustomerDocumentsPage extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Could not download document: $e'),
+            content: Text(l10n.assocCustDocDownloadFailed('$e')),
             backgroundColor: Colors.red));
       }
       return null;
@@ -75,8 +77,8 @@ class AssociateCustomerDocumentsPage extends ConsumerWidget {
     final launched =
         await launchUrl(Uri.file(file.path), mode: LaunchMode.externalApplication);
     if (!launched && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('No app available to open this file'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).assocCustDocNoApp),
           backgroundColor: Colors.red));
     }
   }
@@ -90,13 +92,15 @@ class AssociateCustomerDocumentsPage extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Could not share document: $e'),
+            content: Text(
+                AppLocalizations.of(context).assocCustDocShareFailed('$e')),
             backgroundColor: Colors.red));
       }
     }
   }
 
   void _showActions(BuildContext context, Map<String, dynamic> doc) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -109,7 +113,7 @@ class AssociateCustomerDocumentsPage extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(doc['document_name']?.toString() ?? 'Document',
+              Text(doc['document_name']?.toString() ?? l10n.assocCustDocFallback,
                   style: const TextStyle(
                       fontSize: 17, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
@@ -123,7 +127,7 @@ class AssociateCustomerDocumentsPage extends ConsumerWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.visibility_outlined, size: 18),
-                      label: const Text('View'),
+                      label: Text(l10n.viewAction),
                       onPressed: () {
                         Navigator.pop(sheetCtx);
                         _viewDocument(context, doc);
@@ -134,7 +138,7 @@ class AssociateCustomerDocumentsPage extends ConsumerWidget {
                   Expanded(
                     child: ElevatedButton.icon(
                       icon: const Icon(Icons.share, size: 18),
-                      label: const Text('Share / Save'),
+                      label: Text(l10n.assocCustDocShareSave),
                       onPressed: () {
                         Navigator.pop(sheetCtx);
                         _shareDocument(context, doc);
@@ -152,12 +156,13 @@ class AssociateCustomerDocumentsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final docsAsync = ref.watch(associateCustomerDocsProvider);
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('My Customers Documents',
-            style: TextStyle(
+        title: Text(l10n.assocCustDocTitle,
+            style: const TextStyle(
                 fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
@@ -165,7 +170,7 @@ class AssociateCustomerDocumentsPage extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
             onPressed: () => ref.invalidate(associateCustomerDocsProvider),
           ),
         ],
@@ -179,11 +184,11 @@ class AssociateCustomerDocumentsPage extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Error: $e', textAlign: TextAlign.center),
+                Text(l10n.errorWith('$e'), textAlign: TextAlign.center),
                 const SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: () => ref.refresh(associateCustomerDocsProvider),
-                  child: const Text('Retry'),
+                  child: Text(l10n.retry),
                 ),
               ],
             ),
@@ -200,12 +205,12 @@ class AssociateCustomerDocumentsPage extends ConsumerWidget {
                     Icon(Icons.folder_open_outlined,
                         size: 72, color: Colors.grey.shade400),
                     const SizedBox(height: 16),
-                    const Text('Abhi koi customer document nahi hai',
-                        style: TextStyle(
+                    Text(l10n.assocCustDocEmptyTitle,
+                        style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
                     Text(
-                      'Jab aapke through booking karne wala customer apne locker me document upload karega, woh yahan dikhega.',
+                      l10n.assocCustDocEmptyHint,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.grey.shade600),
                     ),
@@ -234,11 +239,14 @@ class AssociateCustomerDocumentsPage extends ConsumerWidget {
                         color: Color(0xFF0B194C)),
                     title: Text(doc['document_name']?.toString() ??
                         doc['document_type']?.toString() ??
-                        'Document'),
+                        l10n.assocCustDocFallback),
                     subtitle: Text(
                         '${doc['customer_name']?.toString() ?? ''} · ${doc['document_type']?.toString() ?? ''} · ${doc['created_at']?.toString() ?? ''}'),
                     trailing: Chip(
-                      label: Text(verified ? 'Verified' : 'Pending',
+                      label: Text(
+                          verified
+                              ? l10n.verifiedShort
+                              : l10n.assocDocPending,
                           style: const TextStyle(fontSize: 10)),
                       backgroundColor:
                           verified ? Colors.green.shade50 : Colors.orange.shade50,

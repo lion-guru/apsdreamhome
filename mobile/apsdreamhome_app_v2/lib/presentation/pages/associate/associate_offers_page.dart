@@ -27,11 +27,13 @@ class AssociateOffersPage extends ConsumerWidget {
         title: Text(l10n.assocOffersTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
+          tooltip: 'Back',
           onPressed: () => context.pop(),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'Refresh',
             onPressed: () => ref.invalidate(_associateOffersProvider),
           ),
         ],
@@ -45,27 +47,27 @@ class AssociateOffersPage extends ConsumerWidget {
               onRefresh: () async => ref.invalidate(_associateOffersProvider),
               color: AppTheme.primaryColor,
               child: offersAsync.when(
-          data: (offers) => offers.isEmpty
-              ? ListView(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(48),
-                      child: Center(
-                          child: Text(l10n.assocOffersNoLive)),
-                    ),
-                  ],
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: offers.length,
-                  itemBuilder: (context, i) => _OfferCard(offer: offers[i]),
+                data: (offers) => offers.isEmpty
+                    ? ListView(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(48),
+                            child: Center(child: Text(l10n.assocOffersNoLive)),
+                          ),
+                        ],
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: offers.length,
+                        itemBuilder: (context, i) =>
+                            _OfferCard(offer: offers[i]),
+                      ),
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stack) => AppWidgets.errorWidget(
+                  message: error.toString(),
+                  onRetry: () => ref.invalidate(_associateOffersProvider),
                 ),
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, stack) => AppWidgets.errorWidget(
-            message: error.toString(),
-            onRetry: () => ref.invalidate(_associateOffersProvider),
-          ),
-        ),
+              ),
             ),
           ),
         ],
@@ -91,10 +93,10 @@ class _OfferCard extends StatelessWidget {
     final rewardText = rewardType == 'commission_boost_pct'
         ? l10n.assocOffersCommissionBoost('${offer['reward_value']}')
         : rewardType == 'gift'
-            ? l10n.assocOffersGift('${offer['reward_value']}')
-            : l10n.assocOffersBonus(
-                _inr.format(
-                    double.tryParse('${offer['reward_value'] ?? 0}') ?? 0));
+        ? l10n.assocOffersGift('${offer['reward_value']}')
+        : l10n.assocOffersBonus(
+            _inr.format(double.tryParse('${offer['reward_value'] ?? 0}') ?? 0),
+          );
 
     return GlassCard(
       margin: const EdgeInsets.only(bottom: 12),
@@ -109,50 +111,70 @@ class _OfferCard extends StatelessWidget {
                   child: Text(
                     '${offer['title'] ?? ''}',
                     style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 if (achieved)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.green,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(l10n.assocAchievedLabel,
-                        style: const TextStyle(color: Colors.white, fontSize: 12)),
+                    child: Text(
+                      l10n.assocAchievedLabel,
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                    ),
                   ),
               ],
             ),
             if ('${offer['description'] ?? ''}'.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text('${offer['description']}',
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+                child: Text(
+                  '${offer['description']}',
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                ),
               ),
             const SizedBox(height: 8),
-            Text(l10n.assocOffersReward(rewardText),
-                style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text(
+              l10n.assocOffersReward(rewardText),
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
             Text(
               l10n.assocOffersValid(
-                  '${offer['starts_at'] ?? ''}', '${offer['ends_at'] ?? ''}'),
+                '${offer['starts_at'] ?? ''}',
+                '${offer['ends_at'] ?? ''}',
+              ),
               style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
             ),
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(l10n.assocOffersYourProgress,
-                    style: const TextStyle(fontSize: 12)),
+                Text(
+                  l10n.assocOffersYourProgress,
+                  style: const TextStyle(fontSize: 12),
+                ),
                 Text(
                   isCount
                       ? l10n.assocOffersBookingsProgress(
-                          '${val.toInt()}', '${target.toInt()}')
+                          '${val.toInt()}',
+                          '${target.toInt()}',
+                        )
                       : l10n.assocOffersAmountProgress(
-                          _inr.format(val), _inr.format(target)),
+                          _inr.format(val),
+                          _inr.format(target),
+                        ),
                   style: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.bold),
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -164,7 +186,8 @@ class _OfferCard extends StatelessWidget {
                 minHeight: 10,
                 backgroundColor: Colors.grey.shade200,
                 valueColor: AlwaysStoppedAnimation<Color>(
-                    achieved ? Colors.green : AppTheme.primaryColor),
+                  achieved ? Colors.green : AppTheme.primaryColor,
+                ),
               ),
             ),
           ],
@@ -174,14 +197,16 @@ class _OfferCard extends StatelessWidget {
   }
 }
 
-final _associateOffersProvider =
-    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+final _associateOffersProvider = FutureProvider<List<Map<String, dynamic>>>((
+  ref,
+) async {
   final api = ref.watch(apiServiceProvider);
   return api.getAssociateOffers();
 });
 
-final _customerPromoProvider =
-    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+final _customerPromoProvider = FutureProvider<List<Map<String, dynamic>>>((
+  ref,
+) async {
   final api = ref.watch(apiServiceProvider);
   return api.getPromotionalOffers();
 });
@@ -207,16 +232,19 @@ class _CustomerPromoSection extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.confirmation_number,
-                      size: 16, color: AppTheme.secondaryColor),
+                  const Icon(
+                    Icons.confirmation_number,
+                    size: 16,
+                    color: AppTheme.secondaryColor,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     AppLocalizations.of(context).assocOffersPromoHeading,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.8,
-                          color: AppTheme.secondaryColor,
-                        ),
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.8,
+                      color: AppTheme.secondaryColor,
+                    ),
                   ),
                 ],
               ),
@@ -226,8 +254,7 @@ class _CustomerPromoSection extends ConsumerWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: withCodes.length,
-                  separatorBuilder: (context, i) =>
-                      const SizedBox(width: 10),
+                  separatorBuilder: (context, i) => const SizedBox(width: 10),
                   itemBuilder: (context, i) =>
                       _PromoShareCard(offer: withCodes[i]),
                 ),
@@ -326,12 +353,15 @@ class _PromoShareCard extends StatelessWidget {
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 8, vertical: 6),
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white10,
                     borderRadius: BorderRadius.circular(6),
-                    border:
-                        Border.all(color: Colors.amber.withValues(alpha: 0.6)),
+                    border: Border.all(
+                      color: Colors.amber.withValues(alpha: 0.6),
+                    ),
                   ),
                   child: Text(
                     code,
@@ -364,7 +394,8 @@ class _PromoShareCard extends StatelessWidget {
               IconButton(
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.share, size: 18, color: Colors.white),
-                onPressed: () => SharePlus.instance.share(ShareParams(text: shareText)),
+                onPressed: () =>
+                    SharePlus.instance.share(ShareParams(text: shareText)),
               ),
             ],
           ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -20,7 +21,8 @@ final associateComplaintsProvider =
           .toList();
     }
   }
-  throw Exception(res['error']?.toString() ?? 'Could not load complaints.');
+  throw Exception(res['error']?.toString() ??
+      AppLocalizations.current.assocCompLoadFailed);
 });
 
 /// Support tickets assigned to this associate (web parity:
@@ -50,6 +52,7 @@ class AssociateComplaintsPage extends ConsumerWidget {
       );
 
   void _showDetail(BuildContext context, Map<String, dynamic> t) {
+    final l10n = AppLocalizations.of(context);
     final phone = t['customer_phone']?.toString() ?? '';
     showModalBottomSheet<void>(
       context: context,
@@ -65,7 +68,7 @@ class AssociateComplaintsPage extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(t['subject']?.toString() ?? 'Ticket',
+                Text(t['subject']?.toString() ?? l10n.assocCompTicketFallback,
                     style: const TextStyle(
                         fontSize: 17, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
@@ -93,12 +96,12 @@ class AssociateComplaintsPage extends ConsumerWidget {
                     style: const TextStyle(fontSize: 14, height: 1.5)),
                 const SizedBox(height: 16),
                 if ((t['booking_id']?.toString() ?? '').isNotEmpty)
-                  Text('Booking ID: ${t['booking_id']}',
+                  Text(l10n.assocCompBookingId('${t['booking_id']}'),
                       style: TextStyle(color: Colors.grey.shade700)),
                 if ((t['sla_deadline']?.toString() ?? '').isNotEmpty)
                   Text(
-                      'SLA deadline: ${t['sla_deadline']}'
-                      '${(t['sla_breached']?.toString() == '1' || t['sla_breached'] == true) ? ' (breached)' : ''}',
+                      '${l10n.assocCompSlaDeadline('${t['sla_deadline']}')}'
+                      '${(t['sla_breached']?.toString() == '1' || t['sla_breached'] == true) ? ' ${l10n.assocCompSlaBreached}' : ''}',
                       style: TextStyle(color: Colors.grey.shade700)),
                 const SizedBox(height: 20),
                 if (phone.isNotEmpty)
@@ -106,14 +109,14 @@ class AssociateComplaintsPage extends ConsumerWidget {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.call, size: 18),
-                      label: Text('Call customer: $phone'),
+                      label: Text(l10n.assocCompCallCustomer(phone)),
                       onPressed: () => launchUrl(Uri.parse('tel:$phone')),
                     ),
                   ),
                 const SizedBox(height: 10),
-                const Text(
-                  'Reply aur status update admin ticket desk se hota hai — ye screen aapko assigned tickets dikhati hai.',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
+                Text(
+                  l10n.assocCompReadOnlyNote,
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
                 ),
               ],
             ),
@@ -125,12 +128,13 @@ class AssociateComplaintsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final ticketsAsync = ref.watch(associateComplaintsProvider);
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Assigned Complaints',
-            style: TextStyle(
+        title: Text(l10n.assocCompTitle,
+            style: const TextStyle(
                 fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
@@ -138,7 +142,7 @@ class AssociateComplaintsPage extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
             onPressed: () => ref.invalidate(associateComplaintsProvider),
           ),
         ],
@@ -152,11 +156,11 @@ class AssociateComplaintsPage extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Error: $e', textAlign: TextAlign.center),
+                Text(l10n.errorWith('$e'), textAlign: TextAlign.center),
                 const SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: () => ref.refresh(associateComplaintsProvider),
-                  child: const Text('Retry'),
+                  child: Text(l10n.retry),
                 ),
               ],
             ),
@@ -173,12 +177,12 @@ class AssociateComplaintsPage extends ConsumerWidget {
                     Icon(Icons.flag_outlined,
                         size: 72, color: Colors.grey.shade400),
                     const SizedBox(height: 16),
-                    const Text('Abhi koi complaint assign nahi hui hai',
-                        style: TextStyle(
+                    Text(l10n.assocCompEmptyTitle,
+                        style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
                     Text(
-                      'Admin jab koi support ticket aapko assign karega, woh yahan dikhega.',
+                      l10n.assocCompEmptyHint,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.grey.shade600),
                     ),
@@ -205,7 +209,7 @@ class AssociateComplaintsPage extends ConsumerWidget {
                         color: _priorityColor(
                             t['priority']?.toString() ?? '')),
                     title:
-                        Text(t['subject']?.toString() ?? 'Ticket'),
+                        Text(t['subject']?.toString() ?? l10n.assocCompTicketFallback),
                     subtitle: Text(
                         '${t['ticket_number']?.toString() ?? ''} · ${t['customer_name']?.toString() ?? ''} · ${t['created_at']?.toString() ?? ''}'),
                     trailing: _chip(

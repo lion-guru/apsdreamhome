@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -46,7 +47,8 @@ class _AssociateCommissionDisputesPageState
       final res = await _api.load();
       if (!mounted) return;
       if (res['success'] != true || res['data'] is! Map) {
-        throw Exception(res['error']?.toString() ?? 'Disputes load nahi hue');
+        throw Exception(res['error']?.toString() ??
+            AppLocalizations.current.assocDispLoadFallback);
       }
       final data = Map<String, dynamic>.from(res['data'] as Map);
       setState(() {
@@ -76,11 +78,12 @@ class _AssociateCommissionDisputesPageState
       final res = await _api.raise(payload);
       if (!mounted) return;
       final ok = res['success'] == true;
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(res['message']?.toString() ??
               res['error']?.toString() ??
-              (ok ? 'Dispute raise ho gaya' : 'Raise nahi hua')),
+              (ok ? l10n.assocDispRaised : l10n.assocDispRaiseFailed)),
           backgroundColor: ok ? const Color(0xFF15803D) : Colors.red,
         ),
       );
@@ -105,46 +108,49 @@ class _AssociateCommissionDisputesPageState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Commission Disputes'),
+        title: Text(l10n.assocDispTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _raise,
         icon: const Icon(Icons.report_problem_outlined),
-        label: const Text('Raise dispute'),
+        label: Text(l10n.assocDispRaiseAction),
       ),
       body: RefreshIndicator(onRefresh: _load, child: _body()),
     );
   }
 
   Widget _body() {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(l10n.errorWith('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(
+                onPressed: _load, child: Text(l10n.retry)),
           ),
         ],
       );
     }
     if (_disputes.isEmpty) {
       return ListView(
-        children: const [
-          SizedBox(height: 100),
-          Icon(Icons.handshake_outlined, size: 56, color: Colors.black26),
-          SizedBox(height: 12),
+        children: [
+          const SizedBox(height: 100),
+          const Icon(Icons.handshake_outlined, size: 56, color: Colors.black26),
+          const SizedBox(height: 12),
           Center(
             child: Text(
-              'Koi commission dispute nahi hai.\nAgar commission galat lage to "Raise dispute" karein.',
+              l10n.assocDispEmpty,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.black54, fontSize: 12),
+              style: const TextStyle(color: Colors.black54, fontSize: 12),
             ),
           ),
         ],
@@ -157,6 +163,7 @@ class _AssociateCommissionDisputesPageState
   }
 
   Widget _card(Map<String, dynamic> dispute) {
+    final l10n = AppLocalizations.of(context);
     final status = (dispute['status'] ?? 'open').toString();
     final (bg, fg) = _statusColors(status);
     final amount = (dispute['amount_claimed'] as num?)?.toDouble() ?? 0;
@@ -177,7 +184,7 @@ class _AssociateCommissionDisputesPageState
             children: [
               Expanded(
                 child: Text(
-                  dispute['title']?.toString() ?? 'Dispute',
+                  dispute['title']?.toString() ?? l10n.assocDispFallbackTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -197,7 +204,7 @@ class _AssociateCommissionDisputesPageState
           if (amount > 0)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text('₹${amount.toStringAsFixed(0)} claimed',
+              child: Text(l10n.assocDispClaimed(amount.toStringAsFixed(0)),
                   style: const TextStyle(fontSize: 11, color: Colors.black54)),
             ),
           if ((dispute['description']?.toString() ?? '').isNotEmpty)
@@ -220,7 +227,7 @@ class _AssociateCommissionDisputesPageState
                   color: const Color(0xFFF0FDF4),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text('Resolution: $resolution',
+                child: Text(l10n.assocDispResolution(resolution),
                     style: const TextStyle(
                         fontSize: 11, color: Color(0xFF166534))),
               ),
@@ -261,6 +268,7 @@ class _RaiseDisputeSheetState extends State<_RaiseDisputeSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(
         left: 16,
@@ -272,29 +280,34 @@ class _RaiseDisputeSheetState extends State<_RaiseDisputeSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Raise Commission Dispute',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          Text(l10n.assocDispSheetTitle,
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           TextField(
             controller: _title,
-            decoration: const InputDecoration(
-                labelText: 'Title *', isDense: true, border: OutlineInputBorder()),
+            decoration: InputDecoration(
+                labelText: l10n.assocDispTitleLabel,
+                isDense: true,
+                border: const OutlineInputBorder()),
           ),
           const SizedBox(height: 10),
           TextField(
             controller: _description,
             maxLines: 3,
-            decoration: const InputDecoration(
-                labelText: 'Description *', isDense: true, border: OutlineInputBorder()),
+            decoration: InputDecoration(
+                labelText: l10n.assocDispDescLabel,
+                isDense: true,
+                border: const OutlineInputBorder()),
           ),
           const SizedBox(height: 10),
           TextField(
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-                labelText: 'Amount claimed (₹, optional)',
+            decoration: InputDecoration(
+                labelText: l10n.assocDispAmountLabel,
                 isDense: true,
-                border: OutlineInputBorder()),
+                border: const OutlineInputBorder()),
           ),
           const SizedBox(height: 14),
           SizedBox(
@@ -304,8 +317,8 @@ class _RaiseDisputeSheetState extends State<_RaiseDisputeSheet> {
                 if (_title.text.trim().isEmpty ||
                     _description.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content: Text('Title aur description zaroori hain'),
+                    SnackBar(
+                        content: Text(l10n.assocDispRequired),
                         backgroundColor: Colors.red),
                   );
                   return;
@@ -317,7 +330,7 @@ class _RaiseDisputeSheetState extends State<_RaiseDisputeSheet> {
                   if (amount != null && amount > 0) 'amount_claimed': amount,
                 });
               },
-              child: const Text('Submit dispute'),
+              child: Text(l10n.assocDispSubmit),
             ),
           ),
         ],

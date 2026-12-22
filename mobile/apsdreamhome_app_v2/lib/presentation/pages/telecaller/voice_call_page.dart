@@ -226,33 +226,39 @@ class _VoiceCallPageState extends State<VoiceCallPage> {
               ),
             ),
           ),
-          GestureDetector(
-            onTap: _toggleListen,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: _isListening
-                      ? [Colors.redAccent, Colors.red]
-                      : [AppConstants.primaryColor, Colors.indigoAccent],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color:
-                        (_isListening ? Colors.red : AppConstants.primaryColor)
-                            .withValues(alpha: 0.5),
-                    blurRadius: 14,
-                    spreadRadius: _isListening ? 4 : 1,
+          Semantics(
+            button: true,
+            label: _isListening ? 'Stop listening' : 'Start voice input',
+            child: GestureDetector(
+              onTap: _toggleListen,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: _isListening
+                        ? [Colors.redAccent, Colors.red]
+                        : [AppConstants.primaryColor, Colors.indigoAccent],
                   ),
-                ],
-              ),
-              child: Icon(
-                _isListening ? Icons.mic : Icons.mic_none,
-                color: Colors.white,
-                size: 30,
+                  boxShadow: [
+                    BoxShadow(
+                      color:
+                          (_isListening
+                                  ? Colors.red
+                                  : AppConstants.primaryColor)
+                              .withValues(alpha: 0.5),
+                      blurRadius: 14,
+                      spreadRadius: _isListening ? 4 : 1,
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  _isListening ? Icons.mic : Icons.mic_none,
+                  color: Colors.white,
+                  size: 30,
+                ),
               ),
             ),
           ),

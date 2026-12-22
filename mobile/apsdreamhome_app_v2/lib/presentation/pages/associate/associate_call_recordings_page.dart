@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -48,7 +49,8 @@ class _AssociateCallRecordingsPageState
       final res = await _api.load();
       if (!mounted) return;
       if (res['success'] != true) {
-        throw Exception(res['error']?.toString() ?? 'Recordings load nahi hui');
+        throw Exception(
+            res['error']?.toString() ?? AppLocalizations.current.assocRecLoadFallback);
       }
       setState(() {
         _rows = ((res['data'] as List?) ?? const [])
@@ -66,12 +68,12 @@ class _AssociateCallRecordingsPageState
     }
   }
 
-  String _duration(Object? raw) {
+  String _duration(AppLocalizations l10n, Object? raw) {
     final seconds = (raw is num) ? raw.toInt() : int.tryParse('${raw ?? ''}') ?? 0;
     if (seconds <= 0) return '-';
     final m = seconds ~/ 60;
     final s = seconds % 60;
-    return '${m}m ${s}s';
+    return l10n.assocRecDuration('$m', '$s');
   }
 
   Future<void> _addNote(Map<String, dynamic> row) async {
@@ -88,7 +90,9 @@ class _AssociateCallRecordingsPageState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(res['message']?.toString() ?? 'Note saved'),
+          content: Text(
+              res['message']?.toString() ??
+              AppLocalizations.of(context).assocRecNoteSaved),
           backgroundColor: const Color(0xFF15803D),
         ),
       );
@@ -106,7 +110,7 @@ class _AssociateCallRecordingsPageState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Call Recordings'),
+        title: Text(AppLocalizations.of(context).assocRecTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -115,28 +119,31 @@ class _AssociateCallRecordingsPageState
   }
 
   Widget _body() {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(l10n.errorWith('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(
+                onPressed: _load, child: Text(l10n.retry)),
           ),
         ],
       );
     }
     if (_rows.isEmpty) {
       return ListView(
-        children: const [
-          SizedBox(height: 100),
-          Icon(Icons.call_outlined, size: 56, color: Colors.black26),
-          SizedBox(height: 12),
+        children: [
+          const SizedBox(height: 100),
+          const Icon(Icons.call_outlined, size: 56, color: Colors.black26),
+          const SizedBox(height: 12),
           Center(
-            child: Text('Koi call recording nahi hai.',
-                style: TextStyle(color: Colors.black54, fontSize: 12)),
+            child: Text(l10n.assocRecEmpty,
+                style:
+                    const TextStyle(color: Colors.black54, fontSize: 12)),
           ),
         ],
       );
@@ -173,14 +180,15 @@ class _AssociateCallRecordingsPageState
                     child: Text(
                       row['caller_number']?.toString().isNotEmpty == true
                           ? row['caller_number'].toString()
-                          : (row['file_name']?.toString() ?? 'Recording'),
+                          : (row['file_name']?.toString() ??
+                              l10n.assocRecRecordingFallback),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                           fontSize: 12.5, fontWeight: FontWeight.w700),
                     ),
                   ),
-                  Text(_duration(row['duration']),
+                  Text(_duration(l10n, row['duration']),
                       style: const TextStyle(
                           fontSize: 10, color: Colors.black54)),
                 ],
@@ -207,7 +215,8 @@ class _AssociateCallRecordingsPageState
                 child: TextButton.icon(
                   onPressed: () => _addNote(row),
                   icon: const Icon(Icons.edit_note, size: 16),
-                  label: const Text('Note', style: TextStyle(fontSize: 11)),
+                  label: Text(l10n.assocRecNoteAction,
+                      style: const TextStyle(fontSize: 11)),
                 ),
               ),
             ],
@@ -240,26 +249,27 @@ class _NoteDialogState extends State<_NoteDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: const Text('Recording note'),
+      title: Text(l10n.assocRecNoteDialogTitle),
       content: TextField(
         controller: _controller,
         maxLines: 3,
         maxLength: 1000,
-        decoration: const InputDecoration(
-          labelText: 'Note',
-          border: OutlineInputBorder(),
+        decoration: InputDecoration(
+          labelText: l10n.assocRecNoteLabel,
+          border: const OutlineInputBorder(),
           isDense: true,
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         ElevatedButton(
           onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-          child: const Text('Save'),
+          child: Text(l10n.saveAction),
         ),
       ],
     );

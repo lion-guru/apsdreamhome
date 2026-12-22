@@ -63,6 +63,11 @@ import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_profile
 import 'package:apsdreamhome_app_v2/presentation/pages/telecaller/telecaller_dashboard_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/telecaller/templates_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/telecaller/bulk_operations_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/telecaller/voice_call_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/telecaller/auto_dialer_dashboard_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_offers_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_my_customers_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_allowances_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/favorites_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/saved_searches_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/emi_schedule_page.dart';
@@ -119,87 +124,87 @@ import 'package:apsdreamhome_app_v2/presentation/pages/customer/user_inquiries_p
 class _FakeInsuranceClaimsApi extends InsuranceClaimsApi {
   @override
   Future<Map<String, dynamic>> load() async => {
-        'success': true,
-        'data': {
-          'policies': [
-            {
-              'id': 1,
-              'policy_number': 'POL-1001',
-              'plan_name': 'Home Shield',
-              'start_date': '2026-01-01',
-              'end_date': '2027-01-01',
-              'status': 'active',
-              'sum_insured': 2500000,
-            },
-          ],
-          'claims': [
-            {
-              'id': 11,
-              'claim_type': 'damage',
-              'policy_number': 'POL-1001',
-              'status': 'pending',
-              'incident_date': '2026-11-01',
-              'estimated_loss': 150000,
-              'payout_amount': 50000,
-              'created_at': '2026-11-02 10:00:00',
-              'admin_notes': 'Surveyor visit scheduled',
-            },
-          ],
+    'success': true,
+    'data': {
+      'policies': [
+        {
+          'id': 1,
+          'policy_number': 'POL-1001',
+          'plan_name': 'Home Shield',
+          'start_date': '2026-01-01',
+          'end_date': '2027-01-01',
+          'status': 'active',
+          'sum_insured': 2500000,
         },
-      };
+      ],
+      'claims': [
+        {
+          'id': 11,
+          'claim_type': 'damage',
+          'policy_number': 'POL-1001',
+          'status': 'pending',
+          'incident_date': '2026-11-01',
+          'estimated_loss': 150000,
+          'payout_amount': 50000,
+          'created_at': '2026-11-02 10:00:00',
+          'admin_notes': 'Surveyor visit scheduled',
+        },
+      ],
+    },
+  };
 
   @override
-  Future<Map<String, dynamic>> submit(Map<String, dynamic> data) async =>
-      {'success': true, 'message': 'Claim filed'};
+  Future<Map<String, dynamic>> submit(Map<String, dynamic> data) async => {
+    'success': true,
+    'message': 'Claim filed',
+  };
 }
 
 class _FakeNomineeSheetApi extends NomineeSheetApi {
   @override
   Future<Map<String, dynamic>> load() async => {
-        'success': true,
-        'data': [
-          {
-            'id': 1,
-            'booking_number': 'BK-2001',
-            'colony_name': 'Suryoday Colony',
-            'plot_number': 'A-12',
-            'status': 'confirmed',
-            'nominee_name': 'Asha Sharma',
-            'nominee_relation': 'Spouse',
-            'nominee_dob': '1985-06-12',
-            'nominee_phone': '9876500000',
-            'nominee_aadhaar': 'XXXX-XXXX-1234',
-            'guardian_name': 'Rakesh Sharma',
-          },
-        ],
-      };
+    'success': true,
+    'data': [
+      {
+        'id': 1,
+        'booking_number': 'BK-2001',
+        'colony_name': 'Suryoday Colony',
+        'plot_number': 'A-12',
+        'status': 'confirmed',
+        'nominee_name': 'Asha Sharma',
+        'nominee_relation': 'Spouse',
+        'nominee_dob': '1985-06-12',
+        'nominee_phone': '9876500000',
+        'nominee_aadhaar': 'XXXX-XXXX-1234',
+        'guardian_name': 'Rakesh Sharma',
+      },
+    ],
+  };
 }
 
 class _FakeBookingDetailApi extends BookingDetailApi {
   @override
   Future<Map<String, dynamic>> load(int id) async => {
-        'status': 'confirmed',
-        'booking_number': 'BK-3001',
-        'property_title': 'Suryoday Colony Plot A-5',
-        'customer_name': 'Sanjay Bansal',
-        'booking_date': '2026-07-05',
-        'plot_id': 'A-5',
-        'colony_id': '2',
-        'booking_amount': 1200000,
-        'total_amount': 1500000,
-        'amount': 450000,
-        'payment_status': 'partial',
-        'registry_status': 'pending',
-        'registry_date': '2026-12-01',
-        'possession_status': 'not_delivered',
-      };
+    'status': 'confirmed',
+    'booking_number': 'BK-3001',
+    'property_title': 'Suryoday Colony Plot A-5',
+    'customer_name': 'Sanjay Bansal',
+    'booking_date': '2026-07-05',
+    'plot_id': 'A-5',
+    'colony_id': '2',
+    'booking_amount': 1200000,
+    'total_amount': 1500000,
+    'amount': 450000,
+    'payment_status': 'partial',
+    'registry_status': 'pending',
+    'registry_date': '2026-12-01',
+    'possession_status': 'not_delivered',
+  };
 }
 
 void main() {
   Future<void> pumpPage(WidgetTester tester, Widget page) async {
-    await tester.pumpWidget(
-      ProviderScope(child: MaterialApp(home: page)),
-    );
+    await tester.pumpWidget(ProviderScope(child: MaterialApp(home: page)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
   }
@@ -272,7 +277,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('AssociateIdCardPage meets tap-target guidelines', (tester) async {
+  testWidgets('AssociateIdCardPage meets tap-target guidelines', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await pumpPage(tester, const AssociateIdCardPage());
 
@@ -302,7 +309,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('ColonyTimelapsePage meets tap-target guidelines', (tester) async {
+  testWidgets('ColonyTimelapsePage meets tap-target guidelines', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await pumpPage(tester, const ColonyTimelapsePage());
 
@@ -382,7 +391,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('AgentCollectionPage meets tap-target guidelines', (tester) async {
+  testWidgets('AgentCollectionPage meets tap-target guidelines', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await pumpPage(tester, const AgentCollectionPage());
 
@@ -392,7 +403,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('CustomerJourneyPage meets tap-target guidelines', (tester) async {
+  testWidgets('CustomerJourneyPage meets tap-target guidelines', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await pumpPage(tester, const CustomerJourneyPage(bookingId: 1));
 
@@ -402,7 +415,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('LoanForeclosurePage meets tap-target guidelines', (tester) async {
+  testWidgets('LoanForeclosurePage meets tap-target guidelines', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await pumpPage(tester, const LoanForeclosurePage());
 
@@ -556,12 +571,18 @@ void main() {
     ('CustomerTransactionsPage', const CustomerTransactionsPage()),
     ('CustomerInvestmentsPage', const CustomerInvestmentsPage()),
     ('AgreementDetailPage', const AgreementDetailPage(agreementId: '1')),
-    ('CustomerInsuranceClaimsPage',
-        CustomerInsuranceClaimsPage(api: _FakeInsuranceClaimsApi())),
-    ('CustomerNomineeSheetPage',
-        CustomerNomineeSheetPage(api: _FakeNomineeSheetApi())),
-    ('CustomerBookingDetailPage',
-        CustomerBookingDetailPage(bookingId: 1, api: _FakeBookingDetailApi())),
+    (
+      'CustomerInsuranceClaimsPage',
+      CustomerInsuranceClaimsPage(api: _FakeInsuranceClaimsApi()),
+    ),
+    (
+      'CustomerNomineeSheetPage',
+      CustomerNomineeSheetPage(api: _FakeNomineeSheetApi()),
+    ),
+    (
+      'CustomerBookingDetailPage',
+      CustomerBookingDetailPage(bookingId: 1, api: _FakeBookingDetailApi()),
+    ),
     ('CustomerFollowupsPage', const CustomerFollowupsPage()),
     ('CustomerSnaggingPage', const CustomerSnaggingPage()),
     ('CustomerConstructionTrackPage', const CustomerConstructionTrackPage()),
@@ -587,12 +608,15 @@ void main() {
     ('AssociateComplaintsPage', const AssociateComplaintsPage()),
     ('MarketingHubPage', const MarketingHubPage()),
     ('KYCStatusPage', const KYCStatusPage()),
-    ('BookingConfirmationPage',
-        const BookingConfirmationPage(bookingId: '1')),
-    ('RegistryAppointmentSlipPage',
-        const RegistryAppointmentSlipPage(appointmentId: '1')),
-    ('TownshipUtilityDetailPage',
-        const TownshipUtilityDetailPage(type: 'water')),
+    ('BookingConfirmationPage', const BookingConfirmationPage(bookingId: '1')),
+    (
+      'RegistryAppointmentSlipPage',
+      const RegistryAppointmentSlipPage(appointmentId: '1'),
+    ),
+    (
+      'TownshipUtilityDetailPage',
+      const TownshipUtilityDetailPage(type: 'water'),
+    ),
     ('UserAISuggestionsPage', const UserAISuggestionsPage()),
     ('UserInquiriesPage', const UserInquiriesPage()),
     ('AgentCRMPage', const AgentCRMPage()),
@@ -600,6 +624,11 @@ void main() {
     ('AgentBookingsPage', const AgentBookingsPage()),
     ('DealPipelinePage', const DealPipelinePage()),
     ('AssociateWorkflowsPage', const AssociateWorkflowsPage()),
+    ('VoiceCallPage', const VoiceCallPage()),
+    ('AutoDialerDashboardPage', const AutoDialerDashboardPage()),
+    ('AssociateOffersPage', const AssociateOffersPage()),
+    ('AssociateMyCustomersPage', const AssociateMyCustomersPage()),
+    ('AssociateAllowancesPage', const AssociateAllowancesPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();
