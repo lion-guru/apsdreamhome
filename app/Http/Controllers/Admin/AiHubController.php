@@ -27,6 +27,24 @@ class AiHubController extends AdminController
         } catch (\Throwable $e) {
             error_log('AiHub: agent counts failed: ' . $e->getMessage());
         }
+
+        // The ai_agents rows are a registry; real work is logged in agent_task_logs.
+        $agentRuns = ['last_24h' => 0, 'completed' => 0, 'last_run' => null];
+        try {
+            $runRow = $this->db->fetchOne(
+                "SELECT SUM(created_at >= DATE_SUB(NOW(), INTERVAL 1 DAY)) AS last24,
+                        SUM(status = 'completed') AS done,
+                        MAX(created_at) AS last_run
+                   FROM agent_task_logs"
+            );
+            $agentRuns = [
+                'last_24h' => (int)($runRow['last24'] ?? 0),
+                'completed' => (int)($runRow['done'] ?? 0),
+                'last_run' => $runRow['last_run'] ?? null,
+            ];
+        } catch (\Throwable $e) {
+            error_log('AiHub: agent run stats failed: ' . $e->getMessage());
+        }
         $empCounts = ['active' => 0, 'paused' => 0, 'pending_tasks' => 0];
         try {
             [$tSql, $tParams] = $this->tenantWhere();
@@ -137,6 +155,7 @@ class AiHubController extends AdminController
             'unassigned_leads' => $unassigned,
             'low_stock_colonies' => $lowStockColonies,
             'agent_counts' => $agentCounts,
+            'agent_runs' => $agentRuns,
             'ai_employee_counts' => $empCounts,
             'voice_status' => $voiceStatus,
         ];

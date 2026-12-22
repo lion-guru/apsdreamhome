@@ -133,7 +133,12 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
                     <div class="card-body">
                         <i class="fas fa-gears fa-2x text-warning mb-2"></i>
                         <h5 class="card-title">Agentic AI</h5>
-                        <p class="card-text small text-muted"><?= (int)($agent_counts['total'] ?? 0) ?> agents (<?= (int)($agent_counts['idle'] ?? 0) ?> idle, <?= (int)($agent_counts['active'] ?? 0) ?> active, <?= (int)($agent_counts['busy'] ?? 0) ?> busy) — reserved for explicit triggers only.</p>
+                        <p class="card-text small text-muted"><?= (int)($agent_counts['total'] ?? 0) ?> agents (<?= (int)($agent_counts['idle'] ?? 0) ?> idle, <?= (int)($agent_counts['active'] ?? 0) ?> active, <?= (int)($agent_counts['busy'] ?? 0) ?> busy) — reserved for explicit triggers only.
+                            <?php if (!empty($agent_runs)): ?>
+                                <br><span class="text-success"><?= (int)($agent_runs['last_24h'] ?? 0) ?> runs in last 24h</span>
+                                (<?= (int)($agent_runs['completed'] ?? 0) ?> completed total<?= !empty($agent_runs['last_run']) ? ', last ' . date('d M H:i', strtotime((string)$agent_runs['last_run'])) : '' ?>).
+                            <?php endif; ?>
+                        </p>
                     </div>
                 </div>
             </a>
