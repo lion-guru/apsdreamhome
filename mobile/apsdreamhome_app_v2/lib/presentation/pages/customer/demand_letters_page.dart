@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -33,7 +34,7 @@ class _DemandLettersPageState extends ConsumerState<DemandLettersPage> {
     final async = ref.watch(_demandLettersProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Demand Letters'),
+        title: Text(AppLocalizations.of(context).demandLettersTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -58,6 +59,7 @@ class _DemandLettersPageState extends ConsumerState<DemandLettersPage> {
   }
 
   Widget _card(BuildContext context, Map<String, dynamic> d) {
+    final l10n = AppLocalizations.of(context);
     final id = d['id']?.toString() ?? '';
     final letter = d['letter_number']?.toString() ?? 'DL-$id';
     final booking = d['booking_number']?.toString() ?? '';
@@ -76,8 +78,8 @@ class _DemandLettersPageState extends ConsumerState<DemandLettersPage> {
         dueDt.day == nowD.day;
     final overdueLabel = status != 'paid'
         ? (overdue > 0
-            ? '$overdue d overdue'
-            : (isDueToday ? 'Due today' : ''))
+            ? l10n.overdueDays('$overdue')
+            : (isDueToday ? l10n.dueToday : ''))
         : '';
     return GestureDetector(
       onTap: () => _showDetail(context, id, letter),
@@ -101,14 +103,14 @@ class _DemandLettersPageState extends ConsumerState<DemandLettersPage> {
           const Spacer(),
           if (overdueLabel.isNotEmpty) Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: Colors.red.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)), child: Text(overdueLabel, style: const TextStyle(fontSize: 11, color: Colors.red, fontWeight: FontWeight.w600))),
         ]),
-        if (due.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Due: $due', style: TextStyle(fontSize: 12, color: Colors.grey.shade600))),
+        if (due.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(l10n.dueWithDate(due), style: TextStyle(fontSize: 12, color: Colors.grey.shade600))),
         const SizedBox(height: 10),
         SizedBox(width: double.infinity, child: OutlinedButton.icon(
           onPressed: (_downloadingId != null || id.isEmpty) ? null : () => _downloadPdf(context, id, letter),
           icon: _downloadingId == id
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
               : const Icon(Icons.picture_as_pdf, size: 18),
-          label: Text(_downloadingId == id ? 'Downloading…' : 'View PDF'),
+          label: Text(_downloadingId == id ? l10n.downloadingShort : l10n.viewPdf),
         )),
       ]),
       ),
@@ -135,12 +137,13 @@ class _DemandLettersPageState extends ConsumerState<DemandLettersPage> {
             );
           }
           if (snap.hasError || snap.data == null) {
-            return const Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('Could not load letter details. Please try again.'),
+            return Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(AppLocalizations.of(ctx).letterDetailsLoadFailed),
             );
           }
           final d = snap.data!;
+          final l10n = AppLocalizations.of(ctx);
           String row(String label, dynamic v) {
             final s = v?.toString() ?? '';
             if (s.isEmpty) return '';
@@ -161,12 +164,12 @@ class _DemandLettersPageState extends ConsumerState<DemandLettersPage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  '${row('Booking', d['booking_number'])}'
-                  '${row('Colony', d['colony_name'])}'
-                  '${row('Amount', amount > 0 ? '₹${amount.toStringAsFixed(0)}' : '')}'
-                  '${row('Due date', d['due_date'])}'
-                  '${row('Status', d['status'])}'
-                  '${row('Overdue', (parseInt(d['overdue_days_calc']) > 0) ? '${parseInt(d['overdue_days_calc'])} days' : '')}',
+                  '${row(l10n.labelBooking, d['booking_number'])}'
+                  '${row(l10n.colonyLabel, d['colony_name'])}'
+                  '${row(l10n.amountLabel, amount > 0 ? '₹${amount.toStringAsFixed(0)}' : '')}'
+                  '${row(l10n.dueDateLabel, d['due_date'])}'
+                  '${row(l10n.statusLabel, d['status'])}'
+                  '${row(l10n.overdueShort, (parseInt(d['overdue_days_calc']) > 0) ? l10n.daysCount('${parseInt(d['overdue_days_calc'])}') : '')}',
                   style: TextStyle(
                       fontSize: 14, color: Colors.grey.shade700, height: 1.6),
                 ),
@@ -179,7 +182,7 @@ class _DemandLettersPageState extends ConsumerState<DemandLettersPage> {
                       _downloadPdf(context, id, letterLabel);
                     },
                     icon: const Icon(Icons.picture_as_pdf, size: 18),
-                    label: const Text('View PDF'),
+                    label: Text(l10n.viewPdf),
                   ),
                 ),
               ],
@@ -190,29 +193,30 @@ class _DemandLettersPageState extends ConsumerState<DemandLettersPage> {
     );
   }
 
-  Widget _empty() => Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.mail_outline, size: 56, color: Colors.grey.shade400), const SizedBox(height: 12), const Text('No demand letters'), const SizedBox(height: 12), ElevatedButton(onPressed: () => ref.invalidate(_demandLettersProvider), child: const Text('Refresh'))])));
-  Widget _error(String e) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(e, textAlign: TextAlign.center), const SizedBox(height: 12), ElevatedButton(onPressed: () => ref.invalidate(_demandLettersProvider), child: const Text('Retry'))])));
+  Widget _empty() => Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.mail_outline, size: 56, color: Colors.grey.shade400), const SizedBox(height: 12), Text(AppLocalizations.of(context).noDemandLetters), const SizedBox(height: 12), ElevatedButton(onPressed: () => ref.invalidate(_demandLettersProvider), child: Text(AppLocalizations.of(context).refresh))])));
+  Widget _error(String e) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(e, textAlign: TextAlign.center), const SizedBox(height: 12), ElevatedButton(onPressed: () => ref.invalidate(_demandLettersProvider), child: Text(AppLocalizations.of(context).retry))])));
 
   /// Download the letter PDF with the Bearer token (browser launch could
   /// never authenticate), then share/save via the system sheet — same
   /// pattern as the payslip download.
   Future<void> _downloadPdf(BuildContext context, String id, String letter) async {
+    final l10n = AppLocalizations.of(context);
     setState(() => _downloadingId = id);
     try {
       final result = await ApiService().downloadDemandLetterPdf(id);
       final bytes = result['bytes'];
-      if (bytes is! List<int>) throw Exception('Invalid PDF file');
+      if (bytes is! List<int>) throw Exception(l10n.invalidPdfFile);
       final dir = await getTemporaryDirectory();
       final safe = letter.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
       final file = File('${dir.path}/$safe.pdf');
       await file.writeAsBytes(bytes);
       if (!context.mounted) return;
       await SharePlus.instance.share(
-        ShareParams(files: [XFile(file.path)], subject: letter, text: 'Demand letter $letter'),
+        ShareParams(files: [XFile(file.path)], subject: letter, text: l10n.demandLetterShareText(letter)),
       );
     } catch (_) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('PDF download failed. Please try again.'), backgroundColor: AppTheme.errorColor));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.pdfDownloadFailed), backgroundColor: AppTheme.errorColor));
     } finally {
       if (mounted) setState(() => _downloadingId = null);
     }

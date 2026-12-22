@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
@@ -73,7 +74,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
     final code = promoCodeController.text.trim().toUpperCase();
     if (code.isEmpty) {
       setState(() {
-        _promoMessage = 'Please enter a promo code';
+        _promoMessage = AppLocalizations.current.enterPromoCode;
         _promoValid = false;
         _appliedPromo = null;
       });
@@ -98,8 +99,8 @@ class _BookingPageState extends ConsumerState<BookingPage> {
         _appliedPromo = valid ? result : null;
         _promoMessage = (result['message'] ??
                 (valid
-                    ? 'Promo code applied!'
-                    : 'Invalid promo code'))
+                    ? AppLocalizations.current.promoApplied
+                    : AppLocalizations.current.invalidPromoCode))
             .toString();
       });
     } catch (e) {
@@ -107,7 +108,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
       setState(() {
         _promoValid = false;
         _appliedPromo = null;
-        _promoMessage = 'Could not verify promo code. Check connection and retry.';
+        _promoMessage = AppLocalizations.current.couldNotVerifyPromo;
       });
     } finally {
       if (mounted) {
@@ -118,12 +119,13 @@ class _BookingPageState extends ConsumerState<BookingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final plotAsync = ref
         .watch(colonyServiceProvider)
         .getPlotById(widget.plotId);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book Plot')),
+      appBar: AppBar(title: Text(l10n.bookPlotTitle)),
       body: FutureBuilder<PlotModel?>(
         future: plotAsync,
         builder: (context, snapshot) {
@@ -145,7 +147,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
           final plot = snapshot.data;
           if (plot == null) {
             return AppWidgets.errorWidget(
-              message: 'Plot not found',
+              message: l10n.plotNotFound,
               onRetry: () => setState(() {}),
             );
           }
@@ -174,7 +176,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Customer Details',
+                          l10n.customerDetails,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -184,13 +186,13 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                         // Name
                         TextFormField(
                           controller: nameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Full Name *',
-                            prefixIcon: Icon(Icons.person_outline),
+                          decoration: InputDecoration(
+                            labelText: l10n.fullNameLabel,
+                            prefixIcon: const Icon(Icons.person_outline),
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Please enter your name';
+                              return l10n.pleaseEnterName;
                             }
                             return null;
                           },
@@ -203,18 +205,18 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                           controller: phoneController,
                           keyboardType: TextInputType.phone,
                           maxLength: 10,
-                          decoration: const InputDecoration(
-                            labelText: 'Phone Number *',
-                            prefixIcon: Icon(Icons.phone_outlined),
+                          decoration: InputDecoration(
+                            labelText: l10n.phoneNumberRequired,
+                            prefixIcon: const Icon(Icons.phone_outlined),
                             prefixText: '+91 ',
                             counterText: '',
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Please enter phone number';
+                              return l10n.pleaseEnterPhone;
                             }
                             if (value.length != 10) {
-                              return 'Please enter valid 10-digit number';
+                              return l10n.pleaseEnter10Digit;
                             }
                             return null;
                           },
@@ -226,9 +228,9 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                         TextFormField(
                           controller: emailController,
                           keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(
-                            labelText: 'Email Address',
-                            prefixIcon: Icon(Icons.email_outlined),
+                          decoration: InputDecoration(
+                            labelText: l10n.emailAddressLabel,
+                            prefixIcon: const Icon(Icons.email_outlined),
                           ),
                         ),
 
@@ -238,9 +240,9 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                         TextFormField(
                           controller: addressController,
                           maxLines: 2,
-                          decoration: const InputDecoration(
-                            labelText: 'Address',
-                            prefixIcon: Icon(Icons.home_outlined),
+                          decoration: InputDecoration(
+                            labelText: l10n.addressTitle,
+                            prefixIcon: const Icon(Icons.home_outlined),
                             alignLabelWithHint: true,
                           ),
                         ),
@@ -254,7 +256,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
 
                         // Payment Plan
                         Text(
-                          'Payment Plan',
+                          l10n.paymentPlan,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -275,8 +277,8 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                             children: [
                               buildPaymentPlanOption(
                           value: 'token',
-                          title: 'Token Amount',
-                          subtitle: 'Pay 10% to block the plot',
+                          title: l10n.tokenAmount,
+                          subtitle: l10n.tokenSubtitle,
                           amount: _netPrice(plot) * 0.1,
                           selected: selectedPaymentPlan == 'token',
                           onSelect: () =>
@@ -287,8 +289,8 @@ class _BookingPageState extends ConsumerState<BookingPage> {
 
                               buildPaymentPlanOption(
                                 value: 'full',
-                                title: 'Full Payment',
-                                subtitle: 'Pay 100% and get extra benefits',
+                                title: l10n.fullPayment,
+                                subtitle: l10n.fullPaymentSubtitle,
                                 amount: _netPrice(plot),
                                 selected: selectedPaymentPlan == 'full',
                                 onSelect: () =>
@@ -306,12 +308,12 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                           onChanged: (value) {
                             setState(() => agreeToTerms = value ?? false);
                           },
-                          title: const Text(
-                            'I agree to the terms and conditions',
-                            style: TextStyle(fontSize: 14),
+                          title: Text(
+                            l10n.agreeTerms,
+                            style: const TextStyle(fontSize: 14),
                           ),
                           subtitle: Text(
-                            'By booking, you agree to our booking policy and cancellation terms.',
+                            l10n.agreeTermsHint,
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.grey.shade600,
@@ -360,8 +362,8 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                               children: [
                                 Text(
                                   selectedPaymentPlan == 'token'
-                                      ? 'Token Amount'
-                                      : 'Total Amount',
+                                      ? l10n.tokenAmount
+                                      : l10n.totalAmountLabel,
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: Colors.grey.shade600,
@@ -369,7 +371,8 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                 ),
                                 if (_appliedPromo != null)
                                   Text(
-                                    'After promo ₹${_promoDiscount().toStringAsFixed(0)} OFF',
+                                    l10n.afterPromoOff(
+                                        _promoDiscount().toStringAsFixed(0)),
                                     style: const TextStyle(
                                       fontSize: 10,
                                       color: Colors.green,
@@ -408,7 +411,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                             )
                           : const Icon(Icons.payment),
                       label: Text(
-                        isLoading ? 'Processing...' : 'Pay Now',
+                        isLoading ? l10n.processing : l10n.payNow,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -454,7 +457,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Plot ${plot.plotNumber}',
+                      AppLocalizations.of(context).plotWithNumber(plot.plotNumber),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
@@ -482,10 +485,11 @@ class _BookingPageState extends ConsumerState<BookingPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              buildPlotInfo('Area', '${plot.areaSqft.toStringAsFixed(0)} sqft'),
-              buildPlotInfo('Facing', plot.facing),
+              buildPlotInfo(AppLocalizations.of(context).areaLabel,
+                  '${plot.areaSqft.toStringAsFixed(0)} sqft'),
+              buildPlotInfo(AppLocalizations.of(context).facingLabel, plot.facing),
               buildPlotInfo(
-                'Price',
+                AppLocalizations.of(context).priceLabel,
                 _appliedPromo != null
                     ? '₹${_netPrice(plot).toStringAsFixed(0)}'
                     : '₹${plot.totalPrice.toStringAsFixed(0)}',
@@ -520,6 +524,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
   }
 
   Widget _buildPromoSection(PlotModel plot) {
+    final l10n = AppLocalizations.of(context);
     final net = _netPrice(plot);
     final discount = _promoDiscount();
     return Container(
@@ -543,7 +548,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Festival Promo Code',
+                  l10n.festivalPromoCode,
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
@@ -558,9 +563,9 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                     color: Colors.green.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Text(
-                    'APPLIED',
-                    style: TextStyle(
+                  child: Text(
+                    l10n.appliedLabel,
+                    style: const TextStyle(
                       color: Colors.green,
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
@@ -576,9 +581,9 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                 child: TextFormField(
                   controller: promoCodeController,
                   textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    hintText: 'e.g. FESTIVE21',
-                    prefixIcon: Icon(Icons.local_offer_outlined),
+                  decoration: InputDecoration(
+                    hintText: l10n.promoCodeHint,
+                    prefixIcon: const Icon(Icons.local_offer_outlined),
                     isDense: true,
                   ),
                   onChanged: (_) {
@@ -605,7 +610,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Apply'),
+                      : Text(l10n.applyAction),
                 ),
               ),
             ],
@@ -648,7 +653,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'You save ₹${discount.toStringAsFixed(0)} on this booking!',
+                    l10n.youSave(discount.toStringAsFixed(0)),
                     style: const TextStyle(
                       color: Colors.green,
                       fontWeight: FontWeight.bold,
@@ -656,8 +661,11 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                     ),
                   ),
                   Text(
-                    'Agreement value: ₹${plot.totalPrice.toStringAsFixed(0)} - '
-                    '₹${discount.toStringAsFixed(0)} = ₹${net.toStringAsFixed(0)}',
+                    l10n.agreementValue(
+                      plot.totalPrice.toStringAsFixed(0),
+                      discount.toStringAsFixed(0),
+                      net.toStringAsFixed(0),
+                    ),
                     style: TextStyle(
                       color: Colors.green.shade800,
                       fontSize: 11,
@@ -734,9 +742,10 @@ class _BookingPageState extends ConsumerState<BookingPage> {
   double getPaymentAmount(PlotModel plot) => _paymentAmount(plot);
 
   Future<void> processBooking(PlotModel plot) async {
+    final l10n = AppLocalizations.of(context);
     if (!formKey.currentState!.validate()) return;
     if (!agreeToTerms) {
-      AppWidgets.showErrorSnackBar(context, 'Please agree to terms');
+      AppWidgets.showErrorSnackBar(context, l10n.pleaseAgreeTerms);
       return;
     }
 
@@ -754,7 +763,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
           );
 
       if (!held) {
-        throw Exception('Plot is no longer available');
+        throw Exception(l10n.plotNoLongerAvailable);
       }
 
       // Create the booking row BEFORE payment so the payment attaches to
@@ -774,7 +783,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
       );
       if (created['success'] != true || created['booking_id'] == null) {
         throw Exception(
-          created['error']?.toString() ?? 'Could not create booking',
+          created['error']?.toString() ?? l10n.couldNotCreateBooking,
         );
       }
       final bookingId = created['booking_id'];
@@ -789,8 +798,8 @@ class _BookingPageState extends ConsumerState<BookingPage> {
           '/payment',
           extra: {
             'amount': amount,
-            'description': 'Plot Booking - ${plot.plotNumber}'
-                '${_appliedPromo != null ? ' (Promo applied)' : ''}',
+            'description': '${l10n.plotBookingDesc(plot.plotNumber)}'
+                '${_appliedPromo != null ? l10n.promoAppliedSuffix : ''}',
             'entity_type': 'plot',
             'entity_id': plot.id,
             'booking_id': bookingId,
@@ -805,7 +814,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
       }
     } catch (e) {
       if (!mounted) return;
-      AppWidgets.showErrorSnackBar(context, 'Booking failed: $e');
+      AppWidgets.showErrorSnackBar(context, l10n.bookingFailed('$e'));
     } finally {
       if (mounted) {
         setState(() => isLoading = false);

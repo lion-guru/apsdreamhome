@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -27,13 +28,31 @@ class _CustomerInsuranceClaimsPageState
     extends State<CustomerInsuranceClaimsPage> {
   InsuranceClaimsApi get _api => widget.api ?? InsuranceClaimsApi();
 
-  static const _claimTypes = <String, String>{
-    'damage': 'Damage',
-    'theft': 'Theft',
-    'fire': 'Fire',
-    'water': 'Water',
-    'other': 'Other',
-  };
+  static const _claimTypeKeys = <String>[
+    'damage',
+    'theft',
+    'fire',
+    'water',
+    'other',
+  ];
+
+  String _claimTypeLabel(String? key) {
+    final l10n = AppLocalizations.of(context);
+    switch (key) {
+      case 'damage':
+        return l10n.claimTypeDamage;
+      case 'theft':
+        return l10n.claimTypeTheft;
+      case 'fire':
+        return l10n.claimTypeFire;
+      case 'water':
+        return l10n.claimTypeWater;
+      case 'other':
+        return l10n.claimTypeOther;
+      default:
+        return key ?? l10n.claimFallback;
+    }
+  }
 
   bool _loading = true;
   bool _submitting = false;
@@ -69,7 +88,8 @@ class _CustomerInsuranceClaimsPageState
       final res = await _api.load();
       if (!mounted) return;
       if (res['success'] != true || res['data'] is! Map) {
-        throw Exception(res['error']?.toString() ?? 'Insurance data load nahi hua');
+        throw Exception(res['error']?.toString() ??
+            AppLocalizations.of(context).insuranceLoadFailed);
       }
       final data = Map<String, dynamic>.from(res['data'] as Map);
       List<Map<String, dynamic>> rows(dynamic raw) => ((raw as List?) ?? const [])
@@ -112,7 +132,7 @@ class _CustomerInsuranceClaimsPageState
   Future<void> _submit() async {
     if (_policyId == null || _incidentDate == null ||
         _description.text.trim().isEmpty) {
-      _snack('Policy, incident date aur description zaroori hain', red: true);
+      _snack(AppLocalizations.of(context).claimValidation, red: true);
       return;
     }
     setState(() => _submitting = true);
@@ -126,7 +146,8 @@ class _CustomerInsuranceClaimsPageState
         'description': _description.text.trim(),
       });
       if (!mounted) return;
-      _snack(res['message']?.toString() ?? 'Claim filed');
+      _snack(res['message']?.toString() ??
+          AppLocalizations.of(context).claimFiled);
       _description.clear();
       _loss.clear();
       await _load();
@@ -150,7 +171,7 @@ class _CustomerInsuranceClaimsPageState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Insurance Claims'),
+        title: Text(AppLocalizations.of(context).insuranceClaimsTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -159,15 +180,16 @@ class _CustomerInsuranceClaimsPageState
   }
 
   Widget _body() {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(l10n.errorWith('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(onPressed: _load, child: Text(l10n.retry)),
           ),
         ],
       );
@@ -175,23 +197,23 @@ class _CustomerInsuranceClaimsPageState
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Text('My Policies',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        Text(l10n.myPolicies,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         if (_policies.isEmpty)
-          const Text('Koi insurance policy nahi hai.',
-              style: TextStyle(fontSize: 11, color: Colors.black45))
+          Text(l10n.noInsurancePolicies,
+              style: const TextStyle(fontSize: 11, color: Colors.black45))
         else
           for (final policy in _policies) _policyCard(policy),
         const SizedBox(height: 16),
         if (_policies.isNotEmpty) _claimForm(),
         const SizedBox(height: 16),
-        const Text('My Claims',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        Text(l10n.myClaims,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         if (_claims.isEmpty)
-          const Text('Koi claim nahi hai.',
-              style: TextStyle(fontSize: 11, color: Colors.black45))
+          Text(l10n.noClaims,
+              style: const TextStyle(fontSize: 11, color: Colors.black45))
         else
           for (final claim in _claims) _claimCard(claim),
       ],
@@ -199,6 +221,7 @@ class _CustomerInsuranceClaimsPageState
   }
 
   Widget _policyCard(Map<String, dynamic> policy) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
@@ -213,7 +236,7 @@ class _CustomerInsuranceClaimsPageState
           Row(
             children: [
               Expanded(
-                child: Text(policy['policy_number']?.toString() ?? 'Policy',
+                child: Text(policy['policy_number']?.toString() ?? l10n.policyLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -227,7 +250,7 @@ class _CustomerInsuranceClaimsPageState
             '${policy['plan_name'] ?? ''} · ${policy['start_date'] ?? ''} - ${policy['end_date'] ?? ''}',
             style: const TextStyle(fontSize: 10, color: Colors.black54),
           ),
-          Text('Sum insured: ${_inr(policy['sum_insured'])}',
+          Text(l10n.sumInsured(_inr(policy['sum_insured'])),
               style: const TextStyle(fontSize: 10.5)),
         ],
       ),
@@ -235,17 +258,20 @@ class _CustomerInsuranceClaimsPageState
   }
 
   Widget _claimForm() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('File a Claim',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        Text(l10n.fileAClaim,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         DropdownButtonFormField<int>(
           initialValue: _policyId,
           isExpanded: true,
-          decoration: const InputDecoration(
-              labelText: 'Policy', isDense: true, border: OutlineInputBorder()),
+          decoration: InputDecoration(
+              labelText: l10n.policyLabel,
+              isDense: true,
+              border: const OutlineInputBorder()),
           items: [
             for (final p in _policies)
               DropdownMenuItem(
@@ -260,11 +286,13 @@ class _CustomerInsuranceClaimsPageState
         DropdownButtonFormField<String>(
           initialValue: _claimType,
           isExpanded: true,
-          decoration: const InputDecoration(
-              labelText: 'Claim type', isDense: true, border: OutlineInputBorder()),
+          decoration: InputDecoration(
+              labelText: l10n.claimTypeLabel,
+              isDense: true,
+              border: const OutlineInputBorder()),
           items: [
-            for (final type in _claimTypes.entries)
-              DropdownMenuItem(value: type.key, child: Text(type.value)),
+            for (final type in _claimTypeKeys)
+              DropdownMenuItem(value: type, child: Text(_claimTypeLabel(type))),
           ],
           onChanged: (v) => setState(() => _claimType = v ?? 'damage'),
         ),
@@ -272,13 +300,13 @@ class _CustomerInsuranceClaimsPageState
         InkWell(
           onTap: _pickDate,
           child: InputDecorator(
-            decoration: const InputDecoration(
-                labelText: 'Incident date',
+            decoration: InputDecoration(
+                labelText: l10n.incidentDateLabel,
                 isDense: true,
-                border: OutlineInputBorder()),
+                border: const OutlineInputBorder()),
             child: Text(
               _incidentDate == null
-                  ? 'Date chunein'
+                  ? l10n.pickDateHint
                   : '${_incidentDate!.day}/${_incidentDate!.month}/${_incidentDate!.year}',
               style: const TextStyle(fontSize: 12.5),
             ),
@@ -288,19 +316,19 @@ class _CustomerInsuranceClaimsPageState
         TextField(
           controller: _loss,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-              labelText: 'Estimated loss (₹, optional)',
+          decoration: InputDecoration(
+              labelText: l10n.estimatedLossLabel,
               isDense: true,
-              border: OutlineInputBorder()),
+              border: const OutlineInputBorder()),
         ),
         const SizedBox(height: 10),
         TextField(
           controller: _description,
           maxLines: 3,
-          decoration: const InputDecoration(
-              labelText: 'What happened?',
+          decoration: InputDecoration(
+              labelText: l10n.whatHappenedHint,
               isDense: true,
-              border: OutlineInputBorder()),
+              border: const OutlineInputBorder()),
         ),
         const SizedBox(height: 10),
         SizedBox(
@@ -308,7 +336,7 @@ class _CustomerInsuranceClaimsPageState
           child: ElevatedButton.icon(
             onPressed: _submitting ? null : _submit,
             icon: const Icon(Icons.shield_outlined, size: 18),
-            label: const Text('File claim'),
+            label: Text(l10n.fileClaimAction),
           ),
         ),
       ],
@@ -316,6 +344,7 @@ class _CustomerInsuranceClaimsPageState
   }
 
   Widget _claimCard(Map<String, dynamic> claim) {
+    final l10n = AppLocalizations.of(context);
     final created = claim['created_at']?.toString() ?? '';
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -332,7 +361,7 @@ class _CustomerInsuranceClaimsPageState
             children: [
               Expanded(
                 child: Text(
-                  '${_claimTypes[claim['claim_type']] ?? claim['claim_type'] ?? 'Claim'} · ${claim['policy_number'] ?? ''}',
+                  '${_claimTypeLabel(claim['claim_type']?.toString())} · ${claim['policy_number'] ?? ''}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -346,11 +375,11 @@ class _CustomerInsuranceClaimsPageState
           Text(
             [
               if ((claim['incident_date']?.toString() ?? '').isNotEmpty)
-                'Incident: ${claim['incident_date']}',
+                l10n.incidentLine('${claim['incident_date']}'),
               if ((claim['estimated_loss'] as num?)?.toDouble() != null)
-                'Loss: ${_inr(claim['estimated_loss'])}',
+                l10n.lossLine(_inr(claim['estimated_loss'])),
               if ((claim['payout_amount'] as num?)?.toDouble() != null)
-                'Payout: ${_inr(claim['payout_amount'])}',
+                l10n.payoutLine(_inr(claim['payout_amount'])),
               if (created.length >= 10) created.substring(0, 10),
             ].join(' · '),
             style: const TextStyle(fontSize: 10, color: Colors.black54),

@@ -27,6 +27,7 @@ yet. Never claim a screen is fully localized unless its strings go through
 3. Use it:
    - inside a widget with `BuildContext`: `AppLocalizations.of(context).myBookings`
    - in static/helper methods without context: `AppLocalizations.current.myBookings`
+     (reads the active locale from `LocaleController`, English until it loads)
 
 ## Large label dictionaries
 
@@ -51,7 +52,9 @@ App shell + bottom navigation, notifications (both inboxes), language and
 settings screens, customer home (including the full tool grid), site-visit
 booking, site visits, documents, profile (header/stats/KYC/details/more
 features), support tickets, saved searches, offers, favorites, notification
-preferences, sync indicators.
+preferences, sync indicators, payment history, my bookings, inquiry threads,
+wallet activation, referral earnings, meeting scheduler, NRI desk, farmer &
+land partner desk, passbook, allotment acceptance.
 
 Everything else is still English and should be migrated screen by screen.
 

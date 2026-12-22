@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -24,12 +25,21 @@ class CustomerTransactionsPage extends StatefulWidget {
 class _CustomerTransactionsPageState extends State<CustomerTransactionsPage> {
   TransactionsApi get _api => widget.api ?? TransactionsApi();
 
-  static const _roles = <String, String>{
-    'all': 'All',
-    'buyer': 'Buyer',
-    'seller': 'Seller',
-    'referrer': 'Referrer',
-  };
+  static const _roles = <String>['all', 'buyer', 'seller', 'referrer'];
+
+  String _roleLabel(String key) {
+    final l10n = AppLocalizations.of(context);
+    switch (key) {
+      case 'buyer':
+        return l10n.roleBuyer;
+      case 'seller':
+        return l10n.roleSeller;
+      case 'referrer':
+        return l10n.roleReferrer;
+      default:
+        return l10n.filterAll;
+    }
+  }
 
   String _role = 'all';
   bool _loading = true;
@@ -53,7 +63,9 @@ class _CustomerTransactionsPageState extends State<CustomerTransactionsPage> {
       final res = await _api.load(role: _role);
       if (!mounted || seq != _requestSeq) return;
       if (res['success'] != true) {
-        throw Exception(res['error']?.toString() ?? 'Transactions load nahi hui');
+        throw Exception(
+            res['error']?.toString() ??
+                AppLocalizations.current.transactionsLoadFailed);
       }
       setState(() {
         _rows = ((res['data'] as List?) ?? const [])
@@ -93,7 +105,7 @@ class _CustomerTransactionsPageState extends State<CustomerTransactionsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Transactions'),
+        title: Text(AppLocalizations.of(context).myTransactions),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -106,20 +118,20 @@ class _CustomerTransactionsPageState extends State<CustomerTransactionsPage> {
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
-                  for (final role in _roles.entries)
+                  for (final role in _roles)
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: Text(role.value),
-                        selected: _role == role.key,
+                        label: Text(_roleLabel(role)),
+                        selected: _role == role,
                         selectedColor: AppTheme.primaryColor,
                         labelStyle: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: _role == role.key ? Colors.white : Colors.black87,
+                          color: _role == role ? Colors.white : Colors.black87,
                         ),
                         onSelected: (_) {
-                          setState(() => _role = role.key);
+                          setState(() => _role = role);
                           _load();
                         },
                       ),
@@ -135,28 +147,31 @@ class _CustomerTransactionsPageState extends State<CustomerTransactionsPage> {
   }
 
   Widget _body() {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(l10n.errorWith('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(
+                onPressed: _load, child: Text(l10n.retry)),
           ),
         ],
       );
     }
     if (_rows.isEmpty) {
       return ListView(
-        children: const [
-          SizedBox(height: 100),
-          Icon(Icons.receipt_long_outlined, size: 56, color: Colors.black26),
-          SizedBox(height: 12),
+        children: [
+          const SizedBox(height: 100),
+          const Icon(Icons.receipt_long_outlined,
+              size: 56, color: Colors.black26),
+          const SizedBox(height: 12),
           Center(
-            child: Text('Koi transaction nahi hai.',
-                style: TextStyle(color: Colors.black54, fontSize: 12)),
+            child: Text(l10n.noTransactions,
+                style: const TextStyle(color: Colors.black54, fontSize: 12)),
           ),
         ],
       );
@@ -175,7 +190,8 @@ class _CustomerTransactionsPageState extends State<CustomerTransactionsPage> {
   Widget _card(Map<String, dynamic> row) {
     final title = (row['property_title']?.toString().isNotEmpty ?? false)
         ? row['property_title'].toString()
-        : 'Transaction #${row['id'] ?? ''}';
+        : AppLocalizations.of(context)
+            .transactionHash('${row['id'] ?? ''}');
     final amount = row['amount'] ?? row['total_amount'] ?? row['price'] ?? 0;
     final status = (row['status'] ?? 'pending').toString();
     final (bg, fg) = _statusColors(status);

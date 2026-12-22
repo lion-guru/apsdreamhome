@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -42,7 +43,8 @@ class _CustomerNomineeSheetPageState extends State<CustomerNomineeSheetPage> {
       final res = await _api.load();
       if (!mounted) return;
       if (res['success'] != true) {
-        throw Exception(res['error']?.toString() ?? 'Nominee sheet load nahi hui');
+        throw Exception(res['error']?.toString() ??
+            AppLocalizations.of(context).nomineeLoadFailed);
       }
       setState(() {
         _rows = ((res['data'] as List?) ?? const [])
@@ -69,7 +71,7 @@ class _CustomerNomineeSheetPageState extends State<CustomerNomineeSheetPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Nominee Sheet'),
+        title: Text(AppLocalizations.of(context).nomineeSheetTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -78,28 +80,29 @@ class _CustomerNomineeSheetPageState extends State<CustomerNomineeSheetPage> {
   }
 
   Widget _body() {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(l10n.errorWith('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(onPressed: _load, child: Text(l10n.retry)),
           ),
         ],
       );
     }
     if (_rows.isEmpty) {
       return ListView(
-        children: const [
-          SizedBox(height: 100),
-          Icon(Icons.badge_outlined, size: 56, color: Colors.black26),
-          SizedBox(height: 12),
+        children: [
+          const SizedBox(height: 100),
+          const Icon(Icons.badge_outlined, size: 56, color: Colors.black26),
+          const SizedBox(height: 12),
           Center(
-            child: Text('Koi plot booking nahi mili.',
-                style: TextStyle(color: Colors.black54, fontSize: 12)),
+            child: Text(l10n.noNomineeRows,
+                style: const TextStyle(color: Colors.black54, fontSize: 12)),
           ),
         ],
       );
@@ -109,22 +112,23 @@ class _CustomerNomineeSheetPageState extends State<CustomerNomineeSheetPage> {
       children: [
         for (final row in _rows) _card(row),
         const SizedBox(height: 8),
-        const Text(
-          'Nominee change karne ke liye legal desk se sampark karein - documents (ID proof, relation proof) wahan verify hote hain.',
-          style: TextStyle(fontSize: 11, color: Colors.black45),
+        Text(
+          l10n.nomineeChangeNote,
+          style: const TextStyle(fontSize: 11, color: Colors.black45),
         ),
       ],
     );
   }
 
   Widget _card(Map<String, dynamic> row) {
+    final l10n = AppLocalizations.of(context);
     final name = _val(row, 'nominee_name');
     final fields = <String, String>{
-      'Relation': _val(row, 'nominee_relation'),
-      'Date of birth': _val(row, 'nominee_dob'),
-      'Phone': _val(row, 'nominee_phone'),
-      'Aadhaar': _val(row, 'nominee_aadhaar'),
-      'Guardian': _val(row, 'guardian_name'),
+      l10n.relationLabel: _val(row, 'nominee_relation'),
+      l10n.dateOfBirthLabel: _val(row, 'nominee_dob'),
+      l10n.fieldPhone: _val(row, 'nominee_phone'),
+      l10n.aadhaarLabel: _val(row, 'nominee_aadhaar'),
+      l10n.guardianLabel: _val(row, 'guardian_name'),
     }..removeWhere((_, v) => v.isEmpty);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -139,7 +143,7 @@ class _CustomerNomineeSheetPageState extends State<CustomerNomineeSheetPage> {
         children: [
           Text(
             _val(row, 'booking_number').isEmpty
-                ? 'Booking #${row['id']}'
+                ? l10n.bookingHash('${row['id']}')
                 : _val(row, 'booking_number'),
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
@@ -147,16 +151,16 @@ class _CustomerNomineeSheetPageState extends State<CustomerNomineeSheetPage> {
             [
               _val(row, 'colony_name'),
               if (_val(row, 'plot_number').isNotEmpty)
-                'Plot ${_val(row, 'plot_number')}',
+                l10n.plotWithNumber(_val(row, 'plot_number')),
               _val(row, 'status'),
             ].where((e) => e.isNotEmpty).join(' · '),
             style: const TextStyle(fontSize: 10.5, color: Colors.black54),
           ),
           const Divider(height: 18),
           if (name.isEmpty)
-            const Text(
-              'Nominee darj nahi hai - legal desk se update karwayein.',
-              style: TextStyle(fontSize: 11.5, color: Color(0xFF92400E)),
+            Text(
+              l10n.noNomineeRegistered,
+              style: const TextStyle(fontSize: 11.5, color: Color(0xFF92400E)),
             )
           else ...[
             Text(name,

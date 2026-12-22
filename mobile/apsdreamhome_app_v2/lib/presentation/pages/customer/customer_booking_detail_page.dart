@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -9,7 +10,8 @@ class BookingDetailApi {
   Future<Map<String, dynamic>> load(int id) async {
     final res = await ApiService().get('/bookings/$id');
     if (res['success'] != true || res['data'] is! Map) {
-      throw Exception(res['error']?.toString() ?? 'Booking load nahi hui');
+      throw Exception(
+          res['error']?.toString() ?? AppLocalizations.current.bookingLoadFailed);
     }
     return Map<String, dynamic>.from(res['data'] as Map);
   }
@@ -91,11 +93,13 @@ class _CustomerBookingDetailPageState extends State<CustomerBookingDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final status = _val('status', fallback: 'pending');
     final (bg, fg) = _statusColors(status);
     return Scaffold(
       appBar: AppBar(
-        title: Text(_val('booking_number', fallback: 'Booking #${widget.bookingId}')),
+        title: Text(
+            _val('booking_number', fallback: l10n.bookingHash('${widget.bookingId}'))),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -105,11 +109,11 @@ class _CustomerBookingDetailPageState extends State<CustomerBookingDetailPage> {
               ? ListView(
                   children: [
                     const SizedBox(height: 100),
-                    Center(child: Text('Error: $_error')),
+                    Center(child: Text(l10n.errorWith('$_error'))),
                     const SizedBox(height: 12),
                     Center(
                       child: ElevatedButton(
-                          onPressed: _load, child: const Text('Retry')),
+                          onPressed: _load, child: Text(l10n.retry)),
                     ),
                   ],
                 )
@@ -131,43 +135,46 @@ class _CustomerBookingDetailPageState extends State<CustomerBookingDetailPage> {
                                 fontWeight: FontWeight.w700)),
                       ),
                       const SizedBox(height: 12),
-                      _card('Booking', [
-                        _row('Property', _val('property_title')),
-                        _row('Customer', _val('customer_name')),
-                        _row('Booking date', _val('booking_date')),
-                        _row('Plot', _val('plot_id')),
-                        _row('Colony', _val('colony_id')),
+                      _card(l10n.labelBooking, [
+                        _row(l10n.propertyLabel, _val('property_title')),
+                        _row(l10n.customerLabel, _val('customer_name')),
+                        _row(l10n.labelBookingDate, _val('booking_date')),
+                        _row(l10n.plotLabel, _val('plot_id')),
+                        _row(l10n.colonyLabel, _val('colony_id')),
                       ]),
-                      _card('Money', [
-                        _row('Booking amount', _inr(_booking?['booking_amount'])),
-                        _row('Total amount', _inr(_booking?['total_amount'])),
-                        _row('Paid so far', _inr(_booking?['amount'])),
-                        _row('Payment status', _val('payment_status')),
+                      _card(l10n.moneyLabel, [
+                        _row(l10n.labelBookingAmount,
+                            _inr(_booking?['booking_amount'])),
+                        _row(l10n.labelTotalAmount, _inr(_booking?['total_amount'])),
+                        _row(l10n.labelPaidSoFar, _inr(_booking?['amount'])),
+                        _row(l10n.labelPaymentStatus, _val('payment_status')),
                       ]),
                       if ((_booking?['registry_status'] ?? '').toString().isNotEmpty &&
                           _booking?['registry_status'].toString() != 'null')
-                        _card('Registry & possession', [
-                          _row('Registry status', _val('registry_status')),
-                          _row('Registry date', _val('registry_date')),
-                          _row('Possession', _val('possession_status')),
+                        _card(l10n.registryPossession, [
+                          _row(l10n.registryStatusLabel, _val('registry_status')),
+                          _row(l10n.registryDateLabel, _val('registry_date')),
+                          _row(l10n.possessionLabel, _val('possession_status')),
                         ]),
                       const SizedBox(height: 8),
-                      _link(context, Icons.request_page_outlined, 'EMI schedule / Pay',
+                      _link(context, Icons.request_page_outlined,
+                          l10n.emiSchedulePayLink,
                           '/emi-schedule', extra: widget.bookingId),
-                      _link(context, Icons.timeline_outlined, 'Registry timeline',
+                      _link(context, Icons.timeline_outlined,
+                          l10n.registryTimelineLink,
                           '/registry-timeline/${widget.bookingId}'),
-                      _link(context, Icons.menu_book_outlined, 'Passbook',
+                      _link(context, Icons.menu_book_outlined, l10n.passbookLink,
                           '/customer-passbook'),
-                      _link(context, Icons.receipt_long_outlined, 'Receipts / Documents',
-                          '/documents'),
+                      _link(context, Icons.receipt_long_outlined,
+                          l10n.receiptsDocumentsLink, '/documents'),
                       _link(context, Icons.engineering_outlined,
-                          'Construction progress', '/construction-track'),
+                          l10n.constructionProgressLink, '/construction-track'),
                       _link(context, Icons.report_problem_outlined,
-                          'Report a defect (snagging)', '/snagging'),
-                      _link(context, Icons.badge_outlined, 'Nominee sheet',
+                          l10n.reportDefectLink, '/snagging'),
+                      _link(context, Icons.badge_outlined, l10n.nomineeSheetLink,
                           '/nominee-sheet'),
-                      _link(context, Icons.shield_outlined, 'Insurance claims',
-                          '/insurance-claims'),
+                      _link(context, Icons.shield_outlined,
+                          l10n.insuranceClaimsLink, '/insurance-claims'),
                     ],
                   ),
                 ),

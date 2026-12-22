@@ -1,3 +1,4 @@
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -75,9 +76,12 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.bookingId == null ? 'EMI Schedule' : 'EMI Schedule - Booking #${widget.bookingId}'),
+        title: Text(widget.bookingId == null
+            ? l10n.emiScheduleTitle
+            : l10n.emiScheduleBookingTitle('${widget.bookingId}')),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -87,10 +91,10 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
           ? RefreshIndicator(
               onRefresh: _fetchSchedule,
               child: ListView(
-                children: const [
-                  SizedBox(height: 100),
+                children: [
+                  const SizedBox(height: 100),
                   Center(
-                    child: Text('No EMI schedule found for this booking.'),
+                    child: Text(l10n.noEmiScheduleFound),
                   ),
                 ],
               ),
@@ -111,6 +115,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
   }
 
   Widget _buildProgressHeader() {
+    final l10n = AppLocalizations.of(context);
     final total = _installments.length;
     final paidCount = _installments
         .where((e) => (e as Map<String, dynamic>)['status'] == 'paid')
@@ -136,7 +141,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '$paidCount of $total EMIs paid',
+                l10n.emisPaidProgress('$paidCount', '$total'),
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -169,6 +174,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
   }
 
   Widget _buildEmiTile(Map<String, dynamic> emi) {
+    final l10n = AppLocalizations.of(context);
     final String status = emi['status']?.toString() ?? '';
     final bool isPaid = status == 'paid';
     final bool isOverdue = status == 'overdue';
@@ -212,7 +218,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                       ),
                     ),
                     Text(
-                      'Due: ${emi['due_date']?.toString() ?? '-'}',
+                      l10n.dueWithDate(emi['due_date']?.toString() ?? '-'),
                       style: TextStyle(
                         color: Colors.grey.shade600,
                         fontSize: 13,
@@ -222,13 +228,14 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                 ),
               ),
               if (isPaid)
-                const Column(
+                Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Icon(Icons.check_circle, color: Colors.green),
+                    const Icon(Icons.check_circle, color: Colors.green),
                     Text(
-                      'Paid',
-                      style: TextStyle(color: Colors.green, fontSize: 11),
+                      l10n.paidShort,
+                      style: const TextStyle(
+                          color: Colors.green, fontSize: 11),
                     ),
                   ],
                 )
@@ -245,7 +252,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                       vertical: 8,
                     ),
                   ),
-                  child: const Text('Pay Now'),
+                  child: Text(l10n.payNow),
                 ),
             ],
           ),
@@ -255,6 +262,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
   }
 
   Future<void> _processPayment(Map<String, dynamic> emi) async {
+    final l10n = AppLocalizations.of(context);
     final emiAmount = double.tryParse('${emi['amount'] ?? ''}') ?? 0;
     final emiNumber = int.tryParse('${emi['emi_number'] ?? ''}') ?? 0;
     final emiId = int.tryParse('${emi['id'] ?? ''}') ?? 0;
@@ -290,7 +298,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Pay EMI #$emiNumber',
+                    l10n.payEmiNumber('$emiNumber'),
                     style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   Text(
@@ -301,7 +309,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Due Date: ${emi['due_date'] ?? 'N/A'}',
+                l10n.dueDateValue('${emi['due_date'] ?? 'N/A'}'),
                 style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
               ),
               const Divider(height: 28),
@@ -316,13 +324,13 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                   } catch (e) {
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('No supported UPI app found. Please copy UPI ID below.')),
+                        SnackBar(content: Text(l10n.noUpiAppFound)),
                       );
                     }
                   }
                 },
                 icon: const Icon(Icons.flash_on, color: Colors.amber),
-                label: const Text('Pay via Any UPI App (GPay / PhonePe / Paytm)'),
+                label: Text(l10n.payViaAnyUpiApp),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryColor,
                   foregroundColor: Colors.white,
@@ -338,12 +346,12 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                   Clipboard.setData(ClipboardData(text: vpa));
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('UPI ID ($vpa) copied to clipboard!')),
+                      SnackBar(content: Text(l10n.upiIdCopied(vpa))),
                     );
                   }
                 },
                 icon: const Icon(Icons.copy, size: 18),
-                label: Text('Copy UPI ID: $vpa'),
+                label: Text(l10n.copyUpiId(vpa)),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 46),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -358,9 +366,9 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                   _showUtrSubmissionDialog(emiId, emiNumber, emiAmount);
                 },
                 icon: const Icon(Icons.receipt_long, size: 18, color: Colors.green),
-                label: const Text(
-                  'Already Paid? Submit Transaction Reference',
-                  style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
+                label: Text(
+                  l10n.alreadyPaidSubmitReference,
+                  style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
                 ),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(double.infinity, 46),
@@ -374,31 +382,32 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
   }
 
   void _showUtrSubmissionDialog(int emiId, int emiNumber, double amount) {
+    final l10n = AppLocalizations.of(context);
     final controller = TextEditingController();
     String mode = 'upi';
-    const modeLabels = {
-      'upi': ('UPI', 'UPI Reference / UTR No.', 'e.g. 432156789012'),
+    final modeLabels = {
+      'upi': ('UPI', l10n.upiReferenceLabel, l10n.upiReferenceHint),
       'bank_transfer': (
-        'Bank Transfer / NEFT',
-        'Transaction / UTR No.',
-        'Bank se mila reference number'
+        l10n.bankTransferNeft,
+        l10n.transactionUtrLabel,
+        l10n.bankReferenceHint
       ),
-      'cash': ('Cash (Office)', 'Office Receipt No.', 'Cash jama karne par mili receipt ka number'),
+      'cash': (l10n.cashOffice, l10n.officeReceiptLabel, l10n.cashReceiptHint),
     };
     showDialog<void>(
       context: context,
       builder: (dialogCtx) => StatefulBuilder(
         builder: (dialogCtx, setDialogState) => AlertDialog(
-          title: Text('Submit Payment Reference for EMI #$emiNumber'),
+          title: Text(l10n.submitPaymentReferenceTitle('$emiNumber')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Amount: ${_formatCurrency(amount)}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(l10n.amountWithValue(_formatCurrency(amount)), style: const TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
-              const Text(
-                'Paisa jama karne ke baad yahan uska reference dein. Accounts team bank statement se verify karke EMI clear karegi — tab tak EMI pending rahegi.',
-                style: TextStyle(fontSize: 12, color: Colors.black54),
+              Text(
+                l10n.utrDialogNote,
+                style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
               const SizedBox(height: 12),
               Wrap(
@@ -415,7 +424,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
               const SizedBox(height: 12),
               if (mode == 'upi') ...[
                 Text(
-                  'Pay to UPI: $_upiId ($_upiName)',
+                  l10n.payToUpi(_upiId, _upiName),
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black54),
                 ),
                 const SizedBox(height: 12),
@@ -427,11 +436,11 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                   decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(8)),
                   child: SelectableText(
                     [
-                      if (_bankAccount!['bank_name']?.toString().isNotEmpty ?? false) 'Bank: ${_bankAccount!['bank_name']}',
-                      if (_bankAccount!['account_name']?.toString().isNotEmpty ?? false) 'Account Name: ${_bankAccount!['account_name']}',
-                      if (_bankAccount!['account_number']?.toString().isNotEmpty ?? false) 'Account No: ${_bankAccount!['account_number']}',
-                      if (_bankAccount!['ifsc']?.toString().isNotEmpty ?? false) 'IFSC: ${_bankAccount!['ifsc']}',
-                      if (_bankAccount!['branch']?.toString().isNotEmpty ?? false) 'Branch: ${_bankAccount!['branch']}',
+                      if (_bankAccount!['bank_name']?.toString().isNotEmpty ?? false) '${l10n.fieldBank}: ${_bankAccount!['bank_name']}',
+                      if (_bankAccount!['account_name']?.toString().isNotEmpty ?? false) '${l10n.fieldAccountName}: ${_bankAccount!['account_name']}',
+                      if (_bankAccount!['account_number']?.toString().isNotEmpty ?? false) '${l10n.fieldAccountNo}: ${_bankAccount!['account_number']}',
+                      if (_bankAccount!['ifsc']?.toString().isNotEmpty ?? false) '${l10n.fieldIfsc}: ${_bankAccount!['ifsc']}',
+                      if (_bankAccount!['branch']?.toString().isNotEmpty ?? false) '${l10n.fieldBranch}: ${_bankAccount!['branch']}',
                     ].join('\n'),
                     style: const TextStyle(fontSize: 13),
                   ),
@@ -452,14 +461,14 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogCtx),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             ElevatedButton(
               onPressed: () async {
                 final ref = controller.text.trim();
                 if (ref.length < 6) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Please enter a valid transaction reference (at least 6 characters)')),
+                    SnackBar(content: Text(l10n.invalidTransactionReference)),
                   );
                   return;
                 }
@@ -479,8 +488,8 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                     _fetchSchedule();
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Payment reference submitted! Our accounts team will verify shortly.'),
+                        SnackBar(
+                          content: Text(l10n.paymentReferenceSubmitted),
                           backgroundColor: Colors.green,
                         ),
                       );
@@ -489,7 +498,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                     setState(() => _isLoading = false);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(((res as Map<String, dynamic>?)?['error'] ?? (res as Map<String, dynamic>?)?['message'] ?? 'Submission was rejected by the server').toString()),
+                        content: Text(((res as Map<String, dynamic>?)?['error'] ?? (res as Map<String, dynamic>?)?['message'] ?? l10n.submissionRejected).toString()),
                         backgroundColor: Colors.red,
                       ),
                     );
@@ -499,15 +508,15 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                   if (mounted) {
                     setState(() => _isLoading = false);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Could not submit reference. Please try again.'),
+                      SnackBar(
+                        content: Text(l10n.submitReferenceFailed),
                         backgroundColor: Colors.red,
                       ),
                     );
                   }
                 }
               },
-              child: const Text('Submit Reference'),
+              child: Text(l10n.submitReference),
             ),
           ],
         ),

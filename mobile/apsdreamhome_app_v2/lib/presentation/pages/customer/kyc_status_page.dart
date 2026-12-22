@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../domain/models/kyc_models.dart';
 
@@ -63,14 +64,16 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
     return '${date.day}/${date.month}/${date.year}';
   }
 
+  AppLocalizations get l10n => AppLocalizations.of(context);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: const Text(
-          'KYC Status',
-          style: TextStyle(fontFamily: 'Poppins', 
+        title: Text(
+          l10n.kycStatusTitle,
+          style: const TextStyle(fontFamily: 'Poppins', 
             fontWeight: FontWeight.w600,
             color: Colors.white,
           ),
@@ -81,7 +84,7 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
           IconButton(
             onPressed: _refreshStatus,
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh Status',
+            tooltip: l10n.refreshStatus,
           ),
         ],
       ),
@@ -130,7 +133,7 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
             ),
             const SizedBox(height: 24),
             Text(
-              'No KYC Data Found',
+              l10n.noKycData,
               style: TextStyle(fontFamily: 'Poppins', 
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
@@ -139,7 +142,7 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
             ),
             const SizedBox(height: 8),
             Text(
-              'Start your KYC verification process',
+              l10n.startKycHint,
               style: TextStyle(fontFamily: 'Poppins', 
                 fontSize: 14,
                 color: Colors.grey[600],
@@ -151,7 +154,7 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
                 context.pushReplacement('/kyc-verification');
               },
               icon: const Icon(Icons.verified_user),
-              label: const Text('Start KYC'),
+              label: Text(l10n.startKyc),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF2E7D32),
                 foregroundColor: Colors.white,
@@ -197,12 +200,12 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
                 : Icons.hourglass_empty;
 
     final String statusText = isCompleted
-        ? 'KYC Completed'
+        ? l10n.kycCompletedTitle
         : isRejected
-            ? 'KYC Rejected'
+            ? l10n.kycRejectedTitle
             : isPending
-                ? 'KYC In Progress'
-                : 'KYC Pending';
+                ? l10n.kycInProgressTitle
+                : l10n.kycPendingTitle;
 
     return Container(
       width: double.infinity,
@@ -245,7 +248,7 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
           ),
           const SizedBox(height: 8),
           Text(
-            'Status: ${_kycStatus!.status.name}',
+            l10n.statusLine(_kycStatus!.status.name),
             style: TextStyle(fontFamily: 'Poppins', 
               fontSize: 16,
               color: Colors.grey[700],
@@ -254,7 +257,7 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
           if (_kycStatus!.verifiedAt != null) ...[
             const SizedBox(height: 8),
             Text(
-              'Verified: ${_formatDate(_kycStatus!.verifiedAt)}',
+              l10n.verifiedOn(_formatDate(_kycStatus!.verifiedAt)),
               style: TextStyle(fontFamily: 'Poppins', 
                 fontSize: 14,
                 color: Colors.grey[600],
@@ -268,14 +271,17 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
 
   Widget _buildVerificationSteps() {
     final steps = [
-      {'name': 'PAN Verification', 'completed': _kycStatus!.panVerified},
+      {'name': l10n.stepPanVerification, 'completed': _kycStatus!.panVerified},
       {
-        'name': 'Aadhaar Verification',
+        'name': l10n.stepAadhaarVerification,
         'completed': _kycStatus!.aadhaarVerified
       },
-      {'name': 'Document Upload', 'completed': _kycStatus!.documentsUploaded},
-      {'name': 'Face Matching', 'completed': _kycStatus!.faceMatched},
-      {'name': 'Video KYC', 'completed': _kycStatus!.videoCompleted},
+      {
+        'name': l10n.stepDocumentUpload,
+        'completed': _kycStatus!.documentsUploaded
+      },
+      {'name': l10n.stepFaceMatching, 'completed': _kycStatus!.faceMatched},
+      {'name': l10n.stepVideoKyc, 'completed': _kycStatus!.videoCompleted},
     ];
 
     return Container(
@@ -294,9 +300,9 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Verification Steps',
-            style: TextStyle(fontFamily: 'Poppins', 
+          Text(
+            l10n.verificationSteps,
+            style: const TextStyle(fontFamily: 'Poppins', 
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -355,9 +361,9 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
                   color: Colors.green[100],
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text(
-                  'Done',
-                  style: TextStyle(fontFamily: 'Poppins', 
+                child: Text(
+                  l10n.doneLabel,
+                  style: const TextStyle(fontFamily: 'Poppins', 
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: Colors.green,
@@ -399,24 +405,27 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'KYC Details',
-            style: TextStyle(fontFamily: 'Poppins', 
+          Text(
+            l10n.kycDetailsTitle,
+            style: const TextStyle(fontFamily: 'Poppins', 
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
             ),
           ),
           const SizedBox(height: 16),
-          _buildDetailRow('KYC ID', _kycStatus!.id ?? ''),
-          _buildDetailRow('Status', _kycStatus!.status.name),
-          _buildDetailRow('Created At', _formatDate(_kycStatus!.createdAt)),
+          _buildDetailRow(l10n.kycIdLabel, _kycStatus!.id ?? ''),
+          _buildDetailRow(l10n.statusLabel, _kycStatus!.status.name),
+          _buildDetailRow(
+              l10n.createdAtLabel, _formatDate(_kycStatus!.createdAt)),
           if (_kycStatus!.verifiedAt != null)
-            _buildDetailRow('Verified At', _formatDate(_kycStatus!.verifiedAt)),
+            _buildDetailRow(
+                l10n.verifiedAtLabel, _formatDate(_kycStatus!.verifiedAt)),
           if (_kycStatus!.panNumber != null)
-            _buildDetailRow('PAN Number', _kycStatus!.panNumber!),
+            _buildDetailRow(l10n.panNumberLabel, _kycStatus!.panNumber!),
           if (_kycStatus!.aadhaarNumber != null)
-            _buildDetailRow('Aadhaar Number', _kycStatus!.maskedAadhaar!),
+            _buildDetailRow(
+                l10n.aadhaarNumberLabel, _kycStatus!.maskedAadhaar!),
         ],
       ),
     );
@@ -458,36 +467,36 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
     // Mock timeline data - in real app, this would come from API
     final timelineEvents = [
       {
-        'title': 'KYC Initiated',
-        'description': 'KYC verification process started',
+        'title': l10n.timelineKycInitiated,
+        'description': l10n.timelineKycInitiatedDesc,
         'time': _formatDate(_kycStatus!.createdAt),
         'type': 'info',
       },
       if (_kycStatus!.panVerified)
         {
-          'title': 'PAN Verified',
-          'description': 'PAN card verified successfully',
-          'time': 'Verified',
+          'title': l10n.timelinePanVerified,
+          'description': l10n.timelinePanVerifiedDesc,
+          'time': l10n.verifiedShort,
           'type': 'success',
         },
       if (_kycStatus!.aadhaarVerified)
         {
-          'title': 'Aadhaar Verified',
-          'description': 'Aadhaar verified with OTP',
-          'time': 'Verified',
+          'title': l10n.timelineAadhaarVerified,
+          'description': l10n.timelineAadhaarVerifiedDesc,
+          'time': l10n.verifiedShort,
           'type': 'success',
         },
       if (_kycStatus!.documentsUploaded)
         {
-          'title': 'Documents Uploaded',
-          'description': 'All documents uploaded successfully',
-          'time': 'Uploaded',
+          'title': l10n.timelineDocumentsUploaded,
+          'description': l10n.timelineDocumentsUploadedDesc,
+          'time': l10n.uploadedShort,
           'type': 'success',
         },
       if (_kycStatus!.isCompleted)
         {
-          'title': 'KYC Completed',
-          'description': 'All verification steps completed',
+          'title': l10n.kycCompletedTitle,
+          'description': l10n.timelineKycCompletedDesc,
           'time': _formatDate(_kycStatus!.verifiedAt),
           'type': 'success',
         },
@@ -509,9 +518,9 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Activity Timeline',
-            style: TextStyle(fontFamily: 'Poppins', 
+          Text(
+            l10n.activityTimeline,
+            style: const TextStyle(fontFamily: 'Poppins', 
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -617,7 +626,7 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
                 context.pushReplacement('/kyc-verification');
               },
               icon: const Icon(Icons.edit),
-              label: const Text('Continue KYC'),
+              label: Text(l10n.continueKyc),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF2E7D32),
                 foregroundColor: Colors.white,
@@ -633,7 +642,7 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
                 // Download KYC certificate
               },
               icon: const Icon(Icons.download),
-              label: const Text('Download KYC Certificate'),
+              label: Text(l10n.downloadKycCertificate),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF2E7D32),
                 foregroundColor: Colors.white,
@@ -649,7 +658,7 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
                 // Share KYC status
               },
               icon: const Icon(Icons.share),
-              label: const Text('Share KYC Status'),
+              label: Text(l10n.shareKycStatus),
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFF2E7D32),
                 side: const BorderSide(color: Color(0xFF2E7D32)),

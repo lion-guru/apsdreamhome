@@ -186,6 +186,26 @@ class AppLocalizations {
   String interestSaved(String amount) =>
       _t('interestSaved').replaceFirst('{x}', amount);
 
+  // Allotment acceptance
+  String get digitalAllotmentDesk => _t('digitalAllotmentDesk');
+  String get officialAllotmentLetter => _t('officialAllotmentLetter');
+  String get allotmentLetterHint => _t('allotmentLetterHint');
+  String get myAllotmentCertificates => _t('myAllotmentCertificates');
+  String get allottedSigned => _t('allottedSigned');
+  String get pendingAcceptance => _t('pendingAcceptance');
+  String get plotArea => _t('plotArea');
+  String get totalValue => _t('totalValue');
+  String get downloadSignedLetter => _t('downloadSignedLetter');
+  String get downloading => _t('downloading');
+  String get authenticateAcceptAllotment => _t('authenticateAcceptAllotment');
+  String get otpDialogHint => _t('otpDialogHint');
+  String get invalidOtp => _t('invalidOtp');
+  String get authenticateSign => _t('authenticateSign');
+  String get allotmentAccepted => _t('allotmentAccepted');
+  String get allotmentDownloadError => _t('allotmentDownloadError');
+  String acceptAllotmentTitle(String plot) =>
+      _t('acceptAllotmentTitle').replaceFirst('{plot}', plot);
+
   // Profile screen
   String get statProperties => _t('statProperties');
   String get statBookings => _t('statBookings');
@@ -503,6 +523,418 @@ class AppLocalizations {
   String get noRankings => _t('noRankings');
   String get userLabel => _t('userLabel');
 
+  // Booking confirmation
+  String get couldNotLoadBookingPull => _t('couldNotLoadBookingPull');
+  String get bookingConfirmationTitle => _t('bookingConfirmationTitle');
+  String get bookingNotFound => _t('bookingNotFound');
+  String get bookingNotFoundHint => _t('bookingNotFoundHint');
+  String get viewMyBookings => _t('viewMyBookings');
+  String get bookingNumberLabel => _t('bookingNumberLabel');
+  String get bookingIdLabel => _t('bookingIdLabel');
+  String get statusLabel => _t('statusLabel');
+  String get paymentStatusLabel => _t('paymentStatusLabel');
+  String get propertyLabel => _t('propertyLabel');
+  String get bookedByLabel => _t('bookedByLabel');
+  String get bookingDateLabel => _t('bookingDateLabel');
+  String get totalAmountLabel => _t('totalAmountLabel');
+  String get paidSoFarLabel => _t('paidSoFarLabel');
+  String get balanceDueLabel => _t('balanceDueLabel');
+  String get nothingDue => _t('nothingDue');
+  String get bookingCancelledTitle => _t('bookingCancelledTitle');
+  String get bookingReceived => _t('bookingReceived');
+  String get bookingConfirmed => _t('bookingConfirmed');
+  String get bookingPendingHint => _t('bookingPendingHint');
+  String get bookingSummaryHint => _t('bookingSummaryHint');
+  String payAmount(String amount) =>
+      _t('payAmount').replaceFirst('{amt}', amount);
+  String get trackViaInquiries => _t('trackViaInquiries');
+  String bookingTokenBalance(String ref) =>
+      _t('bookingTokenBalance').replaceFirst('{ref}', ref);
+
+  // KYC status
+  String get kycStatusTitle => _t('kycStatusTitle');
+  String get refreshStatus => _t('refreshStatus');
+  String get noKycData => _t('noKycData');
+  String get startKycHint => _t('startKycHint');
+  String get startKyc => _t('startKyc');
+  String get kycCompletedTitle => _t('kycCompletedTitle');
+  String get kycRejectedTitle => _t('kycRejectedTitle');
+  String get kycInProgressTitle => _t('kycInProgressTitle');
+  String get kycPendingTitle => _t('kycPendingTitle');
+  String statusLine(String status) =>
+      _t('statusLine').replaceFirst('{s}', status);
+  String verifiedOn(String date) =>
+      _t('verifiedOn').replaceFirst('{d}', date);
+  String get verificationSteps => _t('verificationSteps');
+  String get stepPanVerification => _t('stepPanVerification');
+  String get stepAadhaarVerification => _t('stepAadhaarVerification');
+  String get stepDocumentUpload => _t('stepDocumentUpload');
+  String get stepFaceMatching => _t('stepFaceMatching');
+  String get stepVideoKyc => _t('stepVideoKyc');
+  String get doneLabel => _t('doneLabel');
+  String get kycDetailsTitle => _t('kycDetailsTitle');
+  String get kycIdLabel => _t('kycIdLabel');
+  String get createdAtLabel => _t('createdAtLabel');
+  String get verifiedAtLabel => _t('verifiedAtLabel');
+  String get panNumberLabel => _t('panNumberLabel');
+  String get aadhaarNumberLabel => _t('aadhaarNumberLabel');
+  String get activityTimeline => _t('activityTimeline');
+  String get timelineKycInitiated => _t('timelineKycInitiated');
+  String get timelineKycInitiatedDesc => _t('timelineKycInitiatedDesc');
+  String get timelinePanVerified => _t('timelinePanVerified');
+  String get timelinePanVerifiedDesc => _t('timelinePanVerifiedDesc');
+  String get timelineAadhaarVerified => _t('timelineAadhaarVerified');
+  String get timelineAadhaarVerifiedDesc => _t('timelineAadhaarVerifiedDesc');
+  String get timelineDocumentsUploaded => _t('timelineDocumentsUploaded');
+  String get timelineDocumentsUploadedDesc =>
+      _t('timelineDocumentsUploadedDesc');
+  String get timelineKycCompletedDesc => _t('timelineKycCompletedDesc');
+  String get verifiedShort => _t('verifiedShort');
+  String get uploadedShort => _t('uploadedShort');
+  String get continueKyc => _t('continueKyc');
+  String get downloadKycCertificate => _t('downloadKycCertificate');
+  String get shareKycStatus => _t('shareKycStatus');
+
+  // Plot booking form
+  String get bookPlotTitle => _t('bookPlotTitle');
+  String get plotNotFound => _t('plotNotFound');
+  String get customerDetails => _t('customerDetails');
+  String get pleaseEnterName => _t('pleaseEnterName');
+  String get phoneNumberRequired => _t('phoneNumberRequired');
+  String get pleaseEnterPhone => _t('pleaseEnterPhone');
+  String get pleaseEnter10Digit => _t('pleaseEnter10Digit');
+  String get emailAddressLabel => _t('emailAddressLabel');
+  String get paymentPlan => _t('paymentPlan');
+  String get tokenAmount => _t('tokenAmount');
+  String get tokenSubtitle => _t('tokenSubtitle');
+  String get fullPayment => _t('fullPayment');
+  String get fullPaymentSubtitle => _t('fullPaymentSubtitle');
+  String get agreeTerms => _t('agreeTerms');
+  String get agreeTermsHint => _t('agreeTermsHint');
+  String get enterPromoCode => _t('enterPromoCode');
+  String get promoApplied => _t('promoApplied');
+  String get invalidPromoCode => _t('invalidPromoCode');
+  String get couldNotVerifyPromo => _t('couldNotVerifyPromo');
+  String get festivalPromoCode => _t('festivalPromoCode');
+  String get appliedLabel => _t('appliedLabel');
+  String get promoCodeHint => _t('promoCodeHint');
+  String get applyAction => _t('applyAction');
+  String youSave(String amount) =>
+      _t('youSave').replaceFirst('{amt}', amount);
+  String agreementValue(String total, String discount, String net) =>
+      _t('agreementValue')
+          .replaceFirst('{a}', total)
+          .replaceFirst('{b}', discount)
+          .replaceFirst('{c}', net);
+  String get areaLabel => _t('areaLabel');
+  String get facingLabel => _t('facingLabel');
+  String get priceLabel => _t('priceLabel');
+  String plotWithNumber(String number) =>
+      _t('plotWithNumber').replaceFirst('{n}', number);
+  String afterPromoOff(String amount) =>
+      _t('afterPromoOff').replaceFirst('{amt}', amount);
+  String get pleaseAgreeTerms => _t('pleaseAgreeTerms');
+  String get plotNoLongerAvailable => _t('plotNoLongerAvailable');
+  String get couldNotCreateBooking => _t('couldNotCreateBooking');
+  String bookingFailed(String error) =>
+      _t('bookingFailed').replaceFirst('{e}', error);
+  String plotBookingDesc(String plot) =>
+      _t('plotBookingDesc').replaceFirst('{p}', plot);
+  String get promoAppliedSuffix => _t('promoAppliedSuffix');
+
+  // Customer dashboard
+  String get unknownErrorLabel => _t('unknownErrorLabel');
+  String get sessionExpiredRelogin => _t('sessionExpiredRelogin');
+  String get customerFallback => _t('customerFallback');
+  String get welcomeBack => _t('welcomeBack');
+  String get agreementSignPending => _t('agreementSignPending');
+  String agreementSignBody(String plot, String colony) =>
+      _t('agreementSignBody')
+          .replaceFirst('{plot}', plot)
+          .replaceFirst('{colony}', colony);
+  String get signNow => _t('signNow');
+  String get emiOverdue => _t('emiOverdue');
+  String emiOverdueBody(String amount, String date) => _t('emiOverdueBody')
+      .replaceFirst('{amt}', amount)
+      .replaceFirst('{d}', date);
+  String get payNowCta => _t('payNowCta');
+  String get emiDueSoon => _t('emiDueSoon');
+  String emiDueSoonBody(String amount, String date) => _t('emiDueSoonBody')
+      .replaceFirst('{amt}', amount)
+      .replaceFirst('{d}', date);
+  String get viewSchedule => _t('viewSchedule');
+  String get emiBalanceDue => _t('emiBalanceDue');
+  String emiBalanceBody(String amount) =>
+      _t('emiBalanceBody').replaceFirst('{amt}', amount);
+  String get activeBookingsStat => _t('activeBookingsStat');
+  String get pendingEmisStat => _t('pendingEmisStat');
+  String get totalPaidStat => _t('totalPaidStat');
+  String emisDueNext(int count, String date) => _t('emisDueNext')
+      .replaceFirst('{n}', '$count')
+      .replaceFirst('{d}', date);
+  String installmentsDue(int count) =>
+      _t('installmentsDue').replaceFirst('{n}', '$count');
+  String get balanceDueShort => _t('balanceDueShort');
+  String ofAmountBooked(String amount) =>
+      _t('ofAmountBooked').replaceFirst('{amt}', amount);
+  String get allBookedAmountPaid => _t('allBookedAmountPaid');
+  String get yourBookings => _t('yourBookings');
+  String get viewAll => _t('viewAll');
+  String get noActiveBookingsYet => _t('noActiveBookingsYet');
+  String get explorePlotsHint => _t('explorePlotsHint');
+  String get needHelp => _t('needHelp');
+  String get supportReplyHint => _t('supportReplyHint');
+  String callPhone(String phone) =>
+      _t('callPhone').replaceFirst('{p}', phone);
+  String get whatsappUs => _t('whatsappUs');
+  String get whatsappHelpMessage => _t('whatsappHelpMessage');
+  String get whatsappInterestMessage => _t('whatsappInterestMessage');
+
+  // Colony detail
+  String get colonyNotFound => _t('colonyNotFound');
+  String get colonyNotFoundHint => _t('colonyNotFoundHint');
+  String get askAiAboutColony => _t('askAiAboutColony');
+  String get shareColony => _t('shareColony');
+  String get locationLabel => _t('locationLabel');
+  String get blockWisePricing => _t('blockWisePricing');
+  String blockPriceLine(String block, String price) => _t('blockPriceLine')
+      .replaceFirst('{b}', block)
+      .replaceFirst('{p}', price);
+  String get premiumCornerNote => _t('premiumCornerNote');
+  String get aboutThisColony => _t('aboutThisColony');
+  String get noDescriptionAvailable => _t('noDescriptionAvailable');
+  String get plotAvailability => _t('plotAvailability');
+  String get amenitiesLabel => _t('amenitiesLabel');
+  String get masterPlanLayout => _t('masterPlanLayout');
+  String get masterPlan => _t('masterPlan');
+  String get viewPlotGrid => _t('viewPlotGrid');
+  String get videoTour => _t('videoTour');
+  String get watchVideoTour => _t('watchVideoTour');
+  String get exploreVirtualTour => _t('exploreVirtualTour');
+  String get documentsLabel => _t('documentsLabel');
+  String get downloadBrochure => _t('downloadBrochure');
+  String get getDirections => _t('getDirections');
+  String get nearbyPlaces => _t('nearbyPlaces');
+  String get teamAvailable247 => _t('teamAvailable247');
+  String get callLabel => _t('callLabel');
+  String get startingFrom => _t('startingFrom');
+  String get rateFrom => _t('rateFrom');
+  String viewPlots(int count) =>
+      _t('viewPlots').replaceFirst('{n}', '$count');
+  String get soldOut => _t('soldOut');
+  String get availableLabel => _t('availableLabel');
+  String get holdLabel => _t('holdLabel');
+  String get bookedLabel => _t('bookedLabel');
+  String get soldLabel => _t('soldLabel');
+  String shareColonyIntro(String colony) =>
+      _t('shareColonyIntro').replaceFirst('{c}', colony);
+  String sharePriceFrom(String price) =>
+      _t('sharePriceFrom').replaceFirst('{p}', price);
+  String sharePlotsLine(int available, int total) => _t('sharePlotsLine')
+      .replaceFirst('{a}', '$available')
+      .replaceFirst('{t}', '$total');
+  String shareViewDetails(String url) =>
+      _t('shareViewDetails').replaceFirst('{url}', url);
+
+  // Agreement detail
+  String get agreementLoadError => _t('agreementLoadError');
+  String agreementLoadErrorDetail(String e) =>
+      _t('agreementLoadErrorDetail').replaceFirst('{e}', e);
+  String get agreementSignTitle => _t('agreementSignTitle');
+  String get agreementSignConfirmBody => _t('agreementSignConfirmBody');
+  String get agreementSignedSuccess => _t('agreementSignedSuccess');
+  String get signingFailed => _t('signingFailed');
+  String signingFailedDetail(String e) =>
+      _t('signingFailedDetail').replaceFirst('{e}', e);
+  String agreementHash(String id) =>
+      _t('agreementHash').replaceFirst('{id}', id);
+  String get plotLabel => _t('plotLabel');
+  String get colonyLabel => _t('colonyLabel');
+  String get agreementTotalValue => _t('agreementTotalValue');
+  String get stampDutyLabel => _t('stampDutyLabel');
+  String get registrationFeeLabel => _t('registrationFeeLabel');
+  String get agreementDateLabel => _t('agreementDateLabel');
+  String get signedAtLabel => _t('signedAtLabel');
+  String get viewAgreementDocument => _t('viewAgreementDocument');
+  String get agreementSignedNote => _t('agreementSignedNote');
+  String get agreementLegalDeskNote => _t('agreementLegalDeskNote');
+
+  // Customer bookings list
+  String get bookingsEmptyHint => _t('bookingsEmptyHint');
+  String bookingHash(String n) => _t('bookingHash').replaceFirst('{n}', n);
+  String get propertyNameFallback => _t('propertyNameFallback');
+  String get bookingAmountTitle => _t('bookingAmountTitle');
+  String get viewEmis => _t('viewEmis');
+  String errorWith(String e) => _t('errorWith').replaceFirst('{e}', e);
+
+  // Customer booking detail
+  String get bookingLoadFailed => _t('bookingLoadFailed');
+  String get moneyLabel => _t('moneyLabel');
+  String get registryPossession => _t('registryPossession');
+  String get customerLabel => _t('customerLabel');
+  String get labelBookingDate => _t('labelBookingDate');
+  String get labelBookingAmount => _t('labelBookingAmount');
+  String get labelTotalAmount => _t('labelTotalAmount');
+  String get labelPaidSoFar => _t('labelPaidSoFar');
+  String get labelPaymentStatus => _t('labelPaymentStatus');
+  String get registryStatusLabel => _t('registryStatusLabel');
+  String get registryDateLabel => _t('registryDateLabel');
+  String get possessionLabel => _t('possessionLabel');
+  String get emiSchedulePayLink => _t('emiSchedulePayLink');
+  String get registryTimelineLink => _t('registryTimelineLink');
+  String get passbookLink => _t('passbookLink');
+  String get receiptsDocumentsLink => _t('receiptsDocumentsLink');
+  String get constructionProgressLink => _t('constructionProgressLink');
+  String get reportDefectLink => _t('reportDefectLink');
+  String get nomineeSheetLink => _t('nomineeSheetLink');
+  String get insuranceClaimsLink => _t('insuranceClaimsLink');
+
+  // Nominee sheet
+  String get nomineeSheetTitle => _t('nomineeSheetTitle');
+  String get nomineeLoadFailed => _t('nomineeLoadFailed');
+  String get noNomineeRows => _t('noNomineeRows');
+  String get nomineeChangeNote => _t('nomineeChangeNote');
+  String get relationLabel => _t('relationLabel');
+  String get dateOfBirthLabel => _t('dateOfBirthLabel');
+  String get aadhaarLabel => _t('aadhaarLabel');
+  String get guardianLabel => _t('guardianLabel');
+  String get noNomineeRegistered => _t('noNomineeRegistered');
+
+  // Insurance claims
+  String get insuranceClaimsTitle => _t('insuranceClaimsTitle');
+  String get insuranceLoadFailed => _t('insuranceLoadFailed');
+  String get claimValidation => _t('claimValidation');
+  String get claimFiled => _t('claimFiled');
+  String get myPolicies => _t('myPolicies');
+  String get noInsurancePolicies => _t('noInsurancePolicies');
+  String get myClaims => _t('myClaims');
+  String get noClaims => _t('noClaims');
+  String get policyLabel => _t('policyLabel');
+  String sumInsured(String amt) =>
+      _t('sumInsured').replaceFirst('{amt}', amt);
+  String get fileAClaim => _t('fileAClaim');
+  String get claimTypeLabel => _t('claimTypeLabel');
+  String get incidentDateLabel => _t('incidentDateLabel');
+  String get pickDateHint => _t('pickDateHint');
+  String get estimatedLossLabel => _t('estimatedLossLabel');
+  String get whatHappenedHint => _t('whatHappenedHint');
+  String get fileClaimAction => _t('fileClaimAction');
+  String get claimFallback => _t('claimFallback');
+  String get claimTypeDamage => _t('claimTypeDamage');
+  String get claimTypeTheft => _t('claimTypeTheft');
+  String get claimTypeFire => _t('claimTypeFire');
+  String get claimTypeWater => _t('claimTypeWater');
+  String get claimTypeOther => _t('claimTypeOther');
+  String incidentLine(String d) => _t('incidentLine').replaceFirst('{d}', d);
+  String lossLine(String amt) => _t('lossLine').replaceFirst('{amt}', amt);
+  String payoutLine(String amt) => _t('payoutLine').replaceFirst('{amt}', amt);
+
+  // Customer investments
+  String get myInvestments => _t('myInvestments');
+  String get newInvestment => _t('newInvestment');
+  String get noInvestmentsYet => _t('noInvestmentsYet');
+  String get startInvestmentJourney => _t('startInvestmentJourney');
+  String get investedLabel => _t('investedLabel');
+  String get currentLabel => _t('currentLabel');
+  String get returnsLabel => _t('returnsLabel');
+  String get investmentFallback => _t('investmentFallback');
+  String get cancelInvestment => _t('cancelInvestment');
+  String get cancelInvestmentBody => _t('cancelInvestmentBody');
+  String get keepIt => _t('keepIt');
+  String get yesCancel => _t('yesCancel');
+  String get investmentCancelled => _t('investmentCancelled');
+  String get cancellationFailed => _t('cancellationFailed');
+  String investmentRef(String ref) =>
+      _t('investmentRef').replaceFirst('{ref}', ref);
+
+  // Customer milestone journey
+  String get milestoneJourneyTitle => _t('milestoneJourneyTitle');
+  String get milestoneJourneyLoadFailed => _t('milestoneJourneyLoadFailed');
+  String get journeySubtitle => _t('journeySubtitle');
+  String get stageProgressMilestones => _t('stageProgressMilestones');
+  String get viewStageDocument => _t('viewStageDocument');
+  String plotColonyLine(String plot, String colony) => _t('plotColonyLine')
+      .replaceFirst('{plot}', plot)
+      .replaceFirst('{colony}', colony);
+  String percentDone(String pct) =>
+      _t('percentDone').replaceFirst('{n}', pct);
+  String dateWithValue(String d) =>
+      _t('dateWithValue').replaceFirst('{d}', d);
+
+  // Marketplace transactions
+  String get myTransactions => _t('myTransactions');
+  String get roleBuyer => _t('roleBuyer');
+  String get roleSeller => _t('roleSeller');
+  String get roleReferrer => _t('roleReferrer');
+  String get transactionsLoadFailed => _t('transactionsLoadFailed');
+  String get noTransactions => _t('noTransactions');
+  String transactionHash(String n) =>
+      _t('transactionHash').replaceFirst('{n}', n);
+
+  // Demand letters
+  String get demandLettersTitle => _t('demandLettersTitle');
+  String get noDemandLetters => _t('noDemandLetters');
+  String get viewPdf => _t('viewPdf');
+  String get downloadingShort => _t('downloadingShort');
+  String get dueToday => _t('dueToday');
+  String get dueDateLabel => _t('dueDateLabel');
+  String get overdueShort => _t('overdueShort');
+  String get letterDetailsLoadFailed => _t('letterDetailsLoadFailed');
+  String get pdfDownloadFailed => _t('pdfDownloadFailed');
+  String get invalidPdfFile => _t('invalidPdfFile');
+  String overdueDays(String d) =>
+      _t('overdueDays').replaceFirst('{d}', d);
+  String daysCount(String n) => _t('daysCount').replaceFirst('{n}', n);
+  String dueWithDate(String d) => _t('dueWithDate').replaceFirst('{d}', d);
+  String demandLetterShareText(String letter) =>
+      _t('demandLetterShareText').replaceFirst('{l}', letter);
+
+  // EMI schedule
+  String get emiScheduleTitle => _t('emiScheduleTitle');
+  String get noEmiScheduleFound => _t('noEmiScheduleFound');
+  String get paidShort => _t('paidShort');
+  String get noUpiAppFound => _t('noUpiAppFound');
+  String get payViaAnyUpiApp => _t('payViaAnyUpiApp');
+  String get alreadyPaidSubmitReference => _t('alreadyPaidSubmitReference');
+  String get upiReferenceLabel => _t('upiReferenceLabel');
+  String get upiReferenceHint => _t('upiReferenceHint');
+  String get bankTransferNeft => _t('bankTransferNeft');
+  String get transactionUtrLabel => _t('transactionUtrLabel');
+  String get bankReferenceHint => _t('bankReferenceHint');
+  String get cashOffice => _t('cashOffice');
+  String get officeReceiptLabel => _t('officeReceiptLabel');
+  String get cashReceiptHint => _t('cashReceiptHint');
+  String get utrDialogNote => _t('utrDialogNote');
+  String get fieldBank => _t('fieldBank');
+  String get fieldAccountName => _t('fieldAccountName');
+  String get fieldAccountNo => _t('fieldAccountNo');
+  String get fieldIfsc => _t('fieldIfsc');
+  String get fieldBranch => _t('fieldBranch');
+  String get invalidTransactionReference => _t('invalidTransactionReference');
+  String get paymentReferenceSubmitted => _t('paymentReferenceSubmitted');
+  String get submissionRejected => _t('submissionRejected');
+  String get submitReferenceFailed => _t('submitReferenceFailed');
+  String get submitReference => _t('submitReference');
+  String emiScheduleBookingTitle(String n) =>
+      _t('emiScheduleBookingTitle').replaceFirst('{n}', n);
+  String emisPaidProgress(String paid, String total) => _t('emisPaidProgress')
+      .replaceFirst('{p}', paid)
+      .replaceFirst('{t}', total);
+  String payEmiNumber(String n) =>
+      _t('payEmiNumber').replaceFirst('{n}', n);
+  String dueDateValue(String d) =>
+      _t('dueDateValue').replaceFirst('{d}', d);
+  String upiIdCopied(String vpa) =>
+      _t('upiIdCopied').replaceFirst('{v}', vpa);
+  String copyUpiId(String vpa) =>
+      _t('copyUpiId').replaceFirst('{v}', vpa);
+  String submitPaymentReferenceTitle(String n) =>
+      _t('submitPaymentReferenceTitle').replaceFirst('{n}', n);
+  String amountWithValue(String amt) =>
+      _t('amountWithValue').replaceFirst('{a}', amt);
+  String payToUpi(String vpa, String name) =>
+      _t('payToUpi').replaceFirst('{v}', vpa).replaceFirst('{n}', name);
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -593,6 +1025,38 @@ class AppLocalizations {
       'Support Tickets': 'सपोर्ट टिकट',
       'View Status': 'स्थिति देखें',
       'Start KYC Verification': 'KYC वेरिफिकेशन शुरू करें',
+      // Customer dashboard quick-action tiles (exact English source text,
+      // newlines included, so they resolve through toolLabel()).
+      'Discover\nHomes': 'डिस्कवर\nहोम',
+      'Verified\nPlots': 'वेरिफाइड\nप्लॉट',
+      'Browse\nTownships': 'टाउनशिप\nदेखें',
+      'Book\nSite Visit': 'साइट विज़िट\nबुक करें',
+      'Festive\nOffers': 'त्योहार\nऑफर',
+      'Live Plot\nAuctions': 'लाइव प्लॉट\nनीलामी',
+      'AI\nAssistant': 'AI\nअसिस्टेंट',
+      'For You': 'आपके लिए',
+      'My\nContacts': 'मेरे\nसंपर्क',
+      'Buyer\nMessages': 'खरीदार\nमैसेज',
+      'Home\nLoan': 'होम\nलोन',
+      'My\nListings': 'मेरी\nलिस्टिंग',
+      'My\nInvestments': 'मेरे\nनिवेश',
+      'My\nBookings': 'मेरी\nबुकिंग',
+      'Pay\nEMI': 'EMI\nभरें',
+      'My\nWallet': 'मेरा\nवॉलेट',
+      'Follow-\nups': 'फॉलो-\nअप',
+      'Digital\nPassbook': 'डिजिटल\nपासबुक',
+      'Milestone\nJourney': 'माइलस्टोन\nयात्रा',
+      'Registry\nAppointment': 'रजिस्ट्री\nअपॉइंटमेंट',
+      'SRO Registry\nDesk': 'SRO रजिस्ट्री\nडेस्क',
+      'Site\nTimelapse': 'साइट\nटाइमलैप्स',
+      'Digital\nAllotment': 'डिजिटल\nअलॉटमेंट',
+      'Maintenance\nDues': 'मेंटेनेंस\nबकाया',
+      'Resident\nHelpdesk': 'रेसिडेंट\nहेल्पडेस्क',
+      'Plot\nTransfer': 'प्लॉट\nट्रांसफर',
+      'Solar\nSubsidy': 'सोलर\nसब्सिडी',
+      'Loan\nClose 5%': 'लोन\nक्लोज़ 5%',
+      'NRI Global\nDesk': 'NRI ग्लोबल\nडेस्क',
+      'Alert\nPreferences': 'अलर्ट\nसेटिंग्स',
     },
   };
 
@@ -738,6 +1202,26 @@ class AppLocalizations {
       'statementUnavailable': 'Statement is not available for this booking yet.',
       'tenureSaved': 'Tenure Saved: {n} Months',
       'interestSaved': 'Interest Saved: ₹{x}',
+      'digitalAllotmentDesk': 'Digital Allotment Desk',
+      'officialAllotmentLetter': 'Official Plot Allotment Letter',
+      'allotmentLetterHint':
+          'Review plot dimensions and authenticate via OTP to lock your allotment deed.',
+      'myAllotmentCertificates': 'My Allotment Certificates',
+      'allottedSigned': 'ALLOTTED & SIGNED',
+      'pendingAcceptance': 'PENDING ACCEPTANCE',
+      'plotArea': 'Plot Area',
+      'totalValue': 'Total Value',
+      'downloadSignedLetter': 'Download Signed Allotment Letter (PDF)',
+      'downloading': 'Downloading...',
+      'authenticateAcceptAllotment': 'Authenticate & Accept Allotment',
+      'otpDialogHint':
+          'Enter the 6-digit authentication OTP shared with you to confirm acceptance of this allotment.',
+      'invalidOtp': 'Please enter valid OTP',
+      'authenticateSign': 'Authenticate & Sign',
+      'allotmentAccepted': 'Allotment accepted successfully!',
+      'allotmentDownloadError':
+          'Could not download allotment letter. Please try again.',
+      'acceptAllotmentTitle': 'Accept Allotment: {plot}',
       'statProperties': 'Properties',
       'statBookings': 'Bookings',
       'statSaved': 'Saved',
@@ -1020,6 +1504,369 @@ class AppLocalizations {
       'myRank': 'My Rank #{n}',
       'noRankings': 'No rankings yet — refer friends to appear here.',
       'userLabel': 'User',
+      // Booking confirmation
+      'couldNotLoadBookingPull': 'Could not load booking. Pull to retry.',
+      'bookingConfirmationTitle': 'Booking Confirmation',
+      'bookingNotFound': 'Booking not found',
+      'bookingNotFoundHint':
+          'This booking does not exist or is not linked to your account.',
+      'viewMyBookings': 'View My Bookings',
+      'bookingNumberLabel': 'Booking Number',
+      'bookingIdLabel': 'Booking ID',
+      'statusLabel': 'Status',
+      'paymentStatusLabel': 'Payment Status',
+      'propertyLabel': 'Property',
+      'bookedByLabel': 'Booked By',
+      'bookingDateLabel': 'Booking Date',
+      'totalAmountLabel': 'Total Amount',
+      'paidSoFarLabel': 'Paid So Far',
+      'balanceDueLabel': 'Balance Due',
+      'nothingDue': 'Nothing due',
+      'bookingCancelledTitle': 'Booking Cancelled',
+      'bookingReceived': 'Booking Received',
+      'bookingConfirmed': 'Booking Confirmed',
+      'bookingPendingHint':
+          'Our team will verify your booking and payment, then confirm it.',
+      'bookingSummaryHint':
+          'This is your booking summary. Keep it for reference.',
+      'payAmount': 'Pay {amt}',
+      'trackViaInquiries': 'Track via My Inquiries',
+      'bookingTokenBalance': 'Booking token/balance — {ref}',
+      // KYC status
+      'kycStatusTitle': 'KYC Status',
+      'refreshStatus': 'Refresh Status',
+      'noKycData': 'No KYC Data Found',
+      'startKycHint': 'Start your KYC verification process',
+      'startKyc': 'Start KYC',
+      'kycCompletedTitle': 'KYC Completed',
+      'kycRejectedTitle': 'KYC Rejected',
+      'kycInProgressTitle': 'KYC In Progress',
+      'kycPendingTitle': 'KYC Pending',
+      'statusLine': 'Status: {s}',
+      'verifiedOn': 'Verified: {d}',
+      'verificationSteps': 'Verification Steps',
+      'stepPanVerification': 'PAN Verification',
+      'stepAadhaarVerification': 'Aadhaar Verification',
+      'stepDocumentUpload': 'Document Upload',
+      'stepFaceMatching': 'Face Matching',
+      'stepVideoKyc': 'Video KYC',
+      'doneLabel': 'Done',
+      'kycDetailsTitle': 'KYC Details',
+      'kycIdLabel': 'KYC ID',
+      'createdAtLabel': 'Created At',
+      'verifiedAtLabel': 'Verified At',
+      'panNumberLabel': 'PAN Number',
+      'aadhaarNumberLabel': 'Aadhaar Number',
+      'activityTimeline': 'Activity Timeline',
+      'timelineKycInitiated': 'KYC Initiated',
+      'timelineKycInitiatedDesc': 'KYC verification process started',
+      'timelinePanVerified': 'PAN Verified',
+      'timelinePanVerifiedDesc': 'PAN card verified successfully',
+      'timelineAadhaarVerified': 'Aadhaar Verified',
+      'timelineAadhaarVerifiedDesc': 'Aadhaar verified with OTP',
+      'timelineDocumentsUploaded': 'Documents Uploaded',
+      'timelineDocumentsUploadedDesc': 'All documents uploaded successfully',
+      'timelineKycCompletedDesc': 'All verification steps completed',
+      'verifiedShort': 'Verified',
+      'uploadedShort': 'Uploaded',
+      'continueKyc': 'Continue KYC',
+      'downloadKycCertificate': 'Download KYC Certificate',
+      'shareKycStatus': 'Share KYC Status',
+      // Plot booking form
+      'bookPlotTitle': 'Book Plot',
+      'plotNotFound': 'Plot not found',
+      'customerDetails': 'Customer Details',
+      'pleaseEnterName': 'Please enter your name',
+      'phoneNumberRequired': 'Phone Number *',
+      'pleaseEnterPhone': 'Please enter phone number',
+      'pleaseEnter10Digit': 'Please enter valid 10-digit number',
+      'emailAddressLabel': 'Email Address',
+      'paymentPlan': 'Payment Plan',
+      'tokenAmount': 'Token Amount',
+      'tokenSubtitle': 'Pay 10% to block the plot',
+      'fullPayment': 'Full Payment',
+      'fullPaymentSubtitle': 'Pay 100% and get extra benefits',
+      'agreeTerms': 'I agree to the terms and conditions',
+      'agreeTermsHint':
+          'By booking, you agree to our booking policy and cancellation terms.',
+      'enterPromoCode': 'Please enter a promo code',
+      'promoApplied': 'Promo code applied!',
+      'invalidPromoCode': 'Invalid promo code',
+      'couldNotVerifyPromo':
+          'Could not verify promo code. Check connection and retry.',
+      'festivalPromoCode': 'Festival Promo Code',
+      'appliedLabel': 'APPLIED',
+      'promoCodeHint': 'e.g. FESTIVE21',
+      'applyAction': 'Apply',
+      'youSave': 'You save ₹{amt} on this booking!',
+      'agreementValue': 'Agreement value: ₹{a} - ₹{b} = ₹{c}',
+      'areaLabel': 'Area',
+      'facingLabel': 'Facing',
+      'priceLabel': 'Price',
+      'plotWithNumber': 'Plot {n}',
+      'afterPromoOff': 'After promo ₹{amt} OFF',
+      'pleaseAgreeTerms': 'Please agree to terms',
+      'plotNoLongerAvailable': 'Plot is no longer available',
+      'couldNotCreateBooking': 'Could not create booking',
+      'bookingFailed': 'Booking failed: {e}',
+      'plotBookingDesc': 'Plot Booking - {p}',
+      'promoAppliedSuffix': ' (Promo applied)',
+      // Customer dashboard
+      'unknownErrorLabel': 'Unknown error',
+      'sessionExpiredRelogin': 'Session expire - dobara login karein',
+      'customerFallback': 'Customer',
+      'welcomeBack': 'Welcome back,',
+      'agreementSignPending': 'Agreement sign pending hai',
+      'agreementSignBody':
+          'Plot {plot} {colony} ke agreement par aapke sign bache hain.',
+      'signNow': 'Sign karein',
+      'emiOverdue': 'EMI overdue hai',
+      'emiOverdueBody': '₹{amt} ki EMI {d} ko due thi.',
+      'payNowCta': 'Abhi bharein',
+      'emiDueSoon': 'EMI jald due hai',
+      'emiDueSoonBody': '₹{amt} ki EMI {d} ko due hai.',
+      'viewSchedule': 'Schedule dekhein',
+      'emiBalanceDue': 'EMI balance due hai',
+      'emiBalanceBody': 'Kul ₹{amt} ki EMIs pending hain.',
+      'activeBookingsStat': 'Active\nBookings',
+      'pendingEmisStat': 'Pending\nEMIs',
+      'totalPaidStat': 'Total\nPaid',
+      'emisDueNext': '{n} due · next {d}',
+      'installmentsDue': '{n} installments due',
+      'balanceDueShort': 'Balance due',
+      'ofAmountBooked': 'of ₹{amt} booked',
+      'allBookedAmountPaid': 'All booked amount paid',
+      'yourBookings': 'Your Bookings',
+      'viewAll': 'View All',
+      'noActiveBookingsYet': 'No active bookings yet',
+      'explorePlotsHint': 'Explore available plots and book your dream home',
+      'needHelp': 'Need Help?',
+      'supportReplyHint':
+          'Call or WhatsApp our team — we usually reply within working hours.',
+      'callPhone': 'Call +91 {p}',
+      'whatsappUs': 'WhatsApp Us',
+      'whatsappHelpMessage': 'Hi, I need help with my booking',
+      'whatsappInterestMessage': 'Hi, I\'m interested in your colonies',
+      // Colony detail
+      'colonyNotFound': 'Colony Not Found',
+      'colonyNotFoundHint': 'The requested colony does not exist',
+      'askAiAboutColony': 'Ask AI about this colony',
+      'shareColony': 'Share Colony',
+      'locationLabel': 'Location',
+      'blockWisePricing': 'Block-wise pricing (per sqft, starting from)',
+      'blockPriceLine': 'Block {b} · ₹{p}',
+      'premiumCornerNote':
+          'Premium corner / commercial plots within a block are priced higher — exact price is shown on each plot.',
+      'aboutThisColony': 'About This Colony',
+      'noDescriptionAvailable': 'No description available',
+      'plotAvailability': 'Plot Availability',
+      'amenitiesLabel': 'Amenities',
+      'masterPlanLayout': 'Master Plan / Layout',
+      'masterPlan': 'Master Plan',
+      'viewPlotGrid': 'View Plot Grid',
+      'videoTour': 'Video Tour',
+      'watchVideoTour': 'Watch Video Tour',
+      'exploreVirtualTour': 'Explore Virtual Tour',
+      'documentsLabel': 'Documents',
+      'downloadBrochure': 'Download Brochure',
+      'getDirections': 'Get Directions on Google Maps',
+      'nearbyPlaces': 'Nearby Places',
+      'teamAvailable247':
+          'Our team is available 24/7 to help you with plot selection and booking.',
+      'callLabel': 'Call',
+      'startingFrom': 'Starting from',
+      'rateFrom': 'Rate from',
+      'viewPlots': 'View {n} Plots',
+      'soldOut': 'Sold Out',
+      'availableLabel': 'Available',
+      'holdLabel': 'Hold',
+      'bookedLabel': 'Booked',
+      'soldLabel': 'Sold',
+      'shareColonyIntro': 'Check out {c} by APS Dream Home!',
+      'sharePriceFrom': 'Price from ₹{p}/sqft',
+      'sharePlotsLine': 'Plots: {a} available out of {t}',
+      'shareViewDetails': 'View details: {url}',
+      // Agreement detail
+      'agreementLoadError': 'Could not load this agreement',
+      'agreementLoadErrorDetail': 'Could not load this agreement: {e}',
+      'agreementSignTitle': 'Sign Agreement',
+      'agreementSignConfirmBody':
+          'By signing, you confirm you have read and agree to this '
+              'agreement. Your signature, time and IP are recorded.',
+      'agreementSignedSuccess': 'Agreement signed successfully',
+      'signingFailed': 'Signing failed',
+      'signingFailedDetail': 'Signing failed: {e}',
+      'agreementHash': 'Agreement #{id}',
+      'plotLabel': 'Plot',
+      'colonyLabel': 'Colony',
+      'agreementTotalValue': 'Total value',
+      'stampDutyLabel': 'Stamp duty',
+      'registrationFeeLabel': 'Registration fee',
+      'agreementDateLabel': 'Agreement date',
+      'signedAtLabel': 'Signed at',
+      'viewAgreementDocument': 'View Agreement Document',
+      'agreementSignedNote': 'This agreement is signed.',
+      'agreementLegalDeskNote':
+          'Need the signed copy? Contact the legal desk on +91 70074 44842',
+      // Customer bookings list
+      'bookingsEmptyHint': 'Your property bookings will appear here.',
+      'bookingHash': 'Booking #{n}',
+      'propertyNameFallback': 'Property Name',
+      'bookingAmountTitle': 'Booking Amount',
+      'viewEmis': 'View EMIs',
+      'errorWith': 'Error: {e}',
+      // Customer booking detail
+      'bookingLoadFailed': 'Booking load nahi hui',
+      'moneyLabel': 'Money',
+      'registryPossession': 'Registry & possession',
+      'customerLabel': 'Customer',
+      'labelBookingDate': 'Booking date',
+      'labelBookingAmount': 'Booking amount',
+      'labelTotalAmount': 'Total amount',
+      'labelPaidSoFar': 'Paid so far',
+      'labelPaymentStatus': 'Payment status',
+      'registryStatusLabel': 'Registry status',
+      'registryDateLabel': 'Registry date',
+      'possessionLabel': 'Possession',
+      'emiSchedulePayLink': 'EMI schedule / Pay',
+      'registryTimelineLink': 'Registry timeline',
+      'passbookLink': 'Passbook',
+      'receiptsDocumentsLink': 'Receipts / Documents',
+      'constructionProgressLink': 'Construction progress',
+      'reportDefectLink': 'Report a defect (snagging)',
+      'nomineeSheetLink': 'Nominee sheet',
+      'insuranceClaimsLink': 'Insurance claims',
+      // Nominee sheet
+      'nomineeSheetTitle': 'Nominee Sheet',
+      'nomineeLoadFailed': 'Nominee sheet load nahi hui',
+      'noNomineeRows': 'Koi plot booking nahi mili.',
+      'nomineeChangeNote':
+          'Nominee change karne ke liye legal desk se sampark karein - documents (ID proof, relation proof) wahan verify hote hain.',
+      'relationLabel': 'Relation',
+      'dateOfBirthLabel': 'Date of birth',
+      'aadhaarLabel': 'Aadhaar',
+      'guardianLabel': 'Guardian',
+      'noNomineeRegistered':
+          'Nominee darj nahi hai - legal desk se update karwayein.',
+      // Insurance claims
+      'insuranceClaimsTitle': 'Insurance Claims',
+      'insuranceLoadFailed': 'Insurance data load nahi hua',
+      'claimValidation': 'Policy, incident date aur description zaroori hain',
+      'claimFiled': 'Claim filed',
+      'myPolicies': 'My Policies',
+      'noInsurancePolicies': 'Koi insurance policy nahi hai.',
+      'myClaims': 'My Claims',
+      'noClaims': 'Koi claim nahi hai.',
+      'policyLabel': 'Policy',
+      'sumInsured': 'Sum insured: {amt}',
+      'fileAClaim': 'File a Claim',
+      'claimTypeLabel': 'Claim type',
+      'incidentDateLabel': 'Incident date',
+      'pickDateHint': 'Date chunein',
+      'estimatedLossLabel': 'Estimated loss (₹, optional)',
+      'whatHappenedHint': 'What happened?',
+      'fileClaimAction': 'File claim',
+      'claimFallback': 'Claim',
+      'claimTypeDamage': 'Damage',
+      'claimTypeTheft': 'Theft',
+      'claimTypeFire': 'Fire',
+      'claimTypeWater': 'Water',
+      'claimTypeOther': 'Other',
+      'incidentLine': 'Incident: {d}',
+      'lossLine': 'Loss: {amt}',
+      'payoutLine': 'Payout: {amt}',
+      // Customer investments
+      'myInvestments': 'My Investments',
+      'newInvestment': 'New Investment',
+      'noInvestmentsYet': 'No investments yet',
+      'startInvestmentJourney': 'Start your investment journey today!',
+      'investedLabel': 'Invested',
+      'currentLabel': 'Current',
+      'returnsLabel': 'Returns',
+      'investmentFallback': 'Investment',
+      'cancelInvestment': 'Cancel Investment',
+      'cancelInvestmentBody':
+          'Are you sure? Early cancellation may incur charges as per plan terms.',
+      'keepIt': 'Keep it',
+      'yesCancel': 'Yes, Cancel',
+      'investmentCancelled': 'Investment cancelled',
+      'cancellationFailed': 'Cancellation failed',
+      'investmentRef': 'Ref: {ref}',
+      // Customer milestone journey
+      'milestoneJourneyTitle': 'Customer Milestone Journey',
+      'milestoneJourneyLoadFailed':
+          'Could not load your milestone journey. Please try again.',
+      'journeySubtitle':
+          'From token booking to official possession & dakhil kharij mutation.',
+      'stageProgressMilestones': '6-Stage Progress Milestones',
+      'viewStageDocument': 'View Stage Document',
+      'plotColonyLine': 'Plot #{plot} ({colony})',
+      'percentDone': '{n}% Done',
+      'dateWithValue': 'Date: {d}',
+      // Marketplace transactions
+      'myTransactions': 'My Transactions',
+      'roleBuyer': 'Buyer',
+      'roleSeller': 'Seller',
+      'roleReferrer': 'Referrer',
+      'transactionsLoadFailed': 'Transactions load nahi hui',
+      'noTransactions': 'Koi transaction nahi hai.',
+      'transactionHash': 'Transaction #{n}',
+      // Demand letters
+      'demandLettersTitle': 'Demand Letters',
+      'noDemandLetters': 'No demand letters',
+      'viewPdf': 'View PDF',
+      'downloadingShort': 'Downloading…',
+      'dueToday': 'Due today',
+      'dueDateLabel': 'Due date',
+      'overdueShort': 'Overdue',
+      'letterDetailsLoadFailed':
+          'Could not load letter details. Please try again.',
+      'pdfDownloadFailed': 'PDF download failed. Please try again.',
+      'invalidPdfFile': 'Invalid PDF file',
+      'overdueDays': '{d} d overdue',
+      'daysCount': '{n} days',
+      'dueWithDate': 'Due: {d}',
+      'demandLetterShareText': 'Demand letter {l}',
+      // EMI schedule
+      'emiScheduleTitle': 'EMI Schedule',
+      'emiScheduleBookingTitle': 'EMI Schedule - Booking #{n}',
+      'noEmiScheduleFound': 'No EMI schedule found for this booking.',
+      'emisPaidProgress': '{p} of {t} EMIs paid',
+      'paidShort': 'Paid',
+      'payEmiNumber': 'Pay EMI #{n}',
+      'dueDateValue': 'Due Date: {d}',
+      'noUpiAppFound':
+          'No supported UPI app found. Please copy UPI ID below.',
+      'payViaAnyUpiApp': 'Pay via Any UPI App (GPay / PhonePe / Paytm)',
+      'upiIdCopied': 'UPI ID ({v}) copied to clipboard!',
+      'copyUpiId': 'Copy UPI ID: {v}',
+      'alreadyPaidSubmitReference':
+          'Already Paid? Submit Transaction Reference',
+      'upiReferenceLabel': 'UPI Reference / UTR No.',
+      'upiReferenceHint': 'e.g. 432156789012',
+      'bankTransferNeft': 'Bank Transfer / NEFT',
+      'transactionUtrLabel': 'Transaction / UTR No.',
+      'bankReferenceHint': 'Bank se mila reference number',
+      'cashOffice': 'Cash (Office)',
+      'officeReceiptLabel': 'Office Receipt No.',
+      'cashReceiptHint': 'Cash jama karne par mili receipt ka number',
+      'submitPaymentReferenceTitle': 'Submit Payment Reference for EMI #{n}',
+      'amountWithValue': 'Amount: {a}',
+      'utrDialogNote':
+          'Paisa jama karne ke baad yahan uska reference dein. Accounts team bank statement se verify karke EMI clear karegi — tab tak EMI pending rahegi.',
+      'payToUpi': 'Pay to UPI: {v} ({n})',
+      'fieldBank': 'Bank',
+      'fieldAccountName': 'Account Name',
+      'fieldAccountNo': 'Account No',
+      'fieldIfsc': 'IFSC',
+      'fieldBranch': 'Branch',
+      'invalidTransactionReference':
+          'Please enter a valid transaction reference (at least 6 characters)',
+      'paymentReferenceSubmitted':
+          'Payment reference submitted! Our accounts team will verify shortly.',
+      'submissionRejected': 'Submission was rejected by the server',
+      'submitReferenceFailed': 'Could not submit reference. Please try again.',
+      'submitReference': 'Submit Reference',
     },
     'hi': {
       'navHome': 'होम',
@@ -1160,6 +2007,25 @@ class AppLocalizations {
       'statementUnavailable': 'इस बुकिंग का स्टेटमेंट अभी उपलब्ध नहीं है।',
       'tenureSaved': '{n} महीने की अवधि बची',
       'interestSaved': 'ब्याज बचत: ₹{x}',
+      'digitalAllotmentDesk': 'डिजिटल अलॉटमेंट डेस्क',
+      'officialAllotmentLetter': 'आधिकारिक प्लॉट अलॉटमेंट लेटर',
+      'allotmentLetterHint':
+          'प्लॉट का नाप देखें और OTP से पुष्टि करके अपना अलॉटमेंट डीड लॉक करें।',
+      'myAllotmentCertificates': 'मेरे अलॉटमेंट सर्टिफिकेट',
+      'allottedSigned': 'अलॉट और साइन हो गया',
+      'pendingAcceptance': 'स्वीकृति बाकी',
+      'plotArea': 'प्लॉट क्षेत्रफल',
+      'totalValue': 'कुल मूल्य',
+      'downloadSignedLetter': 'साइन किया अलॉटमेंट लेटर डाउनलोड करें (PDF)',
+      'downloading': 'डाउनलोड हो रहा है...',
+      'authenticateAcceptAllotment': 'OTP से पुष्टि करके अलॉटमेंट स्वीकारें',
+      'otpDialogHint':
+          'इस अलॉटमेंट की स्वीकृति के लिए आपको भेजा गया 6 अंकों का OTP भरें।',
+      'invalidOtp': 'कृपया सही OTP भरें',
+      'authenticateSign': 'पुष्टि करके साइन करें',
+      'allotmentAccepted': 'अलॉटमेंट सफलतापूर्वक स्वीकार हो गया!',
+      'allotmentDownloadError': 'अलॉटमेंट लेटर डाउनलोड नहीं हो सका। दोबारा कोशिश करें।',
+      'acceptAllotmentTitle': 'अलॉटमेंट स्वीकारें: {plot}',
       'statProperties': 'प्रॉपर्टी',
       'statBookings': 'बुकिंग',
       'statSaved': 'सेव्ड',
@@ -1442,6 +2308,369 @@ class AppLocalizations {
       'myRank': 'मेरी रैंक #{n}',
       'noRankings': 'अभी कोई रैंकिंग नहीं — यहाँ दिखने के लिए दोस्तों को रेफर करें।',
       'userLabel': 'यूज़र',
+      // Booking confirmation
+      'couldNotLoadBookingPull':
+          'बुकिंग लोड नहीं हो सकी। दोबारा कोशिश के लिए नीचे खींचें।',
+      'bookingConfirmationTitle': 'बुकिंग कन्फर्मेशन',
+      'bookingNotFound': 'बुकिंग नहीं मिली',
+      'bookingNotFoundHint':
+          'यह बुकिंग मौजूद नहीं है या आपके खाते से जुड़ी नहीं है।',
+      'viewMyBookings': 'मेरी बुकिंग देखें',
+      'bookingNumberLabel': 'बुकिंग नंबर',
+      'bookingIdLabel': 'बुकिंग ID',
+      'statusLabel': 'स्थिति',
+      'paymentStatusLabel': 'भुगतान स्थिति',
+      'propertyLabel': 'प्रॉपर्टी',
+      'bookedByLabel': 'बुक करने वाला',
+      'bookingDateLabel': 'बुकिंग तारीख़',
+      'totalAmountLabel': 'कुल राशि',
+      'paidSoFarLabel': 'अब तक भुगतान',
+      'balanceDueLabel': 'बाकी राशि',
+      'nothingDue': 'कुछ बाकी नहीं',
+      'bookingCancelledTitle': 'बुकिंग रद्द',
+      'bookingReceived': 'बुकिंग मिल गई',
+      'bookingConfirmed': 'बुकिंग कन्फर्म',
+      'bookingPendingHint':
+          'हमारी टीम आपकी बुकिंग और भुगतान जाँचकर उसे कन्फर्म करेगी।',
+      'bookingSummaryHint':
+          'यह आपकी बुकिंग का सारांश है। इसे संदर्भ के लिए रखें।',
+      'payAmount': '{amt} भुगतान करें',
+      'trackViaInquiries': 'मेरी पूछताछ से ट्रैक करें',
+      'bookingTokenBalance': 'बुकिंग टोकन/बाकी राशि — {ref}',
+      // KYC status
+      'kycStatusTitle': 'KYC स्थिति',
+      'refreshStatus': 'स्थिति रिफ्रेश करें',
+      'noKycData': 'कोई KYC डेटा नहीं मिला',
+      'startKycHint': 'अपना KYC वेरिफिकेशन शुरू करें',
+      'startKyc': 'KYC शुरू करें',
+      'kycCompletedTitle': 'KYC पूरा हुआ',
+      'kycRejectedTitle': 'KYC रिजेक्ट हुआ',
+      'kycInProgressTitle': 'KYC चल रहा है',
+      'kycPendingTitle': 'KYC बाकी है',
+      'statusLine': 'स्थिति: {s}',
+      'verifiedOn': 'वेरिफाइड: {d}',
+      'verificationSteps': 'वेरिफिकेशन के चरण',
+      'stepPanVerification': 'PAN वेरिफिकेशन',
+      'stepAadhaarVerification': 'आधार वेरिफिकेशन',
+      'stepDocumentUpload': 'डॉक्यूमेंट अपलोड',
+      'stepFaceMatching': 'फेस मैचिंग',
+      'stepVideoKyc': 'वीडियो KYC',
+      'doneLabel': 'पूरा',
+      'kycDetailsTitle': 'KYC विवरण',
+      'kycIdLabel': 'KYC ID',
+      'createdAtLabel': 'बनाया गया',
+      'verifiedAtLabel': 'वेरिफाइ किया गया',
+      'panNumberLabel': 'PAN नंबर',
+      'aadhaarNumberLabel': 'आधार नंबर',
+      'activityTimeline': 'गतिविधि टाइमलाइन',
+      'timelineKycInitiated': 'KYC शुरू हुआ',
+      'timelineKycInitiatedDesc': 'KYC वेरिफिकेशन प्रक्रिया शुरू हुई',
+      'timelinePanVerified': 'PAN वेरिफाइ हुआ',
+      'timelinePanVerifiedDesc': 'PAN कार्ड सफलतापूर्वक वेरिफाइ हुआ',
+      'timelineAadhaarVerified': 'आधार वेरिफाइ हुआ',
+      'timelineAadhaarVerifiedDesc': 'OTP से आधार वेरिफाइ हुआ',
+      'timelineDocumentsUploaded': 'डॉक्यूमेंट्स अपलोड हुए',
+      'timelineDocumentsUploadedDesc':
+          'सभी डॉक्यूमेंट्स सफलतापूर्वक अपलोड हुए',
+      'timelineKycCompletedDesc': 'सभी वेरिफिकेशन चरण पूरे हुए',
+      'verifiedShort': 'वेरिफाइड',
+      'uploadedShort': 'अपलोड हुआ',
+      'continueKyc': 'KYC जारी रखें',
+      'downloadKycCertificate': 'KYC सर्टिफिकेट डाउनलोड करें',
+      'shareKycStatus': 'KYC स्थिति शेयर करें',
+      // Plot booking form
+      'bookPlotTitle': 'प्लॉट बुक करें',
+      'plotNotFound': 'प्लॉट नहीं मिला',
+      'customerDetails': 'ग्राहक विवरण',
+      'pleaseEnterName': 'कृपया अपना नाम भरें',
+      'phoneNumberRequired': 'फोन नंबर *',
+      'pleaseEnterPhone': 'कृपया फोन नंबर भरें',
+      'pleaseEnter10Digit': 'कृपया सही 10 अंकों का नंबर भरें',
+      'emailAddressLabel': 'ईमेल पता',
+      'paymentPlan': 'भुगतान योजना',
+      'tokenAmount': 'टोकन राशि',
+      'tokenSubtitle': 'प्लॉट ब्लॉक करने के लिए 10% भरें',
+      'fullPayment': 'पूरा भुगतान',
+      'fullPaymentSubtitle': '100% भरें और अतिरिक्त फायदे पाएँ',
+      'agreeTerms': 'मैं नियम और शर्तों से सहमत हूँ',
+      'agreeTermsHint':
+          'बुकिंग करके आप हमारी बुकिंग पॉलिसी और रद्द करने की शर्तों से सहमत होते हैं।',
+      'enterPromoCode': 'कृपया प्रोमो कोड भरें',
+      'promoApplied': 'प्रोमो कोड लागू हो गया!',
+      'invalidPromoCode': 'प्रोमो कोड सही नहीं है',
+      'couldNotVerifyPromo':
+          'प्रोमो कोड वेरिफाइ नहीं हो सका। कनेक्शन जाँचकर दोबारा कोशिश करें।',
+      'festivalPromoCode': 'त्योहार प्रोमो कोड',
+      'appliedLabel': 'लागू',
+      'promoCodeHint': 'जैसे FESTIVE21',
+      'applyAction': 'लागू करें',
+      'youSave': 'इस बुकिंग पर आप ₹{amt} बचाते हैं!',
+      'agreementValue': 'एग्रीमेंट मूल्य: ₹{a} - ₹{b} = ₹{c}',
+      'areaLabel': 'क्षेत्रफल',
+      'facingLabel': 'फेसिंग',
+      'priceLabel': 'कीमत',
+      'plotWithNumber': 'प्लॉट {n}',
+      'afterPromoOff': 'प्रोमो के बाद ₹{amt} की छूट',
+      'pleaseAgreeTerms': 'कृपया शर्तों से सहमत हों',
+      'plotNoLongerAvailable': 'प्लॉट अब उपलब्ध नहीं है',
+      'couldNotCreateBooking': 'बुकिंग नहीं बन सकी',
+      'bookingFailed': 'बुकिंग फेल: {e}',
+      'plotBookingDesc': 'प्लॉट बुकिंग - {p}',
+      'promoAppliedSuffix': ' (प्रोमो लागू)',
+      // Customer dashboard
+      'unknownErrorLabel': 'अज्ञात गड़बड़ी',
+      'sessionExpiredRelogin': 'सेशन एक्सपायर - दोबारा लॉगिन करें',
+      'customerFallback': 'ग्राहक',
+      'welcomeBack': 'वापस स्वागत है,',
+      'agreementSignPending': 'एग्रीमेंट पर साइन बाकी है',
+      'agreementSignBody':
+          'प्लॉट {plot} {colony} के एग्रीमेंट पर आपके साइन बाकी हैं।',
+      'signNow': 'साइन करें',
+      'emiOverdue': 'EMI ओवरड्यू है',
+      'emiOverdueBody': '₹{amt} की EMI {d} को देय थी।',
+      'payNowCta': 'अभी भरें',
+      'emiDueSoon': 'EMI जल्द देय है',
+      'emiDueSoonBody': '₹{amt} की EMI {d} को देय है।',
+      'viewSchedule': 'शेड्यूल देखें',
+      'emiBalanceDue': 'EMI बैलेंस बाकी है',
+      'emiBalanceBody': 'कुल ₹{amt} की EMI बाकी हैं।',
+      'activeBookingsStat': 'सक्रिय\nबुकिंग',
+      'pendingEmisStat': 'बाकी\nEMI',
+      'totalPaidStat': 'कुल\nभुगतान',
+      'emisDueNext': '{n} देय · अगली {d}',
+      'installmentsDue': '{n} किस्तें देय',
+      'balanceDueShort': 'बाकी राशि',
+      'ofAmountBooked': '₹{amt} में से बुक',
+      'allBookedAmountPaid': 'पूरी बुक राशि भर दी गई',
+      'yourBookings': 'आपकी बुकिंग',
+      'viewAll': 'सभी देखें',
+      'noActiveBookingsYet': 'अभी कोई सक्रिय बुकिंग नहीं',
+      'explorePlotsHint': 'उपलब्ध प्लॉट देखें और अपना सपनों का घर बुक करें',
+      'needHelp': 'मदद चाहिए?',
+      'supportReplyHint':
+          'हमारी टीम को कॉल या WhatsApp करें — हम आमतौर पर काम के घंटों में जवाब देते हैं।',
+      'callPhone': '+91 {p} पर कॉल करें',
+      'whatsappUs': 'WhatsApp करें',
+      'whatsappHelpMessage': 'नमस्ते, मुझे अपनी बुकिंग में मदद चाहिए',
+      'whatsappInterestMessage': 'नमस्ते, मुझे आपकी कॉलोनियों में रुचि है',
+      // Colony detail
+      'colonyNotFound': 'कॉलोनी नहीं मिली',
+      'colonyNotFoundHint': 'माँगी गई कॉलोनी मौजूद नहीं है',
+      'askAiAboutColony': 'इस कॉलोनी के बारे में AI से पूछें',
+      'shareColony': 'कॉलोनी शेयर करें',
+      'locationLabel': 'जगह',
+      'blockWisePricing': 'ब्लॉक-वाइज कीमत (प्रति sqft, शुरुआती)',
+      'blockPriceLine': 'ब्लॉक {b} · ₹{p}',
+      'premiumCornerNote':
+          'ब्लॉक के अंदर प्रीमियम कॉर्नर / कमर्शियल प्लॉट की कीमत ज़्यादा होती है — सही कीमत हर प्लॉट पर दिखती है।',
+      'aboutThisColony': 'इस कॉलोनी के बारे में',
+      'noDescriptionAvailable': 'कोई विवरण उपलब्ध नहीं',
+      'plotAvailability': 'प्लॉट उपलब्धता',
+      'amenitiesLabel': 'सुविधाएँ',
+      'masterPlanLayout': 'मास्टर प्लान / लेआउट',
+      'masterPlan': 'मास्टर प्लान',
+      'viewPlotGrid': 'प्लॉट ग्रिड देखें',
+      'videoTour': 'वीडियो टूर',
+      'watchVideoTour': 'वीडियो टूर देखें',
+      'exploreVirtualTour': 'वर्चुअल टूर देखें',
+      'documentsLabel': 'डॉक्यूमेंट्स',
+      'downloadBrochure': 'ब्रोशर डाउनलोड करें',
+      'getDirections': 'Google Maps पर रास्ता देखें',
+      'nearbyPlaces': 'आस-पास की जगहें',
+      'teamAvailable247':
+          'हमारी टीम प्लॉट चुनने और बुकिंग में मदद के लिए 24/7 उपलब्ध है।',
+      'callLabel': 'कॉल करें',
+      'startingFrom': 'शुरुआत',
+      'rateFrom': 'रेट से',
+      'viewPlots': '{n} प्लॉट देखें',
+      'soldOut': 'सभी बिक गए',
+      'availableLabel': 'उपलब्ध',
+      'holdLabel': 'होल्ड',
+      'bookedLabel': 'बुक्ड',
+      'soldLabel': 'बिका',
+      'shareColonyIntro': 'APS Dream Home की {c} देखें!',
+      'sharePriceFrom': '₹{p}/sqft से कीमत',
+      'sharePlotsLine': 'प्लॉट: {t} में से {a} उपलब्ध',
+      'shareViewDetails': 'पूरी जानकारी: {url}',
+      // Agreement detail
+      'agreementLoadError': 'यह एग्रीमेंट लोड नहीं हो सका',
+      'agreementLoadErrorDetail': 'यह एग्रीमेंट लोड नहीं हो सका: {e}',
+      'agreementSignTitle': 'एग्रीमेंट पर साइन करें',
+      'agreementSignConfirmBody':
+          'साइन करके आप पुष्टि करते हैं कि आपने यह एग्रीमेंट पढ़ा है और इससे सहमत हैं। आपका साइन, समय और IP दर्ज होता है।',
+      'agreementSignedSuccess': 'एग्रीमेंट पर साइन हो गया',
+      'signingFailed': 'साइन नहीं हो सका',
+      'signingFailedDetail': 'साइन नहीं हो सका: {e}',
+      'agreementHash': 'एग्रीमेंट #{id}',
+      'plotLabel': 'प्लॉट',
+      'colonyLabel': 'कॉलोनी',
+      'agreementTotalValue': 'कुल मूल्य',
+      'stampDutyLabel': 'स्टांप ड्यूटी',
+      'registrationFeeLabel': 'रजिस्ट्री शुल्क',
+      'agreementDateLabel': 'एग्रीमेंट की तारीख़',
+      'signedAtLabel': 'साइन का समय',
+      'viewAgreementDocument': 'एग्रीमेंट डॉक्यूमेंट देखें',
+      'agreementSignedNote': 'यह एग्रीमेंट साइन हो चुका है।',
+      'agreementLegalDeskNote':
+          'साइन की हुई कॉपी चाहिए? लीगल डेस्क से +91 70074 44842 पर संपर्क करें',
+      // Customer bookings list
+      'bookingsEmptyHint': 'आपकी प्रॉपर्टी बुकिंग यहाँ दिखेंगी।',
+      'bookingHash': 'बुकिंग #{n}',
+      'propertyNameFallback': 'प्रॉपर्टी का नाम',
+      'bookingAmountTitle': 'बुकिंग राशि',
+      'viewEmis': 'EMI देखें',
+      'errorWith': 'गड़बड़ी: {e}',
+      // Customer booking detail
+      'bookingLoadFailed': 'बुकिंग लोड नहीं हुई',
+      'moneyLabel': 'राशि',
+      'registryPossession': 'रजिस्ट्री और कब्ज़ा',
+      'customerLabel': 'ग्राहक',
+      'labelBookingDate': 'बुकिंग तारीख़',
+      'labelBookingAmount': 'बुकिंग राशि',
+      'labelTotalAmount': 'कुल राशि',
+      'labelPaidSoFar': 'अब तक भुगतान',
+      'labelPaymentStatus': 'भुगतान स्थिति',
+      'registryStatusLabel': 'रजिस्ट्री स्थिति',
+      'registryDateLabel': 'रजिस्ट्री तारीख़',
+      'possessionLabel': 'कब्ज़ा',
+      'emiSchedulePayLink': 'EMI शेड्यूल / भुगतान',
+      'registryTimelineLink': 'रजिस्ट्री टाइमलाइन',
+      'passbookLink': 'पासबुक',
+      'receiptsDocumentsLink': 'रसीदें / डॉक्यूमेंट्स',
+      'constructionProgressLink': 'निर्माण प्रगति',
+      'reportDefectLink': 'खामी की शिकायत करें (स्नैगिंग)',
+      'nomineeSheetLink': 'नॉमिनी शीट',
+      'insuranceClaimsLink': 'बीमा क्लेम',
+      // Nominee sheet
+      'nomineeSheetTitle': 'नॉमिनी शीट',
+      'nomineeLoadFailed': 'नॉमिनी शीट लोड नहीं हुई',
+      'noNomineeRows': 'कोई प्लॉट बुकिंग नहीं मिली।',
+      'nomineeChangeNote':
+          'नॉमिनी बदलने के लिए लीगल डेस्क से संपर्क करें - डॉक्यूमेंट्स (ID प्रूफ, रिश्ते का प्रूफ) वहीं वेरिफाई होते हैं।',
+      'relationLabel': 'संबंध',
+      'dateOfBirthLabel': 'जन्म तिथि',
+      'aadhaarLabel': 'आधार',
+      'guardianLabel': 'संरक्षक',
+      'noNomineeRegistered': 'नॉमिनी दर्ज नहीं है - लीगल डेस्क से अपडेट करवाएँ।',
+      // Insurance claims
+      'insuranceClaimsTitle': 'बीमा क्लेम',
+      'insuranceLoadFailed': 'बीमा डेटा लोड नहीं हुआ',
+      'claimValidation': 'पॉलिसी, घटना की तारीख़ और विवरण ज़रूरी हैं',
+      'claimFiled': 'क्लेम दर्ज हो गया',
+      'myPolicies': 'मेरी पॉलिसी',
+      'noInsurancePolicies': 'कोई बीमा पॉलिसी नहीं है।',
+      'myClaims': 'मेरे क्लेम',
+      'noClaims': 'कोई क्लेम नहीं है।',
+      'policyLabel': 'पॉलिसी',
+      'sumInsured': 'बीमा राशि: {amt}',
+      'fileAClaim': 'क्लेम दर्ज करें',
+      'claimTypeLabel': 'क्लेम का प्रकार',
+      'incidentDateLabel': 'घटना की तारीख़',
+      'pickDateHint': 'तारीख़ चुनें',
+      'estimatedLossLabel': 'अनुमानित नुकसान (₹, वैकल्पिक)',
+      'whatHappenedHint': 'क्या हुआ?',
+      'fileClaimAction': 'क्लेम दर्ज करें',
+      'claimFallback': 'क्लेम',
+      'claimTypeDamage': 'क्षति',
+      'claimTypeTheft': 'चोरी',
+      'claimTypeFire': 'आग',
+      'claimTypeWater': 'पानी',
+      'claimTypeOther': 'अन्य',
+      'incidentLine': 'घटना: {d}',
+      'lossLine': 'नुकसान: {amt}',
+      'payoutLine': 'भुगतान: {amt}',
+      // Customer investments
+      'myInvestments': 'मेरे निवेश',
+      'newInvestment': 'नया निवेश',
+      'noInvestmentsYet': 'अभी कोई निवेश नहीं',
+      'startInvestmentJourney': 'आज ही अपनी निवेश यात्रा शुरू करें!',
+      'investedLabel': 'निवेशित',
+      'currentLabel': 'मौजूदा',
+      'returnsLabel': 'रिटर्न',
+      'investmentFallback': 'निवेश',
+      'cancelInvestment': 'निवेश रद्द करें',
+      'cancelInvestmentBody':
+          'क्या आप पक्के हैं? जल्दी रद्द करने पर योजना की शर्तों के अनुसार शुल्क लग सकता है।',
+      'keepIt': 'रहने दें',
+      'yesCancel': 'हाँ, रद्द करें',
+      'investmentCancelled': 'निवेश रद्द हो गया',
+      'cancellationFailed': 'रद्द नहीं हो सका',
+      'investmentRef': 'रेफ़: {ref}',
+      // Customer milestone journey
+      'milestoneJourneyTitle': 'ग्राहक माइलस्टोन यात्रा',
+      'milestoneJourneyLoadFailed':
+          'आपकी माइलस्टोन यात्रा लोड नहीं हो सकी। दोबारा कोशिश करें।',
+      'journeySubtitle':
+          'टोकन बुकिंग से लेकर आधिकारिक कब्ज़े और दाखिल खारिज तक।',
+      'stageProgressMilestones': '6 चरणों की प्रगति',
+      'viewStageDocument': 'चरण का डॉक्यूमेंट देखें',
+      'plotColonyLine': 'प्लॉट #{plot} ({colony})',
+      'percentDone': '{n}% पूरा',
+      'dateWithValue': 'तारीख़: {d}',
+      // Marketplace transactions
+      'myTransactions': 'मेरे लेन-देन',
+      'roleBuyer': 'खरीदार',
+      'roleSeller': 'विक्रेता',
+      'roleReferrer': 'रेफ़रर',
+      'transactionsLoadFailed': 'लेन-देन लोड नहीं हुए',
+      'noTransactions': 'कोई लेन-देन नहीं है।',
+      'transactionHash': 'लेन-देन #{n}',
+      // Demand letters
+      'demandLettersTitle': 'डिमांड लेटर',
+      'noDemandLetters': 'कोई डिमांड लेटर नहीं',
+      'viewPdf': 'PDF देखें',
+      'downloadingShort': 'डाउनलोड हो रहा है…',
+      'dueToday': 'आज देय',
+      'dueDateLabel': 'देय तारीख़',
+      'overdueShort': 'ओवरड्यू',
+      'letterDetailsLoadFailed':
+          'लेटर की जानकारी लोड नहीं हो सकी। दोबारा कोशिश करें।',
+      'pdfDownloadFailed': 'PDF डाउनलोड नहीं हो सका। दोबारा कोशिश करें।',
+      'invalidPdfFile': 'PDF फाइल सही नहीं है',
+      'overdueDays': '{d} दिन ओवरड्यू',
+      'daysCount': '{n} दिन',
+      'dueWithDate': 'देय: {d}',
+      'demandLetterShareText': 'डिमांड लेटर {l}',
+      // EMI schedule
+      'emiScheduleTitle': 'EMI शेड्यूल',
+      'emiScheduleBookingTitle': 'EMI शेड्यूल - बुकिंग #{n}',
+      'noEmiScheduleFound': 'इस बुकिंग का EMI शेड्यूल नहीं मिला।',
+      'emisPaidProgress': '{t} में से {p} EMI भर दी गईं',
+      'paidShort': 'भर दी',
+      'payEmiNumber': 'EMI #{n} भरें',
+      'dueDateValue': 'देय तारीख़: {d}',
+      'noUpiAppFound':
+          'कोई सपोर्टेड UPI ऐप नहीं मिला। कृपया नीचे UPI ID कॉपी करें।',
+      'payViaAnyUpiApp': 'किसी भी UPI ऐप से भरें (GPay / PhonePe / Paytm)',
+      'upiIdCopied': 'UPI ID ({v}) क्लिपबोर्ड पर कॉपी हो गई!',
+      'copyUpiId': 'UPI ID कॉपी करें: {v}',
+      'alreadyPaidSubmitReference':
+          'पहले ही भर दिया? ट्रांजैक्शन रेफ़रेंस दर्ज करें',
+      'upiReferenceLabel': 'UPI रेफ़रेंस / UTR नंबर',
+      'upiReferenceHint': 'जैसे 432156789012',
+      'bankTransferNeft': 'बैंक ट्रांसफर / NEFT',
+      'transactionUtrLabel': 'ट्रांजैक्शन / UTR नंबर',
+      'bankReferenceHint': 'बैंक से मिला रेफ़रेंस नंबर',
+      'cashOffice': 'कैश (ऑफिस)',
+      'officeReceiptLabel': 'ऑफिस रसीद नंबर',
+      'cashReceiptHint': 'कैश जमा करने पर मिली रसीद का नंबर',
+      'submitPaymentReferenceTitle': 'EMI #{n} का भुगतान रेफ़रेंस दर्ज करें',
+      'amountWithValue': 'राशि: {a}',
+      'utrDialogNote':
+          'पैसा जमा करने के बाद यहाँ उसका रेफ़रेंस दें। Accounts टीम बैंक स्टेटमेंट से वेरिफाई करके EMI क्लियर करेगी — तब तक EMI बाकी रहेगी।',
+      'payToUpi': 'UPI पर भुगतान: {v} ({n})',
+      'fieldBank': 'बैंक',
+      'fieldAccountName': 'खाताधारक का नाम',
+      'fieldAccountNo': 'खाता संख्या',
+      'fieldIfsc': 'IFSC',
+      'fieldBranch': 'शाखा',
+      'invalidTransactionReference':
+          'कृपया सही ट्रांजैक्शन रेफ़रेंस भरें (कम से कम 6 अक्षर)',
+      'paymentReferenceSubmitted':
+          'भुगतान रेफ़रेंस दर्ज हो गया! हमारी Accounts टीम जल्द जाँच करेगी।',
+      'submissionRejected': 'सर्वर ने सबमिशन अस्वीकार कर दिया',
+      'submitReferenceFailed': 'रेफ़रेंस सबमिट नहीं हो सका। दोबारा कोशिश करें।',
+      'submitReference': 'रेफ़रेंस सबमिट करें',
     },
   };
 }

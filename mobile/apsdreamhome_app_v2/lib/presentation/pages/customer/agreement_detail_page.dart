@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -54,14 +55,14 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
         setState(() {
           _error = res['error']?.toString() ??
               res['message']?.toString() ??
-              'Could not load this agreement';
+              AppLocalizations.of(context).agreementLoadError;
           _loading = false;
         });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = 'Could not load this agreement: $e';
+        _error = AppLocalizations.of(context).agreementLoadErrorDetail('$e');
         _loading = false;
       });
     }
@@ -80,23 +81,23 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
   Future<void> _sign() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Sign Agreement'),
-        content: const Text(
-          'By signing, you confirm you have read and agree to this '
-          'agreement. Your signature, time and IP are recorded.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Sign Agreement'),
-          ),
-        ],
-      ),
+      builder: (ctx) {
+        final l10n = AppLocalizations.of(ctx);
+        return AlertDialog(
+          title: Text(l10n.agreementSignTitle),
+          content: Text(l10n.agreementSignConfirmBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.cancel),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.agreementSignTitle),
+            ),
+          ],
+        );
+      },
     );
     if (confirmed != true || !mounted) return;
     setState(() => _signing = true);
@@ -108,12 +109,13 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
       );
       if (!mounted) return;
       final ok = res['success'] == true;
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             ok
-                ? 'Agreement signed successfully'
-                : (res['error']?.toString() ?? 'Signing failed'),
+                ? l10n.agreementSignedSuccess
+                : (res['error']?.toString() ?? l10n.signingFailed),
           ),
           backgroundColor: ok ? Colors.green : Colors.red,
         ),
@@ -123,7 +125,7 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Signing failed: $e'),
+          content: Text(AppLocalizations.of(context).signingFailedDetail('$e')),
           backgroundColor: Colors.red,
         ),
       );
@@ -156,9 +158,10 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Agreement'),
+        title: Text(l10n.docTypeAgreement),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -177,7 +180,7 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
                         Text(_error!, textAlign: TextAlign.center),
                         const SizedBox(height: 16),
                         ElevatedButton(
-                            onPressed: _load, child: const Text('Retry')),
+                            onPressed: _load, child: Text(l10n.retry)),
                       ],
                     ),
                   ),
@@ -190,6 +193,7 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
     final a = _agreement!;
     final docUrl = (a['document_url'] ?? '').toString();
     final status = (a['status'] ?? '').toString();
+    final l10n = AppLocalizations.of(context);
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -199,7 +203,7 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
               child: Text(
                 (a['agreement_number'] ?? '').toString().isNotEmpty
                     ? (a['agreement_number'] ?? '').toString()
-                    : 'Agreement #${a['id']}',
+                    : l10n.agreementHash('${a['id']}'),
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
@@ -212,27 +216,27 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
           ],
         ),
         const SizedBox(height: 8),
-        _row(Icons.home_work_outlined, 'Plot',
+        _row(Icons.home_work_outlined, l10n.plotLabel,
             (a['plot_number'] ?? '').toString()),
-        _row(Icons.location_on_outlined, 'Colony',
+        _row(Icons.location_on_outlined, l10n.colonyLabel,
             (a['colony_name'] ?? '').toString()),
-        _row(Icons.confirmation_number_outlined, 'Booking',
+        _row(Icons.confirmation_number_outlined, l10n.labelBooking,
             (a['booking_number'] ?? '').toString()),
-        _row(Icons.currency_rupee, 'Total value',
+        _row(Icons.currency_rupee, l10n.agreementTotalValue,
             parseDouble(a['total_value']) > 0
                 ? '₹${parseDouble(a['total_value']).toStringAsFixed(0)}'
                 : ''),
-        _row(Icons.fact_check_outlined, 'Stamp duty',
+        _row(Icons.fact_check_outlined, l10n.stampDutyLabel,
             parseDouble(a['stamp_duty_amount']) > 0
                 ? '₹${parseDouble(a['stamp_duty_amount']).toStringAsFixed(0)}'
                 : ''),
-        _row(Icons.fact_check_outlined, 'Registration fee',
+        _row(Icons.fact_check_outlined, l10n.registrationFeeLabel,
             parseDouble(a['registration_fee']) > 0
                 ? '₹${parseDouble(a['registration_fee']).toStringAsFixed(0)}'
                 : ''),
-        _row(Icons.calendar_today_outlined, 'Agreement date',
+        _row(Icons.calendar_today_outlined, l10n.agreementDateLabel,
             (a['agreement_date'] ?? '').toString()),
-        _row(Icons.how_to_reg_outlined, 'Signed at',
+        _row(Icons.how_to_reg_outlined, l10n.signedAtLabel,
             (a['signed_at'] ?? '').toString()),
         if ((a['notes'] ?? '').toString().isNotEmpty) ...[
           const Divider(height: 28),
@@ -247,7 +251,7 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
             onPressed: () =>
                 launchUrl(Uri.parse(docUrl), mode: LaunchMode.externalApplication),
             icon: const Icon(Icons.description_outlined),
-            label: const Text('View Agreement Document'),
+            label: Text(l10n.viewAgreementDocument),
           ),
         if (_canSign) ...[
           const SizedBox(height: 12),
@@ -262,7 +266,7 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.draw_outlined),
-              label: const Text('Sign Agreement'),
+              label: Text(l10n.agreementSignTitle),
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
@@ -270,20 +274,20 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
           ),
         ],
         if (_isSigned)
-          const Padding(
-            padding: EdgeInsets.only(top: 8),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
             child: Row(
               children: [
-                Icon(Icons.verified, color: Colors.green, size: 18),
-                SizedBox(width: 8),
-                Text('This agreement is signed.'),
+                const Icon(Icons.verified, color: Colors.green, size: 18),
+                const SizedBox(width: 8),
+                Text(l10n.agreementSignedNote),
               ],
             ),
           ),
         const SizedBox(height: 12),
         TextButton(
           onPressed: () => context.push('/legal-documents'),
-          child: const Text('Need the signed copy? Contact the legal desk on +91 70074 44842'),
+          child: Text(l10n.agreementLegalDeskNote),
         ),
       ],
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
@@ -53,7 +54,7 @@ class _BookingConfirmationPageState
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = 'Could not load booking. Pull to retry.';
+        _error = AppLocalizations.current.couldNotLoadBookingPull;
         _isLoading = false;
       });
     }
@@ -77,6 +78,7 @@ class _BookingConfirmationPageState
   }
 
   void _payToken(Map<String, dynamic> b) {
+    final l10n = AppLocalizations.current;
     final total = parseDouble(b['total_amount'] ?? b['booking_amount'] ?? b['total_price']);
     final paid = parseDouble(b['amount']);
     final due = total > paid ? total - paid : total;
@@ -85,23 +87,29 @@ class _BookingConfirmationPageState
       '/payment',
       extra: {
         'amount': due,
-        'description':
-            'Booking token/balance — ${b['booking_number'] ?? 'Booking #${b['id']}'}',
+        'description': l10n.bookingTokenBalance(
+          b['booking_number']?.toString() ??
+              '${l10n.labelBooking} #${b['id']}',
+        ),
         'entity_type': 'plot',
         'entity_id': b['plot_id']?.toString() ?? b['property_id']?.toString() ?? '',
         'booking_id': b['id'],
-        'entity_name': (b['property_title'] ?? b['booking_number'] ?? 'Booking').toString(),
+        'entity_name': (b['property_title'] ??
+                b['booking_number'] ??
+                l10n.labelBooking)
+            .toString(),
       },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final b = _booking;
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('Booking Confirmation'),
+        title: Text(l10n.bookingConfirmationTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
@@ -121,7 +129,7 @@ class _BookingConfirmationPageState
                         Text(_error!, textAlign: TextAlign.center),
                         const SizedBox(height: 12),
                         ElevatedButton(
-                            onPressed: _fetch, child: const Text('Retry')),
+                            onPressed: _fetch, child: Text(l10n.retry)),
                       ],
                     ),
                   ),
@@ -136,19 +144,19 @@ class _BookingConfirmationPageState
                             Icon(Icons.search_off_rounded,
                                 size: 56, color: Colors.grey.shade400),
                             const SizedBox(height: 14),
-                            const Text('Booking not found',
-                                style: TextStyle(
+                            Text(l10n.bookingNotFound,
+                                style: const TextStyle(
                                     fontSize: 16, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 6),
                             Text(
-                              'This booking does not exist or is not linked to your account.',
+                              l10n.bookingNotFoundHint,
                               textAlign: TextAlign.center,
                               style: TextStyle(color: Colors.grey.shade600),
                             ),
                             const SizedBox(height: 16),
                             ElevatedButton(
                               onPressed: () => context.go('/my-bookings'),
-                              child: const Text('View My Bookings'),
+                              child: Text(l10n.viewMyBookings),
                             ),
                           ],
                         ),
@@ -165,6 +173,7 @@ class _BookingConfirmationPageState
   }
 
   Widget _buildSummary(Map<String, dynamic> b) {
+    final l10n = AppLocalizations.of(context);
     final status = (b['status']?.toString() ?? 'pending').toLowerCase();
     final payStatus = (b['payment_status']?.toString() ?? 'pending').toLowerCase();
     final number = (b['booking_number']?.toString() ?? '').trim();
@@ -183,17 +192,17 @@ class _BookingConfirmationPageState
     (String, String) row(String label, String value) => (label, value);
     final rows = <(String, String)>[
       if (number.isNotEmpty)
-        row('Booking Number', number)
+        row(l10n.bookingNumberLabel, number)
       else
-        row('Booking ID', '#${b['id'] ?? ''}'),
-      row('Status', status.toUpperCase()),
-      row('Payment Status', payStatus.toUpperCase()),
-      if (propertyTitle.isNotEmpty) row('Property', propertyTitle),
-      if (customerName.isNotEmpty) row('Booked By', customerName),
-      if (date.isNotEmpty) row('Booking Date', date),
-      if (total > 0) row('Total Amount', _money(total)),
-      if (paid > 0) row('Paid So Far', _money(paid)),
-      row('Balance Due', due > 0 ? _money(due) : 'Nothing due'),
+        row(l10n.bookingIdLabel, '#${b['id'] ?? ''}'),
+      row(l10n.statusLabel, status.toUpperCase()),
+      row(l10n.paymentStatusLabel, payStatus.toUpperCase()),
+      if (propertyTitle.isNotEmpty) row(l10n.propertyLabel, propertyTitle),
+      if (customerName.isNotEmpty) row(l10n.bookedByLabel, customerName),
+      if (date.isNotEmpty) row(l10n.bookingDateLabel, date),
+      if (total > 0) row(l10n.totalAmountLabel, _money(total)),
+      if (paid > 0) row(l10n.paidSoFarLabel, _money(paid)),
+      row(l10n.balanceDueLabel, due > 0 ? _money(due) : l10n.nothingDue),
     ];
 
     return Column(
@@ -218,18 +227,18 @@ class _BookingConfirmationPageState
               const SizedBox(height: 10),
               Text(
                 status == 'cancelled'
-                    ? 'Booking Cancelled'
+                    ? l10n.bookingCancelledTitle
                     : status == 'pending'
-                        ? 'Booking Received'
-                        : 'Booking Confirmed',
+                        ? l10n.bookingReceived
+                        : l10n.bookingConfirmed,
                 style: const TextStyle(
                     fontSize: 18, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 4),
               Text(
                 status == 'pending'
-                    ? 'Our team will verify your booking and payment, then confirm it.'
-                    : 'This is your booking summary. Keep it for reference.',
+                    ? l10n.bookingPendingHint
+                    : l10n.bookingSummaryHint,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.grey.shade700),
               ),
@@ -277,7 +286,7 @@ class _BookingConfirmationPageState
             child: ElevatedButton.icon(
               onPressed: () => _payToken(b),
               icon: const Icon(Icons.payments_rounded),
-              label: Text('Pay ${_money(due)}'),
+              label: Text(l10n.payAmount(_money(due))),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -289,7 +298,7 @@ class _BookingConfirmationPageState
           height: 52,
           child: OutlinedButton(
             onPressed: () => context.go('/my-bookings'),
-            child: const Text('View My Bookings'),
+            child: Text(l10n.viewMyBookings),
           ),
         ),
         const SizedBox(height: 10),
@@ -297,7 +306,7 @@ class _BookingConfirmationPageState
           height: 52,
           child: OutlinedButton(
             onPressed: () => context.push('/user/inquiries'),
-            child: const Text('Track via My Inquiries'),
+            child: Text(l10n.trackViaInquiries),
           ),
         ),
       ],

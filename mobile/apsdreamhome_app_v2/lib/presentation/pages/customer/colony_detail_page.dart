@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/services/colony_service.dart';
 import '../../../data/models/colony_model.dart';
@@ -17,6 +18,7 @@ class ColonyDetailPage extends ConsumerWidget {
   const ColonyDetailPage({super.key, required this.colonyId});
 
   void _shareColony(ColonyModel colony) {
+    final l10n = AppLocalizations.current;
     final locationParts = [
       if (colony.district.isNotEmpty) colony.district,
       if (colony.state.isNotEmpty) colony.state,
@@ -25,16 +27,17 @@ class ColonyDetailPage extends ConsumerWidget {
         ? locationParts.join(', ')
         : 'APS Dream Home';
     final message =
-        'Check out ${colony.name} by APS Dream Home!\n'
+        '${l10n.shareColonyIntro(colony.name)}\n'
         '$locationText\n'
-        '${colony.pricePerSqft > 0 ? "Price from ₹${AppWidgets.formatCurrency(colony.pricePerSqft)}/sqft" : ""}\n'
-        'Plots: ${colony.availablePlots} available out of ${colony.totalPlots}\n'
-        'View details: https://apsdreamhome.com/colonies/$colonyId';
+        '${colony.pricePerSqft > 0 ? l10n.sharePriceFrom(AppWidgets.formatCurrency(colony.pricePerSqft)) : ""}\n'
+        '${l10n.sharePlotsLine(colony.availablePlots, colony.totalPlots)}\n'
+        '${l10n.shareViewDetails('https://apsdreamhome.com/colonies/$colonyId')}';
     SharePlus.instance.share(ShareParams(text: message, subject: colony.name));
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final colonyAsync = ref.watch(colonyProvider(colonyId));
 
     return Scaffold(
@@ -42,8 +45,8 @@ class ColonyDetailPage extends ConsumerWidget {
         data: (colony) {
           if (colony == null) {
             return AppWidgets.emptyState(
-              title: 'Colony Not Found',
-              subtitle: 'The requested colony does not exist',
+              title: l10n.colonyNotFound,
+              subtitle: l10n.colonyNotFoundHint,
             );
           }
 
@@ -69,12 +72,12 @@ class ColonyDetailPage extends ConsumerWidget {
                       );
                     },
                     icon: const Icon(Icons.auto_awesome, color: Colors.white),
-                    tooltip: 'Ask AI about this colony',
+                    tooltip: l10n.askAiAboutColony,
                   ),
                   IconButton(
                     onPressed: () => _shareColony(colony),
                     icon: const Icon(Icons.share, color: Colors.white),
-                    tooltip: 'Share Colony',
+                    tooltip: l10n.shareColony,
                   ),
                 ],
                 flexibleSpace: FlexibleSpaceBar(
@@ -199,7 +202,7 @@ class ColonyDetailPage extends ConsumerWidget {
                       // Location
                       AppWidgets.infoRow(
                         icon: Icons.location_on_outlined,
-                        label: 'Location',
+                        label: l10n.locationLabel,
                         value: [
                           if (colony.district.isNotEmpty) colony.district,
                           if (colony.state.isNotEmpty) colony.state,
@@ -211,7 +214,7 @@ class ColonyDetailPage extends ConsumerWidget {
                       // Price
                       AppWidgets.infoRow(
                         icon: Icons.currency_rupee,
-                        label: 'Price',
+                        label: l10n.priceLabel,
                         value:
                             '₹${colony.pricePerSqft.toStringAsFixed(0)} per sqft',
                       ),
@@ -221,7 +224,7 @@ class ColonyDetailPage extends ConsumerWidget {
                           colony.blockWisePricing!.isNotEmpty) ...[
                         const SizedBox(height: 12),
                         Text(
-                          'Block-wise pricing (per sqft, starting from)',
+                          l10n.blockWisePricing,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -235,7 +238,8 @@ class ColonyDetailPage extends ConsumerWidget {
                           children: colony.blockWisePricing!.entries.map((e) {
                             return Chip(
                               label: Text(
-                                'Block ${e.key} · ₹${e.value.toStringAsFixed(0)}',
+                                l10n.blockPriceLine(
+                                    e.key, e.value.toStringAsFixed(0)),
                                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                               ),
                               backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.08),
@@ -245,7 +249,7 @@ class ColonyDetailPage extends ConsumerWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Premium corner / commercial plots within a block are priced higher — exact price is shown on each plot.',
+                          l10n.premiumCornerNote,
                           style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
                         ),
                       ],
@@ -254,7 +258,7 @@ class ColonyDetailPage extends ConsumerWidget {
 
                       // Description
                       Text(
-                        'About This Colony',
+                        l10n.aboutThisColony,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -263,7 +267,7 @@ class ColonyDetailPage extends ConsumerWidget {
                       const SizedBox(height: 8),
 
                       Text(
-                        colony.description ?? 'No description available',
+                        colony.description ?? l10n.noDescriptionAvailable,
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey.shade700,
@@ -275,7 +279,7 @@ class ColonyDetailPage extends ConsumerWidget {
 
                       // Plot Statistics
                       Text(
-                        'Plot Availability',
+                        l10n.plotAvailability,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -291,7 +295,7 @@ class ColonyDetailPage extends ConsumerWidget {
                       if (colony.amenities != null &&
                           colony.amenities!.isNotEmpty) ...[
                         Text(
-                          'Amenities',
+                          l10n.amenitiesLabel,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -310,7 +314,7 @@ class ColonyDetailPage extends ConsumerWidget {
                       if (colony.galleryImagesData != null &&
                           colony.galleryImagesData!.isNotEmpty) ...[
                         Text(
-                          'Gallery',
+                          l10n.toolLabel('Gallery'),
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -353,7 +357,7 @@ class ColonyDetailPage extends ConsumerWidget {
                       // Layout / Master Plan
                       if (colony.displayLayoutImage != null) ...[
                         Text(
-                          'Master Plan / Layout',
+                          l10n.masterPlanLayout,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -388,7 +392,7 @@ class ColonyDetailPage extends ConsumerWidget {
                       if (colony.masterPlanImage != null &&
                           colony.displayLayoutImage == null) ...[
                         Text(
-                          'Master Plan',
+                          l10n.masterPlan,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -428,7 +432,7 @@ class ColonyDetailPage extends ConsumerWidget {
                               extra: {'colonyName': colony.name},
                             ),
                             icon: const Icon(Icons.grid_view),
-                            label: const Text('View Plot Grid'),
+                            label: Text(l10n.viewPlotGrid),
                           ),
                         ),
                         const SizedBox(height: 24),
@@ -438,7 +442,7 @@ class ColonyDetailPage extends ConsumerWidget {
                       if (colony.youtubeVideoUrl != null &&
                           colony.youtubeVideoUrl!.isNotEmpty) ...[
                         Text(
-                          'Video Tour',
+                          l10n.videoTour,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -454,15 +458,15 @@ class ColonyDetailPage extends ConsumerWidget {
                               color: Colors.black87,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Center(
+                            child: Center(
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.play_circle_fill,
+                                  const Icon(Icons.play_circle_fill,
                                       size: 64, color: Colors.white),
-                                  SizedBox(height: 8),
-                                  Text('Watch Video Tour',
-                                      style: TextStyle(
+                                  const SizedBox(height: 8),
+                                  Text(l10n.watchVideoTour,
+                                      style: const TextStyle(
                                           color: Colors.white, fontSize: 16)),
                                 ],
                               ),
@@ -483,7 +487,7 @@ class ColonyDetailPage extends ConsumerWidget {
                               mode: LaunchMode.externalApplication,
                             ),
                             icon: const Icon(Icons.view_in_ar),
-                            label: const Text('Explore Virtual Tour'),
+                            label: Text(l10n.exploreVirtualTour),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.all(16),
                             ),
@@ -496,7 +500,7 @@ class ColonyDetailPage extends ConsumerWidget {
                       if (colony.brochurePath != null &&
                           colony.brochurePath!.isNotEmpty) ...[
                         Text(
-                          'Documents',
+                          l10n.documentsLabel,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -504,7 +508,7 @@ class ColonyDetailPage extends ConsumerWidget {
                         _buildDocumentTile(
                           context,
                           icon: Icons.picture_as_pdf,
-                          title: 'Download Brochure',
+                          title: l10n.downloadBrochure,
                           onTap: () => launchUrl(
                             Uri.parse(colony.brochurePath!),
                             mode: LaunchMode.externalApplication,
@@ -516,7 +520,7 @@ class ColonyDetailPage extends ConsumerWidget {
                       // Location on Map
                       if (colony.directionsUrl != null) ...[
                         Text(
-                          'Location',
+                          l10n.locationLabel,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -529,7 +533,7 @@ class ColonyDetailPage extends ConsumerWidget {
                               mode: LaunchMode.externalApplication,
                             ),
                             icon: const Icon(Icons.directions),
-                            label: const Text('Get Directions on Google Maps'),
+                            label: Text(l10n.getDirections),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.all(16),
                             ),
@@ -541,7 +545,7 @@ class ColonyDetailPage extends ConsumerWidget {
                       // Nearby Places
                       if (colony.nearbyPlacesList.isNotEmpty) ...[
                         Text(
-                          'Nearby Places',
+                          l10n.nearbyPlaces,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -584,7 +588,7 @@ class ColonyDetailPage extends ConsumerWidget {
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'Need Help?',
+                                  l10n.needHelp,
                                   style: Theme.of(context).textTheme.titleMedium
                                       ?.copyWith(
                                         fontWeight: FontWeight.bold,
@@ -595,7 +599,7 @@ class ColonyDetailPage extends ConsumerWidget {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Our team is available 24/7 to help you with plot selection and booking.',
+                              l10n.teamAvailable247,
                               style: TextStyle(color: Colors.grey.shade700),
                             ),
                             const SizedBox(height: 12),
@@ -607,7 +611,7 @@ class ColonyDetailPage extends ConsumerWidget {
                                       Uri.parse('tel:+919277121112'),
                                     ),
                                     icon: const Icon(Icons.phone_outlined),
-                                    label: const Text('Call'),
+                                    label: Text(l10n.callLabel),
                                   ),
                                 ),
                                 const SizedBox(width: 12),
@@ -615,7 +619,7 @@ class ColonyDetailPage extends ConsumerWidget {
                                   child: ElevatedButton.icon(
                                     onPressed: () => launchUrl(
                                       Uri.parse(
-                                        'https://wa.me/919277121112?text=Hi, I\'m interested in your colonies',
+                                        'https://wa.me/919277121112?text=${Uri.encodeComponent(l10n.whatsappInterestMessage)}',
                                       ),
                                       mode: LaunchMode.externalApplication,
                                     ),
@@ -671,8 +675,8 @@ class ColonyDetailPage extends ConsumerWidget {
                       children: [
                         Text(
                           colony.minPlotPrice > 0
-                              ? 'Starting from'
-                              : 'Rate from',
+                              ? l10n.startingFrom
+                              : l10n.rateFrom,
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey.shade600,
@@ -710,8 +714,8 @@ class ColonyDetailPage extends ConsumerWidget {
                       icon: const Icon(Icons.grid_view),
                       label: Text(
                         colony.availablePlots > 0
-                            ? 'View ${colony.availablePlots} Plots'
-                            : 'Sold Out',
+                            ? l10n.viewPlots(colony.availablePlots)
+                            : l10n.soldOut,
                       ),
                     ),
                   ),
@@ -757,19 +761,28 @@ class ColonyDetailPage extends ConsumerWidget {
   }
 
   Widget _buildPlotStats(BuildContext context, ColonyModel colony) {
+    final l10n = AppLocalizations.of(context);
     final stats = [
       {
-        'label': 'Available',
+        'label': l10n.availableLabel,
         'count': colony.availablePlots,
         'color': AppTheme.plotAvailable,
       },
-      {'label': 'Hold', 'count': colony.holdPlots, 'color': AppTheme.plotHold},
       {
-        'label': 'Booked',
+        'label': l10n.holdLabel,
+        'count': colony.holdPlots,
+        'color': AppTheme.plotHold,
+      },
+      {
+        'label': l10n.bookedLabel,
         'count': colony.bookedPlots,
         'color': AppTheme.plotBooked,
       },
-      {'label': 'Sold', 'count': colony.soldPlots, 'color': AppTheme.plotSold},
+      {
+        'label': l10n.soldLabel,
+        'count': colony.soldPlots,
+        'color': AppTheme.plotSold,
+      },
     ];
 
     return Row(

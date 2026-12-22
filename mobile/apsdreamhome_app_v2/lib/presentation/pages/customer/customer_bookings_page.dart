@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 import '../../../core/services/api_service.dart';
@@ -29,10 +30,11 @@ class CustomerBookingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bookingsAsync = ref.watch(customerBookingsProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Bookings'),
+        title: Text(l10n.myBookingsTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -52,7 +54,7 @@ class CustomerBookingsPage extends ConsumerWidget {
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (err, stack) => ListView(children: [
             const SizedBox(height: 100),
-            Center(child: Text('Error: $err')),
+            Center(child: Text(l10n.errorWith('$err'))),
           ]),
         ),
       ),
@@ -60,6 +62,7 @@ class CustomerBookingsPage extends ConsumerWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -67,17 +70,18 @@ class CustomerBookingsPage extends ConsumerWidget {
           Icon(Icons.inventory_2_outlined, size: 64, color: Colors.grey.shade400),
           const SizedBox(height: 16),
           Text(
-            'No bookings found',
+            l10n.noBookingsFound,
             style: TextStyle(color: Colors.grey.shade600, fontSize: 18),
           ),
           const SizedBox(height: 8),
-          const Text('Your property bookings will appear here.'),
+          Text(l10n.bookingsEmptyHint),
         ],
       ),
     );
   }
 
   Widget _buildBookingCard(BuildContext context, Map<String, dynamic> booking) {
+    final l10n = AppLocalizations.of(context);
     final amtValue = double.tryParse('${booking['amount'] ?? ''}') ?? 0;
     final bookingAmount = amtValue > 0
         ? amtValue
@@ -96,7 +100,7 @@ class CustomerBookingsPage extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Booking #${booking['id'] ?? ''}',
+                      l10n.bookingHash('${booking['id'] ?? ''}'),
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                     _buildStatusChip(booking['status']?.toString() ?? 'pending'),
@@ -104,7 +108,7 @@ class CustomerBookingsPage extends ConsumerWidget {
                 ),
                 const Divider(height: 24),
                 Text(
-                  booking['property_name']?.toString() ?? 'Property Name',
+                  booking['property_name']?.toString() ?? l10n.propertyNameFallback,
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
@@ -113,7 +117,8 @@ class CustomerBookingsPage extends ConsumerWidget {
                     Icon(Icons.calendar_today, size: 16, color: Colors.grey.shade500),
                     const SizedBox(width: 8),
                     Text(
-                      'Booked on: ${(booking['created_at']?.toString() ?? '').split('T').first}',
+                      l10n.bookedOn(
+                          (booking['created_at']?.toString() ?? '').split('T').first),
                       style: TextStyle(color: Colors.grey.shade600),
                     ),
                   ],
@@ -145,8 +150,9 @@ class CustomerBookingsPage extends ConsumerWidget {
                           Expanded(
                             child: Text(
                               expired
-                                  ? 'Plot hold expired — payment karein to re-block karein'
-                                  : 'Plot hold expires in ${diff.inHours}h ${diff.inMinutes.remainder(60)}m — token pay karke pakka karein',
+                                  ? l10n.holdExpired
+                                  : l10n.holdExpiresIn(diff.inHours,
+                                      diff.inMinutes.remainder(60)),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -166,7 +172,9 @@ class CustomerBookingsPage extends ConsumerWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Booking Amount', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                        Text(l10n.bookingAmountTitle,
+                            style: const TextStyle(
+                                fontSize: 12, color: Colors.grey)),
                         Text(
                           '₹$bookingAmount',
                           style: const TextStyle(
@@ -180,7 +188,7 @@ class CustomerBookingsPage extends ConsumerWidget {
                     ElevatedButton.icon(
                       onPressed: () => context.push('/emi-schedule', extra: booking['id']),
                       icon: const Icon(Icons.payment, size: 18),
-                      label: const Text('View EMIs'),
+                      label: Text(l10n.viewEmis),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryColor,
                         foregroundColor: Colors.white,

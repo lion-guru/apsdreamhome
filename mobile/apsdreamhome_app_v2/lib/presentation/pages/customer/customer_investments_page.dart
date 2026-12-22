@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../widgets/glass_card.dart';
 import '../../../core/utils/parse_helpers.dart';
 
@@ -57,21 +58,21 @@ class _CustomerInvestmentsPageState extends State<CustomerInvestmentsPage> {
   }
 
   Future<void> _cancel(int investmentId) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cancel Investment'),
-        content: const Text(
-            'Are you sure? Early cancellation may incur charges as per plan terms.'),
+        title: Text(l10n.cancelInvestment),
+        content: Text(l10n.cancelInvestmentBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep it'),
+            child: Text(l10n.keepIt),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Yes, Cancel',
-                style: TextStyle(color: Colors.red)),
+            child: Text(l10n.yesCancel,
+                style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -84,26 +85,28 @@ class _CustomerInvestmentsPageState extends State<CustomerInvestmentsPage> {
       );
       if (!mounted) return;
       final ok = (result['success'] as bool?) ?? false;
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(ok
-              ? 'Investment cancelled'
-              : (result['error']?.toString() ?? 'Cancellation failed')),
+              ? l10n.investmentCancelled
+              : (result['error']?.toString() ?? l10n.cancellationFailed)),
         ),
       );
       if (ok) _fetch();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).errorWith('$e'))),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('My Investments'), centerTitle: true),
+      appBar: AppBar(title: Text(l10n.myInvestments), centerTitle: true),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -114,11 +117,11 @@ class _CustomerInvestmentsPageState extends State<CustomerInvestmentsPage> {
                       const Icon(Icons.error_outline,
                           size: 64, color: Colors.red),
                       const SizedBox(height: 16),
-                      Text('Error: $_error'),
+                      Text(l10n.errorWith('$_error')),
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: _fetch,
-                        child: const Text('Retry'),
+                        child: Text(l10n.retry),
                       ),
                     ],
                   ),
@@ -131,19 +134,20 @@ class _CustomerInvestmentsPageState extends State<CustomerInvestmentsPage> {
                       _statsCard(),
                       const SizedBox(height: 16),
                       if (_investments.isEmpty)
-                        const Center(
+                        Center(
                           child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 40),
+                            padding: const EdgeInsets.symmetric(vertical: 40),
                             child: Column(
                               children: [
-                                Icon(Icons.savings_outlined,
+                                const Icon(Icons.savings_outlined,
                                     size: 64, color: Colors.grey),
-                                SizedBox(height: 16),
-                                Text('No investments yet'),
-                                SizedBox(height: 8),
+                                const SizedBox(height: 16),
+                                Text(l10n.noInvestmentsYet),
+                                const SizedBox(height: 8),
                                 Text(
-                                  'Start your investment journey today!',
-                                  style: TextStyle(color: Colors.grey),
+                                  l10n.startInvestmentJourney,
+                                  style:
+                                      const TextStyle(color: Colors.grey),
                                 ),
                               ],
                             ),
@@ -157,12 +161,13 @@ class _CustomerInvestmentsPageState extends State<CustomerInvestmentsPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/investment-plans'),
         icon: const Icon(Icons.add),
-        label: const Text('New Investment'),
+        label: Text(l10n.newInvestment),
       ),
     );
   }
 
   Widget _statsCard() {
+    final l10n = AppLocalizations.of(context);
     final invested =
         parseDouble(_stats['total_invested']);
     final value = parseDouble(_stats['total_value']);
@@ -172,11 +177,11 @@ class _CustomerInvestmentsPageState extends State<CustomerInvestmentsPage> {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Expanded(child: _stat('Invested', invested, Colors.blue)),
-            Expanded(child: _stat('Current', value, Colors.green)),
+            Expanded(child: _stat(l10n.investedLabel, invested, Colors.blue)),
+            Expanded(child: _stat(l10n.currentLabel, value, Colors.green)),
             Expanded(
-                child: _stat(
-                    'Returns', returns, returns >= 0 ? Colors.teal : Colors.red)),
+                child: _stat(l10n.returnsLabel, returns,
+                    returns >= 0 ? Colors.teal : Colors.red)),
           ],
         ),
       ),
@@ -198,9 +203,10 @@ class _CustomerInvestmentsPageState extends State<CustomerInvestmentsPage> {
   }
 
   Widget _investmentCard(Map<String, dynamic> inv) {
+    final l10n = AppLocalizations.of(context);
     final int id = parseInt(inv['id']);
     final String planName =
-        inv['plan_name']?.toString() ?? 'Investment';
+        inv['plan_name']?.toString() ?? l10n.investmentFallback;
     final String ref = inv['investment_ref']?.toString() ?? '';
     final String status = inv['status']?.toString() ?? 'active';
     final double principal =
@@ -227,7 +233,7 @@ class _CustomerInvestmentsPageState extends State<CustomerInvestmentsPage> {
                       Text(planName,
                           style: const TextStyle(
                               fontSize: 16, fontWeight: FontWeight.bold)),
-                      Text('Ref: $ref',
+                      Text(l10n.investmentRef(ref),
                           style: TextStyle(
                               color: Colors.grey[600], fontSize: 12)),
                     ],
@@ -241,9 +247,9 @@ class _CustomerInvestmentsPageState extends State<CustomerInvestmentsPage> {
               children: [
                 Expanded(
                     child: _stat(
-                        'Invested', principal, Colors.blue)),
+                        l10n.investedLabel, principal, Colors.blue)),
                 Expanded(
-                    child: _stat('Current', current, Colors.green)),
+                    child: _stat(l10n.currentLabel, current, Colors.green)),
                 Expanded(
                   child: Column(
                     children: [
@@ -269,7 +275,7 @@ class _CustomerInvestmentsPageState extends State<CustomerInvestmentsPage> {
                 child: OutlinedButton.icon(
                   onPressed: () => _cancel(id),
                   icon: const Icon(Icons.cancel_outlined, size: 18),
-                  label: const Text('Cancel Investment'),
+                  label: Text(l10n.cancelInvestment),
                   style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.red),
                 ),

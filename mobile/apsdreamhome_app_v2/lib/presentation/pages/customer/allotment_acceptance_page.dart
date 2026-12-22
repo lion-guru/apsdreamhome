@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/parse_helpers.dart';
 
@@ -55,9 +56,9 @@ class _AllotmentAcceptancePageState
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Could not download allotment letter. Please try again.',
+              AppLocalizations.of(context).allotmentDownloadError,
             ),
           ),
         );
@@ -99,9 +100,9 @@ class _AllotmentAcceptancePageState
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Enter the 6-digit authentication OTP shared with you to confirm acceptance of this allotment.',
-                    style: TextStyle(fontSize: 13, color: Colors.grey),
+                  Text(
+                    AppLocalizations.of(context).otpDialogHint,
+                    style: const TextStyle(fontSize: 13, color: Colors.grey),
                   ),
                   const SizedBox(height: 16),
                   TextField(
@@ -138,8 +139,8 @@ class _AllotmentAcceptancePageState
                       : () async {
                           if (_otpCtrl.text.trim().length < 4) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Please enter valid OTP'),
+                              SnackBar(
+                                content: Text(AppLocalizations.of(context).invalidOtp),
                               ),
                             );
                             return;
@@ -158,7 +159,7 @@ class _AllotmentAcceptancePageState
                             if (!context.mounted) return;
                             final msg =
                                 ((res as Map<String, dynamic>?)?['message'] ??
-                                        'Allotment accepted successfully!')
+                                        AppLocalizations.of(context).allotmentAccepted)
                                     .toString();
                             ScaffoldMessenger.of(
                               context,
@@ -174,9 +175,9 @@ class _AllotmentAcceptancePageState
                             if (mounted) setState(() => _submitting = false);
                           }
                         },
-                  child: const Text(
-                    'Authenticate & Sign',
-                    style: TextStyle(
+                  child: Text(
+                    AppLocalizations.of(context).authenticateSign,
+                    style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
@@ -197,9 +198,9 @@ class _AllotmentAcceptancePageState
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text(
-          'Digital Allotment Desk',
-          style: TextStyle(
+        title: Text(
+          AppLocalizations.of(context).digitalAllotmentDesk,
+          style: const TextStyle(
             fontWeight: FontWeight.w700,
             color: Color(0xFF0B194C),
           ),
@@ -256,22 +257,22 @@ class _AllotmentAcceptancePageState
                         ),
                       ),
                       const SizedBox(width: 14),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Official Plot Allotment Letter',
-                              style: TextStyle(
+                              AppLocalizations.of(context).officialAllotmentLetter,
+                              style: const TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 15,
                                 color: Color(0xFF0B194C),
                               ),
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             Text(
-                              'Review plot dimensions and authenticate via OTP to lock your allotment deed.',
-                              style: TextStyle(
+                              AppLocalizations.of(context).allotmentLetterHint,
+                              style: const TextStyle(
                                 fontSize: 12,
                                 color: Colors.grey,
                                 height: 1.3,
@@ -285,9 +286,9 @@ class _AllotmentAcceptancePageState
                 ),
                 const SizedBox(height: 20),
 
-                const Text(
-                  'My Allotment Certificates',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.of(context).myAllotmentCertificates,
+                  style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 16,
                     color: Color(0xFF0B194C),
@@ -343,8 +344,8 @@ class _AllotmentAcceptancePageState
                                 ),
                                 child: Text(
                                   isAllotted
-                                      ? 'ALLOTTED & SIGNED'
-                                      : 'PENDING ACCEPTANCE',
+                                      ? AppLocalizations.of(context).allottedSigned
+                                      : AppLocalizations.of(context).pendingAcceptance,
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
@@ -371,9 +372,9 @@ class _AllotmentAcceptancePageState
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    'Plot Area',
-                                    style: TextStyle(
+                                  Text(
+                                    AppLocalizations.of(context).plotArea,
+                                    style: const TextStyle(
                                       fontSize: 11,
                                       color: Colors.grey,
                                     ),
@@ -390,9 +391,9 @@ class _AllotmentAcceptancePageState
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  const Text(
-                                    'Total Value',
-                                    style: TextStyle(
+                                  Text(
+                                    AppLocalizations.of(context).totalValue,
+                                    style: const TextStyle(
                                       fontSize: 11,
                                       color: Colors.grey,
                                     ),
@@ -451,8 +452,8 @@ class _AllotmentAcceptancePageState
                                         : const Icon(Icons.download, size: 16),
                                     label: Text(
                                       _downloadingId == allotmentId
-                                          ? 'Downloading...'
-                                          : 'Download Signed Allotment Letter (PDF)',
+                                          ? AppLocalizations.of(context).downloading
+                                          : AppLocalizations.of(context).downloadSignedLetter,
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -476,9 +477,9 @@ class _AllotmentAcceptancePageState
                                       Icons.fingerprint,
                                       size: 18,
                                     ),
-                                    label: const Text(
-                                      'Authenticate & Accept Allotment',
-                                      style: TextStyle(
+                                    label: Text(
+                                      AppLocalizations.of(context).authenticateAcceptAllotment,
+                                      style: const TextStyle(
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),

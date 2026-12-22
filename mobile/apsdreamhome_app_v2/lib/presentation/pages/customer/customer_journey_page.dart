@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -21,7 +22,7 @@ final customerJourneyProvider =
       throw Exception(
         res['error']?.toString() ??
             res['message']?.toString() ??
-            'Could not load your milestone journey. Please try again.',
+            AppLocalizations.current.milestoneJourneyLoadFailed,
       );
     });
 
@@ -32,13 +33,14 @@ class CustomerJourneyPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final journeyAsync = ref.watch(customerJourneyProvider(bookingId));
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text(
-          'Customer Milestone Journey',
-          style: TextStyle(
+        title: Text(
+          l10n.milestoneJourneyTitle,
+          style: const TextStyle(
             fontWeight: FontWeight.w700,
             color: Color(0xFF0B194C),
           ),
@@ -48,7 +50,7 @@ class CustomerJourneyPage extends ConsumerWidget {
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(customerJourneyProvider(bookingId)),
           ),
@@ -59,12 +61,13 @@ class CustomerJourneyPage extends ConsumerWidget {
         loading: () => const Center(
           child: CircularProgressIndicator(color: AppTheme.primaryColor),
         ),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(l10n.errorWith('$e'))),
       ),
     );
   }
 
   Widget _buildContent(BuildContext context, Map<String, dynamic> data) {
+    final l10n = AppLocalizations.of(context);
     final booking = data['booking'] is Map
         ? Map<String, dynamic>.from(data['booking'] as Map)
         : <String, dynamic>{};
@@ -92,7 +95,11 @@ class CustomerJourneyPage extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Plot #${booking['plot_number']?.toString() ?? '—'} (${booking['colony_name']?.toString() ?? 'Booking #$bookingId'})',
+                    l10n.plotColonyLine(
+                      booking['plot_number']?.toString() ?? '—',
+                      booking['colony_name']?.toString() ??
+                          l10n.bookingHash('$bookingId'),
+                    ),
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
@@ -109,7 +116,7 @@ class CustomerJourneyPage extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      '${progressPct.toStringAsFixed(0)}% Done',
+                      l10n.percentDone(progressPct.toStringAsFixed(0)),
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         color: Color(0xFF0B194C),
@@ -130,18 +137,18 @@ class CustomerJourneyPage extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(4),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'From token booking to official possession & dakhil kharij mutation.',
-                style: TextStyle(color: Colors.grey, fontSize: 12),
+              Text(
+                l10n.journeySubtitle,
+                style: const TextStyle(color: Colors.grey, fontSize: 12),
               ),
             ],
           ),
         ),
         const SizedBox(height: 20),
 
-        const Text(
-          '6-Stage Progress Milestones',
-          style: TextStyle(
+        Text(
+          l10n.stageProgressMilestones,
+          style: const TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 16,
             color: Color(0xFF0B194C),
@@ -249,7 +256,7 @@ class CustomerJourneyPage extends ConsumerWidget {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                'Completed',
+                                l10n.statusCompleted,
                                 style: TextStyle(
                                   color: Colors.green.shade700,
                                   fontSize: 10,
@@ -269,9 +276,9 @@ class CustomerJourneyPage extends ConsumerWidget {
                                 ).withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(4),
                               ),
-                              child: const Text(
-                                'In Progress',
-                                style: TextStyle(
+                              child: Text(
+                                l10n.statusInProgress,
+                                style: const TextStyle(
                                   color: Color(0xFF8B6B10),
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
@@ -291,7 +298,7 @@ class CustomerJourneyPage extends ConsumerWidget {
                       if (s['completed_on'] != null) ...[
                         const SizedBox(height: 6),
                         Text(
-                          'Date: ${s['completed_on']}',
+                          l10n.dateWithValue('${s['completed_on']}'),
                           style: TextStyle(
                             color: Colors.grey.shade500,
                             fontSize: 11,
@@ -316,18 +323,18 @@ class CustomerJourneyPage extends ConsumerWidget {
                               );
                             }
                           },
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.download,
                                 size: 14,
                                 color: Color(0xFF0B194C),
                               ),
-                              SizedBox(width: 4),
+                              const SizedBox(width: 4),
                               Text(
-                                'View Stage Document',
-                                style: TextStyle(
+                                l10n.viewStageDocument,
+                                style: const TextStyle(
                                   color: Color(0xFF0B194C),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,

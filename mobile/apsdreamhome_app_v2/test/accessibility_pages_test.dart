@@ -21,6 +21,10 @@ import 'package:apsdreamhome_app_v2/presentation/pages/agent/cash_drawer_page.da
 import 'package:apsdreamhome_app_v2/presentation/pages/agent/agent_collection_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_journey_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/loan_foreclosure_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_followups_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_snagging_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_construction_track_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/kyc_verification_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/plot_transfers_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/documents_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/language_page.dart';
@@ -72,6 +76,10 @@ import 'package:apsdreamhome_app_v2/presentation/pages/tools/property_valuation_
 import 'package:apsdreamhome_app_v2/presentation/pages/tools/neighborhood_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/tools/quick_send_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/post_property_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/demand_letters_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_transactions_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_investments_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/agreement_detail_page.dart';
 
 /// Accessibility baseline for representative customer pages.
 /// These guidelines catch unlabeled tap targets and targets smaller than
@@ -428,6 +436,14 @@ void main() {
     ('NeighborhoodPage', const NeighborhoodPage()),
     ('QuickSendPage', const QuickSendPage()),
     ('PostPropertyPage', const PostPropertyPage()),
+    ('DemandLettersPage', const DemandLettersPage()),
+    ('CustomerTransactionsPage', const CustomerTransactionsPage()),
+    ('CustomerInvestmentsPage', const CustomerInvestmentsPage()),
+    ('AgreementDetailPage', const AgreementDetailPage(agreementId: '1')),
+    ('CustomerFollowupsPage', const CustomerFollowupsPage()),
+    ('CustomerSnaggingPage', const CustomerSnaggingPage()),
+    ('CustomerConstructionTrackPage', const CustomerConstructionTrackPage()),
+    ('KYCVerificationPage', const KYCVerificationPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();

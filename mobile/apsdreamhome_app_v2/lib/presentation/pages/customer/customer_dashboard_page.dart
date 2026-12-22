@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/providers/auth_provider.dart';
@@ -83,8 +84,9 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final user = ref.watch(authProvider);
-    final name = user?.name ?? 'Customer';
+    final name = user?.name ?? l10n.customerFallback;
 
     return Scaffold(
       body: _loading
@@ -124,6 +126,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
   }
 
   Widget _buildError() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -137,14 +140,14 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Something went wrong',
+              l10n.somethingWentWrong,
               style: Theme.of(
                 context,
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
-              _error ?? 'Unknown error',
+              _error ?? l10n.unknownErrorLabel,
               textAlign: TextAlign.center,
               style: AppTheme.bodyMedium.copyWith(
                 color: AppTheme.textSecondaryLight,
@@ -174,9 +177,9 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Session expire - dobara login karein',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                  child: Text(
+                    l10n.sessionExpiredRelogin,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -193,9 +196,9 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
-                'Retry',
-                style: TextStyle(fontWeight: FontWeight.w600),
+              child: Text(
+                l10n.retry,
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -249,7 +252,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Welcome back,',
+                      AppLocalizations.of(context).welcomeBack,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.75),
                         fontSize: 13,
@@ -306,6 +309,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
   /// 1) agreement awaiting signature, 2) EMI overdue/due soon,
   /// 3) any pending EMI balance. Hidden when nothing is pending.
   Widget _buildNextActionCard() {
+    final l10n = AppLocalizations.of(context);
     final bookings =
         ((_dashboardData ?? {})['bookings'] as Map<String, dynamic>?) ?? {};
     final pendingAmount = parseDouble(bookings['pending_emi_amount']);
@@ -322,10 +326,12 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
 
     if (_pendingAgreements.isNotEmpty) {
       final a = _pendingAgreements.first;
-      title = 'Agreement sign pending hai';
-      subtitle =
-          'Plot ${a['plot_number'] ?? ''} ${a['colony_name'] ?? ''} ke agreement par aapke sign bache hain.';
-      ctaLabel = 'Sign karein';
+      title = l10n.agreementSignPending;
+      subtitle = l10n.agreementSignBody(
+        '${a['plot_number'] ?? ''}',
+        '${a['colony_name'] ?? ''}',
+      );
+      ctaLabel = l10n.signNow;
       onCta = () => context.push('/user/agreements/${a['id']}');
     } else if (nextDueDt != null) {
       final now = DateTime.now();
@@ -333,24 +339,27 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
       final dueDay = DateTime(nextDueDt.year, nextDueDt.month, nextDueDt.day);
       if (dueDay.isBefore(today)) {
         accent = Colors.red;
-        title = 'EMI overdue hai';
-        subtitle =
-            '₹${AppWidgets.formatCurrency(nextDueAmount)} ki EMI $nextDue ko due thi.';
-        ctaLabel = 'Abhi bharein';
+        title = l10n.emiOverdue;
+        subtitle = l10n.emiOverdueBody(
+          AppWidgets.formatCurrency(nextDueAmount),
+          nextDue,
+        );
+        ctaLabel = l10n.payNowCta;
         onCta = () => context.push('/emi-schedule');
       } else if (dueDay.difference(today).inDays <= 7) {
-        title = 'EMI jald due hai';
-        subtitle =
-            '₹${AppWidgets.formatCurrency(nextDueAmount)} ki EMI $nextDue ko due hai.';
-        ctaLabel = 'Schedule dekhein';
+        title = l10n.emiDueSoon;
+        subtitle = l10n.emiDueSoonBody(
+          AppWidgets.formatCurrency(nextDueAmount),
+          nextDue,
+        );
+        ctaLabel = l10n.viewSchedule;
         onCta = () => context.push('/emi-schedule');
       }
     }
     if (title == null && pendingAmount > 0) {
-      title = 'EMI balance due hai';
-      subtitle =
-          'Kul ₹${AppWidgets.formatCurrency(pendingAmount)} ki EMIs pending hain.';
-      ctaLabel = 'Schedule dekhein';
+      title = l10n.emiBalanceDue;
+      subtitle = l10n.emiBalanceBody(AppWidgets.formatCurrency(pendingAmount));
+      ctaLabel = l10n.viewSchedule;
       onCta = () => context.push('/emi-schedule');
     }
     if (title == null) return const SizedBox.shrink();
@@ -401,6 +410,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
   }
 
   Widget _buildQuickStats() {
+    final l10n = AppLocalizations.of(context);
     final data = _dashboardData ?? {};
     final bookings = (data['bookings'] as Map<String, dynamic>?) ?? {};
     final activeBookings = parseInt(bookings['active']);
@@ -413,27 +423,27 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
     final pendingSub = pendingAmount > 0
         ? (pendingEmis > 0
             ? (nextDueDate.isNotEmpty
-                ? '$pendingEmis due · next $nextDueDate'
-                : '$pendingEmis installments due')
-            : 'Balance due')
-        : 'Nothing due';
+                ? l10n.emisDueNext(pendingEmis, nextDueDate)
+                : l10n.installmentsDue(pendingEmis))
+            : l10n.balanceDueShort)
+        : l10n.nothingDue;
     final paidSub = totalValue > totalPaid && totalValue > 0
-        ? 'of ₹${AppWidgets.formatCurrency(totalValue)} booked'
-        : (totalPaid > 0 ? 'All booked amount paid' : 'No payments yet');
+        ? l10n.ofAmountBooked(AppWidgets.formatCurrency(totalValue))
+        : (totalPaid > 0 ? l10n.allBookedAmountPaid : l10n.noPaymentsYet);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           _buildStatCard(
-            'Active\nBookings',
+            l10n.activeBookingsStat,
             '$activeBookings',
             Icons.calendar_today,
             AppTheme.primaryColor,
           ),
           const SizedBox(width: 12),
           _buildStatCard(
-            'Pending\nEMIs',
+            l10n.pendingEmisStat,
             pendingAmount > 0
                 ? '₹${AppWidgets.formatCurrency(pendingAmount)}'
                 : '$pendingEmis',
@@ -443,7 +453,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
           ),
           const SizedBox(width: 12),
           _buildStatCard(
-            'Total\nPaid',
+            l10n.totalPaidStat,
             '₹${AppWidgets.formatCurrency(totalPaid)}',
             Icons.payment,
             AppTheme.successColor,
@@ -740,9 +750,9 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Quick Actions',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).toolLabel('Quick Actions'),
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
               color: AppTheme.textPrimaryLight,
@@ -769,6 +779,9 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
     Color color,
     VoidCallback onTap,
   ) {
+    // Tile captions go through the shared label dictionary (English source
+    // text -> Hindi), the documented pattern for long label lists.
+    final localizedLabel = AppLocalizations.of(context).toolLabel(label);
     return GestureDetector(
       onTap: onTap,
       child: Column(
@@ -800,7 +813,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            label,
+            localizedLabel,
             style: const TextStyle(
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
@@ -817,6 +830,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
   }
 
   Widget _buildRecentBookings() {
+    final l10n = AppLocalizations.of(context);
     final data = _dashboardData ?? {};
     final bookings = (data['bookings'] as Map<String, dynamic>?) ?? {};
     final isActive = parseInt(bookings['active']) > 0;
@@ -829,9 +843,9 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Your Bookings',
-                style: TextStyle(
+              Text(
+                l10n.yourBookings,
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.textPrimaryLight,
@@ -849,9 +863,9 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                child: const Text(
-                  'View All',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                child: Text(
+                  l10n.viewAll,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -877,9 +891,9 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
-                      'No active bookings yet',
-                      style: TextStyle(
+                    Text(
+                      l10n.noActiveBookingsYet,
+                      style: const TextStyle(
                         color: AppTheme.textSecondaryLight,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -887,7 +901,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Explore available plots and book your dream home',
+                      l10n.explorePlotsHint,
                       style: TextStyle(color: Colors.grey[500], fontSize: 13),
                       textAlign: TextAlign.center,
                     ),
@@ -895,9 +909,9 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                     ElevatedButton.icon(
                       onPressed: () => context.push('/colonies'),
                       icon: const Icon(Icons.search, size: 18),
-                      label: const Text(
-                        'Browse Colonies',
-                        style: TextStyle(fontWeight: FontWeight.w600),
+                      label: Text(
+                        l10n.browseColonies,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryColor,
@@ -921,6 +935,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
   }
 
   Widget _buildContactSupport() {
+    final l10n = AppLocalizations.of(context);
     const phone = AppConstants.supportPhone;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -953,22 +968,22 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Need Help?',
-                        style: TextStyle(
+                        l10n.needHelp,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: AppTheme.textPrimaryLight,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
-                        'Call or WhatsApp our team — we usually reply within working hours.',
-                        style: TextStyle(
+                        l10n.supportReplyHint,
+                        style: const TextStyle(
                           fontSize: 12.5,
                           height: 1.35,
                           color: AppTheme.textSecondaryLight,
@@ -985,7 +1000,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                 Expanded(
                   child: _supportButton(
                     Icons.phone,
-                    'Call +91 $phone',
+                    l10n.callPhone(phone),
                     () => _launchUrl('tel:+91$phone'),
                   ),
                 ),
@@ -993,9 +1008,9 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                 Expanded(
                   child: _supportButton(
                     Icons.chat,
-                    'WhatsApp Us',
+                    l10n.whatsappUs,
                     () => _launchUrl(
-                      'https://wa.me/91$phone?text=${Uri.encodeComponent('Hi, I need help with my booking')}',
+                      'https://wa.me/91$phone?text=${Uri.encodeComponent(l10n.whatsappHelpMessage)}',
                     ),
                   ),
                 ),
