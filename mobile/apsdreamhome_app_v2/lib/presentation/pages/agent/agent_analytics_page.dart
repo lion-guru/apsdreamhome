@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
@@ -20,7 +21,7 @@ class AgentAnalyticsPage extends ConsumerWidget {
         data: (user) {
           if (user == null) {
             return AppWidgets.errorWidget(
-              message: 'User not found',
+              message: AppLocalizations.of(context).agentUserNotFound,
               onRetry: () => ref.refresh(currentUserDataProvider),
             );
           }
@@ -36,6 +37,7 @@ class AgentAnalyticsPage extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final analyticsAsync = ref.watch(_agentAnalyticsProvider);
 
     return RefreshIndicator(
@@ -56,24 +58,24 @@ class AgentAnalyticsPage extends ConsumerWidget {
           ),
           SliverToBoxAdapter(
             child: AppWidgets.sectionHeader(
-              title: 'Conversion Funnel',
-              subtitle: 'Lead to sale conversion pipeline',
+              title: l10n.agentAnalyticsFunnelTitle,
+              subtitle: l10n.agentAnalyticsFunnelSubtitle,
               onSeeAll: () {},
             ),
           ),
           SliverToBoxAdapter(child: _buildFunnelStages(context)),
           SliverToBoxAdapter(
             child: AppWidgets.sectionHeader(
-              title: 'Lead Source Performance',
-              subtitle: 'Performance by lead source',
+              title: l10n.agentAnalyticsSourceTitle,
+              subtitle: l10n.agentAnalyticsSourceSubtitle,
               onSeeAll: () {},
             ),
           ),
           SliverToBoxAdapter(child: _buildSourcePerformance(context)),
           SliverToBoxAdapter(
             child: AppWidgets.sectionHeader(
-              title: 'Monthly Performance',
-              subtitle: '6-month trend',
+              title: l10n.agentAnalyticsMonthlyTitle,
+              subtitle: l10n.agentAnalyticsMonthlySubtitle,
               onSeeAll: () {},
             ),
           ),
@@ -85,6 +87,7 @@ class AgentAnalyticsPage extends ConsumerWidget {
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
@@ -112,14 +115,14 @@ class AgentAnalyticsPage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Analytics',
+                    l10n.agentDashAnalytics,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
                         ),
                   ),
                   Text(
-                    'Track your performance metrics',
+                    l10n.agentAnalyticsSubtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white.withValues(alpha: 0.8),
                         ),
@@ -134,17 +137,18 @@ class AgentAnalyticsPage extends ConsumerWidget {
   }
 
   Widget _buildStatsGrid(BuildContext context, Map<String, dynamic> stats) {
+    final l10n = AppLocalizations.of(context);
     final totalLeads = _toInt(stats['total_leads']);
     final converted = _toInt(stats['converted']);
     final rate =
         totalLeads > 0 ? ((converted / totalLeads) * 100).toStringAsFixed(1) : '0';
 
     final items = [
-      ('Total Leads', '$totalLeads', Icons.person_search_rounded, AppTheme.primaryColor),
-      ('Converted', '$converted', Icons.check_circle_rounded, AppTheme.successColor),
-      ('Conv. Rate', '$rate%', Icons.trending_up_rounded, AppTheme.accentColor),
+      (l10n.agentCrmTotalLeads, '$totalLeads', Icons.person_search_rounded, AppTheme.primaryColor),
+      (l10n.agentAnalyticsConverted, '$converted', Icons.check_circle_rounded, AppTheme.successColor),
+      (l10n.agentAnalyticsConvRate, '$rate%', Icons.trending_up_rounded, AppTheme.accentColor),
       (
-        'Avg. Deal',
+        l10n.agentAnalyticsAvgDeal,
         '\u20B9${_formatCurrency(_toDouble(stats['avg_deal_value']))}',
         Icons.currency_rupee_rounded,
         AppTheme.warningColor
@@ -192,12 +196,13 @@ class AgentAnalyticsPage extends ConsumerWidget {
   }
 
   Widget _buildFunnelStages(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final stages = <(String, int, IconData, Color)>[
-      ('New Leads', 156, Icons.person_add_rounded, AppTheme.infoColor),
-      ('Contacted', 134, Icons.phone_rounded, AppTheme.primaryColor),
-      ('Qualified', 98, Icons.verified_rounded, AppTheme.warningColor),
-      ('Proposal', 67, Icons.description_rounded, AppTheme.accentColor),
-      ('Closed Won', 42, Icons.celebration_rounded, AppTheme.successColor),
+      (l10n.agentAnalyticsStageNew, 156, Icons.person_add_rounded, AppTheme.infoColor),
+      (l10n.agentAnalyticsStageContacted, 134, Icons.phone_rounded, AppTheme.primaryColor),
+      (l10n.agentAnalyticsStageQualified, 98, Icons.verified_rounded, AppTheme.warningColor),
+      (l10n.agentAnalyticsStageProposal, 67, Icons.description_rounded, AppTheme.accentColor),
+      (l10n.agentAnalyticsStageWon, 42, Icons.celebration_rounded, AppTheme.successColor),
     ];
 
     return Container(
@@ -238,7 +243,7 @@ class AgentAnalyticsPage extends ConsumerWidget {
                           style: const TextStyle(
                               fontWeight: FontWeight.w700, fontSize: 14)),
                     ),
-                    Text('${stage.$2} leads',
+                    Text(l10n.agentAnalyticsLeadsCount(stage.$2),
                         style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 15,
@@ -258,13 +263,14 @@ class AgentAnalyticsPage extends ConsumerWidget {
   }
 
   Widget _buildSourcePerformance(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final sources = <(String, int, String, IconData, Color)>[
-      ('Website', 45, '32%', Icons.language_rounded, AppTheme.primaryColor),
-      ('Referral', 38, '42%', Icons.people_rounded, AppTheme.successColor),
-      ('Social Media', 32, '25%', Icons.share_rounded, AppTheme.accentColor),
-      ('Walk-in', 28, '35%', Icons.directions_walk_rounded, AppTheme.warningColor),
-      ('Cold Call', 25, '18%', Icons.phone_rounded, AppTheme.infoColor),
-      ('Event', 18, '28%', Icons.event_rounded, AppTheme.primaryColor),
+      (l10n.agentAnalyticsSourceWebsite, 45, '32%', Icons.language_rounded, AppTheme.primaryColor),
+      (l10n.agentAnalyticsSourceReferral, 38, '42%', Icons.people_rounded, AppTheme.successColor),
+      (l10n.agentAnalyticsSourceSocial, 32, '25%', Icons.share_rounded, AppTheme.accentColor),
+      (l10n.agentAnalyticsSourceWalkIn, 28, '35%', Icons.directions_walk_rounded, AppTheme.warningColor),
+      (l10n.agentAnalyticsSourceColdCall, 25, '18%', Icons.phone_rounded, AppTheme.infoColor),
+      (l10n.agentAnalyticsSourceEvent, 18, '28%', Icons.event_rounded, AppTheme.primaryColor),
     ];
 
     return Container(
@@ -297,10 +303,9 @@ class AgentAnalyticsPage extends ConsumerWidget {
                       style: const TextStyle(
                           fontWeight: FontWeight.w600, fontSize: 14)),
                 ),
-                Text('${source.$2} leads',
+                Text(l10n.agentAnalyticsLeadsCount(source.$2),
                     style:
-                        TextStyle(color: Colors.grey[600], fontSize: 12)),
-                const SizedBox(width: 12),
+                        TextStyle(color: Colors.grey[600], fontSize: 12)),                const SizedBox(width: 12),
                 Text(source.$3,
                     style: TextStyle(
                         fontWeight: FontWeight.w800,
@@ -315,6 +320,7 @@ class AgentAnalyticsPage extends ConsumerWidget {
   }
 
   Widget _buildMonthlyTrends(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final months = <(String, int)>[
       ('Jan', 45),
       ('Feb', 52),
@@ -342,8 +348,8 @@ class AgentAnalyticsPage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('6-Month Trend',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+          Text(l10n.agentAnalyticsTrendTitle,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
           const SizedBox(height: 20),
           SizedBox(
             height: 180,
@@ -418,7 +424,7 @@ final _agentAnalyticsProvider =
       return Map<String, dynamic>.from(response['data'] as Map);
     }
   } catch (_) {
-    throw Exception('Could not load analytics');
+    throw Exception(AppLocalizations.current.agentAnalyticsLoadFailed);
   }
-  throw Exception('Could not load analytics');
+  throw Exception(AppLocalizations.current.agentAnalyticsLoadFailed);
 });

@@ -68,6 +68,11 @@ import 'package:apsdreamhome_app_v2/presentation/pages/common/blog_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/careers_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/projects_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/team_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/insurance_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/invest_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/sell_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/services_directory_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/construction_services_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/book_site_visit_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_dashboard_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/kyc_status_page.dart';
@@ -672,6 +677,11 @@ void main() {
     ('CareersPage', const CareersPage()),
     ('ProjectsPage', const ProjectsPage()),
     ('TeamPage', const TeamPage()),
+    ('InsurancePage', const InsurancePage()),
+    ('InvestPage', const InvestPage()),
+    ('SellPage', const SellPage()),
+    ('ServicesDirectoryPage', const ServicesDirectoryPage()),
+    ('ConstructionServicesPage', const ConstructionServicesPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();

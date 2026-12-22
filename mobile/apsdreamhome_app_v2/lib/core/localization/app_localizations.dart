@@ -1752,6 +1752,8 @@ class AppLocalizations {
       _t('hoursAgoShort').replaceFirst('{n}', '$hours');
   String minutesAgoShort(int minutes) =>
       _t('minutesAgoShort').replaceFirst('{n}', '$minutes');
+  String weeksAgoShort(int weeks) =>
+      _t('weeksAgoShort').replaceFirst('{n}', '$weeks');
 
   // Owner property detail page
   String get ownerPropTitle => _t('ownerPropTitle');
@@ -3026,6 +3028,143 @@ class AppLocalizations {
   String get agentPropEmptyHint => _t('agentPropEmptyHint');
   String get agentPropNoDetailsPage => _t('agentPropNoDetailsPage');
   String get agentPropEditViaWeb => _t('agentPropEditViaWeb');
+
+  // Agent portal - analytics page
+  String get agentAnalyticsSubtitle => _t('agentAnalyticsSubtitle');
+  String get agentAnalyticsFunnelTitle => _t('agentAnalyticsFunnelTitle');
+  String get agentAnalyticsFunnelSubtitle =>
+      _t('agentAnalyticsFunnelSubtitle');
+  String get agentAnalyticsSourceTitle => _t('agentAnalyticsSourceTitle');
+  String get agentAnalyticsSourceSubtitle =>
+      _t('agentAnalyticsSourceSubtitle');
+  String get agentAnalyticsMonthlyTitle => _t('agentAnalyticsMonthlyTitle');
+  String get agentAnalyticsMonthlySubtitle =>
+      _t('agentAnalyticsMonthlySubtitle');
+  String get agentAnalyticsConverted => _t('agentAnalyticsConverted');
+  String get agentAnalyticsConvRate => _t('agentAnalyticsConvRate');
+  String get agentAnalyticsAvgDeal => _t('agentAnalyticsAvgDeal');
+  String get agentAnalyticsStageNew => _t('agentAnalyticsStageNew');
+  String get agentAnalyticsStageContacted =>
+      _t('agentAnalyticsStageContacted');
+  String get agentAnalyticsStageQualified =>
+      _t('agentAnalyticsStageQualified');
+  String get agentAnalyticsStageProposal => _t('agentAnalyticsStageProposal');
+  String get agentAnalyticsStageWon => _t('agentAnalyticsStageWon');
+  String get agentAnalyticsSourceWebsite =>
+      _t('agentAnalyticsSourceWebsite');
+  String get agentAnalyticsSourceReferral =>
+      _t('agentAnalyticsSourceReferral');
+  String get agentAnalyticsSourceSocial => _t('agentAnalyticsSourceSocial');
+  String get agentAnalyticsSourceWalkIn =>
+      _t('agentAnalyticsSourceWalkIn');
+  String get agentAnalyticsSourceColdCall =>
+      _t('agentAnalyticsSourceColdCall');
+  String get agentAnalyticsSourceEvent => _t('agentAnalyticsSourceEvent');
+  String get agentAnalyticsTrendTitle => _t('agentAnalyticsTrendTitle');
+  String agentAnalyticsLeadsCount(int n) =>
+      _t('agentAnalyticsLeadsCount').replaceFirst('{n}', '$n');
+  String get agentAnalyticsLoadFailed => _t('agentAnalyticsLoadFailed');
+
+  // Agent portal - rank progress page
+  String get agentRankLadderTitle => _t('agentRankLadderTitle');
+  String get agentRankLadderSubtitle => _t('agentRankLadderSubtitle');
+  String get agentRankSubtitle => _t('agentRankSubtitle');
+  String get agentRankMoreGbv => _t('agentRankMoreGbv');
+  String get agentRankViewTeam => _t('agentRankViewTeam');
+  String get agentRankGrowNetwork => _t('agentRankGrowNetwork');
+  String agentRankEarned(String amt) =>
+      _t('agentRankEarned').replaceFirst('{amt}', amt);
+  String agentRankTarget(String amt) =>
+      _t('agentRankTarget').replaceFirst('{amt}', amt);
+
+  // Agent portal - salary page
+  String get agentSalaryTitle => _t('agentSalaryTitle');
+  String get agentSalaryCommissionOnly => _t('agentSalaryCommissionOnly');
+  String get agentSalaryActiveStructure => _t('agentSalaryActiveStructure');
+  String get agentSalaryBasic => _t('agentSalaryBasic');
+  String get agentSalaryHra => _t('agentSalaryHra');
+  String get agentSalaryTaDa => _t('agentSalaryTaDa');
+  String get agentSalaryOtherAllowance => _t('agentSalaryOtherAllowance');
+  String get agentSalaryIncentive => _t('agentSalaryIncentive');
+  String get agentSalaryEffectiveFrom => _t('agentSalaryEffectiveFrom');
+  String get agentSalaryThisMonthPayroll =>
+      _t('agentSalaryThisMonthPayroll');
+  String get agentSalaryFixedGross => _t('agentSalaryFixedGross');
+  String get agentSalaryPlotsSold => _t('agentSalaryPlotsSold');
+  String get agentSalarySaleIncentive => _t('agentSalarySaleIncentive');
+  String get agentSalaryTdsDeducted => _t('agentSalaryTdsDeducted');
+  String get agentSalaryNetPayable => _t('agentSalaryNetPayable');
+
+  // Agent portal - lead kanban page
+  /// Localized kanban stage caption. The API stage value stays English.
+  String kanbanStageLabel(String key) {
+    switch (key) {
+      case 'new':
+        return _t('kanbanStageNew');
+      case 'contacted':
+        return _t('kanbanStageContacted');
+      case 'qualified':
+        return _t('kanbanStageQualified');
+      case 'viewing':
+        return _t('kanbanStageViewing');
+      case 'negotiation':
+        return _t('kanbanStageNegotiation');
+      case 'converted':
+        return _t('kanbanStageWon');
+      default:
+        return key;
+    }
+  }
+
+  String kanbanLeadCount(int n) => _t(
+    n == 1 ? 'kanbanLeadCountOne' : 'kanbanLeadCountMany',
+  ).replaceFirst('{n}', '$n');
+  String get kanbanEmptyTitle => _t('kanbanEmptyTitle');
+  String get kanbanEmptyHint => _t('kanbanEmptyHint');
+  String get kanbanDragToReorder => _t('kanbanDragToReorder');
+  String get kanbanEditLead => _t('kanbanEditLead');
+  String get kanbanCallLead => _t('kanbanCallLead');
+  String get kanbanSendMessage => _t('kanbanSendMessage');
+  String get kanbanAdvanceStage => _t('kanbanAdvanceStage');
+  String get kanbanMarkAsLost => _t('kanbanMarkAsLost');
+  String get kanbanAlreadyFinalStage => _t('kanbanAlreadyFinalStage');
+  String get kanbanAdvanceTitle => _t('kanbanAdvanceTitle');
+  String kanbanMoveConfirm(String name, String from, String to) =>
+      _t('kanbanMoveConfirm')
+          .replaceFirst('{name}', name)
+          .replaceFirst('{from}', from)
+          .replaceFirst('{to}', to);
+  String get kanbanAdvance => _t('kanbanAdvance');
+  String kanbanAdvancedTo(String stage) =>
+      _t('kanbanAdvancedTo').replaceFirst('{stage}', stage);
+  String get kanbanNoPhone => _t('kanbanNoPhone');
+  String get kanbanMarkLostTitle => _t('kanbanMarkLostTitle');
+  String kanbanMarkLostBody(String name) =>
+      _t('kanbanMarkLostBody').replaceFirst('{name}', name);
+  String get kanbanMarkLost => _t('kanbanMarkLost');
+  String get kanbanLeadMarkedLost => _t('kanbanLeadMarkedLost');
+  String kanbanFailed(String e) =>
+      _t('kanbanFailed').replaceFirst('{e}', e);
+  String get kanbanFieldName => _t('kanbanFieldName');
+  String get kanbanFieldPhone => _t('kanbanFieldPhone');
+  String get kanbanFieldEmail => _t('kanbanFieldEmail');
+  String get kanbanFieldSource => _t('kanbanFieldSource');
+  String get kanbanFieldInterest => _t('kanbanFieldInterest');
+  String get kanbanFieldLocation => _t('kanbanFieldLocation');
+  String get kanbanFieldAddress => _t('kanbanFieldAddress');
+  String get kanbanFieldBudgetMin => _t('kanbanFieldBudgetMin');
+  String get kanbanFieldBudgetMax => _t('kanbanFieldBudgetMax');
+  String get kanbanNameRequired => _t('kanbanNameRequired');
+  String get kanbanValidPhone => _t('kanbanValidPhone');
+  String get kanbanValidEmail => _t('kanbanValidEmail');
+  String get kanbanSaving => _t('kanbanSaving');
+  String get kanbanSaveChanges => _t('kanbanSaveChanges');
+  String get kanbanLeadUpdated => _t('kanbanLeadUpdated');
+  String get kanbanSavedOnDevice => _t('kanbanSavedOnDevice');
+  String kanbanCouldNotSave(String e) =>
+      _t('kanbanCouldNotSave').replaceFirst('{e}', e);
+  String kanbanUpTo(String amount) =>
+      _t('kanbanUpTo').replaceFirst('{amount}', amount);
 
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
@@ -4692,6 +4831,7 @@ class AppLocalizations {
       'daysAgoShort': '{n}d ago',
       'hoursAgoShort': '{n}h ago',
       'minutesAgoShort': '{n}m ago',
+      'weeksAgoShort': '{n}w ago',
       // Owner property detail page
       'ownerPropTitle': 'Owner Listing',
       'ownerPropAskAi': 'Ask AI about this listing',
@@ -5733,6 +5873,105 @@ class AppLocalizations {
       'agentPropNoDetailsPage': 'This listing has no details page yet',
       'agentPropEditViaWeb':
           'Editing listings is available in the web admin panel',
+      // Agent portal - analytics page
+      'agentAnalyticsSubtitle': 'Track your performance metrics',
+      'agentAnalyticsFunnelTitle': 'Conversion Funnel',
+      'agentAnalyticsFunnelSubtitle': 'Lead to sale conversion pipeline',
+      'agentAnalyticsSourceTitle': 'Lead Source Performance',
+      'agentAnalyticsSourceSubtitle': 'Performance by lead source',
+      'agentAnalyticsMonthlyTitle': 'Monthly Performance',
+      'agentAnalyticsMonthlySubtitle': '6-month trend',
+      'agentAnalyticsConverted': 'Converted',
+      'agentAnalyticsConvRate': 'Conv. Rate',
+      'agentAnalyticsAvgDeal': 'Avg. Deal',
+      'agentAnalyticsStageNew': 'New Leads',
+      'agentAnalyticsStageContacted': 'Contacted',
+      'agentAnalyticsStageQualified': 'Qualified',
+      'agentAnalyticsStageProposal': 'Proposal',
+      'agentAnalyticsStageWon': 'Closed Won',
+      'agentAnalyticsSourceWebsite': 'Website',
+      'agentAnalyticsSourceReferral': 'Referral',
+      'agentAnalyticsSourceSocial': 'Social Media',
+      'agentAnalyticsSourceWalkIn': 'Walk-in',
+      'agentAnalyticsSourceColdCall': 'Cold Call',
+      'agentAnalyticsSourceEvent': 'Event',
+      'agentAnalyticsTrendTitle': '6-Month Trend',
+      'agentAnalyticsLeadsCount': '{n} leads',
+      'agentAnalyticsLoadFailed': 'Could not load analytics',
+      // Agent portal - rank progress page
+      'agentRankLadderTitle': 'Rank Ladder',
+      'agentRankLadderSubtitle': 'All commission ranks and requirements',
+      'agentRankSubtitle': 'Track your journey to the top',
+      'agentRankMoreGbv': ' more GBV to reach the next rank',
+      'agentRankViewTeam': 'View Team',
+      'agentRankGrowNetwork': 'Grow Network',
+      'agentRankEarned': '₹{amt} earned',
+      'agentRankTarget': '₹{amt} target',
+      // Agent portal - salary page
+      'agentSalaryTitle': 'My Salary',
+      'agentSalaryCommissionOnly':
+          'You are on a commission-only plan. Your fixed salary will appear here if HR moves you to salary.',
+      'agentSalaryActiveStructure': 'Active Structure',
+      'agentSalaryBasic': 'Basic salary',
+      'agentSalaryHra': 'HRA',
+      'agentSalaryTaDa': 'TA/DA',
+      'agentSalaryOtherAllowance': 'Other allowance',
+      'agentSalaryIncentive': 'Incentive',
+      'agentSalaryEffectiveFrom': 'Effective from',
+      'agentSalaryThisMonthPayroll': "This Month's Payroll",
+      'agentSalaryFixedGross': 'Fixed gross',
+      'agentSalaryPlotsSold': 'Plots sold',
+      'agentSalarySaleIncentive': 'Sale incentive',
+      'agentSalaryTdsDeducted': 'TDS deducted',
+      'agentSalaryNetPayable': 'Net payable',
+      // Agent portal - lead kanban page
+      'kanbanStageNew': 'New',
+      'kanbanStageContacted': 'Contacted',
+      'kanbanStageQualified': 'Qualified',
+      'kanbanStageViewing': 'Viewing',
+      'kanbanStageNegotiation': 'Negotiation',
+      'kanbanStageWon': 'Won',
+      'kanbanEmptyTitle': 'No leads in this stage',
+      'kanbanEmptyHint': 'Leads will appear here as they progress',
+      'kanbanDragToReorder': 'Drag to reorder',
+      'kanbanLeadCountOne': '{n} lead',
+      'kanbanLeadCountMany': '{n} leads',
+      'kanbanEditLead': 'Edit Lead',
+      'kanbanCallLead': 'Call Lead',
+      'kanbanSendMessage': 'Send Message',
+      'kanbanAdvanceStage': 'Advance Stage',
+      'kanbanMarkAsLost': 'Mark as Lost',
+      'kanbanAlreadyFinalStage': 'Lead is already at final stage',
+      'kanbanAdvanceTitle': 'Advance Lead Stage',
+      'kanbanMoveConfirm': 'Move "{name}" from "{from}" to "{to}"?',
+      'kanbanAdvance': 'Advance',
+      'kanbanAdvancedTo': 'Lead advanced to {stage}',
+      'kanbanNoPhone': 'No phone number on this lead',
+      'kanbanMarkLostTitle': 'Mark lead as lost?',
+      'kanbanMarkLostBody':
+          '"{name}" will move out of the active pipeline. This can be undone by advancing/editing the lead later.',
+      'kanbanMarkLost': 'Mark Lost',
+      'kanbanLeadMarkedLost': 'Lead marked as lost',
+      'kanbanFailed': 'Failed: {e}',
+      'kanbanFieldName': 'Name *',
+      'kanbanFieldPhone': 'Phone *',
+      'kanbanFieldEmail': 'Email',
+      'kanbanFieldSource': 'Source',
+      'kanbanFieldInterest': 'Property interest',
+      'kanbanFieldLocation': 'Preferred location',
+      'kanbanFieldAddress': 'Address',
+      'kanbanFieldBudgetMin': 'Budget min (₹)',
+      'kanbanFieldBudgetMax': 'Budget max (₹)',
+      'kanbanNameRequired': 'Name is required',
+      'kanbanValidPhone': 'Enter a valid phone number',
+      'kanbanValidEmail': 'Enter a valid email',
+      'kanbanSaving': 'Saving…',
+      'kanbanSaveChanges': 'Save changes',
+      'kanbanLeadUpdated': 'Lead updated',
+      'kanbanSavedOnDevice':
+          'Saved on this device — will sync when you are back online',
+      'kanbanCouldNotSave': 'Could not save: {e}',
+      'kanbanUpTo': 'Up to {amount}',
     },
     'hi': {
       'navHome': 'होम',
@@ -7266,6 +7505,7 @@ class AppLocalizations {
       'daysAgoShort': '{n} दिन पहले',
       'hoursAgoShort': '{n} घंटे पहले',
       'minutesAgoShort': '{n} मिनट पहले',
+      'weeksAgoShort': '{n} हफ़्ता पहले',
       // Owner property detail page
       'ownerPropTitle': 'मालिक की लिस्टिंग',
       'ownerPropAskAi': 'इस लिस्टिंग के बारे में AI से पूछें',
@@ -8295,6 +8535,105 @@ class AppLocalizations {
       'agentPropEmptyHint': 'आपकी प्रॉपर्टी लिस्टिंग यहाँ दिखेंगी',
       'agentPropNoDetailsPage': 'इस लिस्टिंग का डिटेल पेज अभी नहीं है',
       'agentPropEditViaWeb': 'लिस्टिंग एडिट करना वेब एडमिन पैनल में उपलब्ध है',
+      // Agent portal - analytics page
+      'agentAnalyticsSubtitle': 'अपने परफ़ॉर्मेंस मेट्रिक्स देखें',
+      'agentAnalyticsFunnelTitle': 'कन्वर्ज़न फ़नल',
+      'agentAnalyticsFunnelSubtitle': 'लीड से सेल तक कन्वर्ज़न पाइपलाइन',
+      'agentAnalyticsSourceTitle': 'लीड सोर्स परफ़ॉर्मेंस',
+      'agentAnalyticsSourceSubtitle': 'हर लीड सोर्स का परफ़ॉर्मेंस',
+      'agentAnalyticsMonthlyTitle': 'महीने-दर-महीने परफ़ॉर्मेंस',
+      'agentAnalyticsMonthlySubtitle': '6 महीने का ट्रेंड',
+      'agentAnalyticsConverted': 'कन्वर्ट हुए',
+      'agentAnalyticsConvRate': 'कन्वर्ज़न दर',
+      'agentAnalyticsAvgDeal': 'औसत डील',
+      'agentAnalyticsStageNew': 'नई लीड्स',
+      'agentAnalyticsStageContacted': 'संपर्क किया',
+      'agentAnalyticsStageQualified': 'क्वालिफ़ाइड',
+      'agentAnalyticsStageProposal': 'प्रस्ताव',
+      'agentAnalyticsStageWon': 'क्लोज़्ड वन',
+      'agentAnalyticsSourceWebsite': 'वेबसाइट',
+      'agentAnalyticsSourceReferral': 'रेफरल',
+      'agentAnalyticsSourceSocial': 'सोशल मीडिया',
+      'agentAnalyticsSourceWalkIn': 'वॉक-इन',
+      'agentAnalyticsSourceColdCall': 'कोल्ड कॉल',
+      'agentAnalyticsSourceEvent': 'इवेंट',
+      'agentAnalyticsTrendTitle': '6 महीने का ट्रेंड',
+      'agentAnalyticsLeadsCount': '{n} लीड्स',
+      'agentAnalyticsLoadFailed': 'एनालिटिक्स लोड नहीं हो सका',
+      // Agent portal - rank progress page
+      'agentRankLadderTitle': 'रैंक लैडर',
+      'agentRankLadderSubtitle': 'सभी कमीशन रैंक और उनकी ज़रूरतें',
+      'agentRankSubtitle': 'टॉप तक अपनी यात्रा देखें',
+      'agentRankMoreGbv': ' और GBV अगले रैंक तक पहुँचने के लिए चाहिए',
+      'agentRankViewTeam': 'टीम देखें',
+      'agentRankGrowNetwork': 'नेटवर्क बढ़ाएँ',
+      'agentRankEarned': '₹{amt} कमाए',
+      'agentRankTarget': '₹{amt} टारगेट',
+      // Agent portal - salary page
+      'agentSalaryTitle': 'मेरी सैलरी',
+      'agentSalaryCommissionOnly':
+          'आप कमीशन-ओनली प्लान पर हैं। अगर HR आपको सैलरी पर शिफ़्ट करता है तो आपकी फ़िक्स्ड सैलरी यहाँ दिखेगी।',
+      'agentSalaryActiveStructure': 'एक्टिव स्ट्रक्चर',
+      'agentSalaryBasic': 'बेसिक सैलरी',
+      'agentSalaryHra': 'HRA',
+      'agentSalaryTaDa': 'TA/DA',
+      'agentSalaryOtherAllowance': 'अन्य भत्ता',
+      'agentSalaryIncentive': 'इंसेंटिव',
+      'agentSalaryEffectiveFrom': 'कब से लागू',
+      'agentSalaryThisMonthPayroll': 'इस महीने की पेरोल',
+      'agentSalaryFixedGross': 'फ़िक्स्ड ग्रॉस',
+      'agentSalaryPlotsSold': 'बिके प्लॉट',
+      'agentSalarySaleIncentive': 'सेल इंसेंटिव',
+      'agentSalaryTdsDeducted': 'TDS कटा',
+      'agentSalaryNetPayable': 'नेट देय',
+      // Agent portal - lead kanban page
+      'kanbanStageNew': 'नई',
+      'kanbanStageContacted': 'संपर्क',
+      'kanbanStageQualified': 'क्वालिफ़ाइड',
+      'kanbanStageViewing': 'व्यूइंग',
+      'kanbanStageNegotiation': 'बातचीत',
+      'kanbanStageWon': 'वन',
+      'kanbanEmptyTitle': 'इस स्टेज में कोई लीड नहीं',
+      'kanbanEmptyHint': 'लीड्स आगे बढ़ने पर यहाँ दिखेंगी',
+      'kanbanDragToReorder': 'क्रम बदलने के लिए ड्रैग करें',
+      'kanbanLeadCountOne': '{n} लीड',
+      'kanbanLeadCountMany': '{n} लीड्स',
+      'kanbanEditLead': 'लीड एडिट करें',
+      'kanbanCallLead': 'लीड को कॉल करें',
+      'kanbanSendMessage': 'मैसेज भेजें',
+      'kanbanAdvanceStage': 'स्टेज आगे बढ़ाएँ',
+      'kanbanMarkAsLost': 'लॉस्ट मार्क करें',
+      'kanbanAlreadyFinalStage': 'लीड पहले ही आख़िरी स्टेज में है',
+      'kanbanAdvanceTitle': 'लीड स्टेज आगे बढ़ाएँ',
+      'kanbanMoveConfirm': '"{name}" को "{from}" से "{to}" में ले जाएँ?',
+      'kanbanAdvance': 'आगे बढ़ाएँ',
+      'kanbanAdvancedTo': 'लीड {stage} तक आगे बढ़ी',
+      'kanbanNoPhone': 'इस लीड पर कोई फ़ोन नंबर नहीं है',
+      'kanbanMarkLostTitle': 'लीड को लॉस्ट मार्क करें?',
+      'kanbanMarkLostBody':
+          '"{name}" एक्टिव पाइपलाइन से हट जाएगी। बाद में लीड को आगे बढ़ाकर या एडिट करके इसे वापस पाइपलाइन में लाया जा सकता है।',
+      'kanbanMarkLost': 'लॉस्ट मार्क करें',
+      'kanbanLeadMarkedLost': 'लीड को लॉस्ट मार्क कर दिया गया',
+      'kanbanFailed': 'नहीं हो सका: {e}',
+      'kanbanFieldName': 'नाम *',
+      'kanbanFieldPhone': 'फ़ोन *',
+      'kanbanFieldEmail': 'ईमेल',
+      'kanbanFieldSource': 'सोर्स',
+      'kanbanFieldInterest': 'प्रॉपर्टी में रुचि',
+      'kanbanFieldLocation': 'पसंदीदा जगह',
+      'kanbanFieldAddress': 'पता',
+      'kanbanFieldBudgetMin': 'बजट न्यूनतम (₹)',
+      'kanbanFieldBudgetMax': 'बजट अधिकतम (₹)',
+      'kanbanNameRequired': 'नाम ज़रूरी है',
+      'kanbanValidPhone': 'सही फ़ोन नंबर डालें',
+      'kanbanValidEmail': 'सही ईमेल डालें',
+      'kanbanSaving': 'सेव हो रहा है…',
+      'kanbanSaveChanges': 'बदलाव सेव करें',
+      'kanbanLeadUpdated': 'लीड अपडेट हो गई',
+      'kanbanSavedOnDevice':
+          'इस डिवाइस पर सेव हो गया — ऑनलाइन आने पर सिंक हो जाएगा',
+      'kanbanCouldNotSave': 'सेव नहीं हो सका: {e}',
+      'kanbanUpTo': '{amount} तक',
     },
   };
 }

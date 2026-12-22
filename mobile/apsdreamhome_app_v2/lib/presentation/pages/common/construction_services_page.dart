@@ -151,17 +151,29 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
       padding: const EdgeInsets.fromLTRB(20, 40, 20, 30),
       child: Column(
         children: [
-          GestureDetector(
-            onTap: () => context.pop(),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Tooltip(
+              message: 'Back',
+              child: GestureDetector(
+                onTap: () => context.pop(),
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.arrow_back,
+                    color: Colors.white,
+                    size: 22,
+                  ),
                 ),
-                child: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
               ),
             ),
           ),

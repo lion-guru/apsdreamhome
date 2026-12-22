@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../widgets/app_widgets.dart';
@@ -21,7 +22,7 @@ class AgentSalaryPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Salary'),
+        title: Text(AppLocalizations.of(context).agentSalaryTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => context.pop(),
@@ -39,12 +40,12 @@ class AgentSalaryPage extends ConsumerWidget {
         child: salaryAsync.when(
           data: (data) => (data['is_salaried'] != true)
               ? ListView(
-                  children: const [
+                  children: [
                     Padding(
-                      padding: EdgeInsets.all(48),
+                      padding: const EdgeInsets.all(48),
                       child: Center(
-                          child: Text(
-                              'You are on a commission-only plan. Your fixed salary will appear here if HR moves you to salary.')),
+                          child: Text(AppLocalizations.of(context)
+                              .agentSalaryCommissionOnly)),
                     ),
                   ],
                 )
@@ -81,6 +82,7 @@ class _StructureCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GlassCard(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -88,17 +90,20 @@ class _StructureCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Active Structure',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(l10n.agentSalaryActiveStructure,
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
-            _row('Basic salary', _money(structure['basic_salary'])),
-            _row('HRA', _money(structure['hra'])),
-            _row('TA/DA', _money(structure['ta_da'])),
-            _row('Other allowance', _money(structure['other_allowance'])),
+            _row(l10n.agentSalaryBasic, _money(structure['basic_salary'])),
+            _row(l10n.agentSalaryHra, _money(structure['hra'])),
+            _row(l10n.agentSalaryTaDa, _money(structure['ta_da'])),
+            _row(l10n.agentSalaryOtherAllowance,
+                _money(structure['other_allowance'])),
             _row(
-                'Incentive',
+                l10n.agentSalaryIncentive,
                 '${structure['incentive_type'] ?? ''} ${structure['incentive_value'] ?? ''}'),
-            _row('Effective from', '${structure['effective_from'] ?? ''}'),
+            _row(l10n.agentSalaryEffectiveFrom,
+                '${structure['effective_from'] ?? ''}'),
           ],
         ),
       ),
@@ -112,6 +117,7 @@ class _PayrollCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GlassCard(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -119,17 +125,19 @@ class _PayrollCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text("This Month's Payroll",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(l10n.agentSalaryThisMonthPayroll,
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
-            _row('Fixed gross', _money(payroll['gross_fixed'], decimals: true)),
-            _row('Plots sold', '${payroll['plots_sold'] ?? 0}'),
-            _row('Sale incentive',
+            _row(l10n.agentSalaryFixedGross,
+                _money(payroll['gross_fixed'], decimals: true)),
+            _row(l10n.agentSalaryPlotsSold, '${payroll['plots_sold'] ?? 0}'),
+            _row(l10n.agentSalarySaleIncentive,
                 _money(payroll['total_incentive'], decimals: true)),
-            _row('TDS deducted',
+            _row(l10n.agentSalaryTdsDeducted,
                 _money(payroll['tds_deducted'], decimals: true)),
             const Divider(),
-            _row('Net payable',
+            _row(l10n.agentSalaryNetPayable,
                 _money(payroll['net_payable'], decimals: true),
                 bold: true),
           ],

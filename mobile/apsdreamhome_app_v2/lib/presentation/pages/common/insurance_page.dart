@@ -78,20 +78,28 @@ class InsurancePage extends StatelessWidget {
   Widget _buildHeader(BuildContext context) {
     return Column(
       children: [
-        GestureDetector(
-          onTap: () => context.pop(),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(
-                Icons.arrow_back,
-                color: AppTheme.primaryColor,
-                size: 22,
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Tooltip(
+            message: 'Back',
+            child: GestureDetector(
+              onTap: () => context.pop(),
+              child: Container(
+                constraints: const BoxConstraints(
+                  minWidth: 48,
+                  minHeight: 48,
+                ),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.arrow_back,
+                  color: AppTheme.primaryColor,
+                  size: 22,
+                ),
               ),
             ),
           ),

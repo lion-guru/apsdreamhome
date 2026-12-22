@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/lead_repository.dart';
 import '../../../data/models/lead_model_extended.dart';
@@ -22,12 +23,12 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
   late TabController _tabController;
 
   static const _stages = [
-    {'key': 'new', 'label': 'New', 'icon': Icons.fiber_new, 'color': AppTheme.infoColor},
-    {'key': 'contacted', 'label': 'Contacted', 'icon': Icons.phone, 'color': AppTheme.warningColor},
-    {'key': 'qualified', 'label': 'Qualified', 'icon': Icons.verified, 'color': AppTheme.primaryColor},
-    {'key': 'viewing', 'label': 'Viewing', 'icon': Icons.visibility, 'color': Colors.purple},
-    {'key': 'negotiation', 'label': 'Negotiation', 'icon': Icons.handshake, 'color': AppTheme.accentColor},
-    {'key': 'converted', 'label': 'Won', 'icon': Icons.check_circle, 'color': AppTheme.successColor},
+    {'key': 'new', 'icon': Icons.fiber_new, 'color': AppTheme.infoColor},
+    {'key': 'contacted', 'icon': Icons.phone, 'color': AppTheme.warningColor},
+    {'key': 'qualified', 'icon': Icons.verified, 'color': AppTheme.primaryColor},
+    {'key': 'viewing', 'icon': Icons.visibility, 'color': Colors.purple},
+    {'key': 'negotiation', 'icon': Icons.handshake, 'color': AppTheme.accentColor},
+    {'key': 'converted', 'icon': Icons.check_circle, 'color': AppTheme.successColor},
   ];
 
   @override
@@ -44,9 +45,10 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Lead Board'),
+        title: Text(l10n.agentDashLeadBoard),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         bottom: TabBar(
@@ -63,7 +65,7 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
                 children: [
                   Icon(stage['icon'] as IconData, size: 16),
                   const SizedBox(width: 6),
-                  Text(stage['label'] as String, style: const TextStyle(fontSize: 12)),
+                  Text(l10n.kanbanStageLabel(stage['key'] as String), style: const TextStyle(fontSize: 12)),
                 ],
               ),
             );
@@ -80,12 +82,14 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
         onPressed: () => context.push('/agent/leads/create'),
         backgroundColor: AppTheme.primaryColor,
         icon: const Icon(Icons.person_add, color: Colors.white),
-        label: const Text('Add Lead', style: TextStyle(color: Colors.white)),
+        label: Text(l10n.agentDashAddLead,
+            style: const TextStyle(color: Colors.white)),
       ),
     );
   }
 
   Widget _buildStageView(String stage, Color stageColor) {
+    final l10n = AppLocalizations.of(context);
     final leadRepo = ref.watch(leadRepositoryProvider);
 
     return FutureBuilder<List<LeadModel>>(
@@ -119,8 +123,8 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
 
         if (leads.isEmpty) {
           return AppWidgets.emptyState(
-            title: 'No leads in this stage',
-            subtitle: 'Leads will appear here as they progress',
+            title: l10n.kanbanEmptyTitle,
+            subtitle: l10n.kanbanEmptyHint,
             icon: stageColor == AppTheme.successColor
                 ? Icons.celebration
                 : Icons.inbox_outlined,
@@ -145,7 +149,7 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '${leads.length} lead${leads.length != 1 ? 's' : ''}',
+                    l10n.kanbanLeadCount(leads.length),
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       color: stageColor,
@@ -153,7 +157,7 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
                   ),
                   const Spacer(),
                   Text(
-                    'Drag to reorder',
+                    l10n.kanbanDragToReorder,
                     style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
                   ),
                 ],
@@ -341,6 +345,7 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
   }
 
   void _showLeadActions(BuildContext context, LeadModel lead) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
       builder: (context) => SafeArea(
@@ -349,7 +354,7 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
           children: [
             ListTile(
               leading: const Icon(Icons.edit),
-              title: const Text('Edit Lead'),
+              title: Text(l10n.kanbanEditLead),
               onTap: () {
                 Navigator.pop(context);
                 _showEditLeadSheet(context, lead);
@@ -357,7 +362,7 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
             ),
             ListTile(
               leading: const Icon(Icons.phone),
-              title: const Text('Call Lead'),
+              title: Text(l10n.kanbanCallLead),
               onTap: () {
                 Navigator.pop(context);
                 _callLead(context, lead);
@@ -365,7 +370,7 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
             ),
             ListTile(
               leading: const Icon(Icons.message),
-              title: const Text('Send Message'),
+              title: Text(l10n.kanbanSendMessage),
               onTap: () {
                 Navigator.pop(context);
                 _smsLead(context, lead);
@@ -373,7 +378,7 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
             ),
             ListTile(
               leading: const Icon(Icons.arrow_forward, color: AppTheme.successColor),
-              title: const Text('Advance Stage', style: TextStyle(color: AppTheme.successColor)),
+              title: Text(l10n.kanbanAdvanceStage, style: const TextStyle(color: AppTheme.successColor)),
               onTap: () {
                 Navigator.pop(context);
                 _showAdvanceStageDialog(context, lead);
@@ -381,7 +386,7 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
             ),
             ListTile(
               leading: const Icon(Icons.close, color: AppTheme.errorColor),
-              title: const Text('Mark as Lost', style: TextStyle(color: AppTheme.errorColor)),
+              title: Text(l10n.kanbanMarkAsLost, style: const TextStyle(color: AppTheme.errorColor)),
               onTap: () {
                 Navigator.pop(context);
                 _confirmMarkLost(context, lead);
@@ -394,25 +399,30 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
   }
 
   void _showAdvanceStageDialog(BuildContext context, LeadModel lead) {
+    final l10n = AppLocalizations.of(context);
     final stages = ['new', 'contacted', 'qualified', 'viewing', 'negotiation', 'converted'];
     final currentIndex = stages.indexOf(lead.status ?? 'new');
 
     if (currentIndex >= stages.length - 1) {
-      AppWidgets.showSuccessSnackBar(context, 'Lead is already at final stage');
+      AppWidgets.showSuccessSnackBar(context, l10n.kanbanAlreadyFinalStage);
       return;
     }
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Advance Lead Stage'),
+        title: Text(l10n.kanbanAdvanceTitle),
         content: Text(
-          'Move "${lead.name}" from "${stages[currentIndex]}" to "${stages[currentIndex + 1]}"?',
+          l10n.kanbanMoveConfirm(
+            lead.name,
+            l10n.kanbanStageLabel(stages[currentIndex]),
+            l10n.kanbanStageLabel(stages[currentIndex + 1]),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -425,15 +435,16 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
                 if (!context.mounted) return;
                 AppWidgets.showSuccessSnackBar(
                   context,
-                  'Lead advanced to ${stages[currentIndex + 1]}',
+                  l10n.kanbanAdvancedTo(
+                      l10n.kanbanStageLabel(stages[currentIndex + 1])),
                 );
                 setState(() {});
               } catch (e) {
                 if (!context.mounted) return;
-                AppWidgets.showErrorSnackBar(context, 'Failed: $e');
+                AppWidgets.showErrorSnackBar(context, l10n.kanbanFailed('$e'));
               }
             },
-            child: const Text('Advance'),
+            child: Text(l10n.kanbanAdvance),
           ),
         ],
       ),
@@ -443,7 +454,8 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
   void _callLead(BuildContext context, LeadModel lead) {
     final phone = lead.phone.trim();
     if (phone.isEmpty) {
-      AppWidgets.showErrorSnackBar(context, 'No phone number on this lead');
+      AppWidgets.showErrorSnackBar(
+          context, AppLocalizations.of(context).kanbanNoPhone);
       return;
     }
     launchUrl(Uri(scheme: 'tel', path: phone));
@@ -452,22 +464,24 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
   void _smsLead(BuildContext context, LeadModel lead) {
     final phone = lead.phone.trim();
     if (phone.isEmpty) {
-      AppWidgets.showErrorSnackBar(context, 'No phone number on this lead');
+      AppWidgets.showErrorSnackBar(
+          context, AppLocalizations.of(context).kanbanNoPhone);
       return;
     }
     launchUrl(Uri(scheme: 'sms', path: phone));
   }
 
   void _confirmMarkLost(BuildContext context, LeadModel lead) {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Mark lead as lost?'),
-        content: Text('"${lead.name}" will move out of the active pipeline. This can be undone by advancing/editing the lead later.'),
+        title: Text(l10n.kanbanMarkLostTitle),
+        content: Text(l10n.kanbanMarkLostBody(lead.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppTheme.errorColor),
@@ -476,14 +490,14 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
               try {
                 await ref.read(leadRepositoryProvider).updateLeadStatus(lead.id, 'lost');
                 if (!context.mounted) return;
-                AppWidgets.showSuccessSnackBar(context, 'Lead marked as lost');
+                AppWidgets.showSuccessSnackBar(context, l10n.kanbanLeadMarkedLost);
                 setState(() {});
               } catch (e) {
                 if (!context.mounted) return;
-                AppWidgets.showErrorSnackBar(context, 'Failed: $e');
+                AppWidgets.showErrorSnackBar(context, l10n.kanbanFailed('$e'));
               }
             },
-            child: const Text('Mark Lost'),
+            child: Text(l10n.kanbanMarkLost),
           ),
         ],
       ),
@@ -511,6 +525,7 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
+            final l10n = AppLocalizations.of(ctx);
             Widget field(TextEditingController c, String label, IconData icon, {TextInputType? keyboard, String? Function(String?)? validator}) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
@@ -550,15 +565,15 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
                 navigator.pop();
                 messenger.showSnackBar(SnackBar(
                   content: Text(result == 'saved'
-                      ? 'Lead updated'
-                      : 'Saved on this device — will sync when you are back online'),
+                      ? l10n.kanbanLeadUpdated
+                      : l10n.kanbanSavedOnDevice),
                   backgroundColor: result == 'saved' ? AppTheme.successColor : AppTheme.warningColor,
                 ));
                 setState(() {});
               } catch (e) {
                 setSheetState(() => saving = false);
                 messenger.showSnackBar(SnackBar(
-                  content: Text('Could not save: $e'),
+                  content: Text(l10n.kanbanCouldNotSave('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ));
               }
@@ -579,25 +594,25 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text('Edit Lead', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text(l10n.kanbanEditLead, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 16),
-                        field(nameCtrl, 'Name *', Icons.person,
-                            validator: (v) => (v == null || v.trim().isEmpty) ? 'Name is required' : null),
-                        field(phoneCtrl, 'Phone *', Icons.phone,
+                        field(nameCtrl, l10n.kanbanFieldName, Icons.person,
+                            validator: (v) => (v == null || v.trim().isEmpty) ? l10n.kanbanNameRequired : null),
+                        field(phoneCtrl, l10n.kanbanFieldPhone, Icons.phone,
                             keyboard: TextInputType.phone,
-                            validator: (v) => (v == null || v.trim().length < 10) ? 'Enter a valid phone number' : null),
-                        field(emailCtrl, 'Email', Icons.email,
+                            validator: (v) => (v == null || v.trim().length < 10) ? l10n.kanbanValidPhone : null),
+                        field(emailCtrl, l10n.kanbanFieldEmail, Icons.email,
                             keyboard: TextInputType.emailAddress,
-                            validator: (v) => (v != null && v.trim().isNotEmpty && !v.contains('@')) ? 'Enter a valid email' : null),
-                        field(sourceCtrl, 'Source', Icons.source),
-                        field(interestCtrl, 'Property interest', Icons.home),
-                        field(locationCtrl, 'Preferred location', Icons.location_on),
-                        field(addressCtrl, 'Address', Icons.place),
-                        field(budgetMinCtrl, 'Budget min (₹)', Icons.currency_rupee, keyboard: TextInputType.number),
-                        field(budgetMaxCtrl, 'Budget max (₹)', Icons.currency_rupee, keyboard: TextInputType.number),
+                            validator: (v) => (v != null && v.trim().isNotEmpty && !v.contains('@')) ? l10n.kanbanValidEmail : null),
+                        field(sourceCtrl, l10n.kanbanFieldSource, Icons.source),
+                        field(interestCtrl, l10n.kanbanFieldInterest, Icons.home),
+                        field(locationCtrl, l10n.kanbanFieldLocation, Icons.location_on),
+                        field(addressCtrl, l10n.kanbanFieldAddress, Icons.place),
+                        field(budgetMinCtrl, l10n.kanbanFieldBudgetMin, Icons.currency_rupee, keyboard: TextInputType.number),
+                        field(budgetMaxCtrl, l10n.kanbanFieldBudgetMax, Icons.currency_rupee, keyboard: TextInputType.number),
                         ElevatedButton(
                           onPressed: saving ? null : submit,
-                          child: Text(saving ? 'Saving…' : 'Save changes'),
+                          child: Text(saving ? l10n.kanbanSaving : l10n.kanbanSaveChanges),
                         ),
                       ],
                     ),
@@ -624,15 +639,16 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
           : '${(min / 1000).toStringAsFixed(0)} K';
       return '$minFormatted - $formatted';
     }
-    return 'Up to $formatted';
+    return AppLocalizations.current.kanbanUpTo(formatted);
   }
 
   String _timeAgo(DateTime dateTime) {
+    final l10n = AppLocalizations.current;
     final diff = DateTime.now().difference(dateTime);
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
-    return '${(diff.inDays / 7).floor()}w ago';
+    if (diff.inMinutes < 60) return l10n.minutesAgoShort(diff.inMinutes);
+    if (diff.inHours < 24) return l10n.hoursAgoShort(diff.inHours);
+    if (diff.inDays < 7) return l10n.daysAgoShort(diff.inDays);
+    return l10n.weeksAgoShort((diff.inDays / 7).floor());
   }
 
   Color _getPriorityColor(String? priority) {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../widgets/app_widgets.dart';
@@ -16,11 +17,12 @@ class AgentOffersPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final offersAsync = ref.watch(_agentOffersProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Company Offers'),
+        title: Text(l10n.assocOffersTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => context.pop(),
@@ -38,11 +40,10 @@ class AgentOffersPage extends ConsumerWidget {
         child: offersAsync.when(
           data: (offers) => offers.isEmpty
               ? ListView(
-                  children: const [
+                  children: [
                     Padding(
-                      padding: EdgeInsets.all(48),
-                      child: Center(
-                          child: Text('No live offers right now — check back soon.')),
+                      padding: const EdgeInsets.all(48),
+                      child: Center(child: Text(l10n.assocOffersNoLive)),
                     ),
                   ],
                 )
@@ -68,6 +69,7 @@ class _OfferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final target = double.tryParse('${offer['criteria_value'] ?? 0}') ?? 0;
     final progress = offer['progress'] as Map? ?? {};
     final val = double.tryParse('${progress['value'] ?? 0}') ?? 0;
@@ -76,10 +78,11 @@ class _OfferCard extends StatelessWidget {
     final achieved = offer['achieved'] == true;
     final rewardType = '${offer['reward_type'] ?? ''}';
     final rewardText = rewardType == 'commission_boost_pct'
-        ? '+${offer['reward_value']} % commission'
+        ? l10n.assocOffersCommissionBoost('${offer['reward_value']}')
         : rewardType == 'gift'
-            ? 'Gift: ${offer['reward_value']}'
-            : '₹${_inr.format(double.tryParse('${offer['reward_value'] ?? 0}') ?? 0)} bonus';
+            ? l10n.assocOffersGift('${offer['reward_value']}')
+            : l10n.assocOffersBonus(
+                _inr.format(double.tryParse('${offer['reward_value'] ?? 0}') ?? 0));
 
     return GlassCard(
       margin: const EdgeInsets.only(bottom: 12),
@@ -105,8 +108,8 @@ class _OfferCard extends StatelessWidget {
                       color: Colors.green,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Text('Achieved',
-                        style: TextStyle(color: Colors.white, fontSize: 12)),
+                    child: Text(l10n.assocAchievedLabel,
+                        style: const TextStyle(color: Colors.white, fontSize: 12)),
                   ),
               ],
             ),
@@ -117,22 +120,25 @@ class _OfferCard extends StatelessWidget {
                     style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
               ),
             const SizedBox(height: 8),
-            Text('Reward: $rewardText',
+            Text(l10n.assocOffersReward(rewardText),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             Text(
-              'Valid ${offer['starts_at'] ?? ''} → ${offer['ends_at'] ?? ''}',
+              l10n.assocOffersValid(
+                  '${offer['starts_at'] ?? ''}', '${offer['ends_at'] ?? ''}'),
               style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
             ),
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Your progress',
-                    style: TextStyle(fontSize: 12)),
+                Text(l10n.assocOffersYourProgress,
+                    style: const TextStyle(fontSize: 12)),
                 Text(
                   isCount
-                      ? '${val.toInt()} / ${target.toInt()} bookings'
-                      : '₹${_inr.format(val)} / ₹${_inr.format(target)}',
+                      ? l10n.assocOffersBookingsProgress(
+                          '${val.toInt()}', '${target.toInt()}')
+                      : l10n.assocOffersAmountProgress(
+                          _inr.format(val), _inr.format(target)),
                   style: const TextStyle(
                       fontSize: 12, fontWeight: FontWeight.bold),
                 ),

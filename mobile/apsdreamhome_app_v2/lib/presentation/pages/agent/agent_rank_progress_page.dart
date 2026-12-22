@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
@@ -30,7 +31,7 @@ class AgentRankProgressPage extends ConsumerWidget {
         data: (user) {
           if (user == null) {
             return AppWidgets.errorWidget(
-              message: 'User not found',
+              message: AppLocalizations.of(context).agentUserNotFound,
               onRetry: () => ref.refresh(currentUserDataProvider),
             );
           }
@@ -46,6 +47,7 @@ class AgentRankProgressPage extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref, dynamic user) {
+    final l10n = AppLocalizations.of(context);
     final userId = parseInt(user is Map ? (user['id'] ?? user['userId']) : user.id);
     final progressAsync =
         ref.watch(_agentRankProgressProvider((userId, endpointPath)));
@@ -79,8 +81,8 @@ class AgentRankProgressPage extends ConsumerWidget {
           ),
           SliverToBoxAdapter(
             child: AppWidgets.sectionHeader(
-              title: 'Rank Ladder',
-              subtitle: 'All commission ranks and requirements',
+              title: l10n.agentRankLadderTitle,
+              subtitle: l10n.agentRankLadderSubtitle,
               onSeeAll: () {},
             ),
           ),
@@ -92,6 +94,7 @@ class AgentRankProgressPage extends ConsumerWidget {
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
@@ -119,14 +122,14 @@ class AgentRankProgressPage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Rank Progress',
+                    l10n.assocDashRankProgress,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
                         ),
                   ),
                   Text(
-                    'Track your journey to the top',
+                    l10n.agentRankSubtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white.withValues(alpha: 0.8),
                         ),
@@ -141,6 +144,7 @@ class AgentRankProgressPage extends ConsumerWidget {
   }
 
   Widget _buildProgressContent(BuildContext context, Map<String, dynamic> progress) {
+    final l10n = AppLocalizations.of(context);
     final currentRank =
         progress['current_rank']?.toString() ?? 'Associate';
     final currentGbv = _toDouble(progress['current_gbv']);
@@ -167,8 +171,8 @@ class AgentRankProgressPage extends ConsumerWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Current Rank',
-                            style: TextStyle(
+                        Text(l10n.netCurrentRank,
+                            style: const TextStyle(
                                 color: AppTheme.textSecondaryLight, fontSize: 13)),
                         const SizedBox(height: 4),
                         Text(currentRank,
@@ -231,10 +235,10 @@ class AgentRankProgressPage extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('\u20B9${_formatCurrency(currentGbv)} earned',
+                    Text(l10n.agentRankEarned(_formatCurrency(currentGbv)),
                         style: const TextStyle(
                             color: AppTheme.textSecondaryLight, fontSize: 12)),
-                    Text('\u20B9${_formatCurrency(target)} target',
+                    Text(l10n.agentRankTarget(_formatCurrency(target)),
                         style: const TextStyle(
                             color: AppTheme.textSecondaryLight, fontSize: 12)),
                   ],
@@ -259,10 +263,9 @@ class AgentRankProgressPage extends ConsumerWidget {
                                   color: AppTheme.successColor,
                                   fontWeight: FontWeight.w800,
                                   fontSize: 15)),
-                          const TextSpan(
-                              text:
-                                  ' more GBV to reach the next rank',
-                              style: TextStyle(
+                          TextSpan(
+                              text: l10n.agentRankMoreGbv,
+                              style: const TextStyle(
                                   color: AppTheme.textSecondaryLight, fontSize: 13)),
                         ]),
                       ),
@@ -281,7 +284,7 @@ class AgentRankProgressPage extends ConsumerWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => context.push('/associate/team'),
                     icon: const Icon(Icons.groups_rounded, size: 18),
-                    label: const Text('View Team'),
+                    label: Text(l10n.agentRankViewTeam),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.primaryColor,
                       side: const BorderSide(color: Color(0xFFE0E0E0)),
@@ -305,8 +308,8 @@ class AgentRankProgressPage extends ConsumerWidget {
                       onPressed: () => context.push('/referral'),
                       icon:
                           const Icon(Icons.share_rounded, size: 18, color: Colors.white),
-                      label: const Text('Grow Network',
-                          style: TextStyle(
+                      label: Text(l10n.agentRankGrowNetwork,
+                          style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w600)),
                       style: ElevatedButton.styleFrom(
