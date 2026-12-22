@@ -30,11 +30,25 @@ class AIEmployeeController extends AdminController
         $stats = $this->service->getStats();
         $queue = $this->service->getQueue(0, 50);
 
+        // Aging signal: the queue can hold tasks for weeks unnoticed.
+        $oldestPendingDays = 0;
+        $now = time();
+        foreach ($queue as $taskRow) {
+            if (!in_array($taskRow['status'] ?? '', ['pending', 'claimed'], true)) {
+                continue;
+            }
+            $created = strtotime((string) ($taskRow['created_at'] ?? ''));
+            if ($created !== false) {
+                $oldestPendingDays = max($oldestPendingDays, (int) floor(($now - $created) / 86400));
+            }
+        }
+
         return $this->render('admin/ai_employee/index', [
             'page_title' => 'AI Employee Desk',
             'employees' => $employees,
             'stats' => $stats,
             'queue' => $queue,
+            'oldest_pending_days' => $oldestPendingDays,
         ]);
     }
 

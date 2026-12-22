@@ -18,6 +18,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
         <div class="col-md-3"><div class="card h-100 border-warning"><div class="card-body text-center">
             <h3><?= (int)($stats['pending'] ?? 0) ?></h3><small class="text-muted">Pending</small>
             <?php if (!empty($stats['awaiting_approval'])): ?><div><small class="text-warning"><?= (int)$stats['awaiting_approval'] ?> awaiting approval</small></div><?php endif; ?>
+            <?php if (!empty($oldest_pending_days)): ?><div><small class="text-danger"><i class="fas fa-hourglass-half me-1"></i>Oldest pending: <?= (int)$oldest_pending_days ?> days</small></div><?php endif; ?>
         </div></div></div>
         <div class="col-md-3"><div class="card h-100 border-success"><div class="card-body text-center">
             <h3><?= (int)($stats['done'] ?? 0) ?></h3><small class="text-muted">Done</small>
