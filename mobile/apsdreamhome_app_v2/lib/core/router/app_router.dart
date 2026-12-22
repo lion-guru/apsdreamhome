@@ -276,6 +276,7 @@ import '../../presentation/pages/admin/module_engine/admin_module_directory_page
 import '../../presentation/pages/admin/module_engine/admin_module_form_page.dart';
 import '../../presentation/pages/admin/module_engine/admin_global_search_page.dart';
 import '../../presentation/pages/admin/module_engine/admin_section_hub_page.dart';
+import '../../presentation/pages/admin/module_engine/admin_user_create_page.dart';
 
 // MLM
 import '../../presentation/pages/mlm/mlm_dashboard_page.dart';
@@ -2440,7 +2441,17 @@ isDisclaimer ||
           // Admin Module Engine: one native screen per web sidebar module,
           // plus a section hub fallback. Registry lives on the server
           // (config/admin_modules.php); the drawer resolves every entry here.
-          // Literal '/admin/modules' must come before '/admin/modules/:slug'.
+          // Literal paths must come before dynamic ones.
+          //
+          // Create User is the target of the users module's optional
+          // `create_route`; registered here as a literal before any
+          // '/admin/modules/:slug' dynamic route.
+          GoRoute(
+            path: '/admin/users/create',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: AdminUserCreatePage(),
+            ),
+          ),
           GoRoute(
             path: '/admin/modules',
             pageBuilder: (context, state) => const NoTransitionPage(

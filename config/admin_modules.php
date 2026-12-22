@@ -362,6 +362,8 @@ $modules = [
         'section' => 'hrm',
         'web_url' => '/admin/users',
         'web_prefix' => '/admin/users',
+        // The app's own create screen (service-backed), not a generic form.
+        'create_route' => '/admin/users/create',
         'source' => ['table' => 'users', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => 'deleted_at'],
         'list' => [
             'columns' => ['id', 'name', 'email', 'phone', 'role', 'status', 'is_active', 'created_at'],

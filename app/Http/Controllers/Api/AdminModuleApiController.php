@@ -1071,6 +1071,7 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
             'web_url' => $module['web_url'] ?? '',
             'read_only_reason' => $module['read_only_reason'] ?? null,
             'can_edit' => $canEdit,
+            'create_route' => $module['create_route'] ?? null,
             'list_columns' => $safe(array_values($module['list']['columns'] ?? [])),
             'detail_columns' => $safe(array_values($module['detail']['columns'] ?? [])),
             'searchable' => array_values($module['list']['search'] ?? []),

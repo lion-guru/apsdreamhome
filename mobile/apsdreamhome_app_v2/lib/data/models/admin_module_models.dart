@@ -116,6 +116,12 @@ class AdminModuleSchema {
   final Map<String, Map<String, String>> filters;
   final List<AdminModuleAction> actions;
 
+  /// Optional native route for this module's Create action, e.g.
+  /// `/admin/users/create`. When the generic module form is unavailable, the
+  /// list screen shows a Create FAB that pushes this route. Null when the API
+  /// sends nothing usable.
+  final String? createRoute;
+
   const AdminModuleSchema({
     required this.slug,
     required this.label,
@@ -127,6 +133,7 @@ class AdminModuleSchema {
     required this.filters,
     required this.actions,
     this.readOnlyReason,
+    this.createRoute,
   });
 
   factory AdminModuleSchema.fromJson(Map<String, dynamic> json) {
@@ -155,6 +162,7 @@ class AdminModuleSchema {
           .whereType<Map<String, dynamic>>()
           .map(AdminModuleAction.fromJson)
           .toList(),
+      createRoute: _adminRouteOrNull(json['create_route']),
     );
   }
 
@@ -298,6 +306,31 @@ int? _adminIntOrNull(dynamic raw) {
   if (raw == null) return null;
   if (raw is num) return raw.toInt();
   return int.tryParse(raw.toString());
+}
+
+/// A route path is only usable when it is a non-empty absolute path. Anything
+/// else (null, empty, relative, non-string) degrades to null so the UI hides
+/// the entry point instead of pushing a broken route.
+String? _adminRouteOrNull(dynamic raw) {
+  if (raw is! String) return null;
+  final route = raw.trim();
+  if (route.isEmpty || !route.startsWith('/')) return null;
+  return route;
+}
+
+/// One role choice for the admin Create User screen
+/// (`GET /admin/users/roles` -> `data.roles[]`).
+class AdminUserRole {
+  final String value;
+  final String label;
+
+  const AdminUserRole({required this.value, required this.label});
+
+  factory AdminUserRole.fromJson(Map<String, dynamic> json) {
+    final value = (json['value'] ?? '').toString().trim();
+    final label = (json['label'] ?? '').toString().trim();
+    return AdminUserRole(value: value, label: label.isEmpty ? value : label);
+  }
 }
 
 /// Turns a snake_case API key into a readable label ("approval_status" ->

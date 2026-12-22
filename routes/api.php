@@ -1409,6 +1409,8 @@ $router->get('/api/v2/mobile/crm/team-performance', 'Api\CRMController@dashboard
 // Admin Module Engine - data-driven native screens for the web admin sidebar.
 // Registry: config/admin_modules.php (code-owned). Admin-role gate + per-module
 // sidebar RBAC inside the controller.
+$router->get("$adminMobilePrefix/users/roles", 'Api\MobileAdminUsersApiController@getRoles')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post("$adminMobilePrefix/users", 'Api\MobileAdminUsersApiController@createUser')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post("$adminMobilePrefix/module/{slug}/{id}/action/{action}", 'Api\AdminModuleApiController@action')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post("$adminMobilePrefix/module/{slug}/{id}", 'Api\AdminModuleApiController@update')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post("$adminMobilePrefix/module/{slug}", 'Api\AdminModuleApiController@create')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:apsdreamhome_app_v2/core/services/admin_menu_service.dart';
 import 'package:apsdreamhome_app_v2/data/models/admin_module_models.dart';
@@ -12,6 +13,7 @@ import 'package:apsdreamhome_app_v2/presentation/pages/admin/module_engine/admin
 import 'package:apsdreamhome_app_v2/presentation/pages/admin/module_engine/admin_global_search_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/admin/module_engine/admin_module_list_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/admin/module_engine/admin_section_hub_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/admin/module_engine/admin_user_create_page.dart';
 
 class FakeModuleService extends AdminModuleService {
   AdminModuleListResult? listResult;
@@ -119,6 +121,36 @@ class FakeModuleService extends AdminModuleService {
     actionsRun.add('$actionKey=$value');
     return actionResult;
   }
+
+  // ─── Create User screen (admin users module) ───
+
+  /// Roles served by [fetchUserRoles]; null = empty list.
+  List<AdminUserRole>? userRoles;
+  Object? rolesError;
+  int rolesCalls = 0;
+
+  Object? createUserError;
+  final List<Map<String, dynamic>> createdUsers = [];
+  Map<String, dynamic> createUserResponse = {
+    'success': true,
+    'message': 'User created',
+    'data': {'id': 12, 'name': 'Full Name', 'role': 'customer'},
+  };
+
+  @override
+  Future<List<AdminUserRole>> fetchUserRoles() async {
+    rolesCalls++;
+    if (rolesError != null) throw rolesError!;
+    return userRoles ?? const [];
+  }
+
+  @override
+  Future<Map<String, dynamic>> createAdminUser(
+      Map<String, dynamic> payload) async {
+    if (createUserError != null) throw createUserError!;
+    createdUsers.add(payload);
+    return createUserResponse;
+  }
 }
 
 class FakeMenuService extends AdminMenuService {
@@ -135,6 +167,7 @@ AdminModuleSchema schema({
   Map<String, Map<String, String>> filters = const {},
   List<AdminModuleAction> actions = const [],
   String? readOnlyReason,
+  String? createRoute,
 }) =>
     AdminModuleSchema(
       slug: 'demo',
@@ -147,6 +180,7 @@ AdminModuleSchema schema({
       searchable: const ['name'],
       filters: filters,
       actions: actions,
+      createRoute: createRoute,
     );
 
 /// FAQs-style descriptor covering every field type the form must render.
@@ -939,5 +973,291 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Server says no'), findsOneWidget);
+  });
+
+  // ─── Schema create_route ───
+
+  test('schema parses create_route and degrades unusable values to null', () {
+    expect(
+      AdminModuleSchema.fromJson({'create_route': '/admin/users/create'})
+          .createRoute,
+      '/admin/users/create',
+    );
+    expect(AdminModuleSchema.fromJson(const {}).createRoute, isNull);
+    expect(AdminModuleSchema.fromJson({'create_route': ''}).createRoute, isNull);
+    expect(AdminModuleSchema.fromJson({'create_route': 42}).createRoute, isNull);
+    expect(
+      AdminModuleSchema.fromJson({'create_route': 'admin/users/create'})
+          .createRoute,
+      isNull,
+    );
+  });
+
+  // ─── List Create FAB via create_route ───
+
+  AdminModuleListResult oneRowList({String? createRoute}) =>
+      AdminModuleListResult(
+        schema: schema(createRoute: createRoute),
+        rows: [
+          {'id': 1, 'name': 'Sanjay Bansal', 'status': 'active'},
+        ],
+        page: 1,
+        pages: 1,
+        total: 1,
+      );
+
+  testWidgets(
+      'list shows the Create FAB for a schema create_route and reloads after a true pop',
+      (tester) async {
+    final fake = FakeModuleService()
+      ..listResult = oneRowList(createRoute: '/admin/users/create');
+    // No form descriptor: the create_route is the only create entry point.
+    final router = GoRouter(
+      initialLocation: '/admin/modules/users',
+      routes: [
+        GoRoute(
+          path: '/admin/modules/:slug',
+          builder: (context, state) => Scaffold(
+            body: AdminModuleListPage(
+              slug: state.pathParameters['slug'] ?? '',
+              service: fake,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/admin/users/create',
+          builder: (context, state) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => context.pop(true),
+                child: const Text('finish create'),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(find.text('finish create'), findsOneWidget);
+
+    await tester.tap(find.text('finish create'));
+    await tester.pumpAndSettle();
+    expect(fake.listCalls, 2); // the list reloaded after create returned true
+  });
+
+  testWidgets('list hides the Create FAB when there is no form and no create_route',
+      (tester) async {
+    final fake = FakeModuleService()..listResult = oneRowList();
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: AdminModuleListPage(slug: 'demo', service: fake)),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(fake.formCalls, 1);
+  });
+
+  // ─── Admin Create User screen ───
+
+  Future<void> pumpCreateUser(
+    WidgetTester tester,
+    FakeModuleService fake, {
+    List<bool?>? popResults,
+  }) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => Center(
+            child: ElevatedButton(
+              onPressed: () async {
+                final result = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        Scaffold(body: AdminUserCreatePage(service: fake)),
+                  ),
+                );
+                popResults?.add(result);
+              },
+              child: const Text('open create user'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open create user'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> fillCreateUserForm(
+    WidgetTester tester, {
+    String role = 'Customer',
+    String name = 'Full Name',
+    String email = 'a@b.com',
+    String phone = '9876543210',
+    String password = 'secret123',
+    String city = '',
+  }) async {
+    await tester.tap(find.byKey(const ValueKey('field-role')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(role).last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('field-name')), name);
+    await tester.enterText(find.byKey(const ValueKey('field-email')), email);
+    await tester.enterText(find.byKey(const ValueKey('field-phone')), phone);
+    await tester.enterText(
+        find.byKey(const ValueKey('field-password')), password);
+    if (city.isNotEmpty) {
+      await tester.enterText(find.byKey(const ValueKey('field-city')), city);
+    }
+    await tester.pump();
+  }
+
+  group('admin create user page', () {
+    testWidgets('renders the roles served by the API', (tester) async {
+      final fake = FakeModuleService()
+        ..userRoles = const [
+          AdminUserRole(value: 'customer', label: 'Customer'),
+          AdminUserRole(value: 'associate', label: 'Associate'),
+          AdminUserRole(value: 'agent', label: 'Agent'),
+          AdminUserRole(value: 'employee', label: 'Employee'),
+        ];
+      await pumpCreateUser(tester, fake);
+
+      expect(fake.rolesCalls, 1);
+      await tester.tap(find.byKey(const ValueKey('field-role')));
+      await tester.pumpAndSettle();
+      for (final label in const [
+        'Customer',
+        'Associate',
+        'Agent',
+        'Employee',
+      ]) {
+        expect(find.text(label), findsWidgets);
+      }
+    });
+
+    testWidgets('roles load failure shows the retry state', (tester) async {
+      final fake = FakeModuleService()..rolesError = Exception('offline');
+      await pumpCreateUser(tester, fake);
+
+      expect(find.textContaining('Load nahi hua'), findsOneWidget);
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(fake.rolesCalls, 2);
+    });
+
+    testWidgets('submits the contract payload and pops true', (tester) async {
+      final fake = FakeModuleService()
+        ..userRoles = const [
+          AdminUserRole(value: 'customer', label: 'Customer'),
+          AdminUserRole(value: 'agent', label: 'Agent'),
+        ];
+      final pops = <bool?>[];
+      await pumpCreateUser(tester, fake, popResults: pops);
+
+      await fillCreateUserForm(
+        tester,
+        role: 'Agent',
+        city: 'Gorakhpur',
+      );
+      await tester.tap(find.byKey(const ValueKey('submit-user')));
+      await tester.pumpAndSettle();
+
+      expect(fake.createdUsers, hasLength(1));
+      expect(fake.createdUsers.single, {
+        'role': 'agent',
+        'name': 'Full Name',
+        'email': 'a@b.com',
+        'phone': '9876543210',
+        'password': 'secret123',
+        'city': 'Gorakhpur',
+      });
+      expect(pops, [true]);
+      expect(find.text('User created'), findsOneWidget); // green snackbar
+      // Let the snackbar timer expire so the test ends with no pending timers.
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('validation blocks empty required fields', (tester) async {
+      final fake = FakeModuleService()
+        ..userRoles = const [
+          AdminUserRole(value: 'customer', label: 'Customer'),
+        ];
+      await pumpCreateUser(tester, fake);
+
+      await tester.ensureVisible(find.byKey(const ValueKey('submit-user')));
+      await tester.tap(find.byKey(const ValueKey('submit-user')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Role is required'), findsOneWidget);
+      expect(find.text('Name is required'), findsOneWidget);
+      expect(find.text('Email is required'), findsOneWidget);
+      expect(find.text('Phone is required'), findsOneWidget);
+      expect(find.text('Password is required'), findsOneWidget);
+      expect(fake.createdUsers, isEmpty);
+    });
+
+    testWidgets('rejects a short password and a non-10-digit phone',
+        (tester) async {
+      final fake = FakeModuleService()
+        ..userRoles = const [
+          AdminUserRole(value: 'customer', label: 'Customer'),
+        ];
+      await pumpCreateUser(tester, fake);
+
+      await fillCreateUserForm(tester, phone: '12345', password: '123');
+      await tester.tap(find.byKey(const ValueKey('submit-user')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Phone must be 10 digits'), findsOneWidget);
+      expect(
+        find.text('Password must be at least 6 characters'),
+        findsOneWidget,
+      );
+      expect(fake.createdUsers, isEmpty);
+    });
+
+    testWidgets('shows the password strength hint while typing',
+        (tester) async {
+      final fake = FakeModuleService()
+        ..userRoles = const [
+          AdminUserRole(value: 'customer', label: 'Customer'),
+        ];
+      await pumpCreateUser(tester, fake);
+
+      await tester.enterText(
+          find.byKey(const ValueKey('field-password')), 'abc123');
+      await tester.pump();
+
+      expect(find.textContaining('Strength: Weak'), findsOneWidget);
+    });
+
+    testWidgets('shows the server error when create is rejected',
+        (tester) async {
+      final fake = FakeModuleService()
+        ..userRoles = const [
+          AdminUserRole(value: 'customer', label: 'Customer'),
+        ]
+        ..createUserError =
+            const AdminModuleFormException('Phone already registered');
+      await pumpCreateUser(tester, fake);
+
+      await fillCreateUserForm(tester);
+      await tester.tap(find.byKey(const ValueKey('submit-user')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Phone already registered'), findsOneWidget);
+      // Still on the form - nothing popped.
+      expect(find.byKey(const ValueKey('submit-user')), findsOneWidget);
+      expect(fake.createdUsers, isEmpty);
+    });
   });
 }

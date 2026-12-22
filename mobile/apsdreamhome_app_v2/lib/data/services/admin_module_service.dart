@@ -181,6 +181,51 @@ class AdminModuleService {
     }
   }
 
+  /// Role options for the admin Create User screen
+  /// (`GET /admin/users/roles`).
+  Future<List<AdminUserRole>> fetchUserRoles() async {
+    AppConstants.initBaseUrl();
+    final res = await ApiService().get('/admin/users/roles');
+    if (res['success'] != true) {
+      throw Exception(res['error']?.toString() ?? 'Roles load nahi hue');
+    }
+    final data = res['data'];
+    final rawRoles = data is Map ? data['roles'] : data;
+    return (rawRoles is List ? rawRoles : const [])
+        .whereType<Map<String, dynamic>>()
+        .map(AdminUserRole.fromJson)
+        .where((role) => role.value.isNotEmpty)
+        .toList();
+  }
+
+  /// Creates one admin-panel user (`POST /admin/users`).
+  ///
+  /// The API answers 400 with `{success:false, error}` and 403 when the
+  /// current role is not permitted; both surface as
+  /// [AdminModuleFormException] so the page can show the server message.
+  Future<Map<String, dynamic>> createAdminUser(
+    Map<String, dynamic> payload,
+  ) async {
+    AppConstants.initBaseUrl();
+    try {
+      final res = await ApiService().post('/admin/users', data: payload);
+      if (res['success'] != true) {
+        throw AdminModuleFormException(
+          res['error']?.toString() ??
+              res['message']?.toString() ??
+              'User create nahi hua',
+        );
+      }
+      return res;
+    } on AdminModuleFormException {
+      rethrow;
+    } on ValidationFailure catch (f) {
+      throw AdminModuleFormException(f.message, fieldErrors: f.fieldErrors);
+    } on Failure catch (f) {
+      throw AdminModuleFormException(f.message);
+    }
+  }
+
   static Map<String, String> _parseFieldErrors(dynamic raw) {
     if (raw is! Map) return const {};
     final out = <String, String>{};

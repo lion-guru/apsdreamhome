@@ -43,6 +43,10 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
   /// Create/edit descriptor for this module. Fetched once per screen (after
   /// the first list load): it decides whether the Create FAB exists at all.
   AdminModuleForm? _form;
+
+  /// True once the form fetch succeeded or failed - before that we cannot
+  /// tell whether a `create_route` FAB should show (avoids a FAB flash).
+  bool _formResolved = false;
   bool _formRequested = false;
 
   /// Monotonic request id: only the latest in-flight load may apply its
@@ -112,19 +116,37 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
     });
   }
 
-  /// Fetch the form descriptor once. Failure just hides Create - the list
-  /// itself must never break because the form endpoint is unavailable.
+  /// Fetch the form descriptor once. Failure just hides the generic Create -
+  /// the list itself must never break because the form endpoint is
+  /// unavailable (a schema `create_route` can still offer Create).
   Future<void> _loadForm() async {
     try {
       final form = await _service.fetchForm(widget.slug);
       if (!mounted) return;
-      setState(() => _form = form);
-    } catch (_) {}
+      setState(() {
+        _form = form;
+        _formResolved = true;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _formResolved = true);
+    }
   }
 
+  String get _createRoute => (_result?.schema.createRoute ?? '').trim();
+
+  /// The generic module form wins when it allows create; otherwise a schema
+  /// `create_route` (a bespoke native screen) is the create entry point.
+  bool get _showCreateFab =>
+      _form?.canCreate == true ||
+      (_formResolved && _form == null && _createRoute.isNotEmpty);
+
   Future<void> _openCreate() async {
-    final created =
-        await context.push<bool>('/admin/modules/${widget.slug}/create');
+    final route = _form?.canCreate == true
+        ? '/admin/modules/${widget.slug}/create'
+        : _createRoute;
+    if (route.isEmpty) return;
+    final created = await context.push<bool>(route);
     if (created == true && mounted) await _load();
   }
 
@@ -367,7 +389,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
           child: Stack(
             children: [
               _body(),
-              if (_form?.canCreate == true)
+              if (_showCreateFab)
                 Positioned(
                   right: 16,
                   bottom: 16,
@@ -418,7 +440,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
             4,
             16,
             // Leave room for the Create FAB so it never covers the last row.
-            _form?.canCreate == true ? 88 : 10,
+            _showCreateFab ? 88 : 10,
           ),
           itemCount: result.rows.length + (result.pages > 1 ? 1 : 0),
           itemBuilder: (context, index) {
