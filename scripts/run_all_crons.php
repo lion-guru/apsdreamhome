@@ -80,6 +80,9 @@
  *    64. Site Visit SLA Escalation (unassigned open visits waiting >30 min ->
  *        one in-app admin bell per visit per 12h + sla_escalated event;
  *        in-app only, no customer contact, no money; dry-run unless --live)
+ *    65. Inquiry SLA Follow-up (open inquiries past crm_sla_response_hours ->
+ *        one in-app admin bell per inquiry per 24h; no email/SMS, no money;
+ *        dry-run unless --live)
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -236,6 +239,7 @@ if ($statusOnly || $dryRun) {
         echo "   63. Lead Auto-Assignment Sweep (dry-run unless --live)" . PHP_EOL;
         echo "   61. SMS Queue Processor (dry unless --live; drains sms_queue, bounded 50/run)" . PHP_EOL;
         echo "   64. Site Visit SLA Escalation (unassigned >30 min -> admin bell; dry-run unless --live)" . PHP_EOL;
+        echo "   65. Inquiry SLA Follow-up (open inquiries past SLA -> admin bell; dry-run unless --live)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -1117,6 +1121,30 @@ $runScriptTask('EMI Offer Revocation (dry-run unless --live)', 'cron_emi_offer_r
         } catch (\Throwable $e) {
             echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
             $errors[] = 'site_visit_sla: ' . $e->getMessage();
+        }
+        echo PHP_EOL;
+
+        // 65. INQUIRY SLA FOLLOW-UP (operational only). Open inquiries older
+        //     than crm_sla_response_hours get one in-app admin bell per
+        //     inquiry per 24h (suppression via existing notifications rows -
+        //     no schema change). In-app only: no email/SMS/WhatsApp, no money.
+        //     Dry-run unless --live, like every notifying task here.
+        $taskNum++;
+        echo "===============================================================" . PHP_EOL;
+        echo "{$taskNum}  Inquiry SLA Follow-up (open inquiries past SLA)" . PHP_EOL;
+        echo "===============================================================" . PHP_EOL;
+        try {
+            $inqLive = in_array('--live', $argv, true);
+            $inqSvc = new \App\Services\CRM\InquiryFollowupService($pdo);
+            $inq = $inqSvc->escalateStale($tenantId, null, !$inqLive);
+            $log['inquiry_sla'] = $inq;
+            echo ($inqLive ? "  [OK] " : "  [INFO] ")
+                . "inquiry SLA: found {$inq['found']}, escalated {$inq['escalated']}, "
+                . "already-recent {$inq['already_recent']}"
+                . ($inqLive ? '' : ' (dry-run - pass --live to notify)') . PHP_EOL;
+        } catch (\Throwable $e) {
+            echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
+            $errors[] = 'inquiry_sla: ' . $e->getMessage();
         }
         echo PHP_EOL;
     }
