@@ -402,17 +402,10 @@ class EMIStatementService
         $ts = $dateStr !== '' ? strtotime(substr($dateStr, 0, 10)) : 0;
         $days = $ts ? (int)floor((time() - $ts) / 86400) : 0;
 
-        if ($days <= 365) {
-            $pct = 25;
-        } elseif ($days <= 730) {
-            $pct = 20;
-        } elseif ($days <= 1095) {
-            $pct = 15;
-        } elseif ($days <= 1825) {
-            $pct = 10;
-        } else {
-            $pct = 5;
-        }
+        // Single source of truth: the tiers live in service_configs and can be
+        // changed from the dashboard (CancellationPolicyService).
+        $policySvc = new CancellationPolicyService($this->db);
+        $pct = $policySvc->percentForDays($days);
 
         $deduction = round($plotPrice * $pct / 100, 2);
         $refund = max(0.0, round($paid - $deduction, 2));
@@ -437,13 +430,7 @@ class EMIStatementService
             'refund_estimate' => $refund,
             'non_refundable_token' => round($tokenStandard > 0 ? $tokenStandard : $bookingAmountPaid, 2),
             'booking_amount_paid' => round($bookingAmountPaid, 2),
-            'slab_table' => [
-                ['Within 1 year', 25],
-                ['1 - 2 years', 20],
-                ['2 - 3 years', 15],
-                ['3 - 5 years', 10],
-                ['More than 5 years', 5],
-            ],
+            'slab_table' => $policySvc->slabTable(),
             'note' => 'Estimate only (deed slab on consideration). The booking token is non-refundable; a higher amount paid at booking is adjusted against the plot price. Final settlement is approved by the management.',
         ];
     }

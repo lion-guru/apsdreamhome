@@ -22,11 +22,13 @@ $statusCls = ['cancelled' => 'danger', 'pending' => 'secondary'];
                         <tr><th scope="col">Booking age</th><th scope="col">Deduction on plot value</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td>Within 1 year</td><td class="fw-bold text-danger">25%</td></tr>
-                        <tr><td>1 - 2 years</td><td class="fw-bold">20%</td></tr>
-                        <tr><td>2 - 3 years</td><td class="fw-bold">15%</td></tr>
-                        <tr><td>3 - 5 years</td><td class="fw-bold">10%</td></tr>
-                        <tr><td>More than 5 years</td><td class="fw-bold text-success">5%</td></tr>
+                        <?php foreach (($slab_tiers ?? []) as $tier): ?>
+                            <?php $tierPct = (int)($tier[1] ?? 0); ?>
+                            <tr>
+                                <td><?= htmlspecialchars((string)($tier[0] ?? '')) ?></td>
+                                <td class="fw-bold <?= $tierPct > 15 ? 'text-danger' : ($tierPct > 5 ? '' : 'text-success') ?>"><?= $tierPct ?>%</td>
+                            </tr>
+                        <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
@@ -122,6 +124,12 @@ $statusCls = ['cancelled' => 'danger', 'pending' => 'secondary'];
                     </div>
                 <?php elseif ($isCancelled): ?>
                     <span class="text-muted small">Already cancelled</span>
+                <?php endif; ?>
+                <?php if ($isCancelled): ?>
+                    <a class="btn btn-sm btn-outline-secondary mt-2" target="_blank"
+                       href="<?= BASE_URL ?>/user/print-cancellation-deed?booking_id=<?= $bid ?>">
+                        <i class="fas fa-print me-1"></i>Print settlement deed
+                    </a>
                 <?php endif; ?>
             </div>
         </div>

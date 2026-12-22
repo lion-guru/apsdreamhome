@@ -46,10 +46,17 @@ class LegalController extends PageController
     public function cancellationPolicy()
     {
         [$cmsTitle, $pageContent] = $this->loadPageContent('cancellation-policy');
+        $slabTiers = [];
+        try {
+            $slabTiers = (new \App\Services\Finance\CancellationPolicyService())->slabTable();
+        } catch (\Throwable $e) {
+            error_log('LegalController::cancellationPolicy slab: ' . $e->getMessage());
+        }
         $data = [
             'page_title' => ($cmsTitle ?: 'Cancellation Policy') . ' - APS Dream Home',
             'page_description' => 'Cancellation policy',
             'pageContent' => $pageContent,
+            'slab_tiers' => $slabTiers,
         ];
         $this->render('pages/cancellation_policy', $data);
     }

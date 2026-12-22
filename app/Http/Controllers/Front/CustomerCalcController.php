@@ -546,11 +546,21 @@ class CustomerCalcController extends BaseController
             error_log('CustomerCalcController::cancelBooking estimate: ' . $e->getMessage());
         }
 
+        // Slab shown to the customer comes from the same policy service as
+        // the deduction estimate (single source of truth).
+        $slabTiers = [];
+        try {
+            $slabTiers = (new \App\Services\Finance\CancellationPolicyService())->slabTable();
+        } catch (\Throwable $e) {
+            error_log('CustomerCalcController::cancelBooking slab: ' . $e->getMessage());
+        }
+
         $this->render('user/calc/cancel', [
             'page_title' => 'Cancel a Booking',
             'bookings' => $bookings,
             'refund_progress' => $refundProgress,
             'cancel_estimates' => $cancelEstimates,
+            'slab_tiers' => $slabTiers,
         ]);
     }
 
@@ -597,12 +607,70 @@ class CustomerCalcController extends BaseController
      * office/associate fills it at signing. Stamp-paper use: print on
      * plain A4 first to check layout, then on stamp paper.
      */
+    /**
+     * GET /user/print-cancellation-deed?booking_id=N
+     * Print-ready cancellation & settlement deed, pre-filled for one of the
+     * customer's own bookings (blank template when no id is given).
+     */
     public function printCancellationDeed()
     {
         $this->requireCustomerLogin();
+        $userId = (int)($_SESSION['user_id'] ?? 0);
+        $bookingId = (int)($_GET['booking_id'] ?? 0);
+        $deed = [];
+
+        if ($bookingId > 0) {
+            $tid = (int) TenantContext::getId();
+            $sql = "SELECT pb.id, pb.booking_number, pb.booking_date, pb.created_at,
+                           pb.total_plot_value, pb.booking_amount,
+                           pb.customer_name, pb.customer_phone, pb.customer_address,
+                           p.plot_number, c.name AS colony_name
+                      FROM plot_bookings pb
+                      LEFT JOIN plots p ON p.id = pb.plot_id
+                      LEFT JOIN colonies c ON c.id = p.colony_id
+                     WHERE pb.id = ? AND pb.customer_id = ?";
+            $params = [$bookingId, $userId];
+            if ($tid > 1) {
+                $sql .= " AND pb.tenant_id = ?";
+                $params[] = $tid;
+            }
+            $b = $this->db->fetchOne($sql . " LIMIT 1", $params);
+            if (!$b) {
+                $_SESSION['error'] = 'Booking not found';
+                $this->redirect(BASE_URL . '/user/cancel-booking');
+                return;
+            }
+            $pay = $this->db->fetchOne(
+                "SELECT COUNT(*) AS rows_total,
+                        SUM(CASE WHEN paid_amount > 0 THEN 1 ELSE 0 END) AS rows_paid,
+                        COALESCE(SUM(paid_amount), 0) AS paid_total,
+                        MAX(CASE WHEN paid_amount > 0 THEN paid_date END) AS last_paid
+                   FROM booking_payment_schedules WHERE booking_id = ?",
+                [$bookingId]
+            ) ?: [];
+
+            $deed = [
+                'allottee_name' => (string)($b['customer_name'] ?? ''),
+                'allottee_address' => (string)($b['customer_address'] ?? ''),
+                'allottee_mobile' => (string)($b['customer_phone'] ?? ''),
+                'project_name' => (string)($b['colony_name'] ?? ''),
+                'plot_no' => (string)($b['plot_number'] ?? ''),
+                'total_plot_value' => number_format((float)($b['total_plot_value'] ?? 0), 2),
+                'token_receipt_no' => (string)($b['booking_number'] ?? ''),
+                'booking_date' => (string)($b['booking_date'] ?? $b['created_at'] ?? ''),
+                'token_amount' => number_format((float)($b['booking_amount'] ?? 0), 2),
+                'deed_date' => date('d'),
+                'deed_month' => date('F'),
+                'paid_total' => number_format((float)($pay['paid_total'] ?? 0), 2),
+                'last_payment_date' => (string)($pay['last_paid'] ?? ''),
+                'installments_paid' => (string)(int)($pay['rows_paid'] ?? 0),
+                'installments_total' => (string)(int)($pay['rows_total'] ?? 0),
+            ];
+        }
+
         $this->render('pages/legal/print_cancellation_deed', [
             'page_title' => 'Cancellation & Settlement Deed (Print)',
-            'deed_data' => [],
+            'deed_data' => $deed,
         ]);
     }
 }

@@ -26,6 +26,28 @@ $pageContent = str_replace(['<h4', '</h4>', '<h5', '</h5>', '<h6', '</h6>'], ['<
 
                 <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
                     <div class="card-body p-4 p-md-5">
+                        <?php if (!empty($slab_tiers)): ?>
+                            <div class="alert alert-warning mb-4">
+                                <strong><i class="fas fa-calculator me-1"></i> Current deduction slab (live from the system):</strong>
+                                <div class="table-responsive mt-2">
+                                    <table class="table table-sm table-bordered bg-white mb-0">
+                                        <thead><tr><th scope="col">Booking age</th><th scope="col">Deduction on plot value</th></tr></thead>
+                                        <tbody>
+                                            <?php foreach ($slab_tiers as $tier): ?>
+                                                <tr>
+                                                    <td><?= htmlspecialchars((string)($tier[0] ?? '')) ?></td>
+                                                    <td class="fw-bold"><?= (int)($tier[1] ?? 0) ?>%</td>
+                                                </tr>
+                                            <?php endforeach; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="small mt-2">
+                                    This table is live from the system. Refund = amount paid &minus; deduction (minimum 0);
+                                    the booking token is non-refundable.
+                                </div>
+                            </div>
+                        <?php endif; ?>
                         <?php if (!empty($pageContent)): ?>
                             <?= $pageContent ?>
                         <?php else: ?>

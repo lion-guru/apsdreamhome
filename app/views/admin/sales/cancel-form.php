@@ -20,17 +20,12 @@ $bookingTimestamp = $bookingDate ? strtotime($bookingDate) : 0;
 $now = time();
 $daysSinceBooking = $bookingTimestamp ? (int)floor(($now - $bookingTimestamp) / 86400) : 0;
 
-if ($daysSinceBooking <= 365) {
-    $adminDeductionPct = 25; $tierLabel = 'Within 1 Year — 25% Admin Deduction'; $tierColor = '#dc3545'; $tierIcon = 'fa-ban';
-} elseif ($daysSinceBooking <= 730) {
-    $adminDeductionPct = 20; $tierLabel = '1–2 Years — 20% Admin Deduction'; $tierColor = '#dc3545'; $tierIcon = 'fa-ban';
-} elseif ($daysSinceBooking <= 1095) {
-    $adminDeductionPct = 15; $tierLabel = '2–3 Years — 15% Admin Deduction'; $tierColor = '#ffc107'; $tierIcon = 'fa-exclamation-triangle';
-} elseif ($daysSinceBooking <= 1825) {
-    $adminDeductionPct = 10; $tierLabel = '3–5 Years — 10% Admin Deduction'; $tierColor = '#ffc107'; $tierIcon = 'fa-exclamation-triangle';
-} else {
-    $adminDeductionPct = 5; $tierLabel = 'Over 5 Years — 5% Admin Deduction'; $tierColor = '#198754'; $tierIcon = 'fa-check-circle';
-}
+// Single source of truth: the slab tiers come from CancellationPolicyService
+// (controller) so a policy change applies here too.
+$adminDeductionPct = (int)($deduction_pct ?? 25);
+$tierLabel = (string)($tier_label ?? ($adminDeductionPct . '% Admin Deduction'));
+$tierColor = $adminDeductionPct > 15 ? '#dc3545' : ($adminDeductionPct > 5 ? '#ffc107' : '#198754');
+$tierIcon = $adminDeductionPct > 15 ? 'fa-ban' : ($adminDeductionPct > 5 ? 'fa-exclamation-triangle' : 'fa-check-circle');
 $adminDeduction = round($plotPrice * $adminDeductionPct / 100, 2);
 $totalDeduction = $adminDeduction;
 $refundAmount = max(0, round($paidSoFar - $totalDeduction, 2));

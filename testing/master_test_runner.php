@@ -38,6 +38,7 @@ $suites = [
         'Rate Limit Path Tiers'    => 'php testing/unit/test_rate_limit_path.php',
         'EMI Statement Math'       => 'php testing/unit/test_emi_statement_math.php',
         'EMI Desk Permissions'     => 'php testing/unit/test_emi_permissions.php',
+        'Cancellation Slab Policy' => 'php testing/unit/test_cancellation_policy.php',
         'Interest-Free EMI Schedule' => 'php testing/unit/test_interest_free_schedule.php',
     ],
     'Integration & E2E Workflows' => [

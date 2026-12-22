@@ -535,10 +535,14 @@ class BookingLifecycleController extends AdminController
             $this->setFlash('error', 'Booking not found');
             return $this->redirect('/admin/sales/bookings');
         }
+        $ageDays = (int)floor((time() - (strtotime(substr((string)($booking['booking_date'] ?? $booking['created_at'] ?? ''), 0, 10)) ?: time())) / 86400);
+        $slab = new \App\Services\Finance\CancellationPolicyService();
         $this->render('admin/sales/cancel-form', [
             'page_title'   => 'Cancel Booking',
             'page_heading' => 'Cancel Booking — ' . htmlspecialchars((string)($booking['booking_number'] ?? '')),
             'booking'      => $booking,
+            'deduction_pct' => $slab->percentForDays($ageDays),
+            'tier_label'   => $slab->labelForDays($ageDays),
         ]);
     }
 
