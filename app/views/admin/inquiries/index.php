@@ -68,10 +68,10 @@
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body aps-cp-card-body">
         <form method="GET" class="row g-3">
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <input aria-label="Search" type="text" name="search" class="form-control" placeholder="Search by name, email, phone..." value="<?php echo htmlspecialchars($search ?? ''); ?>">
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <select aria-label="Status" name="status" class="form-select">
                     <option value="">All Status</option>
                     <option value="new" <?php echo $status === 'new' ? 'selected' : ''; ?>>New</option>
@@ -81,13 +81,29 @@
                 </select>
             </div>
             <div class="col-md-2">
+                <select aria-label="Type" name="type" class="form-select">
+                    <option value="">All Types</option>
+                    <?php foreach (['property' => 'Property', 'project' => 'Project', 'general' => 'General'] as $tv => $tl): ?>
+                        <option value="<?= $tv ?>" <?= ($type ?? '') === $tv ? 'selected' : '' ?>><?= $tl ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select aria-label="Priority" name="priority" class="form-select">
+                    <option value="">All Priority</option>
+                    <?php foreach (['high' => 'High', 'medium' => 'Medium', 'low' => 'Low'] as $pv => $pl): ?>
+                        <option value="<?= $pv ?>" <?= ($priority ?? '') === $pv ? 'selected' : '' ?>><?= $pl ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-2">
                 <button type="submit" class="btn btn-primary w-100">
                     <i class="fas fa-search me-1"></i>Filter
                 </button>
             </div>
-            <div class="col-md-3">
-                <a href="<?php echo BASE_URL; ?>/admin/inquiries" class="btn btn-outline-secondary w-100">
-                    <i class="fas fa-times me-1"></i>Clear
+            <div class="col-md-1">
+                <a href="<?php echo BASE_URL; ?>/admin/inquiries" class="btn btn-outline-secondary w-100" aria-label="Clear filters" title="Clear filters">
+                    <i class="fas fa-times"></i>
                 </a>
             </div>
         </form>

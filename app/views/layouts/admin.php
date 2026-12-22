@@ -322,9 +322,17 @@ try {
             $stmt = $db->query("SELECT COUNT(*) as cnt FROM support_tickets WHERE status = 'open'");
             return (int)($stmt->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0);
         }, 120);
-        $newInquiriesCount = \App\Core\Cache::remember('admin_notify_inquiries_pending', function () {
+        $inqNotifyTid = 1;
+        try { $inqNotifyTid = (int)\App\Core\Middleware\TenantContext::getId(); } catch (\Throwable $e) {}
+        $inqCacheKey = $inqNotifyTid > 1 ? 'admin_notify_inquiries_pending_' . $inqNotifyTid : 'admin_notify_inquiries_pending';
+        $newInquiriesCount = \App\Core\Cache::remember($inqCacheKey, function () use ($inqNotifyTid) {
             $db = \App\Core\Database::getInstance()->getConnection();
-            $stmt = $db->query("SELECT COUNT(*) as cnt FROM inquiries WHERE is_read = 0 OR status IN ('new', 'pending')");
+            if ($inqNotifyTid > 1) {
+                $stmt = $db->prepare("SELECT COUNT(*) as cnt FROM inquiries WHERE (is_read = 0 OR status IN ('new', 'pending')) AND tenant_id = ?");
+                $stmt->execute([$inqNotifyTid]);
+            } else {
+                $stmt = $db->query("SELECT COUNT(*) as cnt FROM inquiries WHERE is_read = 0 OR status IN ('new', 'pending')");
+            }
             return (int)($stmt->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0);
         }, 120);
         $erpNotifyTid = 1;

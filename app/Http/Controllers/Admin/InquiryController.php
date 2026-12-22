@@ -19,6 +19,8 @@ class InquiryController extends AdminController
         $page = (int)($_GET['page'] ?? 1);
         $status = $_GET['status'] ?? '';
         $search = trim($_GET['search'] ?? '');
+        $type = $_GET['type'] ?? '';
+        $priority = $_GET['priority'] ?? '';
         $perPage = 20;
         $offset = ($page - 1) * $perPage;
 
@@ -44,6 +46,15 @@ class InquiryController extends AdminController
         if ($status) {
             $where .= " AND status = ?";
             $params[] = $status;
+        }
+
+        if (in_array($type, ['property', 'project', 'general'], true)) {
+            $where .= " AND type = ?";
+            $params[] = $type;
+        }
+        if (in_array($priority, ['low', 'medium', 'high'], true)) {
+            $where .= " AND priority = ?";
+            $params[] = $priority;
         }
 
         // Count total
@@ -73,7 +84,9 @@ class InquiryController extends AdminController
             'pendingCount' => $pendingCount,
             'contactedCount' => $contactedCount,
             'status' => $status,
-            'search' => $search
+            'search' => $search,
+            'type' => $type,
+            'priority' => $priority
         ];
 
         $this->render('admin/inquiries/index', $data);
@@ -233,6 +246,32 @@ class InquiryController extends AdminController
             }
         }
         $this->redirect('/admin/inquiries');
+    }
+
+    public function updatePriority()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('/admin/inquiries');
+            return;
+        }
+        $this->validateCsrfOrFail();
+        $id = (int)($_POST['id'] ?? 0);
+        $priority = (string)($_POST['priority'] ?? '');
+        if ($id <= 0 || !in_array($priority, ['low', 'medium', 'high'], true)) {
+            $this->setFlash('error', 'Invalid priority');
+            $this->redirect('/admin/inquiries');
+            return;
+        }
+        try {
+            list($tSql, $tParams) = $this->tenantWhere();
+            $stmt = $this->db->prepare("UPDATE inquiries SET priority = ?, updated_at = NOW() WHERE id = ? $tSql");
+            $stmt->execute(array_merge([$priority, $id], $tParams));
+            \App\Core\Cache::delete('admin_notify_inquiries_pending');
+            $this->setFlash('success', 'Priority updated successfully');
+        } catch (\Throwable $e) {
+            $this->setFlash('error', 'Failed to update priority');
+        }
+        $this->redirect('/admin/inquiries/view/' . $id);
     }
 
     public function delete($id = null)

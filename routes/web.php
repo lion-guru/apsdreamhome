@@ -2352,6 +2352,7 @@ $router->get('/admin/plots/inventory-overview', 'App\\Http\\Controllers\\Admin\\
 $router->get('/admin/inquiries', 'App\\Http\\Controllers\\Admin\\InquiryController@index');
 $router->get('/admin/inquiries/view/{id}', 'App\\Http\\Controllers\\Admin\\InquiryController@show');
 $router->post('/admin/inquiries/update-status', 'App\\Http\\Controllers\\Admin\\InquiryController@updateStatus');
+$router->post('/admin/inquiries/update-priority', 'App\\Http\\Controllers\\Admin\\InquiryController@updatePriority');
 $router->post('/admin/inquiries/assign', 'App\\Http\\Controllers\\Admin\\InquiryController@assign');
 $router->post('/admin/inquiries/delete/{id}', 'App\\Http\\Controllers\\Admin\\InquiryController@delete');
 // Alias "enquiries" spelling to the same InquiryController (enquiry management is fully live here)

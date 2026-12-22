@@ -130,11 +130,37 @@ $assignedUser = $assignedUser ?? null;
                             <option value="new" <?php echo $inquiry['status'] === 'new' ? 'selected' : ''; ?>>New</option>
                             <option value="pending" <?php echo $inquiry['status'] === 'pending' ? 'selected' : ''; ?>>Pending</option>
                             <option value="contacted" <?php echo $inquiry['status'] === 'contacted' ? 'selected' : ''; ?>>Contacted</option>
+                            <option value="in_progress" <?php echo $inquiry['status'] === 'in_progress' ? 'selected' : ''; ?>>In Progress</option>
+                            <option value="completed" <?php echo $inquiry['status'] === 'completed' ? 'selected' : ''; ?>>Completed</option>
                             <option value="closed" <?php echo $inquiry['status'] === 'closed' ? 'selected' : ''; ?>>Closed</option>
                         </select>
                     </div>
                     <button type="submit" class="btn btn-primary w-100">
                         <i class="fas fa-save me-1"></i>Update Status
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Priority -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Priority</h5>
+            </div>
+            <div class="card-body aps-cp-card-body">
+                <form method="POST" action="<?php echo BASE_URL; ?>/admin/inquiries/update-priority">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                    <input type="hidden" name="id" value="<?php echo e($inquiry['id']); ?>">
+                    <div class="mb-3">
+                        <label for="priority_select" class="visually-hidden">Priority</label>
+                        <select name="priority" id="priority_select" class="form-select" aria-label="Update Inquiry Priority">
+                            <?php foreach (['low' => 'Low', 'medium' => 'Medium', 'high' => 'High'] as $pv => $pl): ?>
+                                <option value="<?= $pv ?>" <?php echo ($inquiry['priority'] ?? 'medium') === $pv ? 'selected' : ''; ?>><?= $pl ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-flag me-1"></i>Update Priority
                     </button>
                 </form>
             </div>
