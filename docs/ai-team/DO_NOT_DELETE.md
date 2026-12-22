@@ -4240,6 +4240,26 @@ keep-in-place digital-booking views - never archive or delete any outside
 a steps 3-6 change that rewires DigitalBookingController, and no
 zero-includer claim is made for any file. Registration only।
 
+## Registered LIVE view family - `app/views/language/` (1 file), KEPT in place (2026-12-22)
+
+Verified 2026-12-22: `app/views/language/` holds exactly 1 php file today
+(`selector.php`) and no family registration exists in this file (only the
+out-of-scope note inside the `languages/` entry at `:3403-3404`)। It is
+reached only through a variable include: `app/Http/Controllers/Utility/LanguageController.php:202`
+(`return $this->renderView('language/selector', $this->data);`) through
+the private `renderView` path build at `app/Http/Controllers/Utility/LanguageController.php:352`
+(`$viewPath = __DIR__ . '/../../../views/' . str_replace('.', '/', $view) . '.php';`,
+file_exists `:354`, include `:355`)। Route: `/language/selector` at
+`routes/web.php:4874` (the coordinator cited `:4869` - `routes/web.php` moved
+during the session; line quoted as observed)۔ Sweep counts 2026-12-22:
+full-path `views/language/` = 0 in every tree (variable dispatch - a
+quoted-literal-only grep is NOT proof); bare `language/` app=15 routes=2
+(generic segment); dot form app=12 config=1 public=34 (unrelated);
+concatenation 0। Verdict: `selector.php` is LIVE keep-in-place - never
+archive or delete it outside a steps 3-6 change that rewires
+LanguageController's renderView path, and this is explicitly not a
+zero-includer claim. Registration only।
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
