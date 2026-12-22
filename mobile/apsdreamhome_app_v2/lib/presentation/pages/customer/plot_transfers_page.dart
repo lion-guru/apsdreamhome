@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -34,9 +35,10 @@ class PlotTransfersPage extends ConsumerStatefulWidget {
 
 class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
   void _openApplyModal(BuildContext context, List<dynamic> eligibleBookings) {
+    final l10n = AppLocalizations.of(context);
     if (eligibleBookings.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No eligible active plots found for ownership transfer.')),
+        SnackBar(content: Text(l10n.noEligiblePlotsForTransfer)),
       );
       return;
     }
@@ -65,12 +67,12 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Apply for Plot Transfer (NOC)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17, color: Color(0xFF0B194C))),
+                    Text(l10n.applyPlotTransferTitle, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17, color: Color(0xFF0B194C))),
                     IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(modalCtx)),
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Text('Select Plot for Transfer:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                Text(l10n.selectPlotForTransfer, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<int>(
                   initialValue: selectedBookingId,
@@ -82,7 +84,7 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
                     final item = b as Map<String, dynamic>;
                     return DropdownMenuItem<int>(
                       value: item['id'] == null ? null : parseInt(item['id']),
-                      child: Text('Plot #${item['plot_number']} — ${item['colony_name']}', style: const TextStyle(fontSize: 13)),
+                      child: Text(l10n.plotDashColony('${item['plot_number']}', '${item['colony_name']}'), style: const TextStyle(fontSize: 13)),
                     );
                   }).toList(),
                   onChanged: (val) => setModalState(() => selectedBookingId = val),
@@ -90,13 +92,13 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: nameCtrl,
-                  decoration: InputDecoration(labelText: 'New Buyer Full Name *', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                  decoration: InputDecoration(labelText: l10n.newBuyerNameLabel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: phoneCtrl,
                   keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(labelText: 'New Buyer Mobile Number *', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                  decoration: InputDecoration(labelText: l10n.newBuyerPhoneLabel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -105,7 +107,7 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
                       child: TextField(
                         controller: aadhaarCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: InputDecoration(labelText: 'Aadhaar (12 digits)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                        decoration: InputDecoration(labelText: l10n.aadhaarDigitsLabel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -113,7 +115,7 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
                       child: TextField(
                         controller: panCtrl,
                         textCapitalization: TextCapitalization.characters,
-                        decoration: InputDecoration(labelText: 'PAN Card', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                        decoration: InputDecoration(labelText: l10n.panCardLabel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
                       ),
                     ),
                   ],
@@ -122,18 +124,18 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
                 TextField(
                   controller: amountCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: 'Agreed Resale Value (₹)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                  decoration: InputDecoration(labelText: l10n.agreedResaleValueLabel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: reasonCtrl,
-                  decoration: InputDecoration(labelText: 'Reason for Transfer', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                  decoration: InputDecoration(labelText: l10n.transferReasonLabel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
                 ),
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(color: const Color(0xFFFAF7F0), borderRadius: BorderRadius.circular(8)),
-                  child: const Text('ℹ️ Applicable transfer fee: ₹25,000 + 18% GST. Upon legal verification, the Transfer NOC will be generated.', style: TextStyle(fontSize: 11, color: Colors.black87)),
+                  child: Text(l10n.transferFeeNote, style: const TextStyle(fontSize: 11, color: Colors.black87)),
                 ),
                 const SizedBox(height: 16),
                 SizedBox(
@@ -147,7 +149,7 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
                     ),
                     onPressed: () async {
                       if (nameCtrl.text.isEmpty || phoneCtrl.text.isEmpty || selectedBookingId == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please fill required fields')));
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.fillRequiredFields)));
                         return;
                       }
                       Navigator.pop(modalCtx);
@@ -164,14 +166,14 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
                         });
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text((res as Map<String, dynamic>?)?['message']?.toString() ?? 'Transfer application submitted!')),
+                          SnackBar(content: Text((res as Map<String, dynamic>?)?['message']?.toString() ?? l10n.transferSubmitted)),
                         );
                         ref.invalidate(plotTransfersProvider);
                       } catch (e) {
-                        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+                        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorWith('$e'))));
                       }
                     },
-                    child: const Text('Submit Transfer Request', style: TextStyle(fontWeight: FontWeight.w700)),
+                    child: Text(l10n.submitTransferRequest, style: const TextStyle(fontWeight: FontWeight.w700)),
                   ),
                 )
               ],
@@ -184,18 +186,19 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final transfersAsync = ref.watch(plotTransfersProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Plot Transfer & NOC Desk', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        title: Text(l10n.plotTransferDeskTitle, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(plotTransfersProvider),
           ),
@@ -206,7 +209,7 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
           backgroundColor: const Color(0xFF0B194C),
           foregroundColor: const Color(0xFFD4AF37),
           icon: const Icon(Icons.add),
-          label: const Text('New Transfer', style: TextStyle(fontWeight: FontWeight.w700)),
+          label: Text(l10n.newTransfer, style: const TextStyle(fontWeight: FontWeight.w700)),
           onPressed: () => _openApplyModal(context, (data['eligible_bookings'] as List<dynamic>?) ?? []),
         ),
         loading: () => null,
@@ -215,12 +218,13 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
       body: transfersAsync.when(
         data: (data) => _buildBody(context, data),
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(l10n.errorWith('$e'))),
       ),
     );
   }
 
   Widget _buildBody(BuildContext context, Map<String, dynamic> data) {
+    final l10n = AppLocalizations.of(context);
     final transfers = (data['transfers'] as List<dynamic>?) ?? [];
     final eligible = (data['eligible_bookings'] as List<dynamic>?) ?? [];
 
@@ -240,7 +244,7 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Official Ownership Transfer & NOC', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
+                      Text(l10n.officialOwnershipTransfer, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
                       const SizedBox(height: 4),
                       Text(data['transfer_fee_rules']?.toString() ?? '', style: TextStyle(color: Colors.grey.shade600, fontSize: 11)),
                     ],
@@ -252,7 +256,7 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
           const SizedBox(height: 20),
 
           // Requests List
-          const Text('My Transfer Requests', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Color(0xFF0B194C))),
+          Text(l10n.myTransferRequests, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Color(0xFF0B194C))),
           const SizedBox(height: 12),
           if (transfers.isEmpty)
             Container(
@@ -262,14 +266,14 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
                 children: [
                   Icon(Icons.swap_horiz, size: 48, color: Colors.grey.shade400),
                   const SizedBox(height: 12),
-                  const Text('No plot transfer applications yet.', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF0B194C))),
+                  Text(l10n.noTransferApplications, style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF0B194C))),
                   const SizedBox(height: 6),
-                  Text('You can transfer ownership of your verified plots to another buyer or family member.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                  Text(l10n.transferIntroHint, textAlign: TextAlign.center, style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
                   const SizedBox(height: 16),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0B194C), foregroundColor: Colors.white),
                     onPressed: () => _openApplyModal(context, eligible),
-                    child: const Text('Apply for Transfer'),
+                    child: Text(l10n.applyForTransfer),
                   )
                 ],
               ),
@@ -290,7 +294,7 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Plot #${t['plot_number'] ?? '-'} (${t['colony_name'] ?? '-'})', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
+                        Text(l10n.plotColonyLine('${t['plot_number'] ?? '-'}', '${t['colony_name'] ?? '-'}'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
@@ -306,17 +310,17 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Text('New Transferee: ${t['new_buyer_name'] ?? '-'} (${t['new_buyer_phone'] ?? '-'})', style: TextStyle(color: Colors.grey.shade700, fontSize: 13, fontWeight: FontWeight.w500)),
-                    Text('Reason: ${t['transfer_reason'] ?? '-'}', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                    Text(l10n.newTransfereeLine('${t['new_buyer_name'] ?? '-'}', '${t['new_buyer_phone'] ?? '-'}'), style: TextStyle(color: Colors.grey.shade700, fontSize: 13, fontWeight: FontWeight.w500)),
+                    Text(l10n.reasonLine('${t['transfer_reason'] ?? '-'}'), style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
                     const Divider(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Fee: ₹${t['transfer_fee'] ?? '25,000'}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12, color: Color(0xFF0B194C))),
+                        Text(l10n.feeLine('${t['transfer_fee'] ?? '25,000'}'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12, color: Color(0xFF0B194C))),
                         if (isApproved && t['noc_number'] != null)
-                          Text('NOC: ${t['noc_number']}', style: TextStyle(color: Colors.green.shade700, fontWeight: FontWeight.w700, fontSize: 12))
+                          Text(l10n.nocLine('${t['noc_number']}'), style: TextStyle(color: Colors.green.shade700, fontWeight: FontWeight.w700, fontSize: 12))
                         else
-                          const Text('Legal Verification Underway', style: TextStyle(color: Colors.grey, fontSize: 11)),
+                          Text(l10n.legalVerificationUnderway, style: const TextStyle(color: Colors.grey, fontSize: 11)),
                       ],
                     )
                   ],

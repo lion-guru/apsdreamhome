@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -18,9 +19,9 @@ class _Stages {
   static const all = 'all';
   static const stages = ['new', 'contacted', 'closed'];
   static String label(String s) => switch (s) {
-        'new' => 'New',
-        'contacted' => 'Contacted',
-        'closed' => 'Closed',
+        'new' => AppLocalizations.current.stageNew,
+        'contacted' => AppLocalizations.current.stageContacted,
+        'closed' => AppLocalizations.current.stageClosed,
         _ => s,
       };
   static Color color(String s) => switch (s) {
@@ -64,14 +65,15 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
         });
       } else {
         setState(() {
-          _error = res['error']?.toString() ?? 'Could not load contacts';
+          _error = res['error']?.toString() ??
+              AppLocalizations.current.contactsLoadFailed;
           _isLoading = false;
         });
       }
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = 'Could not load contacts. Pull to retry.';
+        _error = AppLocalizations.current.contactsLoadFailedPull;
         _isLoading = false;
       });
     }
@@ -82,6 +84,7 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
       : _contacts.where((c) => (c['stage']?.toString() ?? 'new') == _filter).toList();
 
   Future<void> _showAddDialog() async {
+    final l10n = AppLocalizations.of(context);
     final nameCtrl = TextEditingController();
     final phoneCtrl = TextEditingController();
     final emailCtrl = TextEditingController();
@@ -90,37 +93,37 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Add Contact'),
+        title: Text(l10n.addContact),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Name *'),
+                decoration: InputDecoration(labelText: l10n.contactNameRequired),
               ),
               TextField(
                 controller: phoneCtrl,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                    labelText: 'Mobile (10-digit) *',
+                decoration: InputDecoration(
+                    labelText: l10n.mobile10Required,
                     hintText: '98765 43210'),
               ),
               TextField(
                 controller: emailCtrl,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email (optional)'),
+                decoration: InputDecoration(labelText: l10n.emailOptional),
               ),
               TextField(
                 controller: refCtrl,
-                decoration: const InputDecoration(
-                    labelText: 'Property reference (optional)',
-                    hintText: 'e.g. Braj Radha Nagri, Plot B-12'),
+                decoration: InputDecoration(
+                    labelText: l10n.propertyRefOptional,
+                    hintText: l10n.propertyRefHint),
               ),
               TextField(
                 controller: notesCtrl,
                 maxLines: 2,
-                decoration: const InputDecoration(labelText: 'Notes (optional)'),
+                decoration: InputDecoration(labelText: l10n.notesOptional),
               ),
             ],
           ),
@@ -128,10 +131,10 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+              child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Save'),
+            child: Text(l10n.saveAction),
           ),
         ],
       ),
@@ -140,8 +143,8 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
     final name = nameCtrl.text.trim();
     final phone = phoneCtrl.text.trim();
     if (name.isEmpty || phone.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Name and mobile are required'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(l10n.nameAndMobileRequired),
         backgroundColor: Colors.red,
       ));
       return;
@@ -158,13 +161,13 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
       if (!mounted) return;
       if (res['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(res['message']?.toString() ?? 'Contact saved')),
+          SnackBar(content: Text(res['message']?.toString() ?? l10n.contactSaved)),
         );
         _fetch();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['error']?.toString() ?? 'Could not save contact'),
+            content: Text(res['error']?.toString() ?? l10n.contactSaveFailed),
             backgroundColor: Colors.red,
           ),
         );
@@ -172,7 +175,7 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(l10n.couldNotSaveWithError('$e')), backgroundColor: Colors.red),
         );
       }
     }
@@ -191,7 +194,7 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['error']?.toString() ?? 'Could not update stage'),
+            content: Text(res['error']?.toString() ?? AppLocalizations.of(context).stageUpdateFailed),
             backgroundColor: Colors.red,
           ),
         );
@@ -199,7 +202,7 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not update: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).couldNotUpdateWithError('$e')), backgroundColor: Colors.red),
         );
       }
     }
@@ -214,10 +217,11 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('My Contacts'),
+        title: Text(l10n.myContactsTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
@@ -248,7 +252,7 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
                               Text(_error!, textAlign: TextAlign.center),
                               const SizedBox(height: 12),
                               ElevatedButton(
-                                  onPressed: _fetch, child: const Text('Retry')),
+                                  onPressed: _fetch, child: Text(l10n.retry)),
                             ],
                           ),
                         ),
@@ -265,8 +269,9 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
                                   const SizedBox(height: 14),
                                   Text(
                                     _contacts.isEmpty
-                                        ? 'No contacts yet'
-                                        : 'No ${_Stages.label(_filter).toLowerCase()} contacts',
+                                        ? l10n.noContactsYet
+                                        : l10n.noStageContacts(
+                                            _Stages.label(_filter).toLowerCase()),
                                     style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600),
@@ -274,8 +279,8 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
                                   const SizedBox(height: 6),
                                   Text(
                                     _contacts.isEmpty
-                                        ? 'Add buyers, renters and people who enquired about your property. Tap + to add your first contact.'
-                                        : 'Try another stage filter.',
+                                        ? l10n.noContactsHint
+                                        : l10n.tryAnotherStageFilter,
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                         color: Colors.grey.shade600),
@@ -315,7 +320,7 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
               padding: const EdgeInsets.only(right: 8),
               child: FilterChip(
                 label: Text(
-                    '${s == _Stages.all ? 'All' : _Stages.label(s)} ($count)'),
+                    '${s == _Stages.all ? AppLocalizations.of(context).filterAll : _Stages.label(s)} ($count)'),
                 selected: selected,
                 selectedColor: AppTheme.primaryColor.withValues(alpha: 0.15),
                 checkmarkColor: AppTheme.primaryColor,
@@ -329,8 +334,9 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
   }
 
   Widget _buildCard(Map<String, dynamic> c) {
+    final l10n = AppLocalizations.of(context);
     final stage = c['stage']?.toString() ?? 'new';
-    final name = c['name']?.toString() ?? 'Contact';
+    final name = c['name']?.toString() ?? l10n.contactFallback;
     final phone = c['phone']?.toString() ?? '';
     final email = c['email']?.toString() ?? '';
     final ref = c['property_ref']?.toString() ?? '';
@@ -417,7 +423,7 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
             ],
             if (next.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text('Next follow-up: $next',
+              Text(l10n.nextFollowupLine(next),
                   style: TextStyle(
                       color: Colors.grey.shade600, fontSize: 12)),
             ],
@@ -428,17 +434,17 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
                   TextButton.icon(
                     onPressed: () => _call(phone),
                     icon: const Icon(Icons.call_rounded, size: 18),
-                    label: const Text('Call'),
+                    label: Text(l10n.callLabel),
                   ),
                 const Spacer(),
                 PopupMenuButton<String>(
-                  tooltip: 'Move stage',
+                  tooltip: l10n.moveStage,
                   onSelected: (s) => _moveStage(c, s),
                   itemBuilder: (_) => _Stages.stages
                       .where((s) => s != stage)
                       .map((s) => PopupMenuItem(
                             value: s,
-                            child: Text('Move to ${_Stages.label(s)}'),
+                            child: Text(l10n.moveToStage(_Stages.label(s))),
                           ))
                       .toList(),
                   child: Container(
@@ -448,14 +454,14 @@ class _UserContactsPageState extends ConsumerState<UserContactsPage> {
                       color: AppTheme.primaryColor.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.swap_horiz_rounded,
+                        const Icon(Icons.swap_horiz_rounded,
                             size: 16, color: AppTheme.primaryColor),
-                        SizedBox(width: 5),
-                        Text('Move stage',
-                            style: TextStyle(
+                        const SizedBox(width: 5),
+                        Text(l10n.moveStage,
+                            style: const TextStyle(
                                 color: AppTheme.primaryColor,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12.5)),

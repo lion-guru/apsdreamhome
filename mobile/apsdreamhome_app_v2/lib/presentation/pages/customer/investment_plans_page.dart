@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../widgets/glass_card.dart';
 import '../../../core/utils/parse_helpers.dart';
 
@@ -49,8 +50,9 @@ class _InvestmentPlansPageState extends State<InvestmentPlansPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Investment Plans'), centerTitle: true),
+      appBar: AppBar(title: Text(l10n.investmentPlansTitle), centerTitle: true),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -60,23 +62,24 @@ class _InvestmentPlansPageState extends State<InvestmentPlansPage> {
                     children: [
                       const Icon(Icons.error_outline, size: 64, color: Colors.red),
                       const SizedBox(height: 16),
-                      Text('Error: $_error'),
+                      Text(l10n.errorWith('$_error')),
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: _fetchPlans,
-                        child: const Text('Retry'),
+                        child: Text(l10n.retry),
                       ),
                     ],
                   ),
                 )
               : _plans.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.inventory_2_outlined, size: 64, color: Colors.grey),
-                          SizedBox(height: 16),
-                          Text('No investment plans available'),
+                          const Icon(Icons.inventory_2_outlined,
+                              size: 64, color: Colors.grey),
+                          const SizedBox(height: 16),
+                          Text(l10n.noInvestmentPlans),
                         ],
                       ),
                     )
@@ -93,8 +96,10 @@ class _InvestmentPlansPageState extends State<InvestmentPlansPage> {
   }
 
   Widget _buildPlanCard(BuildContext context, Map<String, dynamic> plan) {
+    final l10n = AppLocalizations.of(context);
     final int id = parseInt(plan['id']);
-    final String name = plan['plan_name']?.toString() ?? 'Investment Plan';
+    final String name =
+        plan['plan_name']?.toString() ?? l10n.investmentPlanFallback;
     final String description = plan['description']?.toString() ?? '';
     final double minAmount = parseDouble(plan['min_amount']);
     final double expectedReturn =
@@ -152,9 +157,9 @@ class _InvestmentPlansPageState extends State<InvestmentPlansPage> {
                       color: Colors.amber.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Text(
-                      'FEATURED',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.featuredBadge,
+                      style: const TextStyle(
                         color: Colors.amber,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
@@ -194,7 +199,7 @@ class _InvestmentPlansPageState extends State<InvestmentPlansPage> {
                 Expanded(
                   child: _infoChip(
                     Icons.currency_rupee,
-                    '\u20B9${minAmount.toStringAsFixed(0)} min',
+                    l10n.minAmountSuffix(minAmount.toStringAsFixed(0)),
                     Colors.green,
                   ),
                 ),
@@ -202,7 +207,7 @@ class _InvestmentPlansPageState extends State<InvestmentPlansPage> {
                 Expanded(
                   child: _infoChip(
                     Icons.percent,
-                    '${expectedReturn.toStringAsFixed(1)}% p.a.',
+                    l10n.percentPerAnnum(expectedReturn.toStringAsFixed(1)),
                     Colors.blue,
                   ),
                 ),
@@ -210,7 +215,7 @@ class _InvestmentPlansPageState extends State<InvestmentPlansPage> {
                 Expanded(
                   child: _infoChip(
                     Icons.calendar_today,
-                    '$tenure mo',
+                    l10n.monthsShort('$tenure'),
                     Colors.orange,
                   ),
                 ),
@@ -222,7 +227,7 @@ class _InvestmentPlansPageState extends State<InvestmentPlansPage> {
               child: ElevatedButton.icon(
                 onPressed: () => context.push('/user/investments/new/$id'),
                 icon: const Icon(Icons.arrow_forward, size: 18),
-                label: const Text('View & Invest'),
+                label: Text(l10n.viewAndInvest),
               ),
             ),
           ],

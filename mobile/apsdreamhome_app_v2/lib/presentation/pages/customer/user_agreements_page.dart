@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/api_service.dart';
 import '../../widgets/glass_card.dart';
@@ -41,7 +42,8 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
         if (mounted) {
           setState(() {
             _isLoading = false;
-            _error = (response['message'] as String?) ?? 'Failed to load agreements';
+            _error = (response['message'] as String?) ??
+                AppLocalizations.current.agreementsLoadFailed;
           });
         }
       }
@@ -49,7 +51,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _error = 'Error loading agreements: ${e.toString()}';
+          _error = AppLocalizations.current.agreementsLoadError(e.toString());
         });
       }
     }
@@ -57,6 +59,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: MeshGradientBackground(
         colors: const [Color(0xFF0B194C), Color(0xFF1B2A6B), Color(0xFF2A1A5E), Color(0xFF0B194C)],
@@ -67,16 +70,16 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
                 sliver: _isLoading
-                    ? const SliverFillRemaining(
+                    ? SliverFillRemaining(
                         child: Center(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              CircularProgressIndicator(color: AppTheme.accentColor),
-                              SizedBox(height: 16),
+                              const CircularProgressIndicator(color: AppTheme.accentColor),
+                              const SizedBox(height: 16),
                               Text(
-                                'Loading your agreements...',
-                                style: TextStyle(color: AppTheme.textSecondaryLight),
+                                l10n.agreementsLoading,
+                                style: const TextStyle(color: AppTheme.textSecondaryLight),
                               ),
                             ],
                           ),
@@ -99,7 +102,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                                   ElevatedButton.icon(
                                     onPressed: _loadAgreements,
                                     icon: const Icon(Icons.refresh_rounded),
-                                    label: const Text('Retry'),
+                                    label: Text(l10n.retry),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: AppTheme.primaryColor,
                                       foregroundColor: Colors.white,
@@ -135,7 +138,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                                       ),
                                       const SizedBox(height: 16),
                                       Text(
-                                        'No Agreements Yet',
+                                        l10n.noAgreementsYet,
                                         style: AppTheme.headlineMedium.copyWith(
                                           color: Colors.white,
                                           fontWeight: FontWeight.w700,
@@ -143,7 +146,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                                       ),
                                       const SizedBox(height: 8),
                                       Text(
-                                        'Your property agreements will appear here once you book a property.',
+                                        l10n.noAgreementsHint,
                                         style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 14),
                                         textAlign: TextAlign.center,
                                       ),
@@ -151,7 +154,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                                       ElevatedButton.icon(
                                         onPressed: () => context.go('/properties'),
                                         icon: const Icon(Icons.home_rounded),
-                                        label: const Text('Browse Properties'),
+                                        label: Text(l10n.browseProperties),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: AppTheme.primaryColor,
                                           foregroundColor: Colors.white,
@@ -228,7 +231,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
               colors: [AppTheme.primaryColor, Color(0xFF1565C0)],
             ).createShader(bounds),
             child: Text(
-              'My Agreements',
+              AppLocalizations.of(context).myAgreements,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -237,7 +240,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'View and manage your property agreements',
+            AppLocalizations.of(context).myAgreementsSubtitle,
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
@@ -249,9 +252,10 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
   }
 
   Widget _buildAgreementCard(BuildContext context, Map<String, dynamic> agreement) {
+    final l10n = AppLocalizations.of(context);
     final status = agreement['status']?.toString() ?? 'pending';
     final isSigned = status == 'signed' || status == 'active' || status == 'published';
-    final statusLabel = isSigned ? 'Signed' : 'Pending Signature';
+    final statusLabel = isSigned ? l10n.agreementSigned : l10n.agreementPendingSignature;
     final statusColor = isSigned ? AppTheme.successColor : AppTheme.warningColor;
     final statusIcon = isSigned ? Icons.check_circle_rounded : Icons.pending_rounded;
 
@@ -292,7 +296,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Agreement #${agreement['id'] ?? ''}',
+                      l10n.agreementHash('${agreement['id'] ?? ''}'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w600,
@@ -301,7 +305,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                     ),
                     if (bookingNumber.isNotEmpty)
                       Text(
-                        'Booking: $bookingNumber',
+                        l10n.agreementBookingLine(bookingNumber),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.5),
                           fontSize: 12,
@@ -309,7 +313,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                       ),
                     if (plotNumber.isNotEmpty && colonyName.isNotEmpty)
                       Text(
-                        'Plot $plotNumber, $colonyName',
+                        l10n.agreementPlotLine(plotNumber, colonyName),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.5),
                           fontSize: 12,
@@ -351,7 +355,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                 const Icon(Icons.currency_rupee_rounded, color: AppTheme.accentColor, size: 16),
                 const SizedBox(width: 4),
                 Text(
-                  'Value: ₹${_formatCurrency(totalValue)}',
+                  l10n.agreementValueLine(_formatCurrency(totalValue)),
                   style: const TextStyle(
                     color: AppTheme.accentColor,
                     fontWeight: FontWeight.w600,
@@ -368,7 +372,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                 const Icon(Icons.calendar_today_rounded, color: Color(0xFF9E9E9E), size: 14),
                 const SizedBox(width: 6),
                 Text(
-                  'Created: $formattedDate',
+                  l10n.agreementCreatedLine(formattedDate),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.5),
                     fontSize: 12,
@@ -386,7 +390,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                   child: OutlinedButton.icon(
                     onPressed: () => _viewAgreement(context, agreement),
                     icon: const Icon(Icons.visibility_rounded, size: 16),
-                    label: const Text('View'),
+                    label: Text(l10n.viewAction),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.white,
                       side: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
@@ -410,7 +414,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                       child: ElevatedButton.icon(
                         onPressed: () => _signAgreement(context, agreement),
                         icon: const Icon(Icons.draw_rounded, size: 16),
-                        label: const Text('Sign'),
+                        label: Text(l10n.signAction),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
                           shadowColor: Colors.transparent,
@@ -427,7 +431,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                     child: OutlinedButton.icon(
                       onPressed: () => _downloadAgreement(context, agreement),
                       icon: const Icon(Icons.download_rounded, size: 16),
-                      label: const Text('Download'),
+                      label: Text(l10n.downloadAction),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppTheme.successColor,
                         side: BorderSide(color: AppTheme.successColor.withValues(alpha: 0.5)),
@@ -462,9 +466,8 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
     // these records yet (the web download reads a separate documents
     // table), so we cannot promise a file. Point to where it is real.
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-            'Agreement PDF is not available in the app yet. Use View to read it here, or contact the legal desk at +91 70074 44842 for the signed copy.'),
+      SnackBar(
+        content: Text(AppLocalizations.of(context).agreementPdfUnavailable),
         backgroundColor: AppTheme.infoColor,
       ),
     );

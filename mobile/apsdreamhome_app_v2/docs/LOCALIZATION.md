@@ -54,7 +54,11 @@ booking, site visits, documents, profile (header/stats/KYC/details/more
 features), support tickets, saved searches, offers, favorites, notification
 preferences, sync indicators, payment history, my bookings, inquiry threads,
 wallet activation, referral earnings, meeting scheduler, NRI desk, farmer &
-land partner desk, passbook, allotment acceptance.
+land partner desk, passbook, allotment acceptance, booking + confirmation,
+customer dashboard, colony detail, KYC status + verification, agreement
+detail, bookings list/detail, nominee sheet, insurance claims, investments,
+journey, transactions, demand letters, EMI schedule, follow-ups, snagging,
+construction tracking, plot transfers.
 
 Everything else is still English and should be migrated screen by screen.
 

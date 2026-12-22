@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -57,7 +58,9 @@ class _CustomerSnaggingPageState extends State<CustomerSnaggingPage> {
       final res = await _api.load();
       if (!mounted) return;
       if (res['success'] != true || res['data'] is! Map) {
-        throw Exception(res['error']?.toString() ?? 'Snagging load nahi hua');
+        throw Exception(
+            res['error']?.toString() ??
+            AppLocalizations.current.snaggingLoadFailed);
       }
       final data = Map<String, dynamic>.from(res['data'] as Map);
       List<Map<String, dynamic>> rows(dynamic raw) =>
@@ -83,7 +86,7 @@ class _CustomerSnaggingPageState extends State<CustomerSnaggingPage> {
     if (_bookingId == null ||
         _defectType.text.trim().isEmpty ||
         _description.text.trim().isEmpty) {
-      _snack('Booking, defect type aur description zaroori hain', red: true);
+      _snack(AppLocalizations.of(context).snaggingFieldsRequired, red: true);
       return;
     }
     setState(() => _submitting = true);
@@ -95,7 +98,8 @@ class _CustomerSnaggingPageState extends State<CustomerSnaggingPage> {
         'severity': _severity,
       });
       if (!mounted) return;
-      _snack(res['message']?.toString() ?? 'Report submit ho gaya');
+      _snack(res['message']?.toString() ??
+          AppLocalizations.of(context).snaggingSubmitted);
       _defectType.clear();
       _description.clear();
       await _load();
@@ -131,7 +135,7 @@ class _CustomerSnaggingPageState extends State<CustomerSnaggingPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Report a Defect'),
+        title: Text(AppLocalizations.of(context).reportDefectTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -140,15 +144,16 @@ class _CustomerSnaggingPageState extends State<CustomerSnaggingPage> {
   }
 
   Widget _body() {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(l10n.errorWith('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(onPressed: _load, child: Text(l10n.retry)),
           ),
         ],
       );
@@ -157,19 +162,21 @@ class _CustomerSnaggingPageState extends State<CustomerSnaggingPage> {
       padding: const EdgeInsets.all(16),
       children: [
         if (_bookings.isEmpty)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 12),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              'Defect report karne ke liye koi booking nahi mili.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              l10n.noBookingForDefect,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           )
         else ...[
           DropdownButtonFormField<int>(
             initialValue: _bookingId,
             isExpanded: true,
-            decoration: const InputDecoration(
-                labelText: 'Booking', isDense: true, border: OutlineInputBorder()),
+            decoration: InputDecoration(
+                labelText: l10n.labelBooking,
+                isDense: true,
+                border: const OutlineInputBorder()),
             items: [
               for (final b in _bookings)
                 DropdownMenuItem(
@@ -186,37 +193,39 @@ class _CustomerSnaggingPageState extends State<CustomerSnaggingPage> {
           const SizedBox(height: 10),
           TextField(
             controller: _defectType,
-            decoration: const InputDecoration(
-                labelText: 'Defect type (e.g. leakage, crack)',
+            decoration: InputDecoration(
+                labelText: l10n.defectTypeLabel,
                 isDense: true,
-                border: OutlineInputBorder()),
+                border: const OutlineInputBorder()),
           ),
           const SizedBox(height: 10),
           TextField(
             controller: _description,
             maxLines: 3,
-            decoration: const InputDecoration(
-                labelText: 'Description',
+            decoration: InputDecoration(
+                labelText: l10n.descriptionLabel,
                 isDense: true,
-                border: OutlineInputBorder()),
+                border: const OutlineInputBorder()),
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             initialValue: _severity,
-            decoration: const InputDecoration(
-                labelText: 'Severity', isDense: true, border: OutlineInputBorder()),
-            items: const [
-              DropdownMenuItem(value: 'low', child: Text('Low')),
-              DropdownMenuItem(value: 'medium', child: Text('Medium')),
-              DropdownMenuItem(value: 'high', child: Text('High')),
-              DropdownMenuItem(value: 'critical', child: Text('Critical')),
+            decoration: InputDecoration(
+                labelText: l10n.severityLabel,
+                isDense: true,
+                border: const OutlineInputBorder()),
+            items: [
+              DropdownMenuItem(value: 'low', child: Text(l10n.sevLow)),
+              DropdownMenuItem(value: 'medium', child: Text(l10n.sevMedium)),
+              DropdownMenuItem(value: 'high', child: Text(l10n.sevHigh)),
+              DropdownMenuItem(value: 'critical', child: Text(l10n.sevCritical)),
             ],
             onChanged: (v) => setState(() => _severity = v ?? 'medium'),
           ),
           const SizedBox(height: 10),
-          const Text(
-            'Photo attach karna ho to web desk par karein.',
-            style: TextStyle(fontSize: 10, color: Colors.black45),
+          Text(
+            l10n.photoAttachWebHint,
+            style: const TextStyle(fontSize: 10, color: Colors.black45),
           ),
           const SizedBox(height: 8),
           SizedBox(
@@ -224,17 +233,17 @@ class _CustomerSnaggingPageState extends State<CustomerSnaggingPage> {
             child: ElevatedButton.icon(
               onPressed: _submitting ? null : _submit,
               icon: const Icon(Icons.report_problem_outlined, size: 18),
-              label: const Text('Submit defect report'),
+              label: Text(l10n.submitDefectReport),
             ),
           ),
         ],
         const SizedBox(height: 16),
-        const Text('My Reports',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        Text(l10n.myReports,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         if (_reports.isEmpty)
-          const Text('Koi defect report nahi hai.',
-              style: TextStyle(fontSize: 11, color: Colors.black45))
+          Text(l10n.noDefectReports,
+              style: const TextStyle(fontSize: 11, color: Colors.black45))
         else
           for (final report in _reports) _reportCard(report),
       ],
@@ -242,6 +251,7 @@ class _CustomerSnaggingPageState extends State<CustomerSnaggingPage> {
   }
 
   Widget _reportCard(Map<String, dynamic> report) {
+    final l10n = AppLocalizations.of(context);
     final severity = (report['severity'] ?? 'medium').toString();
     final (bg, fg) = _severityColors(severity);
     final created = report['created_at']?.toString() ?? '';
@@ -260,7 +270,7 @@ class _CustomerSnaggingPageState extends State<CustomerSnaggingPage> {
             children: [
               Expanded(
                 child: Text(
-                  report['defect_type']?.toString() ?? 'Defect',
+                  report['defect_type']?.toString() ?? l10n.defectFallback,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -290,7 +300,7 @@ class _CustomerSnaggingPageState extends State<CustomerSnaggingPage> {
           const SizedBox(height: 4),
           Text(
             [
-              'Status: ${report['status'] ?? 'open'}',
+              l10n.statusLine('${report['status'] ?? 'open'}'),
               if ((report['assigned_vendor_name']?.toString() ?? '').isNotEmpty)
                 report['assigned_vendor_name'].toString(),
               if (created.length >= 10) created.substring(0, 10),

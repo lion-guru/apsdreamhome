@@ -25,6 +25,8 @@ import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_followu
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_snagging_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_construction_track_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/kyc_verification_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/home_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/profile_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/plot_transfers_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/documents_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/language_page.dart';
@@ -35,6 +37,8 @@ import 'package:apsdreamhome_app_v2/presentation/pages/common/notifications_cent
 import 'package:apsdreamhome_app_v2/presentation/pages/common/settings_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/book_site_visit_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_dashboard_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/kyc_status_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/booking_confirmation_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_dashboard_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/agent/agent_dashboard_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_dashboard_page.dart';
@@ -80,10 +84,93 @@ import 'package:apsdreamhome_app_v2/presentation/pages/customer/demand_letters_p
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_transactions_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_investments_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/agreement_detail_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_insurance_claims_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_nominee_sheet_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_booking_detail_page.dart';
 
 /// Accessibility baseline for representative customer pages.
 /// These guidelines catch unlabeled tap targets and targets smaller than
 /// the 48x48dp Android minimum.
+
+class _FakeInsuranceClaimsApi extends InsuranceClaimsApi {
+  @override
+  Future<Map<String, dynamic>> load() async => {
+        'success': true,
+        'data': {
+          'policies': [
+            {
+              'id': 1,
+              'policy_number': 'POL-1001',
+              'plan_name': 'Home Shield',
+              'start_date': '2026-01-01',
+              'end_date': '2027-01-01',
+              'status': 'active',
+              'sum_insured': 2500000,
+            },
+          ],
+          'claims': [
+            {
+              'id': 11,
+              'claim_type': 'damage',
+              'policy_number': 'POL-1001',
+              'status': 'pending',
+              'incident_date': '2026-11-01',
+              'estimated_loss': 150000,
+              'payout_amount': 50000,
+              'created_at': '2026-11-02 10:00:00',
+              'admin_notes': 'Surveyor visit scheduled',
+            },
+          ],
+        },
+      };
+
+  @override
+  Future<Map<String, dynamic>> submit(Map<String, dynamic> data) async =>
+      {'success': true, 'message': 'Claim filed'};
+}
+
+class _FakeNomineeSheetApi extends NomineeSheetApi {
+  @override
+  Future<Map<String, dynamic>> load() async => {
+        'success': true,
+        'data': [
+          {
+            'id': 1,
+            'booking_number': 'BK-2001',
+            'colony_name': 'Suryoday Colony',
+            'plot_number': 'A-12',
+            'status': 'confirmed',
+            'nominee_name': 'Asha Sharma',
+            'nominee_relation': 'Spouse',
+            'nominee_dob': '1985-06-12',
+            'nominee_phone': '9876500000',
+            'nominee_aadhaar': 'XXXX-XXXX-1234',
+            'guardian_name': 'Rakesh Sharma',
+          },
+        ],
+      };
+}
+
+class _FakeBookingDetailApi extends BookingDetailApi {
+  @override
+  Future<Map<String, dynamic>> load(int id) async => {
+        'status': 'confirmed',
+        'booking_number': 'BK-3001',
+        'property_title': 'Suryoday Colony Plot A-5',
+        'customer_name': 'Sanjay Bansal',
+        'booking_date': '2026-07-05',
+        'plot_id': 'A-5',
+        'colony_id': '2',
+        'booking_amount': 1200000,
+        'total_amount': 1500000,
+        'amount': 450000,
+        'payment_status': 'partial',
+        'registry_status': 'pending',
+        'registry_date': '2026-12-01',
+        'possession_status': 'not_delivered',
+      };
+}
+
 void main() {
   Future<void> pumpPage(WidgetTester tester, Widget page) async {
     await tester.pumpWidget(
@@ -440,10 +527,21 @@ void main() {
     ('CustomerTransactionsPage', const CustomerTransactionsPage()),
     ('CustomerInvestmentsPage', const CustomerInvestmentsPage()),
     ('AgreementDetailPage', const AgreementDetailPage(agreementId: '1')),
+    ('CustomerInsuranceClaimsPage',
+        CustomerInsuranceClaimsPage(api: _FakeInsuranceClaimsApi())),
+    ('CustomerNomineeSheetPage',
+        CustomerNomineeSheetPage(api: _FakeNomineeSheetApi())),
+    ('CustomerBookingDetailPage',
+        CustomerBookingDetailPage(bookingId: 1, api: _FakeBookingDetailApi())),
     ('CustomerFollowupsPage', const CustomerFollowupsPage()),
     ('CustomerSnaggingPage', const CustomerSnaggingPage()),
     ('CustomerConstructionTrackPage', const CustomerConstructionTrackPage()),
     ('KYCVerificationPage', const KYCVerificationPage()),
+    ('HomePage', const HomePage()),
+    ('ProfilePage', const ProfilePage()),
+    ('KYCStatusPage', const KYCStatusPage()),
+    ('BookingConfirmationPage',
+        const BookingConfirmationPage(bookingId: '1')),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();

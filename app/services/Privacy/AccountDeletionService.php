@@ -85,11 +85,14 @@ class AccountDeletionService
         if (!$active || !in_array($active['status'], ['scheduled'], true)) {
             return ['success' => false, 'error' => 'No cancellable deletion request found.'];
         }
+        // Cancel EVERY scheduled row for the user, not just the newest:
+        // request() is check-then-insert, so concurrent taps can create
+        // duplicates that would otherwise still execute after the cancel.
         $stmt = $this->db->prepare(
-            "UPDATE account_deletion_requests SET status = 'cancelled', cancelled_at = NOW() WHERE id = ? AND status = 'scheduled'"
+            "UPDATE account_deletion_requests SET status = 'cancelled', cancelled_at = NOW() WHERE user_id = ? AND status = 'scheduled'"
         );
-        $stmt->execute([(int) $active['id']]);
-        return $stmt->rowCount() === 1
+        $stmt->execute([$userId]);
+        return $stmt->rowCount() >= 1
             ? ['success' => true]
             : ['success' => false, 'error' => 'Request changed concurrently - reload the page.'];
     }

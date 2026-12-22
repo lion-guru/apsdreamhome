@@ -69,35 +69,41 @@ class _SupportFABState extends State<SupportFAB>
   }
 
   Widget _buildMainFab() {
-    return GestureDetector(
-      onTap: _toggle,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 64,
-        height: 64,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF25D366), Color(0xFF128C7E)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(32),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF25D366).withValues(alpha: _pulse ? 0.5 : 0.3),
-              blurRadius: _pulse ? 20 : 12,
-              spreadRadius: _pulse ? 2 : 0,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: AnimatedSwitcher(
+    return Semantics(
+      label: 'Support',
+      button: true,
+      child: GestureDetector(
+        onTap: _toggle,
+        child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          child: Icon(
-            _isOpen ? Icons.close : Icons.headset_mic_rounded,
-            key: ValueKey(_isOpen),
-            color: Colors.white,
-            size: 30,
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF25D366), Color(0xFF128C7E)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(32),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(
+                  0xFF25D366,
+                ).withValues(alpha: _pulse ? 0.5 : 0.3),
+                blurRadius: _pulse ? 20 : 12,
+                spreadRadius: _pulse ? 2 : 0,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            child: Icon(
+              _isOpen ? Icons.close : Icons.headset_mic_rounded,
+              key: ValueKey(_isOpen),
+              color: Colors.white,
+              size: 30,
+            ),
           ),
         ),
       ),

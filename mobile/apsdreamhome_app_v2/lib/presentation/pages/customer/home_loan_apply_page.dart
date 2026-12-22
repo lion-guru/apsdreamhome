@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/auth_provider.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
 
@@ -79,7 +80,7 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(res['message']?.toString() ??
-                'Application submitted. Our team will call you.'),
+                AppLocalizations.of(context).loanApplicationSubmitted),
             backgroundColor: Colors.green,
           ),
         );
@@ -91,8 +92,8 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content:
-                Text(res['error']?.toString() ?? 'Could not submit application'),
+            content: Text(res['error']?.toString() ??
+                AppLocalizations.of(context).couldNotSubmitApplication),
             backgroundColor: Colors.red,
           ),
         );
@@ -100,7 +101,10 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not submit: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).couldNotSubmit('$e')),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {
@@ -108,32 +112,37 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
     }
   }
 
-  String _statusLabel(String s) => switch (s.toLowerCase()) {
-        'pending' => 'Submitted — team review karegi',
-        'under_review' => 'Under review',
-        'approved' => 'Approved',
-        'rejected' => 'Rejected',
-        'completed' => 'Completed',
-        'cancelled' => 'Cancelled',
-        _ => s,
-      };
+  String _statusLabel(String s) {
+    final l10n = AppLocalizations.current;
+    return switch (s.toLowerCase()) {
+      'pending' => l10n.loanStatusSubmitted,
+      'under_review' => l10n.loanStatusUnderReview,
+      'approved' => l10n.loanStatusApproved,
+      'rejected' => l10n.loanStatusRejected,
+      'completed' => l10n.statusCompleted,
+      'cancelled' => l10n.statusCancelled,
+      _ => s,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider);
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('Home Loan Apply'),
+        title: Text(l10n.homeLoanApplyTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Apne dream plot ke liye home loan apply karein. Hamari team verification karke bank process aage badhayegi.',
-            style: TextStyle(fontSize: 13.5, color: Colors.black54, height: 1.4),
+          Text(
+            l10n.homeLoanIntro,
+            style: const TextStyle(
+                fontSize: 13.5, color: Colors.black54, height: 1.4),
           ),
           const SizedBox(height: 16),
           Form(
@@ -143,14 +152,14 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
                 TextFormField(
                   controller: _amountCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Kitna loan chahiye? (₹) *',
+                  decoration: InputDecoration(
+                    labelText: l10n.loanAmountLabel,
                     prefixText: '₹ ',
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (v) {
                     final n = double.tryParse((v ?? '').trim());
-                    if (n == null || n <= 0) return 'Valid loan amount daalein';
+                    if (n == null || n <= 0) return l10n.enterValidLoanAmount;
                     return null;
                   },
                 ),
@@ -158,21 +167,22 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
                 TextFormField(
                   controller: _incomeCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Monthly income (₹)',
+                  decoration: InputDecoration(
+                    labelText: l10n.monthlyIncomeLabel,
                     prefixText: '₹ ',
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<int>(
                   initialValue: _tenureYears,
-                  decoration: const InputDecoration(
-                    labelText: 'Tenure (years)',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.tenureYearsLabel,
+                    border: const OutlineInputBorder(),
                   ),
                   items: [5, 10, 15, 20, 25, 30]
-                      .map((y) => DropdownMenuItem(value: y, child: Text('$y years')))
+                      .map((y) => DropdownMenuItem(
+                          value: y, child: Text(l10n.yearsCount(y))))
                       .toList(),
                   onChanged: (v) {
                     if (v != null) setState(() => _tenureYears = v);
@@ -181,23 +191,24 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _bankCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Preferred bank (optional)',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.preferredBankOptional,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _propertyCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Kis plot ke liye? (optional)',
-                    hintText: 'e.g. Braj Radha Nagri, Plot B-12',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.forWhichPlotOptional,
+                    hintText: l10n.plotRefHint,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Contact number: ${user?.phone ?? 'profile se liya jayega'} — team isi par call karegi.',
+                  l10n.contactNumberLine(
+                      user?.phone ?? l10n.takenFromProfile),
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                 ),
                 const SizedBox(height: 18),
@@ -213,7 +224,7 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
                             child: CircularProgressIndicator(
                                 color: Colors.white, strokeWidth: 2))
                         : const Icon(Icons.send_rounded),
-                    label: const Text('Submit Application'),
+                    label: Text(l10n.submitApplication),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryColor,
                       foregroundColor: Colors.white,
@@ -224,13 +235,14 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
             ),
           ),
           const SizedBox(height: 28),
-          const Text('Meri Applications',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          Text(l10n.myApplicationsTitle,
+              style: const TextStyle(
+                  fontSize: 16, fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
           if (_loadingApps)
             const Center(child: CircularProgressIndicator())
           else if (_myApplications.isEmpty)
-            Text('Abhi koi application nahi hai.',
+            Text(l10n.noApplicationsYet,
                 style: TextStyle(color: Colors.grey.shade600))
           else
             ..._myApplications.map((a) {
@@ -246,7 +258,7 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
                   leading: const Icon(Icons.account_balance_rounded,
                       color: AppTheme.primaryColor),
                   title: Text(
-                      '₹${parseDouble(a['loan_amount']).toStringAsFixed(0)} · ${a['tenure_years']} years'),
+                      '₹${parseDouble(a['loan_amount']).toStringAsFixed(0)} · ${l10n.yearsCount(parseInt(a['tenure_years']))}'),
                   subtitle: Text(
                     '${_statusLabel(status)} · ${(a['created_at'] ?? '').toString().split(' ').first}',
                   ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../widgets/glass_card.dart';
 import '../../../core/utils/parse_helpers.dart';
 
@@ -57,7 +58,7 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
         _plan = found;
         _isLoading = false;
         if (found == null) {
-          _error = 'Plan not found';
+          _error = AppLocalizations.current.planNotFound;
         } else if (found['min_amount'] != null) {
           final minAmt = parseDouble(found['min_amount']);
           if (minAmt > 0) {
@@ -75,10 +76,11 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
   }
 
   Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context);
     final amount = double.tryParse(_amountCtrl.text.trim()) ?? 0;
     if (amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid amount')),
+        SnackBar(content: Text(l10n.enterValidAmount)),
       );
       return;
     }
@@ -87,7 +89,7 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(
-                'Minimum investment is \u20B9${minAmt.toStringAsFixed(0)}')),
+                l10n.minInvestmentAmount(minAmt.toStringAsFixed(0)))),
       );
       return;
     }
@@ -106,15 +108,15 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(ok
-              ? 'Investment successful!'
-              : (result['error']?.toString() ?? 'Investment failed')),
+              ? l10n.investmentSuccessful
+              : (result['error']?.toString() ?? l10n.investmentFailed)),
         ),
       );
       if (ok) context.go('/user/investments');
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
+        SnackBar(content: Text(l10n.errorWith('$e'))),
       );
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -123,8 +125,9 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Invest'), centerTitle: true),
+      appBar: AppBar(title: Text(l10n.investTitle), centerTitle: true),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _error != null || _plan == null
@@ -135,11 +138,11 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
                       const Icon(Icons.error_outline,
                           size: 64, color: Colors.red),
                       const SizedBox(height: 16),
-                      Text('Error: ${_error ?? 'Plan not found'}'),
+                      Text(l10n.errorWith(_error ?? l10n.planNotFound)),
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: () => context.pop(),
-                        child: const Text('Go Back'),
+                        child: Text(l10n.goBack),
                       ),
                     ],
                   ),
@@ -157,7 +160,7 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
                             children: [
                               Text(
                                 _plan!['plan_name']?.toString() ??
-                                    'Investment Plan',
+                                    l10n.investmentPlanFallback,
                                 style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold),
@@ -173,12 +176,18 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
                                 children: [
                                   Expanded(
                                     child: _fact(
-                                        'Expected Return',
-                                        '${parseNum(_plan!['expected_return_pct']).toStringAsFixed(1)}% p.a.'),
+                                        l10n.expectedReturn,
+                                        l10n.percentPerAnnum(parseNum(
+                                                _plan!['expected_return_pct'])
+                                            .toStringAsFixed(1))),
                                   ),
                                   Expanded(
-                                    child: _fact('Tenure',
-                                        '${(_plan!['tenure_months']?.toString() ?? '-')} months'),
+                                    child: _fact(
+                                        l10n.tenureLabel,
+                                        l10n.monthsCount(_plan![
+                                                    'tenure_months']
+                                                ?.toString() ??
+                                            '-')),
                                   ),
                                 ],
                               ),
@@ -187,37 +196,37 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text('Investment Amount (\u20B9)',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      Text(l10n.investmentAmountLabel,
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
                       TextField(
                         controller: _amountCtrl,
                         keyboardType:
                             const TextInputType.numberWithOptions(decimal: true),
-                        decoration: const InputDecoration(
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          border: const OutlineInputBorder(),
                           prefixText: '\u20B9 ',
-                          hintText: 'Enter amount',
+                          hintText: l10n.enterAmountHint,
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text('Payment Mode',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      Text(l10n.paymentModeLabel,
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<String>(
                         initialValue: _paymentMode,
                         decoration: const InputDecoration(
                             border: OutlineInputBorder()),
-                        items: const [
+                        items: [
                           DropdownMenuItem(
                               value: 'wallet',
-                              child: Text('Wallet Balance')),
+                              child: Text(l10n.paymentModeWallet)),
                           DropdownMenuItem(
                               value: 'razorpay',
-                              child: Text('Razorpay (UPI/Card)')),
+                              child: Text(l10n.paymentModeRazorpay)),
                           DropdownMenuItem(
                               value: 'bank_transfer',
-                              child: Text('Bank Transfer')),
+                              child: Text(l10n.paymentModeBankTransfer)),
                         ],
                         onChanged: (v) =>
                             setState(() => _paymentMode = v ?? 'wallet'),
@@ -236,8 +245,8 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
                                 )
                               : const Icon(Icons.check),
                           label: Text(_isSubmitting
-                              ? 'Processing...'
-                              : 'Confirm Investment'),
+                              ? l10n.processing
+                              : l10n.confirmInvestment),
                         ),
                       ),
                       const SizedBox(height: 40),

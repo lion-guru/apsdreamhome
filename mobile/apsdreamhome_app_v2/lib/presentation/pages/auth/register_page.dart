@@ -816,12 +816,40 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       activeColor: AppTheme.primaryColor,
       contentPadding: EdgeInsets.zero,
       dense: true,
-      title: const Text(
-        'I agree to the Terms of Service and Privacy Policy, and consent to '
-        'my personal data being processed for registration and services.',
-        style: TextStyle(
-          color: Color(0xFF64748B),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'I agree to the Terms of Service and Privacy Policy, and consent to '
+            'my personal data being processed for registration and services.',
+            style: TextStyle(
+              color: Color(0xFF64748B),
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 12,
+            children: [
+              _legalLink('Terms of Service', '/terms'),
+              _legalLink('Privacy Policy', '/privacy'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _legalLink(String label, String route) {
+    return InkWell(
+      onTap: () => context.push(route),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: AppTheme.primaryColor,
           fontSize: 11,
+          fontWeight: FontWeight.w600,
+          decoration: TextDecoration.underline,
         ),
       ),
     );

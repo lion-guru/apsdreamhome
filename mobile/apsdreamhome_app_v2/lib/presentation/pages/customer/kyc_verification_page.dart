@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../domain/models/kyc_models.dart';
 import '../../../widgets/common/custom_button.dart';
 import '../../../data/repositories/kyc_repository.dart' as repo;
@@ -221,8 +222,9 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
   }
 
   Future<void> _verifyPAN() async {
+    final l10n = AppLocalizations.of(context);
     if (_panController.text.isEmpty) {
-      _showError('Please enter PAN number');
+      _showError(l10n.enterPanNumber);
       return;
     }
 
@@ -244,7 +246,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
       });
 
       if (result.success) {
-        _showSuccess('PAN verified successfully!');
+        _showSuccess(l10n.panVerifiedSuccess);
         _progressController.forward();
       } else {
         _showError(result.message);
@@ -254,13 +256,14 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
         _isLoading = false;
         _currentStatus = '';
       });
-      _showError('PAN verification failed: $e');
+      _showError(l10n.panVerificationFailed('$e'));
     }
   }
 
   Future<void> _verifyAadhaar() async {
+    final l10n = AppLocalizations.of(context);
     if (_aadhaarController.text.isEmpty) {
-      _showError('Please enter Aadhaar number');
+      _showError(l10n.enterAadhaarNumber);
       return;
     }
 
@@ -282,7 +285,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
       });
 
       if (result.success) {
-        _showSuccess('Aadhaar verified successfully!');
+        _showSuccess(l10n.aadhaarVerifiedSuccess);
         _progressController.forward();
       } else {
         _showError(result.message);
@@ -292,13 +295,14 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
         _isLoading = false;
         _currentStatus = '';
       });
-      _showError('Aadhaar verification failed: $e');
+      _showError(l10n.aadhaarVerificationFailed('$e'));
     }
   }
 
   Future<void> _performFaceMatching() async {
+    final l10n = AppLocalizations.of(context);
     if (_selfieImage == null) {
-      _showError('Please capture your selfie first');
+      _showError(l10n.captureSelfieFirst);
       return;
     }
 
@@ -316,20 +320,21 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
         _currentStatus = '';
       });
 
-      _showSuccess('Face matching completed successfully!');
+      _showSuccess(l10n.faceMatchingSuccess);
       _progressController.forward();
     } catch (e) {
       setState(() {
         _isLoading = false;
         _currentStatus = '';
       });
-      _showError('Face matching failed: $e');
+      _showError(l10n.faceMatchingFailed('$e'));
     }
   }
 
   Future<void> _submitVideoKYC() async {
+    final l10n = AppLocalizations.of(context);
     if (_videoRecording == null) {
-      _showError('Please record your video first');
+      _showError(l10n.recordVideoFirst);
       return;
     }
 
@@ -347,7 +352,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
         _currentStatus = '';
       });
 
-      _showSuccess('Video KYC submitted successfully!');
+      _showSuccess(l10n.videoKycSuccess);
       _progressController.forward();
       await _loadKYCStatus(); // Refresh KYC status
     } catch (e) {
@@ -355,7 +360,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
         _isLoading = false;
         _currentStatus = '';
       });
-      _showError('Video KYC submission failed: $e');
+      _showError(l10n.videoKycFailed('$e'));
     }
   }
 
@@ -381,12 +386,13 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: const Text(
-          'KYC Verification',
-          style: TextStyle(fontFamily: 'Poppins', 
+        title: Text(
+          l10n.kycVerification,
+          style: const TextStyle(fontFamily: 'Poppins', 
             fontWeight: FontWeight.w600,
             color: Colors.white,
           ),
@@ -402,18 +408,18 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
               curve: Curves.easeInOut,
             );
           },
-          tabs: const [
-            Tab(
+          tabs: [
+            const Tab(
               icon: Icon(Icons.verified_user),
               text: 'PAN',
             ),
             Tab(
-              icon: Icon(Icons.credit_card),
-              text: 'Aadhaar',
+              icon: const Icon(Icons.credit_card),
+              text: l10n.aadhaarLabel,
             ),
             Tab(
-              icon: Icon(Icons.face),
-              text: 'Face/Video',
+              icon: const Icon(Icons.face),
+              text: l10n.faceVideoTab,
             ),
           ],
           labelColor: Colors.white,
@@ -474,7 +480,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
           ),
           const SizedBox(height: 8),
           Text(
-            'Complete all verification steps to finish KYC',
+            AppLocalizations.of(context).completeAllStepsKyc,
             style: TextStyle(fontFamily: 'Poppins', 
               fontSize: 12,
               color: Colors.grey[600],
@@ -500,7 +506,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
           if (_panResult != null) _buildVerificationResult(_panResult!),
           const SizedBox(height: 24),
           CustomButton(
-            text: 'Verify PAN',
+            text: AppLocalizations.of(context).verifyPanAction,
             onPressed: _verifyPAN,
             isLoading: _isLoading,
             disabled: _panController.text.isEmpty,
@@ -525,7 +531,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
           if (_aadhaarResult != null) _buildVerificationResult(_aadhaarResult!),
           const SizedBox(height: 24),
           CustomButton(
-            text: 'Verify Aadhaar',
+            text: AppLocalizations.of(context).verifyAadhaarAction,
             onPressed: _verifyAadhaar,
             isLoading: _isLoading,
             disabled: _aadhaarController.text.isEmpty,
@@ -551,7 +557,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
             children: [
               Expanded(
                 child: CustomButton(
-                  text: 'Match Face',
+                  text: AppLocalizations.of(context).matchFaceAction,
                   onPressed: _performFaceMatching,
                   isLoading: _isLoading && _currentStatus.contains('face'),
                   disabled: _selfieImage == null,
@@ -560,7 +566,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
               const SizedBox(width: 16),
               Expanded(
                 child: CustomButton(
-                  text: 'Submit Video KYC',
+                  text: AppLocalizations.of(context).submitVideoKycAction,
                   onPressed: _submitVideoKYC,
                   isLoading: _isLoading && _currentStatus.contains('video'),
                   disabled: _videoRecording == null,
@@ -575,6 +581,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
 
   Widget _buildStatusCard() {
     if (_kycStatus == null) return const SizedBox();
+    final l10n = AppLocalizations.of(context);
 
     return Container(
       width: double.infinity,
@@ -598,7 +605,9 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
               ),
               const SizedBox(width: 8),
               Text(
-                _kycStatus!.isCompleted ? 'KYC Completed' : 'KYC In Progress',
+                _kycStatus!.isCompleted
+                    ? l10n.kycCompletedTitle
+                    : l10n.kycInProgressTitle,
                 style: TextStyle(fontFamily: 'Poppins', 
                   fontWeight: FontWeight.w600,
                   color: _kycStatus!.isCompleted ? Colors.green : Colors.orange,
@@ -608,7 +617,9 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
           ),
           const SizedBox(height: 8),
           Text(
-            'Status: ${_kycStatus!.isCompleted ? "Completed" : "In Progress"}',
+            l10n.statusLine(_kycStatus!.isCompleted
+                ? l10n.kycStatusDone
+                : l10n.kycStatusInProgressValue),
             style: TextStyle(fontFamily: 'Poppins', 
               fontSize: 14,
               color: Colors.grey[700],
@@ -620,6 +631,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
   }
 
   Widget _buildPANForm() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -636,9 +648,9 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'PAN Verification',
-            style: TextStyle(fontFamily: 'Poppins', 
+          Text(
+            l10n.stepPanVerification,
+            style: const TextStyle(fontFamily: 'Poppins', 
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -648,7 +660,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
           TextFormField(
             controller: _panController,
             decoration: InputDecoration(
-              labelText: 'PAN Number',
+              labelText: l10n.panNumberLabel,
               hintText: 'ABCDE1234F',
               prefixIcon: const Icon(Icons.credit_card),
               border: OutlineInputBorder(
@@ -662,7 +674,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
           TextFormField(
             controller: _nameController,
             decoration: InputDecoration(
-              labelText: 'Name (as on PAN)',
+              labelText: l10n.nameAsOnPan,
               hintText: 'John Doe',
               prefixIcon: const Icon(Icons.person),
               border: OutlineInputBorder(
@@ -677,6 +689,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
   }
 
   Widget _buildAadhaarForm() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -693,9 +706,9 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Aadhaar Verification',
-            style: TextStyle(fontFamily: 'Poppins', 
+          Text(
+            l10n.stepAadhaarVerification,
+            style: const TextStyle(fontFamily: 'Poppins', 
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -705,7 +718,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
           TextFormField(
             controller: _aadhaarController,
             decoration: InputDecoration(
-              labelText: 'Aadhaar Number',
+              labelText: l10n.aadhaarNumberLabel,
               hintText: '1234 5678 9012',
               prefixIcon: const Icon(Icons.credit_card),
               border: OutlineInputBorder(
@@ -717,7 +730,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
           ),
           const SizedBox(height: 8),
           Text(
-            'Note: You will receive an OTP on your registered mobile number',
+            l10n.aadhaarOtpNote,
             style: TextStyle(fontFamily: 'Poppins', 
               fontSize: 12,
               color: Colors.grey[600],
@@ -729,6 +742,8 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
   }
 
   Widget _buildDocumentUpload({required bool isPan}) {
+    final l10n = AppLocalizations.of(context);
+    final docType = isPan ? 'PAN' : l10n.aadhaarLabel;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -746,7 +761,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Upload ${isPan ? 'PAN' : 'Aadhaar'} Document',
+            l10n.uploadDocumentFor(docType),
             style: const TextStyle(fontFamily: 'Poppins', 
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -773,7 +788,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Tap to upload ${isPan ? 'PAN' : 'Aadhaar'} card',
+                    l10n.tapToUploadCard(docType),
                     style: TextStyle(fontFamily: 'Poppins', 
                       color: Colors.grey[600],
                     ),
@@ -782,7 +797,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
                   ElevatedButton.icon(
                     onPressed: () => _pickImage(isPan: isPan, isDocument: true),
                     icon: const Icon(Icons.photo_library),
-                    label: const Text('Choose File'),
+                    label: Text(l10n.chooseFile),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF2E7D32),
                       foregroundColor: Colors.white,
@@ -815,7 +830,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
                           onPressed: () =>
                               _pickImage(isPan: isPan, isDocument: true),
                           icon: const Icon(Icons.refresh),
-                          label: const Text('Change'),
+                          label: Text(l10n.changeAction),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -831,7 +846,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
                             });
                           },
                           icon: const Icon(Icons.delete),
-                          label: const Text('Remove'),
+                          label: Text(l10n.removeAction),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.red,
                             side: const BorderSide(color: Colors.red),
@@ -849,6 +864,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
   }
 
   Widget _buildSelfieCapture() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -865,9 +881,9 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Selfie Capture',
-            style: TextStyle(fontFamily: 'Poppins', 
+          Text(
+            l10n.selfieCaptureTitle,
+            style: const TextStyle(fontFamily: 'Poppins', 
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -899,8 +915,8 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
                         const SizedBox(height: 8),
                         Text(
                           _cameraInitStarted
-                              ? 'Initializing camera...'
-                              : 'Camera is off',
+                              ? l10n.initializingCamera
+                              : l10n.cameraOff,
                           style: TextStyle(fontFamily: 'Poppins', 
                             color: Colors.grey[600],
                           ),
@@ -910,7 +926,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
                           ElevatedButton.icon(
                             onPressed: _initializeCamera,
                             icon: const Icon(Icons.videocam_outlined, size: 18),
-                            label: const Text('Enable Camera'),
+                            label: Text(l10n.enableCamera),
                           ),
                         ],
                       ],
@@ -942,7 +958,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
                             });
                           },
                           icon: const Icon(Icons.refresh),
-                          label: const Text('Retake'),
+                          label: Text(l10n.retakeAction),
                         ),
                       ),
                     ],
@@ -957,7 +973,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
               child: ElevatedButton.icon(
                 onPressed: _captureSelfie,
                 icon: const Icon(Icons.camera),
-                label: const Text('Capture Selfie'),
+                label: Text(l10n.captureSelfieAction),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF2E7D32),
                   foregroundColor: Colors.white,
@@ -971,6 +987,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
   }
 
   Widget _buildVideoRecording() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -987,9 +1004,9 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Video KYC',
-            style: TextStyle(fontFamily: 'Poppins', 
+          Text(
+            l10n.stepVideoKyc,
+            style: const TextStyle(fontFamily: 'Poppins', 
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -997,7 +1014,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
           ),
           const SizedBox(height: 8),
           Text(
-            'Record a 30-second video saying your name and address',
+            l10n.videoKycInstruction,
             style: TextStyle(fontFamily: 'Poppins', 
               fontSize: 12,
               color: Colors.grey[600],
@@ -1024,7 +1041,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
                   const SizedBox(height: 8),
                   if (_isRecording) ...[
                     Text(
-                      'Recording... $_recordingDuration/30s',
+                      l10n.recordingSeconds(_recordingDuration),
                       style: const TextStyle(fontFamily: 'Poppins', 
                         color: Colors.red,
                         fontWeight: FontWeight.w600,
@@ -1034,7 +1051,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
                     ElevatedButton.icon(
                       onPressed: _stopVideoRecording,
                       icon: const Icon(Icons.stop),
-                      label: const Text('Stop Recording'),
+                      label: Text(l10n.stopRecording),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.red,
                         foregroundColor: Colors.white,
@@ -1042,7 +1059,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
                     ),
                   ] else ...[
                     Text(
-                      'Tap to start recording',
+                      l10n.tapToStartRecording,
                       style: TextStyle(fontFamily: 'Poppins', 
                         color: Colors.grey[600],
                       ),
@@ -1051,7 +1068,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
                     ElevatedButton.icon(
                       onPressed: _startVideoRecording,
                       icon: const Icon(Icons.fiber_manual_record),
-                      label: const Text('Start Recording'),
+                      label: Text(l10n.startRecording),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF2E7D32),
                         foregroundColor: Colors.white,
@@ -1081,9 +1098,9 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Video recorded successfully',
-                    style: TextStyle(fontFamily: 'Poppins', 
+                  Text(
+                    l10n.videoRecordedSuccess,
+                    style: const TextStyle(fontFamily: 'Poppins', 
                       color: Colors.green,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1099,7 +1116,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
                             });
                           },
                           icon: const Icon(Icons.refresh),
-                          label: const Text('Record Again'),
+                          label: Text(l10n.recordAgain),
                         ),
                       ),
                     ],
@@ -1113,6 +1130,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
   }
 
   Widget _buildVerificationResult(repo.KYCVerificationResult result) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -1135,8 +1153,8 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
               const SizedBox(width: 8),
               Text(
                 result.success
-                    ? 'Verification Successful'
-                    : 'Verification Failed',
+                    ? l10n.verificationSuccessfulTitle
+                    : l10n.verificationFailedTitle,
                 style: TextStyle(fontFamily: 'Poppins', 
                   fontWeight: FontWeight.w600,
                   color: result.success ? Colors.green : Colors.red,
@@ -1155,7 +1173,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
           if (result.data != null) ...[
             const SizedBox(height: 8),
             Text(
-              'Details: ${result.data.toString()}',
+              l10n.detailsWith(result.data.toString()),
               style: TextStyle(fontFamily: 'Poppins', 
                 fontSize: 12,
                 color: Colors.grey[600],

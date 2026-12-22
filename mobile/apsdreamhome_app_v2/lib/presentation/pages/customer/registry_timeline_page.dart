@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -23,7 +24,7 @@ class RegistryTimelinePage extends ConsumerWidget {
     final async = ref.watch(_registryProvider(bookingId));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Registry Journey'),
+        title: Text(AppLocalizations.current.registryJourney),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -64,6 +65,7 @@ class RegistryTimelinePage extends ConsumerWidget {
   }
 
   Widget _buildHero(String plotNo, String colony, String bookingNo, double pct, int done, int total) {
+    final l10n = AppLocalizations.current;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -81,8 +83,8 @@ class RegistryTimelinePage extends ConsumerWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Plot $plotNo • $colony', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-              Text('Booking $bookingNo', style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12)),
+              Text(l10n.plotWithColony(plotNo, colony), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+              Text(l10n.bookingNumberLine(bookingNo), style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12)),
             ]),
           ),
         ]),
@@ -92,12 +94,13 @@ class RegistryTimelinePage extends ConsumerWidget {
           child: LinearProgressIndicator(value: (pct.clamp(0, 100)) / 100, minHeight: 8, backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation(Color(0xFF22c55e))),
         ),
         const SizedBox(height: 6),
-        Text('$done of $total stages completed (${pct.toStringAsFixed(1)}%)', style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 12)),
+        Text(l10n.stagesCompletedLine('$done', '$total', pct.toStringAsFixed(1)), style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 12)),
       ]),
     );
   }
 
   Widget _buildAppointmentCard(Map<String, dynamic> booking) {
+    final l10n = AppLocalizations.current;
     final venue = booking['sub_registrar_office']?.toString() ?? 'Sub-Registrar Office';
     final dt = booking['appointment_date']?.toString() ?? '';
     return GlassCard(
@@ -105,20 +108,20 @@ class RegistryTimelinePage extends ConsumerWidget {
       blur: 8,
       padding: const EdgeInsets.all(16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Row(children: [Icon(Icons.event_available, color: AppTheme.successColor), SizedBox(width: 8), Text('Sub-Registrar Appointment', style: TextStyle(fontWeight: FontWeight.w700))]),
+        Row(children: [const Icon(Icons.event_available, color: AppTheme.successColor), const SizedBox(width: 8), Text(l10n.subRegistrarAppointment, style: const TextStyle(fontWeight: FontWeight.w700))]),
         const SizedBox(height: 8),
-        Text('When: $dt', style: const TextStyle(fontSize: 13)),
-        Text('Venue: $venue', style: const TextStyle(fontSize: 13)),
+        Text(l10n.whenLine(dt), style: const TextStyle(fontSize: 13)),
+        Text(l10n.venueLine(venue), style: const TextStyle(fontSize: 13)),
         const SizedBox(height: 10),
-        const Text('Documents to carry:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+        Text(l10n.documentsToCarry, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
         const SizedBox(height: 4),
-        for (final d in const [
-          'Original allotment letter + receipts',
-          'Agreement for Sale (signed)',
-          'Aadhaar + PAN (buyer + co-buyer)',
-          'Passport photos (4 each)',
-          'NOC copy (if applicable)',
-          'Stamp duty challan / receipt',
+        for (final d in [
+          l10n.docCarryAllotment,
+          l10n.docCarryAgreement,
+          l10n.docCarryAadhaarPan,
+          l10n.docCarryPhotos,
+          l10n.docCarryNoc,
+          l10n.docCarryStampDuty,
         ])
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),
@@ -140,7 +143,7 @@ class RegistryTimelinePage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(children: [Icon(Icons.route, color: AppTheme.primaryColor), SizedBox(width: 8), Text('Live Progress', style: TextStyle(fontWeight: FontWeight.w700))]),
+          Row(children: [const Icon(Icons.route, color: AppTheme.primaryColor), const SizedBox(width: 8), Text(AppLocalizations.current.liveProgress, style: const TextStyle(fontWeight: FontWeight.w700))]),
           const SizedBox(height: 12),
           for (int i = 0; i < stages.length; i++) _buildStep(i, stages[i] as Map<String, dynamic>, i == stages.length - 1),
         ],
@@ -149,8 +152,9 @@ class RegistryTimelinePage extends ConsumerWidget {
   }
 
   Widget _buildStep(int index, Map<String, dynamic> s, bool last) {
+    final l10n = AppLocalizations.current;
     final status = s['status']?.toString() ?? 'pending';
-    final label = s['label']?.toString() ?? s['key']?.toString() ?? 'Stage ${index + 1}';
+    final label = s['label']?.toString() ?? s['key']?.toString() ?? l10n.stageNumber(index + 1);
     final isDone = status == 'completed';
     final isCurrent = status == 'in_progress';
     final Color dotColor = isDone ? const Color(0xFF22c55e) : isCurrent ? AppTheme.primaryColor : Colors.grey.shade300;
@@ -188,7 +192,7 @@ class RegistryTimelinePage extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    [if ((s['appointment_date'] ?? '') != '') 'On: ${s['appointment_date']}', if ((s['venue'] ?? '') != '') 'Venue: ${s['venue']}'].join(' • '),
+                    [if ((s['appointment_date'] ?? '') != '') l10n.onDateLine('${s['appointment_date']}'), if ((s['venue'] ?? '') != '') l10n.venueLine('${s['venue']}')].join(' • '),
                     style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
                   ),
                 ),
@@ -200,7 +204,8 @@ class RegistryTimelinePage extends ConsumerWidget {
   }
 
   Widget _badge(String status) {
-    final label = status == 'completed' ? 'Done' : status == 'in_progress' ? 'In Progress' : 'Pending';
+    final l10n = AppLocalizations.current;
+    final label = status == 'completed' ? l10n.doneLabel : status == 'in_progress' ? l10n.statusInProgress : l10n.pendingStatus;
     final bg = status == 'completed' ? const Color(0xFFdcfce7) : status == 'in_progress' ? const Color(0xFFccfbf1) : Colors.grey.shade200;
     final fg = status == 'completed' ? const Color(0xFF166534) : status == 'in_progress' ? const Color(0xFF0f766e) : Colors.grey.shade600;
     return Container(
@@ -211,15 +216,16 @@ class RegistryTimelinePage extends ConsumerWidget {
   }
 
   Widget _buildCertificateCard(BuildContext context, bool canDownload) {
+    final l10n = AppLocalizations.of(context);
     return GlassCard(
       opacity: 0.08,
       blur: 8,
       padding: const EdgeInsets.all(16),
       child: Column(children: [
-        const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.workspace_premium, color: Color(0xFFd4af37)), SizedBox(width: 8), Text('Possession Certificate', style: TextStyle(fontWeight: FontWeight.w700))]),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.workspace_premium, color: Color(0xFFd4af37)), const SizedBox(width: 8), Text(l10n.possessionCertificate, style: const TextStyle(fontWeight: FontWeight.w700))]),
         const SizedBox(height: 8),
         Text(
-          canDownload ? 'Your handover is complete. Download the official certificate.' : 'Unlocks after Stage 7 (Mutation & Possession) is completed.',
+          canDownload ? l10n.handoverCompleteDownload : l10n.certificateUnlocksAfterStage7,
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
         ),
@@ -229,7 +235,7 @@ class RegistryTimelinePage extends ConsumerWidget {
           child: ElevatedButton.icon(
             onPressed: canDownload ? () => _downloadCertificate(context) : null,
             icon: Icon(canDownload ? Icons.download : Icons.lock),
-            label: Text(canDownload ? 'Download Possession Certificate' : 'Locked until handover'),
+            label: Text(canDownload ? l10n.downloadPossessionCertificate : l10n.lockedUntilHandover),
             style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryColor, foregroundColor: Colors.white, disabledBackgroundColor: Colors.grey.shade300),
           ),
         ),
@@ -238,16 +244,17 @@ class RegistryTimelinePage extends ConsumerWidget {
   }
 
   Future<void> _downloadCertificate(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     final url = ApiService().possessionCertificateUrl(bookingId);
     final uri = Uri.parse(url);
     try {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
-        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Open: $url')));
+        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.openUrl(url))));
       }
     } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Download failed: $e')));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.downloadFailed('$e'))));
     }
   }
 
@@ -260,7 +267,7 @@ class RegistryTimelinePage extends ConsumerWidget {
           const SizedBox(height: 12),
           Text(error, textAlign: TextAlign.center),
           const SizedBox(height: 12),
-          ElevatedButton(onPressed: () => ref.invalidate(_registryProvider(bookingId)), child: const Text('Retry')),
+          ElevatedButton(onPressed: () => ref.invalidate(_registryProvider(bookingId)), child: Text(AppLocalizations.of(context).retry)),
         ]),
       ),
     );

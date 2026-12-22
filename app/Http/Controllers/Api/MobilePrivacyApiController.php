@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Core\Database\Database;
 use App\Http\Controllers\BaseController;
 use App\Services\Privacy\AccountDeletionService;
+use App\Traits\TenantAwareTrait;
 
 /**
  * DPDP privacy rights over the mobile API (token identity).
@@ -17,6 +18,15 @@ use App\Services\Privacy\AccountDeletionService;
  */
 class MobilePrivacyApiController extends BaseController
 {
+    use TenantAwareTrait;
+
+    // Bearer-token API: there is no browser session or CSRF token, exactly
+    // like the sibling mobile controllers.
+    protected function skipCsrfProtection(): bool
+    {
+        return true;
+    }
+
     protected $db;
 
     public function __construct()
@@ -36,9 +46,12 @@ class MobilePrivacyApiController extends BaseController
     // compile-time fatal. Unique names keep this controller's exact behavior.
     private function respondJson(array $payload, int $code = 200): void
     {
-        http_response_code($code);
+        $encoded = json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE);
+        http_response_code($encoded === false ? 500 : $code);
         header('Content-Type: application/json; charset=utf-8');
-        echo json_encode($payload);
+        echo $encoded === false
+            ? '{"success":false,"error":"Encoding failed"}'
+            : $encoded;
     }
 
     private function readJsonInput(): array
@@ -78,13 +91,14 @@ class MobilePrivacyApiController extends BaseController
             return;
         }
         try {
+            $tid = (int) $this->tenantId();
             $profile = $this->db->fetchOne(
-                'SELECT marketing_consent, kyc_status FROM customer_profiles WHERE user_id = ? LIMIT 1',
-                [$uid]
+                'SELECT marketing_consent FROM customer_profiles WHERE user_id = ? AND tenant_id = ? LIMIT 1',
+                [$uid, $tid]
             );
             $history = $this->db->fetchAll(
-                'SELECT consent_type, status, source, created_at FROM consent_logs WHERE user_id = ? ORDER BY id DESC LIMIT 20',
-                [$uid]
+                'SELECT consent_type, status, source, created_at FROM consent_logs WHERE user_id = ? AND tenant_id = ? ORDER BY id DESC LIMIT 20',
+                [$uid, $tid]
             ) ?: [];
             $deletion = null;
             try {
@@ -118,19 +132,20 @@ class MobilePrivacyApiController extends BaseController
         try {
             $input = $this->readJsonInput();
             $grant = !empty($input['consent']) ? 1 : 0;
+            $tid = (int) $this->tenantId();
             $existing = $this->db->fetchOne(
-                'SELECT id FROM customer_profiles WHERE user_id = ? LIMIT 1',
-                [$uid]
+                'SELECT id FROM customer_profiles WHERE user_id = ? AND tenant_id = ? LIMIT 1',
+                [$uid, $tid]
             );
             if ($existing) {
                 $this->db->execute(
-                    'UPDATE customer_profiles SET marketing_consent = ? WHERE user_id = ?',
-                    [$grant, $uid]
+                    'UPDATE customer_profiles SET marketing_consent = ? WHERE user_id = ? AND tenant_id = ?',
+                    [$grant, $uid, $tid]
                 );
             } else {
                 $this->db->insert('customer_profiles', [
                     'user_id' => $uid,
-                    'tenant_id' => (int) $this->tenantId(),
+                    'tenant_id' => $tid,
                     'marketing_consent' => $grant,
                 ]);
             }
@@ -165,8 +180,8 @@ class MobilePrivacyApiController extends BaseController
                 [$uid]
             );
             $profile = $this->db->fetchOne(
-                'SELECT preferred_location, budget_min, budget_max, property_type, occupation, kyc_status, preferred_contact_method, marketing_consent FROM customer_profiles WHERE user_id = ? LIMIT 1',
-                [$uid]
+                'SELECT preferred_location, budget_min, budget_max, property_type, occupation, kyc_status, preferred_contact_method, marketing_consent FROM customer_profiles WHERE user_id = ? AND tenant_id = ? LIMIT 1',
+                [$uid, $tid]
             );
             $bookings = $this->db->fetchAll(
                 'SELECT id, booking_number, status, created_at FROM plot_bookings WHERE customer_id = ?'
@@ -174,8 +189,8 @@ class MobilePrivacyApiController extends BaseController
                 $tid > 1 ? [$uid, $tid] : [$uid]
             ) ?: [];
             $consents = $this->db->fetchAll(
-                'SELECT consent_type, status, source, created_at FROM consent_logs WHERE user_id = ? ORDER BY id DESC',
-                [$uid]
+                'SELECT consent_type, status, source, created_at FROM consent_logs WHERE user_id = ? AND tenant_id = ? ORDER BY id DESC',
+                [$uid, $tid]
             ) ?: [];
 
             $this->respondJson([
@@ -205,15 +220,20 @@ class MobilePrivacyApiController extends BaseController
         try {
             $row = $this->db->fetchOne('SELECT role FROM users WHERE id = ? LIMIT 1', [$uid]);
             $role = (string) ($row['role'] ?? 'customer');
-            $this->logConsent(
-                $uid,
-                'data_deletion',
-                'pending',
-                'mobile_app',
-                'Requested erasure from the mobile app'
-            );
+            $alreadyActive = (new AccountDeletionService())->activeForUser($uid) !== null;
             $res = (new AccountDeletionService())->request($uid, $role);
             if (!empty($res['success'])) {
+                // Log only a real request (a failed or duplicate attempt
+                // must not leave a misleading "pending" consent row).
+                if (!$alreadyActive) {
+                    $this->logConsent(
+                        $uid,
+                        'data_deletion',
+                        'pending',
+                        'mobile_app',
+                        'Requested erasure from the mobile app'
+                    );
+                }
                 $req = $res['request'] ?? [];
                 $when = !empty($req['scheduled_for'])
                     ? date('d M Y', strtotime((string) $req['scheduled_for']))
@@ -248,6 +268,17 @@ class MobilePrivacyApiController extends BaseController
         }
         try {
             $res = (new AccountDeletionService())->cancel($uid);
+            if (!empty($res['success'])) {
+                // Withdrawal of the erasure request is itself a consent
+                // event and must be auditable.
+                $this->logConsent(
+                    $uid,
+                    'data_deletion',
+                    'withdrawn',
+                    'mobile_app',
+                    'Cancelled the deletion request from the mobile app'
+                );
+            }
             $this->respondJson([
                 'success' => !empty($res['success']),
                 'message' => !empty($res['success'])

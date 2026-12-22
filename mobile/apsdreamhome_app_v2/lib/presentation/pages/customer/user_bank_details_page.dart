@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/theme/app_theme.dart';
@@ -86,7 +87,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
           });
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text((resData['message'] ?? 'Bank details saved successfully!').toString()),
+              content: Text((resData['message'] ?? AppLocalizations.of(context).bankDetailsSaved).toString()),
               backgroundColor: AppTheme.successColor,
             ),
           );
@@ -95,7 +96,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
           setState(() => _isLoading = false);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text((resData['error'] ?? resData['message'] ?? 'Bank details were rejected by the server').toString()),
+              content: Text((resData['error'] ?? resData['message'] ?? AppLocalizations.of(context).bankDetailsRejected).toString()),
               backgroundColor: Colors.red,
             ),
           );
@@ -105,7 +106,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
       if (mounted) {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).failedToSave('$e')), backgroundColor: Colors.red),
         );
       }
     }
@@ -149,6 +150,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
   }
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
     return Row(
       children: [
         GestureDetector(
@@ -169,7 +171,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
               colors: [Colors.white, Color(0xFF5EEAD4)],
             ).createShader(bounds),
             child: Text(
-              'Bank Details',
+              l10n.bankDetails,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w700,
@@ -182,6 +184,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
   }
 
   Widget _buildBankDetailsCard() {
+    final l10n = AppLocalizations.of(context);
     return GlassCard(
       padding: const EdgeInsets.all(20),
       opacity: 0.1,
@@ -199,7 +202,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
                     colors: [Colors.white, Color(0xFF5EEAD4)],
                   ).createShader(bounds),
                   child: Text(
-                    'Bank Account Information',
+                    l10n.bankAccountInformation,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
@@ -210,7 +213,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
                   TextButton.icon(
                     onPressed: () => setState(() => _isEditing = true),
                     icon: const Icon(Icons.edit_rounded, size: 18),
-                    label: const Text('Edit'),
+                    label: Text(l10n.editAction),
                     style: TextButton.styleFrom(foregroundColor: AppTheme.accentColor),
                   ),
               ],
@@ -218,28 +221,28 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
             const SizedBox(height: 20),
             _buildField(
               controller: _accountHolderController,
-              label: 'Account Holder Name *',
+              label: l10n.accountHolderNameRequired,
               icon: Icons.person_outline_rounded,
-              validator: (v) => v?.trim().isEmpty == true ? 'Required' : null,
+              validator: (v) => v?.trim().isEmpty == true ? l10n.requiredField : null,
               enabled: _isEditing,
             ),
             const SizedBox(height: 16),
             _buildField(
               controller: _accountNumberController,
-              label: 'Account Number *',
+              label: l10n.accountNumberRequired,
               icon: Icons.account_balance_rounded,
               keyboardType: TextInputType.number,
-              validator: (v) => v?.trim().isEmpty == true ? 'Required' : null,
+              validator: (v) => v?.trim().isEmpty == true ? l10n.requiredField : null,
               enabled: _isEditing,
             ),
             const SizedBox(height: 16),
             _buildField(
               controller: _ifscController,
-              label: 'IFSC Code *',
+              label: l10n.ifscCodeRequired,
               icon: Icons.confirmation_number_rounded,
               validator: (v) {
-                if (v?.trim().isEmpty == true) return 'Required';
-                if (v!.trim().length != 11) return 'IFSC must be 11 characters';
+                if (v?.trim().isEmpty == true) return l10n.requiredField;
+                if (v!.trim().length != 11) return l10n.ifscMustBe11;
                 return null;
               },
               enabled: _isEditing,
@@ -247,22 +250,22 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
             const SizedBox(height: 16),
             _buildField(
               controller: _bankNameController,
-              label: 'Bank Name *',
+              label: l10n.bankNameRequired,
               icon: Icons.business_rounded,
-              validator: (v) => v?.trim().isEmpty == true ? 'Required' : null,
+              validator: (v) => v?.trim().isEmpty == true ? l10n.requiredField : null,
               enabled: _isEditing,
             ),
             const SizedBox(height: 16),
             _buildField(
               controller: _branchController,
-              label: 'Branch',
+              label: l10n.fieldBranch,
               icon: Icons.location_on_outlined,
               enabled: _isEditing,
             ),
             const SizedBox(height: 16),
             _buildField(
               controller: _upiIdController,
-              label: 'UPI ID',
+              label: l10n.upiId,
               icon: Icons.qr_code_rounded,
               enabled: _isEditing,
             ),
@@ -280,7 +283,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
                             side: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
                             padding: const EdgeInsets.symmetric(vertical: 16),
                           ),
-                          child: const Text('Cancel'),
+                          child: Text(l10n.cancel),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -294,7 +297,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
                           ),
                           child: _isLoading
                               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.primaryColor))
-                              : const Text('Save Changes'),
+                              : Text(l10n.saveChanges),
                         ),
                       ),
                     ],
@@ -337,6 +340,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
   }
 
   Widget _buildActionButtons() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         SizedBox(
@@ -345,7 +349,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
           child: ElevatedButton.icon(
             onPressed: () => setState(() => _isEditing = true),
             icon: const Icon(Icons.edit_rounded, size: 20),
-            label: const Text('Edit Bank Details', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+            label: Text(l10n.editBankDetails, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.accentColor,
               foregroundColor: AppTheme.primaryColor,
@@ -366,12 +370,12 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Secure & Encrypted',
-                      style: TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13),
+                    Text(
+                      l10n.secureEncrypted,
+                      style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13),
                     ),
                     Text(
-                      'Your bank details are encrypted and never shared with third parties.',
+                      l10n.bankDetailsPrivacy,
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
                     ),
                   ],

@@ -235,6 +235,8 @@ class _HomePageState extends ConsumerState<HomePage>
           GestureDetector(
             onTap: () => context.push('/live-chat'),
             child: Container(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              alignment: Alignment.center,
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -2715,6 +2717,7 @@ class _NotificationBell extends StatelessWidget {
       valueListenable: NotificationService().unreadCountNotifier,
       builder: (context, unread, _) {
         return IconButton(
+          tooltip: AppLocalizations.of(context).notifications,
           onPressed: () => context.push('/notifications'),
           icon: Stack(
             clipBehavior: Clip.none,
@@ -2767,28 +2770,35 @@ class _ProfileAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => context.push('/profile'),
-      child: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: AppTheme.goldBorder,
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppTheme.primaryColor.withValues(alpha: 0.05),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: Center(
+          child: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: AppTheme.goldBorder,
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.primaryColor.withValues(alpha: 0.05),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: const Icon(
-          Icons.person_outline,
-          color: AppTheme.primaryColor,
-          size: 22,
+            child: const Icon(
+              Icons.person_outline,
+              semanticLabel: 'Profile',
+              color: AppTheme.primaryColor,
+              size: 22,
+            ),
+          ),
         ),
       ),
     );

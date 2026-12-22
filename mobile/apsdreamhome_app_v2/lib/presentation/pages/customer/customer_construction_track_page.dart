@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -42,7 +43,8 @@ class _CustomerConstructionTrackPageState
       final res = await _api.load();
       if (!mounted) return;
       if (res['success'] != true) {
-        throw Exception(res['error']?.toString() ?? 'Construction data load nahi hua');
+        throw Exception(res['error']?.toString() ??
+            AppLocalizations.current.constructionLoadFailed);
       }
       setState(() {
         _bookings = ((res['data'] as List?) ?? const [])
@@ -64,7 +66,7 @@ class _CustomerConstructionTrackPageState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Construction Progress'),
+        title: Text(AppLocalizations.of(context).constructionProgressTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -73,30 +75,32 @@ class _CustomerConstructionTrackPageState
   }
 
   Widget _body() {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(l10n.errorWith('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(onPressed: _load, child: Text(l10n.retry)),
           ),
         ],
       );
     }
     if (_bookings.isEmpty) {
       return ListView(
-        children: const [
-          SizedBox(height: 100),
-          Icon(Icons.engineering_outlined, size: 56, color: Colors.black26),
-          SizedBox(height: 12),
+        children: [
+          const SizedBox(height: 100),
+          const Icon(Icons.engineering_outlined,
+              size: 56, color: Colors.black26),
+          const SizedBox(height: 12),
           Center(
             child: Text(
-              'Aapki koi plot booking nahi hai.\nBooking ke baad construction progress yahan dikhega.',
+              l10n.noConstructionBookings,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.black54, fontSize: 12),
+              style: const TextStyle(color: Colors.black54, fontSize: 12),
             ),
           ),
         ],
@@ -109,6 +113,7 @@ class _CustomerConstructionTrackPageState
   }
 
   Widget _bookingCard(Map<String, dynamic> booking) {
+    final l10n = AppLocalizations.of(context);
     final stages = ((booking['stages'] as List?) ?? const [])
         .whereType<Map<String, dynamic>>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -125,19 +130,19 @@ class _CustomerConstructionTrackPageState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            booking['colony_name']?.toString() ?? 'Colony',
+            booking['colony_name']?.toString() ?? l10n.colonyLabel,
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 2),
           Text(
-            'Plot ${booking['plot_number'] ?? '-'} · ${booking['booking_number'] ?? ''} · ${booking['status'] ?? ''}',
+            '${l10n.plotLabel} ${booking['plot_number'] ?? '-'} · ${booking['booking_number'] ?? ''} · ${booking['status'] ?? ''}',
             style: const TextStyle(fontSize: 10.5, color: Colors.black54),
           ),
           const Divider(height: 18),
           if (stages.isEmpty)
-            const Text(
-              'Is plot ki construction stages abhi darj nahi hui hain.',
-              style: TextStyle(fontSize: 11, color: Colors.black45),
+            Text(
+              l10n.noConstructionStages,
+              style: const TextStyle(fontSize: 11, color: Colors.black45),
             )
           else
             for (final stage in stages) _stageRow(stage),
@@ -147,6 +152,7 @@ class _CustomerConstructionTrackPageState
   }
 
   Widget _stageRow(Map<String, dynamic> stage) {
+    final l10n = AppLocalizations.of(context);
     final pct = ((stage['progress_pct'] as num?)?.toDouble() ?? 0).clamp(0, 100);
     final status = (stage['status'] ?? '').toString();
     final done = pct >= 100 || status == 'completed';
@@ -165,7 +171,7 @@ class _CustomerConstructionTrackPageState
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  stage['stage']?.toString() ?? 'Stage',
+                  stage['stage']?.toString() ?? l10n.stageFallback,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -193,7 +199,8 @@ class _CustomerConstructionTrackPageState
               child: Text(
                 [
                   if ((stage['expected_completion']?.toString() ?? '').isNotEmpty)
-                    'Expected: ${stage['expected_completion'].toString().split(' ').first}',
+                    l10n.expectedDate(
+                        stage['expected_completion'].toString().split(' ').first),
                   if ((stage['notes']?.toString() ?? '').isNotEmpty)
                     stage['notes'].toString(),
                 ].join(' · '),

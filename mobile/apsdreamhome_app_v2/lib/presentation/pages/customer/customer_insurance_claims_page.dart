@@ -299,16 +299,19 @@ class _CustomerInsuranceClaimsPageState
         const SizedBox(height: 10),
         InkWell(
           onTap: _pickDate,
-          child: InputDecorator(
-            decoration: InputDecoration(
-                labelText: l10n.incidentDateLabel,
-                isDense: true,
-                border: const OutlineInputBorder()),
-            child: Text(
-              _incidentDate == null
-                  ? l10n.pickDateHint
-                  : '${_incidentDate!.day}/${_incidentDate!.month}/${_incidentDate!.year}',
-              style: const TextStyle(fontSize: 12.5),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: InputDecorator(
+              decoration: InputDecoration(
+                  labelText: l10n.incidentDateLabel,
+                  isDense: true,
+                  border: const OutlineInputBorder()),
+              child: Text(
+                _incidentDate == null
+                    ? l10n.pickDateHint
+                    : '${_incidentDate!.day}/${_incidentDate!.month}/${_incidentDate!.year}',
+                style: const TextStyle(fontSize: 12.5),
+              ),
             ),
           ),
         ),

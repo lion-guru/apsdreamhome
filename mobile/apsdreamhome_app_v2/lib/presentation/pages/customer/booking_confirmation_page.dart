@@ -113,7 +113,11 @@ class _BookingConfirmationPageState
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
-          IconButton(icon: const Icon(Icons.refresh_rounded), onPressed: _fetch),
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded),
+            tooltip: l10n.refresh,
+            onPressed: _fetch,
+          ),
         ],
       ),
       body: _isLoading

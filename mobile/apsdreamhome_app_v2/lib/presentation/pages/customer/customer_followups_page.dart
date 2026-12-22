@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -13,7 +14,9 @@ class FollowUpsApi {
   Future<Map<String, dynamic>> load() async {
     final res = await get('/marketplace/followups');
     if (res['success'] != true || res['data'] is! Map) {
-      throw Exception(res['error']?.toString() ?? 'Follow-ups load nahi hue');
+      throw Exception(
+          res['error']?.toString() ??
+          AppLocalizations.current.followupsLoadFailed);
     }
     return Map<String, dynamic>.from(res['data'] as Map);
   }
@@ -24,7 +27,9 @@ class FollowUpsApi {
       {'outcome': outcome, 'notes': notes},
     );
     if (res['success'] != true) {
-      throw Exception(res['error']?.toString() ?? 'Follow-up complete nahi hua');
+      throw Exception(
+          res['error']?.toString() ??
+          AppLocalizations.current.followupCompleteFailed);
     }
   }
 }
@@ -92,9 +97,9 @@ class _CustomerFollowupsPageState extends State<CustomerFollowupsPage> {
       await _api.complete(id, result.outcome, result.notes);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Follow-up complete ho gaya'),
-          backgroundColor: Color(0xFF15803D),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).followupCompletedSnack),
+          backgroundColor: const Color(0xFF15803D),
         ),
       );
       await _load();
@@ -111,7 +116,7 @@ class _CustomerFollowupsPageState extends State<CustomerFollowupsPage> {
       final value = item[key]?.toString().trim() ?? '';
       if (value.isNotEmpty && value != 'null') return value;
     }
-    return 'Follow-up #${item['id'] ?? ''}';
+    return AppLocalizations.of(context).followupHash('${item['id'] ?? ''}');
   }
 
   String _when(Map<String, dynamic> item) {
@@ -126,7 +131,7 @@ class _CustomerFollowupsPageState extends State<CustomerFollowupsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Follow-ups'),
+        title: Text(AppLocalizations.of(context).myFollowups),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -138,16 +143,17 @@ class _CustomerFollowupsPageState extends State<CustomerFollowupsPage> {
   }
 
   Widget _body() {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(l10n.errorWith('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(onPressed: _load, child: Text(l10n.retry)),
           ),
         ],
       );
@@ -155,13 +161,14 @@ class _CustomerFollowupsPageState extends State<CustomerFollowupsPage> {
     if (_today.isEmpty && _overdue.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: const [
-          SizedBox(height: 100),
-          Icon(Icons.event_available_outlined, size: 56, color: Colors.black26),
-          SizedBox(height: 12),
+        children: [
+          const SizedBox(height: 100),
+          const Icon(Icons.event_available_outlined,
+              size: 56, color: Colors.black26),
+          const SizedBox(height: 12),
           Center(
-            child: Text('Koi pending follow-up nahi hai.',
-                style: TextStyle(color: Colors.black54, fontSize: 12)),
+            child: Text(l10n.noPendingFollowups,
+                style: const TextStyle(color: Colors.black54, fontSize: 12)),
           ),
         ],
       );
@@ -171,12 +178,12 @@ class _CustomerFollowupsPageState extends State<CustomerFollowupsPage> {
       padding: const EdgeInsets.all(16),
       children: [
         if (_overdue.isNotEmpty) ...[
-          _sectionHeader('Overdue', _overdue.length, Colors.red),
+          _sectionHeader(l10n.overdueShort, _overdue.length, Colors.red),
           for (final item in _overdue) _card(item, overdue: true),
           const SizedBox(height: 8),
         ],
         if (_today.isNotEmpty) ...[
-          _sectionHeader('Today', _today.length, AppTheme.primaryColor),
+          _sectionHeader(l10n.todayLabel, _today.length, AppTheme.primaryColor),
           for (final item in _today) _card(item, overdue: false),
         ],
       ],
@@ -261,7 +268,8 @@ class _CustomerFollowupsPageState extends State<CustomerFollowupsPage> {
             child: OutlinedButton.icon(
               onPressed: () => _complete(item),
               icon: const Icon(Icons.check_circle_outline, size: 16),
-              label: const Text('Complete', style: TextStyle(fontSize: 12)),
+              label: Text(AppLocalizations.of(context).completeVisit,
+                  style: const TextStyle(fontSize: 12)),
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFF15803D),
                 side: const BorderSide(color: Color(0xFF15803D)),
@@ -300,8 +308,9 @@ class _CompleteFollowUpDialogState extends State<_CompleteFollowUpDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: Text('Follow-up: ${widget.title}'),
+      title: Text(l10n.followupDialogTitle(widget.title)),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -317,8 +326,8 @@ class _CompleteFollowUpDialogState extends State<_CompleteFollowUpDialog> {
                   'visited',
                 ])
                   ActionChip(
-                    label:
-                        Text(suggestion, style: const TextStyle(fontSize: 11)),
+                    label: Text(l10n.outcomeLabel(suggestion),
+                        style: const TextStyle(fontSize: 11)),
                     onPressed: () => _outcome.text = suggestion,
                   ),
               ],
@@ -326,10 +335,10 @@ class _CompleteFollowUpDialogState extends State<_CompleteFollowUpDialog> {
             const SizedBox(height: 8),
             TextField(
               controller: _outcome,
-              decoration: const InputDecoration(
-                labelText: 'Outcome *',
-                hintText: 'e.g. interested, callback',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.outcomeFieldLabel,
+                hintText: l10n.outcomeHint,
+                border: const OutlineInputBorder(),
                 isDense: true,
               ),
             ),
@@ -337,9 +346,9 @@ class _CompleteFollowUpDialogState extends State<_CompleteFollowUpDialog> {
             TextField(
               controller: _notes,
               maxLines: 3,
-              decoration: const InputDecoration(
-                labelText: 'Notes (optional)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.notesOptional,
+                border: const OutlineInputBorder(),
                 isDense: true,
               ),
             ),
@@ -349,15 +358,15 @@ class _CompleteFollowUpDialogState extends State<_CompleteFollowUpDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         ElevatedButton(
           onPressed: () {
             final outcome = _outcome.text.trim();
             if (outcome.isEmpty) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Outcome zaroori hai'),
+                SnackBar(
+                  content: Text(l10n.outcomeRequired),
                   backgroundColor: Colors.red,
                 ),
               );
@@ -366,7 +375,7 @@ class _CompleteFollowUpDialogState extends State<_CompleteFollowUpDialog> {
             Navigator.of(context)
                 .pop((outcome: outcome, notes: _notes.text.trim()));
           },
-          child: const Text('Complete'),
+          child: Text(l10n.completeVisit),
         ),
       ],
     );

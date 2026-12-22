@@ -328,41 +328,102 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   Future<void> _deleteAccount() async {
+    final passwordCtrl = TextEditingController();
+    final confirmCtrl = TextEditingController();
+    String? dialogError;
+
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete Account'),
-        content: const Text(
-          'This action is irreversible. All your data will be permanently deleted. '
-          'Are you absolutely sure?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) => AlertDialog(
+          title: const Text('Delete Account'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Matches what the server actually does: deactivate +
+              // anonymize, never hard-delete financial/KYC records.
+              const Text(
+                'This deactivates your account and anonymizes your name and '
+                'email. Financial and KYC records are retained as required '
+                'by law. This cannot be undone.',
+                style: TextStyle(fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: passwordCtrl,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Current password',
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: confirmCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Type DELETE to confirm',
+                ),
+              ),
+              if (dialogError != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  dialogError!,
+                  style: const TextStyle(
+                    color: AppTheme.errorColor,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ],
           ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: AppTheme.errorColor),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancel'),
             ),
-          ),
-        ],
+            TextButton(
+              onPressed: () {
+                if (passwordCtrl.text.isEmpty) {
+                  setDialog(() => dialogError = 'Password is required');
+                  return;
+                }
+                if (confirmCtrl.text.trim().toUpperCase() != 'DELETE') {
+                  setDialog(() => dialogError = 'Type DELETE to confirm');
+                  return;
+                }
+                Navigator.of(ctx).pop(true);
+              },
+              child: const Text(
+                'Delete',
+                style: TextStyle(color: AppTheme.errorColor),
+              ),
+            ),
+          ],
+        ),
       ),
     );
-    if (confirmed == true && mounted) {
-      try {
-        final api = ref.read(apiServiceProvider);
-        await api.post('/user/account/delete');
-        if (!mounted) return;
-        await ref.read(authProvider.notifier).logout();
-        AuthBridge.instance.currentUser.value = null;
-        if (!mounted) return;
-        context.go('/login');
-      } catch (_) {
-        _showSnackBar('Failed to delete account. Please try again.');
-      }
+
+    if (confirmed != true || !mounted) {
+      passwordCtrl.dispose();
+      confirmCtrl.dispose();
+      return;
+    }
+    try {
+      final api = ref.read(apiServiceProvider);
+      await api.post(
+        '/user/account/delete',
+        data: {'password': passwordCtrl.text, 'confirm': 'DELETE'},
+      );
+      if (!mounted) return;
+      await ref.read(authProvider.notifier).logout();
+      AuthBridge.instance.currentUser.value = null;
+      if (!mounted) return;
+      context.go('/login');
+    } catch (_) {
+      _showSnackBar('Could not delete account. Check your password and try again.');
+    } finally {
+      passwordCtrl.dispose();
+      confirmCtrl.dispose();
     }
   }
 

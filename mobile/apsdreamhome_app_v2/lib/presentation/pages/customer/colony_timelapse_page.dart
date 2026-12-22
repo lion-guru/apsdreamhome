@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/parse_helpers.dart';
 import '../../../data/services/colony_service.dart';
 
@@ -39,6 +40,7 @@ class _ColonyTimelapsePageState extends ConsumerState<ColonyTimelapsePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // Real colony list drives the selector (previously four invented
     // colony names were hardcoded, mismatched with server data).
     final coloniesAsync = ref.watch(coloniesProvider);
@@ -53,9 +55,9 @@ class _ColonyTimelapsePageState extends ConsumerState<ColonyTimelapsePage> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text(
-          'Colony Drone & Site Timelapse',
-          style: TextStyle(
+        title: Text(
+          l10n.colonyTimelapseTitle,
+          style: const TextStyle(
             fontWeight: FontWeight.w700,
             color: Color(0xFF0B194C),
           ),
@@ -65,7 +67,7 @@ class _ColonyTimelapsePageState extends ConsumerState<ColonyTimelapsePage> {
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
             icon: const Icon(Icons.refresh),
             onPressed: () {
               ref.invalidate(coloniesProvider);
@@ -78,16 +80,17 @@ class _ColonyTimelapsePageState extends ConsumerState<ColonyTimelapsePage> {
         loading: () => const Center(
           child: CircularProgressIndicator(color: Color(0xFFD4AF37)),
         ),
-        error: (err, _) => Center(child: Text('Could not load colonies: $err')),
+        error: (err, _) =>
+            Center(child: Text(l10n.couldNotLoadColonies('$err'))),
         data: (coloniesData) {
           if (coloniesData.isEmpty) {
-            return const Center(child: Text('No colonies available yet.'));
+            return Center(child: Text(l10n.noColoniesYet));
           }
           return timelapseAsync.when(
             loading: () => const Center(
               child: CircularProgressIndicator(color: Color(0xFFD4AF37)),
             ),
-            error: (err, _) => Center(child: Text('Error: $err')),
+            error: (err, _) => Center(child: Text(l10n.errorWith('$err'))),
             data: (data) {
               final colony = (data['colony'] as Map<String, dynamic>?) ?? {};
               final overallProgress = parseInt(data['overall_progress']);
@@ -163,7 +166,8 @@ class _ColonyTimelapsePageState extends ConsumerState<ColonyTimelapsePage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      colony['name']?.toString() ?? 'Colony',
+                                      colony['name']?.toString() ??
+                                          l10n.colonyLabel,
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.w800,
@@ -240,18 +244,18 @@ class _ColonyTimelapsePageState extends ConsumerState<ColonyTimelapsePage> {
                               color: Colors.white.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Row(
+                            child: Row(
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.videocam,
                                   color: Color(0xFFD4AF37),
                                   size: 18,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
-                                    'Progress updates published by the site team',
-                                    style: TextStyle(
+                                    l10n.progressUpdatesBySiteTeam,
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -266,9 +270,9 @@ class _ColonyTimelapsePageState extends ConsumerState<ColonyTimelapsePage> {
                     ),
                     const SizedBox(height: 20),
 
-                    const Text(
-                      'Construction Milestone Stages',
-                      style: TextStyle(
+                    Text(
+                      l10n.constructionMilestoneStages,
+                      style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
                         color: Color(0xFF0B194C),
@@ -277,11 +281,12 @@ class _ColonyTimelapsePageState extends ConsumerState<ColonyTimelapsePage> {
                     const SizedBox(height: 12),
 
                     if (milestones.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 16),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
                         child: Text(
-                          'No construction milestones published for this colony yet.',
-                          style: TextStyle(fontSize: 13, color: Colors.grey),
+                          l10n.noConstructionMilestones,
+                          style: const TextStyle(
+                              fontSize: 13, color: Colors.grey),
                         ),
                       ),
 
@@ -391,10 +396,11 @@ class _ColonyTimelapsePageState extends ConsumerState<ColonyTimelapsePage> {
                               children: [
                                 Text(
                                   isDone
-                                      ? 'Completed'
+                                      ? l10n.statusCompleted
                                       : (item['target_date'] != null
-                                            ? 'Target: ${item['target_date']}'
-                                            : 'In progress'),
+                                            ? l10n.targetDate(
+                                                '${item['target_date']}')
+                                            : l10n.inProgressLower),
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: isDone
@@ -407,17 +413,17 @@ class _ColonyTimelapsePageState extends ConsumerState<ColonyTimelapsePage> {
                                     onTap: () => _launchDroneVideo(
                                       item['drone_video_url']?.toString() ?? '',
                                     ),
-                                    child: const Row(
+                                    child: Row(
                                       children: [
-                                        Icon(
+                                        const Icon(
                                           Icons.play_circle_fill,
                                           color: Color(0xFF0B194C),
                                           size: 16,
                                         ),
-                                        SizedBox(width: 4),
+                                        const SizedBox(width: 4),
                                         Text(
-                                          'Drone Clip',
-                                          style: TextStyle(
+                                          l10n.droneClip,
+                                          style: const TextStyle(
                                             fontWeight: FontWeight.w700,
                                             fontSize: 12,
                                             color: Color(0xFF0B194C),

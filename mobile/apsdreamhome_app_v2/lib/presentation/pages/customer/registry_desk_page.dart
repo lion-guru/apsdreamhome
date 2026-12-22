@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 
 final registryDeskProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
@@ -36,6 +37,7 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
   }
 
   void _showBookingSheet(BuildContext context, List<dynamic> bookings, List<dynamic> sroList) {
+    final l10n = AppLocalizations.of(context);
     if (sroList.isNotEmpty) {
       _selectedSro = sroList.first?.toString() ?? _selectedSro;
     }
@@ -74,17 +76,17 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
-                      'Book Sub-Registrar Slot',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF0B194C)),
+                    Text(
+                      l10n.bookSroSlot,
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF0B194C)),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Select your Gorakhpur SRO office and provide witness details.',
+                      l10n.bookSroSlotHint,
                       style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
                     ),
                     const SizedBox(height: 16),
-                    const Text('Sub-Registrar Office', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                    Text(l10n.subRegistrarOffice, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<String>(
                       initialValue: _selectedSro,
@@ -102,7 +104,7 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                       },
                     ),
                     const SizedBox(height: 14),
-                    const Text('Witness 1 Details', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                    Text(l10n.witness1Details, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                     const SizedBox(height: 6),
                     Row(
                       children: [
@@ -110,7 +112,7 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                           child: TextField(
                             controller: _w1NameCtrl,
                             decoration: InputDecoration(
-                              hintText: 'Full Name',
+                              hintText: l10n.fieldFullName,
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                             ),
@@ -122,7 +124,7 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                             controller: _w1PhoneCtrl,
                             keyboardType: TextInputType.phone,
                             decoration: InputDecoration(
-                              hintText: 'Mobile No.',
+                              hintText: l10n.mobileNoHint,
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                             ),
@@ -131,7 +133,7 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    const Text('Witness 2 Details', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                    Text(l10n.witness2Details, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                     const SizedBox(height: 6),
                     Row(
                       children: [
@@ -139,7 +141,7 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                           child: TextField(
                             controller: _w2NameCtrl,
                             decoration: InputDecoration(
-                              hintText: 'Full Name',
+                              hintText: l10n.fieldFullName,
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                             ),
@@ -151,7 +153,7 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                             controller: _w2PhoneCtrl,
                             keyboardType: TextInputType.phone,
                             decoration: InputDecoration(
-                              hintText: 'Mobile No.',
+                              hintText: l10n.mobileNoHint,
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                             ),
@@ -173,7 +175,7 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                             : () async {
                                 if (_w1NameCtrl.text.trim().isEmpty || _w1PhoneCtrl.text.trim().isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Please enter Witness 1 Name and Mobile Number')),
+                                    SnackBar(content: Text(l10n.witness1Required)),
                                   );
                                   return;
                                 }
@@ -190,16 +192,16 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                                     'notes': _notesCtrl.text.trim(),
                                   });
                                   if (!context.mounted) return;
-                                  final msg = ((res as Map<String, dynamic>?)?['message'] ?? 'Appointment slot requested!').toString();
+                                  final msg = ((res as Map<String, dynamic>?)?['message'] ?? l10n.slotRequested).toString();
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
                                   ref.invalidate(registryDeskProvider);
                                 } catch (e) {
-                                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+                                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorWith('$e'))));
                                 } finally {
                                   if (mounted) setState(() => _submitting = false);
                                 }
                               },
-                        child: const Text('Confirm SRO Appointment Slot', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+                        child: Text(l10n.confirmSroSlot, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
                       ),
                     ),
                   ],
@@ -214,18 +216,19 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final deskAsync = ref.watch(registryDeskProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Registry & Deed Execution Desk', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        title: Text(l10n.registryDeskTitle, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(registryDeskProvider),
           ),
@@ -233,7 +236,7 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
       ),
       body: deskAsync.when(
         loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFFD4AF37))),
-        error: (err, _) => Center(child: Text('Error: $err')),
+        error: (err, _) => Center(child: Text(l10n.errorWith('$err'))),
         data: (data) {
           final appointments = (data['appointments'] as List<dynamic>?) ?? [];
           final eligible = (data['eligible_bookings'] as List<dynamic>?) ?? [];
@@ -271,12 +274,12 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                             child: const Icon(Icons.verified_user, color: Color(0xFFD4AF37), size: 24),
                           ),
                           const SizedBox(width: 12),
-                          const Expanded(
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Official SRO Registry Desk', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
-                                Text('Government of Uttar Pradesh Registered Sale Deed', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                                Text(l10n.officialSroRegistryDesk, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
+                                Text(l10n.upRegisteredSaleDeed, style: const TextStyle(color: Colors.white70, fontSize: 12)),
                               ],
                             ),
                           ),
@@ -289,9 +292,9 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Stamp Duty Rate', style: TextStyle(color: Colors.white60, fontSize: 11)),
+                                Text(l10n.stampDutyRate, style: const TextStyle(color: Colors.white60, fontSize: 11)),
                                 Text(
-                                  data['stamp_duty_rate']?.toString() ?? '7% Male, 6% Female',
+                                  data['stamp_duty_rate']?.toString() ?? l10n.stampDutyFallback,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w700, fontSize: 12),
@@ -308,7 +311,7 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                             ),
                             icon: const Icon(Icons.calendar_month, size: 16),
-                            label: const Text('Book Slot', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                            label: Text(l10n.bookSlot, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
                             onPressed: () => _showBookingSheet(context, eligible, sroOffices),
                           ),
                         ],
@@ -319,7 +322,7 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                 const SizedBox(height: 20),
 
                 // Active Appointments
-                const Text('My Registry Appointments', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF0B194C))),
+                Text(l10n.myRegistryAppointments, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF0B194C))),
                 const SizedBox(height: 10),
                 if (appointments.isEmpty)
                   Container(
@@ -333,10 +336,10 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                       children: [
                         Icon(Icons.info_outline, color: Colors.grey.shade400, size: 28),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'No pending SRO appointment. Tap "Book Slot" to schedule your registry appointment.',
-                            style: TextStyle(fontSize: 13, color: Colors.grey),
+                            l10n.noPendingSroAppointment,
+                            style: const TextStyle(fontSize: 13, color: Colors.grey),
                           ),
                         ),
                       ],
@@ -375,8 +378,8 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                               ],
                             ),
                             const SizedBox(height: 8),
-                            Text('Office: ${item['sro_office']?.toString() ?? 'SRO Sadar'}', style: const TextStyle(fontSize: 13)),
-                            Text('Preferred Date: ${item['preferred_date_1']?.toString() ?? 'TBD'}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                            Text(l10n.officeLine(item['sro_office']?.toString() ?? 'SRO Sadar'), style: const TextStyle(fontSize: 13)),
+                            Text(l10n.preferredDateLine(item['preferred_date_1']?.toString() ?? 'TBD'), style: const TextStyle(fontSize: 12, color: Colors.grey)),
                           ],
                         ),
                       ),
@@ -385,7 +388,7 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                 const SizedBox(height: 20),
 
                 // Guidelines
-                const Text('Required Documentation & Guidelines', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF0B194C))),
+                Text(l10n.requiredDocsGuidelines, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF0B194C))),
                 const SizedBox(height: 10),
                 ...guidelines.map((g) {
                   return Padding(

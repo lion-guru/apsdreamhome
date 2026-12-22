@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/services/colony_service.dart';
 import '../../../data/models/plot_model.dart';
@@ -34,6 +35,7 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final plotsAsync = ref.watch(plotsProvider(widget.colonyId.toString()));
 
     return Scaffold(
@@ -57,14 +59,14 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
                 const Icon(Icons.error_outline, size: 44, color: Colors.grey),
                 const SizedBox(height: 12),
                 Text(
-                  'Could not load plots.\nPlease try again.',
+                  l10n.couldNotLoadPlots,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.grey.shade600),
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () => ref.invalidate(plotsProvider(widget.colonyId.toString())),
-                  child: const Text('Retry'),
+                  child: Text(l10n.retry),
                 ),
               ],
             ),
@@ -75,6 +77,7 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
   }
 
   Widget _buildBody(List<PlotModel> plots) {
+    final l10n = AppLocalizations.of(context);
     final counts = <String, int>{};
     for (final p in plots) {
       counts[p.status] = (counts[p.status] ?? 0) + 1;
@@ -87,6 +90,10 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
     final filtered = _selectedStatus == 'all'
         ? plots
         : plots.where((p) => p.status == _selectedStatus).toList();
+    final total = plots.length;
+    final priceLine = minPpsf > 0
+        ? ' · ${l10n.priceFromSqft(minPpsf.toStringAsFixed(0))}'
+        : '';
 
     return Column(
       children: [
@@ -95,8 +102,7 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           color: Colors.grey.shade100,
           child: Text(
-            '${plots.length} plots · $available available'
-            '${minPpsf > 0 ? ' · ₹${minPpsf.toStringAsFixed(0)}/sq.ft onwards' : ''}',
+            '${l10n.plotsSummary('$total', '$available')}$priceLine',
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
@@ -110,7 +116,7 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
             controller: _searchController,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              hintText: 'Search plot number…',
+              hintText: l10n.searchPlotNumber,
               prefixIcon: const Icon(Icons.search, size: 20),
               isDense: true,
               filled: true,
@@ -129,13 +135,13 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             children: [
-              _filterChip('all', 'All', plots.length, AppTheme.primaryColor),
+              _filterChip('all', l10n.filterAll, plots.length, AppTheme.primaryColor),
               _filterChip(
-                  'available', 'Available', counts['available'] ?? 0, AppTheme.plotAvailable),
-              _filterChip('hold', 'Hold', counts['hold'] ?? 0, AppTheme.plotHold),
+                  'available', l10n.availableLabel, counts['available'] ?? 0, AppTheme.plotAvailable),
+              _filterChip('hold', l10n.holdLabel, counts['hold'] ?? 0, AppTheme.plotHold),
               _filterChip(
-                  'booked', 'Booked', counts['booked'] ?? 0, AppTheme.plotBooked),
-              _filterChip('sold', 'Sold', counts['sold'] ?? 0, AppTheme.plotSold),
+                  'booked', l10n.bookedLabel, counts['booked'] ?? 0, AppTheme.plotBooked),
+              _filterChip('sold', l10n.soldLabel, counts['sold'] ?? 0, AppTheme.plotSold),
             ],
           ),
         ),
@@ -204,6 +210,7 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
   }
 
   Widget _buildGroupedGrid(List<PlotModel> plots) {
+    final l10n = AppLocalizations.of(context);
     final query = _searchController.text.trim().toLowerCase();
     var visible = plots;
     if (query.isNotEmpty) {
@@ -220,8 +227,8 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
             const SizedBox(height: 10),
             Text(
               query.isNotEmpty
-                  ? 'No plots matching "$query"'
-                  : 'No plots in this view',
+                  ? l10n.noPlotsMatching(query)
+                  : l10n.noPlotsInView,
               style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 15,
@@ -279,6 +286,7 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
   }
 
   Widget _blockHeader(String block, List<PlotModel> blockPlots) {
+    final l10n = AppLocalizations.of(context);
     final available =
         blockPlots.where((p) => p.status == 'available').length;
     final prices =
@@ -286,6 +294,10 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
     final minPpsf =
         prices.isEmpty ? 0.0 : prices.reduce((a, b) => a < b ? a : b);
     final nearDup = _nearDuplicateGroups(blockPlots);
+    final total = blockPlots.length;
+    final priceLine = minPpsf > 0
+        ? ' · ${l10n.priceFromSqft(minPpsf.toStringAsFixed(0))}'
+        : '';
     return Padding(
       padding: const EdgeInsets.only(top: 6, bottom: 10),
       child: Column(
@@ -294,7 +306,7 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
           Row(
             children: [
               Text(
-                'Block $block',
+                l10n.blockHeader(block),
                 style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 16,
@@ -304,8 +316,7 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  '${blockPlots.length} plots · $available available'
-                  '${minPpsf > 0 ? ' · ₹${minPpsf.toStringAsFixed(0)}/sq.ft onwards' : ''}',
+                  '${l10n.plotsSummary('$total', '$available')}$priceLine',
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -316,7 +327,7 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
-                '$nearDup near-duplicate plot number group(s) in this block (e.g. A-1 vs A-001) — admin desk se clean karna hoga',
+                l10n.nearDuplicateWarning('$nearDup'),
                 style: const TextStyle(fontSize: 10.5, color: Color(0xFF92400E)),
               ),
             ),
@@ -326,6 +337,7 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
   }
 
   Widget _plotTile(PlotModel plot) {
+    final l10n = AppLocalizations.of(context);
     final color = _statusColorOf(plot.status);
     final dark = color.computeLuminance() <= 0.35;
     final fg = dark ? Colors.white : const Color(0xFF0B194C);
@@ -373,7 +385,7 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
                 ],
               ),
               Text(
-                '${plot.areaSqft.toStringAsFixed(0)} sq.ft',
+                l10n.sqftValue(plot.areaSqft.toStringAsFixed(0)),
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 10,
@@ -429,15 +441,16 @@ class PlotDetailBottomSheet extends StatelessWidget {
   }
 
   String get _statusLabel {
+    final l10n = AppLocalizations.current;
     switch (plot.status) {
       case 'available':
-        return 'Available';
+        return l10n.availableLabel;
       case 'hold':
-        return 'On Hold';
+        return l10n.onHoldStatus;
       case 'booked':
-        return 'Booked';
+        return l10n.bookedLabel;
       case 'sold':
-        return 'Sold';
+        return l10n.soldLabel;
       default:
         return plot.status;
     }
@@ -451,6 +464,7 @@ class PlotDetailBottomSheet extends StatelessWidget {
       maxChildSize: 0.9,
       expand: false,
       builder: (context, scrollController) {
+        final l10n = AppLocalizations.of(context);
         return Container(
           decoration: const BoxDecoration(
             color: Colors.white,
@@ -478,7 +492,7 @@ class PlotDetailBottomSheet extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Plot ${plot.plotNumber}',
+                    l10n.plotWithNumber(plot.plotNumber),
                     style: const TextStyle(fontFamily: 'Inter', 
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
@@ -515,26 +529,30 @@ class PlotDetailBottomSheet extends StatelessWidget {
               const SizedBox(height: 20),
 
               // Details grid
-              _detailRow(Icons.straighten, 'Area',
-                  '${plot.areaSqft.toStringAsFixed(0)} sq.ft'),
-              _detailRow(Icons.explore, 'Facing', plot.facing),
+              _detailRow(Icons.straighten, l10n.areaLabel,
+                  l10n.sqftValue(plot.areaSqft.toStringAsFixed(0))),
+              _detailRow(Icons.explore, l10n.facingLabel, plot.facing),
               if (plot.frontWidth != null && plot.depth != null)
-                _detailRow(Icons.aspect_ratio, 'Dimensions',
-                    '${plot.frontWidth!.toStringAsFixed(0)} x ${plot.depth!.toStringAsFixed(0)} ft'),
+                _detailRow(
+                    Icons.aspect_ratio,
+                    l10n.dimensionsLabel,
+                    l10n.dimensionsValue(
+                        plot.frontWidth!.toStringAsFixed(0),
+                        plot.depth!.toStringAsFixed(0))),
               if (plot.shape != null)
-                _detailRow(Icons.category, 'Shape', plot.shape!),
+                _detailRow(Icons.category, l10n.shapeLabel, plot.shape!),
               const Divider(height: 24),
 
               // Price
               _detailRow(
                 Icons.currency_rupee,
-                'Base Price',
+                l10n.basePriceLabel,
                 '₹${plot.basePrice.toStringAsFixed(0)}',
               ),
               if (plot.totalPrice != plot.basePrice)
                 _detailRow(
                   Icons.price_check,
-                  'Final Price',
+                  l10n.finalPriceLabel,
                   '₹${plot.totalPrice.toStringAsFixed(0)}',
                   valueColor: AppTheme.primaryColor,
                   valueWeight: FontWeight.w700,
@@ -547,29 +565,29 @@ class PlotDetailBottomSheet extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   if (plot.isCorner == true)
-                    _premiumBadge('Corner Plot', Icons.star),
+                    _premiumBadge(l10n.cornerPlotBadge, Icons.star),
                   if (plot.isParkFacing == true)
-                    _premiumBadge('Park Facing', Icons.park),
+                    _premiumBadge(l10n.parkFacingBadge, Icons.park),
                   if (plot.isMainRoadFacing == true)
-                    _premiumBadge('Main Road', Icons.route),
+                    _premiumBadge(l10n.mainRoadBadge, Icons.route),
                 ],
               ),
 
               // Booked info
               if (plot.status == 'booked' && plot.bookedByName != null) ...[
                 const Divider(height: 24),
-                _detailRow(Icons.person, 'Booked By', plot.bookedByName!),
+                _detailRow(Icons.person, l10n.bookedByLabel, plot.bookedByName!),
                 if (plot.bookedAt != null)
                   _detailRow(
                       Icons.calendar_today,
-                      'Booked On',
+                      l10n.bookedOnLabel,
                       '${plot.bookedAt!.day}/${plot.bookedAt!.month}/${plot.bookedAt!.year}'),
               ],
 
               // Hold info
               if (plot.status == 'hold' && plot.holdUntil != null) ...[
                 const Divider(height: 24),
-                _detailRow(Icons.access_time, 'Hold Until',
+                _detailRow(Icons.access_time, l10n.holdUntilLabel,
                     '${plot.holdUntil!.day}/${plot.holdUntil!.month}/${plot.holdUntil!.year} ${plot.holdUntil!.hour}:${plot.holdUntil!.minute.toString().padLeft(2, '0')}'),
               ],
 
@@ -584,7 +602,8 @@ class PlotDetailBottomSheet extends StatelessWidget {
                         onPressed: () {
                           Navigator.pop(context);
                           final msg = Uri.encodeComponent(
-                            'Namaste APS Dream Home! I am interested in Plot #${plot.plotNumber} in ${plot.colonyName} (${plot.formattedPrice}). Please share deal details.',
+                            l10n.whatsappDealMessage(plot.plotNumber,
+                                plot.colonyName, plot.formattedPrice),
                           );
                           launchUrl(
                             Uri.parse('https://wa.me/919277121112?text=$msg'),
@@ -592,7 +611,7 @@ class PlotDetailBottomSheet extends StatelessWidget {
                           );
                         },
                         icon: const Icon(Icons.chat, color: Color(0xFF25D366), size: 18),
-                        label: const Text('WhatsApp Deal', style: TextStyle(color: Color(0xFF0B194C))),
+                        label: Text(l10n.whatsappDeal, style: const TextStyle(color: Color(0xFF0B194C))),
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(color: Color(0xFF25D366), width: 1.5),
                           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -623,9 +642,9 @@ class PlotDetailBottomSheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: const Text(
-                          'Book Plot',
-                          style: TextStyle(fontFamily: 'Inter', 
+                        child: Text(
+                          l10n.bookPlotTitle,
+                          style: const TextStyle(fontFamily: 'Inter', 
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                           ),
@@ -647,7 +666,7 @@ class PlotDetailBottomSheet extends StatelessWidget {
                       );
                     },
                     icon: const Icon(Icons.picture_as_pdf_outlined, color: Color(0xFF0284C7), size: 18),
-                    label: const Text('Download Cost Sheet (PDF)', style: TextStyle(color: Color(0xFF0284C7), fontWeight: FontWeight.w600)),
+                    label: Text(l10n.downloadCostSheet, style: const TextStyle(color: Color(0xFF0284C7), fontWeight: FontWeight.w600)),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFF0284C7), width: 1.2),
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -664,7 +683,7 @@ class PlotDetailBottomSheet extends StatelessWidget {
                       context.push('/plot-detail/${plot.id}');
                     },
                     icon: const Icon(Icons.info_outline, size: 16),
-                    label: const Text('View Full Specifications & EMI Plan'),
+                    label: Text(l10n.viewFullSpecsEmi),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -679,13 +698,13 @@ class PlotDetailBottomSheet extends StatelessWidget {
                           builder: (_) => AIChatbotPage(
                             contextType: 'plot',
                             contextId: int.tryParse(plot.id),
-                            contextLabel: 'Plot ${plot.plotNumber}${plot.colonyName.isNotEmpty ? ', ${plot.colonyName}' : ''}',
+                            contextLabel: '${l10n.plotWithNumber(plot.plotNumber)}${plot.colonyName.isNotEmpty ? ', ${plot.colonyName}' : ''}',
                           ),
                         ),
                       );
                     },
                     icon: const Icon(Icons.auto_awesome, size: 16),
-                    label: const Text('Ask AI about this plot'),
+                    label: Text(l10n.askAiAboutPlot),
                   ),
                 ),
               ] else ...[
@@ -701,7 +720,7 @@ class PlotDetailBottomSheet extends StatelessWidget {
                       );
                     },
                     icon: const Icon(Icons.picture_as_pdf_outlined, color: Color(0xFF0284C7), size: 18),
-                    label: const Text('Download Cost Sheet (PDF)', style: TextStyle(color: Color(0xFF0284C7), fontWeight: FontWeight.w600)),
+                    label: Text(l10n.downloadCostSheet, style: const TextStyle(color: Color(0xFF0284C7), fontWeight: FontWeight.w600)),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFF0284C7), width: 1.2),
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -716,7 +735,8 @@ class PlotDetailBottomSheet extends StatelessWidget {
                     onPressed: () {
                       Navigator.pop(context);
                       final msg = Uri.encodeComponent(
-                        'Hi APS Dream Home! Is Plot #${plot.plotNumber} in ${plot.colonyName} opening for re-booking or transfer?',
+                        l10n.whatsappWaitingMessage(
+                            plot.plotNumber, plot.colonyName),
                       );
                       launchUrl(
                         Uri.parse('https://wa.me/919277121112?text=$msg'),
@@ -724,7 +744,7 @@ class PlotDetailBottomSheet extends StatelessWidget {
                       );
                     },
                     icon: const Icon(Icons.phone_outlined, size: 18),
-                    label: const Text('Enquire for Waiting List / Similar Plots'),
+                    label: Text(l10n.enquireWaitingList),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
@@ -742,13 +762,13 @@ class PlotDetailBottomSheet extends StatelessWidget {
                           builder: (_) => AIChatbotPage(
                             contextType: 'plot',
                             contextId: int.tryParse(plot.id),
-                            contextLabel: 'Plot ${plot.plotNumber}${plot.colonyName.isNotEmpty ? ', ${plot.colonyName}' : ''}',
+                            contextLabel: '${l10n.plotWithNumber(plot.plotNumber)}${plot.colonyName.isNotEmpty ? ', ${plot.colonyName}' : ''}',
                           ),
                         ),
                       );
                     },
                     icon: const Icon(Icons.auto_awesome, size: 16),
-                    label: const Text('Ask AI about this plot'),
+                    label: Text(l10n.askAiAboutPlot),
                   ),
                 ),
               ],

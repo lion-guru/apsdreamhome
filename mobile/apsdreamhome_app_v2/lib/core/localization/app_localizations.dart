@@ -935,6 +935,395 @@ class AppLocalizations {
   String payToUpi(String vpa, String name) =>
       _t('payToUpi').replaceFirst('{v}', vpa).replaceFirst('{n}', name);
 
+  // Follow-ups
+  String get myFollowups => _t('myFollowups');
+  String get followupsLoadFailed => _t('followupsLoadFailed');
+  String get followupCompleteFailed => _t('followupCompleteFailed');
+  String get noPendingFollowups => _t('noPendingFollowups');
+  String get todayLabel => _t('todayLabel');
+  String get followupCompletedSnack => _t('followupCompletedSnack');
+  String get outcomeFieldLabel => _t('outcomeFieldLabel');
+  String get outcomeHint => _t('outcomeHint');
+  String get notesOptional => _t('notesOptional');
+  String get outcomeRequired => _t('outcomeRequired');
+  String followupDialogTitle(String title) =>
+      _t('followupDialogTitle').replaceFirst('{t}', title);
+  String followupHash(String id) => _t('followupHash').replaceFirst('{n}', id);
+
+  /// Chip label for a follow-up outcome code. The code itself stays English
+  /// because it is submitted to the API - only the label is translated.
+  String outcomeLabel(String value) {
+    switch (value) {
+      case 'interested':
+        return _t('outcomeInterested');
+      case 'not interested':
+        return _t('outcomeNotInterested');
+      case 'callback':
+        return _t('outcomeCallback');
+      case 'visited':
+        return _t('outcomeVisited');
+      default:
+        return value;
+    }
+  }
+
+  // Snagging (defect reports)
+  String get snaggingLoadFailed => _t('snaggingLoadFailed');
+  String get snaggingFieldsRequired => _t('snaggingFieldsRequired');
+  String get snaggingSubmitted => _t('snaggingSubmitted');
+  String get reportDefectTitle => _t('reportDefectTitle');
+  String get noBookingForDefect => _t('noBookingForDefect');
+  String get defectTypeLabel => _t('defectTypeLabel');
+  String get descriptionLabel => _t('descriptionLabel');
+  String get severityLabel => _t('severityLabel');
+  String get sevLow => _t('sevLow');
+  String get sevMedium => _t('sevMedium');
+  String get sevHigh => _t('sevHigh');
+  String get sevCritical => _t('sevCritical');
+  String get photoAttachWebHint => _t('photoAttachWebHint');
+  String get submitDefectReport => _t('submitDefectReport');
+  String get myReports => _t('myReports');
+  String get noDefectReports => _t('noDefectReports');
+  String get defectFallback => _t('defectFallback');
+
+  // Construction tracking
+  String get constructionLoadFailed => _t('constructionLoadFailed');
+  String get constructionProgressTitle => _t('constructionProgressTitle');
+  String get noConstructionBookings => _t('noConstructionBookings');
+  String get noConstructionStages => _t('noConstructionStages');
+  String get stageFallback => _t('stageFallback');
+  String expectedDate(String date) =>
+      _t('expectedDate').replaceFirst('{d}', date);
+
+  // KYC verification
+  String get enterPanNumber => _t('enterPanNumber');
+  String get panVerifiedSuccess => _t('panVerifiedSuccess');
+  String panVerificationFailed(String e) =>
+      _t('panVerificationFailed').replaceFirst('{e}', e);
+  String get enterAadhaarNumber => _t('enterAadhaarNumber');
+  String get aadhaarVerifiedSuccess => _t('aadhaarVerifiedSuccess');
+  String aadhaarVerificationFailed(String e) =>
+      _t('aadhaarVerificationFailed').replaceFirst('{e}', e);
+  String get captureSelfieFirst => _t('captureSelfieFirst');
+  String get faceMatchingSuccess => _t('faceMatchingSuccess');
+  String faceMatchingFailed(String e) =>
+      _t('faceMatchingFailed').replaceFirst('{e}', e);
+  String get recordVideoFirst => _t('recordVideoFirst');
+  String get videoKycSuccess => _t('videoKycSuccess');
+  String videoKycFailed(String e) =>
+      _t('videoKycFailed').replaceFirst('{e}', e);
+  String get faceVideoTab => _t('faceVideoTab');
+  String get completeAllStepsKyc => _t('completeAllStepsKyc');
+  String get verifyPanAction => _t('verifyPanAction');
+  String get verifyAadhaarAction => _t('verifyAadhaarAction');
+  String get matchFaceAction => _t('matchFaceAction');
+  String get submitVideoKycAction => _t('submitVideoKycAction');
+  String get kycStatusDone => _t('kycStatusDone');
+  String get kycStatusInProgressValue => _t('kycStatusInProgressValue');
+  String get nameAsOnPan => _t('nameAsOnPan');
+  String get aadhaarOtpNote => _t('aadhaarOtpNote');
+  String uploadDocumentFor(String type) =>
+      _t('uploadDocumentFor').replaceFirst('{t}', type);
+  String tapToUploadCard(String type) =>
+      _t('tapToUploadCard').replaceFirst('{t}', type);
+  String get changeAction => _t('changeAction');
+  String get removeAction => _t('removeAction');
+  String get selfieCaptureTitle => _t('selfieCaptureTitle');
+  String get initializingCamera => _t('initializingCamera');
+  String get cameraOff => _t('cameraOff');
+  String get enableCamera => _t('enableCamera');
+  String get retakeAction => _t('retakeAction');
+  String get captureSelfieAction => _t('captureSelfieAction');
+  String get videoKycInstruction => _t('videoKycInstruction');
+  String recordingSeconds(int seconds) =>
+      _t('recordingSeconds').replaceFirst('{n}', '$seconds');
+  String get stopRecording => _t('stopRecording');
+  String get tapToStartRecording => _t('tapToStartRecording');
+  String get startRecording => _t('startRecording');
+  String get videoRecordedSuccess => _t('videoRecordedSuccess');
+  String get recordAgain => _t('recordAgain');
+  String get verificationSuccessfulTitle => _t('verificationSuccessfulTitle');
+  String get verificationFailedTitle => _t('verificationFailedTitle');
+  String detailsWith(String details) =>
+      _t('detailsWith').replaceFirst('{d}', details);
+
+  // Plot transfers
+  String get noEligiblePlotsForTransfer => _t('noEligiblePlotsForTransfer');
+  String get applyPlotTransferTitle => _t('applyPlotTransferTitle');
+  String get selectPlotForTransfer => _t('selectPlotForTransfer');
+  String plotDashColony(String plot, String colony) => _t('plotDashColony')
+      .replaceFirst('{p}', plot)
+      .replaceFirst('{c}', colony);
+  String get newBuyerNameLabel => _t('newBuyerNameLabel');
+  String get newBuyerPhoneLabel => _t('newBuyerPhoneLabel');
+  String get aadhaarDigitsLabel => _t('aadhaarDigitsLabel');
+  String get panCardLabel => _t('panCardLabel');
+  String get agreedResaleValueLabel => _t('agreedResaleValueLabel');
+  String get transferReasonLabel => _t('transferReasonLabel');
+  String get transferFeeNote => _t('transferFeeNote');
+  String get fillRequiredFields => _t('fillRequiredFields');
+  String get transferSubmitted => _t('transferSubmitted');
+  String get plotTransferDeskTitle => _t('plotTransferDeskTitle');
+  String get newTransfer => _t('newTransfer');
+  String get officialOwnershipTransfer => _t('officialOwnershipTransfer');
+  String get myTransferRequests => _t('myTransferRequests');
+  String get noTransferApplications => _t('noTransferApplications');
+  String get transferIntroHint => _t('transferIntroHint');
+  String get applyForTransfer => _t('applyForTransfer');
+  String get submitTransferRequest => _t('submitTransferRequest');
+  String newTransfereeLine(String name, String phone) => _t('newTransfereeLine')
+      .replaceFirst('{n}', name)
+      .replaceFirst('{p}', phone);
+  String reasonLine(String reason) =>
+      _t('reasonLine').replaceFirst('{r}', reason);
+  String feeLine(String fee) => _t('feeLine').replaceFirst('{f}', fee);
+  String nocLine(String noc) => _t('nocLine').replaceFirst('{n}', noc);
+  String get legalVerificationUnderway => _t('legalVerificationUnderway');
+
+  // Home loan apply
+  String get homeLoanApplyTitle => _t('homeLoanApplyTitle');
+  String get homeLoanIntro => _t('homeLoanIntro');
+  String get loanApplicationSubmitted => _t('loanApplicationSubmitted');
+  String get couldNotSubmitApplication => _t('couldNotSubmitApplication');
+  String get loanStatusSubmitted => _t('loanStatusSubmitted');
+  String get loanStatusUnderReview => _t('loanStatusUnderReview');
+  String get loanStatusApproved => _t('loanStatusApproved');
+  String get loanStatusRejected => _t('loanStatusRejected');
+  String get loanAmountLabel => _t('loanAmountLabel');
+  String get enterValidLoanAmount => _t('enterValidLoanAmount');
+  String get monthlyIncomeLabel => _t('monthlyIncomeLabel');
+  String get tenureYearsLabel => _t('tenureYearsLabel');
+  String yearsCount(int n) => _t('yearsCount').replaceFirst('{n}', '$n');
+  String get preferredBankOptional => _t('preferredBankOptional');
+  String get forWhichPlotOptional => _t('forWhichPlotOptional');
+  String get plotRefHint => _t('plotRefHint');
+  String contactNumberLine(String phone) =>
+      _t('contactNumberLine').replaceFirst('{p}', phone);
+  String get takenFromProfile => _t('takenFromProfile');
+  String get submitApplication => _t('submitApplication');
+  String get myApplicationsTitle => _t('myApplicationsTitle');
+  String get noApplicationsYet => _t('noApplicationsYet');
+
+  // Investment form & plans
+  String get investTitle => _t('investTitle');
+  String get planNotFound => _t('planNotFound');
+  String get goBack => _t('goBack');
+  String get enterValidAmount => _t('enterValidAmount');
+  String minInvestmentAmount(String amount) =>
+      _t('minInvestmentAmount').replaceFirst('{amt}', amount);
+  String get investmentSuccessful => _t('investmentSuccessful');
+  String get investmentFailed => _t('investmentFailed');
+  String get investmentPlanFallback => _t('investmentPlanFallback');
+  String get expectedReturn => _t('expectedReturn');
+  String percentPerAnnum(String pct) =>
+      _t('percentPerAnnum').replaceFirst('{n}', pct);
+  String get tenureLabel => _t('tenureLabel');
+  String monthsCount(String n) => _t('monthsCount').replaceFirst('{n}', n);
+  String get investmentAmountLabel => _t('investmentAmountLabel');
+  String get enterAmountHint => _t('enterAmountHint');
+  String get paymentModeLabel => _t('paymentModeLabel');
+  String get paymentModeWallet => _t('paymentModeWallet');
+  String get paymentModeRazorpay => _t('paymentModeRazorpay');
+  String get paymentModeBankTransfer => _t('paymentModeBankTransfer');
+  String get confirmInvestment => _t('confirmInvestment');
+  String get investmentPlansTitle => _t('investmentPlansTitle');
+  String get noInvestmentPlans => _t('noInvestmentPlans');
+  String get featuredBadge => _t('featuredBadge');
+  String minAmountSuffix(String amount) =>
+      _t('minAmountSuffix').replaceFirst('{amt}', amount);
+  String monthsShort(String n) => _t('monthsShort').replaceFirst('{n}', n);
+  String get viewAndInvest => _t('viewAndInvest');
+
+  // Colony drone timelapse
+  String get colonyTimelapseTitle => _t('colonyTimelapseTitle');
+  String couldNotLoadColonies(String e) =>
+      _t('couldNotLoadColonies').replaceFirst('{e}', e);
+  String get noColoniesYet => _t('noColoniesYet');
+  String get progressUpdatesBySiteTeam => _t('progressUpdatesBySiteTeam');
+  String get constructionMilestoneStages => _t('constructionMilestoneStages');
+  String get noConstructionMilestones => _t('noConstructionMilestones');
+  String targetDate(String d) => _t('targetDate').replaceFirst('{d}', d);
+  String get inProgressLower => _t('inProgressLower');
+  String get droneClip => _t('droneClip');
+
+  // Colony plot grid
+  String get couldNotLoadPlots => _t('couldNotLoadPlots');
+  String plotsSummary(String total, String available) => _t('plotsSummary')
+      .replaceFirst('{t}', total)
+      .replaceFirst('{a}', available);
+  String priceFromSqft(String price) =>
+      _t('priceFromSqft').replaceFirst('{p}', price);
+  String get searchPlotNumber => _t('searchPlotNumber');
+  String blockHeader(String block) =>
+      _t('blockHeader').replaceFirst('{b}', block);
+  String nearDuplicateWarning(String count) =>
+      _t('nearDuplicateWarning').replaceFirst('{n}', count);
+  String noPlotsMatching(String query) =>
+      _t('noPlotsMatching').replaceFirst('{q}', query);
+  String get noPlotsInView => _t('noPlotsInView');
+  String sqftValue(String value) =>
+      _t('sqftValue').replaceFirst('{v}', value);
+  String get onHoldStatus => _t('onHoldStatus');
+  String get dimensionsLabel => _t('dimensionsLabel');
+  String get shapeLabel => _t('shapeLabel');
+  String get basePriceLabel => _t('basePriceLabel');
+  String get finalPriceLabel => _t('finalPriceLabel');
+  String get bookedOnLabel => _t('bookedOnLabel');
+  String get holdUntilLabel => _t('holdUntilLabel');
+  String get whatsappDeal => _t('whatsappDeal');
+  String get downloadCostSheet => _t('downloadCostSheet');
+  String get viewFullSpecsEmi => _t('viewFullSpecsEmi');
+  String get askAiAboutPlot => _t('askAiAboutPlot');
+  String get enquireWaitingList => _t('enquireWaitingList');
+  String get cornerPlotBadge => _t('cornerPlotBadge');
+  String get parkFacingBadge => _t('parkFacingBadge');
+  String get mainRoadBadge => _t('mainRoadBadge');
+  String dimensionsValue(String width, String depth) => _t('dimensionsValue')
+      .replaceFirst('{w}', width)
+      .replaceFirst('{d}', depth);
+  String whatsappDealMessage(String plot, String colony, String price) =>
+      _t('whatsappDealMessage')
+          .replaceFirst('{n}', plot)
+          .replaceFirst('{c}', colony)
+          .replaceFirst('{price}', price);
+  String whatsappWaitingMessage(String plot, String colony) =>
+      _t('whatsappWaitingMessage')
+          .replaceFirst('{n}', plot)
+          .replaceFirst('{c}', colony);
+
+  // Customer agreements page
+  String get myAgreements => _t('myAgreements');
+  String get myAgreementsSubtitle => _t('myAgreementsSubtitle');
+  String get agreementsLoading => _t('agreementsLoading');
+  String get agreementsLoadFailed => _t('agreementsLoadFailed');
+  String agreementsLoadError(String e) =>
+      _t('agreementsLoadError').replaceFirst('{e}', e);
+  String get noAgreementsYet => _t('noAgreementsYet');
+  String get noAgreementsHint => _t('noAgreementsHint');
+  String get agreementSigned => _t('agreementSigned');
+  String get agreementPendingSignature => _t('agreementPendingSignature');
+  String agreementBookingLine(String n) =>
+      _t('agreementBookingLine').replaceFirst('{n}', n);
+  String agreementPlotLine(String p, String c) => _t('agreementPlotLine')
+      .replaceFirst('{p}', p)
+      .replaceFirst('{c}', c);
+  String agreementValueLine(String v) =>
+      _t('agreementValueLine').replaceFirst('{v}', v);
+  String agreementCreatedLine(String d) =>
+      _t('agreementCreatedLine').replaceFirst('{d}', d);
+  String get viewAction => _t('viewAction');
+  String get signAction => _t('signAction');
+  String get downloadAction => _t('downloadAction');
+  String get agreementPdfUnavailable => _t('agreementPdfUnavailable');
+
+  // Bank details page
+  String get bankAccountInformation => _t('bankAccountInformation');
+  String get accountHolderNameRequired => _t('accountHolderNameRequired');
+  String get accountNumberRequired => _t('accountNumberRequired');
+  String get ifscCodeRequired => _t('ifscCodeRequired');
+  String get ifscMustBe11 => _t('ifscMustBe11');
+  String get bankNameRequired => _t('bankNameRequired');
+  String get requiredField => _t('requiredField');
+  String get editBankDetails => _t('editBankDetails');
+  String get secureEncrypted => _t('secureEncrypted');
+  String get bankDetailsPrivacy => _t('bankDetailsPrivacy');
+  String get bankDetailsSaved => _t('bankDetailsSaved');
+  String get bankDetailsRejected => _t('bankDetailsRejected');
+  String failedToSave(String e) =>
+      _t('failedToSave').replaceFirst('{e}', e);
+
+  // My contacts page
+  String get myContactsTitle => _t('myContactsTitle');
+  String get stageNew => _t('stageNew');
+  String get stageContacted => _t('stageContacted');
+  String get stageClosed => _t('stageClosed');
+  String get contactsLoadFailed => _t('contactsLoadFailed');
+  String get contactsLoadFailedPull => _t('contactsLoadFailedPull');
+  String get addContact => _t('addContact');
+  String get contactNameRequired => _t('contactNameRequired');
+  String get mobile10Required => _t('mobile10Required');
+  String get emailOptional => _t('emailOptional');
+  String get propertyRefOptional => _t('propertyRefOptional');
+  String get propertyRefHint => _t('propertyRefHint');
+  String get saveAction => _t('saveAction');
+  String get nameAndMobileRequired => _t('nameAndMobileRequired');
+  String get contactSaved => _t('contactSaved');
+  String get contactSaveFailed => _t('contactSaveFailed');
+  String couldNotSaveWithError(String e) =>
+      _t('couldNotSaveWithError').replaceFirst('{e}', e);
+  String get stageUpdateFailed => _t('stageUpdateFailed');
+  String couldNotUpdateWithError(String e) =>
+      _t('couldNotUpdateWithError').replaceFirst('{e}', e);
+  String get contactFallback => _t('contactFallback');
+  String get noContactsYet => _t('noContactsYet');
+  String noStageContacts(String s) =>
+      _t('noStageContacts').replaceFirst('{s}', s);
+  String get noContactsHint => _t('noContactsHint');
+  String get tryAnotherStageFilter => _t('tryAnotherStageFilter');
+  String nextFollowupLine(String d) =>
+      _t('nextFollowupLine').replaceFirst('{d}', d);
+  String get moveStage => _t('moveStage');
+  String moveToStage(String s) => _t('moveToStage').replaceFirst('{s}', s);
+
+  // Registry desk page
+  String get registryDeskTitle => _t('registryDeskTitle');
+  String get bookSroSlot => _t('bookSroSlot');
+  String get bookSroSlotHint => _t('bookSroSlotHint');
+  String get subRegistrarOffice => _t('subRegistrarOffice');
+  String get witness1Details => _t('witness1Details');
+  String get witness2Details => _t('witness2Details');
+  String get mobileNoHint => _t('mobileNoHint');
+  String get witness1Required => _t('witness1Required');
+  String get slotRequested => _t('slotRequested');
+  String get confirmSroSlot => _t('confirmSroSlot');
+  String get officialSroRegistryDesk => _t('officialSroRegistryDesk');
+  String get upRegisteredSaleDeed => _t('upRegisteredSaleDeed');
+  String get stampDutyRate => _t('stampDutyRate');
+  String get stampDutyFallback => _t('stampDutyFallback');
+  String get bookSlot => _t('bookSlot');
+  String get myRegistryAppointments => _t('myRegistryAppointments');
+  String get noPendingSroAppointment => _t('noPendingSroAppointment');
+  String officeLine(String o) => _t('officeLine').replaceFirst('{o}', o);
+  String preferredDateLine(String d) =>
+      _t('preferredDateLine').replaceFirst('{d}', d);
+  String get requiredDocsGuidelines => _t('requiredDocsGuidelines');
+
+  // Registry timeline page
+  String get registryJourney => _t('registryJourney');
+  String plotWithColony(String p, String c) => _t('plotWithColony')
+      .replaceFirst('{p}', p)
+      .replaceFirst('{c}', c);
+  String bookingNumberLine(String n) =>
+      _t('bookingNumberLine').replaceFirst('{n}', n);
+  String stagesCompletedLine(String d, String t, String p) =>
+      _t('stagesCompletedLine')
+          .replaceFirst('{d}', d)
+          .replaceFirst('{t}', t)
+          .replaceFirst('{p}', p);
+  String get subRegistrarAppointment => _t('subRegistrarAppointment');
+  String whenLine(String d) => _t('whenLine').replaceFirst('{d}', d);
+  String venueLine(String v) => _t('venueLine').replaceFirst('{v}', v);
+  String get documentsToCarry => _t('documentsToCarry');
+  String get docCarryAllotment => _t('docCarryAllotment');
+  String get docCarryAgreement => _t('docCarryAgreement');
+  String get docCarryAadhaarPan => _t('docCarryAadhaarPan');
+  String get docCarryPhotos => _t('docCarryPhotos');
+  String get docCarryNoc => _t('docCarryNoc');
+  String get docCarryStampDuty => _t('docCarryStampDuty');
+  String get liveProgress => _t('liveProgress');
+  String stageNumber(int n) => _t('stageNumber').replaceFirst('{n}', '$n');
+  String onDateLine(String d) => _t('onDateLine').replaceFirst('{d}', d);
+  String get possessionCertificate => _t('possessionCertificate');
+  String get handoverCompleteDownload => _t('handoverCompleteDownload');
+  String get certificateUnlocksAfterStage7 =>
+      _t('certificateUnlocksAfterStage7');
+  String get downloadPossessionCertificate =>
+      _t('downloadPossessionCertificate');
+  String get lockedUntilHandover => _t('lockedUntilHandover');
+  String openUrl(String u) => _t('openUrl').replaceFirst('{u}', u);
+  String downloadFailed(String e) =>
+      _t('downloadFailed').replaceFirst('{e}', e);
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -1867,6 +2256,335 @@ class AppLocalizations {
       'submissionRejected': 'Submission was rejected by the server',
       'submitReferenceFailed': 'Could not submit reference. Please try again.',
       'submitReference': 'Submit Reference',
+      // Follow-ups
+      'myFollowups': 'My Follow-ups',
+      'followupsLoadFailed': 'Follow-ups load nahi hue',
+      'followupCompleteFailed': 'Follow-up complete nahi hua',
+      'noPendingFollowups': 'Koi pending follow-up nahi hai.',
+      'todayLabel': 'Today',
+      'followupCompletedSnack': 'Follow-up complete ho gaya',
+      'outcomeFieldLabel': 'Outcome *',
+      'outcomeHint': 'e.g. interested, callback',
+      'notesOptional': 'Notes (optional)',
+      'outcomeRequired': 'Outcome zaroori hai',
+      'followupDialogTitle': 'Follow-up: {t}',
+      'followupHash': 'Follow-up #{n}',
+      'outcomeInterested': 'interested',
+      'outcomeNotInterested': 'not interested',
+      'outcomeCallback': 'callback',
+      'outcomeVisited': 'visited',
+      // Snagging (defect reports)
+      'snaggingLoadFailed': 'Snagging load nahi hua',
+      'snaggingFieldsRequired':
+          'Booking, defect type aur description zaroori hain',
+      'snaggingSubmitted': 'Report submit ho gaya',
+      'reportDefectTitle': 'Report a Defect',
+      'noBookingForDefect':
+          'Defect report karne ke liye koi booking nahi mili.',
+      'defectTypeLabel': 'Defect type (e.g. leakage, crack)',
+      'descriptionLabel': 'Description',
+      'severityLabel': 'Severity',
+      'sevLow': 'Low',
+      'sevMedium': 'Medium',
+      'sevHigh': 'High',
+      'sevCritical': 'Critical',
+      'photoAttachWebHint': 'Photo attach karna ho to web desk par karein.',
+      'submitDefectReport': 'Submit defect report',
+      'myReports': 'My Reports',
+      'noDefectReports': 'Koi defect report nahi hai.',
+      'defectFallback': 'Defect',
+      // Construction tracking
+      'constructionLoadFailed': 'Construction data load nahi hua',
+      'constructionProgressTitle': 'Construction Progress',
+      'noConstructionBookings':
+          'Aapki koi plot booking nahi hai.\nBooking ke baad construction progress yahan dikhega.',
+      'noConstructionStages':
+          'Is plot ki construction stages abhi darj nahi hui hain.',
+      'stageFallback': 'Stage',
+      'expectedDate': 'Expected: {d}',
+      // KYC verification
+      'enterPanNumber': 'Please enter PAN number',
+      'panVerifiedSuccess': 'PAN verified successfully!',
+      'panVerificationFailed': 'PAN verification failed: {e}',
+      'enterAadhaarNumber': 'Please enter Aadhaar number',
+      'aadhaarVerifiedSuccess': 'Aadhaar verified successfully!',
+      'aadhaarVerificationFailed': 'Aadhaar verification failed: {e}',
+      'captureSelfieFirst': 'Please capture your selfie first',
+      'faceMatchingSuccess': 'Face matching completed successfully!',
+      'faceMatchingFailed': 'Face matching failed: {e}',
+      'recordVideoFirst': 'Please record your video first',
+      'videoKycSuccess': 'Video KYC submitted successfully!',
+      'videoKycFailed': 'Video KYC submission failed: {e}',
+      'faceVideoTab': 'Face/Video',
+      'completeAllStepsKyc': 'Complete all verification steps to finish KYC',
+      'verifyPanAction': 'Verify PAN',
+      'verifyAadhaarAction': 'Verify Aadhaar',
+      'matchFaceAction': 'Match Face',
+      'submitVideoKycAction': 'Submit Video KYC',
+      'kycStatusDone': 'Completed',
+      'kycStatusInProgressValue': 'In Progress',
+      'nameAsOnPan': 'Name (as on PAN)',
+      'aadhaarOtpNote':
+          'Note: You will receive an OTP on your registered mobile number',
+      'uploadDocumentFor': 'Upload {t} Document',
+      'tapToUploadCard': 'Tap to upload {t} card',
+      'changeAction': 'Change',
+      'removeAction': 'Remove',
+      'selfieCaptureTitle': 'Selfie Capture',
+      'initializingCamera': 'Initializing camera...',
+      'cameraOff': 'Camera is off',
+      'enableCamera': 'Enable Camera',
+      'retakeAction': 'Retake',
+      'captureSelfieAction': 'Capture Selfie',
+      'videoKycInstruction':
+          'Record a 30-second video saying your name and address',
+      'recordingSeconds': 'Recording... {n}/30s',
+      'stopRecording': 'Stop Recording',
+      'tapToStartRecording': 'Tap to start recording',
+      'startRecording': 'Start Recording',
+      'videoRecordedSuccess': 'Video recorded successfully',
+      'recordAgain': 'Record Again',
+      'verificationSuccessfulTitle': 'Verification Successful',
+      'verificationFailedTitle': 'Verification Failed',
+      'detailsWith': 'Details: {d}',
+      // Plot transfers
+      'noEligiblePlotsForTransfer':
+          'No eligible active plots found for ownership transfer.',
+      'applyPlotTransferTitle': 'Apply for Plot Transfer (NOC)',
+      'selectPlotForTransfer': 'Select Plot for Transfer:',
+      'plotDashColony': 'Plot #{p} — {c}',
+      'newBuyerNameLabel': 'New Buyer Full Name *',
+      'newBuyerPhoneLabel': 'New Buyer Mobile Number *',
+      'aadhaarDigitsLabel': 'Aadhaar (12 digits)',
+      'panCardLabel': 'PAN Card',
+      'agreedResaleValueLabel': 'Agreed Resale Value (₹)',
+      'transferReasonLabel': 'Reason for Transfer',
+      'transferFeeNote':
+          'ℹ️ Applicable transfer fee: ₹25,000 + 18% GST. Upon legal verification, the Transfer NOC will be generated.',
+      'fillRequiredFields': 'Please fill required fields',
+      'transferSubmitted': 'Transfer application submitted!',
+      'plotTransferDeskTitle': 'Plot Transfer & NOC Desk',
+      'newTransfer': 'New Transfer',
+      'officialOwnershipTransfer': 'Official Ownership Transfer & NOC',
+      'myTransferRequests': 'My Transfer Requests',
+      'noTransferApplications': 'No plot transfer applications yet.',
+      'transferIntroHint':
+          'You can transfer ownership of your verified plots to another buyer or family member.',
+      'applyForTransfer': 'Apply for Transfer',
+      'submitTransferRequest': 'Submit Transfer Request',
+      'newTransfereeLine': 'New Transferee: {n} ({p})',
+      'reasonLine': 'Reason: {r}',
+      'feeLine': 'Fee: ₹{f}',
+      'nocLine': 'NOC: {n}',
+      'legalVerificationUnderway': 'Legal Verification Underway',
+      // Home loan apply
+      'homeLoanApplyTitle': 'Home Loan Apply',
+      'homeLoanIntro':
+          'Apne dream plot ke liye home loan apply karein. Hamari team verification karke bank process aage badhayegi.',
+      'loanApplicationSubmitted':
+          'Application submitted. Our team will call you.',
+      'couldNotSubmitApplication': 'Could not submit application',
+      'loanStatusSubmitted': 'Submitted — team review karegi',
+      'loanStatusUnderReview': 'Under review',
+      'loanStatusApproved': 'Approved',
+      'loanStatusRejected': 'Rejected',
+      'loanAmountLabel': 'Kitna loan chahiye? (₹) *',
+      'enterValidLoanAmount': 'Valid loan amount daalein',
+      'monthlyIncomeLabel': 'Monthly income (₹)',
+      'tenureYearsLabel': 'Tenure (years)',
+      'yearsCount': '{n} years',
+      'preferredBankOptional': 'Preferred bank (optional)',
+      'forWhichPlotOptional': 'Kis plot ke liye? (optional)',
+      'plotRefHint': 'e.g. Braj Radha Nagri, Plot B-12',
+      'contactNumberLine': 'Contact number: {p} — team isi par call karegi.',
+      'takenFromProfile': 'profile se liya jayega',
+      'submitApplication': 'Submit Application',
+      'myApplicationsTitle': 'Meri Applications',
+      'noApplicationsYet': 'Abhi koi application nahi hai.',
+      // Investment form & plans
+      'investTitle': 'Invest',
+      'planNotFound': 'Plan not found',
+      'goBack': 'Go Back',
+      'enterValidAmount': 'Enter a valid amount',
+      'minInvestmentAmount': 'Minimum investment is ₹{amt}',
+      'investmentSuccessful': 'Investment successful!',
+      'investmentFailed': 'Investment failed',
+      'investmentPlanFallback': 'Investment Plan',
+      'expectedReturn': 'Expected Return',
+      'percentPerAnnum': '{n}% p.a.',
+      'tenureLabel': 'Tenure',
+      'monthsCount': '{n} months',
+      'investmentAmountLabel': 'Investment Amount (₹)',
+      'enterAmountHint': 'Enter amount',
+      'paymentModeLabel': 'Payment Mode',
+      'paymentModeWallet': 'Wallet Balance',
+      'paymentModeRazorpay': 'Razorpay (UPI/Card)',
+      'paymentModeBankTransfer': 'Bank Transfer',
+      'confirmInvestment': 'Confirm Investment',
+      'investmentPlansTitle': 'Investment Plans',
+      'noInvestmentPlans': 'No investment plans available',
+      'featuredBadge': 'FEATURED',
+      'minAmountSuffix': '₹{amt} min',
+      'monthsShort': '{n} mo',
+      'viewAndInvest': 'View & Invest',
+      // Colony drone timelapse
+      'colonyTimelapseTitle': 'Colony Drone & Site Timelapse',
+      'couldNotLoadColonies': 'Could not load colonies: {e}',
+      'noColoniesYet': 'No colonies available yet.',
+      'progressUpdatesBySiteTeam':
+          'Progress updates published by the site team',
+      'constructionMilestoneStages': 'Construction Milestone Stages',
+      'noConstructionMilestones':
+          'No construction milestones published for this colony yet.',
+      'targetDate': 'Target: {d}',
+      'inProgressLower': 'In progress',
+      'droneClip': 'Drone Clip',
+      // Colony plot grid
+      'couldNotLoadPlots': 'Could not load plots.\nPlease try again.',
+      'plotsSummary': '{t} plots · {a} available',
+      'priceFromSqft': '₹{p}/sq.ft onwards',
+      'searchPlotNumber': 'Search plot number…',
+      'blockHeader': 'Block {b}',
+      'nearDuplicateWarning':
+          '{n} near-duplicate plot number group(s) in this block (e.g. A-1 vs A-001) — admin desk se clean karna hoga',
+      'noPlotsMatching': 'No plots matching "{q}"',
+      'noPlotsInView': 'No plots in this view',
+      'sqftValue': '{v} sq.ft',
+      'onHoldStatus': 'On Hold',
+      'dimensionsLabel': 'Dimensions',
+      'shapeLabel': 'Shape',
+      'basePriceLabel': 'Base Price',
+      'finalPriceLabel': 'Final Price',
+      'bookedOnLabel': 'Booked On',
+      'holdUntilLabel': 'Hold Until',
+      'whatsappDeal': 'WhatsApp Deal',
+      'downloadCostSheet': 'Download Cost Sheet (PDF)',
+      'viewFullSpecsEmi': 'View Full Specifications & EMI Plan',
+      'askAiAboutPlot': 'Ask AI about this plot',
+      'enquireWaitingList': 'Enquire for Waiting List / Similar Plots',
+      'cornerPlotBadge': 'Corner Plot',
+      'parkFacingBadge': 'Park Facing',
+      'mainRoadBadge': 'Main Road',
+      'dimensionsValue': '{w} x {d} ft',
+      'whatsappDealMessage':
+          'Namaste APS Dream Home! I am interested in Plot #{n} in {c} ({price}). Please share deal details.',
+      'whatsappWaitingMessage':
+          'Hi APS Dream Home! Is Plot #{n} in {c} opening for re-booking or transfer?',
+      // Customer agreements page
+      'myAgreements': 'My Agreements',
+      'myAgreementsSubtitle': 'View and manage your property agreements',
+      'agreementsLoading': 'Loading your agreements...',
+      'agreementsLoadFailed': 'Failed to load agreements',
+      'agreementsLoadError': 'Error loading agreements: {e}',
+      'noAgreementsYet': 'No Agreements Yet',
+      'noAgreementsHint':
+          'Your property agreements will appear here once you book a property.',
+      'agreementSigned': 'Signed',
+      'agreementPendingSignature': 'Pending Signature',
+      'agreementBookingLine': 'Booking: {n}',
+      'agreementPlotLine': 'Plot {p}, {c}',
+      'agreementValueLine': 'Value: ₹{v}',
+      'agreementCreatedLine': 'Created: {d}',
+      'viewAction': 'View',
+      'signAction': 'Sign',
+      'downloadAction': 'Download',
+      'agreementPdfUnavailable':
+          'Agreement PDF is not available in the app yet. Use View to read it here, or contact the legal desk at +91 70074 44842 for the signed copy.',
+      // Bank details page
+      'bankAccountInformation': 'Bank Account Information',
+      'accountHolderNameRequired': 'Account Holder Name *',
+      'accountNumberRequired': 'Account Number *',
+      'ifscCodeRequired': 'IFSC Code *',
+      'ifscMustBe11': 'IFSC must be 11 characters',
+      'bankNameRequired': 'Bank Name *',
+      'requiredField': 'Required',
+      'editBankDetails': 'Edit Bank Details',
+      'secureEncrypted': 'Secure & Encrypted',
+      'bankDetailsPrivacy':
+          'Your bank details are encrypted and never shared with third parties.',
+      'bankDetailsSaved': 'Bank details saved successfully!',
+      'bankDetailsRejected': 'Bank details were rejected by the server',
+      'failedToSave': 'Failed to save: {e}',
+      // My contacts page
+      'myContactsTitle': 'My Contacts',
+      'stageNew': 'New',
+      'stageContacted': 'Contacted',
+      'stageClosed': 'Closed',
+      'contactsLoadFailed': 'Could not load contacts',
+      'contactsLoadFailedPull': 'Could not load contacts. Pull to retry.',
+      'addContact': 'Add Contact',
+      'contactNameRequired': 'Name *',
+      'mobile10Required': 'Mobile (10-digit) *',
+      'emailOptional': 'Email (optional)',
+      'propertyRefOptional': 'Property reference (optional)',
+      'propertyRefHint': 'e.g. Braj Radha Nagri, Plot B-12',
+      'saveAction': 'Save',
+      'nameAndMobileRequired': 'Name and mobile are required',
+      'contactSaved': 'Contact saved',
+      'contactSaveFailed': 'Could not save contact',
+      'couldNotSaveWithError': 'Could not save: {e}',
+      'stageUpdateFailed': 'Could not update stage',
+      'couldNotUpdateWithError': 'Could not update: {e}',
+      'contactFallback': 'Contact',
+      'noContactsYet': 'No contacts yet',
+      'noStageContacts': 'No {s} contacts',
+      'noContactsHint':
+          'Add buyers, renters and people who enquired about your property. Tap + to add your first contact.',
+      'tryAnotherStageFilter': 'Try another stage filter.',
+      'nextFollowupLine': 'Next follow-up: {d}',
+      'moveStage': 'Move stage',
+      'moveToStage': 'Move to {s}',
+      // Registry desk page
+      'registryDeskTitle': 'Registry & Deed Execution Desk',
+      'bookSroSlot': 'Book Sub-Registrar Slot',
+      'bookSroSlotHint':
+          'Select your Gorakhpur SRO office and provide witness details.',
+      'subRegistrarOffice': 'Sub-Registrar Office',
+      'witness1Details': 'Witness 1 Details',
+      'witness2Details': 'Witness 2 Details',
+      'mobileNoHint': 'Mobile No.',
+      'witness1Required': 'Please enter Witness 1 Name and Mobile Number',
+      'slotRequested': 'Appointment slot requested!',
+      'confirmSroSlot': 'Confirm SRO Appointment Slot',
+      'officialSroRegistryDesk': 'Official SRO Registry Desk',
+      'upRegisteredSaleDeed':
+          'Government of Uttar Pradesh Registered Sale Deed',
+      'stampDutyRate': 'Stamp Duty Rate',
+      'stampDutyFallback': '7% Male, 6% Female',
+      'bookSlot': 'Book Slot',
+      'myRegistryAppointments': 'My Registry Appointments',
+      'noPendingSroAppointment':
+          'No pending SRO appointment. Tap "Book Slot" to schedule your registry appointment.',
+      'officeLine': 'Office: {o}',
+      'preferredDateLine': 'Preferred Date: {d}',
+      'requiredDocsGuidelines': 'Required Documentation & Guidelines',
+      // Registry timeline page
+      'registryJourney': 'Registry Journey',
+      'plotWithColony': 'Plot {p} • {c}',
+      'bookingNumberLine': 'Booking {n}',
+      'stagesCompletedLine': '{d} of {t} stages completed ({p}%)',
+      'subRegistrarAppointment': 'Sub-Registrar Appointment',
+      'whenLine': 'When: {d}',
+      'venueLine': 'Venue: {v}',
+      'documentsToCarry': 'Documents to carry:',
+      'docCarryAllotment': 'Original allotment letter + receipts',
+      'docCarryAgreement': 'Agreement for Sale (signed)',
+      'docCarryAadhaarPan': 'Aadhaar + PAN (buyer + co-buyer)',
+      'docCarryPhotos': 'Passport photos (4 each)',
+      'docCarryNoc': 'NOC copy (if applicable)',
+      'docCarryStampDuty': 'Stamp duty challan / receipt',
+      'liveProgress': 'Live Progress',
+      'stageNumber': 'Stage {n}',
+      'onDateLine': 'On: {d}',
+      'possessionCertificate': 'Possession Certificate',
+      'handoverCompleteDownload':
+          'Your handover is complete. Download the official certificate.',
+      'certificateUnlocksAfterStage7':
+          'Unlocks after Stage 7 (Mutation & Possession) is completed.',
+      'downloadPossessionCertificate': 'Download Possession Certificate',
+      'lockedUntilHandover': 'Locked until handover',
+      'openUrl': 'Open: {u}',
+      'downloadFailed': 'Download failed: {e}',
     },
     'hi': {
       'navHome': 'होम',
@@ -2671,6 +3389,329 @@ class AppLocalizations {
       'submissionRejected': 'सर्वर ने सबमिशन अस्वीकार कर दिया',
       'submitReferenceFailed': 'रेफ़रेंस सबमिट नहीं हो सका। दोबारा कोशिश करें।',
       'submitReference': 'रेफ़रेंस सबमिट करें',
+      // Follow-ups
+      'myFollowups': 'मेरे फॉलो-अप',
+      'followupsLoadFailed': 'फॉलो-अप लोड नहीं हुए',
+      'followupCompleteFailed': 'फॉलो-अप पूरा नहीं हुआ',
+      'noPendingFollowups': 'कोई पेंडिंग फॉलो-अप नहीं है।',
+      'todayLabel': 'आज',
+      'followupCompletedSnack': 'फॉलो-अप पूरा हो गया',
+      'outcomeFieldLabel': 'नतीजा *',
+      'outcomeHint': 'जैसे interested, callback',
+      'notesOptional': 'नोट्स (वैकल्पिक)',
+      'outcomeRequired': 'नतीजा ज़रूरी है',
+      'followupDialogTitle': 'फॉलो-अप: {t}',
+      'followupHash': 'फॉलो-अप #{n}',
+      'outcomeInterested': 'इच्छुक',
+      'outcomeNotInterested': 'इच्छुक नहीं',
+      'outcomeCallback': 'कॉलबैक',
+      'outcomeVisited': 'विज़िट किया',
+      // Snagging (defect reports)
+      'snaggingLoadFailed': 'स्नैगिंग लोड नहीं हुई',
+      'snaggingFieldsRequired': 'बुकिंग, खामी का प्रकार और विवरण ज़रूरी हैं',
+      'snaggingSubmitted': 'रिपोर्ट सबमिट हो गई',
+      'reportDefectTitle': 'खामी की शिकायत करें',
+      'noBookingForDefect': 'खामी की रिपोर्ट के लिए कोई बुकिंग नहीं मिली।',
+      'defectTypeLabel': 'खामी का प्रकार (जैसे leakage, crack)',
+      'descriptionLabel': 'विवरण',
+      'severityLabel': 'गंभीरता',
+      'sevLow': 'कम',
+      'sevMedium': 'मध्यम',
+      'sevHigh': 'उच्च',
+      'sevCritical': 'गंभीर',
+      'photoAttachWebHint': 'फोटो जोड़नी हो तो वेब डेस्क पर करें।',
+      'submitDefectReport': 'खामी की रिपोर्ट सबमिट करें',
+      'myReports': 'मेरी रिपोर्ट',
+      'noDefectReports': 'कोई खामी की रिपोर्ट नहीं है।',
+      'defectFallback': 'खामी',
+      // Construction tracking
+      'constructionLoadFailed': 'निर्माण डेटा लोड नहीं हुआ',
+      'constructionProgressTitle': 'निर्माण प्रगति',
+      'noConstructionBookings':
+          'आपकी कोई प्लॉट बुकिंग नहीं है।\nबुकिंग के बाद निर्माण प्रगति यहाँ दिखेगी।',
+      'noConstructionStages': 'इस प्लॉट के निर्माण चरण अभी दर्ज नहीं हुए हैं।',
+      'stageFallback': 'चरण',
+      'expectedDate': 'अनुमानित: {d}',
+      // KYC verification
+      'enterPanNumber': 'कृपया PAN नंबर भरें',
+      'panVerifiedSuccess': 'PAN सफलतापूर्वक वेरिफाइ हुआ!',
+      'panVerificationFailed': 'PAN वेरिफिकेशन फेल: {e}',
+      'enterAadhaarNumber': 'कृपया आधार नंबर भरें',
+      'aadhaarVerifiedSuccess': 'आधार सफलतापूर्वक वेरिफाइ हुआ!',
+      'aadhaarVerificationFailed': 'आधार वेरिफिकेशन फेल: {e}',
+      'captureSelfieFirst': 'कृपया पहले अपनी सेल्फी लें',
+      'faceMatchingSuccess': 'फेस मैचिंग सफलतापूर्वक पूरी हुई!',
+      'faceMatchingFailed': 'फेस मैचिंग फेल: {e}',
+      'recordVideoFirst': 'कृपया पहले अपना वीडियो रिकॉर्ड करें',
+      'videoKycSuccess': 'वीडियो KYC सफलतापूर्वक सबमिट हुआ!',
+      'videoKycFailed': 'वीडियो KYC सबमिशन फेल: {e}',
+      'faceVideoTab': 'फेस/वीडियो',
+      'completeAllStepsKyc': 'KYC पूरा करने के लिए सभी वेरिफिकेशन चरण पूरे करें',
+      'verifyPanAction': 'PAN वेरिफाइ करें',
+      'verifyAadhaarAction': 'आधार वेरिफाइ करें',
+      'matchFaceAction': 'फेस मैच करें',
+      'submitVideoKycAction': 'वीडियो KYC सबमिट करें',
+      'kycStatusDone': 'पूरा हुआ',
+      'kycStatusInProgressValue': 'चल रहा है',
+      'nameAsOnPan': 'नाम (PAN पर जैसा है)',
+      'aadhaarOtpNote': 'नोट: आपके रजिस्टर्ड मोबाइल नंबर पर OTP आएगा',
+      'uploadDocumentFor': '{t} डॉक्यूमेंट अपलोड करें',
+      'tapToUploadCard': '{t} कार्ड अपलोड करने के लिए टैप करें',
+      'changeAction': 'बदलें',
+      'removeAction': 'हटाएँ',
+      'selfieCaptureTitle': 'सेल्फी लें',
+      'initializingCamera': 'कैमरा शुरू हो रहा है...',
+      'cameraOff': 'कैमरा बंद है',
+      'enableCamera': 'कैमरा चालू करें',
+      'retakeAction': 'दोबारा लें',
+      'captureSelfieAction': 'सेल्फी लें',
+      'videoKycInstruction':
+          '30 सेकंड का वीडियो रिकॉर्ड करें जिसमें अपना नाम और पता बोलें',
+      'recordingSeconds': 'रिकॉर्डिंग... {n}/30 सेकंड',
+      'stopRecording': 'रिकॉर्डिंग रोकें',
+      'tapToStartRecording': 'रिकॉर्डिंग शुरू करने के लिए टैप करें',
+      'startRecording': 'रिकॉर्डिंग शुरू करें',
+      'videoRecordedSuccess': 'वीडियो सफलतापूर्वक रिकॉर्ड हुआ',
+      'recordAgain': 'दोबारा रिकॉर्ड करें',
+      'verificationSuccessfulTitle': 'वेरिफिकेशन सफल',
+      'verificationFailedTitle': 'वेरिफिकेशन फेल',
+      'detailsWith': 'विवरण: {d}',
+      // Plot transfers
+      'noEligiblePlotsForTransfer':
+          'ओनरशिप ट्रांसफर के लिए कोई पात्र सक्रिय प्लॉट नहीं मिला।',
+      'applyPlotTransferTitle': 'प्लॉट ट्रांसफर के लिए अप्लाई करें (NOC)',
+      'selectPlotForTransfer': 'ट्रांसफर के लिए प्लॉट चुनें:',
+      'plotDashColony': 'प्लॉट #{p} — {c}',
+      'newBuyerNameLabel': 'नए खरीदार का पूरा नाम *',
+      'newBuyerPhoneLabel': 'नए खरीदार का मोबाइल नंबर *',
+      'aadhaarDigitsLabel': 'आधार (12 अंक)',
+      'panCardLabel': 'PAN कार्ड',
+      'agreedResaleValueLabel': 'तय रीसेल मूल्य (₹)',
+      'transferReasonLabel': 'ट्रांसफर का कारण',
+      'transferFeeNote':
+          'ℹ️ लागू ट्रांसफर शुल्क: ₹25,000 + 18% GST। लीगल वेरिफिकेशन के बाद ट्रांसफर NOC जारी होगा।',
+      'fillRequiredFields': 'कृपया ज़रूरी फील्ड भरें',
+      'transferSubmitted': 'ट्रांसफर एप्लिकेशन सबमिट हो गया!',
+      'plotTransferDeskTitle': 'प्लॉट ट्रांसफर और NOC डेस्क',
+      'newTransfer': 'नया ट्रांसफर',
+      'officialOwnershipTransfer': 'आधिकारिक ओनरशिप ट्रांसफर और NOC',
+      'myTransferRequests': 'मेरे ट्रांसफर अनुरोध',
+      'noTransferApplications': 'अभी कोई प्लॉट ट्रांसफर एप्लिकेशन नहीं।',
+      'transferIntroHint':
+          'आप अपने वेरिफाइड प्लॉट की ओनरशिप किसी दूसरे खरीदार या परिवार के सदस्य को ट्रांसफर कर सकते हैं।',
+      'applyForTransfer': 'ट्रांसफर के लिए अप्लाई करें',
+      'submitTransferRequest': 'ट्रांसफर अनुरोध सबमिट करें',
+      'newTransfereeLine': 'नया ट्रांसफरी: {n} ({p})',
+      'reasonLine': 'कारण: {r}',
+      'feeLine': 'शुल्क: ₹{f}',
+      'nocLine': 'NOC: {n}',
+      'legalVerificationUnderway': 'लीगल वेरिफिकेशन चल रहा है',
+      // Home loan apply
+      'homeLoanApplyTitle': 'होम लोन आवेदन',
+      'homeLoanIntro':
+          'अपने सपनों के प्लॉट के लिए होम लोन आवेदन करें। हमारी टीम वेरिफिकेशन करके बैंक प्रक्रिया आगे बढ़ाएगी।',
+      'loanApplicationSubmitted': 'आवेदन जमा हो गया। हमारी टीम आपको कॉल करेगी।',
+      'couldNotSubmitApplication': 'आवेदन जमा नहीं हो सका',
+      'loanStatusSubmitted': 'जमा हुआ — टीम समीक्षा करेगी',
+      'loanStatusUnderReview': 'समीक्षा में',
+      'loanStatusApproved': 'स्वीकृत',
+      'loanStatusRejected': 'अस्वीकृत',
+      'loanAmountLabel': 'कितना लोन चाहिए? (₹) *',
+      'enterValidLoanAmount': 'सही लोन राशि दर्ज करें',
+      'monthlyIncomeLabel': 'मासिक आय (₹)',
+      'tenureYearsLabel': 'अवधि (वर्ष)',
+      'yearsCount': '{n} वर्ष',
+      'preferredBankOptional': 'पसंदीदा बैंक (वैकल्पिक)',
+      'forWhichPlotOptional': 'किस प्लॉट के लिए? (वैकल्पिक)',
+      'plotRefHint': 'जैसे Braj Radha Nagri, Plot B-12',
+      'contactNumberLine': 'संपर्क नंबर: {p} — टीम इसी पर कॉल करेगी।',
+      'takenFromProfile': 'प्रोफ़ाइल से लिया जाएगा',
+      'submitApplication': 'आवेदन जमा करें',
+      'myApplicationsTitle': 'मेरे आवेदन',
+      'noApplicationsYet': 'अभी कोई आवेदन नहीं है।',
+      // Investment form & plans
+      'investTitle': 'निवेश करें',
+      'planNotFound': 'प्लान नहीं मिला',
+      'goBack': 'वापस जाएँ',
+      'enterValidAmount': 'सही राशि दर्ज करें',
+      'minInvestmentAmount': 'कम से कम निवेश ₹{amt} है',
+      'investmentSuccessful': 'निवेश सफल हुआ!',
+      'investmentFailed': 'निवेश फेल हुआ',
+      'investmentPlanFallback': 'निवेश प्लान',
+      'expectedReturn': 'अनुमानित रिटर्न',
+      'percentPerAnnum': '{n}% प्रतिवर्ष',
+      'tenureLabel': 'अवधि',
+      'monthsCount': '{n} महीने',
+      'investmentAmountLabel': 'निवेश राशि (₹)',
+      'enterAmountHint': 'राशि दर्ज करें',
+      'paymentModeLabel': 'भुगतान माध्यम',
+      'paymentModeWallet': 'वॉलेट बैलेंस',
+      'paymentModeRazorpay': 'Razorpay (UPI/कार्ड)',
+      'paymentModeBankTransfer': 'बैंक ट्रांसफर',
+      'confirmInvestment': 'निवेश कन्फर्म करें',
+      'investmentPlansTitle': 'निवेश प्लान',
+      'noInvestmentPlans': 'कोई निवेश प्लान उपलब्ध नहीं',
+      'featuredBadge': 'फीचर्ड',
+      'minAmountSuffix': '₹{amt} न्यूनतम',
+      'monthsShort': '{n} माह',
+      'viewAndInvest': 'देखें और निवेश करें',
+      // Colony drone timelapse
+      'colonyTimelapseTitle': 'कॉलोनी ड्रोन और साइट टाइमलैप्स',
+      'couldNotLoadColonies': 'कॉलोनियाँ लोड नहीं हो सकीं: {e}',
+      'noColoniesYet': 'अभी कोई कॉलोनी उपलब्ध नहीं।',
+      'progressUpdatesBySiteTeam': 'साइट टीम द्वारा प्रकाशित प्रगति अपडेट',
+      'constructionMilestoneStages': 'निर्माण माइलस्टोन चरण',
+      'noConstructionMilestones':
+          'इस कॉलोनी के निर्माण माइलस्टोन अभी प्रकाशित नहीं हुए हैं।',
+      'targetDate': 'लक्ष्य: {d}',
+      'inProgressLower': 'चल रहा है',
+      'droneClip': 'ड्रोन क्लिप',
+      // Colony plot grid
+      'couldNotLoadPlots': 'प्लॉट लोड नहीं हो सके।\nदोबारा कोशिश करें।',
+      'plotsSummary': '{t} प्लॉट · {a} उपलब्ध',
+      'priceFromSqft': '₹{p}/sq.ft से शुरू',
+      'searchPlotNumber': 'प्लॉट नंबर खोजें…',
+      'blockHeader': 'ब्लॉक {b}',
+      'nearDuplicateWarning':
+          '{n} नियर-डुप्लिकेट प्लॉट नंबर ग्रुप इस ब्लॉक में (जैसे A-1 बनाम A-001) — एडमिन डेस्क से साफ़ करवाना होगा',
+      'noPlotsMatching': '"{q}" से मिलता कोई प्लॉट नहीं',
+      'noPlotsInView': 'इस व्यू में कोई प्लॉट नहीं',
+      'sqftValue': '{v} वर्गफुट',
+      'onHoldStatus': 'होल्ड पर',
+      'dimensionsLabel': 'नाप',
+      'shapeLabel': 'आकार',
+      'basePriceLabel': 'बेस कीमत',
+      'finalPriceLabel': 'अंतिम कीमत',
+      'bookedOnLabel': 'बुकिंग तारीख़',
+      'holdUntilLabel': 'होल्ड कब तक',
+      'whatsappDeal': 'WhatsApp डील',
+      'downloadCostSheet': 'कॉस्ट शीट डाउनलोड करें (PDF)',
+      'viewFullSpecsEmi': 'पूरी स्पेसिफिकेशन और EMI प्लान देखें',
+      'askAiAboutPlot': 'इस प्लॉट के बारे में AI से पूछें',
+      'enquireWaitingList': 'वेटिंग लिस्ट / मिलते-जुलते प्लॉट के लिए पूछताछ करें',
+      'cornerPlotBadge': 'कॉर्नर प्लॉट',
+      'parkFacingBadge': 'पार्क फेसिंग',
+      'mainRoadBadge': 'मेन रोड',
+      'dimensionsValue': '{w} x {d} फीट',
+      'whatsappDealMessage':
+          'नमस्ते APS Dream Home! मुझे {c} में प्लॉट #{n} ({price}) में रुचि है। कृपया डील की जानकारी भेजें।',
+      'whatsappWaitingMessage':
+          'नमस्ते APS Dream Home! क्या {c} का प्लॉट #{n} री-बुकिंग या ट्रांसफर के लिए खुल रहा है?',
+      // Customer agreements page
+      'myAgreements': 'मेरे एग्रीमेंट',
+      'myAgreementsSubtitle': 'अपने प्रॉपर्टी एग्रीमेंट देखें और मैनेज करें',
+      'agreementsLoading': 'आपके एग्रीमेंट लोड हो रहे हैं...',
+      'agreementsLoadFailed': 'एग्रीमेंट लोड नहीं हो सके',
+      'agreementsLoadError': 'एग्रीमेंट लोड करने में गड़बड़ी: {e}',
+      'noAgreementsYet': 'अभी कोई एग्रीमेंट नहीं',
+      'noAgreementsHint':
+          'प्रॉपर्टी बुक करने पर आपके एग्रीमेंट यहाँ दिखेंगे।',
+      'agreementSigned': 'साइन हो गया',
+      'agreementPendingSignature': 'साइन बाकी',
+      'agreementBookingLine': 'बुकिंग: {n}',
+      'agreementPlotLine': 'प्लॉट {p}, {c}',
+      'agreementValueLine': 'वैल्यू: ₹{v}',
+      'agreementCreatedLine': 'बनाया गया: {d}',
+      'viewAction': 'देखें',
+      'signAction': 'साइन करें',
+      'downloadAction': 'डाउनलोड',
+      'agreementPdfUnavailable':
+          'एग्रीमेंट PDF अभी ऐप में उपलब्ध नहीं है। यहाँ पढ़ने के लिए "देखें" दबाएँ, या साइन की हुई कॉपी के लिए लीगल डेस्क से +91 70074 44842 पर संपर्क करें।',
+      // Bank details page
+      'bankAccountInformation': 'बैंक खाता जानकारी',
+      'accountHolderNameRequired': 'खाताधारक का नाम *',
+      'accountNumberRequired': 'खाता संख्या *',
+      'ifscCodeRequired': 'IFSC कोड *',
+      'ifscMustBe11': 'IFSC 11 अक्षरों का होना चाहिए',
+      'bankNameRequired': 'बैंक का नाम *',
+      'requiredField': 'ज़रूरी है',
+      'editBankDetails': 'बैंक विवरण बदलें',
+      'secureEncrypted': 'सुरक्षित और एन्क्रिप्टेड',
+      'bankDetailsPrivacy':
+          'आपका बैंक विवरण एन्क्रिप्टेड है और तीसरे पक्ष के साथ कभी साझा नहीं किया जाता।',
+      'bankDetailsSaved': 'बैंक विवरण सेव हो गया!',
+      'bankDetailsRejected': 'सर्वर ने बैंक विवरण स्वीकार नहीं किया',
+      'failedToSave': 'सेव नहीं हो सका: {e}',
+      // My contacts page
+      'myContactsTitle': 'मेरे संपर्क',
+      'stageNew': 'नया',
+      'stageContacted': 'संपर्क हुआ',
+      'stageClosed': 'क्लोज़्ड',
+      'contactsLoadFailed': 'संपर्क लोड नहीं हो सके',
+      'contactsLoadFailedPull':
+          'संपर्क लोड नहीं हो सके। दोबारा कोशिश के लिए खींचें।',
+      'addContact': 'संपर्क जोड़ें',
+      'contactNameRequired': 'नाम *',
+      'mobile10Required': 'मोबाइल (10 अंक) *',
+      'emailOptional': 'ईमेल (वैकल्पिक)',
+      'propertyRefOptional': 'प्रॉपर्टी संदर्भ (वैकल्पिक)',
+      'propertyRefHint': 'जैसे Braj Radha Nagri, Plot B-12',
+      'saveAction': 'सेव करें',
+      'nameAndMobileRequired': 'नाम और मोबाइल ज़रूरी हैं',
+      'contactSaved': 'संपर्क सेव हो गया',
+      'contactSaveFailed': 'संपर्क सेव नहीं हो सका',
+      'couldNotSaveWithError': 'सेव नहीं हो सका: {e}',
+      'stageUpdateFailed': 'स्टेज अपडेट नहीं हो सका',
+      'couldNotUpdateWithError': 'अपडेट नहीं हो सका: {e}',
+      'contactFallback': 'संपर्क',
+      'noContactsYet': 'अभी कोई संपर्क नहीं',
+      'noStageContacts': 'कोई {s} संपर्क नहीं',
+      'noContactsHint':
+          'खरीदार, किरायेदार और आपकी प्रॉपर्टी में रुचि दिखाने वाले लोगों को जोड़ें। पहला संपर्क जोड़ने के लिए + दबाएँ।',
+      'tryAnotherStageFilter': 'कोई दूसरा स्टेज फ़िल्टर आज़माएँ।',
+      'nextFollowupLine': 'अगला फ़ॉलो-अप: {d}',
+      'moveStage': 'स्टेज बदलें',
+      'moveToStage': '{s} में ले जाएँ',
+      // Registry desk page
+      'registryDeskTitle': 'रजिस्ट्री और डीड निष्पादन डेस्क',
+      'bookSroSlot': 'Sub-Registrar स्लॉट बुक करें',
+      'bookSroSlotHint':
+          'अपना गोरखपुर SRO ऑफ़िस चुनें और गवाहों का विवरण भरें।',
+      'subRegistrarOffice': 'Sub-Registrar ऑफ़िस',
+      'witness1Details': 'गवाह 1 का विवरण',
+      'witness2Details': 'गवाह 2 का विवरण',
+      'mobileNoHint': 'मोबाइल नंबर',
+      'witness1Required': 'गवाह 1 का नाम और मोबाइल नंबर भरें',
+      'slotRequested': 'अपॉइंटमेंट स्लॉट का अनुरोध हो गया!',
+      'confirmSroSlot': 'SRO अपॉइंटमेंट स्लॉट कन्फर्म करें',
+      'officialSroRegistryDesk': 'आधिकारिक SRO रजिस्ट्री डेस्क',
+      'upRegisteredSaleDeed': 'उत्तर प्रदेश सरकार से रजिस्टर्ड सेल डीड',
+      'stampDutyRate': 'स्टांप ड्यूटी दर',
+      'stampDutyFallback': '7% पुरुष, 6% महिला',
+      'bookSlot': 'स्लॉट बुक करें',
+      'myRegistryAppointments': 'मेरे रजिस्ट्री अपॉइंटमेंट',
+      'noPendingSroAppointment':
+          'कोई पेंडिंग SRO अपॉइंटमेंट नहीं। रजिस्ट्री अपॉइंटमेंट तय करने के लिए "स्लॉट बुक करें" दबाएँ।',
+      'officeLine': 'ऑफ़िस: {o}',
+      'preferredDateLine': 'पसंदीदा तारीख़: {d}',
+      'requiredDocsGuidelines': 'ज़रूरी दस्तावेज़ और दिशानिर्देश',
+      // Registry timeline page
+      'registryJourney': 'रजिस्ट्री यात्रा',
+      'plotWithColony': 'प्लॉट {p} • {c}',
+      'bookingNumberLine': 'बुकिंग {n}',
+      'stagesCompletedLine': '{t} में से {d} स्टेज पूरे ({p}%)',
+      'subRegistrarAppointment': 'Sub-Registrar अपॉइंटमेंट',
+      'whenLine': 'कब: {d}',
+      'venueLine': 'जगह: {v}',
+      'documentsToCarry': 'साथ में ये दस्तावेज़ लाएँ:',
+      'docCarryAllotment': 'ओरिजिनल अलॉटमेंट लेटर + रसीदें',
+      'docCarryAgreement': 'सेल एग्रीमेंट (साइन की हुई)',
+      'docCarryAadhaarPan': 'आधार + PAN (खरीदार + सह-खरीदार)',
+      'docCarryPhotos': 'पासपोर्ट साइज़ फोटो (4-4)',
+      'docCarryNoc': 'NOC की कॉपी (अगर लागू हो)',
+      'docCarryStampDuty': 'स्टांप ड्यूटी चालान / रसीद',
+      'liveProgress': 'लाइव प्रगति',
+      'stageNumber': 'स्टेज {n}',
+      'onDateLine': 'तारीख़: {d}',
+      'possessionCertificate': 'कब्ज़ा सर्टिफिकेट',
+      'handoverCompleteDownload':
+          'आपका हैंडओवर पूरा हो गया। आधिकारिक सर्टिफिकेट डाउनलोड करें।',
+      'certificateUnlocksAfterStage7':
+          'स्टेज 7 (म्यूटेशन और कब्ज़ा) पूरा होने के बाद खुलेगा।',
+      'downloadPossessionCertificate': 'कब्ज़ा सर्टिफिकेट डाउनलोड करें',
+      'lockedUntilHandover': 'हैंडओवर तक लॉक है',
+      'openUrl': 'खोलें: {u}',
+      'downloadFailed': 'डाउनलोड नहीं हो सका: {e}',
     },
   };
 }
