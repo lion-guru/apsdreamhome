@@ -165,13 +165,12 @@ foreach (($statements ?? []) as $stRow) {
                     <thead>
                         <tr>
                             <th scope="col">#</th>
-                            <th scope="col">Booking</th>
+                            <th scope="col">Booking / Inst.</th>
                             <th scope="col">Plot / Colony</th>
                             <th scope="col">Due Date</th>
                             <th scope="col">Amount</th>
-                            <th scope="col">Interest</th>
-                            <th scope="col">Paid</th>
                             <th scope="col">Penalty</th>
+                            <th scope="col">Balance</th>
                             <th scope="col">Status</th>
                             <th scope="col">Action</th>
                         </tr>
@@ -181,10 +180,14 @@ foreach (($statements ?? []) as $stRow) {
                             $status = $inst['status'] ?? 'pending';
                             $amount = (float)($inst['amount'] ?? 0);
                             $paid = (float)($inst['paid_amount'] ?? 0);
+                            $interest = (float)($inst['interest'] ?? 0);
+                            $waived = (float)($inst['waived_interest'] ?? 0);
                             $penalty = (float)($inst['accrued_penalty'] ?? 0);
+                            $balance = (float)($inst['closing_balance'] ?? 0);
                             $isOverdue = ($status !== 'paid' && $status !== 'completed' && strtotime($inst['due_date'] ?? '') < strtotime($today));
+                            $daysOver = $isOverdue ? max(0, (int)floor((time() - strtotime((string)$inst['due_date'] . ' 00:00:00')) / 86400)) : 0;
                             $isPaid = ($status === 'paid' || $status === 'completed');
-                            $badgeClass = $isPaid ? 'success' : ($isOverdue ? 'danger' : 'warning');
+                            $badgeClass = $isPaid ? 'success' : ($isOverdue ? 'danger' : ($status === 'partial' ? 'info' : 'warning'));
                         ?>
                         <tr class="<?= $isOverdue ? 'table-danger' : '' ?>">
                             <td><strong><?= $idx + 1 ?></strong></td>
@@ -200,23 +203,17 @@ foreach (($statements ?? []) as $stRow) {
                                 <span class="<?= $isOverdue ? 'text-danger fw-bold' : '' ?>">
                                     <?= date('d M Y', strtotime($inst['due_date'])) ?>
                                     <?php if ($isOverdue): ?>
-                                        <br><small class="text-danger">Overdue</small>
+                                        <br><small class="text-danger"><i class="fas fa-exclamation-triangle me-1"></i><?= $daysOver ?>d overdue</small>
                                     <?php endif; ?>
                                 </span>
                             </td>
-                            <td class="fw-bold">₹<?= number_format($amount) ?></td>
                             <td>
-                                ₹<?= number_format((float)($inst['interest'] ?? 0)) ?>
-                                <?php if ((float)($inst['waived_interest'] ?? 0) > 0): ?>
-                                    <br><small class="text-success">waived ₹<?= number_format((float)$inst['waived_interest']) ?></small>
-                                <?php endif; ?>
-                            </td>
-                            <td>
-                                <?php if ($isPaid): ?>
-                                    <span class="text-success">₹<?= number_format($paid) ?></span>
-                                <?php else: ?>
-                                    <span class="text-muted">₹<?= number_format($paid) ?></span>
-                                <?php endif; ?>
+                                <span class="fw-bold">₹<?= number_format($amount) ?></span>
+                                <br><small class="text-muted">
+                                    Interest ₹<?= number_format($interest) ?>
+                                    <?php if ($waived > 0): ?><span class="text-success">(waived ₹<?= number_format($waived) ?>)</span><?php endif; ?>
+                                    · Paid ₹<?= number_format($paid) ?>
+                                </small>
                             </td>
                             <td>
                                 <?php if ($penalty > 0): ?>
@@ -229,22 +226,26 @@ foreach (($statements ?? []) as $stRow) {
                                     <br><small class="text-danger">est. ₹<?= number_format($est) ?></small>
                                 <?php endif; ?>
                             </td>
+                            <td>₹<?= number_format($balance) ?></td>
                             <td>
                                 <span class="badge bg-<?= $badgeClass ?>">
                                     <?php if ($isPaid): ?><i class="fas fa-check me-1"></i>Paid
                                     <?php elseif ($isOverdue): ?><i class="fas fa-exclamation me-1"></i>Overdue
+                                    <?php elseif ($status === 'partial'): ?><i class="fas fa-adjust me-1"></i>Partial
                                     <?php else: ?><i class="fas fa-hourglass me-1"></i>Due
                                     <?php endif; ?>
                                 </span>
                             </td>
-                            <td>
+                            <td class="text-nowrap">
                                 <?php if (!$isPaid): ?>
-                                    <a href="<?= BASE_URL ?>/user/installments/<?= $inst['id'] ?>/pay" class="btn btn-primary btn-sm">
-                                        <i class="fas fa-credit-card me-1"></i> Pay
-                                    </a>
-                                    <a href="<?= BASE_URL ?>/user/installments/<?= $inst['id'] ?>/demand-letter" class="btn btn-outline-secondary btn-sm" title="Demand Letter">
-                                        <i class="fas fa-file-alt"></i>
-                                    </a>
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="<?= BASE_URL ?>/user/installments/<?= $inst['id'] ?>/pay" class="btn btn-primary btn-sm" title="Pay this installment">
+                                            <i class="fas fa-credit-card"></i>
+                                        </a>
+                                        <a href="<?= BASE_URL ?>/user/installments/<?= $inst['id'] ?>/demand-letter" class="btn btn-outline-secondary btn-sm" title="Demand Letter">
+                                            <i class="fas fa-file-alt"></i>
+                                        </a>
+                                    </div>
                                 <?php else: ?>
                                     <span class="text-success"><i class="fas fa-check-circle"></i></span>
                                 <?php endif; ?>

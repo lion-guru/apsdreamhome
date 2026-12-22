@@ -99,7 +99,7 @@ $flashError = $this->getFlash('error');
 
         <!-- Payment Schedule -->
         <div class="row">
-            <div class="col-md-8">
+            <div class="col-12">
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-white">
                         <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Payment Schedule</h5>
@@ -188,7 +188,7 @@ $flashError = $this->getFlash('error');
             </div>
             
             <!-- Payment History -->
-            <div class="col-md-4">
+            <div class="col-12">
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-white">
                         <h5 class="mb-0"><i class="fas fa-history me-2"></i>Payment History</h5>
