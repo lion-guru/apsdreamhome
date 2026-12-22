@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../data/models/user_model.dart' show User;
 import '../../../data/services/auth_service.dart';
 import '../../widgets/glass_card.dart';
@@ -181,7 +182,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Your Dream Home Awaits',
+                  AppLocalizations.of(context).splashTagline,
                   style: AppTheme.titleLarge.copyWith(
                     color: AppTheme.textSecondaryLight,
                     letterSpacing: 2,

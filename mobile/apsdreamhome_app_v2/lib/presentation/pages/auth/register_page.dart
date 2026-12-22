@@ -7,6 +7,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/user_model.dart';
 import '../../../data/services/auth_service.dart';
@@ -106,21 +107,23 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   }
 
   Widget? _sponsorLookupLine() {
+    final l10n = AppLocalizations.of(context);
     final code = _referralCodeController.text.trim();
     if (code.length < 4) return null;
     if (_sponsorLooking) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 8),
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
         child: Row(
           children: [
-            SizedBox(
+            const SizedBox(
               width: 14,
               height: 14,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            SizedBox(width: 8),
-            Text('Sponsor code check ho raha hai...',
-                style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+            const SizedBox(width: 8),
+            Text(l10n.sponsorChecking,
+                style:
+                    const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
           ],
         ),
       );
@@ -135,7 +138,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'Sponsor: $_sponsorName${_sponsorMeta != null ? ' ($_sponsorMeta)' : ''} — naam sahi hai to hi aage badhein.',
+                l10n.sponsorLine(_sponsorName!, _sponsorMeta),
                 style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFF15803D),
@@ -147,17 +150,17 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       );
     }
     if (_sponsorInvalid) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 8),
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.error_outline, color: Color(0xFFB91C1C), size: 16),
-            SizedBox(width: 6),
+            const Icon(Icons.error_outline, color: Color(0xFFB91C1C), size: 16),
+            const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'Ye code kisi active sponsor ka nahi mila. Galat code se registration ruk jayega — code check karein, ya khaali chhod dein (company sponsor APS0001).',
-                style: TextStyle(
+                l10n.sponsorCodeInvalid,
+                style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFFB91C1C),
                     fontWeight: FontWeight.w600),
@@ -185,6 +188,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   Future<void> _register() async {
     if (!_consentAccepted) return;
     if (!_formKey.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context);
     setState(() => _isLoading = true);
     try {
       final authService = ref.read(authServiceProvider);
@@ -203,13 +207,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         final usedReferral = _referralCodeController.text.trim();
         AppWidgets.showSuccessSnackBar(
           context,
-          'Registration successful! Welcome to APS Dream Home.',
+          l10n.registrationSuccessWelcome,
         );
         if (usedReferral.isNotEmpty && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Joined via referral: $usedReferral. Check your profile for your own code!',
+                l10n.joinedViaReferral(usedReferral),
               ),
               backgroundColor: AppTheme.infoColor,
               duration: const Duration(seconds: 4),
@@ -229,7 +233,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       } else if (credential == null && mounted) {
         AppWidgets.showSuccessSnackBar(
           context,
-          'Registration successful! Admin approval pending hai — approve hone par login hoga.',
+          l10n.registrationPendingApproval,
         );
         context.go('/login');
       }
@@ -343,7 +347,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         ),
         const SizedBox(height: 16),
         Text(
-          'Create Account',
+          AppLocalizations.of(context).createAccount,
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
             color: AppTheme.primaryColor,
             fontWeight: FontWeight.w900,
@@ -351,9 +355,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
-          'Join APS Dream Home & explore verified townships',
-          style: TextStyle(
+        Text(
+          AppLocalizations.of(context).registerSubtitle,
+          style: const TextStyle(
             color: Color(0xFF64748B),
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -381,9 +385,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'I want to join as:',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).joinAsLabel,
+            style: const TextStyle(
               color: AppTheme.primaryColor,
               fontWeight: FontWeight.w700,
               fontSize: 14,
@@ -394,8 +398,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             children: [
               Expanded(
                 child: _buildRoleCard(
-                  'Customer',
-                  'Buy Plots',
+                  AppLocalizations.of(context).roleCustomer,
+                  AppLocalizations.of(context).roleCustomerSubtitle,
                   Icons.home_outlined,
                   AppConstants.roleCustomer,
                 ),
@@ -403,8 +407,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildRoleCard(
-                  'Associate',
-                  'Sell & Earn',
+                  AppLocalizations.of(context).roleAssociate,
+                  AppLocalizations.of(context).roleAssociateSubtitle,
                   Icons.people_outline,
                   AppConstants.roleAssociate,
                 ),
@@ -483,6 +487,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   }
 
   Widget _buildForm() {
+    final l10n = AppLocalizations.of(context);
     return Form(
       key: _formKey,
       child: Container(
@@ -503,26 +508,26 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           children: [
             _buildTextField(
               controller: _nameController,
-              label: 'Full Name',
-              hint: 'Enter your full name',
+              label: l10n.fieldFullName,
+              hint: l10n.registerFullNameHint,
               icon: Icons.person_outline,
               validator: (v) {
-                if (v == null || v.isEmpty) return 'Please enter your name';
-                if (v.length < 3) return 'Name must be at least 3 characters';
+                if (v == null || v.isEmpty) return l10n.pleaseEnterName;
+                if (v.length < 3) return l10n.registerNameMin3;
                 return null;
               },
             ),
             const SizedBox(height: 16),
             _buildTextField(
               controller: _emailController,
-              label: 'Email',
-              hint: 'Enter your email address',
+              label: l10n.fieldEmail,
+              hint: l10n.registerEmailHint,
               icon: Icons.email_outlined,
               keyboardType: TextInputType.emailAddress,
               validator: (v) {
-                if (v == null || v.isEmpty) return 'Please enter your email';
+                if (v == null || v.isEmpty) return l10n.pleaseEnterEmail;
                 if (!v.contains('@') || !v.contains('.')) {
-                  return 'Please enter a valid email';
+                  return l10n.pleaseEnterValidEmail;
                 }
                 return null;
               },
@@ -530,18 +535,18 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             const SizedBox(height: 16),
             _buildTextField(
               controller: _phoneController,
-              label: 'Phone Number',
-              hint: 'Enter 10 digit phone number',
+              label: l10n.phoneNumberLabel,
+              hint: l10n.registerPhoneHint,
               icon: Icons.phone_outlined,
               keyboardType: TextInputType.phone,
               maxLength: 10,
               prefixText: '+91 ',
               validator: (v) {
                 if (v == null || v.isEmpty) {
-                  return 'Please enter your phone number';
+                  return l10n.loginPhoneRequired;
                 }
                 if (v.length != 10) {
-                  return 'Please enter a valid 10 digit number';
+                  return l10n.registerPhoneInvalid10;
                 }
                 return null;
               },
@@ -549,8 +554,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             const SizedBox(height: 16),
             _buildTextField(
               controller: _passwordController,
-              label: 'Password',
-              hint: 'Create a strong password',
+              label: l10n.passwordLabel,
+              hint: l10n.registerPasswordHint,
               icon: Icons.lock_outline,
               obscureText: _obscurePassword,
               suffixIcon: IconButton(
@@ -564,9 +569,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 ),
               ),
               validator: (v) {
-                if (v == null || v.isEmpty) return 'Please enter a password';
+                if (v == null || v.isEmpty) return l10n.registerPasswordRequired;
                 if (v.length < AppConstants.minPasswordLength) {
-                  return 'Password must be at least ${AppConstants.minPasswordLength} characters';
+                  return l10n.passwordMinChars(AppConstants.minPasswordLength);
                 }
                 return null;
               },
@@ -574,8 +579,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             const SizedBox(height: 16),
             _buildTextField(
               controller: _confirmPasswordController,
-              label: 'Confirm Password',
-              hint: 'Re-enter your password',
+              label: l10n.confirmPasswordLabel,
+              hint: l10n.registerConfirmPasswordHint,
               icon: Icons.lock_outline,
               obscureText: _obscureConfirmPassword,
               suffixIcon: IconButton(
@@ -591,10 +596,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               ),
               validator: (v) {
                 if (v == null || v.isEmpty) {
-                  return 'Please confirm your password';
+                  return l10n.registerConfirmPasswordRequired;
                 }
                 if (v != _passwordController.text) {
-                  return 'Passwords do not match';
+                  return l10n.passwordsDoNotMatch;
                 }
                 return null;
               },
@@ -603,11 +608,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             _buildTextField(
               controller: _referralCodeController,
               label: _selectedRole == AppConstants.roleAssociate
-                  ? 'Sponsor / Referral Code *'
-                  : 'Referral Code (Optional)',
+                  ? l10n.sponsorReferralCodeLabel
+                  : l10n.referralCodeOptionalLabel,
               hint: _selectedRole == AppConstants.roleAssociate
-                  ? 'Apna sponsor code daalein — nahi hai to company sponsor ke under activate hoga'
-                  : 'Enter referral code (defaults to APS0001 if empty)',
+                  ? l10n.sponsorCodeHintAssociate
+                  : l10n.referralCodeHint,
               icon: Icons.card_giftcard_outlined,
               textCapitalization: TextCapitalization.characters,
               validator: (v) => null,
@@ -635,8 +640,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   Expanded(
                     child: Text(
                       _selectedRole == AppConstants.roleAssociate
-                          ? 'Sponsor code MLM ke liye jaruri hai. Agar aapke paas code nahi hai (direct/walk-in), account company sponsor (APS0001) ke under turant activate hoga. Baad me reason ke saath sponsor change request kar sakte hain.'
-                          : 'Have a referral code? Enter it to join under an associate (or leave blank to default to APS Dream Home).',
+                          ? l10n.associateSponsorInfo
+                          : l10n.customerReferralInfo,
                       style: const TextStyle(
                         fontSize: 11,
                         color: Color(0xFF64748B),
@@ -675,10 +680,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     ),
                   ),
                   child: _isLoading
-                      ? const Row(
+                      ? Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            SizedBox(
+                            const SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
@@ -688,15 +693,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                                 ),
                               ),
                             ),
-                            SizedBox(width: 12),
+                            const SizedBox(width: 12),
                             Text(
-                              'Creating Account...',
-                              style: TextStyle(color: Colors.white),
+                              l10n.creatingAccount,
+                              style: const TextStyle(color: Colors.white),
                             ),
                           ],
                         )
                       : Text(
-                          'Create Account',
+                          l10n.createAccount,
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
                                 color: Colors.white,
@@ -780,9 +785,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
-          'Already have an account? ',
-          style: TextStyle(
+        Text(
+          AppLocalizations.of(context).alreadyHaveAccount,
+          style: const TextStyle(
             color: Color(0xFF475569),
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -795,9 +800,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             minimumSize: Size.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-          child: const Text(
-            'Sign In',
-            style: TextStyle(
+          child: Text(
+            AppLocalizations.of(context).signIn,
+            style: const TextStyle(
               color: AppTheme.accentColor,
               fontWeight: FontWeight.w800,
               fontSize: 14,
@@ -819,10 +824,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'I agree to the Terms of Service and Privacy Policy, and consent to '
-            'my personal data being processed for registration and services.',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).termsConsentText,
+            style: const TextStyle(
               color: Color(0xFF64748B),
               fontSize: 11,
             ),
@@ -831,8 +835,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           Wrap(
             spacing: 12,
             children: [
-              _legalLink('Terms of Service', '/terms'),
-              _legalLink('Privacy Policy', '/privacy'),
+              _legalLink(
+                  AppLocalizations.of(context).termsOfService, '/terms'),
+              _legalLink(
+                  AppLocalizations.of(context).privacyPolicy, '/privacy'),
             ],
           ),
         ],

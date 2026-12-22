@@ -38,6 +38,11 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
   }
 
   Future<void> _initializePayment() async {
+    // Defer past the initState/build phase: the notifier sets its state
+    // synchronously on entry, which Riverpod forbids while the tree is
+    // building (debug assert; it also risks inconsistent UI state).
+    await Future<void>.delayed(Duration.zero);
+    if (!mounted) return;
     await ref.read(paymentProvider.notifier).initialize();
     if (mounted) {
       setState(() => _isInitializing = false);

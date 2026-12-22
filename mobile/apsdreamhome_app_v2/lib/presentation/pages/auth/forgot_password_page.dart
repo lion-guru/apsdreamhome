@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Forgot Password — 3-step flow: Email → OTP → New Password.
 class ForgotPasswordPage extends StatefulWidget {
@@ -62,9 +63,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   // ─── Step 1: Send OTP ──────────────────────────────
 
   Future<void> _sendOtp() async {
+    final l10n = AppLocalizations.of(context);
     final email = _emailController.text.trim();
     if (email.isEmpty || !_isValidEmail(email)) {
-      _showSnack('Please enter a valid email address', isError: true);
+      _showSnack(l10n.enterValidEmailAddress, isError: true);
       return;
     }
 
@@ -82,16 +84,17 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isSendingOtp = false);
-      _showSnack(_extractError(e, 'Failed to send OTP'), isError: true);
+      _showSnack(_extractError(e, l10n.failedToSendOtp), isError: true);
     }
   }
 
   // ─── Step 2: Verify OTP ────────────────────────────
 
   Future<void> _verifyOtp() async {
+    final l10n = AppLocalizations.of(context);
     final otp = _otpControllers.map((c) => c.text).join();
     if (otp.length != 6) {
-      _showSnack('Please enter the complete 6-digit OTP', isError: true);
+      _showSnack(l10n.complete6DigitOtp, isError: true);
       return;
     }
 
@@ -113,22 +116,23 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isVerifyingOtp = false);
-      _showSnack(_extractError(e, 'Invalid OTP'), isError: true);
+      _showSnack(_extractError(e, l10n.invalidOtpCode), isError: true);
     }
   }
 
   // ─── Step 3: Reset Password ────────────────────────
 
   Future<void> _resetPassword() async {
+    final l10n = AppLocalizations.of(context);
     final password = _passwordController.text;
     final confirm = _confirmPasswordController.text;
 
     if (password.length < 6) {
-      _showSnack('Password must be at least 6 characters', isError: true);
+      _showSnack(l10n.passwordMinChars(6), isError: true);
       return;
     }
     if (password != confirm) {
-      _showSnack('Passwords do not match', isError: true);
+      _showSnack(l10n.passwordsDoNotMatch, isError: true);
       return;
     }
 
@@ -150,7 +154,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isResetting = false);
-      _showSnack(_extractError(e, 'Failed to reset password'), isError: true);
+      _showSnack(_extractError(e, l10n.failedToResetPassword), isError: true);
     }
   }
 
@@ -177,15 +181,16 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   Future<void> _resendOtp() async {
     if (!_canResend) return;
+    final l10n = AppLocalizations.of(context);
     setState(() => _canResend = false);
     _startResendTimer();
     try {
       await _api.post('auth/forgot-password', data: {
         'email': _emailController.text.trim(),
       });
-      if (mounted) _showSnack('OTP resent successfully');
+      if (mounted) _showSnack(l10n.otpResentSuccess);
     } catch (_) {
-      if (mounted) _showSnack('Failed to resend OTP', isError: true);
+      if (mounted) _showSnack(l10n.failedToResendOtp, isError: true);
     }
   }
 
@@ -219,7 +224,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Forgot Password'),
+        title: Text(AppLocalizations.of(context).forgotPasswordTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -237,16 +242,17 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   // ─── Step Indicator ────────────────────────────────
 
   Widget _buildStepIndicator() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 32, bottom: 24),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _StepDot(number: 1, label: 'Email', isActive: _currentStep >= 1, isCurrent: _currentStep == 1),
+          _StepDot(number: 1, label: l10n.fieldEmail, isActive: _currentStep >= 1, isCurrent: _currentStep == 1),
           _StepConnector(isActive: _currentStep >= 2),
-          _StepDot(number: 2, label: 'OTP', isActive: _currentStep >= 2, isCurrent: _currentStep == 2),
+          _StepDot(number: 2, label: l10n.stepOtp, isActive: _currentStep >= 2, isCurrent: _currentStep == 2),
           _StepConnector(isActive: _currentStep >= 3),
-          _StepDot(number: 3, label: 'Password', isActive: _currentStep >= 3, isCurrent: _currentStep == 3),
+          _StepDot(number: 3, label: l10n.passwordLabel, isActive: _currentStep >= 3, isCurrent: _currentStep == 3),
         ],
       ),
     );
@@ -282,6 +288,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   // ─── Step 1: Email ────────────────────────────────
 
   Widget _buildEmailStep({Key? key}) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       key: key,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -292,9 +299,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           color: AppTheme.primaryColor.withValues(alpha: 0.8),
         ),
         const SizedBox(height: 20),
-        const Text(
-          'Reset your password',
-          style: TextStyle(
+        Text(
+          l10n.resetYourPassword,
+          style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
             color: AppTheme.textPrimaryLight,
@@ -303,7 +310,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Enter the email address associated with your account and we\'ll send you a 6-digit verification code.',
+          l10n.resetPasswordIntro,
           style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
           textAlign: TextAlign.center,
         ),
@@ -314,8 +321,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _sendOtp(),
           decoration: InputDecoration(
-            labelText: 'Email Address',
-            hintText: 'you@example.com',
+            labelText: l10n.emailAddressLabel,
+            hintText: l10n.emailExampleHint,
             prefixIcon: const Icon(Icons.email_outlined, color: AppTheme.primaryColor),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
             focusedBorder: OutlineInputBorder(
@@ -347,16 +354,17 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                       color: Colors.white,
                     ),
                   )
-                : const Text(
-                    'Send OTP',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                : Text(
+                    l10n.sendOtp,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w600),
                   ),
           ),
         ),
         const SizedBox(height: 16),
         TextButton(
           onPressed: () => context.pop(),
-          child: const Text('Back to Login'),
+          child: Text(l10n.backToLogin),
         ),
       ],
     );
@@ -365,6 +373,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   // ─── Step 2: OTP ──────────────────────────────────
 
   Widget _buildOtpStep({Key? key}) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       key: key,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -375,9 +384,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           color: AppTheme.primaryColor.withValues(alpha: 0.8),
         ),
         const SizedBox(height: 20),
-        const Text(
-          'Enter verification code',
-          style: TextStyle(
+        Text(
+          l10n.enterVerificationCode,
+          style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
             color: AppTheme.textPrimaryLight,
@@ -386,7 +395,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         ),
         const SizedBox(height: 8),
         Text(
-          'We sent a 6-digit code to\n${_emailController.text.trim()}',
+          l10n.otpSentToEmail(_emailController.text.trim()),
           style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
           textAlign: TextAlign.center,
         ),
@@ -415,16 +424,17 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                       color: Colors.white,
                     ),
                   )
-                : const Text(
-                    'Verify OTP',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                : Text(
+                    l10n.verifyOtp,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w600),
                   ),
           ),
         ),
         const SizedBox(height: 16),
         TextButton(
           onPressed: () => setState(() => _currentStep = 1),
-          child: const Text('Change Email'),
+          child: Text(l10n.changeEmail),
         ),
       ],
     );
@@ -483,19 +493,20 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   Widget _buildResendRow() {
+    final l10n = AppLocalizations.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          "Didn't receive the code? ",
+          l10n.didntReceiveCode,
           style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
         ),
         if (_canResend)
           GestureDetector(
             onTap: _resendOtp,
-            child: const Text(
-              'Resend OTP',
-              style: TextStyle(
+            child: Text(
+              l10n.resendOtp,
+              style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.primaryColor,
@@ -504,7 +515,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           )
         else
           Text(
-            'Resend in ${_resendSeconds}s',
+            l10n.resendInSeconds(_resendSeconds),
             style: TextStyle(
               fontSize: 13,
               color: Colors.grey.shade500,
@@ -517,6 +528,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   // ─── Step 3: New Password ─────────────────────────
 
   Widget _buildPasswordStep({Key? key}) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       key: key,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -527,9 +539,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           color: AppTheme.primaryColor.withValues(alpha: 0.8),
         ),
         const SizedBox(height: 20),
-        const Text(
-          'Set new password',
-          style: TextStyle(
+        Text(
+          l10n.setNewPassword,
+          style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
             color: AppTheme.textPrimaryLight,
@@ -538,7 +550,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Create a strong password for your account.',
+          l10n.createStrongPasswordForAccount,
           style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
           textAlign: TextAlign.center,
         ),
@@ -548,7 +560,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           obscureText: _obscurePassword,
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(
-            labelText: 'New Password',
+            labelText: l10n.newPasswordLabel,
             prefixIcon: const Icon(Icons.lock_outline, color: AppTheme.primaryColor),
             suffixIcon: IconButton(
               icon: Icon(
@@ -573,7 +585,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _resetPassword(),
           decoration: InputDecoration(
-            labelText: 'Confirm Password',
+            labelText: l10n.confirmPasswordLabel,
             prefixIcon: const Icon(Icons.lock_outline, color: AppTheme.primaryColor),
             suffixIcon: IconButton(
               icon: Icon(
@@ -614,9 +626,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                       color: Colors.white,
                     ),
                   )
-                : const Text(
-                    'Reset Password',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                : Text(
+                    l10n.resetPasswordAction,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w600),
                   ),
           ),
         ),
@@ -625,22 +638,23 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   Widget _buildPasswordHints() {
+    final l10n = AppLocalizations.of(context);
     final password = _passwordController.text;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _PasswordHint(
-          label: 'At least 6 characters',
+          label: l10n.hintMin6Chars,
           met: password.length >= 6,
         ),
         const SizedBox(height: 4),
         _PasswordHint(
-          label: 'Contains a number',
+          label: l10n.hintContainsNumber,
           met: RegExp(r'\d').hasMatch(password),
         ),
         const SizedBox(height: 4),
         _PasswordHint(
-          label: 'Passwords match',
+          label: l10n.hintPasswordsMatch,
           met: password.isNotEmpty &&
               password == _confirmPasswordController.text,
         ),
@@ -651,6 +665,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   // ─── Success View ─────────────────────────────────
 
   Widget _buildSuccessView() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         const SizedBox(height: 60),
@@ -668,9 +683,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           ),
         ),
         const SizedBox(height: 28),
-        const Text(
-          'Password Reset',
-          style: TextStyle(
+        Text(
+          l10n.passwordResetTitle,
+          style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
             color: AppTheme.textPrimaryLight,
@@ -679,7 +694,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         ),
         const SizedBox(height: 12),
         Text(
-          'Your password has been successfully reset.\nYou can now login with your new password.',
+          l10n.passwordResetSuccessBody,
           style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
           textAlign: TextAlign.center,
         ),
@@ -695,9 +710,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               elevation: 2,
             ),
-            child: const Text(
-              'Login',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            child: Text(
+              l10n.loginAction,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ),
         ),

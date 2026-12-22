@@ -1882,6 +1882,122 @@ class AppLocalizations {
   String netJoined(String date) =>
       _t('netJoined').replaceFirst('{d}', date);
 
+  // Auth screens (login / register / forgot password) + splash
+  String get splashTagline => _t('splashTagline');
+
+  String get loginBiometricReason => _t('loginBiometricReason');
+  String get authBrandReraLine => _t('authBrandReraLine');
+  String get enterYourEmail => _t('enterYourEmail');
+  String get pleaseEnterEmail => _t('pleaseEnterEmail');
+  String get pleaseEnterValidEmail => _t('pleaseEnterValidEmail');
+  String get passwordLabel => _t('passwordLabel');
+  String get enterYourPassword => _t('enterYourPassword');
+  String get pleaseEnterPassword => _t('pleaseEnterPassword');
+  String passwordMinChars(int n) =>
+      _t('passwordMinChars').replaceFirst('{n}', '$n');
+  String get rememberMe => _t('rememberMe');
+  String get signingIn => _t('signingIn');
+  String unlockWith(String name) =>
+      _t('unlockWith').replaceFirst('{name}', name);
+  String get phoneNumberLabel => _t('phoneNumberLabel');
+  String get loginPhoneHint => _t('loginPhoneHint');
+  String get loginPhoneRequired => _t('loginPhoneRequired');
+  String get loginPhoneInvalid => _t('loginPhoneInvalid');
+  String get enterOtpTitle => _t('enterOtpTitle');
+  String otpSentToPhone(String phone) =>
+      _t('otpSentToPhone').replaceFirst('{phone}', phone);
+  String get sendOtp => _t('sendOtp');
+  String get phoneOtpNote => _t('phoneOtpNote');
+  String get orContinueWith => _t('orContinueWith');
+  String get googleSignInCancelled => _t('googleSignInCancelled');
+  String googleSignInFailed(String e) =>
+      _t('googleSignInFailed').replaceFirst('{e}', e);
+  String get forgotPasswordQuestion => _t('forgotPasswordQuestion');
+  String get dontHaveAccount => _t('dontHaveAccount');
+  String get registerNow => _t('registerNow');
+  String get exploreAsGuest => _t('exploreAsGuest');
+  String get whatsappSupport => _t('whatsappSupport');
+  String get loginErrorInvalidCredentials =>
+      _t('loginErrorInvalidCredentials');
+  String get loginErrorTooManyAttempts => _t('loginErrorTooManyAttempts');
+  String get loginErrorNoInternet => _t('loginErrorNoInternet');
+  String get loginFailedTryAgain => _t('loginFailedTryAgain');
+  String get genericErrorTryAgain => _t('genericErrorTryAgain');
+
+  String get sponsorChecking => _t('sponsorChecking');
+  String sponsorLine(String name, String? meta) => _t('sponsorLine')
+      .replaceFirst('{name}', name)
+      .replaceFirst('{meta}', meta == null ? '' : ' ($meta)');
+  String get sponsorCodeInvalid => _t('sponsorCodeInvalid');
+  String get createAccount => _t('createAccount');
+  String get registerSubtitle => _t('registerSubtitle');
+  String get joinAsLabel => _t('joinAsLabel');
+  String get roleCustomer => _t('roleCustomer');
+  String get roleCustomerSubtitle => _t('roleCustomerSubtitle');
+  String get roleAssociate => _t('roleAssociate');
+  String get roleAssociateSubtitle => _t('roleAssociateSubtitle');
+  String get registerFullNameHint => _t('registerFullNameHint');
+  String get registerNameMin3 => _t('registerNameMin3');
+  String get registerEmailHint => _t('registerEmailHint');
+  String get registerPhoneHint => _t('registerPhoneHint');
+  String get registerPhoneInvalid10 => _t('registerPhoneInvalid10');
+  String get registerPasswordHint => _t('registerPasswordHint');
+  String get registerPasswordRequired => _t('registerPasswordRequired');
+  String get confirmPasswordLabel => _t('confirmPasswordLabel');
+  String get registerConfirmPasswordHint => _t('registerConfirmPasswordHint');
+  String get registerConfirmPasswordRequired =>
+      _t('registerConfirmPasswordRequired');
+  String get passwordsDoNotMatch => _t('passwordsDoNotMatch');
+  String get sponsorReferralCodeLabel => _t('sponsorReferralCodeLabel');
+  String get referralCodeOptionalLabel => _t('referralCodeOptionalLabel');
+  String get sponsorCodeHintAssociate => _t('sponsorCodeHintAssociate');
+  String get referralCodeHint => _t('referralCodeHint');
+  String get associateSponsorInfo => _t('associateSponsorInfo');
+  String get customerReferralInfo => _t('customerReferralInfo');
+  String get creatingAccount => _t('creatingAccount');
+  String get alreadyHaveAccount => _t('alreadyHaveAccount');
+  String get termsConsentText => _t('termsConsentText');
+  String get termsOfService => _t('termsOfService');
+  String get privacyPolicy => _t('privacyPolicy');
+  String get registrationSuccessWelcome => _t('registrationSuccessWelcome');
+  String joinedViaReferral(String code) =>
+      _t('joinedViaReferral').replaceFirst('{code}', code);
+  String get registrationPendingApproval => _t('registrationPendingApproval');
+
+  String get forgotPasswordTitle => _t('forgotPasswordTitle');
+  String get stepOtp => _t('stepOtp');
+  String get enterValidEmailAddress => _t('enterValidEmailAddress');
+  String get failedToSendOtp => _t('failedToSendOtp');
+  String get complete6DigitOtp => _t('complete6DigitOtp');
+  String get invalidOtpCode => _t('invalidOtpCode');
+  String get failedToResetPassword => _t('failedToResetPassword');
+  String get otpResentSuccess => _t('otpResentSuccess');
+  String get failedToResendOtp => _t('failedToResendOtp');
+  String get resetYourPassword => _t('resetYourPassword');
+  String get resetPasswordIntro => _t('resetPasswordIntro');
+  String get emailExampleHint => _t('emailExampleHint');
+  String get backToLogin => _t('backToLogin');
+  String get enterVerificationCode => _t('enterVerificationCode');
+  String otpSentToEmail(String email) =>
+      _t('otpSentToEmail').replaceFirst('{email}', email);
+  String get verifyOtp => _t('verifyOtp');
+  String get changeEmail => _t('changeEmail');
+  String get didntReceiveCode => _t('didntReceiveCode');
+  String get resendOtp => _t('resendOtp');
+  String resendInSeconds(int s) =>
+      _t('resendInSeconds').replaceFirst('{s}', '$s');
+  String get setNewPassword => _t('setNewPassword');
+  String get createStrongPasswordForAccount =>
+      _t('createStrongPasswordForAccount');
+  String get newPasswordLabel => _t('newPasswordLabel');
+  String get resetPasswordAction => _t('resetPasswordAction');
+  String get hintMin6Chars => _t('hintMin6Chars');
+  String get hintContainsNumber => _t('hintContainsNumber');
+  String get hintPasswordsMatch => _t('hintPasswordsMatch');
+  String get passwordResetTitle => _t('passwordResetTitle');
+  String get passwordResetSuccessBody => _t('passwordResetSuccessBody');
+  String get loginAction => _t('loginAction');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -3662,6 +3778,127 @@ class AppLocalizations {
       'netNoReferralsYet': 'No Direct Referrals Yet',
       'netShareCodeToBuild': 'Share your referral code to build your team',
       'netJoined': 'Joined: {d}',
+      // Auth screens (login / register / forgot password) + splash
+      'splashTagline': 'Your Dream Home Awaits',
+      'loginBiometricReason': 'Unlock APS Dream Home with biometrics',
+      'authBrandReraLine':
+          'GORAKHPUR TOWNSHIPS • ASK US FOR RERA STATUS',
+      'enterYourEmail': 'Enter your email',
+      'pleaseEnterEmail': 'Please enter your email',
+      'pleaseEnterValidEmail': 'Please enter a valid email',
+      'passwordLabel': 'Password',
+      'enterYourPassword': 'Enter your password',
+      'pleaseEnterPassword': 'Please enter your password',
+      'passwordMinChars': 'Password must be at least {n} characters',
+      'rememberMe': 'Remember me',
+      'signingIn': 'Signing in...',
+      'unlockWith': 'Unlock with {name}',
+      'phoneNumberLabel': 'Phone Number',
+      'loginPhoneHint': '+91 98765 43210',
+      'loginPhoneRequired': 'Please enter your phone number',
+      'loginPhoneInvalid': 'Please enter a valid phone number',
+      'enterOtpTitle': 'Enter OTP',
+      'otpSentToPhone': 'OTP sent to {phone}',
+      'sendOtp': 'Send OTP',
+      'phoneOtpNote': 'We will send a verification code to your phone',
+      'orContinueWith': 'or continue with',
+      'googleSignInCancelled':
+          'Google Sign-In was cancelled. Please try again.',
+      'googleSignInFailed': 'Google Sign-In failed: {e}',
+      'forgotPasswordQuestion': 'Forgot Password?',
+      'dontHaveAccount': "Don't have an account? ",
+      'registerNow': 'Register Now',
+      'exploreAsGuest':
+          'Explore Townships as Guest • बिना लॉगिन देखे',
+      'whatsappSupport': 'WhatsApp Support: +91 9277121112',
+      'loginErrorInvalidCredentials':
+          'Email or password is incorrect. Please check and try again.',
+      'loginErrorTooManyAttempts':
+          'Too many attempts. Please wait a minute and try again.',
+      'loginErrorNoInternet':
+          'No internet connection. Please check your network and try again.',
+      'loginFailedTryAgain': 'Login failed. Please try again.',
+      'genericErrorTryAgain': 'Something went wrong. Please try again.',
+      'sponsorChecking': 'Sponsor code check ho raha hai...',
+      'sponsorLine':
+          'Sponsor: {name}{meta} — naam sahi hai to hi aage badhein.',
+      'sponsorCodeInvalid':
+          'Ye code kisi active sponsor ka nahi mila. Galat code se registration ruk jayega — code check karein, ya khaali chhod dein (company sponsor APS0001).',
+      'createAccount': 'Create Account',
+      'registerSubtitle':
+          'Join APS Dream Home & explore verified townships',
+      'joinAsLabel': 'I want to join as:',
+      'roleCustomer': 'Customer',
+      'roleCustomerSubtitle': 'Buy Plots',
+      'roleAssociate': 'Associate',
+      'roleAssociateSubtitle': 'Sell & Earn',
+      'registerFullNameHint': 'Enter your full name',
+      'registerNameMin3': 'Name must be at least 3 characters',
+      'registerEmailHint': 'Enter your email address',
+      'registerPhoneHint': 'Enter 10 digit phone number',
+      'registerPhoneInvalid10': 'Please enter a valid 10 digit number',
+      'registerPasswordHint': 'Create a strong password',
+      'registerPasswordRequired': 'Please enter a password',
+      'confirmPasswordLabel': 'Confirm Password',
+      'registerConfirmPasswordHint': 'Re-enter your password',
+      'registerConfirmPasswordRequired': 'Please confirm your password',
+      'passwordsDoNotMatch': 'Passwords do not match',
+      'sponsorReferralCodeLabel': 'Sponsor / Referral Code *',
+      'referralCodeOptionalLabel': 'Referral Code (Optional)',
+      'sponsorCodeHintAssociate':
+          'Apna sponsor code daalein — nahi hai to company sponsor ke under activate hoga',
+      'referralCodeHint':
+          'Enter referral code (defaults to APS0001 if empty)',
+      'associateSponsorInfo':
+          'Sponsor code MLM ke liye jaruri hai. Agar aapke paas code nahi hai (direct/walk-in), account company sponsor (APS0001) ke under turant activate hoga. Baad me reason ke saath sponsor change request kar sakte hain.',
+      'customerReferralInfo':
+          'Have a referral code? Enter it to join under an associate (or leave blank to default to APS Dream Home).',
+      'creatingAccount': 'Creating Account...',
+      'alreadyHaveAccount': 'Already have an account? ',
+      'termsConsentText':
+          'I agree to the Terms of Service and Privacy Policy, and consent to '
+              'my personal data being processed for registration and services.',
+      'termsOfService': 'Terms of Service',
+      'privacyPolicy': 'Privacy Policy',
+      'registrationSuccessWelcome':
+          'Registration successful! Welcome to APS Dream Home.',
+      'joinedViaReferral':
+          'Joined via referral: {code}. Check your profile for your own code!',
+      'registrationPendingApproval':
+          'Registration successful! Admin approval pending hai — approve hone par login hoga.',
+      'forgotPasswordTitle': 'Forgot Password',
+      'stepOtp': 'OTP',
+      'enterValidEmailAddress': 'Please enter a valid email address',
+      'failedToSendOtp': 'Failed to send OTP',
+      'complete6DigitOtp': 'Please enter the complete 6-digit OTP',
+      'invalidOtpCode': 'Invalid OTP',
+      'failedToResetPassword': 'Failed to reset password',
+      'otpResentSuccess': 'OTP resent successfully',
+      'failedToResendOtp': 'Failed to resend OTP',
+      'resetYourPassword': 'Reset your password',
+      'resetPasswordIntro':
+          'Enter the email address associated with your account and we\'ll send you a 6-digit verification code.',
+      'emailExampleHint': 'you@example.com',
+      'backToLogin': 'Back to Login',
+      'enterVerificationCode': 'Enter verification code',
+      'otpSentToEmail': 'We sent a 6-digit code to\n{email}',
+      'verifyOtp': 'Verify OTP',
+      'changeEmail': 'Change Email',
+      'didntReceiveCode': "Didn't receive the code? ",
+      'resendOtp': 'Resend OTP',
+      'resendInSeconds': 'Resend in {s}s',
+      'setNewPassword': 'Set new password',
+      'createStrongPasswordForAccount':
+          'Create a strong password for your account.',
+      'newPasswordLabel': 'New Password',
+      'resetPasswordAction': 'Reset Password',
+      'hintMin6Chars': 'At least 6 characters',
+      'hintContainsNumber': 'Contains a number',
+      'hintPasswordsMatch': 'Passwords match',
+      'passwordResetTitle': 'Password Reset',
+      'passwordResetSuccessBody':
+          'Your password has been successfully reset.\nYou can now login with your new password.',
+      'loginAction': 'Login',
     },
     'hi': {
       'navHome': 'होम',
@@ -5308,6 +5545,123 @@ class AppLocalizations {
       'netNoReferralsYet': 'अभी कोई सीधा रेफरल नहीं',
       'netShareCodeToBuild': 'टीम बनाने के लिए अपना रेफरल कोड शेयर करें',
       'netJoined': 'जुड़े: {d}',
+      // Auth screens (login / register / forgot password) + splash
+      'splashTagline': 'आपके सपनों का घर आपका इंतज़ार कर रहा है',
+      'loginBiometricReason': 'बायोमेट्रिक्स से APS Dream Home खोलें',
+      'authBrandReraLine': 'गोरखपुर टाउनशिप • RERA स्थिति के लिए हमसे पूछें',
+      'enterYourEmail': 'अपना ईमेल भरें',
+      'pleaseEnterEmail': 'कृपया अपना ईमेल भरें',
+      'pleaseEnterValidEmail': 'कृपया सही ईमेल भरें',
+      'passwordLabel': 'पासवर्ड',
+      'enterYourPassword': 'अपना पासवर्ड भरें',
+      'pleaseEnterPassword': 'कृपया अपना पासवर्ड भरें',
+      'passwordMinChars': 'पासवर्ड कम से कम {n} अक्षरों का होना चाहिए',
+      'rememberMe': 'मुझे याद रखें',
+      'signingIn': 'साइन इन हो रहा है...',
+      'unlockWith': '{name} से अनलॉक करें',
+      'phoneNumberLabel': 'फोन नंबर',
+      'loginPhoneHint': '+91 98765 43210',
+      'loginPhoneRequired': 'कृपया अपना फोन नंबर भरें',
+      'loginPhoneInvalid': 'कृपया सही फोन नंबर भरें',
+      'enterOtpTitle': 'OTP भरें',
+      'otpSentToPhone': '{phone} पर OTP भेजा गया',
+      'sendOtp': 'OTP भेजें',
+      'phoneOtpNote': 'हम आपके फोन पर वेरिफिकेशन कोड भेजेंगे',
+      'orContinueWith': 'या इसके साथ जारी रखें',
+      'googleSignInCancelled':
+          'Google Sign-In रद्द हो गया। कृपया दोबारा कोशिश करें।',
+      'googleSignInFailed': 'Google Sign-In विफल: {e}',
+      'forgotPasswordQuestion': 'पासवर्ड भूल गए?',
+      'dontHaveAccount': 'अभी तक खाता नहीं है? ',
+      'registerNow': 'अभी रजिस्टर करें',
+      'exploreAsGuest': 'गेस्ट के रूप में टाउनशिप देखें • बिना लॉगिन देखे',
+      'whatsappSupport': 'WhatsApp सहायता: +91 9277121112',
+      'loginErrorInvalidCredentials':
+          'ईमेल या पासवर्ड गलत है। जाँच कर दोबारा कोशिश करें।',
+      'loginErrorTooManyAttempts':
+          'बहुत ज़्यादा कोशिशें। एक मिनट रुककर दोबारा कोशिश करें।',
+      'loginErrorNoInternet':
+          'इंटरनेट कनेक्शन नहीं है। नेटवर्क जाँच कर दोबारा कोशिश करें।',
+      'loginFailedTryAgain': 'लॉगिन नहीं हुआ। कृपया दोबारा कोशिश करें।',
+      'genericErrorTryAgain': 'कुछ गलत हो गया। कृपया दोबारा कोशिश करें।',
+      'sponsorChecking': 'स्पॉन्सर कोड जाँचा जा रहा है...',
+      'sponsorLine': 'स्पॉन्सर: {name}{meta} — नाम सही है तो ही आगे बढ़ें।',
+      'sponsorCodeInvalid':
+          'यह कोड किसी सक्रिय स्पॉन्सर का नहीं मिला। गलत कोड से रजिस्ट्रेशन रुक जाएगा — कोड जाँचें, या खाली छोड़ दें (कंपनी स्पॉन्सर APS0001)।',
+      'createAccount': 'खाता बनाएँ',
+      'registerSubtitle':
+          'APS Dream Home से जुड़ें और वेरिफाइड टाउनशिप देखें',
+      'joinAsLabel': 'मैं इस रूप में जुड़ना चाहता/चाहती हूँ:',
+      'roleCustomer': 'ग्राहक',
+      'roleCustomerSubtitle': 'प्लॉट खरीदें',
+      'roleAssociate': 'एसोसिएट',
+      'roleAssociateSubtitle': 'बेचें और कमाएँ',
+      'registerFullNameHint': 'अपना पूरा नाम भरें',
+      'registerNameMin3': 'नाम कम से कम 3 अक्षरों का होना चाहिए',
+      'registerEmailHint': 'अपना ईमेल पता भरें',
+      'registerPhoneHint': '10 अंकों का फोन नंबर भरें',
+      'registerPhoneInvalid10': 'कृपया सही 10 अंकों का नंबर भरें',
+      'registerPasswordHint': 'मज़बूत पासवर्ड बनाएँ',
+      'registerPasswordRequired': 'कृपया पासवर्ड भरें',
+      'confirmPasswordLabel': 'पासवर्ड दोबारा भरें',
+      'registerConfirmPasswordHint': 'अपना पासवर्ड दोबारा भरें',
+      'registerConfirmPasswordRequired': 'कृपया पासवर्ड की पुष्टि करें',
+      'passwordsDoNotMatch': 'पासवर्ड मेल नहीं खाते',
+      'sponsorReferralCodeLabel': 'स्पॉन्सर / रेफरल कोड *',
+      'referralCodeOptionalLabel': 'रेफरल कोड (वैकल्पिक)',
+      'sponsorCodeHintAssociate':
+          'अपना स्पॉन्सर कोड डालें — नहीं है तो कंपनी स्पॉन्सर के अंतर्गत एक्टिवेट हो जाएगा',
+      'referralCodeHint':
+          'रेफरल कोड भरें (खाली छोड़ने पर APS0001 डिफ़ॉल्ट)',
+      'associateSponsorInfo':
+          'स्पॉन्सर कोड MLM के लिए ज़रूरी है। अगर आपके पास कोड नहीं है (direct/walk-in), तो खाता कंपनी स्पॉन्सर (APS0001) के अंतर्गत तुरंत एक्टिवेट हो जाएगा। बाद में कारण के साथ स्पॉन्सर बदलने का अनुरोध कर सकते हैं।',
+      'customerReferralInfo':
+          'रेफरल कोड है? एसोसिएट के अंतर्गत जुड़ने के लिए भरें (या खाली छोड़ें तो APS Dream Home डिफ़ॉल्ट)।',
+      'creatingAccount': 'खाता बन रहा है...',
+      'alreadyHaveAccount': 'पहले से खाता है? ',
+      'termsConsentText':
+          'मैं सेवा की शर्तों और प्राइवेसी पॉलिसी से सहमत हूँ, और अपना व्यक्तिगत डेटा रजिस्ट्रेशन व सेवाओं के लिए प्रोसेस करने की सहमति देता/देती हूँ।',
+      'termsOfService': 'सेवा की शर्तें',
+      'privacyPolicy': 'प्राइवेसी पॉलिसी',
+      'registrationSuccessWelcome':
+          'रजिस्ट्रेशन सफल! APS Dream Home में आपका स्वागत है।',
+      'joinedViaReferral':
+          'रेफरल {code} से जुड़े। अपना कोड प्रोफ़ाइल में देखें!',
+      'registrationPendingApproval':
+          'रजिस्ट्रेशन सफल! एडमिन अप्रूवल बाकी है — अप्रूव होने पर लॉगिन होगा।',
+      'forgotPasswordTitle': 'पासवर्ड भूल गए',
+      'stepOtp': 'OTP',
+      'enterValidEmailAddress': 'कृपया सही ईमेल पता भरें',
+      'failedToSendOtp': 'OTP भेजने में विफल',
+      'complete6DigitOtp': 'कृपया पूरा 6 अंकों का OTP भरें',
+      'invalidOtpCode': 'गलत OTP',
+      'failedToResetPassword': 'पासवर्ड रीसेट नहीं हुआ',
+      'otpResentSuccess': 'OTP दोबारा भेजा गया',
+      'failedToResendOtp': 'OTP दोबारा नहीं भेजा जा सका',
+      'resetYourPassword': 'अपना पासवर्ड रीसेट करें',
+      'resetPasswordIntro':
+          'अपने खाते से जुड़ा ईमेल पता भरें, हम 6 अंकों का वेरिफिकेशन कोड भेजेंगे।',
+      'emailExampleHint': 'you@example.com',
+      'backToLogin': 'लॉगिन पर वापस जाएँ',
+      'enterVerificationCode': 'वेरिफिकेशन कोड भरें',
+      'otpSentToEmail': 'हमने 6 अंकों का कोड भेजा है\n{email} पर',
+      'verifyOtp': 'OTP वेरिफाई करें',
+      'changeEmail': 'ईमेल बदलें',
+      'didntReceiveCode': 'कोड नहीं मिला? ',
+      'resendOtp': 'OTP दोबारा भेजें',
+      'resendInSeconds': '{s} सेकंड में दोबारा भेजें',
+      'setNewPassword': 'नया पासवर्ड सेट करें',
+      'createStrongPasswordForAccount':
+          'अपने खाते के लिए मज़बूत पासवर्ड बनाएँ।',
+      'newPasswordLabel': 'नया पासवर्ड',
+      'resetPasswordAction': 'पासवर्ड रीसेट करें',
+      'hintMin6Chars': 'कम से कम 6 अक्षर',
+      'hintContainsNumber': 'एक अंक शामिल हो',
+      'hintPasswordsMatch': 'पासवर्ड मेल खाते हैं',
+      'passwordResetTitle': 'पासवर्ड रीसेट हुआ',
+      'passwordResetSuccessBody':
+          'आपका पासवर्ड सफलतापूर्वक रीसेट हो गया।\nअब नए पासवर्ड से लॉगिन करें।',
+      'loginAction': 'लॉगिन',
     },
   };
 }

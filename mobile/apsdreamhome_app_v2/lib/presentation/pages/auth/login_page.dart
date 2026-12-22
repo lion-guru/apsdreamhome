@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/services/api_service.dart';
@@ -69,7 +70,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   Future<void> _biometricLogin() async {
     final ok = await _biometricService.authenticate(
-      localizedReason: 'Unlock APS Dream Home with biometrics',
+      localizedReason: AppLocalizations.of(context).loginBiometricReason,
     );
     if (!ok || !mounted) return;
     // Credentials are already prefilled from secure storage - delegate to _login.
@@ -105,21 +106,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   /// Maps raw auth errors to short, human messages (never raw
   /// 'Exception: ...' text in the snackbar).
   String _friendlyLoginError(Object e) {
+    final l10n = AppLocalizations.of(context);
     final msg = e.toString().replaceFirst('Exception: ', '').trim();
     final lower = msg.toLowerCase();
     if (lower.contains('invalid credentials') ||
         lower.contains('invalid email or password')) {
-      return 'Email or password is incorrect. Please check and try again.';
+      return l10n.loginErrorInvalidCredentials;
     }
     if (lower.contains('too many') || lower.contains('try again later')) {
-      return 'Too many attempts. Please wait a minute and try again.';
+      return l10n.loginErrorTooManyAttempts;
     }
     if (lower.contains('no internet') ||
         lower.contains('unreachable') ||
         lower.contains('timeout')) {
-      return 'No internet connection. Please check your network and try again.';
+      return l10n.loginErrorNoInternet;
     }
-    return msg.isEmpty ? 'Login failed. Please try again.' : msg;
+    return msg.isEmpty ? l10n.loginFailedTryAgain : msg;
   }
 
   Future<void> _login() async {
@@ -164,7 +166,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       AppLogger.error('[LoginPage] Error', e, stackTrace);
       if (mounted) {
         AppWidgets.showErrorSnackBar(
-            context, 'Something went wrong. Please try again.');
+            context, AppLocalizations.of(context).genericErrorTryAgain);
       }
     } finally {
       if (mounted) {
@@ -311,16 +313,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
             ],
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.verified_rounded, size: 14, color: AppTheme.accentColor),
-              SizedBox(width: 6),
+              const Icon(Icons.verified_rounded,
+                  size: 14, color: AppTheme.accentColor),
+              const SizedBox(width: 6),
               Text(
-                'GORAKHPUR TOWNSHIPS • ASK US FOR RERA STATUS',
+                AppLocalizations.of(context).authBrandReraLine,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: const TextStyle(
                   color: AppTheme.primaryColor,
                   fontSize: 9,
                   fontWeight: FontWeight.w800,
@@ -382,7 +385,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Email',
+                        AppLocalizations.of(context).fieldEmail,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           color: _selectedTab == 0
                               ? Colors.white
@@ -429,7 +432,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Phone',
+                        AppLocalizations.of(context).fieldPhone,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           color: _selectedTab == 1
                               ? Colors.white
@@ -451,6 +454,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Widget _buildEmailLoginForm() {
+    final l10n = AppLocalizations.of(context);
     return Form(
       key: _formKey,
       child: Container(
@@ -477,8 +481,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 fontWeight: FontWeight.w600,
               ),
               decoration: InputDecoration(
-                labelText: 'Email Address',
-                hintText: 'Enter your email',
+                labelText: l10n.emailAddressLabel,
+                hintText: l10n.enterYourEmail,
                 hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
                 labelStyle: const TextStyle(
                   color: Color(0xFF64748B),
@@ -512,9 +516,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Please enter your email';
+                  return l10n.pleaseEnterEmail;
                 }
-                if (!value.contains('@')) return 'Please enter a valid email';
+                if (!value.contains('@')) return l10n.pleaseEnterValidEmail;
                 return null;
               },
             ),
@@ -527,8 +531,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 fontWeight: FontWeight.w600,
               ),
               decoration: InputDecoration(
-                labelText: 'Password',
-                hintText: 'Enter your password',
+                labelText: l10n.passwordLabel,
+                hintText: l10n.enterYourPassword,
                 hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
                 labelStyle: const TextStyle(
                   color: Color(0xFF64748B),
@@ -570,10 +574,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Please enter your password';
+                  return l10n.pleaseEnterPassword;
                 }
                 if (value.length < 6) {
-                  return 'Password must be at least 6 characters';
+                  return l10n.passwordMinChars(6);
                 }
                 return null;
               },
@@ -595,9 +599,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Text(
-                  'Remember me',
-                  style: TextStyle(
+                Text(
+                  l10n.rememberMe,
+                  style: const TextStyle(
                     color: Color(0xFF334155),
                     fontWeight: FontWeight.w500,
                   ),
@@ -636,10 +640,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     ),
                   ),
                   child: _isLoading
-                      ? const Row(
+                      ? Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            SizedBox(
+                            const SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
@@ -649,15 +653,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 ),
                               ),
                             ),
-                            SizedBox(width: 12),
+                            const SizedBox(width: 12),
                             Text(
-                              'Signing in...',
-                              style: TextStyle(color: Colors.white),
+                              l10n.signingIn,
+                              style: const TextStyle(color: Colors.white),
                             ),
                           ],
                         )
                       : Text(
-                          'Sign In',
+                          l10n.signIn,
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
@@ -680,7 +684,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   color: AppTheme.primaryColor,
                 ),
                 label: Text(
-                  'Unlock with ${_biometricService.getBiometricName()}',
+                  l10n.unlockWith(_biometricService.getBiometricName()),
                 ),
               ),
             ],
@@ -691,6 +695,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Widget _buildPhoneLoginForm() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -715,8 +720,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               fontWeight: FontWeight.w600,
             ),
             decoration: InputDecoration(
-              labelText: 'Phone Number',
-              hintText: '+91 98765 43210',
+              labelText: l10n.phoneNumberLabel,
+              hintText: l10n.loginPhoneHint,
               hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
               labelStyle: const TextStyle(
                 color: Color(0xFF64748B),
@@ -750,9 +755,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter your phone number';
+                return l10n.loginPhoneRequired;
               }
-              if (value.length < 10) return 'Please enter a valid phone number';
+              if (value.length < 10) return l10n.loginPhoneInvalid;
               return null;
             },
           ),
@@ -782,7 +787,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         if (phone.isEmpty || phone.length < 10) {
                           AppWidgets.showErrorSnackBar(
                             context,
-                            'Please enter a valid phone number',
+                            l10n.loginPhoneInvalid,
                           );
                           return;
                         }
@@ -794,8 +799,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           if (!mounted) return;
                           final otp = await AppWidgets.showOTPDialog(
                             context,
-                            title: 'Enter OTP',
-                            message: 'OTP sent to $phone',
+                            title: l10n.enterOtpTitle,
+                            message: l10n.otpSentToPhone(phone),
                           );
                           if (otp != null && otp.length == 6) {
                             final user = await ref
@@ -823,9 +828,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text(
-                  'Send OTP',
-                  style: TextStyle(
+                child: Text(
+                  l10n.sendOtp,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -835,9 +840,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
-            'We will send a verification code to your phone',
-            style: TextStyle(
+          Text(
+            l10n.phoneOtpNote,
+            style: const TextStyle(
               color: Color(0xFF64748B),
               fontSize: 13,
             ),
@@ -849,25 +854,25 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Widget _buildDividerWithText() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 16),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
       child: Row(
         children: [
-          Expanded(
+          const Expanded(
             child: Divider(color: Color(0xFFE2D5BE), thickness: 1),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
-              'or continue with',
-              style: TextStyle(
+              AppLocalizations.of(context).orContinueWith,
+              style: const TextStyle(
                 color: Color(0xFF64748B),
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
               ),
             ),
           ),
-          Expanded(
+          const Expanded(
             child: Divider(color: Color(0xFFE2D5BE), thickness: 1),
           ),
         ],
@@ -879,21 +884,26 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _socialButton(Icons.g_mobiledata_rounded, 'Google'),
+        _socialButton(Icons.g_mobiledata_rounded, 'Google', isPhone: false),
         const SizedBox(width: 16),
-        _socialButton(Icons.phone_iphone_rounded, 'Phone'),
+        _socialButton(
+          Icons.phone_iphone_rounded,
+          AppLocalizations.of(context).fieldPhone,
+          isPhone: true,
+        ),
       ],
     );
   }
 
-  Widget _socialButton(IconData icon, String label) {
+  Widget _socialButton(IconData icon, String label,
+      {required bool isPhone}) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: () async {
-          if (label == 'Phone') {
+          if (isPhone) {
             setState(() => _selectedTab = 1);
-          } else if (label == 'Google') {
+          } else {
             setState(() => _isLoading = true);
             try {
               final result = await GoogleAuthService.signInWithGoogle();
@@ -901,7 +911,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 if (mounted) {
                   AppWidgets.showInfoSnackBar(
                     context,
-                    'Google Sign-In was cancelled. Please try again.',
+                    AppLocalizations.of(context).googleSignInCancelled,
                   );
                 }
                 return;
@@ -928,7 +938,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               if (mounted) {
                 AppWidgets.showErrorSnackBar(
                   context,
-                  'Google Sign-In failed: ${e.toString()}',
+                  AppLocalizations.of(context).googleSignInFailed(e.toString()),
                 );
               }
             } finally {
@@ -977,7 +987,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       child: TextButton(
         onPressed: () => context.push('/forgot-password'),
         child: Text(
-          'Forgot Password?',
+          AppLocalizations.of(context).forgotPasswordQuestion,
           style: TextStyle(
             color: AppTheme.accentColor.withValues(alpha: 0.95),
             fontWeight: FontWeight.w600,
@@ -992,9 +1002,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
-          "Don't have an account? ",
-          style: TextStyle(
+        Text(
+          AppLocalizations.of(context).dontHaveAccount,
+          style: const TextStyle(
             color: Color(0xFF475569),
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -1007,9 +1017,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             minimumSize: Size.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-          child: const Text(
-            'Register Now',
-            style: TextStyle(
+          child: Text(
+            AppLocalizations.of(context).registerNow,
+            style: const TextStyle(
               color: AppTheme.accentColor,
               fontWeight: FontWeight.w800,
               fontSize: 14,
@@ -1038,20 +1048,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             borderRadius: BorderRadius.circular(14),
           ),
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
+            const Icon(
               Icons.travel_explore_rounded,
               color: AppTheme.accentColor,
               size: 22,
             ),
-            SizedBox(width: 10),
+            const SizedBox(width: 10),
             Text(
-              'Explore Townships as Guest • बिना लॉगिन देखे',
+              AppLocalizations.of(context).exploreAsGuest,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
+              style: const TextStyle(
                 color: AppTheme.primaryColor,
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
@@ -1228,18 +1238,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               width: 1.2,
             ),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
+              const Icon(
                 Icons.chat_bubble_outline_rounded,
                 size: 15,
                 color: Color(0xFF1E824C),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Text(
-                'WhatsApp Support: +91 9277121112',
-                style: TextStyle(
+                AppLocalizations.of(context).whatsappSupport,
+                style: const TextStyle(
                   color: Color(0xFF1E824C),
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
