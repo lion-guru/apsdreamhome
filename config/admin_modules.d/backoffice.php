@@ -382,6 +382,20 @@ return [
                 'status', 'published_date', 'created_at',
             ],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'title' => ['label' => 'Title', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'category' => ['label' => 'Category', 'type' => 'text', 'max' => 100],
+                    'document_type' => ['label' => 'Document type', 'type' => 'text', 'max' => 50, 'default' => 'terms'],
+                    'summary' => ['label' => 'Summary', 'type' => 'textarea', 'max' => 2000],
+                    'content' => ['label' => 'Content', 'type' => 'textarea', 'max' => 60000],
+                    'effective_date' => ['label' => 'Effective date', 'type' => 'date'],
+                    'expiry_date' => ['label' => 'Expiry date', 'type' => 'date'],
+                    'status' => ['label' => 'Status', 'type' => 'select', 'options' => ['active' => 'Active', 'inactive' => 'Inactive'], 'default' => 'active'],
+                ],
+            ],
+        ],
         'actions' => [],
         'read_only_reason' => 'Document generation, KYC and eSign run on the legal desk.',
     ],
