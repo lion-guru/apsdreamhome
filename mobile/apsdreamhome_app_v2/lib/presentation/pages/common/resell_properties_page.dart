@@ -98,6 +98,7 @@ class _ResellPropertiesPageState extends ConsumerState<ResellPropertiesPage> {
         elevation: 0,
         actions: [
           IconButton(
+            tooltip: 'Refresh properties',
             onPressed: _refresh,
             icon: const Icon(Icons.refresh_rounded),
           ),

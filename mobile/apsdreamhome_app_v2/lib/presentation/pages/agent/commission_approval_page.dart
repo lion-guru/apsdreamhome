@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../data/repositories/mlm_repository.dart';
@@ -32,11 +33,12 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final commissionAsync = ref.watch(mlmSummaryProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Earnings'),
+        title: Text(l10n.commissionTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         bottom: TabBar(
@@ -44,11 +46,11 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
           indicatorColor: Colors.white,
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white60,
-          tabs: const [
-            Tab(text: 'Overview'),
-            Tab(text: 'Commissions'),
-            Tab(text: 'Payouts'),
-            Tab(text: 'Incentives'),
+          tabs: [
+            Tab(text: l10n.netOverview),
+            Tab(text: l10n.assocDashCommissions),
+            Tab(text: l10n.assocDashPayouts),
+            Tab(text: l10n.commissionTabIncentives),
           ],
         ),
       ),
@@ -91,6 +93,7 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
   }
 
   Widget _buildOverviewContent(MlmSummary summary) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -99,7 +102,7 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
           children: [
             Expanded(
               child: _summaryCard(
-                'Total Earned',
+                l10n.totalEarned,
                 summary.totalEarnings,
                 Icons.account_balance_wallet,
                 AppTheme.primaryColor,
@@ -108,7 +111,7 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
             const SizedBox(width: 12),
             Expanded(
               child: _summaryCard(
-                'Pending',
+                l10n.pendingStatus,
                 summary.currentBalance,
                 Icons.pending_actions,
                 AppTheme.warningColor,
@@ -121,7 +124,7 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
           children: [
             Expanded(
               child: _summaryCard(
-                'Paid Out',
+                l10n.assocPayPaidOut,
                 summary.totalEarnings - summary.currentBalance,
                 Icons.check_circle,
                 AppTheme.successColor,
@@ -130,7 +133,7 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
             const SizedBox(width: 12),
             Expanded(
               child: _summaryCard(
-                'Referrals',
+                l10n.commissionReferrals,
                 summary.totalReferrals.toDouble(),
                 Icons.people,
                 AppTheme.accentColor,
@@ -144,29 +147,29 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
 
         // Earnings Breakdown
         ...[
-          const Text(
-            'Earnings Breakdown',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Text(
+            l10n.commissionEarningsBreakdown,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
-          _breakdownRow('Total Earned', summary.totalEarnings, 100),
+          _breakdownRow(l10n.totalEarned, summary.totalEarnings, 100),
           if (summary.currentBalance > 0)
-            _breakdownRow('Pending Balance', summary.currentBalance,
+            _breakdownRow(l10n.commissionPendingBalance, summary.currentBalance,
                 summary.totalEarnings > 0 ? (summary.currentBalance / summary.totalEarnings * 100) : 0),
-          _breakdownRow('This Month', summary.thisMonthEarnings,
+          _breakdownRow(l10n.thisMonth, summary.thisMonthEarnings,
               summary.totalEarnings > 0 ? (summary.thisMonthEarnings / summary.totalEarnings * 100) : 0),
           const SizedBox(height: 24),
         ],
 
         // Quick stats
-        const Text(
-          'Activity',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        Text(
+          l10n.commissionActivity,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
-        _activityRow(Icons.trending_up, 'Active Referrals', '${summary.activeReferrals}'),
-        _activityRow(Icons.star, 'Rank', summary.currentRank),
-        _activityRow(Icons.card_giftcard, 'Total Referrals', '${summary.totalReferrals}'),
+        _activityRow(Icons.trending_up, l10n.agentDashActiveReferrals, '${summary.activeReferrals}'),
+        _activityRow(Icons.star, l10n.agentDashRank, summary.currentRank),
+        _activityRow(Icons.card_giftcard, l10n.totalReferrals, '${summary.totalReferrals}'),
       ],
     );
   }
@@ -281,8 +284,8 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
         data: (commissions) {
           if (commissions.isEmpty) {
             return AppWidgets.emptyState(
-              title: 'No commissions yet',
-              subtitle: 'Commissions will appear here when you make sales',
+              title: AppLocalizations.of(context).assocCommNoCommissionsYet,
+              subtitle: AppLocalizations.of(context).commissionNoCommissionsHint,
               icon: Icons.monetization_on_outlined,
             );
           }
@@ -338,7 +341,7 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  colony.isNotEmpty ? colony : 'Commission',
+                  colony.isNotEmpty ? colony : AppLocalizations.of(context).assocDashCommissionFallback,
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 const SizedBox(height: 4),
@@ -413,8 +416,8 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
         data: (payouts) {
           if (payouts.isEmpty) {
             return AppWidgets.emptyState(
-              title: 'No payouts yet',
-              subtitle: 'Payout history will appear here',
+              title: AppLocalizations.of(context).commissionNoPayoutsYet,
+              subtitle: AppLocalizations.of(context).commissionPayoutHistoryHint,
               icon: Icons.account_balance_outlined,
             );
           }
@@ -471,12 +474,12 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Payout #${payout.id ?? ''}',
+                  AppLocalizations.of(context).commissionPayoutHash('${payout.id ?? ''}'),
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Requested: ${_formatDate(payout.requestedAt ?? payout.createdAt)}',
+                  AppLocalizations.of(context).commissionRequested(_formatDate(payout.requestedAt ?? payout.createdAt)),
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                 ),
               ],
@@ -526,8 +529,8 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
         data: (incentives) {
           if (incentives.isEmpty) {
             return AppWidgets.emptyState(
-              title: 'No incentives yet',
-              subtitle: 'Special incentives and bonuses appear here',
+              title: AppLocalizations.of(context).commissionNoIncentivesYet,
+              subtitle: AppLocalizations.of(context).commissionIncentivesHint,
               icon: Icons.emoji_events_outlined,
             );
           }
@@ -556,7 +559,7 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
     final statusColor = status == 'earned' || status == 'paid'
         ? AppTheme.successColor
         : AppTheme.warningColor;
-    final String title = (incentive.title ?? incentive.name ?? 'Incentive').toString();
+    final String title = (incentive.title ?? incentive.name ?? AppLocalizations.of(context).agentSalaryIncentive).toString();
     final String description = (incentive.description ?? '').toString();
 
     return AppWidgets.customCard(

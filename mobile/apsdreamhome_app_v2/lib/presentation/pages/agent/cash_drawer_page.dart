@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 
 final cashDrawerProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
@@ -63,6 +64,7 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
   }
 
   Future<void> _submitClose(double systemClosing) async {
+    final l10n = AppLocalizations.of(context);
     final deposit = double.tryParse(_depositCtrl.text.trim()) ?? 0.0;
 
     setState(() => _submitting = true);
@@ -82,16 +84,16 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
 
       if (mounted) {
         if ((res as Map<String, dynamic>?)?['success'] == true) {
-          final msg = (res['message'] ?? 'Day closing recorded!').toString();
+          final msg = (res['message'] ?? l10n.cashDrawerClosingRecorded).toString();
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
           ref.invalidate(cashDrawerProvider);
         } else {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(((res as Map<String, dynamic>?)?['error'] ?? (res as Map<String, dynamic>?)?['message'] ?? 'Day closing was rejected by the server').toString())));
+              content: Text(((res as Map<String, dynamic>?)?['error'] ?? (res as Map<String, dynamic>?)?['message'] ?? l10n.cashDrawerClosingRejected).toString())));
         }
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorWith('$e'))));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -99,18 +101,19 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final drawerAsync = ref.watch(cashDrawerProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Cash Drawer & Safe Closing', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        title: Text(l10n.cashDrawerTitle, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(cashDrawerProvider),
           ),
@@ -118,7 +121,7 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
       ),
       body: drawerAsync.when(
         loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFFD4AF37))),
-        error: (err, _) => Center(child: Text('Error: $err')),
+        error: (err, _) => Center(child: Text(l10n.errorWith('$err'))),
         data: (data) {
           final isClosed = data['is_closed'] == true;
           final systemClosing = double.tryParse('${data['system_closing'] ?? ''}') ?? 0;
@@ -147,7 +150,7 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('System Expected Cash', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                        Text(l10n.cashDrawerSystemExpected, style: const TextStyle(color: Colors.white70, fontSize: 13)),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
@@ -155,7 +158,7 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            isClosed ? 'REGISTER CLOSED' : 'REGISTER OPEN',
+                            isClosed ? l10n.cashDrawerRegisterClosed : l10n.cashDrawerRegisterOpen,
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
@@ -171,8 +174,8 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Opening Cash: ₹${openingCash.toStringAsFixed(0)}', style: const TextStyle(color: Colors.white60, fontSize: 11)),
-                        Text("Today's Receipts: ₹${cashReceipts.toStringAsFixed(0)}", style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w700, fontSize: 11)),
+                        Text(l10n.cashDrawerOpeningCash(openingCash.toStringAsFixed(0)), style: const TextStyle(color: Colors.white60, fontSize: 11)),
+                        Text(l10n.cashDrawerTodayReceipts(cashReceipts.toStringAsFixed(0)), style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w700, fontSize: 11)),
                       ],
                     ),
                   ],
@@ -181,7 +184,7 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
               const SizedBox(height: 20),
 
               // Physical Denomination Counter
-              const Text('Physical Currency Count', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF0B194C))),
+              Text(l10n.cashDrawerPhysicalCount, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF0B194C))),
               const SizedBox(height: 10),
 
               Card(
@@ -218,7 +221,7 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
                         controller: _coinsCtrl,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: 'Coins Total (₹)',
+                          labelText: l10n.cashDrawerCoinsTotal,
                           prefixIcon: const Icon(Icons.circle, size: 16),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -243,7 +246,7 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Counted Physical Cash:', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                        Text(l10n.cashDrawerCountedCash, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                         Text('₹${_physicalCount.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Color(0xFF0B194C))),
                       ],
                     ),
@@ -251,7 +254,7 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Discrepancy:', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                        Text(l10n.cashDrawerDiscrepancy, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                         Text(
                           '₹${diff.toStringAsFixed(2)}',
                           style: TextStyle(
@@ -279,7 +282,7 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
                         controller: _depositCtrl,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: 'Bank Deposit Amount (₹)',
+                          labelText: l10n.cashDrawerBankDeposit,
                           prefixIcon: const Icon(Icons.account_balance, color: Color(0xFF0B194C)),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                         ),
@@ -288,7 +291,7 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
                       TextField(
                         controller: _notesCtrl,
                         decoration: InputDecoration(
-                          labelText: 'Closing Remarks / Vault Notes',
+                          labelText: l10n.cashDrawerClosingNotes,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                       ),
@@ -309,7 +312,7 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
                   icon: _submitting
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
                       : const Icon(Icons.lock, size: 18),
-                  label: Text(_submitting ? 'Freezing...' : 'Freeze Day Closing & Lock Drawer', style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+                  label: Text(_submitting ? l10n.cashDrawerFreezing : l10n.cashDrawerFreezeClose, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
                   onPressed: _submitting ? null : () => _submitClose(systemClosing),
                 ),
               ),
@@ -326,7 +329,7 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
       controller: _denomCtrls[val],
       keyboardType: TextInputType.number,
       decoration: InputDecoration(
-        labelText: '₹$val Notes ×',
+        labelText: AppLocalizations.of(context).cashDrawerDenomLabel('$val'),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       ),

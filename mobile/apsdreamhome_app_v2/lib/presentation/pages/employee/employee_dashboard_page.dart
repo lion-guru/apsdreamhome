@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/services/employee_service.dart';
@@ -40,7 +41,7 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
           // No fabricated fallback counts/announcements: the existing
           // error + Retry UI below is the honest failure state.
           _dashboardData = null;
-          _error = 'Could not load dashboard. Please retry.';
+          _error = AppLocalizations.current.employeeDashLoadFailed;
         });
       }
     } finally {
@@ -50,15 +51,17 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
 
   String _greeting() {
     final h = DateTime.now().hour;
-    if (h < 12) return 'Good Morning';
-    if (h < 17) return 'Good Afternoon';
-    return 'Good Evening';
+    final l10n = AppLocalizations.current;
+    if (h < 12) return l10n.greetingMorning;
+    if (h < 17) return l10n.greetingAfternoon;
+    return l10n.greetingEvening;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final user = ref.watch(authProvider);
-    final name = (user?.name ?? 'Employee').split(' ').first;
+    final name = (user?.name ?? l10n.employeeLabel).split(' ').first;
 
     final att = _dashboardData?['attendance'] as Map<String, dynamic>?;
     final tasks = _dashboardData?['tasks'] as Map<String, dynamic>?;
@@ -83,7 +86,7 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
             const SizedBox(height: 12),
             Text(_error!, style: const TextStyle(color: AppTheme.errorColor)),
             const SizedBox(height: 16),
-            ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            ElevatedButton(onPressed: _load, child: Text(l10n.retry)),
           ],
         ),
       );
@@ -108,12 +111,12 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
             ),
             const SizedBox(height: 20),
 
-            _buildSectionTitle('Attendance', () => context.push('/employee/check-in')),
+            _buildSectionTitle(l10n.employeeDashAttendance, () => context.push('/employee/check-in')),
             const SizedBox(height: 8),
             _buildAttendanceCard(isPunchedIn, isPunchedOut, hoursWorked, att),
             const SizedBox(height: 20),
 
-            _buildSectionTitle('Quick Actions', null),
+            _buildSectionTitle(l10n.assocDashQuickActions, null),
             const SizedBox(height: 8),
             _buildQuickActions(),
             const SizedBox(height: 20),
@@ -124,7 +127,7 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
             _buildSelfServiceEntry(),
             const SizedBox(height: 20),
 
-            _buildSectionTitle('Announcements', null),
+            _buildSectionTitle(l10n.employeeDashAnnouncements, null),
             const SizedBox(height: 8),
             _buildAnnouncements(announcements),
             const SizedBox(height: 32),
@@ -146,6 +149,7 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
 
   Widget _buildWelcomeCard(
       String name, bool isPunchedIn, dynamic hoursWorked, String deptLine) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -165,8 +169,12 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
           const SizedBox(height: 4),
           Text(
             _dashboardData != null
-                ? (isPunchedIn ? 'Checked in today${hoursWorked != null ? ' \u2014 ${hoursWorked}h worked' : ''}' : 'Not checked in yet')
-                : 'Loading...',
+                ? (isPunchedIn
+                    ? (hoursWorked != null
+                        ? l10n.employeeDashCheckedInWithHours('$hoursWorked')
+                        : l10n.employeeDashCheckedInToday)
+                    : l10n.employeeDashNotCheckedInYet)
+                : l10n.loadingEllipsis,
             style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 13),
           ),
           if (deptLine.isNotEmpty) ...[
@@ -183,7 +191,7 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
             child: ElevatedButton.icon(
               onPressed: () => context.push('/employee/check-in'),
               icon: Icon(isPunchedIn ? Icons.logout : Icons.fingerprint, size: 16),
-              label: Text(isPunchedIn ? 'Check Out' : 'Check In', style: const TextStyle(fontSize: 12)),
+              label: Text(isPunchedIn ? l10n.checkOutLabel : l10n.checkInLabel, style: const TextStyle(fontSize: 12)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: AppTheme.primaryColor,
@@ -203,30 +211,31 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
     required dynamic hoursWorked,
     required Map<String, dynamic>? att,
   }) {
+    final l10n = AppLocalizations.of(context);
     final stats = [
       {
-        'label': 'Tasks Pending',
+        'label': l10n.employeeDashTasksPending,
         'value': '$pendingTasks',
         'icon': Icons.pending_outlined,
         'color': AppTheme.warningColor,
         'onTap': () => context.push('/employee/tasks'),
       },
       {
-        'label': 'Overdue',
+        'label': l10n.employeeDashOverdue,
         'value': '$overdueTasks',
         'icon': Icons.warning_amber_outlined,
         'color': overdueTasks > 0 ? AppTheme.errorColor : AppTheme.successColor,
         'onTap': () => context.push('/employee/tasks'),
       },
       {
-        'label': 'Status',
-        'value': isPunchedIn ? 'In' : 'Out',
+        'label': l10n.statusLabel,
+        'value': isPunchedIn ? l10n.employeeDashStatusIn : l10n.employeeDashStatusOut,
         'icon': isPunchedIn ? Icons.check_circle_outline : Icons.access_time,
         'color': isPunchedIn ? AppTheme.successColor : Colors.grey,
         'onTap': () => context.push('/employee/check-in'),
       },
       {
-        'label': 'Hours',
+        'label': l10n.employeeDashHours,
         'value': hoursWorked?.toString() ?? '0',
         'icon': Icons.timer_outlined,
         'color': AppTheme.infoColor,
@@ -279,6 +288,7 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
   }
 
   Widget _buildAttendanceCard(bool isPunchedIn, bool isPunchedOut, dynamic hoursWorked, Map<String, dynamic>? att) {
+    final l10n = AppLocalizations.of(context);
     return GestureDetector(
       onTap: () => context.push('/employee/check-in'),
       child: Container(
@@ -309,16 +319,16 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isPunchedIn ? (isPunchedOut ? 'Day Complete' : 'Clocked In') : 'Not Checked In',
+                  isPunchedIn ? (isPunchedOut ? l10n.employeeDashDayComplete : l10n.employeeDashClockedIn) : l10n.employeeDashNotCheckedIn,
                   style: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 13),
                 ),
                 if (att != null) ...[
                   const SizedBox(height: 2),
                   Text(
                     [
-                      if (att['punch_in_time'] != null) 'In: ${att['punch_in_time']}',
-                      if (att['punch_out_time'] != null) 'Out: ${att['punch_out_time']}',
-                      if (hoursWorked != null) '${hoursWorked}h worked',
+                      if (att['punch_in_time'] != null) l10n.employeeDashPunchIn('${att['punch_in_time']}'),
+                      if (att['punch_out_time'] != null) l10n.employeeDashPunchOut('${att['punch_out_time']}'),
+                      if (hoursWorked != null) l10n.employeeDashHoursWorked('$hoursWorked'),
                     ].join(' \u00b7 '),
                     style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: Colors.grey.shade500),
                   ),
@@ -334,13 +344,14 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
   }
 
   Widget _buildQuickActions() {
+    final l10n = AppLocalizations.of(context);
     final actions = [
-      {'icon': Icons.task_alt, 'label': 'My Tasks', 'color': AppTheme.warningColor, 'route': '/employee/tasks'},
-      {'icon': Icons.location_on_outlined, 'label': 'Site Visits', 'color': AppTheme.primaryColor, 'route': '/employee/site-visits'},
-      {'icon': Icons.fingerprint, 'label': 'Check In', 'color': AppTheme.successColor, 'route': '/employee/check-in'},
-      {'icon': Icons.person, 'label': 'Profile', 'color': AppTheme.infoColor, 'route': '/employee/profile'},
-      {'icon': Icons.sms_outlined, 'label': 'Quick Send', 'color': const Color(0xFF0D9488), 'route': '/quick-send'},
-      {'icon': Icons.notifications_outlined, 'label': 'Alerts', 'color': const Color(0xFFB45309), 'route': '/notifications'},
+      {'icon': Icons.task_alt, 'label': l10n.employeeDashMyTasks, 'color': AppTheme.warningColor, 'route': '/employee/tasks'},
+      {'icon': Icons.location_on_outlined, 'label': l10n.assocDashSiteVisits, 'color': AppTheme.primaryColor, 'route': '/employee/site-visits'},
+      {'icon': Icons.fingerprint, 'label': l10n.checkInLabel, 'color': AppTheme.successColor, 'route': '/employee/check-in'},
+      {'icon': Icons.person, 'label': l10n.navProfile, 'color': AppTheme.infoColor, 'route': '/employee/profile'},
+      {'icon': Icons.sms_outlined, 'label': l10n.employeeDashQuickSend, 'color': const Color(0xFF0D9488), 'route': '/quick-send'},
+      {'icon': Icons.notifications_outlined, 'label': l10n.employeeDashAlerts, 'color': const Color(0xFFB45309), 'route': '/notifications'},
     ];
 
     // Horizontally scrollable: a fixed Row overflowed once there are more than
@@ -451,7 +462,7 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('Your Work', null),
+        _buildSectionTitle(AppLocalizations.of(context).employeeDashYourWork, null),
         const SizedBox(height: 8),
         GridView.builder(
           shrinkWrap: true,
@@ -527,21 +538,21 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
                   color: AppTheme.primaryColor, size: 20),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Self Service',
-                    style: TextStyle(
+                    AppLocalizations.of(context).employeeDashSelfService,
+                    style: const TextStyle(
                         fontFamily: 'Inter',
                         fontWeight: FontWeight.w700,
                         fontSize: 13),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
-                    'Advances · Helpdesk · Tax · Training · Assets',
-                    style: TextStyle(
+                    AppLocalizations.of(context).employeeDashSelfServiceSubtitle,
+                    style: const TextStyle(
                         fontSize: 11, color: AppTheme.textSecondaryLight),
                   ),
                 ],
@@ -561,7 +572,7 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
       children: [
         Text(title, style: const TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.bold)),
         if (onSeeAll != null)
-          TextButton(onPressed: onSeeAll, child: const Text('See All', style: TextStyle(fontSize: 12))),
+          TextButton(onPressed: onSeeAll, child: Text(AppLocalizations.of(context).seeAll, style: const TextStyle(fontSize: 12))),
       ],
     );
   }
@@ -581,7 +592,7 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
           children: [
             Icon(Icons.campaign_outlined, color: Colors.grey.shade400, size: 20),
             const SizedBox(width: 12),
-            Text('No recent announcements', style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: Colors.grey.shade500)),
+            Text(AppLocalizations.of(context).employeeDashNoRecentAnnouncements, style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: Colors.grey.shade500)),
           ],
         ),
       );

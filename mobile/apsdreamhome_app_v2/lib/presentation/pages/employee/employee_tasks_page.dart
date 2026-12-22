@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -39,11 +40,11 @@ class _EmployeeTasksPageState extends ConsumerState<EmployeeTasksPage> {
       } else {
         setState(() {
           _tasks = [];
-          _error = res['error'] as String? ?? 'Failed to load tasks';
+          _error = res['error'] as String? ?? AppLocalizations.current.employeeTasksLoadFailed;
         });
       }
     } catch (e) {
-      if (mounted) setState(() => _error = 'Failed to load tasks: $e');
+      if (mounted) setState(() => _error = AppLocalizations.current.employeeTasksLoadFailedWith('$e'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -101,7 +102,7 @@ class _EmployeeTasksPageState extends ConsumerState<EmployeeTasksPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Task marked ${newStatus.replaceAll('_', ' ')}'),
+              content: Text(AppLocalizations.of(context).employeeTasksMarked(newStatus.replaceAll('_', ' '))),
               backgroundColor: AppTheme.successColor,
             ),
           );
@@ -110,7 +111,7 @@ class _EmployeeTasksPageState extends ConsumerState<EmployeeTasksPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('${res['error'] ?? 'Update failed'}'),
+              content: Text('${res['error'] ?? AppLocalizations.of(context).employeeTasksUpdateFailed}'),
               backgroundColor: AppTheme.errorColor,
             ),
           );
@@ -119,7 +120,7 @@ class _EmployeeTasksPageState extends ConsumerState<EmployeeTasksPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to update: $e'), backgroundColor: AppTheme.errorColor),
+          SnackBar(content: Text(AppLocalizations.of(context).employeeTasksUpdateFailedWith('$e')), backgroundColor: AppTheme.errorColor),
         );
       }
     }
@@ -127,6 +128,7 @@ class _EmployeeTasksPageState extends ConsumerState<EmployeeTasksPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         // Filter chips
@@ -134,11 +136,11 @@ class _EmployeeTasksPageState extends ConsumerState<EmployeeTasksPage> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Row(
             children: [
-              _buildFilterChip('All', 'all'),
+              _buildFilterChip(l10n.filterAll, 'all'),
               const SizedBox(width: 6),
-              _buildFilterChip('Pending', 'pending'),
+              _buildFilterChip(l10n.pendingStatus, 'pending'),
               const SizedBox(width: 6),
-              _buildFilterChip('Done', 'completed'),
+              _buildFilterChip(l10n.doneLabel, 'completed'),
             ],
           ),
         ),
@@ -160,7 +162,7 @@ class _EmployeeTasksPageState extends ConsumerState<EmployeeTasksPage> {
                           ElevatedButton.icon(
                             onPressed: _load,
                             icon: const Icon(Icons.refresh, size: 16),
-                            label: const Text('Retry'),
+                            label: Text(l10n.retry),
                           ),
                         ],
                       ),
@@ -173,7 +175,11 @@ class _EmployeeTasksPageState extends ConsumerState<EmployeeTasksPage> {
                               Icon(Icons.task_alt, size: 48, color: Colors.grey.shade300),
                               const SizedBox(height: 12),
                               Text(
-                                _filter == 'all' ? 'No tasks assigned' : 'No $_filter tasks',
+                                _filter == 'all'
+                                    ? l10n.employeeTasksNoTasksAssigned
+                                    : _filter == 'completed'
+                                        ? l10n.employeeTasksNoneCompleted
+                                        : l10n.employeeTasksNonePending,
                                 style: TextStyle(fontFamily: 'Inter', color: Colors.grey.shade500, fontSize: 14),
                               ),
                             ],
@@ -223,7 +229,7 @@ class _EmployeeTasksPageState extends ConsumerState<EmployeeTasksPage> {
   }
 
   Widget _buildTaskCard(Map<String, dynamic> task) {
-    final title = task['title'] ?? task['name'] ?? 'Untitled Task';
+    final title = task['title'] ?? task['name'] ?? AppLocalizations.of(context).employeeTasksUntitled;
     final description = task['description'] ?? task['desc'] ?? '';
     final priority = (task['priority'] ?? 'medium').toString();
     final status = (task['status'] ?? 'pending').toString();

@@ -3166,6 +3166,121 @@ class AppLocalizations {
   String kanbanUpTo(String amount) =>
       _t('kanbanUpTo').replaceFirst('{amount}', amount);
 
+  // Cash drawer & safe closing
+  String get cashDrawerTitle => _t('cashDrawerTitle');
+  String get cashDrawerSystemExpected => _t('cashDrawerSystemExpected');
+  String get cashDrawerRegisterClosed => _t('cashDrawerRegisterClosed');
+  String get cashDrawerRegisterOpen => _t('cashDrawerRegisterOpen');
+  String cashDrawerOpeningCash(String amount) =>
+      _t('cashDrawerOpeningCash').replaceFirst('{amount}', amount);
+  String cashDrawerTodayReceipts(String amount) =>
+      _t('cashDrawerTodayReceipts').replaceFirst('{amount}', amount);
+  String get cashDrawerPhysicalCount => _t('cashDrawerPhysicalCount');
+  String get cashDrawerCoinsTotal => _t('cashDrawerCoinsTotal');
+  String cashDrawerDenomLabel(String denom) =>
+      _t('cashDrawerDenomLabel').replaceFirst('{d}', denom);
+  String get cashDrawerCountedCash => _t('cashDrawerCountedCash');
+  String get cashDrawerDiscrepancy => _t('cashDrawerDiscrepancy');
+  String get cashDrawerBankDeposit => _t('cashDrawerBankDeposit');
+  String get cashDrawerClosingNotes => _t('cashDrawerClosingNotes');
+  String get cashDrawerFreezing => _t('cashDrawerFreezing');
+  String get cashDrawerFreezeClose => _t('cashDrawerFreezeClose');
+  String get cashDrawerClosingRecorded => _t('cashDrawerClosingRecorded');
+  String get cashDrawerClosingRejected => _t('cashDrawerClosingRejected');
+
+  // Commission approvals (agent earnings)
+  String get commissionTitle => _t('commissionTitle');
+  String get commissionTabIncentives => _t('commissionTabIncentives');
+  String get commissionReferrals => _t('commissionReferrals');
+  String get commissionEarningsBreakdown => _t('commissionEarningsBreakdown');
+  String get commissionPendingBalance => _t('commissionPendingBalance');
+  String get commissionActivity => _t('commissionActivity');
+  String get commissionNoCommissionsHint => _t('commissionNoCommissionsHint');
+  String get commissionNoPayoutsYet => _t('commissionNoPayoutsYet');
+  String get commissionPayoutHistoryHint => _t('commissionPayoutHistoryHint');
+  String commissionPayoutHash(String id) =>
+      _t('commissionPayoutHash').replaceFirst('{id}', id);
+  String commissionRequested(String date) =>
+      _t('commissionRequested').replaceFirst('{date}', date);
+  String get commissionNoIncentivesYet => _t('commissionNoIncentivesYet');
+  String get commissionIncentivesHint => _t('commissionIncentivesHint');
+
+  // Lead create
+  String get leadCreateNameLabel => _t('leadCreateNameLabel');
+  String get leadCreateNameHint => _t('leadCreateNameHint');
+  String get leadCreatePhoneHint => _t('leadCreatePhoneHint');
+  String get leadCreatePhoneRequired => _t('leadCreatePhoneRequired');
+  String get leadCreatePhoneInvalid => _t('leadCreatePhoneInvalid');
+  String get leadCreateEmailOptional => _t('leadCreateEmailOptional');
+  String get leadCreateFromPhotoTooltip => _t('leadCreateFromPhotoTooltip');
+  String get leadCreateHeader => _t('leadCreateHeader');
+  String get leadCreateSourceLabel => _t('leadCreateSourceLabel');
+  String get leadCreateInterestedIn => _t('leadCreateInterestedIn');
+  String get leadCreateNotesOptional => _t('leadCreateNotesOptional');
+  String get leadCreateNotesHint => _t('leadCreateNotesHint');
+  String leadCreateSuccess(String n) =>
+      _t('leadCreateSuccess').replaceFirst('{n}', n);
+  String get leadCreateFailed => _t('leadCreateFailed');
+  String leadCreateFromPhotoSuccess(String id) =>
+      _t('leadCreateFromPhotoSuccess').replaceFirst('{id}', id);
+  String get leadCreateFromPhotoFailed => _t('leadCreateFromPhotoFailed');
+  String leadCreateFromPhotoError(String e) =>
+      _t('leadCreateFromPhotoError').replaceFirst('{e}', e);
+
+  // Employee dashboard
+  String get greetingMorning => _t('greetingMorning');
+  String get greetingAfternoon => _t('greetingAfternoon');
+  String get greetingEvening => _t('greetingEvening');
+  String get employeeLabel => _t('employeeLabel');
+  String get employeeDashLoadFailed => _t('employeeDashLoadFailed');
+  String get employeeDashCheckedInToday => _t('employeeDashCheckedInToday');
+  String employeeDashCheckedInWithHours(String h) =>
+      _t('employeeDashCheckedInWithHours').replaceFirst('{h}', h);
+  String get employeeDashNotCheckedInYet => _t('employeeDashNotCheckedInYet');
+  String get checkInLabel => _t('checkInLabel');
+  String get checkOutLabel => _t('checkOutLabel');
+  String get employeeDashTasksPending => _t('employeeDashTasksPending');
+  String get employeeDashOverdue => _t('employeeDashOverdue');
+  String get employeeDashStatusIn => _t('employeeDashStatusIn');
+  String get employeeDashStatusOut => _t('employeeDashStatusOut');
+  String get employeeDashHours => _t('employeeDashHours');
+  String get employeeDashAttendance => _t('employeeDashAttendance');
+  String get employeeDashAnnouncements => _t('employeeDashAnnouncements');
+  String get employeeDashYourWork => _t('employeeDashYourWork');
+  String get employeeDashDayComplete => _t('employeeDashDayComplete');
+  String get employeeDashClockedIn => _t('employeeDashClockedIn');
+  String get employeeDashNotCheckedIn => _t('employeeDashNotCheckedIn');
+  String employeeDashPunchIn(String t) =>
+      _t('employeeDashPunchIn').replaceFirst('{t}', t);
+  String employeeDashPunchOut(String t) =>
+      _t('employeeDashPunchOut').replaceFirst('{t}', t);
+  String employeeDashHoursWorked(String h) =>
+      _t('employeeDashHoursWorked').replaceFirst('{h}', h);
+  String get employeeDashMyTasks => _t('employeeDashMyTasks');
+  String get employeeDashQuickSend => _t('employeeDashQuickSend');
+  String get employeeDashAlerts => _t('employeeDashAlerts');
+  String get employeeDashSelfService => _t('employeeDashSelfService');
+  String get employeeDashSelfServiceSubtitle =>
+      _t('employeeDashSelfServiceSubtitle');
+  String get employeeDashNoRecentAnnouncements =>
+      _t('employeeDashNoRecentAnnouncements');
+  String get loadingEllipsis => _t('loadingEllipsis');
+
+  // Employee tasks
+  String get employeeTasksLoadFailed => _t('employeeTasksLoadFailed');
+  String employeeTasksLoadFailedWith(String e) =>
+      _t('employeeTasksLoadFailedWith').replaceFirst('{e}', e);
+  String employeeTasksMarked(String status) =>
+      _t('employeeTasksMarked').replaceFirst('{status}', status);
+  String get employeeTasksUpdateFailed => _t('employeeTasksUpdateFailed');
+  String employeeTasksUpdateFailedWith(String e) =>
+      _t('employeeTasksUpdateFailedWith').replaceFirst('{e}', e);
+  String get employeeTasksNoTasksAssigned =>
+      _t('employeeTasksNoTasksAssigned');
+  String get employeeTasksNonePending => _t('employeeTasksNonePending');
+  String get employeeTasksNoneCompleted => _t('employeeTasksNoneCompleted');
+  String get employeeTasksUntitled => _t('employeeTasksUntitled');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -5972,6 +6087,97 @@ class AppLocalizations {
           'Saved on this device — will sync when you are back online',
       'kanbanCouldNotSave': 'Could not save: {e}',
       'kanbanUpTo': 'Up to {amount}',
+      'cashDrawerTitle': 'Cash Drawer & Safe Closing',
+      'cashDrawerSystemExpected': 'System Expected Cash',
+      'cashDrawerRegisterClosed': 'REGISTER CLOSED',
+      'cashDrawerRegisterOpen': 'REGISTER OPEN',
+      'cashDrawerOpeningCash': 'Opening Cash: ₹{amount}',
+      'cashDrawerTodayReceipts': "Today's Receipts: ₹{amount}",
+      'cashDrawerPhysicalCount': 'Physical Currency Count',
+      'cashDrawerCoinsTotal': 'Coins Total (₹)',
+      'cashDrawerDenomLabel': '₹{d} Notes ×',
+      'cashDrawerCountedCash': 'Counted Physical Cash:',
+      'cashDrawerDiscrepancy': 'Discrepancy:',
+      'cashDrawerBankDeposit': 'Bank Deposit Amount (₹)',
+      'cashDrawerClosingNotes': 'Closing Remarks / Vault Notes',
+      'cashDrawerFreezing': 'Freezing...',
+      'cashDrawerFreezeClose': 'Freeze Day Closing & Lock Drawer',
+      'cashDrawerClosingRecorded': 'Day closing recorded!',
+      'cashDrawerClosingRejected': 'Day closing was rejected by the server',
+      'commissionTitle': 'My Earnings',
+      'commissionTabIncentives': 'Incentives',
+      'commissionReferrals': 'Referrals',
+      'commissionEarningsBreakdown': 'Earnings Breakdown',
+      'commissionPendingBalance': 'Pending Balance',
+      'commissionActivity': 'Activity',
+      'commissionNoCommissionsHint':
+          'Commissions will appear here when you make sales',
+      'commissionNoPayoutsYet': 'No payouts yet',
+      'commissionPayoutHistoryHint': 'Payout history will appear here',
+      'commissionPayoutHash': 'Payout #{id}',
+      'commissionRequested': 'Requested: {date}',
+      'commissionNoIncentivesYet': 'No incentives yet',
+      'commissionIncentivesHint':
+          'Special incentives and bonuses appear here',
+      'leadCreateNameLabel': 'Lead Name *',
+      'leadCreateNameHint': 'Enter full name',
+      'leadCreatePhoneHint': '10-digit mobile number',
+      'leadCreatePhoneRequired': 'Phone is required',
+      'leadCreatePhoneInvalid': 'Enter 10-digit number',
+      'leadCreateEmailOptional': 'Email (Optional)',
+      'leadCreateFromPhotoTooltip': 'Create Lead from Photo (AI)',
+      'leadCreateHeader':
+          'Add a new lead to track and follow up. Fill in what you know — phone and name are required.',
+      'leadCreateSourceLabel': 'Lead Source',
+      'leadCreateInterestedIn': 'Interested In',
+      'leadCreateNotesOptional': 'Notes (Optional)',
+      'leadCreateNotesHint': 'Any additional details about this lead...',
+      'leadCreateSuccess': 'Lead created! #{n}',
+      'leadCreateFailed': 'Failed to create lead. Please try again.',
+      'leadCreateFromPhotoSuccess': 'Lead created from photo! ID: {id}',
+      'leadCreateFromPhotoFailed': 'Failed to create lead from photo',
+      'leadCreateFromPhotoError': 'Photo lead creation failed: {e}',
+      'greetingMorning': 'Good Morning',
+      'greetingAfternoon': 'Good Afternoon',
+      'greetingEvening': 'Good Evening',
+      'employeeLabel': 'Employee',
+      'employeeDashLoadFailed': 'Could not load dashboard. Please retry.',
+      'employeeDashCheckedInToday': 'Checked in today',
+      'employeeDashCheckedInWithHours': 'Checked in today — {h}h worked',
+      'employeeDashNotCheckedInYet': 'Not checked in yet',
+      'checkInLabel': 'Check In',
+      'checkOutLabel': 'Check Out',
+      'employeeDashTasksPending': 'Tasks Pending',
+      'employeeDashOverdue': 'Overdue',
+      'employeeDashStatusIn': 'In',
+      'employeeDashStatusOut': 'Out',
+      'employeeDashHours': 'Hours',
+      'employeeDashAttendance': 'Attendance',
+      'employeeDashAnnouncements': 'Announcements',
+      'employeeDashYourWork': 'Your Work',
+      'employeeDashDayComplete': 'Day Complete',
+      'employeeDashClockedIn': 'Clocked In',
+      'employeeDashNotCheckedIn': 'Not Checked In',
+      'employeeDashPunchIn': 'In: {t}',
+      'employeeDashPunchOut': 'Out: {t}',
+      'employeeDashHoursWorked': '{h}h worked',
+      'employeeDashMyTasks': 'My Tasks',
+      'employeeDashQuickSend': 'Quick Send',
+      'employeeDashAlerts': 'Alerts',
+      'employeeDashSelfService': 'Self Service',
+      'employeeDashSelfServiceSubtitle':
+          'Advances · Helpdesk · Tax · Training · Assets',
+      'employeeDashNoRecentAnnouncements': 'No recent announcements',
+      'loadingEllipsis': 'Loading...',
+      'employeeTasksLoadFailed': 'Failed to load tasks',
+      'employeeTasksLoadFailedWith': 'Failed to load tasks: {e}',
+      'employeeTasksMarked': 'Task marked {status}',
+      'employeeTasksUpdateFailed': 'Update failed',
+      'employeeTasksUpdateFailedWith': 'Failed to update: {e}',
+      'employeeTasksNoTasksAssigned': 'No tasks assigned',
+      'employeeTasksNonePending': 'No pending tasks',
+      'employeeTasksNoneCompleted': 'No completed tasks',
+      'employeeTasksUntitled': 'Untitled Task',
     },
     'hi': {
       'navHome': 'होम',
@@ -8634,6 +8840,97 @@ class AppLocalizations {
           'इस डिवाइस पर सेव हो गया — ऑनलाइन आने पर सिंक हो जाएगा',
       'kanbanCouldNotSave': 'सेव नहीं हो सका: {e}',
       'kanbanUpTo': '{amount} तक',
+      'cashDrawerTitle': 'कैश ड्रॉअर और सेफ क्लोज़िंग',
+      'cashDrawerSystemExpected': 'सिस्टम के अनुसार अपेक्षित कैश',
+      'cashDrawerRegisterClosed': 'रजिस्टर बंद',
+      'cashDrawerRegisterOpen': 'रजिस्टर खुला',
+      'cashDrawerOpeningCash': 'ओपनिंग कैश: ₹{amount}',
+      'cashDrawerTodayReceipts': 'आज की प्राप्तियाँ: ₹{amount}',
+      'cashDrawerPhysicalCount': 'असली नोटों की गिनती',
+      'cashDrawerCoinsTotal': 'सिक्कों का कुल (₹)',
+      'cashDrawerDenomLabel': '₹{d} के नोट ×',
+      'cashDrawerCountedCash': 'गिना गया असली कैश:',
+      'cashDrawerDiscrepancy': 'अंतर:',
+      'cashDrawerBankDeposit': 'बैंक डिपॉज़िट राशि (₹)',
+      'cashDrawerClosingNotes': 'क्लोज़िंग टिप्पणी / वॉल्ट नोट्स',
+      'cashDrawerFreezing': 'फ़्रीज़ हो रहा है...',
+      'cashDrawerFreezeClose':
+          'दिन की क्लोज़िंग फ़्रीज़ करें और ड्रॉअर लॉक करें',
+      'cashDrawerClosingRecorded': 'दिन की क्लोज़िंग दर्ज हो गई!',
+      'cashDrawerClosingRejected': 'सर्वर ने दिन की क्लोज़िंग अस्वीकार कर दी',
+      'commissionTitle': 'मेरी कमाई',
+      'commissionTabIncentives': 'इंसेंटिव',
+      'commissionReferrals': 'रेफ़रल',
+      'commissionEarningsBreakdown': 'कमाई का विवरण',
+      'commissionPendingBalance': 'लंबित बैलेंस',
+      'commissionActivity': 'गतिविधि',
+      'commissionNoCommissionsHint': 'सेल होने पर कमीशन यहाँ दिखेंगे',
+      'commissionNoPayoutsYet': 'अभी तक कोई पेआउट नहीं',
+      'commissionPayoutHistoryHint': 'पेआउट इतिहास यहाँ दिखेगा',
+      'commissionPayoutHash': 'पेआउट #{id}',
+      'commissionRequested': 'अनुरोध किया: {date}',
+      'commissionNoIncentivesYet': 'अभी तक कोई इंसेंटिव नहीं',
+      'commissionIncentivesHint': 'विशेष इंसेंटिव और बोनस यहाँ दिखेंगे',
+      'leadCreateNameLabel': 'लीड का नाम *',
+      'leadCreateNameHint': 'पूरा नाम लिखें',
+      'leadCreatePhoneHint': '10 अंकों का मोबाइल नंबर',
+      'leadCreatePhoneRequired': 'फ़ोन नंबर ज़रूरी है',
+      'leadCreatePhoneInvalid': '10 अंकों का नंबर डालें',
+      'leadCreateEmailOptional': 'ईमेल (वैकल्पिक)',
+      'leadCreateFromPhotoTooltip': 'फ़ोटो से लीड बनाएं (AI)',
+      'leadCreateHeader':
+          'ट्रैक और फ़ॉलो-अप के लिए नई लीड जोड़ें। जो पता हो वह भरें — फ़ोन और नाम ज़रूरी हैं।',
+      'leadCreateSourceLabel': 'लीड सोर्स',
+      'leadCreateInterestedIn': 'किसमें रुचि है',
+      'leadCreateNotesOptional': 'नोट्स (वैकल्पिक)',
+      'leadCreateNotesHint': 'इस लीड के बारे में कोई अतिरिक्त जानकारी...',
+      'leadCreateSuccess': 'लीड बन गई! #{n}',
+      'leadCreateFailed': 'लीड नहीं बन सकी। कृपया फिर कोशिश करें।',
+      'leadCreateFromPhotoSuccess': 'फ़ोटो से लीड बन गई! ID: {id}',
+      'leadCreateFromPhotoFailed': 'फ़ोटो से लीड नहीं बन सकी',
+      'leadCreateFromPhotoError': 'फ़ोटो से लीड बनाने में विफलता: {e}',
+      'greetingMorning': 'सुप्रभात',
+      'greetingAfternoon': 'शुभ दोपहर',
+      'greetingEvening': 'शुभ संध्या',
+      'employeeLabel': 'कर्मचारी',
+      'employeeDashLoadFailed':
+          'डैशबोर्ड लोड नहीं हो सका। कृपया फिर कोशिश करें।',
+      'employeeDashCheckedInToday': 'आज चेक-इन किया',
+      'employeeDashCheckedInWithHours': 'आज चेक-इन किया — {h} घंटे काम',
+      'employeeDashNotCheckedInYet': 'अभी चेक-इन नहीं किया',
+      'checkInLabel': 'चेक-इन',
+      'checkOutLabel': 'चेक-आउट',
+      'employeeDashTasksPending': 'लंबित टास्क',
+      'employeeDashOverdue': 'समय से ज़्यादा',
+      'employeeDashStatusIn': 'इन',
+      'employeeDashStatusOut': 'आउट',
+      'employeeDashHours': 'घंटे',
+      'employeeDashAttendance': 'उपस्थिति',
+      'employeeDashAnnouncements': 'घोषणाएँ',
+      'employeeDashYourWork': 'आपका काम',
+      'employeeDashDayComplete': 'दिन पूरा',
+      'employeeDashClockedIn': 'क्लॉक इन',
+      'employeeDashNotCheckedIn': 'चेक-इन नहीं किया',
+      'employeeDashPunchIn': 'इन: {t}',
+      'employeeDashPunchOut': 'आउट: {t}',
+      'employeeDashHoursWorked': '{h} घंटे काम',
+      'employeeDashMyTasks': 'मेरे टास्क',
+      'employeeDashQuickSend': 'क्विक सेंड',
+      'employeeDashAlerts': 'अलर्ट',
+      'employeeDashSelfService': 'सेल्फ सर्विस',
+      'employeeDashSelfServiceSubtitle':
+          'एडवांस · हेल्पडेस्क · टैक्स · ट्रेनिंग · एसेट्स',
+      'employeeDashNoRecentAnnouncements': 'कोई हालिया घोषणा नहीं',
+      'loadingEllipsis': 'लोड हो रहा है...',
+      'employeeTasksLoadFailed': 'टास्क लोड नहीं हो सके',
+      'employeeTasksLoadFailedWith': 'टास्क लोड नहीं हो सके: {e}',
+      'employeeTasksMarked': 'टास्क {status} के रूप में चिह्नित',
+      'employeeTasksUpdateFailed': 'अपडेट नहीं हो सका',
+      'employeeTasksUpdateFailedWith': 'अपडेट नहीं हो सका: {e}',
+      'employeeTasksNoTasksAssigned': 'कोई टास्क नहीं सौंपा गया',
+      'employeeTasksNonePending': 'कोई लंबित टास्क नहीं',
+      'employeeTasksNoneCompleted': 'कोई पूर्ण टास्क नहीं',
+      'employeeTasksUntitled': 'बिना नाम का टास्क',
     },
   };
 }

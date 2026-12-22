@@ -115,6 +115,7 @@ class _ColonyHealthPageState extends State<ColonyHealthPage>
       child: Row(
         children: [
           IconButton(
+            tooltip: 'Back',
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(
               Icons.arrow_back_ios,
@@ -133,6 +134,7 @@ class _ColonyHealthPageState extends State<ColonyHealthPage>
             ),
           ),
           IconButton(
+            tooltip: 'Refresh colony health',
             onPressed: _fetchHealth,
             icon: const Icon(
               Icons.refresh,

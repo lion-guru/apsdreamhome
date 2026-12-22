@@ -144,6 +144,11 @@ import 'package:apsdreamhome_app_v2/presentation/pages/customer/registry_appoint
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/township_utility_detail_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/user_ai_suggestions_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/user_inquiries_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/leaderboard_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/whatsapp_templates_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/colony_health_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/rent_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/resell_properties_page.dart';
 
 /// Accessibility baseline for representative customer pages.
 /// These guidelines catch unlabeled tap targets and targets smaller than
@@ -227,6 +232,20 @@ class _FakeBookingDetailApi extends BookingDetailApi {
     'registry_status': 'pending',
     'registry_date': '2026-12-01',
     'possession_status': 'not_delivered',
+  };
+}
+
+class _FakeLeaderboardApi extends LeaderboardApi {
+  @override
+  Future<Map<String, dynamic>> snapshot(String metric) async => <String, dynamic>{
+    'snapshot_date': '2026-12-01 00:00:00',
+    'records': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'user_name': 'Test Associate',
+        'total_sales': 120000,
+        'team_size': 4,
+      },
+    ],
   };
 }
 
@@ -682,6 +701,11 @@ void main() {
     ('SellPage', const SellPage()),
     ('ServicesDirectoryPage', const ServicesDirectoryPage()),
     ('ConstructionServicesPage', const ConstructionServicesPage()),
+    ('LeaderboardPage', LeaderboardPage(api: _FakeLeaderboardApi())),
+    ('WhatsAppTemplatesPage', const WhatsAppTemplatesPage()),
+    ('ColonyHealthPage', const ColonyHealthPage()),
+    ('RentPage', const RentPage()),
+    ('ResellPropertiesPage', const ResellPropertiesPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();

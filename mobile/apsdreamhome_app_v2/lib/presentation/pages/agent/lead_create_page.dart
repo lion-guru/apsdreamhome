@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
@@ -77,6 +78,7 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context);
     setState(() => _saving = true);
 
     try {
@@ -104,7 +106,7 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
         if (lead != null) {
           AppWidgets.showSuccessSnackBar(
             context,
-            'Lead created! #${lead.leadNumber ?? lead.id}',
+            l10n.leadCreateSuccess('${lead.leadNumber ?? lead.id}'),
           );
           // Reset form
           _nameCtrl.clear();
@@ -124,19 +126,20 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
         } else {
           AppWidgets.showErrorSnackBar(
             context,
-            'Failed to create lead. Please try again.',
+            l10n.leadCreateFailed,
           );
         }
       }
     } catch (e) {
       AppLogger.error('Lead creation error', e);
-      if (mounted) AppWidgets.showErrorSnackBar(context, 'Error: $e');
+      if (mounted) AppWidgets.showErrorSnackBar(context, l10n.errorWith('$e'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
   Future<void> _createLeadFromPhoto() async {
+    final l10n = AppLocalizations.of(context);
     final picker = ImagePicker();
     final image = await picker.pickImage(
       source: ImageSource.camera,
@@ -167,7 +170,7 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
         final leadId = (data['lead_id'] ?? '').toString();
         AppWidgets.showSuccessSnackBar(
           context,
-          'Lead created from photo! ID: $leadId',
+          l10n.leadCreateFromPhotoSuccess(leadId),
         );
         Future.delayed(const Duration(seconds: 1), () {
           if (mounted) context.pop();
@@ -176,14 +179,14 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
         final err = response['error'] as String?;
         AppWidgets.showErrorSnackBar(
           context,
-          err ?? 'Failed to create lead from photo',
+          err ?? l10n.leadCreateFromPhotoFailed,
         );
       }
     } catch (e) {
       if (mounted) {
         AppWidgets.showErrorSnackBar(
           context,
-          'Photo lead creation failed: $e',
+          l10n.leadCreateFromPhotoError('$e'),
         );
       }
     } finally {
@@ -193,9 +196,10 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create Lead'),
+        title: Text(l10n.agentCrmCreateLead),
         leading: IconButton(
           onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back),
@@ -203,7 +207,7 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.camera_alt),
-            tooltip: 'Create Lead from Photo (AI)',
+            tooltip: l10n.leadCreateFromPhotoTooltip,
             onPressed: _saving ? null : _createLeadFromPhoto,
           ),
         ],
@@ -222,14 +226,14 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
                   color: AppTheme.primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.person_add, color: AppTheme.primaryColor),
-                    SizedBox(width: 12),
+                    const Icon(Icons.person_add, color: AppTheme.primaryColor),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Add a new lead to track and follow up. Fill in what you know — phone and name are required.',
-                        style: TextStyle(
+                        l10n.leadCreateHeader,
+                        style: const TextStyle(
                           color: AppTheme.primaryColor,
                           fontSize: 13,
                         ),
@@ -245,15 +249,15 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
                 controller: _nameCtrl,
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
-                  labelText: 'Lead Name *',
-                  hintText: 'Enter full name',
+                  labelText: l10n.leadCreateNameLabel,
+                  hintText: l10n.leadCreateNameHint,
                   prefixIcon: const Icon(Icons.person_outline),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+                    (v == null || v.trim().isEmpty) ? l10n.kanbanNameRequired : null,
               ),
               const SizedBox(height: 16),
 
@@ -263,8 +267,8 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
                 keyboardType: TextInputType.phone,
                 maxLength: 10,
                 decoration: InputDecoration(
-                  labelText: 'Phone Number *',
-                  hintText: '10-digit mobile number',
+                  labelText: l10n.phoneNumberRequired,
+                  hintText: l10n.leadCreatePhoneHint,
                   prefixIcon: const Icon(Icons.phone_outlined),
                   prefixText: '+91 ',
                   counterText: '',
@@ -273,8 +277,8 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
                   ),
                 ),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Phone is required';
-                  if (v.trim().length != 10) return 'Enter 10-digit number';
+                  if (v == null || v.trim().isEmpty) return l10n.leadCreatePhoneRequired;
+                  if (v.trim().length != 10) return l10n.leadCreatePhoneInvalid;
                   return null;
                 },
               ),
@@ -285,7 +289,7 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
                 controller: _emailCtrl,
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
-                  labelText: 'Email (Optional)',
+                  labelText: l10n.leadCreateEmailOptional,
                   hintText: 'email@example.com',
                   prefixIcon: const Icon(Icons.email_outlined),
                   border: OutlineInputBorder(
@@ -299,7 +303,7 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
               DropdownButtonFormField<String>(
                 initialValue: _selectedSource,
                 decoration: InputDecoration(
-                  labelText: 'Lead Source',
+                  labelText: l10n.leadCreateSourceLabel,
                   prefixIcon: const Icon(Icons.source_outlined),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -316,7 +320,7 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
               DropdownButtonFormField<String>(
                 initialValue: _selectedProperty,
                 decoration: InputDecoration(
-                  labelText: 'Interested In',
+                  labelText: l10n.leadCreateInterestedIn,
                   prefixIcon: const Icon(Icons.home_outlined),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -333,7 +337,7 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
               DropdownButtonFormField<String>(
                 initialValue: _selectedBudget,
                 decoration: InputDecoration(
-                  labelText: 'Budget Range',
+                  labelText: l10n.agentCrmBudgetRange,
                   prefixIcon: const Icon(Icons.currency_rupee_outlined),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -347,27 +351,27 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
               const SizedBox(height: 16),
 
               // Priority
-              const Text(
-                'Priority',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+              Text(
+                l10n.priorityLabel,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 8),
               SegmentedButton<String>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: 'low',
-                    label: Text('Low'),
-                    icon: Icon(Icons.arrow_downward, size: 16),
+                    label: Text(l10n.assocPriorityLow),
+                    icon: const Icon(Icons.arrow_downward, size: 16),
                   ),
                   ButtonSegment(
                     value: 'medium',
-                    label: Text('Medium'),
-                    icon: Icon(Icons.remove, size: 16),
+                    label: Text(l10n.assocPriorityMedium),
+                    icon: const Icon(Icons.remove, size: 16),
                   ),
                   ButtonSegment(
                     value: 'high',
-                    label: Text('High'),
-                    icon: Icon(Icons.arrow_upward, size: 16),
+                    label: Text(l10n.assocPriorityHigh),
+                    icon: const Icon(Icons.arrow_upward, size: 16),
                   ),
                 ],
                 selected: {_selectedPriority},
@@ -381,8 +385,8 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
                 controller: _notesCtrl,
                 maxLines: 3,
                 decoration: InputDecoration(
-                  labelText: 'Notes (Optional)',
-                  hintText: 'Any additional details about this lead...',
+                  labelText: l10n.leadCreateNotesOptional,
+                  hintText: l10n.leadCreateNotesHint,
                   alignLabelWithHint: true,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -412,9 +416,9 @@ class _LeadCreatePageState extends ConsumerState<LeadCreatePage> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text(
-                          'Create Lead',
-                          style: TextStyle(
+                      : Text(
+                          l10n.agentCrmCreateLead,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
