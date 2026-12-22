@@ -1028,6 +1028,19 @@ return [
                 'is_active', 'usage_count', 'created_by', 'created_at', 'updated_at',
             ],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'name' => ['label' => 'Template name', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'channel' => ['label' => 'Channel', 'type' => 'select', 'options' => ['push' => 'Push', 'email' => 'Email', 'sms' => 'SMS', 'whatsapp' => 'WhatsApp'], 'default' => 'push'],
+                    'subject' => ['label' => 'Subject', 'type' => 'text', 'max' => 255],
+                    'title' => ['label' => 'Title', 'type' => 'text', 'max' => 255],
+                    'body' => ['label' => 'Body', 'type' => 'textarea', 'required' => true, 'max' => 60000],
+                    'variables' => ['label' => 'Variables (JSON)', 'type' => 'textarea', 'max' => 5000],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+        ],
         'actions' => [
             'activate' => ['label' => 'Activate', 'type' => 'update', 'field' => 'is_active', 'options' => ['1' => 'Active']],
             'deactivate' => ['label' => 'Deactivate', 'type' => 'update', 'field' => 'is_active', 'options' => ['0' => 'Inactive']],
@@ -1080,6 +1093,16 @@ return [
         ],
         'detail' => [
             'columns' => ['id', 'template_name', 'document_type', 'field_definitions', 'is_active'],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'template_name' => ['label' => 'Template name', 'type' => 'text', 'required' => true, 'max' => 100],
+                    'document_type' => ['label' => 'Document type', 'type' => 'text', 'required' => true, 'max' => 50],
+                    'field_definitions' => ['label' => 'Field definitions (JSON)', 'type' => 'textarea', 'max' => 60000],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
         ],
         'actions' => [],
         'read_only_reason' => 'Field-definition editing is a structured form on the web desk.',
