@@ -1860,6 +1860,11 @@ $router->get('/employee/self-service/shift-swaps/{id}/respond', 'Employee\\Emplo
 
 // Helpdesk / Tickets
 $router->get('/employee/self-service/helpdesk', 'Employee\\EmployeeSelfServiceController@helpdesk');
+// The index view links to these and posts to them; they were missing (404).
+$router->get('/employee/self-service/helpdesk/create', 'Employee\\EmployeeSelfServiceController@helpdeskCreate');
+$router->post('/employee/self-service/helpdesk/create', 'Employee\\EmployeeSelfServiceController@helpdeskStore');
+$router->get('/employee/self-service/helpdesk/{id}', 'Employee\\EmployeeSelfServiceController@helpdeskDetail');
+$router->post('/employee/self-service/helpdesk/{id}', 'Employee\\EmployeeSelfServiceController@helpdeskDetail');
 
 
 
