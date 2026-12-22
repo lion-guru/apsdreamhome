@@ -356,7 +356,10 @@ $router->get('/user/bookings/{id}/documents', function ($id) {
     exit;
 });
 $router->get('/user/bookings/{id}/receipt', function ($id) {
-    header('Location: ' . BASE_URL . '/booking/' . (int)$id . '/receipt', true, 301);
+    // Receipts live on the plot-booking detail page; the old target
+    // (/booking/{id}/receipt) serves the legacy `bookings` table and answered
+    // "Booking not found" for every plot booking.
+    header('Location: ' . BASE_URL . '/user/bookings/' . (int)$id . '#documents', true, 301);
     exit;
 });
 
@@ -421,6 +424,10 @@ $router->get('/buy', 'Front\\PropertyController@buyProperty');
 $router->get('/sell', 'Front\\PropertyController@sellProperty');
 $router->get('/rent', 'Front\\PropertyController@rentProperty');
 $router->get('/invest', 'Front\\PropertyController@investProperty');
+
+// Rental marketplace (v1): desk-approved owner listings detail + enquiry
+$router->get('/rent/listing/{id}', 'App\\Http\\Controllers\\Front\\PropertyPageController@rentalListingDetail');
+$router->post('/rent/listing/{id}/enquire', 'App\\Http\\Controllers\\Front\\PropertyPageController@rentalListingEnquire');
 
 
 // Investment Plans (Customer)
@@ -1003,6 +1010,10 @@ $router->get('/admin/executive-briefing', 'Admin\\OpsPagesController@executiveBr
 $router->get('/admin/voice-pipeline', 'Admin\\OpsPagesController@voicePipeline');
 $router->get('/admin/image-ai', 'Admin\\OpsPagesController@imageAi');
 $router->get('/admin/rental-listings', 'Admin\\RentalListingController@index');
+$router->get('/admin/rental-listings/income', 'Admin\\RentalListingController@income');
+$router->get('/admin/rental-listings/income/export', 'Admin\\RentalListingController@incomeExport');
+$router->post('/admin/rental-listings/commission-rate', 'Admin\\RentalListingController@setCommissionRate');
+$router->get('/admin/rental-listings/payments/{id}/receipt', 'Admin\\RentalListingController@paymentReceipt');
 $router->post('/admin/rental-listings/{id}/update', 'Admin\\RentalListingController@update');
 $router->get('/admin/rental-listings/{id}/payments', 'Admin\\RentalListingController@payments');
 $router->post('/admin/rental-listings/{id}/record-payment', 'Admin\\RentalListingController@recordPayment');
@@ -1034,6 +1045,7 @@ $router->post('/user/complaints', 'Front\\UserController@createTicket');
 $router->get('/user/document-upload', 'Front\\CustomerInsightsController@documentLocker');
 $router->post('/user/document-upload', 'Front\\CustomerInsightsController@uploadDocument');
 $router->get('/user/rental-listing', 'Front\\RentalListingController@myListings');
+$router->get('/user/rental-listing/payments/{id}/receipt', 'Front\\RentalListingController@paymentReceipt');
 $router->post('/user/rental-listing/submit', 'Front\\RentalListingController@submit');
 $router->get('/associate/customer-documents', 'App\\Http\\Controllers\\Associate\\CustomerDocumentsController@index');
 $router->get('/associate/customer-documents/download/{id}', 'App\\Http\\Controllers\\Associate\\CustomerDocumentsController@download');
