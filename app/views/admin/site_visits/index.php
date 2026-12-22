@@ -95,7 +95,10 @@ $executives = $executives ?? [];
                                     <strong><?= htmlspecialchars($v['visitor_name'] ?? '') ?></strong>
                                     <br><small class="text-muted"><i class="fas fa-phone me-1"></i><?= htmlspecialchars($v['visitor_phone'] ?? '') ?></small>
                                     <?php if (!empty($v['notes'])): ?>
-                                        <br><small class="text-muted" title="<?= htmlspecialchars($v['notes'] ?? '') ?>"><?= htmlspecialchars(mb_substr($v['notes'] ?? '', 0, 50)) ?>...</small>
+                                        <br><details class="small text-muted">
+                                            <summary title="<?= htmlspecialchars($v['notes'] ?? '') ?>"><?= htmlspecialchars(mb_substr($v['notes'] ?? '', 0, 50)) ?><?= mb_strlen($v['notes'] ?? '') > 50 ? '...' : '' ?></summary>
+                                            <div class="mt-1"><?= nl2br(htmlspecialchars($v['notes'] ?? '')) ?></div>
+                                        </details>
                                     <?php endif; ?>
                                 </td>
                                 <td data-label="Date & Time">

@@ -7,6 +7,7 @@ use App\Core\Database\Database;
 use App\Services\MaintenanceBillingService;
 use App\Services\TownshipGrievanceService;
 use App\Services\EMIAutomationService;
+use App\Services\CRM\SiteVisitDispatchService;
 use PDO;
 
 /**
@@ -274,92 +275,6 @@ class MobileTownshipApiController extends BaseController
     }
 
     /**
-     * Auto-dispatch pick: least-loaded active telecaller today
-     * (site_visits assigned today, scheduled/confirmed), falling back
-     * to associates, then null (admin manual-assign queue).
-     * Returns [user_id, role] or null.
-     */
-    private function pickVisitAssignee(int $tid): ?array
-    {
-        foreach ([['telecaller', 'telecalling_executive'], ['associate']] as $roles) {
-            $placeholders = implode(',', array_fill(0, count($roles), '?'));
-            $stmt = $this->pdo->prepare(
-                "SELECT u.id, u.role, COUNT(sv.id) AS load_today
-                 FROM users u
-                 LEFT JOIN site_visits sv
-                   ON sv.assigned_to = u.id AND sv.tenant_id = ?
-                  AND DATE(sv.visit_date) = CURDATE()
-                  AND sv.status IN ('scheduled', 'confirmed')
-                 WHERE u.tenant_id = ? AND u.status = 'active' AND u.role IN ({$placeholders})
-                 GROUP BY u.id, u.role
-                 ORDER BY load_today ASC, u.id ASC LIMIT 1"
-            );
-            $stmt->execute(array_merge([$tid, $tid], $roles));
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
-            if ($row) {
-                return [(int) $row['id'], (string) $row['role']];
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Office visibility for a fresh booking: notify every active
-     * admin (the /admin/site-visits bell queue), the auto-assigned
-     * executive, and the logged-in booker. Best-effort by design —
-     * the booking itself must never fail because a notification did.
-     */
-    private function notifySiteVisit(int $tid, int $visitId, string $visitorName, string $visitDate, ?array $assignee, ?int $bookerId, ?int $leadId = null, string $visitTime = ''): void
-    {
-        // Task on assign: the executive's work queue (crm_tasks) gets
-        // a 'visit' task due on the visit date, so the reminder sweep
-        // and task lists surface it — not just the notification bell.
-        if ($assignee !== null) {
-            try {
-                $when = trim($visitDate . ' ' . $visitTime);
-                $stmt = $this->pdo->prepare(
-                    "INSERT INTO crm_tasks (tenant_id, lead_id, assigned_to, created_by, task_type, title, description, priority, status, due_date, due_time, reminder_at, created_at, updated_at)
-                     VALUES (?, ?, ?, ?, 'visit', ?, ?, 'high', 'pending', ?, ?, ?, NOW(), NOW())"
-                );
-                $stmt->execute([
-                    $tid, $leadId, $assignee[0], $assignee[0],
-                    'Conduct site visit — ' . $visitorName,
-                    'Site visit #' . $visitId . ' on ' . $visitDate . ($visitTime !== '' ? ' at ' . $visitTime : '') . '. Coordinate pickup with the visitor.',
-                    $visitDate, $visitTime !== '' ? $visitTime : null, $when !== '' ? $when : null,
-                ]);
-            } catch (\Throwable $e) {
-                error_log('site-visit task create failed: ' . $e->getMessage());
-            }
-        }
-
-        $stmt = $this->pdo->prepare(
-            "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
-             SELECT ?, u.id, 'site_visit_new', 'New site visit booked', ?, 'admin', 'high', ?, 'site_visit', '/admin/site-visits', NOW()
-             FROM users u
-             WHERE u.tenant_id = ? AND u.status = 'active' AND u.role IN ('admin', 'super_admin')"
-        );
-        $stmt->execute([$tid, $visitorName . ' booked a site visit on ' . $visitDate . '.', $visitId, $tid]);
-
-        if ($assignee !== null) {
-            [$assigneeId, $assigneeRole] = $assignee;
-            $url = $assigneeRole === 'associate' ? '/associate/site-visits' : '/employee/site-visits/calendar';
-            $stmt = $this->pdo->prepare(
-                "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
-                 VALUES (?, ?, 'site_visit_assigned', 'Site visit assigned to you', ?, 'staff', 'high', ?, 'site_visit', ?, NOW())"
-            );
-            $stmt->execute([$tid, $assigneeId, $visitorName . ' — ' . $visitDate . '. Open your site-visits queue to coordinate.', $visitId, $url]);
-        }
-
-        if ($bookerId) {
-            $stmt = $this->pdo->prepare(
-                "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
-                 VALUES (?, ?, 'site_visit_booked', 'Site visit booked', ?, 'customer', 'normal', ?, 'site_visit', '/user/site-visits', NOW())"
-            );
-            $stmt->execute([$tid, $bookerId, 'Your free site visit on ' . $visitDate . ' is scheduled. Our executive will contact you for pickup coordination.', $visitId]);
-        }
-    }
-
-    /**
      * POST /api/v2/mobile/site-visits/book
      */
     public function bookSiteVisit(): void
@@ -400,9 +315,10 @@ class MobileTownshipApiController extends BaseController
         // nobody is notified about.
         $leadId = null;
         $assignee = null;
+        $dispatch = new SiteVisitDispatchService($this->pdo);
         try {
             $leadId = $this->findLeadIdByPhone($tid, $visitorPhone);
-            $assignee = $this->pickVisitAssignee($tid);
+            $assignee = $dispatch->pickAssignee($tid);
         } catch (\Throwable $e) {
             error_log('site-visit dispatch pre-assign failed: ' . $e->getMessage());
         }
@@ -416,7 +332,7 @@ class MobileTownshipApiController extends BaseController
             $tid,
             $userId,
             $leadId,
-            $assignee[0] ?? null,
+            $assignee['user_id'] ?? null,
             $colonyId,
             $visitorName,
             $visitorPhone,
@@ -430,11 +346,7 @@ class MobileTownshipApiController extends BaseController
 
         $visitId = (int)$this->pdo->lastInsertId();
 
-        try {
-            $this->notifySiteVisit($tid, $visitId, $visitorName, $visitDate, $assignee, $userId, $leadId, $visitTime);
-        } catch (\Throwable $e) {
-            error_log('site-visit dispatch notify failed: ' . $e->getMessage());
-        }
+        $dispatchResult = $dispatch->dispatch($tid, $visitId, $visitorName, $visitDate, $assignee, $userId, $leadId, $visitTime);
 
         $this->jsonResponse([
             'success' => true,
@@ -443,7 +355,8 @@ class MobileTownshipApiController extends BaseController
             'visit_date' => $visitDate,
             'visit_time' => $visitTime,
             'pickup_confirmed' => $pickupRequired === 1,
-            'assigned' => $assignee !== null
+            'assigned' => $assignee !== null,
+            'task_id' => $dispatchResult['task_id']
         ], 201);
     }
 
