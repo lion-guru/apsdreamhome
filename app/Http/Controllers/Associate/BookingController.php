@@ -215,25 +215,43 @@ class BookingController extends BaseController
 
             // DataScope pilot #13 (2026-12-07): redundant-safe own-scope layer
             // (pb.associate_id = current associate) over the manual filter.
-            // myBookings/paymentHistory/bookingReceipt keep their deliberate
-            // "OR associate_id IS NULL" pool and are NOT layered.
+            // 2026-12-22: bookings are assigned-only - the old
+            // "OR associate_id IS NULL" pool exposed every unassigned
+            // booking's customer data to every associate.
             $emisQuery = "
-                SELECT bps.*, pb.booking_number, u.name as customer_name, pl.plot_number
+                SELECT bps.*, bps.installment_no AS installment_number,
+                       pb.booking_number,
+                       u.name AS customer_name, u.phone AS customer_phone,
+                       pl.plot_number, col.city,
+                       CONCAT(COALESCE(col.name, 'APS Township'), ' - Plot #', COALESCE(pl.plot_number, pb.plot_id, 'N/A')) AS property_title
                 FROM booking_payment_schedules bps
                 JOIN plot_bookings pb ON pb.id = bps.booking_id
                 LEFT JOIN users u ON u.id = pb.customer_id
                 JOIN plots pl ON pl.id = pb.plot_id
-                WHERE pb.associate_id = ? AND bps.due_date >= CURDATE() AND bps.status IN ('pending', 'partial')
+                LEFT JOIN colonies col ON col.id = pl.colony_id
+                WHERE pb.associate_id = ? AND bps.status IN ('pending', 'overdue', 'partial') AND bps.deleted_at IS NULL
                 ORDER BY bps.due_date ASC
             ";
             $emisParams = $params;
             $this->applyDataScope($emisQuery, $emisParams, 'plot_bookings', 'pb.associate_id');
             $emis = $db->fetchAll($emisQuery, $emisParams) ?: [];
 
+            // Stats the view expects (pending count, overdue, collected, balance).
+            $today = date('Y-m-d');
+            $stats = ['total_pending' => count($emis), 'overdue' => 0, 'collected' => 0.0, 'total_amount' => 0.0];
+            foreach ($emis as $row) {
+                if ((string)($row['due_date'] ?? '') < $today) {
+                    $stats['overdue']++;
+                }
+                $stats['collected'] += (float)($row['paid_amount'] ?? 0);
+                $stats['total_amount'] += max(0.0, (float)($row['amount'] ?? 0) - (float)($row['paid_amount'] ?? 0));
+            }
+
             $this->render('associate/emi_tracker', [
                 'page_title' => 'EMI Tracker - Associate Portal',
-                'page_description' => 'Track upcoming EMIs',
-                'emis' => $emis,
+                'page_description' => 'Track upcoming and overdue EMIs',
+                'emiData' => $emis,
+                'stats' => $stats,
             ], 'layouts/associate');
         } catch (\Throwable $e) {
             error_log('AssociateBookingController::emiTracker error: ' . $e->getMessage());
@@ -251,24 +269,30 @@ class BookingController extends BaseController
 
         try {
             $db = \App\Core\Database\Database::getInstance();
-            $tidSql = TenantContext::getId() > 1 ? " AND tenant_id = ?" : "";
-            $params = [$userId];
-            if (TenantContext::getId() > 1) $params[] = TenantContext::getId();
+            // Real money records live in booking_payment_receipts (the view
+            // reads $receipts); booking_payments is empty and was showing nothing.
+            $rcptTidSql = TenantContext::getId() > 1 ? " AND r.tenant_id = ?" : "";
+            $rcptParams = [$userId];
+            if (TenantContext::getId() > 1) $rcptParams[] = TenantContext::getId();
 
-            $payments = $db->fetchAll("
-                SELECT bp.*, pb.booking_number, u.name as customer_name, pl.plot_number
-                FROM booking_payments bp
-                JOIN plot_bookings pb ON pb.id = bp.booking_id
+            $receipts = $db->fetchAll("
+                SELECT r.*, pb.booking_number,
+                       u.name AS customer_name, u.phone AS customer_phone,
+                       pl.plot_number, col.city,
+                       CONCAT(COALESCE(col.name, 'APS Township'), ' - Plot #', COALESCE(pl.plot_number, pb.plot_id, 'N/A')) AS property_title
+                FROM booking_payment_receipts r
+                JOIN plot_bookings pb ON pb.id = r.booking_id
                 LEFT JOIN users u ON u.id = pb.customer_id
-                JOIN plots pl ON pl.id = pb.plot_id
-                WHERE (pb.associate_id = ? OR pb.associate_id IS NULL){$tidSql}
-                ORDER BY bp.payment_date DESC
-            ", $params) ?: [];
+                LEFT JOIN plots pl ON pl.id = pb.plot_id
+                LEFT JOIN colonies col ON col.id = pl.colony_id
+                WHERE pb.associate_id = ?{$rcptTidSql}
+                ORDER BY r.receipt_date DESC, r.id DESC
+            ", $rcptParams) ?: [];
 
             $this->render('associate/payment_history', [
                 'page_title' => 'Payment History - Associate Portal',
                 'page_description' => 'View payment history',
-                'payments' => $payments,
+                'receipts' => $receipts,
             ], 'layouts/associate');
         } catch (\Throwable $e) {
             error_log('AssociateBookingController::paymentHistory error: ' . $e->getMessage());
