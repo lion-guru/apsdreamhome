@@ -26,6 +26,21 @@ class RentalListingController extends AdminController
         $tidSql = $tid > 1 ? ' AND r.tenant_id = ?' : '';
         $tidParams = $tid > 1 ? [$tid] : [];
 
+        $status = strtolower(trim((string) ($_GET['status'] ?? '')));
+        $q = trim((string) ($_GET['q'] ?? ''));
+
+        $where = 'WHERE 1 = 1' . $tidSql;
+        $params = $tidParams;
+        if (in_array($status, ['pending', 'approved', 'rejected'], true)) {
+            $where .= ' AND r.status = ?';
+            $params[] = $status;
+        }
+        if ($q !== '') {
+            $where .= ' AND (r.title LIKE ? OR r.city LIKE ? OR u.name LIKE ? OR u.phone LIKE ?)';
+            $like = '%' . $q . '%';
+            array_push($params, $like, $like, $like, $like);
+        }
+
         $rows = [];
         try {
             $rows = $this->db->fetchAll(
@@ -34,11 +49,11 @@ class RentalListingController extends AdminController
                         u.name AS owner_name, u.phone AS owner_phone
                  FROM rental_listings r
                  LEFT JOIN users u ON u.id = r.owner_id
-                 WHERE 1 = 1{$tidSql}
+                 {$where}
                  ORDER BY CASE WHEN r.status = 'pending' THEN 0 WHEN r.status = 'approved' THEN 1 ELSE 2 END,
                           r.created_at DESC
                  LIMIT 100",
-                $tidParams
+                $params
             ) ?: [];
 
             $rows = $this->attachPayments($rows, $tid);
@@ -49,6 +64,8 @@ class RentalListingController extends AdminController
         return $this->render('admin/rental_listings/index', [
             'page_title' => 'Rental Listings',
             'rows' => $rows,
+            'status' => $status,
+            'q' => $q,
         ]);
     }
 

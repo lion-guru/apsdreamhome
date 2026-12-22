@@ -20,6 +20,23 @@ $typeLabels = [
         <div class="mt-2">
             <a class="btn btn-outline-primary btn-sm" href="<?= $esc($base) ?>/admin/rental-listings/income"><i class="fas fa-coins me-1"></i>Rent income</a>
         </div>
+        <form method="GET" action="<?= $esc($base) ?>/admin/rental-listings" class="row g-2 mt-1 align-items-center">
+            <div class="col-auto">
+                <select aria-label="Status" name="status" class="form-select form-select-sm">
+                    <option value="">All statuses</option>
+                    <?php foreach (['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'] as $sv => $sl): ?>
+                        <option value="<?= $sv ?>" <?= ($status ?? '') === $sv ? 'selected' : '' ?>><?= $sl ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-auto">
+                <input aria-label="Search" type="text" name="q" class="form-control form-control-sm" placeholder="Title, city, owner, phone" value="<?= $esc($q ?? '') ?>">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-search me-1"></i>Filter</button>
+                <a class="btn btn-sm btn-outline-secondary" href="<?= $esc($base) ?>/admin/rental-listings">Clear</a>
+            </div>
+        </form>
     </div>
 
     <?php if ($flashSuccess): ?>
