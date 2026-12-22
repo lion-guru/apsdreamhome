@@ -329,9 +329,18 @@ class WalletController extends BaseController
             $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ? LIMIT 1", [$userId]);
         }
 
-        // Get user's pending / overdue EMIs with rich booking & colony details
+        // Get user's pending / overdue EMIs with rich booking & colony details.
+        // Associates can also pay their clients' EMIs from their own wallet -
+        // the money is debited from the payer and recorded against them.
         $emis = [];
         try {
+            $role = (string)($_SESSION['role'] ?? '');
+            $isAssoc = in_array($role, ['associate', 'senior_associate', 'associate_team_lead', 'agent', 'senior_agent'], true);
+            $assocSql = $isAssoc
+                ? " OR pb.associate_id = ? OR pb.associate_id IN (SELECT ap.id FROM associate_profiles ap WHERE ap.user_id = ?)"
+                : "";
+            $assocParams = $isAssoc ? [$userId, $userId] : [];
+
             $emis = $this->db->fetchAll("
                 SELECT 
                     s.id,
@@ -352,11 +361,11 @@ class WalletController extends BaseController
                 JOIN plot_bookings pb ON pb.id = s.booking_id
                 LEFT JOIN colonies c ON pb.colony_id = c.id
                 LEFT JOIN plots p ON pb.plot_id = p.id
-                WHERE (pb.customer_id = ? OR pb.user_id = ?)
+                WHERE (pb.customer_id = ? OR pb.user_id = ?{$assocSql})
                   AND s.status IN ('pending', 'overdue', 'partial')
                   AND s.deleted_at IS NULL
                 ORDER BY s.due_date ASC
-            ", [$userId, $userId]);
+            ", array_merge([$userId, $userId], $assocParams));
         } catch (\Throwable $e) {
             error_log('WalletController emi fetch: ' . $e->getMessage());
         }
