@@ -321,6 +321,7 @@ import '../../presentation/pages/customer/customer_booking_detail_page.dart';
 import '../../presentation/pages/customer/customer_construction_track_page.dart';
 import '../../presentation/pages/customer/customer_snagging_page.dart';
 import '../../presentation/pages/customer/customer_transactions_page.dart';
+import '../../presentation/pages/customer/become_associate_page.dart';
 import '../../presentation/pages/customer/pmay_checker_page.dart';
 import '../../presentation/pages/customer/customer_nominee_sheet_page.dart';
 import '../../presentation/pages/customer/customer_insurance_claims_page.dart';
@@ -987,6 +988,10 @@ isDisclaimer ||
       GoRoute(
         path: '/two-factor',
         builder: (context, state) => const TwoFactorPage(),
+      ),
+      GoRoute(
+        path: '/become-associate',
+        builder: (context, state) => const BecomeAssociatePage(),
       ),
       GoRoute(
         path: '/construction-track',

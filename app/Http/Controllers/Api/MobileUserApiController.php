@@ -6395,6 +6395,28 @@ class MobileUserApiController extends BaseController
     }
 
     // ============================================================
+    // Become an Associate Partner (same service as the web flow)
+    // ============================================================
+    public function upgradeToAssociate() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { $this->jsonError('Invalid request', 400); return; }
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+            if (($input['accept_terms'] ?? null) !== true) {
+                $this->jsonError('Terms confirmation required', 400);
+                return;
+            }
+            $service = new \App\Services\AssociateUpgradeService($this->db);
+            $result = $service->upgrade($userId);
+            $this->jsonResponse($result, ($result['success'] ?? false) ? 200 : 400);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Upgrade To Associate');
+        }
+    }
+
+    // ============================================================
     // Announcements
     // ============================================================
     public function getAnnouncements() {

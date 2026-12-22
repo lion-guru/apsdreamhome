@@ -224,71 +224,30 @@ class ReferralController extends BaseController
         }
 
         try {
-            $this->db->beginTransaction();
+            // Shared with the mobile app: role change, associate profile and
+            // the Rs.500 welcome bonus live in AssociateUpgradeService.
+            $upgrade = new \App\Services\AssociateUpgradeService($this->db);
+            $result = $upgrade->upgrade($userId);
 
-            // 1. Update user role
-            $this->db->prepare("UPDATE users SET role = 'associate', mlm_rank = 'associate', updated_at = NOW() WHERE id = ?")
-                ->execute([$userId]);
-
-            // 2. Ensure associate profile
-            $stmt = $this->db->prepare("SELECT id FROM associate_profiles WHERE user_id = ? LIMIT 1");
-            $stmt->execute([$userId]);
-            $existing = $stmt->fetch();
-
-            $service = new ReferralService();
-            $refCode = $service->getReferralCode($userId) ?: ('AP-' . str_pad((string)$userId, 5, '0', STR_PAD_LEFT));
-
-            if (!$existing) {
-                $this->db->prepare("
-                    INSERT INTO associate_profiles 
-                    (tenant_id, user_id, referral_code, level, status, created_at, updated_at)
-                    VALUES (1, ?, ?, 'associate', 'active', NOW(), NOW())
-                ")->execute([$userId, $refCode]);
-            } else {
-                $this->db->prepare("UPDATE associate_profiles SET status = 'active', updated_at = NOW() WHERE user_id = ?")
-                    ->execute([$userId]);
-            }
-
-            // NOTE (S460): the Rs.500 welcome bonus is credited AFTER the
-            // commit, on purpose.
-            //
-            // WalletService::credit() opens its OWN transaction, and a nested
-            // one raises "There is already an active transaction" - which the
-            // surrounding catch swallowed into a log line.  The bonus was
-            // therefore NEVER credited, while the success message below
-            // cheerfully claimed it had been.
-            $this->db->commit();
-
-            $bonusCredited = false;
-            try {
-                $walletService = new \App\Services\WalletService();
-                $walletService->credit(
-                    $userId,
-                    500.0,
-                    'bonus',
-                    'Welcome bonus on upgrading to Official Associate Partner',
-                    $userId,
-                    'user'
-                );
-                $bonusCredited = true;
-            } catch (\Throwable $wEx) {
-                error_log("upgradeToAssociate: Wallet bonus credit FAILED: " . $wEx->getMessage());
+            if (!($result['success'] ?? false)) {
+                if ($this->isAjax()) {
+                    return $this->json(['success' => false, 'error' => $result['message'] ?? 'Upgrade failed'], 500);
+                }
+                $this->setFlash('error', 'एसोसिएट अपग्रेड विफल रहा: ' . ($result['message'] ?? ''));
+                return $this->redirect('/user/referral');
             }
 
             // Update active session roles
             $_SESSION['user_role'] = 'associate';
             $_SESSION['role'] = 'associate';
 
-            $message = $bonusCredited
-                ? 'बधाई हो! आप APS Dream Homes के आधिकारिक एसोसिएट पार्टनर बन चुके हैं। ₹500 वेलकम बोनस आपके वॉलेट में जमा कर दिया गया है।'
-                : 'बधाई हो! आप APS Dream Homes के आधिकारिक एसोसिएट पार्टनर बन चुके हैं। वेलकम बोनस जमा नहीं हो सका - कृपया सहायता से संपर्क करें।';
-
+            $message = (string)($result['message'] ?? '');
             if ($this->isAjax()) {
                 return $this->json([
-                    'success'       => true,
-                    'message'       => $message,
-                    'bonus_credited' => $bonusCredited,
-                    'redirect_url'  => BASE_URL . '/associate/dashboard',
+                    'success'        => true,
+                    'message'        => $message,
+                    'bonus_credited' => (bool)($result['bonus_credited'] ?? false),
+                    'redirect_url'   => BASE_URL . '/associate/dashboard',
                 ]);
             }
 
