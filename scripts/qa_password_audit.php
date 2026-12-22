@@ -9,13 +9,21 @@
  * Usage:
  *   php scripts/qa_password_audit.php            # report only
  *   php scripts/qa_password_audit.php --strict   # exit 1 if any risk remains
+ *   php scripts/qa_password_audit.php --rotate             # dry-run: who would rotate
+ *   php scripts/qa_password_audit.php --rotate --execute   # apply (owner order)
+ *
+ * With --execute the new passwords are written ONCE to a gitignored file under
+ * storage/app/ and never printed - the owner must move them into the registry.
  *
  * The QA password is read from docs/ai-team/QA_ACCOUNTS.md (or QA_PASSWORD env)
  * exactly like the API test harnesses do.
  */
 
 $root = dirname(__DIR__);
-$strict = in_array('--strict', $argv ?? [], true);
+$args = $argv ?? [];
+$strict = in_array('--strict', $args, true);
+$rotate = in_array('--rotate', $args, true);
+$execute = in_array('--execute', $args, true);
 
 $password = getenv('QA_PASSWORD') ?: '';
 if ($password === '') {
@@ -77,6 +85,48 @@ foreach ($no2fa as $row) {
     printf("  - %s (%s)\n", $row['email'], $row['role']);
 }
 echo "\nRead-only audit - nothing was changed. Rotate via the QA registry checklist when the owner runs it.\n";
+
+if ($rotate) {
+    if (!$sharing) {
+        echo "Nothing to rotate.\n";
+        exit(0);
+    }
+    if (!$execute) {
+        echo "\nDRY RUN - would rotate " . count($sharing) . " accounts (pass --execute to apply):\n";
+        foreach ($sharing as $row) echo '  - ' . $row['email'] . "\n";
+        exit(0);
+    }
+    $hasChangedAt = false;
+    try {
+        $hasChangedAt = (bool)$pdo->query("SHOW COLUMNS FROM users LIKE 'password_changed_at'")->fetch();
+    } catch (\Throwable $e) {
+    }
+    $sql = $hasChangedAt
+        ? 'UPDATE users SET password = ?, password_changed_at = NOW() WHERE id = ?'
+        : 'UPDATE users SET password = ? WHERE id = ?';
+    $update = $pdo->prepare($sql);
+    $out = [];
+    $pdo->beginTransaction();
+    try {
+        foreach ($sharing as $row) {
+            // Strong random password, shown ONCE in the gitignored file below.
+            $new = 'Aps@' . bin2hex(random_bytes(5)) . random_int(10, 99);
+            $update->execute([password_hash($new, PASSWORD_DEFAULT), $row['id']]);
+            $out[] = $row['email'] . ' (' . $row['role'] . ') => ' . $new;
+        }
+        $pdo->commit();
+    } catch (\Throwable $e) {
+        $pdo->rollBack();
+        fwrite(STDERR, 'Rotation failed, rolled back: ' . $e->getMessage() . "\n");
+        exit(1);
+    }
+    $dir = $root . '/storage/app';
+    if (!is_dir($dir)) mkdir($dir, 0775, true);
+    $file = $dir . '/qa_passwords_rotated_' . date('Ymd_His') . '.txt';
+    file_put_contents($file, implode("\n", $out) . "\n");
+    echo "\nRotated " . count($out) . " accounts. New passwords are in {$file} (gitignored) - move them into the registry, then delete the file.\n";
+    exit(0);
+}
 
 if ($strict && ($sharing || $no2fa)) {
     exit(1);
