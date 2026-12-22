@@ -69,12 +69,31 @@ class CommissionController extends BaseController
                 ORDER BY commission_type, status
             ", $params) ?: [];
 
-            // Recent commissions
+            // Recent commissions (property label joined for the table)
             $recent = $db->fetchAll("
-                SELECT * FROM mlm_commission_ledger
-                WHERE beneficiary_user_id = ?{$tidSql}
-                ORDER BY created_at DESC LIMIT 20
+                SELECT l.*, CONCAT(COALESCE(c.name, 'APS Township'), ' - Plot #', COALESCE(p.plot_number, pb.plot_id, 'N/A')) AS property
+                FROM mlm_commission_ledger l
+                LEFT JOIN plot_bookings pb ON pb.id = l.booking_id
+                LEFT JOIN plots p ON p.id = pb.plot_id
+                LEFT JOIN colonies c ON c.id = p.colony_id
+                WHERE l.beneficiary_user_id = ?" . (TenantContext::getId() > 1 ? " AND l.tenant_id = ?" : "") . "
+                ORDER BY l.created_at DESC LIMIT 20
             ", $params) ?: [];
+
+            // Per-type breakdown for the view (one row per type)
+            $breakdown = [];
+            foreach ($byType as $bRow) {
+                $t = (string)($bRow['commission_type'] ?? 'other');
+                if (!isset($breakdown[$t])) {
+                    $breakdown[$t] = ['commission_type' => $t, 'count' => 0, 'total_amount' => 0.0, 'paid_amount' => 0.0];
+                }
+                $breakdown[$t]['count'] += (int)($bRow['count'] ?? 0);
+                $breakdown[$t]['total_amount'] += (float)($bRow['total'] ?? 0);
+                if (($bRow['status'] ?? '') === 'paid') {
+                    $breakdown[$t]['paid_amount'] += (float)($bRow['total'] ?? 0);
+                }
+            }
+            $breakdown = array_values($breakdown);
 
             // Monthly trend (last 12 months)
             $monthly = $db->fetchAll("
@@ -115,6 +134,11 @@ class CommissionController extends BaseController
                 'recent' => $recent,
                 'monthly' => $monthly,
                 'projection' => $projection,
+                // Keys the view actually reads.
+                'commissions' => $recent,
+                'total_earned' => (float)($summary['approved'] ?? 0) + (float)($summary['paid'] ?? 0),
+                'total_pending' => (float)($summary['pending'] ?? 0),
+                'breakdown' => $breakdown,
             ], 'layouts/associate');
         } catch (\Throwable $e) {
             error_log('AssociateCommissionController error: ' . $e->getMessage());
