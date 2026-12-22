@@ -9,6 +9,29 @@ class TownshipHorticultureService
 {
     private PDO $db;
 
+    /**
+     * Tenant predicate (tenant_id rollout): a real tenant is always scoped,
+     * the company tenant (1) keeps its all-rows view - the app-wide convention.
+     *
+     * @return array{0: string, 1: array<int, mixed>}
+     */
+    private function tenantWhere(string $alias = ''): array
+    {
+        $tid = 0;
+        if (class_exists('\App\Core\Middleware\TenantContext')) {
+            try {
+                $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            } catch (\Throwable $e) {
+                $tid = 0;
+            }
+        }
+        if ($tid <= 1) {
+            return ['', []];
+        }
+        $prefix = $alias !== '' ? $alias . '.' : '';
+        return [" AND {$prefix}tenant_id = ?", [$tid]];
+    }
+
     public function __construct(?PDO $db = null)
     {
         $this->db = $db ?: Database::getInstance()->getConnection();
@@ -20,6 +43,7 @@ class TownshipHorticultureService
         $this->db->exec("
             CREATE TABLE IF NOT EXISTS township_horticulture_logs (
                 id INT AUTO_INCREMENT PRIMARY KEY,
+                tenant_id INT UNSIGNED NOT NULL DEFAULT 1,
                 colony_id INT NOT NULL,
                 census_date DATE NOT NULL,
                 park_name VARCHAR(100) DEFAULT 'Central Amrit Sarovar Park',
@@ -35,7 +59,8 @@ class TownshipHorticultureService
                 supervisor_contact VARCHAR(20) NULL,
                 remarks TEXT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                INDEX idx_colony_horticulture (colony_id, census_date)
+                INDEX idx_colony_horticulture (colony_id, census_date),
+                INDEX idx_tenant (tenant_id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
         ");
     }
@@ -69,15 +94,19 @@ class TownshipHorticultureService
         $supervisorContact = trim($data['supervisor_contact'] ?? '');
         $remarks = trim($data['remarks'] ?? '');
 
+        $tenantParams = $this->tenantWhere()[1];
+        $tenantId = $tenantParams !== [] ? (int)$tenantParams[0] : 1;
+
         $stmt = $this->db->prepare("
             INSERT INTO township_horticulture_logs (
-                colony_id, census_date, park_name, green_area_sqft, trees_planted_count,
+                tenant_id, colony_id, census_date, park_name, green_area_sqft, trees_planted_count,
                 tree_species_summary, survival_rate_pct, watering_method, fertilizer_used_kg,
                 gardener_headcount, maintenance_tasks, horticulture_supervisor, supervisor_contact, remarks
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
 
         $stmt->execute([
+            $tenantId,
             $colonyId, $censusDate, $parkName, $greenAreaSqft, $treesCount,
             $speciesSummary, $survivalRate, $wateringMethod, $fertilizerKg,
             $gardenerCount, $tasks, $supervisor, $supervisorContact, $remarks
@@ -92,6 +121,7 @@ class TownshipHorticultureService
 
     public function getGreenSummary(): array
     {
+        [$tSql, $tParams] = $this->tenantWhere();
         $stmt = $this->db->prepare("
             SELECT 
                 COUNT(*) as total_parks_audited,
@@ -100,8 +130,9 @@ class TownshipHorticultureService
                 COALESCE(AVG(survival_rate_pct), 0) as avg_survival_rate,
                 COALESCE(SUM(gardener_headcount), 0) as total_gardeners
             FROM township_horticulture_logs
+            WHERE 1=1{$tSql}
         ");
-        $stmt->execute();
+        $stmt->execute($tParams);
         $summary = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
         $summary['total_trees_planted'] = (int)($summary['total_trees_planted'] ?? 0);
@@ -114,14 +145,16 @@ class TownshipHorticultureService
 
     public function getLogs(?int $colonyId = null, int $limit = 50): array
     {
+        [$tSql, $tParams] = $this->tenantWhere('h');
         $sql = "
             SELECT h.*, c.name as colony_name 
             FROM township_horticulture_logs h
             LEFT JOIN colonies c ON h.colony_id = c.id
+            WHERE 1=1{$tSql}
         ";
-        $params = [];
+        $params = array_merge([], $tParams);
         if ($colonyId && $colonyId > 0) {
-            $sql .= " WHERE h.colony_id = ? ";
+            $sql .= " AND h.colony_id = ? ";
             $params[] = $colonyId;
         }
         $sql .= " ORDER BY h.census_date DESC, h.id DESC LIMIT " . (int)$limit;

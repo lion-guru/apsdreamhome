@@ -12,6 +12,29 @@ class TownshipRwhService
 {
     private Database $db;
 
+    /**
+     * Tenant predicate (tenant_id rollout): a real tenant is always scoped,
+     * the company tenant (1) keeps its all-rows view - the app-wide convention.
+     *
+     * @return array{0: string, 1: array<int, mixed>}
+     */
+    private function tenantWhere(string $alias = ''): array
+    {
+        $tid = 0;
+        if (class_exists('\App\Core\Middleware\TenantContext')) {
+            try {
+                $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            } catch (\Throwable $e) {
+                $tid = 0;
+            }
+        }
+        if ($tid <= 1) {
+            return ['', []];
+        }
+        $prefix = $alias !== '' ? $alias . '.' : '';
+        return [" AND {$prefix}tenant_id = ?", [$tid]];
+    }
+
     public function __construct()
     {
         $this->db = Database::getInstance();
@@ -56,12 +79,16 @@ class TownshipRwhService
         }
 
         try {
+            $tenantParams = $this->tenantWhere()[1];
+            $tenantId = $tenantParams !== [] ? (int)$tenantParams[0] : 1;
+
             $stmt = $this->db->prepare("
                 INSERT INTO township_rwh_logs
-                (colony_id, audit_date, pit_identifier, recharge_type, catchment_area_sqft, filtration_media_status, desilting_chambers_cleared, recharge_capacity_kl, water_table_depth_ft, monsoon_readiness_score, up_groundwater_noc_status, environmental_officer_name, officer_contact, maintenance_actions_done, remarks)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (tenant_id, colony_id, audit_date, pit_identifier, recharge_type, catchment_area_sqft, filtration_media_status, desilting_chambers_cleared, recharge_capacity_kl, water_table_depth_ft, monsoon_readiness_score, up_groundwater_noc_status, environmental_officer_name, officer_contact, maintenance_actions_done, remarks)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ");
             $stmt->execute([
+                $tenantId,
                 $colonyId, $auditDate, $pitId, $rechargeType, $catchmentArea, $filtrationMedia, $desiltingCleared, $rechargeCapacity, $waterTableDepth, $readiness, $nocStatus, $officer, $contact, $maintenance, $remarks
             ]);
 
@@ -83,14 +110,16 @@ class TownshipRwhService
     public function getLogs(?int $colonyId = null, int $limit = 50): array
     {
         try {
+            [$tSql, $tParams] = $this->tenantWhere('l');
             $sql = "
                 SELECT l.*, c.name AS colony_name
                 FROM township_rwh_logs l
                 JOIN colonies c ON l.colony_id = c.id
+                WHERE 1=1{$tSql}
             ";
-            $params = [];
+            $params = array_merge([], $tParams);
             if ($colonyId) {
-                $sql .= " WHERE l.colony_id = ?";
+                $sql .= " AND l.colony_id = ?";
                 $params[] = $colonyId;
             }
             $sql .= " ORDER BY l.audit_date DESC, l.id DESC LIMIT ?";
@@ -112,6 +141,7 @@ class TownshipRwhService
     {
         try {
             $today = date('Y-m-d');
+            [$tSql, $tParams] = $this->tenantWhere();
             $row = $this->db->fetchOne("
                 SELECT 
                     COUNT(*) as total_pits_audited,
@@ -119,8 +149,8 @@ class TownshipRwhService
                     COALESCE(SUM(catchment_area_sqft), 0) as total_catchment_sqft,
                     COUNT(CASE WHEN monsoon_readiness_score = 'optimal_ready' THEN 1 END) as ready_pits
                 FROM township_rwh_logs
-                WHERE audit_date = ?
-            ", [$today]);
+                WHERE audit_date = ?{$tSql}
+            ", array_merge([$today], $tParams));
 
             return [
                 'total_pits_audited' => (int)($row['total_pits_audited'] ?? 0),
@@ -145,13 +175,14 @@ class TownshipRwhService
     public function getLogById(int $id): ?array
     {
         try {
+            [$tSql, $tParams] = $this->tenantWhere('l');
             return $this->db->fetchOne("
                 SELECT l.*, c.name as colony_name, c.district_id, d.name as district_name
                 FROM township_rwh_logs l
                 JOIN colonies c ON l.colony_id = c.id
                 LEFT JOIN districts d ON c.district_id = d.id
-                WHERE l.id = ?
-            ", [$id]) ?: null;
+                WHERE l.id = ?{$tSql}
+            ", array_merge([$id], $tParams)) ?: null;
         } catch (\Throwable $e) {
             return null;
         }

@@ -10,6 +10,29 @@ class TownshipFireSafetyService
 {
     protected Database $db;
 
+    /**
+     * Tenant predicate (tenant_id rollout): a real tenant is always scoped,
+     * the company tenant (1) keeps its all-rows view - the app-wide convention.
+     *
+     * @return array{0: string, 1: array<int, mixed>}
+     */
+    private function tenantWhere(string $alias = ''): array
+    {
+        $tid = 0;
+        if (class_exists('\App\Core\Middleware\TenantContext')) {
+            try {
+                $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            } catch (\Throwable $e) {
+                $tid = 0;
+            }
+        }
+        if ($tid <= 1) {
+            return ['', []];
+        }
+        $prefix = $alias !== '' ? $alias . '.' : '';
+        return [" AND {$prefix}tenant_id = ?", [$tid]];
+    }
+
     public function __construct()
     {
         $this->db = Database::getInstance();
@@ -68,12 +91,16 @@ class TownshipFireSafetyService
         $valveHealthPct = ($valvesTested > 0) ? round(($valvesHealthy / $valvesTested) * 100, 2) : 100.00;
 
         try {
+            $tenantParams = $this->tenantWhere()[1];
+            $tenantId = $tenantParams !== [] ? (int)$tenantParams[0] : 1;
+
             $stmt = $this->db->prepare("
                 INSERT INTO township_fire_safety_logs
-                (colony_id, inspection_date, fire_zone_identifier, static_line_pressure_bar, jockey_pump_status, main_electric_pump_status, diesel_engine_backup_status, fire_water_storage_kl, hydrant_valves_tested, hydrant_valves_healthy, hose_boxes_equipped, extinguishers_checked, fire_drill_conducted, up_fire_noc_status, noc_certificate_number, noc_expiry_date, fire_officer_name, fire_officer_contact, defects_observed, remarks)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (tenant_id, colony_id, inspection_date, fire_zone_identifier, static_line_pressure_bar, jockey_pump_status, main_electric_pump_status, diesel_engine_backup_status, fire_water_storage_kl, hydrant_valves_tested, hydrant_valves_healthy, hose_boxes_equipped, extinguishers_checked, fire_drill_conducted, up_fire_noc_status, noc_certificate_number, noc_expiry_date, fire_officer_name, fire_officer_contact, defects_observed, remarks)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ");
             $stmt->execute([
+                $tenantId,
                 $colonyId, $inspectionDate, $fireZone, $pressureBar,
                 $jockeyPump, $electricPump, $dieselPump, $fireStorageKl,
                 $valvesTested, $valvesHealthy, $hoseBoxes, $extinguishers,
@@ -100,14 +127,16 @@ class TownshipFireSafetyService
     public function getLogs(?int $colonyId = null, int $limit = 50): array
     {
         try {
+            [$tSql, $tParams] = $this->tenantWhere('l');
             $sql = "
                 SELECT l.*, c.name AS colony_name
                 FROM township_fire_safety_logs l
                 JOIN colonies c ON l.colony_id = c.id
+                WHERE 1=1{$tSql}
             ";
-            $params = [];
+            $params = array_merge([], $tParams);
             if ($colonyId) {
-                $sql .= " WHERE l.colony_id = ?";
+                $sql .= " AND l.colony_id = ?";
                 $params[] = $colonyId;
             }
             $sql .= " ORDER BY l.inspection_date DESC, l.id DESC LIMIT ?";
@@ -129,6 +158,7 @@ class TownshipFireSafetyService
     {
         try {
             $today = date('Y-m-d');
+            [$tSql, $tParams] = $this->tenantWhere();
             $sql = "
                 SELECT 
                     COUNT(*) as total_inspections,
@@ -137,9 +167,9 @@ class TownshipFireSafetyService
                     COALESCE(SUM(hydrant_valves_healthy), 0) as total_valves_healthy,
                     COUNT(CASE WHEN up_fire_noc_status = 'valid_compliant' THEN 1 END) as compliant_zones
                 FROM township_fire_safety_logs
-                WHERE inspection_date = ?
+                WHERE inspection_date = ?{$tSql}
             ";
-            $params = [$today];
+            $params = array_merge([$today], $tParams);
             if ($colonyId) {
                 $sql .= " AND colony_id = ?";
                 $params[] = $colonyId;
@@ -172,12 +202,13 @@ class TownshipFireSafetyService
     public function getLogById(int $id): ?array
     {
         try {
+            [$tSql, $tParams] = $this->tenantWhere('l');
             return $this->db->fetchOne("
                 SELECT l.*, c.name AS colony_name, c.address AS colony_address
                 FROM township_fire_safety_logs l
                 JOIN colonies c ON l.colony_id = c.id
-                WHERE l.id = ?
-            ", [$id]) ?: null;
+                WHERE l.id = ?{$tSql}
+            ", array_merge([$id], $tParams)) ?: null;
         } catch (\Throwable $e) {
             error_log("TownshipFireSafetyService::getLogById error: " . $e->getMessage());
             return null;

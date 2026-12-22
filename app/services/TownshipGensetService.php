@@ -9,6 +9,29 @@ class TownshipGensetService
 {
     private PDO $db;
 
+    /**
+     * Tenant predicate (tenant_id rollout): a real tenant is always scoped,
+     * the company tenant (1) keeps its all-rows view - the app-wide convention.
+     *
+     * @return array{0: string, 1: array<int, mixed>}
+     */
+    private function tenantWhere(string $alias = ''): array
+    {
+        $tid = 0;
+        if (class_exists('\App\Core\Middleware\TenantContext')) {
+            try {
+                $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            } catch (\Throwable $e) {
+                $tid = 0;
+            }
+        }
+        if ($tid <= 1) {
+            return ['', []];
+        }
+        $prefix = $alias !== '' ? $alias . '.' : '';
+        return [" AND {$prefix}tenant_id = ?", [$tid]];
+    }
+
     public function __construct(?PDO $db = null)
     {
         $this->db = $db ?: Database::getInstance()->getConnection();
@@ -20,6 +43,7 @@ class TownshipGensetService
         $this->db->exec("
             CREATE TABLE IF NOT EXISTS township_genset_logs (
                 id INT AUTO_INCREMENT PRIMARY KEY,
+                tenant_id INT UNSIGNED NOT NULL DEFAULT 1,
                 colony_id INT NOT NULL,
                 log_date DATE NOT NULL,
                 genset_number VARCHAR(50) DEFAULT 'Central DG Set #1 (125 kVA)',
@@ -40,7 +64,8 @@ class TownshipGensetService
                 remarks TEXT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                INDEX idx_colony_genset_date (colony_id, log_date)
+                INDEX idx_colony_genset_date (colony_id, log_date),
+                INDEX idx_tenant (tenant_id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
         ");
     }
@@ -92,16 +117,20 @@ class TownshipGensetService
         $mechanicalStatus = $data['mechanical_status'] ?? 'optimal';
         $remarks = trim($data['remarks'] ?? '');
 
+        $tenantParams = $this->tenantWhere()[1];
+        $tenantId = $tenantParams !== [] ? (int)$tenantParams[0] : 1;
+
         $stmt = $this->db->prepare("
             INSERT INTO township_genset_logs (
-                colony_id, log_date, genset_number, start_time, stop_time,
+                tenant_id, colony_id, log_date, genset_number, start_time, stop_time,
                 run_hours, diesel_consumed_litres, diesel_added_litres, diesel_closing_stock_litres,
                 power_generated_kwh, fuel_efficiency_kwh_per_litre, diesel_rate_per_litre, diesel_expense_inr,
                 outage_reason, operator_name, operator_phone, mechanical_status, remarks
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
 
         $stmt->execute([
+            $tenantId,
             $colonyId, $logDate, $gensetNumber, $startTime, $stopTime,
             $runHours, $dieselConsumed, $dieselAdded, $closingStock,
             $powerGenerated, $efficiency, $dieselRate, $dieselExpense,
@@ -123,6 +152,7 @@ class TownshipGensetService
     public function getTodaySummary(): array
     {
         $today = date('Y-m-d');
+        [$tSql, $tParams] = $this->tenantWhere();
         $stmt = $this->db->prepare("
             SELECT 
                 COUNT(*) as total_runs,
@@ -133,9 +163,9 @@ class TownshipGensetService
                 COALESCE(AVG(fuel_efficiency_kwh_per_litre), 0) as avg_efficiency,
                 SUM(CASE WHEN mechanical_status != 'optimal' THEN 1 ELSE 0 END) as alerts_count
             FROM township_genset_logs
-            WHERE log_date = ?
+            WHERE log_date = ?{$tSql}
         ");
-        $stmt->execute([$today]);
+        $stmt->execute(array_merge([$today], $tParams));
         $summary = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
         $summary['total_run_hours'] = round((float)($summary['total_run_hours'] ?? 0), 1);
@@ -149,14 +179,16 @@ class TownshipGensetService
 
     public function getLogs(?int $colonyId = null, int $limit = 50): array
     {
+        [$tSql, $tParams] = $this->tenantWhere('g');
         $sql = "
             SELECT g.*, c.name as colony_name 
             FROM township_genset_logs g
             LEFT JOIN colonies c ON g.colony_id = c.id
+            WHERE 1=1{$tSql}
         ";
-        $params = [];
+        $params = array_merge([], $tParams);
         if ($colonyId && $colonyId > 0) {
-            $sql .= " WHERE g.colony_id = ? ";
+            $sql .= " AND g.colony_id = ? ";
             $params[] = $colonyId;
         }
         $sql .= " ORDER BY g.log_date DESC, g.id DESC LIMIT " . (int)$limit;
@@ -168,13 +200,14 @@ class TownshipGensetService
 
     public function getLogById(int $id): ?array
     {
+        [$tSql, $tParams] = $this->tenantWhere('g');
         $stmt = $this->db->prepare("
             SELECT g.*, c.name as colony_name 
             FROM township_genset_logs g
             LEFT JOIN colonies c ON g.colony_id = c.id
-            WHERE g.id = ?
+            WHERE g.id = ?{$tSql}
         ");
-        $stmt->execute([$id]);
+        $stmt->execute(array_merge([$id], $tParams));
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ?: null;
     }

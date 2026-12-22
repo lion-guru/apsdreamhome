@@ -10,6 +10,29 @@ class TownshipStpService
 {
     protected Database $db;
 
+    /**
+     * Tenant predicate (tenant_id rollout): a real tenant is always scoped,
+     * the company tenant (1) keeps its all-rows view - the app-wide convention.
+     *
+     * @return array{0: string, 1: array<int, mixed>}
+     */
+    private function tenantWhere(string $alias = ''): array
+    {
+        $tid = 0;
+        if (class_exists('\App\Core\Middleware\TenantContext')) {
+            try {
+                $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            } catch (\Throwable $e) {
+                $tid = 0;
+            }
+        }
+        if ($tid <= 1) {
+            return ['', []];
+        }
+        $prefix = $alias !== '' ? $alias . '.' : '';
+        return [" AND {$prefix}tenant_id = ?", [$tid]];
+    }
+
     public function __construct()
     {
         $this->db = Database::getInstance();
@@ -74,12 +97,16 @@ class TownshipStpService
         }
 
         try {
+            $tenantParams = $this->tenantWhere()[1];
+            $tenantId = $tenantParams !== [] ? (int)$tenantParams[0] : 1;
+
             $stmt = $this->db->prepare("
                 INSERT INTO township_stp_logs
-                (colony_id, log_date, stp_plant_code, raw_sewage_inflow_kl, treated_water_output_kl, inlet_bod_mg_l, outlet_bod_mg_l, inlet_cod_mg_l, outlet_cod_mg_l, outlet_tss_mg_l, outlet_ph, chlorine_dosing_ppm, aeration_blower_hours, water_reuse_purpose, sludge_cake_disposed_kg, uppcb_compliance_status, operator_name, operator_phone, remarks)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (tenant_id, colony_id, log_date, stp_plant_code, raw_sewage_inflow_kl, treated_water_output_kl, inlet_bod_mg_l, outlet_bod_mg_l, inlet_cod_mg_l, outlet_cod_mg_l, outlet_tss_mg_l, outlet_ph, chlorine_dosing_ppm, aeration_blower_hours, water_reuse_purpose, sludge_cake_disposed_kg, uppcb_compliance_status, operator_name, operator_phone, remarks)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ");
             $stmt->execute([
+                $tenantId,
                 $colonyId, $logDate, $plantCode, $rawInflow, $treatedOutput,
                 $inletBod, $outletBod, $inletCod, $outletCod, $outletTss, $outletPh,
                 $chlorine, $blowerHours, $reusePurpose, $sludgeCake, $complianceStatus,
@@ -105,14 +132,16 @@ class TownshipStpService
     public function getLogs(?int $colonyId = null, int $limit = 50): array
     {
         try {
+            [$tSql, $tParams] = $this->tenantWhere('l');
             $sql = "
                 SELECT l.*, c.name AS colony_name
                 FROM township_stp_logs l
                 JOIN colonies c ON l.colony_id = c.id
+                WHERE 1=1{$tSql}
             ";
-            $params = [];
+            $params = array_merge([], $tParams);
             if ($colonyId) {
-                $sql .= " WHERE l.colony_id = ?";
+                $sql .= " AND l.colony_id = ?";
                 $params[] = $colonyId;
             }
             $sql .= " ORDER BY l.log_date DESC, l.id DESC LIMIT ?";
@@ -134,6 +163,7 @@ class TownshipStpService
     {
         try {
             $today = date('Y-m-d');
+            [$tSql, $tParams] = $this->tenantWhere();
             $sql = "
                 SELECT 
                     COUNT(*) as total_runs,
@@ -142,9 +172,9 @@ class TownshipStpService
                     COUNT(CASE WHEN uppcb_compliance_status = 'fully_compliant' THEN 1 END) as compliant_runs,
                     COALESCE(AVG(outlet_bod_mg_l), 0) as avg_outlet_bod
                 FROM township_stp_logs
-                WHERE log_date = ?
+                WHERE log_date = ?{$tSql}
             ";
-            $params = [$today];
+            $params = array_merge([$today], $tParams);
             if ($colonyId) {
                 $sql .= " AND colony_id = ?";
                 $params[] = $colonyId;
@@ -177,12 +207,13 @@ class TownshipStpService
     public function getLogById(int $id): ?array
     {
         try {
+            [$tSql, $tParams] = $this->tenantWhere('l');
             return $this->db->fetchOne("
                 SELECT l.*, c.name AS colony_name, c.address AS colony_address
                 FROM township_stp_logs l
                 JOIN colonies c ON l.colony_id = c.id
-                WHERE l.id = ?
-            ", [$id]) ?: null;
+                WHERE l.id = ?{$tSql}
+            ", array_merge([$id], $tParams)) ?: null;
         } catch (\Throwable $e) {
             error_log("TownshipStpService::getLogById error: " . $e->getMessage());
             return null;

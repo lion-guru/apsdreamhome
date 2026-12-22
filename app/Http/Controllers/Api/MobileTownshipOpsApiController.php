@@ -34,6 +34,29 @@ class MobileTownshipOpsApiController extends BaseController
     }
 
     /**
+     * Tenant predicate (tenant_id rollout): a real tenant is always scoped,
+     * the company tenant (1) keeps its all-rows view - the app-wide convention.
+     *
+     * @return array{0: string, 1: array<int, mixed>}
+     */
+    private function tenantWhere(string $alias = ''): array
+    {
+        $tid = 0;
+        if (class_exists('\App\Core\Middleware\TenantContext')) {
+            try {
+                $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            } catch (\Throwable $e) {
+                $tid = 0;
+            }
+        }
+        if ($tid <= 1) {
+            return ['', []];
+        }
+        $prefix = $alias !== '' ? $alias . '.' : '';
+        return [" AND {$prefix}tenant_id = ?", [$tid]];
+    }
+
+    /**
      * Whitelisted utility desks. `table` and `date` are interpolated into SQL
      * but can only ever be one of these literal values.
      */
@@ -170,6 +193,7 @@ class MobileTownshipOpsApiController extends BaseController
     public function getOperations(): void
     {
         $desks = [];
+        [$tSql, $tParams] = $this->tenantWhere();
 
         foreach (self::UTILITY_DESKS as $type => $cfg) {
             $table = $cfg['table'];
@@ -181,20 +205,22 @@ class MobileTownshipOpsApiController extends BaseController
             $headline = null;
 
             try {
-                $stmt = $this->pdo->query(
+                $stmt = $this->pdo->prepare(
                     "SELECT COUNT(*) AS c, COUNT(DISTINCT colony_id) AS colonies, MAX(`{$dateCol}`) AS latest
-                     FROM `{$table}`"
+                     FROM `{$table}` WHERE 1=1{$tSql}"
                 );
+                $stmt->execute($tParams);
                 $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
                 $count = (int)($row['c'] ?? 0);
                 $colonies = (int)($row['colonies'] ?? 0);
                 $latestDate = $row['latest'] ?? null;
 
                 if ($count > 0) {
-                    $stmt = $this->pdo->query(
+                    $stmt = $this->pdo->prepare(
                         "SELECT {$cfg['headline']} AS headline FROM `{$table}`
-                         ORDER BY `{$dateCol}` DESC, id DESC LIMIT 1"
+                         WHERE 1=1{$tSql} ORDER BY `{$dateCol}` DESC, id DESC LIMIT 1"
                     );
+                    $stmt->execute($tParams);
                     $headline = $stmt->fetchColumn();
                 }
             } catch (\Throwable $e) {
@@ -238,21 +264,26 @@ class MobileTownshipOpsApiController extends BaseController
         $cfg = self::UTILITY_DESKS[$type];
         $table = $cfg['table'];
         $dateCol = $cfg['date'];
+        [$tSql, $tParams] = $this->tenantWhere();
+        [$rowSql, $rowParams] = $this->tenantWhere('t');
 
         try {
-            $summaryStmt = $this->pdo->query(
+            $summaryStmt = $this->pdo->prepare(
                 "SELECT COUNT(*) AS c, COUNT(DISTINCT colony_id) AS colonies, MAX(`{$dateCol}`) AS latest
-                 FROM `{$table}`"
+                 FROM `{$table}` WHERE 1=1{$tSql}"
             );
+            $summaryStmt->execute($tParams);
             $summary = $summaryStmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
-            $recordsStmt = $this->pdo->query(
+            $recordsStmt = $this->pdo->prepare(
                 "SELECT t.*, c.name AS colony_name
                  FROM `{$table}` t
                  LEFT JOIN colonies c ON t.colony_id = c.id
+                 WHERE 1=1{$rowSql}
                  ORDER BY t.`{$dateCol}` DESC, t.id DESC
                  LIMIT 50"
             );
+            $recordsStmt->execute($rowParams);
             $records = $recordsStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) {
             error_log("MobileTownshipOps detail {$type} failed: " . $e->getMessage());
@@ -302,14 +333,15 @@ class MobileTownshipOpsApiController extends BaseController
         }
 
         $desks = [];
+        [$tSql, $tParams] = $this->tenantWhere();
         foreach (self::UTILITY_DESKS as $type => $cfg) {
             $table = $cfg['table'];
             $dateCol = $cfg['date'];
             try {
                 $stmt = $this->pdo->prepare(
-                    "SELECT COUNT(*) AS c, MAX(`{$dateCol}`) AS latest FROM `{$table}` WHERE colony_id = ?"
+                    "SELECT COUNT(*) AS c, MAX(`{$dateCol}`) AS latest FROM `{$table}` WHERE colony_id = ?{$tSql}"
                 );
-                $stmt->execute([$colonyId]);
+                $stmt->execute(array_merge([$colonyId], $tParams));
                 $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
                 $desks[] = [
                     'type' => $type,

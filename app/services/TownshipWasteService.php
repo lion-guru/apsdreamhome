@@ -9,6 +9,29 @@ class TownshipWasteService
 {
     private PDO $db;
 
+    /**
+     * Tenant predicate (tenant_id rollout): a real tenant is always scoped,
+     * the company tenant (1) keeps its all-rows view - the app-wide convention.
+     *
+     * @return array{0: string, 1: array<int, mixed>}
+     */
+    private function tenantWhere(string $alias = ''): array
+    {
+        $tid = 0;
+        if (class_exists('\App\Core\Middleware\TenantContext')) {
+            try {
+                $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            } catch (\Throwable $e) {
+                $tid = 0;
+            }
+        }
+        if ($tid <= 1) {
+            return ['', []];
+        }
+        $prefix = $alias !== '' ? $alias . '.' : '';
+        return [" AND {$prefix}tenant_id = ?", [$tid]];
+    }
+
     public function __construct(?PDO $db = null)
     {
         $this->db = $db ?: Database::getInstance()->getConnection();
@@ -20,6 +43,7 @@ class TownshipWasteService
         $this->db->exec("
             CREATE TABLE IF NOT EXISTS township_waste_logs (
                 id INT AUTO_INCREMENT PRIMARY KEY,
+                tenant_id INT UNSIGNED NOT NULL DEFAULT 1,
                 colony_id INT NOT NULL,
                 collection_date DATE NOT NULL,
                 shift ENUM('morning_sweep', 'evening_sweep') DEFAULT 'morning_sweep',
@@ -36,7 +60,8 @@ class TownshipWasteService
                 drain_cleaning_status ENUM('completed', 'in_progress', 'scheduled', 'clogged_alert') DEFAULT 'completed',
                 remarks TEXT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                INDEX idx_colony_waste_date (colony_id, collection_date)
+                INDEX idx_colony_waste_date (colony_id, collection_date),
+                INDEX idx_tenant (tenant_id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
         ");
     }
@@ -71,16 +96,20 @@ class TownshipWasteService
         $drainStatus = $data['drain_cleaning_status'] ?? 'completed';
         $remarks = trim($data['remarks'] ?? '');
 
+        $tenantParams = $this->tenantWhere()[1];
+        $tenantId = $tenantParams !== [] ? (int)$tenantParams[0] : 1;
+
         $stmt = $this->db->prepare("
             INSERT INTO township_waste_logs (
-                colony_id, collection_date, shift, plots_serviced_count, wet_waste_kg,
+                tenant_id, colony_id, collection_date, shift, plots_serviced_count, wet_waste_kg,
                 dry_waste_kg, total_waste_kg, compost_pit_diverted_kg, disposal_destination,
                 tractor_trips_count, sanitation_headcount, sanitation_supervisor,
                 supervisor_contact, drain_cleaning_status, remarks
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
 
         $stmt->execute([
+            $tenantId,
             $colonyId, $collectionDate, $shift, $plotsServiced, $wetWaste,
             $dryWaste, $totalWaste, $compostDiverted, $destination,
             $trips, $headcount, $supervisor, $contact, $drainStatus, $remarks
@@ -95,6 +124,7 @@ class TownshipWasteService
 
     public function getWasteSummary(): array
     {
+        [$tSql, $tParams] = $this->tenantWhere();
         $stmt = $this->db->prepare("
             SELECT 
                 COUNT(*) as total_collection_shifts,
@@ -105,8 +135,9 @@ class TownshipWasteService
                 COALESCE(AVG(plots_serviced_count), 0) as avg_plots_serviced,
                 COALESCE(SUM(tractor_trips_count), 0) as total_tractor_trips
             FROM township_waste_logs
+            WHERE 1=1{$tSql}
         ");
-        $stmt->execute();
+        $stmt->execute($tParams);
         $summary = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
         $summary['total_waste_kg'] = round((float)($summary['total_waste_kg'] ?? 0), 1);
@@ -121,14 +152,16 @@ class TownshipWasteService
 
     public function getLogs(?int $colonyId = null, int $limit = 50): array
     {
+        [$tSql, $tParams] = $this->tenantWhere('w');
         $sql = "
             SELECT w.*, c.name as colony_name 
             FROM township_waste_logs w
             LEFT JOIN colonies c ON w.colony_id = c.id
+            WHERE 1=1{$tSql}
         ";
-        $params = [];
+        $params = array_merge([], $tParams);
         if ($colonyId && $colonyId > 0) {
-            $sql .= " WHERE w.colony_id = ? ";
+            $sql .= " AND w.colony_id = ? ";
             $params[] = $colonyId;
         }
         $sql .= " ORDER BY w.collection_date DESC, w.id DESC LIMIT " . (int)$limit;

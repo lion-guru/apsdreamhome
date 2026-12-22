@@ -9,6 +9,29 @@ class TownshipCctvService
 {
     private PDO $db;
 
+    /**
+     * Tenant predicate (tenant_id rollout): a real tenant is always scoped,
+     * the company tenant (1) keeps its all-rows view - the app-wide convention.
+     *
+     * @return array{0: string, 1: array<int, mixed>}
+     */
+    private function tenantWhere(string $alias = ''): array
+    {
+        $tid = 0;
+        if (class_exists('\App\Core\Middleware\TenantContext')) {
+            try {
+                $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            } catch (\Throwable $e) {
+                $tid = 0;
+            }
+        }
+        if ($tid <= 1) {
+            return ['', []];
+        }
+        $prefix = $alias !== '' ? $alias . '.' : '';
+        return [" AND {$prefix}tenant_id = ?", [$tid]];
+    }
+
     public function __construct(?PDO $db = null)
     {
         $this->db = $db ?: Database::getInstance()->getConnection();
@@ -20,6 +43,7 @@ class TownshipCctvService
         $this->db->exec("
             CREATE TABLE IF NOT EXISTS township_cctv_logs (
                 id INT AUTO_INCREMENT PRIMARY KEY,
+                tenant_id INT UNSIGNED NOT NULL DEFAULT 1,
                 colony_id INT NOT NULL,
                 audit_date DATE NOT NULL,
                 nvr_identifier VARCHAR(50) DEFAULT 'Main Control Room NVR-1 (32 Ch)',
@@ -37,7 +61,8 @@ class TownshipCctvService
                 remarks TEXT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                INDEX idx_colony_cctv_date (colony_id, audit_date)
+                INDEX idx_colony_cctv_date (colony_id, audit_date),
+                INDEX idx_tenant (tenant_id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
         ");
     }
@@ -76,16 +101,20 @@ class TownshipCctvService
         $offlineLocs = trim($data['offline_camera_locations'] ?? '');
         $remarks = trim($data['remarks'] ?? '');
 
+        $tenantParams = $this->tenantWhere()[1];
+        $tenantId = $tenantParams !== [] ? (int)$tenantParams[0] : 1;
+
         $stmt = $this->db->prepare("
             INSERT INTO township_cctv_logs (
-                colony_id, audit_date, nvr_identifier, total_cameras_installed, cameras_online_count,
+                tenant_id, colony_id, audit_date, nvr_identifier, total_cameras_installed, cameras_online_count,
                 cameras_offline_count, uptime_percentage, recording_retention_days, hdd_storage_status,
                 night_vision_ir_status, footage_exported_count, cctv_technician_name, technician_phone,
                 offline_camera_locations, remarks
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
 
         $stmt->execute([
+            $tenantId,
             $colonyId, $auditDate, $nvrIdentifier, $totalCameras, $onlineCameras,
             $offlineCameras, $uptimePct, $retentionDays, $hddStatus,
             $irStatus, $exportedCount, $technicianName, $techPhone,
@@ -105,6 +134,7 @@ class TownshipCctvService
     public function getTodaySummary(): array
     {
         $today = date('Y-m-d');
+        [$tSql, $tParams] = $this->tenantWhere();
         $stmt = $this->db->prepare("
             SELECT 
                 COUNT(*) as total_nvrs_audited,
@@ -115,9 +145,9 @@ class TownshipCctvService
                 COALESCE(SUM(footage_exported_count), 0) as total_footage_requests,
                 SUM(CASE WHEN hdd_storage_status = 'hdd_fault' OR night_vision_ir_status = 'maintenance_needed' THEN 1 ELSE 0 END) as alerts_count
             FROM township_cctv_logs
-            WHERE audit_date = ?
+            WHERE audit_date = ?{$tSql}
         ");
-        $stmt->execute([$today]);
+        $stmt->execute(array_merge([$today], $tParams));
         $summary = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
         $summary['total_cameras'] = (int)($summary['total_cameras'] ?? 0);
@@ -131,14 +161,16 @@ class TownshipCctvService
 
     public function getLogs(?int $colonyId = null, int $limit = 50): array
     {
+        [$tSql, $tParams] = $this->tenantWhere('v');
         $sql = "
             SELECT v.*, c.name as colony_name 
             FROM township_cctv_logs v
             LEFT JOIN colonies c ON v.colony_id = c.id
+            WHERE 1=1{$tSql}
         ";
-        $params = [];
+        $params = array_merge([], $tParams);
         if ($colonyId && $colonyId > 0) {
-            $sql .= " WHERE v.colony_id = ? ";
+            $sql .= " AND v.colony_id = ? ";
             $params[] = $colonyId;
         }
         $sql .= " ORDER BY v.audit_date DESC, v.id DESC LIMIT " . (int)$limit;
@@ -150,13 +182,14 @@ class TownshipCctvService
 
     public function getLogById(int $id): ?array
     {
+        [$tSql, $tParams] = $this->tenantWhere('v');
         $stmt = $this->db->prepare("
             SELECT v.*, c.name as colony_name 
             FROM township_cctv_logs v
             LEFT JOIN colonies c ON v.colony_id = c.id
-            WHERE v.id = ?
+            WHERE v.id = ?{$tSql}
         ");
-        $stmt->execute([$id]);
+        $stmt->execute(array_merge([$id], $tParams));
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ?: null;
     }
