@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -32,7 +33,7 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not launch UPI app. Please use NetBanking or QR code.')),
+        SnackBar(content: Text(AppLocalizations.of(context).couldNotLaunchUpiUseNetbanking)),
       );
     }
     return false;
@@ -45,23 +46,23 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
     final launched = await _launchUpi(upiLink);
     if (!mounted || !launched) return;
 
+    final l10n = AppLocalizations.of(context);
     final utrCtrl = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Payment done?'),
+        title: Text(l10n.paymentDoneQuestion),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-                'After completing the UPI payment, enter its UTR / transaction reference to record it against this due.'),
+            Text(l10n.paymentDoneDialogHint),
             const SizedBox(height: 12),
             TextField(
               controller: utrCtrl,
-              decoration: const InputDecoration(
-                labelText: 'UTR / transaction reference',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.utrTransactionRefLabel,
+                border: const OutlineInputBorder(),
               ),
             ),
           ],
@@ -69,11 +70,11 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Not yet'),
+            child: Text(l10n.notYet),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Record payment'),
+            child: Text(l10n.recordPayment),
           ),
         ],
       ),
@@ -87,7 +88,7 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
     if (dueId <= 0) {
       utrCtrl.dispose();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid due record. Please refresh and try again.')),
+        SnackBar(content: Text(l10n.invalidDueRecord)),
       );
       return;
     }
@@ -108,8 +109,8 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(receipt.isNotEmpty
-                ? 'Payment recorded. Receipt $receipt'
-                : 'Payment recorded successfully!'),
+                ? l10n.paymentRecordedReceipt(receipt)
+                : l10n.paymentRecordedSuccess),
             backgroundColor: Colors.green,
           ),
         );
@@ -118,7 +119,7 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(res['message']?.toString() ??
-                'Could not record the payment. Please try again.'),
+                l10n.couldNotRecordPaymentRetry),
             backgroundColor: Colors.red,
           ),
         );
@@ -127,19 +128,20 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
       utrCtrl.dispose();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not record payment: $e'), backgroundColor: Colors.red),
+        SnackBar(content: Text(l10n.couldNotRecordPayment('$e')), backgroundColor: Colors.red),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final duesAsync = ref.watch(maintenanceDuesProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Society Maintenance Dues', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        title: Text(l10n.societyMaintenanceDues, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
@@ -147,7 +149,7 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(maintenanceDuesProvider),
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
           ),
         ],
       ),
@@ -160,11 +162,11 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
             children: [
               const Icon(Icons.error_outline, size: 48, color: Colors.red),
               const SizedBox(height: 12),
-              Text('Error: $e'),
+              Text(l10n.errorWith('$e')),
               const SizedBox(height: 12),
               ElevatedButton(
                 onPressed: () => ref.invalidate(maintenanceDuesProvider),
-                child: const Text('Retry'),
+                child: Text(l10n.retry),
               ),
             ],
           ),
@@ -174,6 +176,7 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
   }
 
   Widget _buildContent(BuildContext context, Map<String, dynamic> data) {
+    final l10n = AppLocalizations.of(context);
     final summary = (data['summary'] as Map<String, dynamic>?) ?? {};
     final hasSummary = data['summary'] is Map;
     final dues = (data['dues'] as List<dynamic>?) ?? [];
@@ -194,7 +197,7 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Total Pending', style: TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.w600)),
+                      Text(l10n.totalPending, style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 6),
                       Text(
                         '₹${totalPending.toStringAsFixed(2)}',
@@ -207,8 +210,8 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
                       const SizedBox(height: 4),
                       Text(
                         !hasSummary
-                            ? 'Summary unavailable'
-                            : (totalPending > 0 ? 'Due for payment' : 'All dues clear'),
+                            ? l10n.summaryUnavailable
+                            : (totalPending > 0 ? l10n.dueForPayment : l10n.allDuesClear),
                         style: TextStyle(fontSize: 11, color: !hasSummary ? Colors.grey : (totalPending > 0 ? Colors.amber[800] : Colors.green[700])),
                       ),
                     ],
@@ -221,14 +224,14 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Total Paid', style: TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.w600)),
+                      Text(l10n.totalPaid, style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 6),
                       Text(
                         '₹${totalPaid.toStringAsFixed(2)}',
                         style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF10B981)),
                       ),
                       const SizedBox(height: 4),
-                      const Text('Lifetime paid dues', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                      Text(l10n.lifetimePaidDues, style: const TextStyle(fontSize: 11, color: Colors.grey)),
                     ],
                   ),
                 ),
@@ -241,14 +244,14 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Maintenance Invoices',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0B194C)),
+                  l10n.maintenanceInvoices,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0B194C)),
                 ),
               ),
               Text(
-                '${dues.length} records',
+                l10n.recordsCount(dues.length),
                 style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
             ],
@@ -263,15 +266,15 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
                   children: [
                     Icon(Icons.check_circle_outline, size: 56, color: Colors.green[400]),
                     const SizedBox(height: 12),
-                    const Text(
-                      'No Outstanding Maintenance Dues',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0B194C)),
+                    Text(
+                      l10n.noOutstandingDues,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0B194C)),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'All your township maintenance, street lighting, and security service dues are fully paid and up to date.',
+                    Text(
+                      l10n.noOutstandingDuesHint,
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: Colors.grey),
+                      style: const TextStyle(fontSize: 13, color: Colors.grey),
                     ),
                   ],
                 ),
@@ -284,7 +287,7 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
               final isPaid = status == 'paid';
               final amount = parseDouble(item['amount_due']);
               final billMonth = item['bill_month']?.toString() ?? item['month_year']?.toString() ?? '-';
-              final colony = item['colony_name']?.toString() ?? 'Township';
+              final colony = item['colony_name']?.toString() ?? l10n.townshipFallback;
               final plotNo = item['plot_number']?.toString() ?? '-';
               final upiLink = item['upi_pay_link']?.toString() ?? '';
 
@@ -327,11 +330,11 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Period: $billMonth',
+                                        l10n.periodLine(billMonth),
                                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C)),
                                       ),
                                       Text(
-                                        '$colony • Plot $plotNo',
+                                        l10n.colonyPlotLine(colony, plotNo),
                                         style: const TextStyle(fontSize: 12, color: Colors.grey),
                                       ),
                                     ],
@@ -348,7 +351,7 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
                               border: Border.all(color: isPaid ? const Color(0xFF10B981) : const Color(0xFFD97706)),
                             ),
                             child: Text(
-                              isPaid ? 'PAID' : 'PENDING',
+                              isPaid ? l10n.paidBadge : l10n.pendingBadge,
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -367,7 +370,7 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Amount', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                              Text(l10n.amountLabel, style: const TextStyle(fontSize: 11, color: Colors.grey)),
                               Text(
                                 '₹${amount.toStringAsFixed(2)}',
                                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0B194C)),
@@ -378,7 +381,7 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
                             ElevatedButton.icon(
                               onPressed: () => _payDue(item, upiLink),
                               icon: const Icon(Icons.flash_on, size: 16),
-                              label: const Text('Pay via UPI'),
+                              label: Text(l10n.payViaUpi),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF0B194C),
                                 foregroundColor: const Color(0xFFD4AF37),
@@ -390,11 +393,11 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
                             OutlinedButton.icon(
                               onPressed: () {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Your payment receipt is available in Payment History after verification by our accounts team.')),
+                                  SnackBar(content: Text(l10n.receiptInPaymentHistory)),
                                 );
                               },
                               icon: const Icon(Icons.receipt, size: 16),
-                              label: const Text('Receipt'),
+                              label: Text(l10n.receiptLabel),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: const Color(0xFF0B194C),
                                 side: const BorderSide(color: Color(0xFFE8DFD0)),

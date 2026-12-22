@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -16,7 +17,7 @@ final foreclosureProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   }
   // No fabricated fallback quote (previously invented ₹15L/₹5.4L/₹9.12L
   // figures and a UPI link for them were shown as the user's real dues).
-  throw Exception((res['error'] ?? res['message'] ?? 'Could not load your settlement quote.').toString());
+  throw Exception((res['error'] ?? res['message'] ?? AppLocalizations.current.couldNotLoadSettlementQuote).toString());
 });
 
 class LoanForeclosurePage extends ConsumerStatefulWidget {
@@ -38,15 +39,16 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not launch UPI app. Please use IMPS/NEFT or QR.')),
+          SnackBar(content: Text(AppLocalizations.of(context).couldNotLaunchUpiUseImps)),
         );
       }
     }
   }
 
   Future<void> _submitSettlement(double settlementAmount, double discount, int bookingId) async {
+    final l10n = AppLocalizations.of(context);
     if (_utrCtrl.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter UPI/Bank UTR reference number.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.enterUtrReference)));
       return;
     }
 
@@ -62,17 +64,17 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
       if (mounted) {
         if (res['success'] == true) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text((res['message'] ?? 'Settlement request submitted!').toString())),
+            SnackBar(content: Text((res['message'] ?? l10n.settlementRequestSubmitted).toString())),
           );
           _utrCtrl.clear();
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text((res['error'] ?? res['message'] ?? 'Settlement request failed').toString())),
+            SnackBar(content: Text((res['error'] ?? res['message'] ?? l10n.settlementRequestFailed).toString())),
           );
         }
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorWith('$e'))));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -80,18 +82,19 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final fcAsync = ref.watch(foreclosureProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Loan Foreclosure & Settlement', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        title: Text(l10n.loanForeclosureTitle, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(foreclosureProvider),
           ),
@@ -100,12 +103,13 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
       body: fcAsync.when(
         data: (data) => _buildContent(context, data),
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(l10n.errorWith('$e'))),
       ),
     );
   }
 
   Widget _buildContent(BuildContext context, Map<String, dynamic> data) {
+    final l10n = AppLocalizations.of(context);
     final totalVal = double.tryParse('${data['total_plot_value'] ?? ''}') ?? 0;
     final paid = double.tryParse('${data['amount_paid'] ?? ''}') ?? 0;
     final outstanding = double.tryParse('${data['principal_outstanding'] ?? ''}') ?? 0;
@@ -132,23 +136,23 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Early Foreclosure Offer', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w700, fontSize: 16)),
+                  Text(l10n.earlyForeclosureOffer, style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w700, fontSize: 16)),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(color: const Color(0xFFD4AF37), borderRadius: BorderRadius.circular(12)),
-                    child: Text(rebatePct > 0 ? 'SAVE ${rebatePct.toStringAsFixed(0)}%' : 'SETTLEMENT OFFER', style: const TextStyle(color: Color(0xFF0B194C), fontWeight: FontWeight.w800, fontSize: 11)),
+                    child: Text(rebatePct > 0 ? l10n.savePercent(rebatePct.toStringAsFixed(0)) : l10n.settlementOffer, style: const TextStyle(color: Color(0xFF0B194C), fontWeight: FontWeight.w800, fontSize: 11)),
                   )
                 ],
               ),
               const SizedBox(height: 8),
-              const Text('Close your plot loan today in 1-step and get an instant waiver on outstanding balance.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              Text(l10n.foreclosureBannerNote, style: const TextStyle(color: Colors.white70, fontSize: 12)),
               const Divider(color: Colors.white24, height: 24),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildWhiteCol('Outstanding', '₹${outstanding.toStringAsFixed(0)}'),
-                  _buildWhiteCol('Instant Discount', '-₹${discount.toStringAsFixed(0)}', color: const Color(0xFFD4AF37)),
-                  _buildWhiteCol('Net Settlement', '₹${netAmount.toStringAsFixed(0)}', color: Colors.greenAccent),
+                  _buildWhiteCol(l10n.outstandingLabel, '₹${outstanding.toStringAsFixed(0)}'),
+                  _buildWhiteCol(l10n.instantDiscount, '-₹${discount.toStringAsFixed(0)}', color: const Color(0xFFD4AF37)),
+                  _buildWhiteCol(l10n.netSettlement, '₹${netAmount.toStringAsFixed(0)}', color: Colors.greenAccent),
                 ],
               ),
             ],
@@ -162,14 +166,14 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Settlement Breakdown', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
+              Text(l10n.settlementBreakdown, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
               const SizedBox(height: 12),
-              _buildRow('Original Plot Value', '₹${totalVal.toStringAsFixed(0)}'),
-              _buildRow('Total Paid So Far', '₹${paid.toStringAsFixed(0)}'),
-              _buildRow('Remaining Principal', '₹${outstanding.toStringAsFixed(0)}'),
-              _buildRow(rebatePct > 0 ? 'Foreclosure Rebate (${rebatePct.toStringAsFixed(0)}%)' : 'Foreclosure Rebate', '-₹${discount.toStringAsFixed(0)}', isGreen: true),
+              _buildRow(l10n.originalPlotValue, '₹${totalVal.toStringAsFixed(0)}'),
+              _buildRow(l10n.totalPaidSoFar, '₹${paid.toStringAsFixed(0)}'),
+              _buildRow(l10n.remainingPrincipal, '₹${outstanding.toStringAsFixed(0)}'),
+              _buildRow(rebatePct > 0 ? l10n.foreclosureRebatePct(rebatePct.toStringAsFixed(0)) : l10n.foreclosureRebate, '-₹${discount.toStringAsFixed(0)}', isGreen: true),
               const Divider(height: 20),
-              _buildRow('Net Payable for Full Settlement', '₹${netAmount.toStringAsFixed(0)}', isBold: true),
+              _buildRow(l10n.netPayableFullSettlement, '₹${netAmount.toStringAsFixed(0)}', isBold: true),
             ],
           ),
         ),
@@ -182,9 +186,9 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('1. Instant Settlement via UPI', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
+              Text(l10n.instantSettlementUpi, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
               const SizedBox(height: 6),
-              const Text('Launch GPay, PhonePe, or Paytm with pre-filled amount and settlement note.', style: TextStyle(color: Colors.grey, fontSize: 12)),
+              Text(l10n.launchUpiAppsHint, style: const TextStyle(color: Colors.grey, fontSize: 12)),
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
@@ -196,7 +200,7 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   icon: const Icon(Icons.payment),
-                  label: const Text('Pay Settlement via UPI App', style: TextStyle(fontWeight: FontWeight.w700)),
+                  label: Text(l10n.paySettlementViaUpi, style: const TextStyle(fontWeight: FontWeight.w700)),
                   onPressed: () => _launchUpi(upiLink),
                 ),
               ),
@@ -212,15 +216,15 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('2. Submit Payment Reference (UTR)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
+              Text(l10n.submitPaymentRefUtr, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
               const SizedBox(height: 6),
-              const Text('Paid via NetBanking/IMPS/UPI? Enter the 12-digit transaction UTR to issue your Zero-Dues Certificate.', style: TextStyle(color: Colors.grey, fontSize: 12)),
+              Text(l10n.utrExplainHint, style: const TextStyle(color: Colors.grey, fontSize: 12)),
               const SizedBox(height: 12),
               TextField(
                 controller: _utrCtrl,
                 decoration: InputDecoration(
-                  labelText: 'Bank Reference / UTR Number *',
-                  hintText: 'e.g. 612093847291',
+                  labelText: l10n.bankRefUtrLabel,
+                  hintText: l10n.utrExampleHint,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                 ),
               ),
@@ -237,7 +241,7 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
                   onPressed: _submitting ? null : () => _submitSettlement(netAmount, discount, bookingId),
                   child: _submitting
                       ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Text('Confirm Settlement Request', style: TextStyle(fontWeight: FontWeight.w700)),
+                      : Text(l10n.confirmSettlementRequest, style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
               ),
             ],
@@ -246,7 +250,7 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
         const SizedBox(height: 20),
 
         // Terms & Conditions
-        const Text('Settlement Terms & Guarantees', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
+        Text(l10n.settlementTerms, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
         const SizedBox(height: 8),
         ...terms.map((t) => Padding(
               padding: const EdgeInsets.only(bottom: 6),

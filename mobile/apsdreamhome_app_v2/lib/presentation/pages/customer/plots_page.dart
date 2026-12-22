@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/services/colony_service.dart';
 import '../../widgets/app_widgets.dart';
@@ -37,11 +38,12 @@ class _PlotsPageState extends ConsumerState<PlotsPage> {
   }
 
   Widget _buildLegend() {
+    final l10n = AppLocalizations.current;
     final items = [
-      {'color': AppTheme.plotAvailable, 'label': 'Available'},
-      {'color': AppTheme.plotHold, 'label': 'Hold'},
-      {'color': AppTheme.plotBooked, 'label': 'Booked'},
-      {'color': AppTheme.plotSold, 'label': 'Sold'},
+      {'color': AppTheme.plotAvailable, 'label': l10n.availableLabel},
+      {'color': AppTheme.plotHold, 'label': l10n.holdLabel},
+      {'color': AppTheme.plotBooked, 'label': l10n.bookedLabel},
+      {'color': AppTheme.plotSold, 'label': l10n.soldLabel},
     ];
 
     return GlassCard(
@@ -80,13 +82,14 @@ class _PlotsPageState extends ConsumerState<PlotsPage> {
   }
 
   Widget _buildAllPlotsList() {
+    final l10n = AppLocalizations.current;
     final coloniesAsync = ref.watch(coloniesProvider);
     return coloniesAsync.when(
       data: (colonies) {
         if (colonies.isEmpty) {
           return AppWidgets.emptyState(
-            title: 'No Colonies Found',
-            subtitle: 'No colonies available at the moment',
+            title: l10n.noColoniesFound,
+            subtitle: l10n.noColoniesAtMoment,
           );
         }
         return RefreshIndicator(
@@ -153,7 +156,7 @@ class _PlotsPageState extends ConsumerState<PlotsPage> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${colony.totalPlots} plots · ${colony.availablePlots} available',
+                              l10n.plotsSummary('${colony.totalPlots}', '${colony.availablePlots}'),
                               style: TextStyle(
                                 color: Colors.grey.shade600,
                                 fontSize: 13,
@@ -185,7 +188,7 @@ class _PlotsPageState extends ConsumerState<PlotsPage> {
       },
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => AppWidgets.emptyState(
-        title: 'Error loading colonies',
+        title: l10n.errorLoadingColonies,
         subtitle: '$error',
       ),
     );

@@ -28,6 +28,10 @@ import 'package:apsdreamhome_app_v2/presentation/pages/customer/kyc_verification
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/home_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/profile_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/plot_transfers_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/pmay_checker_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/prepayment_calculator_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/user_network_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/registry_appointments_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/documents_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/language_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/support_tickets_page.dart';
@@ -539,6 +543,10 @@ void main() {
     ('KYCVerificationPage', const KYCVerificationPage()),
     ('HomePage', const HomePage()),
     ('ProfilePage', const ProfilePage()),
+    ('PmayCheckerPage', const PmayCheckerPage()),
+    ('PrepaymentCalculatorPage', const PrepaymentCalculatorPage()),
+    ('UserNetworkPage', const UserNetworkPage()),
+    ('RegistryAppointmentsPage', const RegistryAppointmentsPage()),
     ('KYCStatusPage', const KYCStatusPage()),
     ('BookingConfirmationPage',
         const BookingConfirmationPage(bookingId: '1')),

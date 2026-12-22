@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/services/colony_service.dart';
 import '../../../data/models/plot_model.dart';
@@ -23,12 +24,13 @@ class PlotDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final plotAsync = ref.watch(plotDetailProvider(plotId));
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Plot Details'),
+        title: Text(l10n.plotDetailsTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
@@ -37,7 +39,7 @@ class PlotDetailPage extends ConsumerWidget {
               if (plot == null) return const SizedBox.shrink();
               return IconButton(
                 icon: const Icon(Icons.auto_awesome),
-                tooltip: 'Ask AI about this plot',
+                tooltip: l10n.askAiAboutPlot,
                 onPressed: () {
                   Navigator.push(
                     context,
@@ -46,7 +48,7 @@ class PlotDetailPage extends ConsumerWidget {
                         contextType: 'plot',
                         contextId: int.tryParse(plot.id),
                         contextLabel:
-                            'Plot ${plot.plotNumber}${plot.colonyName.isNotEmpty ? ', ${plot.colonyName}' : ''}',
+                            '${l10n.plotWithNumber(plot.plotNumber)}${plot.colonyName.isNotEmpty ? ', ${plot.colonyName}' : ''}',
                       ),
                     ),
                   );
@@ -81,7 +83,7 @@ class PlotDetailPage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(
           child: AppWidgets.errorWidget(
-            message: 'Failed to load plot details',
+            message: l10n.failedToLoadPlotDetails,
             onRetry: () => ref.refresh(plotDetailProvider(plotId)),
           ),
         ),
@@ -113,7 +115,7 @@ class PlotDetailPage extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Total Deal Price',
+                          l10n.totalDealPrice,
                           style: TextStyle(
                             fontSize: 11,
                             color: Colors.grey.shade600,
@@ -173,7 +175,7 @@ class PlotDetailPage extends ConsumerWidget {
                       launchUrl(Uri.parse(pdfUrl), mode: LaunchMode.externalApplication);
                     },
                     icon: const Icon(Icons.picture_as_pdf, color: Color(0xFF0284C7)),
-                    tooltip: 'Cost Sheet (PDF)',
+                    tooltip: l10n.costSheetPdf,
                     style: IconButton.styleFrom(
                       side: const BorderSide(color: Color(0xFF0284C7), width: 1.2),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -209,7 +211,7 @@ class PlotDetailPage extends ConsumerWidget {
                       ),
                     ),
                     child: Text(
-                      plot.isAvailable ? 'Book Plot' : 'Enquire',
+                      plot.isAvailable ? l10n.bookPlotTitle : l10n.enquire,
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -225,21 +227,23 @@ class PlotDetailPage extends ConsumerWidget {
   }
 
   Widget _buildNotFound() {
+    final l10n = AppLocalizations.current;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.landscape, size: 80, color: Colors.grey.shade400),
           const SizedBox(height: 16),
-          Text('Plot not found', style: TextStyle(color: Colors.grey.shade600, fontSize: 18)),
+          Text(l10n.plotNotFound, style: TextStyle(color: Colors.grey.shade600, fontSize: 18)),
           const SizedBox(height: 8),
-          Text('This plot may no longer exist.', style: TextStyle(color: Colors.grey.shade500)),
+          Text(l10n.plotMayNotExist, style: TextStyle(color: Colors.grey.shade500)),
         ],
       ),
     );
   }
 
   Widget _buildPlotDetail(BuildContext context, PlotModel plot) {
+    final l10n = AppLocalizations.of(context);
     final displayPrice = plot.finalPrice ?? plot.totalPrice;
 
     return SingleChildScrollView(
@@ -299,7 +303,7 @@ class PlotDetailPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Plot ${plot.plotNumber}',
+                        l10n.plotWithNumber(plot.plotNumber),
                         style: const TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.bold,
@@ -330,12 +334,12 @@ class PlotDetailPage extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.star, color: Colors.white, size: 13),
-                          SizedBox(width: 4),
-                          Text('Premium Location', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                          const Icon(Icons.star, color: Colors.white, size: 13),
+                          const SizedBox(width: 4),
+                          Text(l10n.premiumLocation, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                         ],
                       ),
                     ),
@@ -383,22 +387,22 @@ class PlotDetailPage extends ConsumerWidget {
           const SizedBox(height: 8),
 
           // Colony & Location
-          _buildInfoSection('Location', [
-            _buildInfoRow(Icons.location_on_outlined, 'Colony', plot.colonyName),
-            _buildInfoRow(Icons.tag, 'Plot No.', plot.plotNumber),
+          _buildInfoSection(l10n.locationLabel, [
+            _buildInfoRow(Icons.location_on_outlined, l10n.colonyLabel, plot.colonyName),
+            _buildInfoRow(Icons.tag, l10n.plotNoLabel, plot.plotNumber),
           ]),
 
           // Plot Specifications
-          _buildInfoSection('Specifications', [
-            _buildInfoRow(Icons.straighten, 'Area', '${plot.areaSqft.toStringAsFixed(0)} sqft'),
+          _buildInfoSection(l10n.specificationsLabel, [
+            _buildInfoRow(Icons.straighten, l10n.areaLabel, '${plot.areaSqft.toStringAsFixed(0)} sqft'),
             if (plot.frontWidth != null)
-              _buildInfoRow(Icons.swap_horiz, 'Front Width', '${plot.frontWidth!.toStringAsFixed(0)} ft'),
+              _buildInfoRow(Icons.swap_horiz, l10n.frontWidthLabel, '${plot.frontWidth!.toStringAsFixed(0)} ft'),
             if (plot.depth != null)
-              _buildInfoRow(Icons.swap_vert, 'Depth', '${plot.depth!.toStringAsFixed(0)} ft'),
+              _buildInfoRow(Icons.swap_vert, l10n.depthLabel, '${plot.depth!.toStringAsFixed(0)} ft'),
             if (plot.facing.isNotEmpty)
-              _buildInfoRow(Icons.explore, 'Facing', plot.facing),
+              _buildInfoRow(Icons.explore, l10n.facingLabel, plot.facing),
             if (plot.shape != null && plot.shape!.isNotEmpty)
-              _buildInfoRow(Icons.category, 'Shape', plot.shape!),
+              _buildInfoRow(Icons.category, l10n.shapeLabel, plot.shape!),
           ]),
 
           // Features
@@ -427,13 +431,13 @@ class PlotDetailPage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.calculate, color: Color(0xFFF58220), size: 20),
-                    SizedBox(width: 8),
+                    const Icon(Icons.calculate, color: Color(0xFFF58220), size: 20),
+                    const SizedBox(width: 8),
                     Text(
-                      'Smart EMI & Payment Plan',
-                      style: TextStyle(
+                      l10n.smartEmiPlan,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF0B194C),
@@ -443,7 +447,7 @@ class PlotDetailPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Indicative estimate only — your exact installment schedule is generated after booking.',
+                  l10n.indicativeEstimateNote,
                   style: TextStyle(fontSize: 13, color: Colors.grey.shade700, height: 1.4),
                 ),
                 const SizedBox(height: 12),
@@ -459,13 +463,13 @@ class PlotDetailPage extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Est. Monthly EMI', style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
+                            Text(l10n.estMonthlyEmi, style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
                             const SizedBox(height: 2),
                             Text(
-                              '₹${((displayPrice * 0.7) / 36).toStringAsFixed(0)} / mo',
+                              l10n.monthlyEmiValue(((displayPrice * 0.7) / 36).toStringAsFixed(0)),
                               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0B194C)),
                             ),
-                            Text('(for 36 months)', style: TextStyle(fontSize: 10, color: Colors.grey.shade500)),
+                            Text(l10n.for36Months, style: TextStyle(fontSize: 10, color: Colors.grey.shade500)),
                           ],
                         ),
                       ),
@@ -481,13 +485,13 @@ class PlotDetailPage extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Min. Down Payment', style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
+                            Text(l10n.minDownPayment, style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
                             const SizedBox(height: 2),
                             Text(
                               '₹${(displayPrice * 0.3).toStringAsFixed(0)}',
                               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
                             ),
-                            Text('(indicative — confirm at booking)', style: TextStyle(fontSize: 10, color: Colors.grey.shade500)),
+                            Text(l10n.indicativeConfirmAtBooking, style: TextStyle(fontSize: 10, color: Colors.grey.shade500)),
                           ],
                         ),
                       ),
@@ -521,13 +525,13 @@ class PlotDetailPage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.smart_toy, color: Color(0xFFE5A93C), size: 20),
-                    SizedBox(width: 8),
+                    const Icon(Icons.smart_toy, color: Color(0xFFE5A93C), size: 20),
+                    const SizedBox(width: 8),
                     Text(
-                      'APS AI Property Advisor',
-                      style: TextStyle(
+                      l10n.aiPropertyAdvisor,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -537,14 +541,14 @@ class PlotDetailPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Have questions about Plot #${plot.plotNumber} legal 143 mutation status, road connectivity, or price negotiation?',
+                  l10n.aiAdvisorQuestions(plot.plotNumber),
                   style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
                 ),
                 const SizedBox(height: 12),
                 ElevatedButton.icon(
                   onPressed: () => context.push('/ai-chat'),
                   icon: const Icon(Icons.forum, size: 16),
-                  label: const Text('Consult AI Assistant Now'),
+                  label: Text(l10n.consultAiAssistant),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFE5A93C),
                     foregroundColor: const Color(0xFF0B194C),
@@ -566,7 +570,7 @@ class PlotDetailPage extends ConsumerWidget {
                 child: ElevatedButton.icon(
                   onPressed: () => context.push('/booking/${plot.id}'),
                   icon: const Icon(Icons.shopping_cart_outlined),
-                  label: const Text('Book This Plot', style: TextStyle(fontSize: 16)),
+                  label: Text(l10n.bookThisPlot, style: const TextStyle(fontSize: 16)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryColor,
                     foregroundColor: Colors.white,
@@ -594,9 +598,9 @@ class PlotDetailPage extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Plot is Booked', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.infoColor)),
+                          Text(l10n.plotIsBooked, style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.infoColor)),
                           if (plot.bookedByName != null)
-                            Text('Booked by: ${plot.bookedByName}', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                            Text(l10n.bookedByLine(plot.bookedByName!), style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
                         ],
                       ),
                     ),
@@ -612,24 +616,25 @@ class PlotDetailPage extends ConsumerWidget {
   }
 
   Widget _buildStatusBadge(String status) {
+    final l10n = AppLocalizations.current;
     Color color;
     String label;
     switch (status) {
       case 'available':
         color = AppTheme.successColor;
-        label = 'Available';
+        label = l10n.availableLabel;
         break;
       case 'hold':
         color = AppTheme.warningColor;
-        label = 'On Hold';
+        label = l10n.onHoldStatus;
         break;
       case 'booked':
         color = AppTheme.infoColor;
-        label = 'Booked';
+        label = l10n.bookedLabel;
         break;
       case 'sold':
         color = AppTheme.errorColor;
-        label = 'Sold';
+        label = l10n.soldLabel;
         break;
       default:
         color = Colors.grey;
@@ -679,10 +684,11 @@ class PlotDetailPage extends ConsumerWidget {
   }
 
   Widget _buildFeaturesSection(PlotModel plot) {
+    final l10n = AppLocalizations.current;
     final features = <MapEntry<String, bool>>[
-      MapEntry('Corner Plot', plot.isCorner ?? false),
-      MapEntry('Park Facing', plot.isParkFacing ?? false),
-      MapEntry('Main Road Facing', plot.isMainRoadFacing ?? false),
+      MapEntry(l10n.cornerPlotBadge, plot.isCorner ?? false),
+      MapEntry(l10n.parkFacingBadge, plot.isParkFacing ?? false),
+      MapEntry(l10n.mainRoadFacingFeature, plot.isMainRoadFacing ?? false),
     ];
 
     final activeFeatures = features.where((f) => f.value).toList();
@@ -695,7 +701,7 @@ class PlotDetailPage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Features', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(l10n.featuresLabel, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -725,15 +731,16 @@ class PlotDetailPage extends ConsumerWidget {
   }
 
   Widget _buildPricingBreakdown(PlotModel plot, double displayPrice) {
+    final l10n = AppLocalizations.current;
     final premiums = <MapEntry<String, double>>[];
     if (plot.isCorner == true && plot.cornerPremium != null) {
-      premiums.add(MapEntry('Corner Premium', plot.cornerPremium!));
+      premiums.add(MapEntry(l10n.cornerPremium, plot.cornerPremium!));
     }
     if (plot.isParkFacing == true && plot.parkFacingPremium != null) {
-      premiums.add(MapEntry('Park Facing Premium', plot.parkFacingPremium!));
+      premiums.add(MapEntry(l10n.parkFacingPremium, plot.parkFacingPremium!));
     }
     if (plot.isMainRoadFacing == true && plot.mainRoadPremium != null) {
-      premiums.add(MapEntry('Road Facing Premium', plot.mainRoadPremium!));
+      premiums.add(MapEntry(l10n.roadFacingPremium, plot.mainRoadPremium!));
     }
 
     // No backend premium breakdown for this plot — the header total already
@@ -747,9 +754,9 @@ class PlotDetailPage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Price Breakdown', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(l10n.priceBreakdownLabel, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
-          _buildPriceRow('Base Price', plot.basePrice),
+          _buildPriceRow(l10n.basePriceLabel, plot.basePrice),
           ...premiums.map((p) => _buildPriceRow(
                 p.key,
                 // Premiums are percentages (e.g. 10 = 10%); absolute values
@@ -757,7 +764,7 @@ class PlotDetailPage extends ConsumerWidget {
                 p.value <= 100 ? plot.basePrice * p.value / 100 : p.value,
               )),
           const Divider(height: 24),
-          _buildPriceRow('Total Price', displayPrice, isBold: true, color: AppTheme.primaryColor),
+          _buildPriceRow(l10n.totalPriceLabel, displayPrice, isBold: true, color: AppTheme.primaryColor),
         ],
       ),
     );

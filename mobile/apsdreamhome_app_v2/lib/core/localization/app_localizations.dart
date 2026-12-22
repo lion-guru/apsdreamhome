@@ -1324,6 +1324,132 @@ class AppLocalizations {
   String downloadFailed(String e) =>
       _t('downloadFailed').replaceFirst('{e}', e);
 
+  // Colonies list page
+  String get searchColoniesHint => _t('searchColoniesHint');
+  String get couldNotLoadColoniesHint => _t('couldNotLoadColoniesHint');
+  String get noColoniesFound => _t('noColoniesFound');
+  String get tryAdjustingFilters => _t('tryAdjustingFilters');
+  String get clearFilters => _t('clearFilters');
+  String availableCount(int count) =>
+      _t('availableCount').replaceFirst('{n}', '$count');
+  String get reraVerificationOnRequest => _t('reraVerificationOnRequest');
+  String get perSqftLabel => _t('perSqftLabel');
+  String get perBlockSqftLabel => _t('perBlockSqftLabel');
+  String soldOfTotal(int sold, int total) => _t('soldOfTotal')
+      .replaceFirst('{s}', '$sold')
+      .replaceFirst('{t}', '$total');
+  String get viewDetails => _t('viewDetails');
+
+  // Plots list page
+  String get noColoniesAtMoment => _t('noColoniesAtMoment');
+  String get errorLoadingColonies => _t('errorLoadingColonies');
+
+  // Plot detail page
+  String get plotDetailsTitle => _t('plotDetailsTitle');
+  String get costSheetPdf => _t('costSheetPdf');
+  String get failedToLoadPlotDetails => _t('failedToLoadPlotDetails');
+  String get totalDealPrice => _t('totalDealPrice');
+  String get enquire => _t('enquire');
+  String get plotMayNotExist => _t('plotMayNotExist');
+  String get premiumLocation => _t('premiumLocation');
+  String get plotNoLabel => _t('plotNoLabel');
+  String get specificationsLabel => _t('specificationsLabel');
+  String get frontWidthLabel => _t('frontWidthLabel');
+  String get depthLabel => _t('depthLabel');
+  String get featuresLabel => _t('featuresLabel');
+  String get mainRoadFacingFeature => _t('mainRoadFacingFeature');
+  String get priceBreakdownLabel => _t('priceBreakdownLabel');
+  String get cornerPremium => _t('cornerPremium');
+  String get parkFacingPremium => _t('parkFacingPremium');
+  String get roadFacingPremium => _t('roadFacingPremium');
+  String get totalPriceLabel => _t('totalPriceLabel');
+  String get smartEmiPlan => _t('smartEmiPlan');
+  String get indicativeEstimateNote => _t('indicativeEstimateNote');
+  String get estMonthlyEmi => _t('estMonthlyEmi');
+  String monthlyEmiValue(String amount) =>
+      _t('monthlyEmiValue').replaceFirst('{amt}', amount);
+  String get for36Months => _t('for36Months');
+  String get minDownPayment => _t('minDownPayment');
+  String get indicativeConfirmAtBooking => _t('indicativeConfirmAtBooking');
+  String get aiPropertyAdvisor => _t('aiPropertyAdvisor');
+  String aiAdvisorQuestions(String plot) =>
+      _t('aiAdvisorQuestions').replaceFirst('{n}', plot);
+  String get consultAiAssistant => _t('consultAiAssistant');
+  String get bookThisPlot => _t('bookThisPlot');
+  String get plotIsBooked => _t('plotIsBooked');
+  String bookedByLine(String name) =>
+      _t('bookedByLine').replaceFirst('{n}', name);
+
+  // Loan foreclosure page
+  String get loanForeclosureTitle => _t('loanForeclosureTitle');
+  String get earlyForeclosureOffer => _t('earlyForeclosureOffer');
+  String savePercent(String pct) =>
+      _t('savePercent').replaceFirst('{n}', pct);
+  String get settlementOffer => _t('settlementOffer');
+  String get foreclosureBannerNote => _t('foreclosureBannerNote');
+  String get outstandingLabel => _t('outstandingLabel');
+  String get instantDiscount => _t('instantDiscount');
+  String get netSettlement => _t('netSettlement');
+  String get settlementBreakdown => _t('settlementBreakdown');
+  String get originalPlotValue => _t('originalPlotValue');
+  String get totalPaidSoFar => _t('totalPaidSoFar');
+  String get remainingPrincipal => _t('remainingPrincipal');
+  String get foreclosureRebate => _t('foreclosureRebate');
+  String foreclosureRebatePct(String pct) =>
+      _t('foreclosureRebatePct').replaceFirst('{p}', pct);
+  String get netPayableFullSettlement => _t('netPayableFullSettlement');
+  String get instantSettlementUpi => _t('instantSettlementUpi');
+  String get launchUpiAppsHint => _t('launchUpiAppsHint');
+  String get paySettlementViaUpi => _t('paySettlementViaUpi');
+  String get submitPaymentRefUtr => _t('submitPaymentRefUtr');
+  String get utrExplainHint => _t('utrExplainHint');
+  String get bankRefUtrLabel => _t('bankRefUtrLabel');
+  String get utrExampleHint => _t('utrExampleHint');
+  String get confirmSettlementRequest => _t('confirmSettlementRequest');
+  String get settlementTerms => _t('settlementTerms');
+  String get couldNotLaunchUpiUseImps => _t('couldNotLaunchUpiUseImps');
+  String get enterUtrReference => _t('enterUtrReference');
+  String get settlementRequestSubmitted => _t('settlementRequestSubmitted');
+  String get settlementRequestFailed => _t('settlementRequestFailed');
+  String get couldNotLoadSettlementQuote => _t('couldNotLoadSettlementQuote');
+
+  // Maintenance dues page
+  String get societyMaintenanceDues => _t('societyMaintenanceDues');
+  String get couldNotLaunchUpiUseNetbanking =>
+      _t('couldNotLaunchUpiUseNetbanking');
+  String get paymentDoneQuestion => _t('paymentDoneQuestion');
+  String get paymentDoneDialogHint => _t('paymentDoneDialogHint');
+  String get utrTransactionRefLabel => _t('utrTransactionRefLabel');
+  String get notYet => _t('notYet');
+  String get recordPayment => _t('recordPayment');
+  String get invalidDueRecord => _t('invalidDueRecord');
+  String paymentRecordedReceipt(String receipt) =>
+      _t('paymentRecordedReceipt').replaceFirst('{r}', receipt);
+  String get paymentRecordedSuccess => _t('paymentRecordedSuccess');
+  String get couldNotRecordPaymentRetry => _t('couldNotRecordPaymentRetry');
+  String couldNotRecordPayment(String e) =>
+      _t('couldNotRecordPayment').replaceFirst('{e}', e);
+  String get totalPending => _t('totalPending');
+  String get summaryUnavailable => _t('summaryUnavailable');
+  String get dueForPayment => _t('dueForPayment');
+  String get allDuesClear => _t('allDuesClear');
+  String get lifetimePaidDues => _t('lifetimePaidDues');
+  String get maintenanceInvoices => _t('maintenanceInvoices');
+  String recordsCount(int count) =>
+      _t('recordsCount').replaceFirst('{n}', '$count');
+  String get noOutstandingDues => _t('noOutstandingDues');
+  String get noOutstandingDuesHint => _t('noOutstandingDuesHint');
+  String periodLine(String month) =>
+      _t('periodLine').replaceFirst('{m}', month);
+  String colonyPlotLine(String colony, String plot) => _t('colonyPlotLine')
+      .replaceFirst('{c}', colony)
+      .replaceFirst('{p}', plot);
+  String get townshipFallback => _t('townshipFallback');
+  String get paidBadge => _t('paidBadge');
+  String get pendingBadge => _t('pendingBadge');
+  String get payViaUpi => _t('payViaUpi');
+  String get receiptInPaymentHistory => _t('receiptInPaymentHistory');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -2585,6 +2711,124 @@ class AppLocalizations {
       'lockedUntilHandover': 'Locked until handover',
       'openUrl': 'Open: {u}',
       'downloadFailed': 'Download failed: {e}',
+      // Colonies list page
+      'searchColoniesHint': 'Search colonies...',
+      'couldNotLoadColoniesHint':
+          'Unable to load colonies. Please check your internet connection.',
+      'noColoniesFound': 'No Colonies Found',
+      'tryAdjustingFilters': 'Try adjusting your filters or search query',
+      'clearFilters': 'Clear Filters',
+      'availableCount': '{n} Available',
+      'reraVerificationOnRequest': 'RERA & 143 VERIFICATION ON REQUEST',
+      'perSqftLabel': 'per sqft',
+      'perBlockSqftLabel': 'per block /sqft',
+      'soldOfTotal': 'Sold: {s}/{t}',
+      'viewDetails': 'View Details',
+      // Plots list page
+      'noColoniesAtMoment': 'No colonies available at the moment',
+      'errorLoadingColonies': 'Error loading colonies',
+      // Plot detail page
+      'plotDetailsTitle': 'Plot Details',
+      'costSheetPdf': 'Cost Sheet (PDF)',
+      'failedToLoadPlotDetails': 'Failed to load plot details',
+      'totalDealPrice': 'Total Deal Price',
+      'enquire': 'Enquire',
+      'plotMayNotExist': 'This plot may no longer exist.',
+      'premiumLocation': 'Premium Location',
+      'plotNoLabel': 'Plot No.',
+      'specificationsLabel': 'Specifications',
+      'frontWidthLabel': 'Front Width',
+      'depthLabel': 'Depth',
+      'featuresLabel': 'Features',
+      'mainRoadFacingFeature': 'Main Road Facing',
+      'priceBreakdownLabel': 'Price Breakdown',
+      'cornerPremium': 'Corner Premium',
+      'parkFacingPremium': 'Park Facing Premium',
+      'roadFacingPremium': 'Road Facing Premium',
+      'totalPriceLabel': 'Total Price',
+      'smartEmiPlan': 'Smart EMI & Payment Plan',
+      'indicativeEstimateNote':
+          'Indicative estimate only — your exact installment schedule is generated after booking.',
+      'estMonthlyEmi': 'Est. Monthly EMI',
+      'monthlyEmiValue': '₹{amt} / mo',
+      'for36Months': '(for 36 months)',
+      'minDownPayment': 'Min. Down Payment',
+      'indicativeConfirmAtBooking': '(indicative — confirm at booking)',
+      'aiPropertyAdvisor': 'APS AI Property Advisor',
+      'aiAdvisorQuestions':
+          'Have questions about Plot #{n} legal 143 mutation status, road connectivity, or price negotiation?',
+      'consultAiAssistant': 'Consult AI Assistant Now',
+      'bookThisPlot': 'Book This Plot',
+      'plotIsBooked': 'Plot is Booked',
+      'bookedByLine': 'Booked by: {n}',
+      // Loan foreclosure page
+      'loanForeclosureTitle': 'Loan Foreclosure & Settlement',
+      'earlyForeclosureOffer': 'Early Foreclosure Offer',
+      'savePercent': 'SAVE {n}%',
+      'settlementOffer': 'SETTLEMENT OFFER',
+      'foreclosureBannerNote':
+          'Close your plot loan today in 1-step and get an instant waiver on outstanding balance.',
+      'outstandingLabel': 'Outstanding',
+      'instantDiscount': 'Instant Discount',
+      'netSettlement': 'Net Settlement',
+      'settlementBreakdown': 'Settlement Breakdown',
+      'originalPlotValue': 'Original Plot Value',
+      'totalPaidSoFar': 'Total Paid So Far',
+      'remainingPrincipal': 'Remaining Principal',
+      'foreclosureRebate': 'Foreclosure Rebate',
+      'foreclosureRebatePct': 'Foreclosure Rebate ({p}%)',
+      'netPayableFullSettlement': 'Net Payable for Full Settlement',
+      'instantSettlementUpi': '1. Instant Settlement via UPI',
+      'launchUpiAppsHint':
+          'Launch GPay, PhonePe, or Paytm with pre-filled amount and settlement note.',
+      'paySettlementViaUpi': 'Pay Settlement via UPI App',
+      'submitPaymentRefUtr': '2. Submit Payment Reference (UTR)',
+      'utrExplainHint':
+          'Paid via NetBanking/IMPS/UPI? Enter the 12-digit transaction UTR to issue your Zero-Dues Certificate.',
+      'bankRefUtrLabel': 'Bank Reference / UTR Number *',
+      'utrExampleHint': 'e.g. 612093847291',
+      'confirmSettlementRequest': 'Confirm Settlement Request',
+      'settlementTerms': 'Settlement Terms & Guarantees',
+      'couldNotLaunchUpiUseImps':
+          'Could not launch UPI app. Please use IMPS/NEFT or QR.',
+      'enterUtrReference': 'Please enter UPI/Bank UTR reference number.',
+      'settlementRequestSubmitted': 'Settlement request submitted!',
+      'settlementRequestFailed': 'Settlement request failed',
+      'couldNotLoadSettlementQuote': 'Could not load your settlement quote.',
+      // Maintenance dues page
+      'societyMaintenanceDues': 'Society Maintenance Dues',
+      'couldNotLaunchUpiUseNetbanking':
+          'Could not launch UPI app. Please use NetBanking or QR code.',
+      'paymentDoneQuestion': 'Payment done?',
+      'paymentDoneDialogHint':
+          'After completing the UPI payment, enter its UTR / transaction reference to record it against this due.',
+      'utrTransactionRefLabel': 'UTR / transaction reference',
+      'notYet': 'Not yet',
+      'recordPayment': 'Record payment',
+      'invalidDueRecord': 'Invalid due record. Please refresh and try again.',
+      'paymentRecordedReceipt': 'Payment recorded. Receipt {r}',
+      'paymentRecordedSuccess': 'Payment recorded successfully!',
+      'couldNotRecordPaymentRetry':
+          'Could not record the payment. Please try again.',
+      'couldNotRecordPayment': 'Could not record payment: {e}',
+      'totalPending': 'Total Pending',
+      'summaryUnavailable': 'Summary unavailable',
+      'dueForPayment': 'Due for payment',
+      'allDuesClear': 'All dues clear',
+      'lifetimePaidDues': 'Lifetime paid dues',
+      'maintenanceInvoices': 'Maintenance Invoices',
+      'recordsCount': '{n} records',
+      'noOutstandingDues': 'No Outstanding Maintenance Dues',
+      'noOutstandingDuesHint':
+          'All your township maintenance, street lighting, and security service dues are fully paid and up to date.',
+      'periodLine': 'Period: {m}',
+      'colonyPlotLine': '{c} • Plot {p}',
+      'townshipFallback': 'Township',
+      'paidBadge': 'PAID',
+      'pendingBadge': 'PENDING',
+      'payViaUpi': 'Pay via UPI',
+      'receiptInPaymentHistory':
+          'Your payment receipt is available in Payment History after verification by our accounts team.',
     },
     'hi': {
       'navHome': 'होम',
@@ -3712,6 +3956,126 @@ class AppLocalizations {
       'lockedUntilHandover': 'हैंडओवर तक लॉक है',
       'openUrl': 'खोलें: {u}',
       'downloadFailed': 'डाउनलोड नहीं हो सका: {e}',
+      // Colonies list page
+      'searchColoniesHint': 'कॉलोनी खोजें...',
+      'couldNotLoadColoniesHint':
+          'कॉलोनियाँ लोड नहीं हो सकीं। कृपया अपना इंटरनेट कनेक्शन जाँचें।',
+      'noColoniesFound': 'कोई कॉलोनी नहीं मिली',
+      'tryAdjustingFilters': 'फ़िल्टर या खोज बदलकर देखें',
+      'clearFilters': 'फ़िल्टर हटाएँ',
+      'availableCount': '{n} उपलब्ध',
+      'reraVerificationOnRequest': 'RERA और 143 वेरिफिकेशन अनुरोध पर',
+      'perSqftLabel': 'प्रति वर्गफुट',
+      'perBlockSqftLabel': 'प्रति ब्लॉक /वर्गफुट',
+      'soldOfTotal': 'बिके: {s}/{t}',
+      'viewDetails': 'पूरा विवरण देखें',
+      // Plots list page
+      'noColoniesAtMoment': 'इस समय कोई कॉलोनी उपलब्ध नहीं',
+      'errorLoadingColonies': 'कॉलोनियाँ लोड करने में गड़बड़ी',
+      // Plot detail page
+      'plotDetailsTitle': 'प्लॉट विवरण',
+      'costSheetPdf': 'कॉस्ट शीट (PDF)',
+      'failedToLoadPlotDetails': 'प्लॉट विवरण लोड नहीं हो सका',
+      'totalDealPrice': 'कुल डील कीमत',
+      'enquire': 'पूछताछ करें',
+      'plotMayNotExist': 'यह प्लॉट अब उपलब्ध न हो।',
+      'premiumLocation': 'प्रीमियम लोकेशन',
+      'plotNoLabel': 'प्लॉट नं.',
+      'specificationsLabel': 'स्पेसिफिकेशन',
+      'frontWidthLabel': 'फ्रंट चौड़ाई',
+      'depthLabel': 'गहराई',
+      'featuresLabel': 'फीचर्स',
+      'mainRoadFacingFeature': 'मेन रोड फेसिंग',
+      'priceBreakdownLabel': 'कीमत का ब्यौरा',
+      'cornerPremium': 'कॉर्नर प्रीमियम',
+      'parkFacingPremium': 'पार्क फेसिंग प्रीमियम',
+      'roadFacingPremium': 'रोड फेसिंग प्रीमियम',
+      'totalPriceLabel': 'कुल कीमत',
+      'smartEmiPlan': 'स्मार्ट EMI और भुगतान प्लान',
+      'indicativeEstimateNote':
+          'यह केवल अनुमानित आँकड़ा है — आपका सटीक किश्त शेड्यूल बुकिंग के बाद बनेगा।',
+      'estMonthlyEmi': 'अनुमानित मासिक EMI',
+      'monthlyEmiValue': '₹{amt} / माह',
+      'for36Months': '(36 महीने के लिए)',
+      'minDownPayment': 'न्यूनतम डाउन पेमेंट',
+      'indicativeConfirmAtBooking': '(अनुमानित — बुकिंग पर पुष्टि करें)',
+      'aiPropertyAdvisor': 'APS AI प्रॉपर्टी एडवाइज़र',
+      'aiAdvisorQuestions':
+          'प्लॉट #{n} की लीगल 143 म्यूटेशन स्थिति, सड़क कनेक्टिविटी या कीमत पर मोलभाव को लेकर कोई सवाल है?',
+      'consultAiAssistant': 'अभी AI असिस्टेंट से सलाह लें',
+      'bookThisPlot': 'यह प्लॉट बुक करें',
+      'plotIsBooked': 'यह प्लॉट बुक हो चुका है',
+      'bookedByLine': 'बुक करने वाले: {n}',
+      // Loan foreclosure page
+      'loanForeclosureTitle': 'लोन फोरक्लोज़र और सेटलमेंट',
+      'earlyForeclosureOffer': 'अर्ली फोरक्लोज़र ऑफ़र',
+      'savePercent': '{n}% बचत',
+      'settlementOffer': 'सेटलमेंट ऑफ़र',
+      'foreclosureBannerNote':
+          'आज ही एक स्टेप में अपना प्लॉट लोन बंद करें और बकाया राशि पर तुरंत छूट पाएँ।',
+      'outstandingLabel': 'बकाया',
+      'instantDiscount': 'तुरंत छूट',
+      'netSettlement': 'नेट सेटलमेंट',
+      'settlementBreakdown': 'सेटलमेंट का ब्यौरा',
+      'originalPlotValue': 'प्लॉट की मूल कीमत',
+      'totalPaidSoFar': 'अब तक कुल भुगतान',
+      'remainingPrincipal': 'बाकी मूलधन',
+      'foreclosureRebate': 'फोरक्लोज़र छूट',
+      'foreclosureRebatePct': 'फोरक्लोज़र छूट ({p}%)',
+      'netPayableFullSettlement': 'पूर्ण सेटलमेंट के लिए देय नेट राशि',
+      'instantSettlementUpi': '1. UPI से तुरंत सेटलमेंट',
+      'launchUpiAppsHint':
+          'GPay, PhonePe या Paytm खोलें — राशि और सेटलमेंट नोट पहले से भरे होंगे।',
+      'paySettlementViaUpi': 'UPI ऐप से सेटलमेंट भरें',
+      'submitPaymentRefUtr': '2. भुगतान रेफ़रेंस सबमिट करें (UTR)',
+      'utrExplainHint':
+          'NetBanking/IMPS/UPI से भुगतान किया? ज़ीरो-ड्यूज़ सर्टिफिकेट जारी करने के लिए 12 अंकों का ट्रांज़ैक्शन UTR दर्ज करें।',
+      'bankRefUtrLabel': 'बैंक रेफ़रेंस / UTR नंबर *',
+      'utrExampleHint': 'जैसे 612093847291',
+      'confirmSettlementRequest': 'सेटलमेंट अनुरोध कन्फर्म करें',
+      'settlementTerms': 'सेटलमेंट की शर्तें और गारंटी',
+      'couldNotLaunchUpiUseImps':
+          'UPI ऐप नहीं खुल सका। कृपया IMPS/NEFT या QR का उपयोग करें।',
+      'enterUtrReference': 'कृपया UPI/बैंक UTR रेफ़रेंस नंबर दर्ज करें।',
+      'settlementRequestSubmitted': 'सेटलमेंट अनुरोध सबमिट हो गया!',
+      'settlementRequestFailed': 'सेटलमेंट अनुरोध विफल रहा',
+      'couldNotLoadSettlementQuote':
+          'आपका सेटलमेंट कोटेशन लोड नहीं हो सका।',
+      // Maintenance dues page
+      'societyMaintenanceDues': 'सोसाइटी मेंटेनेंस बकाया',
+      'couldNotLaunchUpiUseNetbanking':
+          'UPI ऐप नहीं खुल सका। कृपया NetBanking या QR कोड का उपयोग करें।',
+      'paymentDoneQuestion': 'भुगतान हो गया?',
+      'paymentDoneDialogHint':
+          'UPI भुगतान पूरा करने के बाद उसका UTR / ट्रांज़ैक्शन रेफ़रेंस दर्ज करें ताकि यह बकाये के विरुद्ध दर्ज हो जाए।',
+      'utrTransactionRefLabel': 'UTR / ट्रांज़ैक्शन रेफ़रेंस',
+      'notYet': 'अभी नहीं',
+      'recordPayment': 'भुगतान दर्ज करें',
+      'invalidDueRecord':
+          'बकाया रिकॉर्ड सही नहीं है। कृपया रीफ़्रेश करके दोबारा कोशिश करें।',
+      'paymentRecordedReceipt': 'भुगतान दर्ज हो गया। रसीद {r}',
+      'paymentRecordedSuccess': 'भुगतान सफलतापूर्वक दर्ज हो गया!',
+      'couldNotRecordPaymentRetry':
+          'भुगतान दर्ज नहीं हो सका। कृपया दोबारा कोशिश करें।',
+      'couldNotRecordPayment': 'भुगतान दर्ज नहीं हो सका: {e}',
+      'totalPending': 'कुल बकाया',
+      'summaryUnavailable': 'सारांश उपलब्ध नहीं',
+      'dueForPayment': 'भुगतान बाकी',
+      'allDuesClear': 'सभी बकाया चुकता',
+      'lifetimePaidDues': 'अब तक चुकाया कुल',
+      'maintenanceInvoices': 'मेंटेनेंस इनवॉइस',
+      'recordsCount': '{n} रिकॉर्ड',
+      'noOutstandingDues': 'कोई मेंटेनेंस बकाया नहीं',
+      'noOutstandingDuesHint':
+          'आपकी टाउनशिप मेंटेनेंस, स्ट्रीट लाइटिंग और सिक्योरिटी सेवा के सभी बकाया पूरी तरह चुकता और अपडेट हैं।',
+      'periodLine': 'अवधि: {m}',
+      'colonyPlotLine': '{c} • प्लॉट {p}',
+      'townshipFallback': 'टाउनशिप',
+      'paidBadge': 'चुकता',
+      'pendingBadge': 'बाकी',
+      'payViaUpi': 'UPI से भरें',
+      'receiptInPaymentHistory':
+          'हमारी अकाउंट्स टीम के वेरिफिकेशन के बाद आपकी भुगतान रसीद भुगतान इतिहास में उपलब्ध होगी।',
     },
   };
 }

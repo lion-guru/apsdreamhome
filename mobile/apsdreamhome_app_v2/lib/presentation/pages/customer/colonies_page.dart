@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/services/colony_service.dart';
 import '../../../data/models/colony_model.dart';
@@ -22,6 +23,7 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final coloniesAsync = ref.watch(coloniesProvider);
 
     return Scaffold(
@@ -36,7 +38,7 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
               setState(() => _searchQuery = value);
             },
             decoration: InputDecoration(
-              hintText: 'Search colonies...',
+              hintText: l10n.searchColoniesHint,
               prefixIcon: const Icon(Icons.search),
               filled: true,
               fillColor: AppTheme.surfaceColor,
@@ -113,7 +115,7 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
                       children: [
                         const SizedBox(height: 100),
                         AppWidgets.errorWidget(
-                          message: 'Unable to load colonies. Please check your internet connection.',
+                          message: l10n.couldNotLoadColoniesHint,
                           onRetry: () => ref.refresh(coloniesProvider),
                         ),
                       ],
@@ -123,8 +125,8 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
                     children: [
                       const SizedBox(height: 100),
                       AppWidgets.emptyState(
-                        title: 'No Colonies Found',
-                        subtitle: 'Try adjusting your filters or search query',
+                        title: l10n.noColoniesFound,
+                        subtitle: l10n.tryAdjustingFilters,
                         onAction: () {
                           setState(() {
                             _searchQuery = '';
@@ -132,7 +134,7 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
                             _selectedState = null;
                           });
                         },
-                        actionLabel: 'Clear Filters',
+                        actionLabel: l10n.clearFilters,
                       ),
                     ],
                   );
@@ -167,7 +169,7 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
                 children: [
                   const SizedBox(height: 100),
                   AppWidgets.errorWidget(
-                    message: 'Unable to load colonies. Please check your internet connection.',
+                    message: l10n.couldNotLoadColoniesHint,
                     onRetry: () => ref.refresh(coloniesProvider),
                   ),
                 ],
@@ -181,6 +183,7 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
   }
 
   Widget _buildColonyCard(BuildContext context, ColonyModel colony) {
+    final l10n = AppLocalizations.of(context);
     return AppWidgets.customCard(
       // Card tap opens the rich colony detail page (hero, pricing,
       // amenities — like the website); the interactive plot grid is
@@ -238,7 +241,7 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
                     ],
                   ),
                   child: Text(
-                    '${colony.availablePlots} Available',
+                    l10n.availableCount(colony.availablePlots),
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.successColor),
                   ),
                 ),
@@ -253,14 +256,14 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: const Color(0xFFE5A93C), width: 0.8),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.verified, size: 12, color: Color(0xFFE5A93C)),
-                      SizedBox(width: 4),
+                      const Icon(Icons.verified, size: 12, color: Color(0xFFE5A93C)),
+                      const SizedBox(width: 4),
                       Text(
-                        'RERA & 143 VERIFICATION ON REQUEST',
-                        style: TextStyle(
+                        l10n.reraVerificationOnRequest,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
@@ -318,7 +321,7 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('Starting from', style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+                  Text(l10n.startingFrom, style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
                   const SizedBox(height: 4),
                   AppWidgets.priceTag(
                     amount: colony.pricePerSqft,
@@ -326,7 +329,7 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.primaryColor),
                   ),
                   const SizedBox(height: 4),
-                  Text('per sqft', style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+                  Text(l10n.perSqftLabel, style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
                   // Block-wise starting rates (from actual plot rows):
                   // the headline number is only the cheapest block.
                   if (colony.blockWisePricing != null &&
@@ -339,7 +342,7 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
                       style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.grey.shade700),
                       textAlign: TextAlign.end,
                     ),
-                    Text('per block /sqft', style: TextStyle(fontSize: 9, color: Colors.grey.shade500)),
+                    Text(l10n.perBlockSqftLabel, style: TextStyle(fontSize: 9, color: Colors.grey.shade500)),
                   ],
                 ],
               ),
@@ -352,7 +355,7 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Sold: ${colony.soldPlots}/${colony.totalPlots}', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                  Text(l10n.soldOfTotal(colony.soldPlots, colony.totalPlots), style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
                   Text(
                     '${colony.progressPercentage.toStringAsFixed(1)}%',
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.primaryColor),
@@ -378,7 +381,7 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () => context.push('/colony-detail/${colony.id}'),
-              child: const Text('View Details'),
+              child: Text(l10n.viewDetails),
             ),
           ),
         ],
