@@ -1470,6 +1470,53 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
   List<CRMInteraction> _interactions = [];
   bool _loadingInteractions = true;
 
+  /// Manual assignment: pick an employee, then assignLead (same endpoint as
+  /// the web CRM). The list comes from getAdminEmployees.
+  Future<void> _showAssign() async {
+    final data = await widget.crm.getAdminEmployees(limit: 100);
+    final raw = data['employees'] ?? data['data'] ?? data['users'] ?? data['results'];
+    final employees = (raw is List ? raw : const [])
+        .whereType<Map<String, dynamic>>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+    if (!mounted) return;
+    final picked = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: const Text('Lead assign karein'),
+        children: [
+          if (employees.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Koi employee nahi mila',
+                  style: TextStyle(fontSize: 12, color: Colors.black54)),
+            ),
+          for (final employee in employees.take(30))
+            SimpleDialogOption(
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop((employee['id'] as num?)?.toInt()),
+              child: Text(
+                '${employee['name'] ?? employee['email'] ?? employee['id']}'
+                '${employee['role'] != null ? ' · ${employee['role']}' : ''}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    final ok = await widget.crm.assignLead(widget.lead.id, picked);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(ok ? 'Lead assign ho gaya' : 'Assign nahi hua'),
+        backgroundColor: ok ? AppTheme.successColor : AppTheme.errorColor,
+      ),
+    );
+    if (ok) widget.onRefresh();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1540,9 +1587,11 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
 
           const SizedBox(height: 16),
 
-          // Quick actions
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          // Quick actions (Wrap: 7 buttons must never overflow on narrow phones)
+          Wrap(
+            spacing: 14,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
             children: [
               _actionBtn(Icons.call, 'Call', Colors.green, () {
                 if (lead.phone != null) {
@@ -1555,6 +1604,7 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
                 final cb = widget.onEdit;
                 if (cb != null) cb();
               }),
+              _actionBtn(Icons.person_add_alt, 'Assign', Colors.indigo, _showAssign),
               _actionBtn(Icons.note_add, 'Note', Colors.orange, () => _showAddInteraction('note')),
               _actionBtn(Icons.calendar_today, 'Follow-up', Colors.purple, () => _showAddInteraction('follow_up')),
             ],
