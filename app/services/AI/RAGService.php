@@ -20,6 +20,8 @@ class RAGService
     public const MODEL_HF     = 'hf-all-MiniLM-L6-v2';
     public const MODEL_HASH   = 'hash-placeholder-v2';
     public const MODEL_OPENROUTER = 'openrouter-text-embedding-3-small';
+    /** Local Ollama embedding model (free forever, offline). 768 dims. */
+    public const MODEL_OLLAMA = 'ollama-nomic-embed-text-v2-moe';
 
     use \App\Traits\ServiceTenantTrait;
 
@@ -28,6 +30,10 @@ class RAGService
     private FreeAIEngines $freeEngines;
     private string $lastProvider = '';
     private array $logGuards = [];
+    /** When set, embed() tries ONLY this provider (used by full re-embed runs). */
+    private ?string $pinnedProvider = null;
+    /** Cached dominant vector dimension of the stored index (0 = unknown/empty). */
+    private ?int $indexDim = null;
 
     private function __construct()
     {
@@ -146,6 +152,7 @@ class RAGService
         }
         try {
             $vec = match ($model) {
+                self::MODEL_OLLAMA => $this->ollamaEmbed('APS Dream Home RAG health probe'),
                 self::MODEL_GEMINI => $this->geminiEmbed('APS Dream Home RAG health probe'),
                 self::MODEL_OPENROUTER => $this->openRouterEmbed('APS Dream Home RAG health probe'),
                 self::MODEL_HF => $this->hfEmbed('APS Dream Home RAG health probe'),
@@ -158,6 +165,7 @@ class RAGService
             return ['ok' => true, 'reason' => 'provider answered'];
         }
         $verdict = match ($model) {
+            self::MODEL_OLLAMA => $this->logGuards['ollama_err'] ?? 'unknown',
             self::MODEL_GEMINI => $this->logGuards['gemini_err'] ?? 'unknown',
             self::MODEL_OPENROUTER => $this->logGuards['openrouter_err'] ?? 'unknown',
             self::MODEL_HF => $this->logGuards['hf_err'] ?? 'unknown',
@@ -1093,35 +1101,58 @@ class RAGService
         }
 
         $model = $this->getEmbeddingModel();
-        // Gemini first (free); OpenRouter second (paid pennies, live today);
-        // HF needs credits. If the admin explicitly selects a provider, honour it first.
-        $order = [self::MODEL_GEMINI, self::MODEL_OPENROUTER, self::MODEL_HF];
+        // Free/local first (Ollama), then Gemini (free tier), OpenRouter (paid
+        // pennies) and HF (needs credits). An explicitly selected model is
+        // honoured first. The dimension guard keeps providers from mixing
+        // vectors of different dimensions into one index.
+        $order = [self::MODEL_OLLAMA, self::MODEL_GEMINI, self::MODEL_OPENROUTER, self::MODEL_HF];
         if ($model === self::MODEL_HF) {
             $order = [self::MODEL_HF, self::MODEL_GEMINI, self::MODEL_OPENROUTER];
         } elseif ($model === self::MODEL_OPENROUTER) {
             $order = [self::MODEL_OPENROUTER, self::MODEL_GEMINI, self::MODEL_HF];
+        } elseif ($model === self::MODEL_GEMINI) {
+            $order = [self::MODEL_GEMINI, self::MODEL_OPENROUTER, self::MODEL_HF];
+        }
+        if ($this->pinnedProvider !== null) {
+            $order = [$this->pinnedProvider];
         }
 
+        $indexDim = $this->indexDimension();
         foreach ($order as $candidate) {
-            if ($candidate === self::MODEL_GEMINI) {
+            $expected = $this->providerDimension($candidate);
+            if ($this->pinnedProvider === null && $indexDim > 0 && $expected > 0 && $expected !== $indexDim) {
+                $this->logOnce('dim_skip_' . $candidate, "RAGEmbeddingService: skipping {$candidate} ({$expected}-dim) - index is {$indexDim}-dim");
+                continue;
+            }
+
+            $vec = null;
+            $provider = '';
+            if ($candidate === self::MODEL_OLLAMA) {
+                $vec = $this->ollamaEmbed($text);
+                $provider = 'ollama';
+            } elseif ($candidate === self::MODEL_GEMINI) {
                 $vec = $this->geminiEmbed($text);
-                if ($vec !== null) {
-                    $this->lastProvider = 'gemini';
-                    return json_encode(['model' => self::MODEL_GEMINI, 'vector' => $vec]);
-                }
+                $provider = 'gemini';
             } elseif ($candidate === self::MODEL_HF) {
                 $vec = $this->hfEmbed($text);
-                if ($vec !== null) {
-                    $this->lastProvider = 'huggingface';
-                    return json_encode(['model' => self::MODEL_HF, 'vector' => $vec]);
-                }
+                $provider = 'huggingface';
             } elseif ($candidate === self::MODEL_OPENROUTER) {
                 $vec = $this->openRouterEmbed($text);
-                if ($vec !== null) {
-                    $this->lastProvider = 'openrouter';
-                    return json_encode(['model' => self::MODEL_OPENROUTER, 'vector' => $vec]);
-                }
+                $provider = 'openrouter';
+            } else {
+                continue;
             }
+
+            if ($vec === null) {
+                continue;
+            }
+            if ($this->pinnedProvider === null && $indexDim > 0 && count($vec) !== $indexDim) {
+                $this->logOnce('dim_reject_' . $candidate, "RAGEmbeddingService: rejected {$candidate} vector (" . count($vec) . "-dim) - index is {$indexDim}-dim");
+                continue;
+            }
+
+            $this->lastProvider = $provider;
+            return json_encode(['model' => $candidate, 'vector' => $vec]);
         }
 
         // Last resort — ALWAYS announce the degradation.
@@ -1140,6 +1171,102 @@ class RAGService
     public function lastProvider(): string
     {
         return $this->lastProvider;
+    }
+
+    /**
+     * Pin the provider for a full re-embed run. null restores the normal chain.
+     * With a pin there is NO fallback: a failed chunk stays failed instead of
+     * silently writing another provider's vector dimension into the index.
+     */
+    public function pinProvider(?string $model): void
+    {
+        $this->pinnedProvider = $model !== null && $model !== '' ? $model : null;
+    }
+
+    /** Dominant vector dimension already stored in the index (0 = empty/unknown). */
+    public function indexDimension(): int
+    {
+        if ($this->indexDim !== null) {
+            return $this->indexDim;
+        }
+        try {
+            $row = $this->db->fetchOne(
+                "SELECT JSON_LENGTH(JSON_EXTRACT(embedding, '$.vector')) AS dim, COUNT(*) AS c
+                   FROM ai_knowledge_chunks
+                  WHERE embedding IS NOT NULL AND JSON_LENGTH(JSON_EXTRACT(embedding, '$.vector')) > 0
+               GROUP BY dim ORDER BY c DESC LIMIT 1"
+            );
+            $this->indexDim = (int)($row['dim'] ?? 0);
+        } catch (\Throwable $e) {
+            $this->indexDim = 0;
+        }
+        return $this->indexDim;
+    }
+
+    /** Known output dimension per provider (0 = unknown, attempted then checked). */
+    private function providerDimension(string $model): int
+    {
+        return match ($model) {
+            self::MODEL_OLLAMA => 768,
+            self::MODEL_HF => 384,
+            default => 0,
+        };
+    }
+
+    /**
+     * Is the local Ollama embedding model available? Local and free, so it is
+     * preferred whenever its dimension matches the stored index.
+     */
+    public function ollamaAvailable(): bool
+    {
+        static $available = null;
+        if ($available !== null) {
+            return $available;
+        }
+        $ch = curl_init('http://127.0.0.1:11434/api/tags');
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 2, CURLOPT_CONNECTTIMEOUT => 1]);
+        $resp = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        $available = $code === 200 && str_contains((string)$resp, 'nomic-embed-text-v2-moe');
+        return $available;
+    }
+
+    /** Ollama /api/embed - local, free, no key, 768-dim for nomic-embed-text-v2-moe. */
+    private function ollamaEmbed(string $text): ?array
+    {
+        if (!$this->ollamaAvailable()) {
+            $this->logGuards['ollama_err'] = 'service not reachable';
+            return null;
+        }
+        $ch = curl_init('http://127.0.0.1:11434/api/embed');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode([
+                'model' => 'nomic-embed-text-v2-moe:latest',
+                // 512-token context; keep a safe character budget
+                'input' => mb_substr($text, 0, 1500),
+            ]),
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 20,
+        ]);
+        $resp = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($code !== 200) {
+            $this->logGuards['ollama_err'] = "HTTP {$code}";
+            $this->logOnce('ollama_http_' . $code, 'RAGEmbeddingService: Ollama embedding HTTP ' . $code . ': ' . substr((string)$resp, 0, 160));
+            return null;
+        }
+        $data = json_decode((string)$resp, true);
+        $vec = $data['embeddings'][0] ?? null;
+        if (!is_array($vec) || count($vec) < 100) {
+            $this->logGuards['ollama_err'] = 'bad payload';
+            return null;
+        }
+        $this->logGuards['ollama_err'] = null;
+        return array_map('floatval', $vec);
     }
 
     // ------------------------------------------------------------- providers
