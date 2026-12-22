@@ -1325,46 +1325,57 @@ class RAGService
      */
     public function reembedAllChunks(bool $force = false): array
     {
-        $chunks = $this->db->fetchAll(
-            "SELECT id, chunk_text, embedding FROM ai_knowledge_chunks ORDER BY id"
-        ) ?: [];
-
         $done = 0; $skipped = 0; $failed = 0;
         $seenModels = [];
+        $total = 0;
+        $lastId = 0;
+        $batchSize = 100;
 
-        foreach ($chunks as $row) {
-            $existing = json_decode((string) ($row['embedding'] ?? ''), true);
-            $existingModel = (string) ($existing['model'] ?? '');
+        // Id-ordered batches: fetching the whole table with every embedding at
+        // once peaked ~136MB. Each batch keeps only its own rows in memory;
+        // the loop logic and the returned counts are unchanged.
+        do {
+            $chunks = $this->db->fetchAll(
+                "SELECT id, chunk_text, embedding FROM ai_knowledge_chunks WHERE id > ? ORDER BY id LIMIT " . $batchSize,
+                [$lastId]
+            ) ?: [];
 
-            if (!$force && $existingModel !== self::MODEL_HASH && $existingModel !== '') {
-                $skipped++;
-                continue;
-            }
+            foreach ($chunks as $row) {
+                $lastId = (int) $row['id'];
+                $total++;
+                $existing = json_decode((string) ($row['embedding'] ?? ''), true);
+                $existingModel = (string) ($existing['model'] ?? '');
 
-            try {
-                $newEmbedding = $this->embed((string) ($row['chunk_text'] ?? ''));
-                $decoded = json_decode($newEmbedding, true);
-                $model = (string) ($decoded['model'] ?? self::MODEL_HASH);
-                $seenModels[$model] = ($seenModels[$model] ?? 0) + 1;
-
-                if ($model === self::MODEL_HASH) {
-                    $failed++;
+                if (!$force && $existingModel !== self::MODEL_HASH && $existingModel !== '') {
+                    $skipped++;
                     continue;
                 }
 
-                $this->db->execute(
-                    "UPDATE ai_knowledge_chunks SET embedding = ? WHERE id = ?",
-                    [$newEmbedding, (int) $row['id']]
-                );
-                $done++;
-            } catch (\Throwable $e) {
-                $this->logOnce('reembed_row_' . $row['id'], 'RAGEmbeddingService: re-embed failed for chunk ' . $row['id'] . ': ' . $e->getMessage());
-                $failed++;
+                try {
+                    $newEmbedding = $this->embed((string) ($row['chunk_text'] ?? ''));
+                    $decoded = json_decode($newEmbedding, true);
+                    $model = (string) ($decoded['model'] ?? self::MODEL_HASH);
+                    $seenModels[$model] = ($seenModels[$model] ?? 0) + 1;
+
+                    if ($model === self::MODEL_HASH) {
+                        $failed++;
+                        continue;
+                    }
+
+                    $this->db->execute(
+                        "UPDATE ai_knowledge_chunks SET embedding = ? WHERE id = ?",
+                        [$newEmbedding, (int) $row['id']]
+                    );
+                    $done++;
+                } catch (\Throwable $e) {
+                    $this->logOnce('reembed_row_' . $row['id'], 'RAGEmbeddingService: re-embed failed for chunk ' . $row['id'] . ': ' . $e->getMessage());
+                    $failed++;
+                }
             }
-        }
+        } while (count($chunks) === $batchSize);
 
         return [
-            'total' => count($chunks),
+            'total' => $total,
             'reembedded' => $done,
             'skipped' => $skipped,
             'failed' => $failed,
