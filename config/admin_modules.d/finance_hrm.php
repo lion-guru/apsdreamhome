@@ -432,6 +432,23 @@ return [
                 'contract_start', 'contract_end', 'status', 'rating', 'notes', 'created_at',
             ],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'vendor_name' => ['label' => 'Vendor name', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'vendor_type' => ['label' => 'Type', 'type' => 'select', 'options' => ['contractor' => 'Contractor', 'supplier' => 'Supplier', 'service_provider' => 'Service provider', 'consultant' => 'Consultant', 'transport' => 'Transport', 'other' => 'Other']],
+                    'contact_person' => ['label' => 'Contact person', 'type' => 'text', 'max' => 255],
+                    'email' => ['label' => 'Email', 'type' => 'email', 'max' => 255],
+                    'phone' => ['label' => 'Phone', 'type' => 'text', 'max' => 50],
+                    'city' => ['label' => 'City', 'type' => 'text', 'max' => 100],
+                    'state' => ['label' => 'State', 'type' => 'text', 'max' => 100],
+                    'address' => ['label' => 'Address', 'type' => 'textarea', 'max' => 2000],
+                    'entity_type' => ['label' => 'Entity type', 'type' => 'select', 'options' => ['individual' => 'Individual', 'company' => 'Company', 'partnership' => 'Partnership', 'proprietorship' => 'Proprietorship']],
+                    'payment_terms' => ['label' => 'Payment terms', 'type' => 'text', 'max' => 255],
+                    'notes' => ['label' => 'Notes', 'type' => 'textarea', 'max' => 2000],
+                ],
+            ],
+        ],
         'actions' => [],
         'read_only_reason' => 'KYC verification and vendor payouts stay on the Vendors desk; PAN and bank account are not exposed.',
     ],
