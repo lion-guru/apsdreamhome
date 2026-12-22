@@ -49,10 +49,12 @@ class TeamController extends BaseController
                 $params[] = TenantContext::getId();
             }
 
-            // Direct referrals
+            // Direct referrals (aliased to the keys the view reads)
             $direct = $db->fetchAll("
                 SELECT mnt.*, u.name, u.email, u.phone, u.status, u.created_at,
-                       mp.current_level, mp.lifetime_sales
+                       mp.current_level AS rank, mp.lifetime_sales,
+                       (SELECT COUNT(*) FROM mlm_network_tree c WHERE c.parent_id = mnt.associate_id) AS team_size,
+                       (SELECT COALESCE(SUM(l.amount), 0) FROM mlm_commission_ledger l WHERE l.beneficiary_user_id = u.id) AS total_earned
                 FROM mlm_network_tree mnt
                 JOIN users u ON u.id = mnt.associate_id
                 LEFT JOIN mlm_profiles mp ON mp.user_id = mnt.associate_id
@@ -97,6 +99,15 @@ class TeamController extends BaseController
                 'total_team' => $totalTeam,
                 'by_rank' => $byRank,
                 'recent' => $recent,
+                // Keys the view actually reads.
+                'team' => $direct,
+                'team_count' => $totalTeam,
+                'team_stats' => [
+                    'total' => $totalDirect,
+                    'active' => $activeDirect,
+                    'total_sales' => array_sum(array_map(fn($m) => (float)($m['lifetime_sales'] ?? 0), $direct)),
+                    'total_commission' => array_sum(array_map(fn($m) => (float)($m['total_earned'] ?? 0), $direct)),
+                ],
             ], 'layouts/associate');
         } catch (\Throwable $e) {
             error_log('AssociateTeamController error: ' . $e->getMessage());
