@@ -568,79 +568,61 @@ class MLMTreeController extends \App\Http\Controllers\Admin\AdminController
     }
 
     /**
-     * Get network statistics
+     * Network statistics from mlm_network_tree - the same source the tree
+     * view renders (the legacy network_tree table is no longer read here).
+     * Returns both the keys the genealogy view reads (total/direct/left/
+     * right/max_depth) and the legacy aliases.
      */
     private function getNetworkStats($userId)
     {
+        $stats = [
+            'total' => 0, 'direct' => 0, 'left' => 0, 'right' => 0, 'max_depth' => 0,
+            'total_members' => 0, 'direct_referrals' => 0, 'total_team_commission' => 0,
+            'level_breakdown' => [],
+        ];
         try {
-            // Check if root_id column exists
-            $checkColumn = $this->db->query("SHOW COLUMNS FROM network_tree LIKE 'root_id'");
-            $hasRootId = !empty($checkColumn);
-
-            if ($hasRootId) {
-                // Use root_id if available
-                $stats = $this->db->fetchOne(
-                    "SELECT 
-                        (SELECT COUNT(*) FROM network_tree WHERE root_id = ?) as total_members,
-                        (SELECT COUNT(*) FROM network_tree WHERE parent_id = ?) as direct_referrals,
-                        (SELECT MAX(level) FROM network_tree WHERE root_id = ?) as max_depth,
-                        (SELECT COALESCE(SUM(wp.commission_earnings), 0) 
-                         FROM wallet_points wp 
-                         JOIN network_tree nt ON wp.user_id = nt.associate_id 
-                         WHERE nt.root_id = ?) as total_team_commission",
-                    [$userId, $userId, $userId, $userId]
-                );
-
-                // Level-wise breakdown
-                $levelStats = $this->db->fetchAll(
-                    "SELECT level, COUNT(*) as count 
-                     FROM network_tree 
-                     WHERE root_id = ? 
-                     GROUP BY level 
-                     ORDER BY level",
-                    [$userId]
-                );
-            } else {
-                // Fallback - use associate_id as root
-                $stats = $this->db->fetchOne(
-                    "SELECT 
-                        (SELECT COUNT(*) FROM network_tree WHERE associate_id = ? OR parent_id = ?) as total_members,
-                        (SELECT COUNT(*) FROM network_tree WHERE parent_id = ?) as direct_referrals,
-                        (SELECT MAX(level) FROM network_tree WHERE associate_id = ? OR parent_id = ?) as max_depth,
-                        (SELECT COALESCE(SUM(wp.commission_earnings), 0) 
-                         FROM wallet_points wp 
-                         WHERE wp.user_id = ?) as total_team_commission",
-                    [$userId, $userId, $userId, $userId, $userId, $userId]
-                );
-
-                // Level-wise breakdown without root_id
-                $levelStats = $this->db->fetchAll(
-                    "SELECT level, COUNT(*) as count 
-                     FROM network_tree 
-                     WHERE associate_id = ? OR parent_id = ?
-                     GROUP BY level 
-                     ORDER BY level",
-                    [$userId, $userId]
-                );
+            $userId = (int)$userId;
+            $all = $this->db->fetchAll("SELECT associate_id, parent_id, level, position FROM mlm_network_tree") ?: [];
+            $children = [];
+            foreach ($all as $r) {
+                $children[(int)$r['parent_id']][] = $r;
             }
+
+            $direct = $children[$userId] ?? [];
+            $stats['direct'] = count($direct);
+            $stats['direct_referrals'] = count($direct);
+
+            $seen = [$userId => true];
+            $queue = [];
+            foreach ($direct as $c) {
+                $queue[] = [(int)$c['associate_id'], 1, strtolower((string)($c['position'] ?? ''))];
+            }
+            $levels = [];
+            while ($queue) {
+                [$node, $depth, $branch] = array_shift($queue);
+                if (isset($seen[$node])) {
+                    continue;
+                }
+                $seen[$node] = true;
+                $stats['total']++;
+                $stats['max_depth'] = max($stats['max_depth'], $depth);
+                $levels[$depth] = ($levels[$depth] ?? 0) + 1;
+                if ($branch === 'left') {
+                    $stats['left']++;
+                } elseif ($branch === 'right') {
+                    $stats['right']++;
+                }
+                foreach ($children[$node] ?? [] as $c) {
+                    $queue[] = [(int)$c['associate_id'], $depth + 1, $branch];
+                }
+            }
+            $stats['total_members'] = $stats['total'];
+            $stats['level_breakdown'] = $levels;
         } catch (\Throwable $e) {
-            // Return default stats if query fails
-            $stats = [
-                'total_members' => 0,
-                'direct_referrals' => 0,
-                'max_depth' => 0,
-                'total_team_commission' => 0
-            ];
-            $levelStats = [];
+            error_log('MLMTreeController::getNetworkStats ' . $e->getMessage());
         }
 
-        return [
-            'total_members' => $stats['total_members'] ?? 0,
-            'direct_referrals' => $stats['direct_referrals'] ?? 0,
-            'max_depth' => $stats['max_depth'] ?? 0,
-            'total_team_commission' => $stats['total_team_commission'] ?? 0,
-            'level_breakdown' => $levelStats
-        ];
+        return $stats;
     }
 
     /**
