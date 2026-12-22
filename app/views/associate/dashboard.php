@@ -229,6 +229,12 @@ body {
                 <a href="<?= BASE_URL ?>/associate/leads" class="action-pill">
                     <i class="fas fa-users"></i> Leads
                 </a>
+                <a href="<?= BASE_URL ?>/associate/messages" class="action-pill" style="background: rgba(13, 148, 136, 0.2); border: 1px solid rgba(13, 148, 136, 0.4);">
+                    <i class="fas fa-comments text-info"></i> Property Messages
+                    <?php if (($unread_messages ?? 0) > 0): ?>
+                        <span class="badge bg-danger ms-1"><?= (int)$unread_messages ?></span>
+                    <?php endif; ?>
+                </a>
                 <a href="<?= BASE_URL ?>/associate/crm" class="action-pill">
                     <i class="fas fa-funnel-dollar"></i> CRM
                 </a>

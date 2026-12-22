@@ -639,6 +639,17 @@ $dashBookingCount = count($dashBookings);
                             <p class="aps-cp-quick-action-desc"><?= __('dash_quick_inquiries_desc', null, 'See responses from owners') ?></p>
                         </div>
                     </a>
+                    <a href="<?= BASE_URL ?>/user/inquiries/threads" class="aps-cp-quick-action">
+                        <div class="aps-cp-quick-action-icon"><i class="fas fa-comments"></i></div>
+                        <div class="aps-cp-quick-action-body">
+                            <p class="aps-cp-quick-action-title">Message Threads
+                                <?php if (($unread_thread_messages ?? 0) > 0): ?>
+                                    <span class="aps-cp-quick-action-badge"><?= (int)$unread_thread_messages ?></span>
+                                <?php endif; ?>
+                            </p>
+                            <p class="aps-cp-quick-action-desc">Chat with buyers &amp; sellers</p>
+                        </div>
+                    </a>
                     <a href="<?= BASE_URL ?>/user/favorites" class="aps-cp-quick-action">
                         <div class="aps-cp-quick-action-icon"><i class="fas fa-heart"></i></div>
                         <div class="aps-cp-quick-action-body">

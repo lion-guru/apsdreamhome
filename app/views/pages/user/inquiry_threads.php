@@ -7,6 +7,9 @@
 $sent = $sent ?? [];
 $received = $received ?? [];
 $base = defined('BASE_URL') ? BASE_URL : '';
+// Shared by the customer portal and the associate portal inbox.
+$threads_base = $threads_base ?? '/user/inquiries/threads';
+$list_property_url = $list_property_url ?? '/list-property';
 ?>
 <div class="aps-cp-hero">
     <div class="row align-items-center">
@@ -50,7 +53,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                                         <span class="badge bg-danger ms-1"><?= (int)$t['unread_count'] ?> new</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="text-end"><a href="<?= $base ?>/user/inquiries/threads/<?= (int)$t['id'] ?>" class="btn btn-sm btn-outline-primary">Open</a></td>
+                                <td class="text-end"><a href="<?= $base . $threads_base ?>/<?= (int)$t['id'] ?>" class="btn btn-sm btn-outline-primary">Open</a></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -70,7 +73,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                 <div class="aps-cp-empty-icon"><i class="fas fa-inbox"></i></div>
                 <h5>No buyer messages yet</h5>
                 <p>When someone inquires on your listing, it appears here with a reply thread.</p>
-                <a href="<?= $base ?>/list-property" class="btn btn-primary">List a Property</a>
+                <a href="<?= $base . $list_property_url ?>" class="btn btn-primary">List a Property</a>
             </div>
         <?php else: ?>
             <div class="table-responsive">
@@ -86,7 +89,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                                         <span class="badge bg-danger ms-1"><?= (int)$t['unread_count'] ?> new</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="text-end"><a href="<?= $base ?>/user/inquiries/threads/<?= (int)$t['id'] ?>" class="btn btn-sm btn-outline-success">Reply</a></td>
+                                <td class="text-end"><a href="<?= $base . $threads_base ?>/<?= (int)$t['id'] ?>" class="btn btn-sm btn-outline-success">Reply</a></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

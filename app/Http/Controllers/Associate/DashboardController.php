@@ -45,10 +45,20 @@ class DashboardController extends BaseController
         $userId = $_SESSION['user_id'];
         $tid = TenantContext::getId();
 
+        // Unread property messages: computed live (cheap indexed count) so the
+        // "Property Messages" badge stays fresh even when the dashboard is cached.
+        $unreadMessages = 0;
+        try {
+            $unreadMessages = (new \App\Services\Communication\PropertyMessageThreadService(Database::getInstance(), $tid))->unreadCount((int)$userId);
+        } catch (\Throwable $e) {
+            error_log('Associate dashboard unread messages: ' . $e->getMessage());
+        }
+
         // ── Dashboard cache (5 min TTL) ──
         $cacheKey = 'associate_dashboard:' . $userId . ':' . $tid;
         $cached = $this->cacheService->get($cacheKey);
         if ($cached !== false && $cached !== null) {
+            $cached['unread_messages'] = $unreadMessages;
             $this->render('associate/dashboard', $cached, 'layouts/associate');
             return;
         }
@@ -276,6 +286,7 @@ class DashboardController extends BaseController
                 'attribution_stats' => $attributionStats,
                 'salary_data' => $salaryData,
                 'festive_offers_data' => $festiveOffersData,
+                'unread_messages' => $unreadMessages,
             ];
 
             // Cache dashboard data for 5 minutes (300 seconds)
@@ -301,6 +312,7 @@ class DashboardController extends BaseController
                 'overdue_emis' => 0,
                 'emi_this_month' => 0.0,
                 'today_actions' => ['followups_due' => 0, 'visits_today' => 0, 'unresponded' => 0],
+                'unread_messages' => $unreadMessages,
             ], 'layouts/associate');
         }
     }

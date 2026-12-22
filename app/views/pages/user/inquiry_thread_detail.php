@@ -11,13 +11,15 @@ $messages = $messages ?? [];
 $other_id = (int)($other_id ?? 0);
 $error = $error ?? null;
 $base = defined('BASE_URL') ? BASE_URL : '';
+// Shared by the customer portal and the associate portal inbox.
+$threads_base = $threads_base ?? '/user/inquiries/threads';
 $me = (int)($_SESSION['user_id'] ?? 0);
 $title = $inquiry['listing_title'] ?? $inquiry['property_title'] ?? ('Inquiry #' . ($inquiry['id'] ?? ''));
 ?>
 <div class="aps-cp-card mb-4">
     <div class="aps-cp-card-header">
         <h5><i class="fas fa-comments text-primary"></i> <?= htmlspecialchars($title) ?></h5>
-        <a href="<?= $base ?>/user/inquiries/threads" class="btn btn-sm btn-outline-secondary">All Threads</a>
+        <a href="<?= $base . $threads_base ?>" class="btn btn-sm btn-outline-secondary">All Threads</a>
     </div>
     <div class="aps-cp-card-body">
         <?php if (!empty($error)): ?>
@@ -46,7 +48,7 @@ $title = $inquiry['listing_title'] ?? $inquiry['property_title'] ?? ('Inquiry #'
             <?php endforeach; ?>
         </div>
         <?php if ($other_id > 0): ?>
-            <form method="POST" action="<?= $base ?>/user/inquiries/threads/<?= (int)($inquiry['id'] ?? 0) ?>/reply">
+            <form method="POST" action="<?= $base . $threads_base ?>/<?= (int)($inquiry['id'] ?? 0) ?>/reply">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
                 <div class="input-group">
                     <input aria-label="Message" type="text" name="message" class="form-control" placeholder="Type your reply..." required maxlength="2000">

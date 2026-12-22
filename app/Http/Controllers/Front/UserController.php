@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\BaseController;
 use App\Services\Communication\NotificationService;
+use App\Services\Communication\PropertyMessageThreadService;
 use App\Services\Sales\BookingLifecycleService;
 use App\Services\Cache\CacheService;
 
@@ -59,8 +60,19 @@ class UserController extends BaseController
 
         // ── Dashboard cache (5 min TTL; v2: bookings/inquiries queries corrected 2026-12-06) ──
         $cacheKey = 'customer_dashboard_v2:' . $uid;
+
+        // Unread property messages: computed live (cheap indexed count) so the
+        // "Message Threads" badge stays fresh even when the rest is cached.
+        $unreadThreadMessages = 0;
+        try {
+            $unreadThreadMessages = (new PropertyMessageThreadService($this->db, $this->tenantId()))->unreadCount($uid);
+        } catch (\Throwable $e) {
+            error_log('UserController::dashboard unreadThreadMessages: ' . $e->getMessage());
+        }
+
         $cached = $this->cacheService->get($cacheKey);
         if ($cached !== false && $cached !== null) {
+            $cached['unread_thread_messages'] = $unreadThreadMessages;
             $this->layout = 'layouts/customer';
             $this->render('pages/user_dashboard', $cached);
             return;
@@ -251,6 +263,7 @@ class UserController extends BaseController
             'referral_earnings_breakdown' => $referralEarningsBreakdown,
             'referral_tier' => $referralTier,
             'unread_notifications' => $unreadNotifCount,
+            'unread_thread_messages' => $unreadThreadMessages,
             'investor_stats' => $this->safeInvestorStats((int)$user['id']),
             'twoFactorEnabled' => $twoFactorEnabled,
             'savedCount' => $savedCount,
@@ -774,50 +787,16 @@ class UserController extends BaseController
         $user = $this->getUser();
         $uid = (int)$user['id'];
 
-        try {
-            $sent = $this->db->fetchAll("
-                SELECT pi.*, up.name AS listing_title, up.user_id AS owner_id, u.name AS owner_name,
-                       (SELECT COUNT(*) FROM property_messages pm
-                         WHERE pm.receiver_id = ?
-                           AND pm.property_id = COALESCE(pi.property_id, pi.listing_id)) AS unread_count,
-                       (SELECT pm.message FROM property_messages pm
-                         WHERE pm.property_id = COALESCE(pi.property_id, pi.listing_id)
-                           AND (pm.sender_id = ? OR pm.receiver_id = ?)
-                         ORDER BY pm.created_at DESC LIMIT 1) AS last_message
-                FROM property_inquiries pi
-                LEFT JOIN user_properties up ON up.id = pi.listing_id AND pi.listing_type = 'user'
-                LEFT JOIN users u ON u.id = up.user_id
-                WHERE pi.user_id = ?
-                ORDER BY pi.created_at DESC LIMIT 50
-            ", [$uid, $uid, $uid, $uid]);
-        } catch (\Throwable $e) {
-            error_log('UserController::inquiryThreads sent: ' . $e->getMessage());
-            $sent = [];
-        }
-
-        try {
-            $received = $this->db->fetchAll("
-                SELECT pi.*, u.name AS inquirer_name,
-                       (SELECT COUNT(*) FROM property_messages pm
-                         WHERE pm.receiver_id = ?
-                           AND pm.property_id = pi.listing_id) AS unread_count
-                FROM property_inquiries pi
-                LEFT JOIN users u ON u.id = pi.user_id
-                WHERE pi.listing_type = 'user'
-                  AND pi.listing_id IN (SELECT id FROM user_properties WHERE user_id = ?)
-                ORDER BY pi.created_at DESC LIMIT 50
-            ", [$uid, $uid]);
-        } catch (\Throwable $e) {
-            error_log('UserController::inquiryThreads received: ' . $e->getMessage());
-            $received = [];
-        }
+        // Shared thread engine (also used by the associate portal inbox).
+        $threads = (new PropertyMessageThreadService($this->db, $this->tenantId()))->listThreads($uid);
 
         $this->layout = 'layouts/customer';
         $this->render('pages/user/inquiry_threads', [
             'page_title' => 'Message Threads - APS Dream Home',
             'user' => $user,
-            'sent' => $sent,
-            'received' => $received,
+            'sent' => $threads['sent'],
+            'received' => $threads['received'],
+            'threads_base' => '/user/inquiries/threads',
         ]);
     }
 
@@ -831,63 +810,26 @@ class UserController extends BaseController
         $uid = (int)$user['id'];
         $inquiryId = (int)$id;
 
-        try {
-            $inquiry = $this->db->fetch("
-                SELECT pi.*, up.name AS listing_title, up.user_id AS owner_id, u.name AS owner_name,
-                       p.title AS property_title
-                FROM property_inquiries pi
-                LEFT JOIN user_properties up ON up.id = pi.listing_id AND pi.listing_type = 'user'
-                LEFT JOIN users u ON u.id = up.user_id
-                LEFT JOIN properties p ON p.id = pi.property_id
-                WHERE pi.id = ?
-            ", [$inquiryId]);
-        } catch (\Throwable $e) {
-            error_log('UserController::inquiryThreadDetail: ' . $e->getMessage());
-            $inquiry = null;
-        }
+        // The reply form posts this token back; make sure it exists.
+        $this->getCsrfToken();
 
-        if (!$inquiry) {
-            $_SESSION['error'] = 'Thread not found.';
+        $thread = (new PropertyMessageThreadService($this->db, $this->tenantId()))->getThread($inquiryId, $uid);
+
+        if ($thread['error'] !== null) {
+            $_SESSION['error'] = $thread['error'];
             header('Location: ' . BASE_URL . '/user/inquiries/threads');
             exit;
         }
-
-        $isOwner = ((int)($inquiry['owner_id'] ?? 0)) === $uid;
-        $isInquirer = ((int)($inquiry['user_id'] ?? 0)) === $uid;
-        if (!$isOwner && !$isInquirer) {
-            $_SESSION['error'] = 'You are not part of this conversation.';
-            header('Location: ' . BASE_URL . '/user/inquiries/threads');
-            exit;
-        }
-
-        $propKey = $inquiry['property_id'] ?? $inquiry['listing_id'];
-        try {
-            $messages = $this->db->fetchAll("
-                SELECT pm.*, u.name AS sender_name FROM property_messages pm
-                LEFT JOIN users u ON u.id = pm.sender_id
-                WHERE pm.property_id = ? AND (pm.sender_id = ? OR pm.receiver_id = ?)
-                ORDER BY pm.created_at ASC LIMIT 100
-            ", [$propKey, $uid, $uid]);
-            $this->db->query(
-                "UPDATE property_messages SET is_read = 1 WHERE receiver_id = ? AND property_id = ? AND (is_read IS NULL OR is_read = 0)",
-                [$uid, $propKey]
-            );
-        } catch (\Throwable $e) {
-            error_log('UserController::inquiryThreadDetail messages: ' . $e->getMessage());
-            $messages = [];
-        }
-
-        // Reply target: the other party (inquirer <-> owner).
-        $otherId = $isOwner ? (int)($inquiry['user_id'] ?? 0) : (int)($inquiry['owner_id'] ?? 0);
 
         $this->layout = 'layouts/customer';
         $this->render('pages/user/inquiry_thread_detail', [
             'page_title' => 'Conversation - APS Dream Home',
             'user' => $user,
-            'inquiry' => $inquiry,
-            'messages' => $messages,
-            'other_id' => $otherId,
+            'inquiry' => $thread['inquiry'],
+            'messages' => $thread['messages'],
+            'other_id' => $thread['other_id'],
             'error' => $_SESSION['error'] ?? null,
+            'threads_base' => '/user/inquiries/threads',
         ]);
         unset($_SESSION['error']);
     }
@@ -898,59 +840,16 @@ class UserController extends BaseController
     public function inquiryThreadReply($id = null)
     {
         $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
         $user = $this->getUser();
         $uid = (int)$user['id'];
         $inquiryId = (int)$id;
-        $message = trim((string)($_POST['message'] ?? ''));
 
-        if ($message === '') {
-            $_SESSION['error'] = 'Message cannot be empty.';
-            header('Location: ' . BASE_URL . '/user/inquiries/threads/' . $inquiryId);
-            exit;
-        }
+        $result = (new PropertyMessageThreadService($this->db, $this->tenantId()))
+            ->reply($inquiryId, $uid, (string)($_POST['message'] ?? ''), $user);
 
-        try {
-            $inquiry = $this->db->fetch("
-                SELECT pi.*, up.user_id AS owner_id FROM property_inquiries pi
-                LEFT JOIN user_properties up ON up.id = pi.listing_id AND pi.listing_type = 'user'
-                WHERE pi.id = ?
-            ", [$inquiryId]);
-            if (!$inquiry) {
-                $_SESSION['error'] = 'Thread not found.';
-                header('Location: ' . BASE_URL . '/user/inquiries/threads');
-                exit;
-            }
-            $isOwner = ((int)($inquiry['owner_id'] ?? 0)) === $uid;
-            $isInquirer = ((int)($inquiry['user_id'] ?? 0)) === $uid;
-            if (!$isOwner && !$isInquirer) {
-                $_SESSION['error'] = 'You are not part of this conversation.';
-                header('Location: ' . BASE_URL . '/user/inquiries/threads');
-                exit;
-            }
-            $otherId = $isOwner ? (int)($inquiry['user_id'] ?? 0) : (int)($inquiry['owner_id'] ?? 0);
-            if ($otherId <= 0) {
-                $_SESSION['error'] = 'The other party has no account yet — they will be notified by SMS/WhatsApp.';
-                header('Location: ' . BASE_URL . '/user/inquiries/threads/' . $inquiryId);
-                exit;
-            }
-            $propKey = $inquiry['property_id'] ?? $inquiry['listing_id'];
-            $this->db->query(
-                "INSERT INTO property_messages (property_id, sender_id, receiver_id, message, tenant_id) VALUES (?, ?, ?, ?, ?)",
-                [$propKey, $uid, $otherId, mb_substr($message, 0, 2000), 1]
-            );
-            try {
-                (new \App\Services\Communication\PushNotificationService())->sendToUser($otherId, [
-                    'title' => 'New Message',
-                    'body' => ($user['name'] ?? 'Someone') . ': ' . mb_substr($message, 0, 50),
-                    'data' => ['type' => 'property_message', 'property_id' => (string)$propKey],
-                    'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
-                ]);
-            } catch (\Throwable $e) {
-                error_log('UserController::inquiryThreadReply push: ' . $e->getMessage());
-            }
-        } catch (\Throwable $e) {
-            error_log('UserController::inquiryThreadReply: ' . $e->getMessage());
-            $_SESSION['error'] = 'Failed to send. Please try again.';
+        if ($result['error'] !== null) {
+            $_SESSION['error'] = $result['error'];
         }
         header('Location: ' . BASE_URL . '/user/inquiries/threads/' . $inquiryId);
         exit;

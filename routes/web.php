@@ -1466,6 +1466,10 @@ $router->post('/associate/properties/update/{id}', 'App\\Http\\Controllers\\Asso
 $router->post('/associate/properties/delete/{id}', 'App\\Http\\Controllers\\Associate\\PropertyController@deleteProperty');
 $router->get('/associate/sold', 'App\\Http\\Controllers\\Associate\\PropertyController@sold');
 $router->get('/associate/pending', 'App\\Http\\Controllers\\Associate\\PropertyController@pending');
+// Associate property message inbox (buyer-seller threads; shared engine with the customer portal)
+$router->get('/associate/messages', 'App\\Http\\Controllers\\Associate\\MessageController@threads');
+$router->get('/associate/messages/{id}', 'App\\Http\\Controllers\\Associate\\MessageController@thread');
+$router->post('/associate/messages/{id}/reply', 'App\\Http\\Controllers\\Associate\\MessageController@reply');
 $router->get('/associate/profile', 'App\\Http\\Controllers\\Associate\\ProfileController@profile');
 // NOTE (S224): was ...@updateProfile (method never existed â†’ 500 on save).
 // profile() already handles POST internally (CSRF + UPDATE + redirect).
