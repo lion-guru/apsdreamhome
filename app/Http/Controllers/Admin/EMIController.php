@@ -547,6 +547,12 @@ class EMIController extends AdminController
                     (float)$row['closing_balance']
                 );
             }
+            // With the offer the schedule has two EMIs; the header should show
+            // the one the customer pays first, not the standard amortized one.
+            $firstAmount = (float)($built['rows'][0]['amount'] ?? 0);
+            if ($firstAmount > 0) {
+                $this->db->execute("UPDATE emi_plans SET emi_amount = ?, updated_at = NOW() WHERE id = ?", [$firstAmount, $emiPlanId]);
+            }
             return;
         }
 
