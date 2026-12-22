@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -60,9 +61,8 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
   }
 
   Future<void> _shareReferral() async {
-    final message =
-        'Join APS Dream Home using my referral code $_referralCode and get exclusive benefits!'
-            '\nhttps://apsdreamhome.com/ref/$_referralCode';
+    final message = AppLocalizations.current.refShareMessageWithLink(
+        _referralCode, 'https://apsdreamhome.com/ref/$_referralCode');
     try {
       await SharePlus.instance.share(ShareParams(text: message));
       final api = ref.read(apiServiceProvider);
@@ -71,9 +71,8 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
   }
 
   Future<void> _shareViaWhatsApp() async {
-    final message =
-        'Join APS Dream Home using my referral code $_referralCode and get exclusive benefits!'
-            '\nhttps://apsdreamhome.com/ref/$_referralCode';
+    final message = AppLocalizations.current.refShareMessageWithLink(
+        _referralCode, 'https://apsdreamhome.com/ref/$_referralCode');
     try {
       await SharePlus.instance.share(ShareParams(text: message));
       final api = ref.read(apiServiceProvider);
@@ -89,15 +88,17 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
   }
 
   Future<void> _copyReferralLink() async {
+    final l10n = AppLocalizations.of(context);
     final link = 'https://apsdreamhome.com/ref/$_referralCode';
     await Clipboard.setData(ClipboardData(text: link));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Referral link copied to clipboard')),
+      SnackBar(content: Text(l10n.referralLinkCopied)),
     );
   }
 
   void _showQrDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final link = 'https://apsdreamhome.com/register?ref=$_referralCode';
     final qrApi =
         'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${Uri.encodeComponent(link)}';
@@ -114,18 +115,20 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      Icon(Icons.qr_code_2_rounded, color: AppTheme.primaryColor),
-                      SizedBox(width: 8),
+                      const Icon(Icons.qr_code_2_rounded,
+                          color: AppTheme.primaryColor),
+                      const SizedBox(width: 8),
                       Text(
-                        'Referral QR Code',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        l10n.refQrTitle,
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
                   IconButton(
-                    tooltip: 'Close',
+                    tooltip: l10n.closeAction,
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () => Navigator.pop(ctx),
                   ),
@@ -187,10 +190,10 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Let friends & clients scan with their camera to join with your referral.',
+              Text(
+                l10n.refQrHint,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: Colors.grey),
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
               const SizedBox(height: 16),
               Row(
@@ -198,13 +201,13 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.copy_rounded, size: 16),
-                      label: const Text('Copy Link'),
+                      label: Text(l10n.copyLink),
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: link));
                         Navigator.pop(ctx);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Referral link copied!'),
+                          SnackBar(
+                            content: Text(l10n.refLinkCopiedShort),
                             backgroundColor: Colors.green,
                           ),
                         );
@@ -215,7 +218,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
                   Expanded(
                     child: ElevatedButton.icon(
                       icon: const Icon(Icons.share_rounded, size: 16),
-                      label: const Text('Share'),
+                      label: Text(l10n.share),
                       onPressed: () {
                         Navigator.pop(ctx);
                         _shareReferral();
@@ -233,14 +236,15 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('Refer & Earn'),
+        title: Text(l10n.refTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: l10n.back,
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => context.pop(),
         ),
@@ -278,6 +282,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
   }
 
   Widget _buildGradientHeader() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -309,9 +314,9 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
               color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Text(
-              'YOUR REFERRAL CODE',
-              style: TextStyle(
+            child: Text(
+              l10n.yourReferralCode,
+              style: const TextStyle(
                 color: Colors.white70,
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
@@ -347,9 +352,10 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
                 child: ElevatedButton.icon(
                   onPressed: _shareReferral,
                   icon: const Icon(Icons.share_rounded, size: 18),
-                  label: const Text(
-                    'Share Code',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  label: Text(
+                    l10n.refShareCode,
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
@@ -367,9 +373,10 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
                 child: OutlinedButton.icon(
                   onPressed: () => _showQrDialog(context),
                   icon: const Icon(Icons.qr_code_2_rounded, size: 18),
-                  label: const Text(
-                    'My Referral QR',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  label: Text(
+                    l10n.refMyQr,
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
@@ -389,26 +396,27 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
   }
 
   Widget _buildStatsRow() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           _buildStatCard(
-            label: 'Total Referrals',
+            label: l10n.totalReferrals,
             value: _totalReferrals.toString(),
             icon: Icons.people_outline_rounded,
             color: AppTheme.infoColor,
           ),
           const SizedBox(width: 10),
           _buildStatCard(
-            label: 'Signups',
+            label: l10n.refSignups,
             value: _successfulSignups.toString(),
             icon: Icons.person_add_outlined,
             color: AppTheme.successColor,
           ),
           const SizedBox(width: 10),
           _buildStatCard(
-            label: 'Earnings',
+            label: l10n.refEarnings,
             value: '₹${_formatAmount(_totalEarnings)}',
             icon: Icons.account_balance_wallet_outlined,
             color: AppTheme.warningColor,
@@ -475,6 +483,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
   }
 
   Widget _buildShareOptions() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
@@ -495,25 +504,25 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
           children: [
             _shareOption(
               icon: Icons.chat_rounded,
-              label: 'WhatsApp',
+              label: l10n.whatsappLabel,
               color: const Color(0xFF25D366),
               onTap: _shareViaWhatsApp,
             ),
             _shareOption(
               icon: Icons.sms_outlined,
-              label: 'SMS',
+              label: l10n.smsLabel,
               color: AppTheme.infoColor,
               onTap: _shareViaSms,
             ),
             _shareOption(
               icon: Icons.link_rounded,
-              label: 'Copy Link',
+              label: l10n.copyLink,
               color: AppTheme.secondaryColor,
               onTap: _copyReferralLink,
             ),
             _shareOption(
               icon: Icons.more_horiz_rounded,
-              label: 'More',
+              label: l10n.refMore,
               color: Colors.grey.shade600,
               onTap: _shareReferral,
             ),
@@ -558,13 +567,14 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
   }
 
   Widget _buildHowItWorks() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'How It Works',
+            l10n.refHowItWorks,
             style: AppTheme.titleMedium.copyWith(
               color: AppTheme.textPrimaryLight,
             ),
@@ -572,22 +582,22 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
           const SizedBox(height: 12),
           _buildStepTile(
             step: 1,
-            title: 'Share Your Code',
-            subtitle: 'Send your referral code to friends and family',
+            title: l10n.refStep1Title,
+            subtitle: l10n.refStep1Sub,
             icon: Icons.share_rounded,
             color: AppTheme.infoColor,
           ),
           _buildStepTile(
             step: 2,
-            title: 'Friend Registers',
-            subtitle: 'They sign up using your referral code',
+            title: l10n.refStep2Title,
+            subtitle: l10n.refStep2Sub,
             icon: Icons.person_add_outlined,
             color: AppTheme.successColor,
           ),
           _buildStepTile(
             step: 3,
-            title: 'You Earn Rewards',
-            subtitle: 'Get rewards when they complete their first transaction',
+            title: l10n.refStep3Title,
+            subtitle: l10n.refStep3Sub,
             icon: Icons.card_giftcard_rounded,
             color: AppTheme.warningColor,
           ),
@@ -668,13 +678,14 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
   }
 
   Widget _buildReferralHistory() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Referral History',
+            l10n.refHistoryTitle,
             style: AppTheme.titleMedium.copyWith(
               color: AppTheme.textPrimaryLight,
             ),
@@ -690,6 +701,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
   }
 
   Widget _buildEmptyHistory() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(32),
@@ -720,9 +732,9 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'No referrals yet',
-            style: TextStyle(
+          Text(
+            l10n.refNoReferralsYet,
+            style: const TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 15,
               color: AppTheme.textPrimaryLight,
@@ -730,7 +742,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Share your code to start earning rewards',
+            l10n.refShareToEarn,
             style: TextStyle(
               fontSize: 13,
               color: Colors.grey.shade500,
@@ -742,6 +754,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
   }
 
   Widget _buildHistoryTile(Map<String, dynamic> item) {
+    final l10n = AppLocalizations.of(context);
     final name = item['name']?.toString() ?? '';
     final date = item['date']?.toString() ?? '';
     final status = item['status']?.toString() ?? 'pending';
@@ -781,7 +794,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  name.isNotEmpty ? name : 'Unknown',
+                  name.isNotEmpty ? name : l10n.refUnknownUser,
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
@@ -840,6 +853,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
   }
 
   Widget _buildTerms() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
@@ -859,17 +873,17 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Terms & Conditions',
+              l10n.refTermsTitle,
               style: AppTheme.titleSmall.copyWith(
                 color: AppTheme.textPrimaryLight,
               ),
             ),
             const SizedBox(height: 10),
-            _termItem('Referral rewards are credited after the referred user completes their first booking.'),
-            _termItem('The referred user must register with a valid phone number and email.'),
-            _termItem('Rewards are non-transferable and subject to applicable taxes.'),
-            _termItem('APS Dream Home reserves the right to modify the referral program at any time.'),
-            _termItem('Self-referrals are not permitted.'),
+            _termItem(l10n.refTerm1),
+            _termItem(l10n.refTerm2),
+            _termItem(l10n.refTerm3),
+            _termItem(l10n.refTerm4),
+            _termItem(l10n.refTerm5),
           ],
         ),
       ),
@@ -907,6 +921,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
   }
 
   Widget _buildErrorState() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(40),
@@ -927,9 +942,9 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Something went wrong',
-              style: TextStyle(
+            Text(
+              l10n.somethingWentWrong,
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimaryLight,
@@ -937,7 +952,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Could not load referral data.\nPlease check your connection and try again.',
+              l10n.refLoadFailed,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -949,7 +964,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
             ElevatedButton.icon(
               onPressed: _fetchReferralData,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Retry'),
+              label: Text(l10n.retry),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,

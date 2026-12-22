@@ -1450,6 +1450,172 @@ class AppLocalizations {
   String get payViaUpi => _t('payViaUpi');
   String get receiptInPaymentHistory => _t('receiptInPaymentHistory');
 
+  // PMAY subsidy checker
+  String get pmayTitle => _t('pmayTitle');
+  String get pmayIntro => _t('pmayIntro');
+  String get pmayIncomeLabel => _t('pmayIncomeLabel');
+  String get pmayOwnPuccaQuestion => _t('pmayOwnPuccaQuestion');
+  String get yesLabel => _t('yesLabel');
+  String get noLabel => _t('noLabel');
+  String get pmayCheckBand => _t('pmayCheckBand');
+  String get pmayIndicativeCategory => _t('pmayIndicativeCategory');
+  String get pmayDocumentsNeeded => _t('pmayDocumentsNeeded');
+  String get pmayFillBoth => _t('pmayFillBoth');
+  String get pmayBandEws => _t('pmayBandEws');
+  String get pmayBandLig => _t('pmayBandLig');
+  String get pmayBandMig => _t('pmayBandMig');
+  String get pmayBandAbove => _t('pmayBandAbove');
+  String get pmayDocAadhaar => _t('pmayDocAadhaar');
+  String get pmayDocPan => _t('pmayDocPan');
+  String get pmayDocIncome => _t('pmayDocIncome');
+  String get pmayDocBank => _t('pmayDocBank');
+  String get pmayDocProperty => _t('pmayDocProperty');
+  String get pmayDocCaste => _t('pmayDocCaste');
+
+  // Prepayment savings calculator
+  String get prepayTitle => _t('prepayTitle');
+  String get prepayIntro => _t('prepayIntro');
+  String get prepayBalanceLabel => _t('prepayBalanceLabel');
+  String get prepayEmiLabel => _t('prepayEmiLabel');
+  String get prepayRateLabel => _t('prepayRateLabel');
+  String get prepayAmountLabel => _t('prepayAmountLabel');
+  String get prepayCalculate => _t('prepayCalculate');
+  String get prepayEnterAllNumbers => _t('prepayEnterAllNumbers');
+  String get prepayCalcFailedNoMsg => _t('prepayCalcFailedNoMsg');
+  String get prepayEstimateReady => _t('prepayEstimateReady');
+  String get prepayInterestSaved => _t('prepayInterestSaved');
+  String get prepayMonthsSaved => _t('prepayMonthsSaved');
+  String get prepayNewBalance => _t('prepayNewBalance');
+  String get prepayOldTenure => _t('prepayOldTenure');
+  String get prepayNewTenure => _t('prepayNewTenure');
+  String get prepayNote => _t('prepayNote');
+  String get prepayOpenPassbook => _t('prepayOpenPassbook');
+  String prepayCalcFailed(String e) =>
+      _t('prepayCalcFailed').replaceFirst('{e}', e);
+
+  // Property alerts
+  String get propertyAlertsTitle => _t('propertyAlertsTitle');
+  String get alertsSubtitle => _t('alertsSubtitle');
+  String get alertsSaved => _t('alertsSaved');
+  String get savePreferences => _t('savePreferences');
+  String get alertTypesTitle => _t('alertTypesTitle');
+  String get alertNewListings => _t('alertNewListings');
+  String get alertNewListingsHint => _t('alertNewListingsHint');
+  String get alertPriceDrops => _t('alertPriceDrops');
+  String get alertPriceDropsHint => _t('alertPriceDropsHint');
+  String get alertStatusChanges => _t('alertStatusChanges');
+  String get alertStatusChangesHint => _t('alertStatusChangesHint');
+  String get alertWeeklyDigest => _t('alertWeeklyDigest');
+  String get alertWeeklyDigestHint => _t('alertWeeklyDigestHint');
+  String get notificationChannelsTitle => _t('notificationChannelsTitle');
+  String get pushNotifications => _t('pushNotifications');
+  String get pushNotificationsHint => _t('pushNotificationsHint');
+  String get emailChannelHint => _t('emailChannelHint');
+  String get smsLabel => _t('smsLabel');
+  String get smsChannelHint => _t('smsChannelHint');
+  String get alertFrequencyTitle => _t('alertFrequencyTitle');
+  String get freqInstant => _t('freqInstant');
+  String get freqDaily => _t('freqDaily');
+  String get freqWeekly => _t('freqWeekly');
+  String get locationPreferencesTitle => _t('locationPreferencesTitle');
+  String get addLocationHint => _t('addLocationHint');
+  String get noLocationsAdded => _t('noLocationsAdded');
+  String get priceRangeTitle => _t('priceRangeTitle');
+  String get anyLabel => _t('anyLabel');
+  String get fiftyCr => _t('fiftyCr');
+  String get propertyTypesTitle => _t('propertyTypesTitle');
+  String get typeHouse => _t('typeHouse');
+  String get typeFlat => _t('typeFlat');
+  String get typeShop => _t('typeShop');
+  String alertsSaveFailed(String e) =>
+      _t('alertsSaveFailed').replaceFirst('{e}', e);
+
+  // Referral program
+  String get refTitle => _t('refTitle');
+  String get refShareCode => _t('refShareCode');
+  String get refMyQr => _t('refMyQr');
+  String get refSignups => _t('refSignups');
+  String get refEarnings => _t('refEarnings');
+  String get whatsappLabel => _t('whatsappLabel');
+  String get refMore => _t('refMore');
+  String get refHowItWorks => _t('refHowItWorks');
+  String get refStep1Title => _t('refStep1Title');
+  String get refStep1Sub => _t('refStep1Sub');
+  String get refStep2Title => _t('refStep2Title');
+  String get refStep2Sub => _t('refStep2Sub');
+  String get refStep3Title => _t('refStep3Title');
+  String get refStep3Sub => _t('refStep3Sub');
+  String get refHistoryTitle => _t('refHistoryTitle');
+  String get refNoReferralsYet => _t('refNoReferralsYet');
+  String get refShareToEarn => _t('refShareToEarn');
+  String get refUnknownUser => _t('refUnknownUser');
+  String get refTermsTitle => _t('refTermsTitle');
+  String get refTerm1 => _t('refTerm1');
+  String get refTerm2 => _t('refTerm2');
+  String get refTerm3 => _t('refTerm3');
+  String get refTerm4 => _t('refTerm4');
+  String get refTerm5 => _t('refTerm5');
+  String get refLoadFailed => _t('refLoadFailed');
+  String get refQrTitle => _t('refQrTitle');
+  String get closeAction => _t('closeAction');
+  String get refQrHint => _t('refQrHint');
+  String get refLinkCopiedShort => _t('refLinkCopiedShort');
+  String refShareMessageWithLink(String code, String url) =>
+      _t('refShareMessageWithLink')
+          .replaceFirst('{c}', code)
+          .replaceFirst('{url}', url);
+
+  // Solar subsidy
+  String get solarTitle => _t('solarTitle');
+  String get solarCalculatorTitle => _t('solarCalculatorTitle');
+  String get solarSubsidyLine => _t('solarSubsidyLine');
+  String get solarRooftopLabel => _t('solarRooftopLabel');
+  String get solarBillLabel => _t('solarBillLabel');
+  String get solarCustomCapacityLabel => _t('solarCustomCapacityLabel');
+  String get solarLeaveBlankAuto => _t('solarLeaveBlankAuto');
+  String get solarApplyTitle => _t('solarApplyTitle');
+  String get solarApplyNeedsInputs => _t('solarApplyNeedsInputs');
+  String get solarConsumerNumberLabel => _t('solarConsumerNumberLabel');
+  String get solarDiscomLabel => _t('solarDiscomLabel');
+  String get solarDeskNote => _t('solarDeskNote');
+  String get solarSubmitApplication => _t('solarSubmitApplication');
+  String get solarCouldNotSubmitApp => _t('solarCouldNotSubmitApp');
+  String get solarMyRequests => _t('solarMyRequests');
+  String get solarProjectCost => _t('solarProjectCost');
+  String get solarCentralSubsidy => _t('solarCentralSubsidy');
+  String get solarStateSubsidy => _t('solarStateSubsidy');
+  String get solarTotalSubsidy => _t('solarTotalSubsidy');
+  String get solarNetPayable => _t('solarNetPayable');
+  String get solarMonthlyGeneration => _t('solarMonthlyGeneration');
+  String get solarMonthlySavings => _t('solarMonthlySavings');
+  String get solarAnnualSavings => _t('solarAnnualSavings');
+  String get solarPaybackPeriod => _t('solarPaybackPeriod');
+  String get solar25YearSavings => _t('solar25YearSavings');
+  String get solarNoApplicationsYet => _t('solarNoApplicationsYet');
+  String get solarNoApplicationsHint => _t('solarNoApplicationsHint');
+  String solarSummaryLine(
+    String capacity,
+    String project,
+    String subsidy,
+    String pay,
+  ) =>
+      _t('solarSummaryLine')
+          .replaceFirst('{capacity}', capacity)
+          .replaceFirst('{project}', project)
+          .replaceFirst('{subsidy}', subsidy)
+          .replaceFirst('{pay}', pay);
+  String solarApplicationSubmitted(String token) =>
+      _t('solarApplicationSubmitted').replaceFirst('{token}', token);
+  String solarRecommended(String capacity) =>
+      _t('solarRecommended').replaceFirst('{capacity}', capacity);
+  String solarRooftopWarning(String available, String required) =>
+      _t('solarRooftopWarning')
+          .replaceFirst('{a}', available)
+          .replaceFirst('{r}', required);
+  String unitsPerMonth(String n) =>
+      _t('unitsPerMonth').replaceFirst('{n}', n);
+  String yearsValue(String n) => _t('yearsValue').replaceFirst('{n}', n);
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -2829,6 +2995,168 @@ class AppLocalizations {
       'payViaUpi': 'Pay via UPI',
       'receiptInPaymentHistory':
           'Your payment receipt is available in Payment History after verification by our accounts team.',
+      // PMAY subsidy checker
+      'pmayTitle': 'PMAY Subsidy Checker',
+      'pmayIntro':
+          'Pradhan Mantri Awas Yojana (Urban) ka indicative band aur required documents. Final eligibility bank aur official PMAY guidelines se confirm hoti hai.',
+      'pmayIncomeLabel': 'Annual household income (₹)',
+      'pmayOwnPuccaQuestion': 'Do you own a pucca house?',
+      'yesLabel': 'Yes',
+      'noLabel': 'No',
+      'pmayCheckBand': 'Check indicative band',
+      'pmayIndicativeCategory': 'Indicative category',
+      'pmayDocumentsNeeded': 'Documents usually needed',
+      'pmayFillBoth': 'Income aur "pucca house" dono bharein',
+      'pmayBandEws': 'EWS (indicative)',
+      'pmayBandLig': 'LIG (indicative)',
+      'pmayBandMig': 'MIG (indicative)',
+      'pmayBandAbove':
+          'Above the commonly published PMAY-Urban income bands (indicative)',
+      'pmayDocAadhaar': 'Aadhaar cards of household members',
+      'pmayDocPan': 'PAN card (if available)',
+      'pmayDocIncome': 'Income proof / salary slips or income certificate',
+      'pmayDocBank': 'Bank passbook or cancelled cheque',
+      'pmayDocProperty':
+          'Property documents (agreement / registry / allotment letter, as applicable)',
+      'pmayDocCaste':
+          'Caste/category certificate (only where a category benefit is claimed)',
+      // Prepayment savings calculator
+      'prepayTitle': 'Prepayment Savings',
+      'prepayIntro':
+          'Apni EMI schedule se numbers bharein - estimate dikhega ki extra payment se kitna interest bachega aur loan kitni jaldi band hoga.',
+      'prepayBalanceLabel': 'Outstanding balance (₹)',
+      'prepayEmiLabel': 'Monthly EMI (₹)',
+      'prepayRateLabel': 'Annual interest rate (%)',
+      'prepayAmountLabel': 'Prepayment amount (₹)',
+      'prepayCalculate': 'Calculate savings',
+      'prepayEnterAllNumbers': 'Sabhi numbers bharein (valid)',
+      'prepayCalcFailedNoMsg': 'Calculation nahi hui',
+      'prepayCalcFailed': 'Calculation failed: {e}',
+      'prepayEstimateReady': 'Estimate ready',
+      'prepayInterestSaved': 'Interest saved',
+      'prepayMonthsSaved': 'Months saved',
+      'prepayNewBalance': 'New balance',
+      'prepayOldTenure': 'Old tenure',
+      'prepayNewTenure': 'New tenure',
+      'prepayNote':
+          'Ye sirf estimate hai - actual prepayment, charges aur settlement bank/desk confirm karte hain.',
+      'prepayOpenPassbook': 'Passbook kholein',
+      // Property alerts
+      'propertyAlertsTitle': 'Property Alerts',
+      'alertsSubtitle':
+          'Get notified about properties that match your preferences',
+      'alertsSaved': 'Alert preferences saved',
+      'alertsSaveFailed': 'Failed to save: {e}',
+      'savePreferences': 'Save Preferences',
+      'alertTypesTitle': 'Alert Types',
+      'alertNewListings': 'New listings',
+      'alertNewListingsHint': 'When new properties match your criteria',
+      'alertPriceDrops': 'Price drops',
+      'alertPriceDropsHint': 'When a property price is reduced',
+      'alertStatusChanges': 'Status changes',
+      'alertStatusChangesHint': 'When availability status changes',
+      'alertWeeklyDigest': 'Weekly digest',
+      'alertWeeklyDigestHint': 'Summary of matching properties',
+      'notificationChannelsTitle': 'Notification Channels',
+      'pushNotifications': 'Push Notifications',
+      'pushNotificationsHint': 'Instant alerts on your device',
+      'emailChannelHint': 'Send alerts to your email',
+      'smsLabel': 'SMS',
+      'smsChannelHint': 'Text message alerts',
+      'alertFrequencyTitle': 'Alert Frequency',
+      'freqInstant': 'Instant',
+      'freqDaily': 'Daily',
+      'freqWeekly': 'Weekly',
+      'locationPreferencesTitle': 'Location Preferences',
+      'addLocationHint': 'Add a location',
+      'noLocationsAdded':
+          'No locations added. Add locations to monitor specific areas.',
+      'priceRangeTitle': 'Price Range',
+      'anyLabel': 'Any',
+      'fiftyCr': '50 Cr',
+      'propertyTypesTitle': 'Property Types',
+      'typeHouse': 'House',
+      'typeFlat': 'Flat',
+      'typeShop': 'Shop',
+      // Referral program
+      'refTitle': 'Refer & Earn',
+      'refShareCode': 'Share Code',
+      'refMyQr': 'My Referral QR',
+      'refSignups': 'Signups',
+      'refEarnings': 'Earnings',
+      'whatsappLabel': 'WhatsApp',
+      'refMore': 'More',
+      'refHowItWorks': 'How It Works',
+      'refStep1Title': 'Share Your Code',
+      'refStep1Sub': 'Send your referral code to friends and family',
+      'refStep2Title': 'Friend Registers',
+      'refStep2Sub': 'They sign up using your referral code',
+      'refStep3Title': 'You Earn Rewards',
+      'refStep3Sub': 'Get rewards when they complete their first transaction',
+      'refHistoryTitle': 'Referral History',
+      'refNoReferralsYet': 'No referrals yet',
+      'refShareToEarn': 'Share your code to start earning rewards',
+      'refUnknownUser': 'Unknown',
+      'refTermsTitle': 'Terms & Conditions',
+      'refTerm1':
+          'Referral rewards are credited after the referred user completes their first booking.',
+      'refTerm2':
+          'The referred user must register with a valid phone number and email.',
+      'refTerm3':
+          'Rewards are non-transferable and subject to applicable taxes.',
+      'refTerm4':
+          'APS Dream Home reserves the right to modify the referral program at any time.',
+      'refTerm5': 'Self-referrals are not permitted.',
+      'refLoadFailed':
+          'Could not load referral data.\nPlease check your connection and try again.',
+      'refQrTitle': 'Referral QR Code',
+      'closeAction': 'Close',
+      'refQrHint':
+          'Let friends & clients scan with their camera to join with your referral.',
+      'refLinkCopiedShort': 'Referral link copied!',
+      'refShareMessageWithLink':
+          'Join APS Dream Home using my referral code {c} and get exclusive benefits!\n{url}',
+      // Solar subsidy
+      'solarTitle': 'PM Surya Ghar Solar',
+      'solarCalculatorTitle': 'Solar Subsidy Calculator',
+      'solarSubsidyLine':
+          'Central subsidy up to ₹78,000 + UP state subsidy up to ₹30,000',
+      'solarRooftopLabel': 'Rooftop / plot area (sq.ft)',
+      'solarBillLabel': 'Current monthly electricity bill (₹)',
+      'solarCustomCapacityLabel': 'Custom capacity (kW) — optional',
+      'solarLeaveBlankAuto': 'Leave blank for auto',
+      'solarApplyTitle': 'Apply for Solar Subsidy',
+      'solarApplyNeedsInputs':
+          'Enter plot area and monthly bill first, then tap Calculate.',
+      'solarConsumerNumberLabel': 'Electricity consumer number (optional)',
+      'solarDiscomLabel': 'DISCOM provider',
+      'solarDeskNote':
+          'Our solar desk will verify feasibility and call you. Submission does not guarantee subsidy approval.',
+      'solarSubmitApplication': 'Submit Application',
+      'solarSummaryLine':
+          '{capacity} kW system · Project est. {project} · Subsidy {subsidy} · You pay {pay}',
+      'solarApplicationSubmitted':
+          'Application {token} submitted. Our solar desk will contact you.',
+      'solarCouldNotSubmitApp': 'Could not submit application',
+      'solarMyRequests': 'My Solar Requests',
+      'solarRecommended': '{capacity} kW system recommended',
+      'solarRooftopWarning':
+          'Estimated rooftop ({a} sq.ft) is below the {r} sq.ft this capacity needs. Consider a smaller system.',
+      'solarProjectCost': 'Project cost',
+      'solarCentralSubsidy': 'Central subsidy (PM Surya Ghar)',
+      'solarStateSubsidy': 'UP state subsidy',
+      'solarTotalSubsidy': 'Total subsidy',
+      'solarNetPayable': 'Net payable',
+      'solarMonthlyGeneration': 'Est. monthly generation',
+      'solarMonthlySavings': 'Est. monthly savings',
+      'solarAnnualSavings': 'Est. annual savings',
+      'solarPaybackPeriod': 'Payback period',
+      'solar25YearSavings': '25-year net savings',
+      'unitsPerMonth': '{n} units / month',
+      'yearsValue': '{n} years',
+      'solarNoApplicationsYet': 'No solar subsidy applications yet',
+      'solarNoApplicationsHint':
+          'Calculate your savings above, then apply from the web portal or ask your executive to raise a request.',
     },
     'hi': {
       'navHome': 'होम',
@@ -4076,6 +4404,167 @@ class AppLocalizations {
       'payViaUpi': 'UPI से भरें',
       'receiptInPaymentHistory':
           'हमारी अकाउंट्स टीम के वेरिफिकेशन के बाद आपकी भुगतान रसीद भुगतान इतिहास में उपलब्ध होगी।',
+      // PMAY subsidy checker
+      'pmayTitle': 'PMAY सब्सिडी चेकर',
+      'pmayIntro':
+          'प्रधानमंत्री आवास योजना (शहरी) का अनुमानित बैंड और ज़रूरी दस्तावेज़। अंतिम पात्रता बैंक और आधिकारिक PMAY दिशानिर्देशों से कन्फर्म होती है।',
+      'pmayIncomeLabel': 'परिवार की सालाना आय (₹)',
+      'pmayOwnPuccaQuestion': 'क्या आपका अपना पक्का घर है?',
+      'yesLabel': 'हाँ',
+      'noLabel': 'नहीं',
+      'pmayCheckBand': 'अनुमानित बैंड देखें',
+      'pmayIndicativeCategory': 'अनुमानित श्रेणी',
+      'pmayDocumentsNeeded': 'आमतौर पर ज़रूरी दस्तावेज़',
+      'pmayFillBoth': 'आय और "पक्का घर" दोनों भरें',
+      'pmayBandEws': 'EWS (अनुमानित)',
+      'pmayBandLig': 'LIG (अनुमानित)',
+      'pmayBandMig': 'MIG (अनुमानित)',
+      'pmayBandAbove':
+          'PMAY-शहरी के आमतौर पर प्रकाशित आय बैंड से ऊपर (अनुमानित)',
+      'pmayDocAadhaar': 'परिवार के सदस्यों के आधार कार्ड',
+      'pmayDocPan': 'PAN कार्ड (अगर हो)',
+      'pmayDocIncome': 'आय प्रमाण / सैलरी स्लिप या आय प्रमाण पत्र',
+      'pmayDocBank': 'बैंक पासबुक या कैंसिल चेक',
+      'pmayDocProperty':
+          'प्रॉपर्टी के दस्तावेज़ (एग्रीमेंट / रजिस्ट्री / अलॉटमेंट लेटर, जो लागू हो)',
+      'pmayDocCaste':
+          'जाति/श्रेणी प्रमाण पत्र (सिर्फ़ जब श्रेणी लाभ का दावा हो)',
+      // Prepayment savings calculator
+      'prepayTitle': 'प्रीपेमेंट बचत',
+      'prepayIntro':
+          'अपने EMI शेड्यूल से संख्याएँ भरें - अनुमान दिखेगा कि अतिरिक्त भुगतान से कितना ब्याज बचेगा और लोन कितनी जल्दी बंद होगा।',
+      'prepayBalanceLabel': 'बकाया राशि (₹)',
+      'prepayEmiLabel': 'मासिक EMI (₹)',
+      'prepayRateLabel': 'सालाना ब्याज दर (%)',
+      'prepayAmountLabel': 'प्रीपेमेंट राशि (₹)',
+      'prepayCalculate': 'बचत निकालें',
+      'prepayEnterAllNumbers': 'सभी संख्याएँ (सही) भरें',
+      'prepayCalcFailedNoMsg': 'गणना नहीं हुई',
+      'prepayCalcFailed': 'गणना फेल: {e}',
+      'prepayEstimateReady': 'अनुमान तैयार',
+      'prepayInterestSaved': 'बचा ब्याज',
+      'prepayMonthsSaved': 'बचे महीने',
+      'prepayNewBalance': 'नई बकाया राशि',
+      'prepayOldTenure': 'पुरानी अवधि',
+      'prepayNewTenure': 'नई अवधि',
+      'prepayNote':
+          'यह सिर्फ़ अनुमान है - असली प्रीपेमेंट, चार्ज और सेटलमेंट बैंक/डेस्क कन्फर्म करते हैं।',
+      'prepayOpenPassbook': 'पासबुक खोलें',
+      // Property alerts
+      'propertyAlertsTitle': 'प्रॉपर्टी अलर्ट',
+      'alertsSubtitle': 'अपनी पसंद से मिलती प्रॉपर्टी की सूचना पाएँ',
+      'alertsSaved': 'अलर्ट सेटिंग्स सेव हो गईं',
+      'alertsSaveFailed': 'सेव नहीं हो सका: {e}',
+      'savePreferences': 'सेटिंग्स सेव करें',
+      'alertTypesTitle': 'अलर्ट के प्रकार',
+      'alertNewListings': 'नई लिस्टिंग',
+      'alertNewListingsHint': 'जब नई प्रॉपर्टी आपकी शर्तों से मिले',
+      'alertPriceDrops': 'कीमत में गिरावट',
+      'alertPriceDropsHint': 'जब किसी प्रॉपर्टी की कीमत घटे',
+      'alertStatusChanges': 'स्थिति में बदलाव',
+      'alertStatusChangesHint': 'जब उपलब्धता की स्थिति बदले',
+      'alertWeeklyDigest': 'साप्ताहिक सारांश',
+      'alertWeeklyDigestHint': 'मिलती-जुलती प्रॉपर्टी का सारांश',
+      'notificationChannelsTitle': 'नोटिफिकेशन चैनल',
+      'pushNotifications': 'पुश नोटिफिकेशन',
+      'pushNotificationsHint': 'आपके डिवाइस पर तुरंत अलर्ट',
+      'emailChannelHint': 'अलर्ट आपके ईमेल पर भेजें',
+      'smsLabel': 'SMS',
+      'smsChannelHint': 'SMS से अलर्ट',
+      'alertFrequencyTitle': 'अलर्ट की आवृत्ति',
+      'freqInstant': 'तुरंत',
+      'freqDaily': 'रोज़',
+      'freqWeekly': 'साप्ताहिक',
+      'locationPreferencesTitle': 'जगह की पसंद',
+      'addLocationHint': 'जगह जोड़ें',
+      'noLocationsAdded':
+          'अभी कोई जगह नहीं जोड़ी। खास इलाकों पर नज़र रखने के लिए जगह जोड़ें।',
+      'priceRangeTitle': 'कीमत सीमा',
+      'anyLabel': 'कोई भी',
+      'fiftyCr': '50 करोड़',
+      'propertyTypesTitle': 'प्रॉपर्टी के प्रकार',
+      'typeHouse': 'मकान',
+      'typeFlat': 'फ्लैट',
+      'typeShop': 'दुकान',
+      // Referral program
+      'refTitle': 'रेफर करें, कमाएँ',
+      'refShareCode': 'कोड शेयर करें',
+      'refMyQr': 'मेरा रेफरल QR',
+      'refSignups': 'साइनअप',
+      'refEarnings': 'कमाई',
+      'whatsappLabel': 'WhatsApp',
+      'refMore': 'और',
+      'refHowItWorks': 'कैसे काम करता है',
+      'refStep1Title': 'अपना कोड शेयर करें',
+      'refStep1Sub': 'अपना रेफरल कोड दोस्तों और परिवार को भेजें',
+      'refStep2Title': 'दोस्त रजिस्टर करता है',
+      'refStep2Sub': 'वे आपका रेफरल कोड लगाकर साइन अप करते हैं',
+      'refStep3Title': 'आपको इनाम मिलता है',
+      'refStep3Sub': 'उनका पहला ट्रांजैक्शन पूरा होने पर इनाम मिलता है',
+      'refHistoryTitle': 'रेफरल इतिहास',
+      'refNoReferralsYet': 'अभी कोई रेफरल नहीं',
+      'refShareToEarn': 'इनाम कमाने के लिए अपना कोड शेयर करना शुरू करें',
+      'refUnknownUser': 'अज्ञात',
+      'refTermsTitle': 'नियम और शर्तें',
+      'refTerm1':
+          'रेफर किए गए यूज़र की पहली बुकिंग पूरी होने के बाद रेफरल इनाम जमा होता है।',
+      'refTerm2':
+          'रेफर किए गए यूज़र का रजिस्ट्रेशन सही फोन नंबर और ईमेल से होना चाहिए।',
+      'refTerm3':
+          'इनाम ट्रांसफर योग्य नहीं हैं और लागू टैक्स के अधीन हैं।',
+      'refTerm4':
+          'APS Dream Home कभी भी रेफरल प्रोग्राम में बदलाव का अधिकार रखता है।',
+      'refTerm5': 'खुद को रेफर करना मान्य नहीं है।',
+      'refLoadFailed':
+          'रेफरल डेटा लोड नहीं हो सका।\nकनेक्शन जाँचकर दोबारा कोशिश करें।',
+      'refQrTitle': 'रेफरल QR कोड',
+      'closeAction': 'बंद करें',
+      'refQrHint':
+          'दोस्त और ग्राहक अपने कैमरे से स्कैन करके आपके रेफरल से जुड़ सकते हैं।',
+      'refLinkCopiedShort': 'रेफरल लिंक कॉपी हो गया!',
+      'refShareMessageWithLink':
+          'मेरे रेफरल कोड {c} से APS Dream Home जॉइन करें और खास फायदे पाएँ!\n{url}',
+      // Solar subsidy
+      'solarTitle': 'PM सूर्य घर सोलर',
+      'solarCalculatorTitle': 'सोलर सब्सिडी कैल्कुलेटर',
+      'solarSubsidyLine':
+          'केंद्र से ₹78,000 तक सब्सिडी + UP राज्य से ₹30,000 तक सब्सिडी',
+      'solarRooftopLabel': 'छत / प्लॉट क्षेत्रफल (वर्गफुट)',
+      'solarBillLabel': 'मौजूदा मासिक बिजली बिल (₹)',
+      'solarCustomCapacityLabel': 'कस्टम क्षमता (kW) — वैकल्पिक',
+      'solarLeaveBlankAuto': 'ऑटो के लिए खाली छोड़ें',
+      'solarApplyTitle': 'सोलर सब्सिडी के लिए आवेदन करें',
+      'solarApplyNeedsInputs':
+          'पहले प्लॉट क्षेत्रफल और मासिक बिल भरें, फिर "बचत निकालें" दबाएँ।',
+      'solarConsumerNumberLabel': 'बिजली उपभोक्ता संख्या (वैकल्पिक)',
+      'solarDiscomLabel': 'DISCOM प्रदाता',
+      'solarDeskNote':
+          'हमारा सोलर डेस्क व्यवहार्यता जाँचकर आपको कॉल करेगा। आवेदन जमा करने से सब्सिडी मंज़ूरी की गारंटी नहीं होती।',
+      'solarSubmitApplication': 'आवेदन सबमिट करें',
+      'solarSummaryLine':
+          '{capacity} kW सिस्टम · प्रोजेक्ट अनुमान {project} · सब्सिडी {subsidy} · आप दें {pay}',
+      'solarApplicationSubmitted':
+          'आवेदन {token} सबमिट हो गया। हमारा सोलर डेस्क आपसे संपर्क करेगा।',
+      'solarCouldNotSubmitApp': 'आवेदन सबमिट नहीं हो सका',
+      'solarMyRequests': 'मेरे सोलर अनुरोध',
+      'solarRecommended': '{capacity} kW सिस्टम सुझाया गया',
+      'solarRooftopWarning':
+          'अनुमानित छत ({a} वर्गफुट) इस क्षमता के लिए ज़रूरी {r} वर्गफुट से कम है। छोटा सिस्टम सोचें।',
+      'solarProjectCost': 'प्रोजेक्ट लागत',
+      'solarCentralSubsidy': 'केंद्रीय सब्सिडी (PM सूर्य घर)',
+      'solarStateSubsidy': 'UP राज्य सब्सिडी',
+      'solarTotalSubsidy': 'कुल सब्सिडी',
+      'solarNetPayable': 'नेट देय',
+      'solarMonthlyGeneration': 'अनुमानित मासिक उत्पादन',
+      'solarMonthlySavings': 'अनुमानित मासिक बचत',
+      'solarAnnualSavings': 'अनुमानित सालाना बचत',
+      'solarPaybackPeriod': 'भुगतान वापसी अवधि',
+      'solar25YearSavings': '25 साल की शुद्ध बचत',
+      'unitsPerMonth': '{n} यूनिट / माह',
+      'yearsValue': '{n} वर्ष',
+      'solarNoApplicationsYet': 'अभी सोलर सब्सिडी का कोई आवेदन नहीं',
+      'solarNoApplicationsHint':
+          'ऊपर अपनी बचत निकालें, फिर वेब पोर्टल से आवेदन करें या अपने एग्ज़ीक्यूटिव से अनुरोध करवाएँ।',
     },
   };
 }

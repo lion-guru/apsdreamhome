@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -92,6 +93,7 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
 
   Future<void> _saveAlerts() async {
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
     setState(() => _isSaving = true);
     try {
       final api = ref.read(apiServiceProvider);
@@ -117,9 +119,9 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Alert preferences saved'),
-            duration: Duration(seconds: 2),
+          SnackBar(
+            content: Text(l10n.alertsSaved),
+            duration: const Duration(seconds: 2),
           ),
         );
       }
@@ -127,7 +129,7 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to save: $e'),
+            content: Text(l10n.alertsSaveFailed('$e')),
             backgroundColor: AppTheme.errorColor,
             duration: const Duration(seconds: 3),
           ),
@@ -142,16 +144,17 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('Property Alerts'),
+        title: Text(l10n.propertyAlertsTitle),
         centerTitle: true,
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: l10n.back,
           icon: const Icon(Icons.arrow_back_ios),
           onPressed: () {
             if (context.canPop()) {
@@ -195,9 +198,9 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text(
-                          'Save Preferences',
-                          style: TextStyle(
+                      : Text(
+                          l10n.savePreferences,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
@@ -209,6 +212,7 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
   }
 
   Widget _buildError() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -229,7 +233,7 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
             ),
             const SizedBox(height: 20),
             Text(
-              'Something went wrong',
+              l10n.somethingWentWrong,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -249,7 +253,7 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
             ElevatedButton.icon(
               onPressed: _loadAlerts,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(l10n.retry),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -291,6 +295,7 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
   }
 
   Widget _buildHeaderCard() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -331,9 +336,9 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Property Alerts',
-                  style: TextStyle(
+                Text(
+                  l10n.propertyAlertsTitle,
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
@@ -341,7 +346,7 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Get notified about properties that match your preferences',
+                  l10n.alertsSubtitle,
                   style: TextStyle(
                     fontSize: 13,
                     color: Colors.white.withValues(alpha: 0.8),
@@ -356,38 +361,39 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
   }
 
   Widget _buildAlertTypesCard() {
+    final l10n = AppLocalizations.of(context);
     return _buildCard(
-      title: 'Alert Types',
+      title: l10n.alertTypesTitle,
       icon: Icons.tune,
       child: Column(
         children: [
           _buildToggleRow(
-            'New listings',
-            'When new properties match your criteria',
+            l10n.alertNewListings,
+            l10n.alertNewListingsHint,
             Icons.home_work_outlined,
             _newListings,
             (v) => setState(() => _newListings = v),
           ),
           Divider(height: 1, color: Colors.grey.shade200),
           _buildToggleRow(
-            'Price drops',
-            'When a property price is reduced',
+            l10n.alertPriceDrops,
+            l10n.alertPriceDropsHint,
             Icons.trending_down,
             _priceDrops,
             (v) => setState(() => _priceDrops = v),
           ),
           Divider(height: 1, color: Colors.grey.shade200),
           _buildToggleRow(
-            'Status changes',
-            'When availability status changes',
+            l10n.alertStatusChanges,
+            l10n.alertStatusChangesHint,
             Icons.swap_horiz,
             _statusChanges,
             (v) => setState(() => _statusChanges = v),
           ),
           Divider(height: 1, color: Colors.grey.shade200),
           _buildToggleRow(
-            'Weekly digest',
-            'Summary of matching properties',
+            l10n.alertWeeklyDigest,
+            l10n.alertWeeklyDigestHint,
             Icons.summarize,
             _weeklyDigest,
             (v) => setState(() => _weeklyDigest = v),
@@ -398,30 +404,31 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
   }
 
   Widget _buildChannelsCard() {
+    final l10n = AppLocalizations.of(context);
     return _buildCard(
-      title: 'Notification Channels',
+      title: l10n.notificationChannelsTitle,
       icon: Icons.send,
       child: Column(
         children: [
           _buildToggleRow(
-            'Push Notifications',
-            'Instant alerts on your device',
+            l10n.pushNotifications,
+            l10n.pushNotificationsHint,
             Icons.phone_android,
             _pushEnabled,
             (v) => setState(() => _pushEnabled = v),
           ),
           Divider(height: 1, color: Colors.grey.shade200),
           _buildToggleRow(
-            'Email',
-            'Send alerts to your email',
+            l10n.fieldEmail,
+            l10n.emailChannelHint,
             Icons.email_outlined,
             _emailEnabled,
             (v) => setState(() => _emailEnabled = v),
           ),
           Divider(height: 1, color: Colors.grey.shade200),
           _buildToggleRow(
-            'SMS',
-            'Text message alerts',
+            l10n.smsLabel,
+            l10n.smsChannelHint,
             Icons.sms_outlined,
             _smsEnabled,
             (v) => setState(() => _smsEnabled = v),
@@ -432,14 +439,15 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
   }
 
   Widget _buildFrequencyCard() {
+    final l10n = AppLocalizations.of(context);
     final frequencies = [
-      {'value': 'instant', 'label': 'Instant', 'icon': Icons.flash_on},
-      {'value': 'daily', 'label': 'Daily', 'icon': Icons.today},
-      {'value': 'weekly', 'label': 'Weekly', 'icon': Icons.date_range},
+      {'value': 'instant', 'label': l10n.freqInstant, 'icon': Icons.flash_on},
+      {'value': 'daily', 'label': l10n.freqDaily, 'icon': Icons.today},
+      {'value': 'weekly', 'label': l10n.freqWeekly, 'icon': Icons.date_range},
     ];
 
     return _buildCard(
-      title: 'Alert Frequency',
+      title: l10n.alertFrequencyTitle,
       icon: Icons.schedule,
       child: Row(
         children: frequencies.map((f) {
@@ -490,8 +498,9 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
   }
 
   Widget _buildLocationsCard() {
+    final l10n = AppLocalizations.of(context);
     return _buildCard(
-      title: 'Location Preferences',
+      title: l10n.locationPreferencesTitle,
       icon: Icons.location_on_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -502,7 +511,7 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
                 child: TextField(
                   controller: _locationController,
                   decoration: InputDecoration(
-                    hintText: 'Add a location',
+                    hintText: l10n.addLocationHint,
                     hintStyle: TextStyle(color: Colors.grey.shade400),
                     prefixIcon: Icon(Icons.location_searching, color: Colors.grey.shade400),
                     border: OutlineInputBorder(
@@ -570,7 +579,7 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
           ] else ...[
             const SizedBox(height: 12),
             Text(
-              'No locations added. Add locations to monitor specific areas.',
+              l10n.noLocationsAdded,
               style: TextStyle(
                 fontSize: 13,
                 color: Colors.grey.shade500,
@@ -583,8 +592,9 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
   }
 
   Widget _buildPriceRangeCard() {
+    final l10n = AppLocalizations.of(context);
     return _buildCard(
-      title: 'Price Range',
+      title: l10n.priceRangeTitle,
       icon: Icons.currency_rupee,
       child: Column(
         children: [
@@ -627,14 +637,14 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Any',
+                l10n.anyLabel,
                 style: TextStyle(
                   fontSize: 11,
                   color: Colors.grey.shade500,
                 ),
               ),
               Text(
-                '50 Cr',
+                l10n.fiftyCr,
                 style: TextStyle(
                   fontSize: 11,
                   color: Colors.grey.shade500,
@@ -648,15 +658,16 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
   }
 
   Widget _buildPropertyTypesCard() {
+    final l10n = AppLocalizations.of(context);
     final types = [
-      {'value': 'plot', 'label': 'Plot', 'icon': Icons.landscape},
-      {'value': 'house', 'label': 'House', 'icon': Icons.home},
-      {'value': 'flat', 'label': 'Flat', 'icon': Icons.apartment},
-      {'value': 'shop', 'label': 'Shop', 'icon': Icons.store},
+      {'value': 'plot', 'label': l10n.plotLabel, 'icon': Icons.landscape},
+      {'value': 'house', 'label': l10n.typeHouse, 'icon': Icons.home},
+      {'value': 'flat', 'label': l10n.typeFlat, 'icon': Icons.apartment},
+      {'value': 'shop', 'label': l10n.typeShop, 'icon': Icons.store},
     ];
 
     return _buildCard(
-      title: 'Property Types',
+      title: l10n.propertyTypesTitle,
       icon: Icons.category_outlined,
       child: Row(
         children: types.map((t) {

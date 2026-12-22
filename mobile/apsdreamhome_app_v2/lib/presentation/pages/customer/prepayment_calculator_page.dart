@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -60,7 +61,7 @@ class _PrepaymentCalculatorPageState extends State<PrepaymentCalculatorPage> {
       'prepay_amount': double.tryParse(_prepay.text.trim()),
     };
     if (payload.values.any((v) => v == null)) {
-      setState(() => _error = 'Sabhi numbers bharein (valid)');
+      setState(() => _error = AppLocalizations.current.prepayEnterAllNumbers);
       return;
     }
     setState(() {
@@ -74,7 +75,8 @@ class _PrepaymentCalculatorPageState extends State<PrepaymentCalculatorPage> {
       if (res['success'] != true || res['data'] is! Map) {
         setState(() {
           _loading = false;
-          _error = res['message']?.toString() ?? 'Calculation nahi hui';
+          _error = res['message']?.toString() ??
+              AppLocalizations.current.prepayCalcFailedNoMsg;
         });
         return;
       }
@@ -86,7 +88,7 @@ class _PrepaymentCalculatorPageState extends State<PrepaymentCalculatorPage> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Calculation failed: $e';
+        _error = AppLocalizations.current.prepayCalcFailed('$e');
       });
     }
   }
@@ -109,24 +111,25 @@ class _PrepaymentCalculatorPageState extends State<PrepaymentCalculatorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Prepayment Savings'),
+        title: Text(l10n.prepayTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Apni EMI schedule se numbers bharein - estimate dikhega ki extra payment se kitna interest bachega aur loan kitni jaldi band hoga.',
-            style: TextStyle(fontSize: 12, color: Colors.black54),
+          Text(
+            l10n.prepayIntro,
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
           const SizedBox(height: 14),
-          _field(_balance, 'Outstanding balance (₹)', Icons.account_balance_outlined),
-          _field(_emi, 'Monthly EMI (₹)', Icons.calendar_month_outlined),
-          _field(_rate, 'Annual interest rate (%)', Icons.percent),
-          _field(_prepay, 'Prepayment amount (₹)', Icons.savings_outlined),
+          _field(_balance, l10n.prepayBalanceLabel, Icons.account_balance_outlined),
+          _field(_emi, l10n.prepayEmiLabel, Icons.calendar_month_outlined),
+          _field(_rate, l10n.prepayRateLabel, Icons.percent),
+          _field(_prepay, l10n.prepayAmountLabel, Icons.savings_outlined),
           const SizedBox(height: 4),
           SizedBox(
             width: double.infinity,
@@ -140,7 +143,7 @@ class _PrepaymentCalculatorPageState extends State<PrepaymentCalculatorPage> {
                           strokeWidth: 2, color: Colors.white),
                     )
                   : const Icon(Icons.calculate_outlined, size: 18),
-              label: const Text('Calculate savings'),
+              label: Text(l10n.prepayCalculate),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -166,23 +169,23 @@ class _PrepaymentCalculatorPageState extends State<PrepaymentCalculatorPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _result!['headline']?.toString() ?? 'Estimate ready',
+                    _result!['headline']?.toString() ?? l10n.prepayEstimateReady,
                     style: const TextStyle(
                         fontSize: 13, fontWeight: FontWeight.w700),
                   ),
                   const Divider(height: 22),
-                  _row('Interest saved', _inr(_result!['interest_saved'])),
-                  _row('Months saved',
-                      '${(_result!['months_saved'] as num?)?.toInt() ?? 0} months'),
-                  _row('New balance', _inr(_result!['new_balance'])),
-                  _row('Old tenure',
-                      '${(_result!['old_tenure_months'] as num?)?.toInt() ?? 0} months'),
-                  _row('New tenure',
-                      '${(_result!['new_tenure_months'] as num?)?.toInt() ?? 0} months'),
+                  _row(l10n.prepayInterestSaved, _inr(_result!['interest_saved'])),
+                  _row(l10n.prepayMonthsSaved,
+                      l10n.monthsCount('${(_result!['months_saved'] as num?)?.toInt() ?? 0}')),
+                  _row(l10n.prepayNewBalance, _inr(_result!['new_balance'])),
+                  _row(l10n.prepayOldTenure,
+                      l10n.monthsCount('${(_result!['old_tenure_months'] as num?)?.toInt() ?? 0}')),
+                  _row(l10n.prepayNewTenure,
+                      l10n.monthsCount('${(_result!['new_tenure_months'] as num?)?.toInt() ?? 0}')),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Ye sirf estimate hai - actual prepayment, charges aur settlement bank/desk confirm karte hain.',
-                    style: TextStyle(fontSize: 10, color: Colors.black45),
+                  Text(
+                    l10n.prepayNote,
+                    style: const TextStyle(fontSize: 10, color: Colors.black45),
                   ),
                 ],
               ),
@@ -192,7 +195,7 @@ class _PrepaymentCalculatorPageState extends State<PrepaymentCalculatorPage> {
           OutlinedButton.icon(
             onPressed: () => context.push('/customer-passbook'),
             icon: const Icon(Icons.menu_book_outlined, size: 18),
-            label: const Text('Passbook kholein'),
+            label: Text(l10n.prepayOpenPassbook),
           ),
         ],
       ),

@@ -1,24 +1,29 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 /// Indicative PMAY-Urban income band - exactly the web rules
 /// (`CustomerCalcController::pmayChecker`). NOT an eligibility decision.
 String pmayCategory(double income) {
-  if (income <= 300000) return 'EWS (indicative)';
-  if (income <= 600000) return 'LIG (indicative)';
-  if (income <= 900000) return 'MIG (indicative)';
-  return 'Above the commonly published PMAY-Urban income bands (indicative)';
+  final l10n = AppLocalizations.current;
+  if (income <= 300000) return l10n.pmayBandEws;
+  if (income <= 600000) return l10n.pmayBandLig;
+  if (income <= 900000) return l10n.pmayBandMig;
+  return l10n.pmayBandAbove;
 }
 
-const List<String> pmayDocuments = [
-  'Aadhaar cards of household members',
-  'PAN card (if available)',
-  'Income proof / salary slips or income certificate',
-  'Bank passbook or cancelled cheque',
-  'Property documents (agreement / registry / allotment letter, as applicable)',
-  'Caste/category certificate (only where a category benefit is claimed)',
-];
+List<String> pmayDocuments() {
+  final l10n = AppLocalizations.current;
+  return [
+    l10n.pmayDocAadhaar,
+    l10n.pmayDocPan,
+    l10n.pmayDocIncome,
+    l10n.pmayDocBank,
+    l10n.pmayDocProperty,
+    l10n.pmayDocCaste,
+  ];
+}
 
 /// Mirrors the web /user/pmay-checker: a local indicative calculator.
 class PmayCheckerPage extends StatefulWidget {
@@ -44,8 +49,8 @@ class _PmayCheckerPageState extends State<PmayCheckerPage> {
     if (income <= 0 || _ownsPucca == null) {
       setState(() => _category = null);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Income aur "pucca house" dono bharein'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).pmayFillBoth),
           backgroundColor: Colors.red,
         ),
       );
@@ -56,32 +61,33 @@ class _PmayCheckerPageState extends State<PmayCheckerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('PMAY Subsidy Checker'),
+        title: Text(l10n.pmayTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Pradhan Mantri Awas Yojana (Urban) ka indicative band aur required documents. Final eligibility bank aur official PMAY guidelines se confirm hoti hai.',
-            style: TextStyle(fontSize: 12, color: Colors.black54),
+          Text(
+            l10n.pmayIntro,
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
           const SizedBox(height: 14),
           TextField(
             controller: _income,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Annual household income (₹)',
+            decoration: InputDecoration(
+              labelText: l10n.pmayIncomeLabel,
               isDense: true,
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
-          const Text('Do you own a pucca house?',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          Text(l10n.pmayOwnPuccaQuestion,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Row(
             children: [
@@ -89,7 +95,7 @@ class _PmayCheckerPageState extends State<PmayCheckerPage> {
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text(option == 'yes' ? 'Yes' : 'No'),
+                    label: Text(option == 'yes' ? l10n.yesLabel : l10n.noLabel),
                     selected: _ownsPucca == option,
                     onSelected: (_) => setState(() => _ownsPucca = option),
                   ),
@@ -102,7 +108,7 @@ class _PmayCheckerPageState extends State<PmayCheckerPage> {
             child: ElevatedButton.icon(
               onPressed: _check,
               icon: const Icon(Icons.search, size: 18),
-              label: const Text('Check indicative band'),
+              label: Text(l10n.pmayCheckBand),
             ),
           ),
           if (_category != null) ...[
@@ -117,18 +123,19 @@ class _PmayCheckerPageState extends State<PmayCheckerPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Indicative category',
-                      style: TextStyle(fontSize: 11, color: Colors.black54)),
+                  Text(l10n.pmayIndicativeCategory,
+                      style: const TextStyle(
+                          fontSize: 11, color: Colors.black54)),
                   const SizedBox(height: 2),
                   Text(_category!,
                       style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
-                  const Text('Documents usually needed',
-                      style:
-                          TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  Text(l10n.pmayDocumentsNeeded,
+                      style: const TextStyle(
+                          fontSize: 12, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
-                  for (final doc in pmayDocuments)
+                  for (final doc in pmayDocuments())
                     Padding(
                       padding: const EdgeInsets.only(bottom: 3),
                       child: Row(

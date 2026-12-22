@@ -91,6 +91,10 @@ import 'package:apsdreamhome_app_v2/presentation/pages/customer/agreement_detail
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_insurance_claims_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_nominee_sheet_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_booking_detail_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/registry_appointment_slip_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/township_utility_detail_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/user_ai_suggestions_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/user_inquiries_page.dart';
 
 /// Accessibility baseline for representative customer pages.
 /// These guidelines catch unlabeled tap targets and targets smaller than
@@ -550,6 +554,12 @@ void main() {
     ('KYCStatusPage', const KYCStatusPage()),
     ('BookingConfirmationPage',
         const BookingConfirmationPage(bookingId: '1')),
+    ('RegistryAppointmentSlipPage',
+        const RegistryAppointmentSlipPage(appointmentId: '1')),
+    ('TownshipUtilityDetailPage',
+        const TownshipUtilityDetailPage(type: 'water')),
+    ('UserAISuggestionsPage', const UserAISuggestionsPage()),
+    ('UserInquiriesPage', const UserInquiriesPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();
