@@ -13,6 +13,7 @@ $commission = $summary['commission'] ?? null;
 $payout = $summary['owner_payout'] ?? null;
 $byMonth = $summary['by_month'] ?? [];
 $byListing = $summary['by_listing'] ?? [];
+$byOwner = $summary['by_owner'] ?? [];
 ?>
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
@@ -127,6 +128,27 @@ $byListing = $summary['by_listing'] ?? [];
                                     <td data-label="Payments"><?= (int) ($l['count'] ?? 0) ?></td>
                                     <td data-label="Collected" class="text-end"><?= $money($l['total'] ?? 0) ?></td>
                                     <td data-label="Last paid"><?= $esc($l['last_paid_date'] ?? '—') ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div></div>
+            </div>
+            <div class="col-12">
+                <div class="card border-0 shadow-sm"><div class="card-body">
+                    <h6 class="mb-2">By owner (payout estimate)</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0 aps-mcards">
+                            <thead><tr><th scope="col">Owner</th><th scope="col">Payments</th><th scope="col" class="text-end">Collected</th><th scope="col" class="text-end">Commission</th><th scope="col" class="text-end">Owner payout</th></tr></thead>
+                            <tbody>
+                            <?php foreach ($byOwner as $o): ?>
+                                <tr>
+                                    <td data-label="Owner"><?= $esc($o['owner_name'] ?? '') ?> <small class="text-muted">#<?= (int) ($o['owner_id'] ?? 0) ?></small></td>
+                                    <td data-label="Payments"><?= (int) ($o['count'] ?? 0) ?></td>
+                                    <td data-label="Collected" class="text-end"><?= $money($o['total'] ?? 0) ?></td>
+                                    <td data-label="Commission" class="text-end"><?= $o['commission'] === null ? '<span class="text-muted">Not configured</span>' : $money($o['commission']) ?></td>
+                                    <td data-label="Owner payout" class="text-end"><?= $o['payout'] === null ? '<span class="text-muted">Not configured</span>' : $money($o['payout']) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                             </tbody>

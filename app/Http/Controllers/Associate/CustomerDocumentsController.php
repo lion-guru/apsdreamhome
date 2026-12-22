@@ -21,7 +21,7 @@ class CustomerDocumentsController extends BaseController
     private function requireAuth()
     {
         @session_start();
-        if (empty($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'associate') {
+        if (empty($_SESSION['user_id']) || !in_array($_SESSION['role'] ?? '', ['associate', 'senior_associate', 'associate_team_lead', 'agent', 'senior_agent'], true)) {
             $_SESSION['error'] = 'Please login as an associate to access this page';
             $this->redirect('/associate/login');
         }

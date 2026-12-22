@@ -27,7 +27,7 @@ class BookingController extends BaseController
     private function requireAuth()
     {
         @session_start();
-        if (empty($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'associate') {
+        if (empty($_SESSION['user_id']) || !in_array($_SESSION['role'] ?? '', ['associate', 'senior_associate', 'associate_team_lead', 'agent', 'senior_agent'], true)) {
             $_SESSION['error'] = 'Please login as an associate to access this page';
             $this->redirect('/associate/login');
         }
@@ -107,13 +107,43 @@ class BookingController extends BaseController
             if (TenantContext::getId() > 1) $params[] = TenantContext::getId();
 
             $customers = $db->fetchAll("
-                SELECT u.*, COUNT(pb.id) as booking_count
+                SELECT u.*, COUNT(pb.id) as booking_count,
+                       COALESCE(SUM(pb.total_plot_value), 0) AS total_business,
+                       COALESCE((SELECT SUM(s.paid_amount)
+                                   FROM booking_payment_schedules s
+                                   JOIN plot_bookings pb2 ON pb2.id = s.booking_id
+                                  WHERE pb2.customer_id = u.id), 0) AS total_paid,
+                       EXISTS(SELECT 1 FROM associate_profiles ap WHERE ap.user_id = u.id) AS is_associate,
+                       u.created_at AS registered_date,
+                       MAX(pb.created_at) AS last_booking_date
                 FROM users u
                 LEFT JOIN plot_bookings pb ON pb.customer_id = u.id AND pb.associate_id = ?
                 WHERE u.role = 'customer' AND u.referred_by = ?{$tidSql}
                 GROUP BY u.id
                 ORDER BY u.created_at DESC
             ", array_merge([$userId, $userId], TenantContext::getId() > 1 ? [TenantContext::getId()] : [])) ?: [];
+
+            // The view iterates $c['plots'] as an array - attach the plot numbers.
+            $plotsByCustomer = [];
+            $customerIds = array_values(array_filter(array_column($customers, 'id')));
+            if ($customerIds) {
+                $ph = implode(',', array_fill(0, count($customerIds), '?'));
+                $plotRows = $db->fetchAll(
+                    "SELECT pb.customer_id, pl.plot_number
+                       FROM plot_bookings pb
+                       JOIN plots pl ON pl.id = pb.plot_id
+                      WHERE pb.customer_id IN ($ph)
+                      ORDER BY pl.plot_number",
+                    $customerIds
+                ) ?: [];
+                foreach ($plotRows as $pr) {
+                    $plotsByCustomer[(int)$pr['customer_id']][] = $pr['plot_number'];
+                }
+            }
+            foreach ($customers as &$c) {
+                $c['plots'] = $plotsByCustomer[(int)$c['id']] ?? [];
+            }
+            unset($c);
 
             $this->render('associate/my_customers', [
                 'page_title' => 'My Customers - Associate Portal',

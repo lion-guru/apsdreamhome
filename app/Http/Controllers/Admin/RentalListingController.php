@@ -370,6 +370,18 @@ class RentalListingController extends AdminController
             ]);
         }
         fputcsv($out, []);
+        fputcsv($out, ['Owner ID', 'Owner', 'Payments', 'Collected (Rs)', 'Commission (Rs)', 'Owner payout (Rs)']);
+        foreach ($summary['by_owner'] as $ownerRow) {
+            fputcsv($out, [
+                (int) $ownerRow['owner_id'],
+                $ownerRow['owner_name'],
+                (int) $ownerRow['count'],
+                number_format((float) $ownerRow['total'], 2, '.', ''),
+                $ownerRow['commission'] === null ? 'not configured' : number_format((float) $ownerRow['commission'], 2, '.', ''),
+                $ownerRow['payout'] === null ? 'not configured' : number_format((float) $ownerRow['payout'], 2, '.', ''),
+            ]);
+        }
+        fputcsv($out, []);
         fputcsv($out, ['Payment ID', 'Listing', 'Period', 'Amount (Rs)', 'Paid date', 'Mode', 'Notes']);
         foreach ($rows as $payment) {
             fputcsv($out, [
@@ -397,9 +409,10 @@ class RentalListingController extends AdminController
             $tidSql = $tid > 1 ? ' AND p.tenant_id = ?' : '';
             return $this->db->fetchAll(
                 "SELECT p.id, p.listing_id, p.customer_id, p.period_label, p.amount, p.paid_date, p.mode, p.notes, p.created_at,
-                        r.title AS listing_title
+                        r.title AS listing_title, r.owner_id, ow.name AS owner_name
                  FROM rental_payments p
                  LEFT JOIN rental_listings r ON r.id = p.listing_id
+                 LEFT JOIN users ow ON ow.id = r.owner_id
                  WHERE 1 = 1{$tidSql}
                  ORDER BY p.paid_date DESC, p.id DESC",
                 $tid > 1 ? [$tid] : []
@@ -447,6 +460,7 @@ class RentalListingController extends AdminController
         $total = 0.0;
         $count = 0;
         $byListing = [];
+        $byOwner = [];
         $byMonth = [];
 
         foreach ($rows as $row) {
@@ -456,6 +470,19 @@ class RentalListingController extends AdminController
             }
             $total += $amount;
             $count++;
+
+            $ownerId = (int) ($row['owner_id'] ?? 0);
+            $ownerName = trim((string) ($row['owner_name'] ?? ''));
+            if (!isset($byOwner[$ownerId])) {
+                $byOwner[$ownerId] = [
+                    'owner_id' => $ownerId,
+                    'owner_name' => $ownerName !== '' ? $ownerName : 'Owner #' . $ownerId,
+                    'count' => 0,
+                    'total' => 0.0,
+                ];
+            }
+            $byOwner[$ownerId]['count']++;
+            $byOwner[$ownerId]['total'] += $amount;
 
             $listingId = (int) ($row['listing_id'] ?? 0);
             $paidDate = (string) ($row['paid_date'] ?? '');
@@ -492,8 +519,15 @@ class RentalListingController extends AdminController
             $monthRow['total'] = round($monthRow['total'], 2);
         }
         unset($monthRow);
+        foreach ($byOwner as &$ownerRow) {
+            $ownerRow['total'] = round($ownerRow['total'], 2);
+            $ownerRow['commission'] = $rate === null ? null : round($ownerRow['total'] * $rate / 100, 2);
+            $ownerRow['payout'] = $ownerRow['commission'] === null ? null : round($ownerRow['total'] - $ownerRow['commission'], 2);
+        }
+        unset($ownerRow);
 
         uasort($byListing, static fn (array $a, array $b): int => $b['total'] <=> $a['total']);
+        uasort($byOwner, static fn (array $a, array $b): int => $b['total'] <=> $a['total']);
         uasort($byMonth, static fn (array $a, array $b): int => strcmp($b['month'], $a['month']));
 
         $commission = $rate === null ? null : round($total * $rate / 100, 2);
@@ -507,6 +541,7 @@ class RentalListingController extends AdminController
             'owner_payout' => $payout,
             'by_listing' => array_values($byListing),
             'by_month' => array_values($byMonth),
+            'by_owner' => array_values($byOwner),
         ];
     }
 
