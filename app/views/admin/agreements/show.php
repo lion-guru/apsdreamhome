@@ -208,8 +208,8 @@ $nextStatuses = [
                                     <td><span class="badge bg-secondary"><?= ucfirst($d['document_type'] ?? '') ?></span></td>
                                     <td><small><?= $d['created_at'] ? date('d M Y H:i', strtotime($d['created_at'])) : '—' ?></small></td>
                                     <td class="text-center">
-                                        <?php if (!empty($d['file_path']) && file_exists(STORAGE_PATH . '/uploads/' . $d['file_path'])): ?>
-                                            <a href="<?= BASE_URL ?>/storage/uploads/<?= $d['file_path'] ?>" class="btn btn-sm btn-outline-success" target="_blank"><i class="fas fa-download"></i> PDF</a>
+                                        <?php if (!empty($d['id']) && !empty($d['file_path'])): ?>
+                                            <a href="<?= BASE_URL ?>/admin/bookings/documents/<?= (int)$d['id'] ?>/download" class="btn btn-sm btn-outline-success" target="_blank"><i class="fas fa-download"></i> PDF</a>
                                         <?php else: ?>
                                             <span class="text-muted small">Not generated</span>
                                         <?php endif; ?>

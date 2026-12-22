@@ -515,7 +515,18 @@ $file = $_FILES['document_file'];
             $stmt->execute([(int)$docId]);
             $doc = $stmt->fetch(\PDO::FETCH_ASSOC);
 
-            if (!$doc || empty($doc['file_path']) || !file_exists($doc['file_path'])) {
+            // file_path is stored project-root-relative ("storage/uploads/..."),
+            // so resolve it against APP_ROOT (and the old storage-relative form).
+            $path = (string)($doc['file_path'] ?? '');
+            if ($path !== '' && !file_exists($path)) {
+                if (defined('APP_ROOT') && file_exists(APP_ROOT . '/' . $path)) {
+                    $path = APP_ROOT . '/' . $path;
+                } elseif (defined('STORAGE_PATH') && file_exists(STORAGE_PATH . '/uploads/' . $path)) {
+                    $path = STORAGE_PATH . '/uploads/' . $path;
+                }
+            }
+
+            if (!$doc || $path === '' || !file_exists($path)) {
                 $_SESSION['flash_message'] = 'File not found on storage server.';
                 $_SESSION['flash_type'] = 'danger';
                 $this->redirect('/admin/bookings/' . ($doc['booking_id'] ?? ''));
@@ -523,13 +534,13 @@ $file = $_FILES['document_file'];
             }
 
             header('Content-Description: File Transfer');
-            header('Content-Type: ' . ($doc['mime_type'] ?: 'application/octet-stream'));
-            header('Content-Disposition: attachment; filename="' . basename($doc['file_path']) . '"');
+            header('Content-Type: ' . ($doc['mime_type'] ?: 'application/pdf'));
+            header('Content-Disposition: attachment; filename="' . basename($path) . '"');
             header('Expires: 0');
             header('Cache-Control: must-revalidate');
             header('Pragma: public');
-            header('Content-Length: ' . filesize($doc['file_path']));
-            readfile($doc['file_path']);
+            header('Content-Length: ' . filesize($path));
+            readfile($path);
             exit;
         } catch (\Throwable $e) {
             $_SESSION['flash_message'] = 'Error downloading: ' . $e->getMessage();
