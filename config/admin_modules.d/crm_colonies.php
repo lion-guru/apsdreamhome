@@ -820,6 +820,29 @@ return [
         'detail' => [
             'columns' => ['id', 'name', 'contact_person', 'email', 'phone', 'city', 'kyc_status', 'status', 'notes', 'created_at', 'updated_at'],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'name' => ['label' => 'Developer name', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'contact_person' => ['label' => 'Contact person', 'type' => 'text', 'max' => 255],
+                    'email' => ['label' => 'Email', 'type' => 'email', 'max' => 255],
+                    'phone' => ['label' => 'Phone', 'type' => 'text', 'max' => 50],
+                    'city' => ['label' => 'City', 'type' => 'text', 'max' => 100],
+                    'notes' => ['label' => 'Notes', 'type' => 'textarea', 'max' => 2000],
+                ],
+            ],
+            // KYC status is desk-owned and deliberately absent.
+            'edit' => [
+                'fields' => [
+                    'name' => ['label' => 'Developer name', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'contact_person' => ['label' => 'Contact person', 'type' => 'text', 'max' => 255],
+                    'email' => ['label' => 'Email', 'type' => 'email', 'max' => 255],
+                    'phone' => ['label' => 'Phone', 'type' => 'text', 'max' => 50],
+                    'city' => ['label' => 'City', 'type' => 'text', 'max' => 100],
+                    'notes' => ['label' => 'Notes', 'type' => 'textarea', 'max' => 2000],
+                ],
+            ],
+        ],
         'actions' => [],
         'read_only_reason' => 'KYC verification requires documents; it stays on the admin web desk.',
     ],
