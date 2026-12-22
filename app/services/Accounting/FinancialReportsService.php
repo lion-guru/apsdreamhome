@@ -90,13 +90,13 @@ class FinancialReportsService
         [$tSql, $tParams] = $this->tenantScope();
         $params = array_merge([$fromDate, $toDate], $tParams);
 
-        // Revenue accounts (type = 'revenue')
+        // Revenue accounts (the enum value is 'income'; 'revenue' never exists)
         $revenue = $this->db->fetchAll("
             SELECT coa.account_name, COALESCE(SUM(jel.credit_amount), 0) - COALESCE(SUM(jel.debit_amount), 0) AS amount
             FROM journal_entry_lines jel
             JOIN journal_entries je ON je.id = jel.journal_entry_id
             JOIN chart_of_accounts coa ON coa.id = jel.account_id
-            WHERE coa.account_type = 'revenue' AND je.entry_date BETWEEN ? AND ?{$tSql}
+            WHERE coa.account_type = 'income' AND je.entry_date BETWEEN ? AND ?{$tSql}
             GROUP BY coa.account_name ORDER BY coa.account_name", $params) ?: [];
 
         // Expense accounts (type = 'expense')
@@ -207,7 +207,7 @@ class FinancialReportsService
             FROM journal_entry_lines jel
             JOIN journal_entries je ON je.id = jel.journal_entry_id
             JOIN chart_of_accounts coa ON coa.id = jel.account_id
-            WHERE coa.account_type IN ('asset','liability','expense','revenue')
+            WHERE coa.account_type IN ('asset','liability','expense','income')
             AND je.entry_date BETWEEN ? AND ?{$tSql}
             GROUP BY coa.account_name", $params) ?: [];
 
@@ -217,7 +217,7 @@ class FinancialReportsService
             FROM journal_entry_lines jel
             JOIN journal_entries je ON je.id = jel.journal_entry_id
             JOIN chart_of_accounts coa ON coa.id = jel.account_id
-            WHERE coa.account_type = 'revenue' AND je.entry_date BETWEEN ? AND ?{$tSql}", $params);
+            WHERE coa.account_type = 'income' AND je.entry_date BETWEEN ? AND ?{$tSql}", $params);
 
         $expenses = $this->db->fetchOne("
             SELECT COALESCE(SUM(jel.debit_amount), 0) - COALESCE(SUM(jel.credit_amount), 0) AS amount
