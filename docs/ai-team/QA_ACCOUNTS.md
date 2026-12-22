@@ -245,3 +245,7 @@ All are `status='inactive', is_active=0`. Bookings/referrals stay intact.
   Checklist `test_login_disabled` item green).
 - [ ] Replace each QA seat account with the real person's account
   (deactivate the QA account when the person joins — see seat rule above).
+
+## Auditing the QA seats (read-only)
+`php scripts/qa_password_audit.php` - checks every privileged account (admin panel / money roles) against the standard QA password and reports 2FA status. It changes nothing and never prints a password or hash; `--strict` exits 1 while any seat still shares the password or lacks 2FA.
+First run 2026-12-22: 33 privileged accounts, all 33 still on the shared password and 33 without 2FA - rotate/deactivate (owner) and enable 2FA for super_admin/admin before production.
