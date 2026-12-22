@@ -1,3 +1,6 @@
+@Timeout(Duration(minutes: 2))
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,6 +53,11 @@ import 'package:apsdreamhome_app_v2/presentation/pages/tools/my_site_visits_page
 import 'package:apsdreamhome_app_v2/presentation/pages/common/notifications_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/notifications_center_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/settings_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/tools_hub_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/contact_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/faq_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/vastu_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/gallery_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/book_site_visit_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_dashboard_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/kyc_status_page.dart';
@@ -639,6 +647,11 @@ void main() {
     ('AssociateOffersPage', const AssociateOffersPage()),
     ('AssociateMyCustomersPage', const AssociateMyCustomersPage()),
     ('AssociateAllowancesPage', const AssociateAllowancesPage()),
+    ('ToolsHubPage', const ToolsHubPage()),
+    ('ContactPage', const ContactPage()),
+    ('FaqPage', const FaqPage()),
+    ('VastuPage', const VastuPage()),
+    ('GalleryPage', const GalleryPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();
