@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/database_helper.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -107,9 +108,10 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
 
   Future<void> _submitBooking() async {
     if (!_formKey.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context);
     if (_selectedColonyId == null || _selectedPlotId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select colony and plot'), backgroundColor: Colors.orange),
+        SnackBar(content: Text(l10n.assocOfflineSelectColonyPlot), backgroundColor: Colors.orange),
       );
       return;
     }
@@ -159,10 +161,10 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(syncedNow
-                ? 'Booking submitted to server successfully.'
+                ? l10n.assocOfflineBookingSubmitted
                 : _isOnline
-                    ? 'Saved on this device — server did not confirm yet, will retry when online.'
-                    : 'Booking saved offline. Will sync when online.'),
+                    ? l10n.assocOfflineSavedNotConfirmed
+                    : l10n.assocOfflineSavedOffline),
             backgroundColor: syncedNow ? Colors.green : Colors.orange,
             duration: const Duration(seconds: 3),
           ),
@@ -172,7 +174,7 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
       setState(() => _isSubmitting = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(l10n.errorWith('$e')), backgroundColor: Colors.red),
         );
       }
     }
@@ -224,6 +226,7 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     PlotModel? selectedPlot;
     for (final p in _plots) {
       if (p.id.toString() == _selectedPlotId) {
@@ -236,9 +239,9 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text(
-            'Offline Booking',
-            style: TextStyle(color: Color(0xFF1A237E)),
+          title: Text(
+            l10n.assocOfflineTitle,
+            style: const TextStyle(color: Color(0xFF1A237E)),
           ),
           iconTheme: const IconThemeData(color: Color(0xFF1A237E)),
           backgroundColor: Colors.transparent,
@@ -264,7 +267,7 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    _isOnline ? 'Online' : 'Offline',
+                    _isOnline ? l10n.online : l10n.offline,
                     style: TextStyle(
                       color: _isOnline ? Colors.green : Colors.orange,
                       fontWeight: FontWeight.w600,
@@ -296,16 +299,18 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${_pendingBookings.where((b) => b['is_synced'] == 0).length} booking(s) pending sync',
+                                l10n.assocOfflinePendingSync(_pendingBookings
+                                    .where((b) => b['is_synced'] == 0)
+                                    .length),
                                 style: const TextStyle(
                                   color: Color(0xFF1A237E),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                               if (_isOnline)
-                                const Text(
-                                  'Auto-syncing now...',
-                                  style: TextStyle(color: Colors.green, fontSize: 12),
+                                Text(
+                                  l10n.assocOfflineAutoSyncing,
+                                  style: const TextStyle(color: Colors.green, fontSize: 12),
                                 ),
                             ],
                           ),
@@ -313,7 +318,7 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                         if (_isOnline)
                           TextButton(
                             onPressed: _syncPendingBookings,
-                            child: const Text('Sync Now', style: TextStyle(color: Color(0xFF00796B))),
+                            child: Text(l10n.assocOfflineSyncNowCta, style: const TextStyle(color: Color(0xFF00796B))),
                           ),
                       ],
                     ),
@@ -326,9 +331,9 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Select Colony & Plot',
-                        style: TextStyle(
+                      Text(
+                        l10n.assocOfflineSelectColonyPlotTitle,
+                        style: const TextStyle(
                           color: Color(0xFF1A237E),
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -338,19 +343,19 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                       DropdownButtonFormField<String>(
                         initialValue: _selectedColonyId,
                         isExpanded: true,
-                        hint: const Text(
-                          'Select colony',
+                        hint: Text(
+                          l10n.assocOfflineSelectColonyHint,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: Color(0xFF757575)),
+                          style: const TextStyle(color: Color(0xFF757575)),
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Colony',
-                          labelStyle: TextStyle(color: Color(0xFF616161)),
+                        decoration: InputDecoration(
+                          labelText: l10n.assocOfflineColonyLabel,
+                          labelStyle: const TextStyle(color: Color(0xFF616161)),
                           filled: true,
-                          fillColor: Color(0xFFF5F5F5),
-                          border: OutlineInputBorder(),
-                          enabledBorder: OutlineInputBorder(
+                          fillColor: const Color(0xFFF5F5F5),
+                          border: const OutlineInputBorder(),
+                          enabledBorder: const OutlineInputBorder(
                             borderSide: BorderSide(color: Color(0xFFE0E0E0)),
                           ),
                         ),
@@ -387,25 +392,26 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                           setState(() => _selectedColonyId = value);
                           if (value != null) _loadPlots(value);
                         },
-                        validator: (v) => v == null ? 'Select colony' : null,
+                        validator: (v) =>
+                            v == null ? l10n.assocOfflineSelectColonyHint : null,
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
                         initialValue: _selectedPlotId,
                         isExpanded: true,
-                        hint: const Text(
-                          'Select plot',
+                        hint: Text(
+                          l10n.assocOfflineSelectPlotHint,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: Color(0xFF757575)),
+                          style: const TextStyle(color: Color(0xFF757575)),
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Plot',
-                          labelStyle: TextStyle(color: Color(0xFF616161)),
+                        decoration: InputDecoration(
+                          labelText: l10n.assocOfflinePlotLabel,
+                          labelStyle: const TextStyle(color: Color(0xFF616161)),
                           filled: true,
-                          fillColor: Color(0xFFF5F5F5),
-                          border: OutlineInputBorder(),
-                          enabledBorder: OutlineInputBorder(
+                          fillColor: const Color(0xFFF5F5F5),
+                          border: const OutlineInputBorder(),
+                          enabledBorder: const OutlineInputBorder(
                             borderSide: BorderSide(color: Color(0xFFE0E0E0)),
                           ),
                         ),
@@ -439,7 +445,8 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                                 ))
                             .toList(),
                         onChanged: (value) => setState(() => _selectedPlotId = value),
-                        validator: (v) => v == null ? 'Select plot' : null,
+                        validator: (v) =>
+                            v == null ? l10n.assocOfflineSelectPlotHint : null,
                       ),
                       if (selectedPlot != null) ...[
                         const SizedBox(height: 12),
@@ -468,7 +475,8 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Plot ${selectedPlot.plotNumber}',
+                                      l10n.assocOfflinePlotNumber(
+                                          selectedPlot.plotNumber),
                                       style: const TextStyle(color: Color(0xFF1A237E), fontWeight: FontWeight.w600),
                                     ),
                                     Text(
@@ -501,24 +509,24 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Client Details',
-                        style: TextStyle(
+                      Text(
+                        l10n.assocOfflineClientDetails,
+                        style: const TextStyle(
                           color: Color(0xFF1A237E),
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 16),
-                      _buildTextField(_clientNameController, 'Client Name', Icons.person),
+                      _buildTextField(_clientNameController, l10n.assocOfflineClientName, Icons.person),
                       const SizedBox(height: 12),
-                      _buildTextField(_clientPhoneController, 'Phone', Icons.phone, keyboardType: TextInputType.phone),
+                      _buildTextField(_clientPhoneController, l10n.fieldPhone, Icons.phone, keyboardType: TextInputType.phone),
                       const SizedBox(height: 12),
-                      _buildTextField(_clientEmailController, 'Email (optional)', Icons.email, keyboardType: TextInputType.emailAddress),
+                      _buildTextField(_clientEmailController, l10n.emailOptional, Icons.email, keyboardType: TextInputType.emailAddress),
                       const SizedBox(height: 12),
-                      _buildTextField(_tokenAmountController, 'Token Amount', Icons.currency_rupee, keyboardType: TextInputType.number),
+                      _buildTextField(_tokenAmountController, l10n.assocOfflineTokenAmount, Icons.currency_rupee, keyboardType: TextInputType.number, isRequired: true),
                       const SizedBox(height: 12),
-                      _buildTextField(_notesController, 'Notes (optional)', Icons.notes, maxLines: 2),
+                      _buildTextField(_notesController, l10n.notesOptional, Icons.notes, maxLines: 2),
                     ],
                   ),
                 ),
@@ -555,7 +563,7 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                                   color: const Color(0xFF1A237E)),
                               const SizedBox(width: 8),
                               Text(
-                                _isOnline ? 'Submit Booking' : 'Save Offline',
+                                _isOnline ? l10n.assocOfflineSubmitBooking : l10n.assocOfflineSaveOffline,
                                 style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
@@ -572,7 +580,7 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                 // Pending bookings list
                 if (_pendingBookings.isNotEmpty) ...[
                   Text(
-                    'Recent Bookings (${_pendingBookings.length})',
+                    l10n.assocOfflineRecentBookings(_pendingBookings.length),
                     style: const TextStyle(
                       color: Color(0xFF1A237E),
                       fontSize: 16,
@@ -597,7 +605,9 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
     IconData icon, {
     TextInputType keyboardType = TextInputType.text,
     int maxLines = 1,
+    bool isRequired = false,
   }) {
+    final l10n = AppLocalizations.of(context);
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
@@ -618,14 +628,15 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
         ),
       ),
       validator: (v) {
-        if (maxLines == 1 && (v == null || v.trim().isEmpty)) return 'Required';
-        if (label == 'Token Amount' && (v == null || v.isEmpty)) return 'Required';
+        if (maxLines == 1 && (v == null || v.trim().isEmpty)) return l10n.requiredField;
+        if (isRequired && (v == null || v.isEmpty)) return l10n.requiredField;
         return null;
       },
     );
   }
 
   Widget _buildBookingTile(Map<String, dynamic> booking) {
+    final l10n = AppLocalizations.of(context);
     final isSynced = booking['is_synced'] == 1;
     final status = booking['status'] ?? 'offline';
     final date = (booking['created_at'] as String?) ?? '';
@@ -650,11 +661,14 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  (booking['client_name'] as String?) ?? 'Unknown',
+                  (booking['client_name'] as String?) ?? l10n.unknownLabel,
                   style: const TextStyle(color: Color(0xFF1A237E), fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  'Plot: ${booking['plot_id'] ?? "N/A"} - ₹${booking['token_amount'] ?? 0}',
+                  l10n.assocOfflinePlotTokenLine(
+                    '${booking['plot_id'] ?? "N/A"}',
+                    '${booking['token_amount'] ?? 0}',
+                  ),
                   style: const TextStyle(color: Color(0xFF616161), fontSize: 12),
                 ),
               ],
@@ -670,7 +684,7 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  isSynced ? 'Synced' : status.toString().toUpperCase(),
+                  isSynced ? l10n.assocOfflineSynced : status.toString().toUpperCase(),
                   style: TextStyle(
                     color: isSynced ? Colors.green : Colors.orange,
                     fontSize: 10,

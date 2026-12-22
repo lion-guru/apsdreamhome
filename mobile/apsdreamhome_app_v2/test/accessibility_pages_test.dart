@@ -60,6 +60,11 @@ import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_dashboa
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_tasks_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_crm_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_profile_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_leave_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_payslips_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_reimbursements_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_site_visits_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_team_attendance_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/telecaller/telecaller_dashboard_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/telecaller/templates_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/telecaller/bulk_operations_page.dart';
@@ -527,6 +532,11 @@ void main() {
     ('EmployeeTasksPage', const EmployeeTasksPage()),
     ('EmployeeCRMPage', const EmployeeCRMPage()),
     ('EmployeeProfilePage', const EmployeeProfilePage()),
+    ('EmployeeLeavePage', const EmployeeLeavePage()),
+    ('EmployeePayslipsPage', const EmployeePayslipsPage()),
+    ('EmployeeReimbursementsPage', const EmployeeReimbursementsPage()),
+    ('EmployeeSiteVisitsPage', const EmployeeSiteVisitsPage()),
+    ('EmployeeTeamAttendancePage', const Scaffold(body: EmployeeTeamAttendancePage())),
     ('TelecallerDashboardPage', const TelecallerDashboardPage()),
     ('TemplatesPage', const TemplatesPage()),
     ('BulkOperationsPage', const BulkOperationsPage()),

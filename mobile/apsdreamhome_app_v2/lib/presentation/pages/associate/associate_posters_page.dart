@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -16,8 +17,8 @@ final associatePostersProvider = FutureProvider<Map<String, dynamic>>((ref) asyn
   if (res['success'] == true && res['data'] is Map) {
     return Map<String, dynamic>.from(res['data'] as Map);
   }
-  throw Exception(
-      res['error']?.toString() ?? 'Could not load posters. Please retry.');
+  throw Exception(res['error']?.toString() ??
+      AppLocalizations.current.assocPostersLoadFailed);
 });
 
 class AssociatePostersPage extends ConsumerStatefulWidget {
@@ -39,18 +40,19 @@ class _AssociatePostersPageState extends ConsumerState<AssociatePostersPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final postersAsync = ref.watch(associatePostersProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Auto-Branded WhatsApp Posters', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        title: Text(l10n.assocPostersTitle, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(associatePostersProvider),
           ),
@@ -59,15 +61,16 @@ class _AssociatePostersPageState extends ConsumerState<AssociatePostersPage> {
       body: postersAsync.when(
         data: (data) => _buildBody(context, data),
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(l10n.errorWith('$e'))),
       ),
     );
   }
 
   Widget _buildBody(BuildContext context, Map<String, dynamic> data) {
+    final l10n = AppLocalizations.of(context);
     final associate = (data['associate'] as Map<String, dynamic>?) ?? {};
     final posters = (data['posters'] as List<dynamic>?) ?? [];
-    final name = associate['name'] ?? 'Associate';
+    final name = associate['name'] ?? l10n.roleAssociate;
     final phone = associate['phone'] ?? '';
 
     // Derive chips from the actual poster categories (backend sends
@@ -98,7 +101,7 @@ class _AssociatePostersPageState extends ConsumerState<AssociatePostersPage> {
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: FilterChip(
-                  label: Text(cat),
+                  label: Text(cat == 'All' ? l10n.filterAll : cat),
                   selected: isSel,
                   selectedColor: const Color(0xFF0B194C),
                   backgroundColor: const Color(0xFFFAF7F0),
@@ -178,7 +181,7 @@ class _AssociatePostersPageState extends ConsumerState<AssociatePostersPage> {
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
-                                    'Contact: $name • $phone',
+                                    l10n.assocPostersContactLine(name.toString(), phone.toString()),
                                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -211,7 +214,7 @@ class _AssociatePostersPageState extends ConsumerState<AssociatePostersPage> {
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                               ),
                               icon: const Icon(Icons.share),
-                              label: const Text('Share on WhatsApp with Client', style: TextStyle(fontWeight: FontWeight.w700)),
+                              label: Text(l10n.assocPostersShareOnWhatsApp, style: const TextStyle(fontWeight: FontWeight.w700)),
                               onPressed: () => _sharePoster(p['caption']?.toString() ?? ''),
                             ),
                           )

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -40,7 +41,8 @@ class _AssociateWorkflowsPageState extends State<AssociateWorkflowsPage> {
       final res = await _api.load();
       if (!mounted) return;
       if (res['success'] != true) {
-        throw Exception(res['error']?.toString() ?? 'Workflows load nahi hue');
+        throw Exception(res['error']?.toString() ??
+            AppLocalizations.current.assocWorkflowsLoadFallback);
       }
       setState(() {
         _rules = ((res['data'] as List?) ?? const [])
@@ -62,7 +64,7 @@ class _AssociateWorkflowsPageState extends State<AssociateWorkflowsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Workflow Automation'),
+        title: Text(AppLocalizations.of(context).assocWorkflowsTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -71,30 +73,34 @@ class _AssociateWorkflowsPageState extends State<AssociateWorkflowsPage> {
   }
 
   Widget _body() {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(l10n.errorWith('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(
+              onPressed: _load,
+              child: Text(l10n.retry),
+            ),
           ),
         ],
       );
     }
     if (_rules.isEmpty) {
       return ListView(
-        children: const [
-          SizedBox(height: 100),
-          Icon(Icons.bolt_outlined, size: 56, color: Colors.black26),
-          SizedBox(height: 12),
+        children: [
+          const SizedBox(height: 100),
+          const Icon(Icons.bolt_outlined, size: 56, color: Colors.black26),
+          const SizedBox(height: 12),
           Center(
             child: Text(
-              'Koi automation rule nahi hai.\nNaye rules web builder se banayein.',
+              l10n.assocWorkflowsEmpty,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.black54, fontSize: 12),
+              style: const TextStyle(color: Colors.black54, fontSize: 12),
             ),
           ),
         ],
@@ -123,7 +129,8 @@ class _AssociateWorkflowsPageState extends State<AssociateWorkflowsPage> {
                 children: [
                   Expanded(
                     child: Text(
-                      rule['name']?.toString() ?? 'Workflow #${rule['id']}',
+                      rule['name']?.toString() ??
+                          l10n.assocWorkflowsNumber('${rule['id']}'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -139,7 +146,10 @@ class _AssociateWorkflowsPageState extends State<AssociateWorkflowsPage> {
                           : const Color(0xFFF1F5F9),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Text(active ? 'ACTIVE' : 'PAUSED',
+                    child: Text(
+                        active
+                            ? l10n.assocWorkflowsActive
+                            : l10n.assocWorkflowsPaused,
                         style: TextStyle(
                             fontSize: 8,
                             fontWeight: FontWeight.w700,

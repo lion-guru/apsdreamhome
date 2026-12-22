@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/cache_service.dart';
@@ -113,9 +114,10 @@ class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
     } catch (_) {
       await Clipboard.setData(ClipboardData(text: text));
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('WhatsApp खोलने में समस्या। टेक्स्ट क्लिपबोर्ड पर कॉपी हो गया!'),
+          SnackBar(
+            content: Text(l10n.assocMarketingWhatsAppFail),
             backgroundColor: Colors.green,
           ),
         );
@@ -125,6 +127,7 @@ class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final filtered = _selectedCategory == 'All'
         ? _posters
         : _posters
@@ -135,7 +138,7 @@ class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('WhatsApp Marketing Flyers'),
+        title: Text(l10n.assocMarketingTitle),
         backgroundColor: const Color(0xFF0D6EFD),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -183,7 +186,7 @@ class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
                                   Text(
                                     ((_associate['name']?.toString().isNotEmpty ?? false)
                                         ? _associate['name'].toString()
-                                        : 'Associate'),
+                                        : l10n.roleAssociate),
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 18,
@@ -205,9 +208,9 @@ class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        const Text(
-                          '⚡ 1-क्लिक में अपने नाम व नंबर के साथ प्रचार पोस्टर WhatsApp स्टेटस व ग्रुप्स में भेजें और रोज़ाना ग्राहक पाएँ!',
-                          style: TextStyle(color: Colors.white, fontSize: 13, height: 1.3),
+                        Text(
+                          l10n.assocMarketingBanner,
+                          style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.3),
                         ),
                       ],
                     ),
@@ -224,7 +227,7 @@ class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: FilterChip(
-                            label: Text(cat),
+                            label: Text(cat == 'All' ? l10n.filterAll : cat),
                             selected: isSel,
                             selectedColor: const Color(0xFF0D6EFD),
                             labelStyle: TextStyle(
@@ -246,10 +249,10 @@ class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
 
                   // Posters List
                   if (filtered.isEmpty)
-                    const Center(
+                    Center(
                       child: Padding(
-                        padding: EdgeInsets.all(32),
-                        child: Text('इस श्रेणी में कोई पोस्टर नहीं मिला'),
+                        padding: const EdgeInsets.all(32),
+                        child: Text(l10n.assocMarketingEmptyCategory),
                       ),
                     )
                   else
@@ -261,8 +264,9 @@ class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
   }
 
   Widget _buildPosterCard(Map<String, dynamic> poster) {
-    final String title = (poster['title'] ?? 'Township').toString();
-    final String badge = (poster['badge'] ?? 'New').toString();
+    final l10n = AppLocalizations.of(context);
+    final String title = (poster['title'] ?? l10n.assocMarketingFallbackTitle).toString();
+    final String badge = (poster['badge'] ?? l10n.assocMarketingFallbackBadge).toString();
     final String headline = (poster['headline'] ?? '').toString();
     final String imageUrl = (poster['image_url'] ?? '').toString();
     final String caption = (poster['caption'] ?? '').toString();
@@ -367,23 +371,23 @@ class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
                         ),
                         onPressed: () => _shareOnWhatsApp(caption),
                         icon: const Icon(Icons.share, size: 18),
-                        label: const Text(
-                          'Share WhatsApp',
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                        label: Text(
+                          l10n.assocMarketingShareWhatsApp,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     IconButton(
                       icon: const Icon(Icons.copy_rounded, color: Colors.grey),
-                      tooltip: 'Copy Text',
+                      tooltip: l10n.assocMarketingCopyText,
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: caption));
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('पोस्टर टेक्स्ट कॉपी हो गया!'),
+                          SnackBar(
+                            content: Text(l10n.assocMarketingCopied),
                             backgroundColor: Colors.black87,
-                            duration: Duration(seconds: 2),
+                            duration: const Duration(seconds: 2),
                           ),
                         );
                       },

@@ -116,6 +116,7 @@ class _EmployeeTeamAttendancePageState
             children: [
               IconButton(
                 onPressed: () => _shiftDay(-1),
+                tooltip: 'Previous day',
                 icon: const Icon(Icons.chevron_left,
                     color: AppTheme.primaryColor),
               ),
@@ -124,6 +125,7 @@ class _EmployeeTeamAttendancePageState
                   onTap: _pickDate,
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
+                    constraints: const BoxConstraints(minHeight: 48),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -151,6 +153,7 @@ class _EmployeeTeamAttendancePageState
               IconButton(
                 onPressed:
                     _date.isBefore(DateTime.now()) ? () => _shiftDay(1) : null,
+                tooltip: 'Next day',
                 icon: const Icon(Icons.chevron_right,
                     color: AppTheme.primaryColor),
               ),

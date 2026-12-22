@@ -2658,6 +2658,102 @@ class AppLocalizations {
   String assocVaultCouldNotOpen(String p) =>
       _t('assocVaultCouldNotOpen').replaceFirst('{p}', p);
 
+  // Shared small labels (offline booking / posters / deal pipeline)
+  String get unknownLabel => _t('unknownLabel');
+  String get valueLabel => _t('valueLabel');
+  String get probabilityLabel => _t('probabilityLabel');
+  String get notesLabel => _t('notesLabel');
+
+  // Associate workflows page
+  String get assocWorkflowsTitle => _t('assocWorkflowsTitle');
+  String get assocWorkflowsLoadFallback => _t('assocWorkflowsLoadFallback');
+  String get assocWorkflowsEmpty => _t('assocWorkflowsEmpty');
+  String assocWorkflowsNumber(String id) =>
+      _t('assocWorkflowsNumber').replaceFirst('{id}', id);
+  String get assocWorkflowsActive => _t('assocWorkflowsActive');
+  String get assocWorkflowsPaused => _t('assocWorkflowsPaused');
+
+  // Associate marketing hub page
+  String get assocMarketingTitle => _t('assocMarketingTitle');
+  String get assocMarketingWhatsAppFail => _t('assocMarketingWhatsAppFail');
+  String get assocMarketingBanner => _t('assocMarketingBanner');
+  String get assocMarketingEmptyCategory => _t('assocMarketingEmptyCategory');
+  String get assocMarketingFallbackTitle => _t('assocMarketingFallbackTitle');
+  String get assocMarketingFallbackBadge => _t('assocMarketingFallbackBadge');
+  String get assocMarketingShareWhatsApp => _t('assocMarketingShareWhatsApp');
+  String get assocMarketingCopyText => _t('assocMarketingCopyText');
+  String get assocMarketingCopied => _t('assocMarketingCopied');
+
+  // Associate offline booking page
+  String get assocOfflineTitle => _t('assocOfflineTitle');
+  String get assocOfflineSelectColonyPlot => _t('assocOfflineSelectColonyPlot');
+  String get assocOfflineBookingSubmitted =>
+      _t('assocOfflineBookingSubmitted');
+  String get assocOfflineSavedNotConfirmed =>
+      _t('assocOfflineSavedNotConfirmed');
+  String get assocOfflineSavedOffline => _t('assocOfflineSavedOffline');
+  String assocOfflinePendingSync(int n) =>
+      _t('assocOfflinePendingSync').replaceFirst('{n}', '$n');
+  String get assocOfflineAutoSyncing => _t('assocOfflineAutoSyncing');
+  String get assocOfflineSyncNowCta => _t('assocOfflineSyncNowCta');
+  String get assocOfflineSelectColonyPlotTitle =>
+      _t('assocOfflineSelectColonyPlotTitle');
+  String get assocOfflineSelectColonyHint =>
+      _t('assocOfflineSelectColonyHint');
+  String get assocOfflineColonyLabel => _t('assocOfflineColonyLabel');
+  String get assocOfflineSelectPlotHint => _t('assocOfflineSelectPlotHint');
+  String get assocOfflinePlotLabel => _t('assocOfflinePlotLabel');
+  String assocOfflinePlotNumber(String n) =>
+      _t('assocOfflinePlotNumber').replaceFirst('{n}', n);
+  String get assocOfflineClientDetails => _t('assocOfflineClientDetails');
+  String get assocOfflineClientName => _t('assocOfflineClientName');
+  String get assocOfflineTokenAmount => _t('assocOfflineTokenAmount');
+  String get assocOfflineSubmitBooking => _t('assocOfflineSubmitBooking');
+  String get assocOfflineSaveOffline => _t('assocOfflineSaveOffline');
+  String assocOfflineRecentBookings(int n) =>
+      _t('assocOfflineRecentBookings').replaceFirst('{n}', '$n');
+  String assocOfflinePlotTokenLine(String id, String amount) =>
+      _t('assocOfflinePlotTokenLine')
+          .replaceFirst('{id}', id)
+          .replaceFirst('{amount}', amount);
+  String get assocOfflineSynced => _t('assocOfflineSynced');
+
+  // Associate posters page
+  String get assocPostersTitle => _t('assocPostersTitle');
+  String get assocPostersLoadFailed => _t('assocPostersLoadFailed');
+  String assocPostersContactLine(String name, String phone) =>
+      _t('assocPostersContactLine')
+          .replaceFirst('{name}', name)
+          .replaceFirst('{phone}', phone);
+  String get assocPostersShareOnWhatsApp => _t('assocPostersShareOnWhatsApp');
+
+  // Agent deal pipeline page
+  String get agentDealPipelineTitle => _t('agentDealPipelineTitle');
+  String dealStageLabel(String key) {
+    switch (key) {
+      case 'all':
+        return _t('agentDealStageAll');
+      case 'lead':
+        return _t('agentDealStageLead');
+      case 'qualification':
+        return _t('agentDealStageQualified');
+      case 'proposal':
+        return _t('agentDealStageProposal');
+      case 'negotiation':
+        return _t('agentDealStageNegotiation');
+      case 'closed_won':
+        return _t('agentDealStageWon');
+      case 'closed_lost':
+        return _t('agentDealStageLost');
+      default:
+        return key;
+    }
+  }
+
+  String get agentDealEmptyTitle => _t('agentDealEmptyTitle');
+  String get agentDealEmptyHint => _t('agentDealEmptyHint');
+  String get agentDealFallbackName => _t('agentDealFallbackName');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -5080,6 +5176,74 @@ class AppLocalizations {
       'assocVaultOpenTooltip': 'Open document',
       'assocVaultNoFile': 'No file available for this document yet',
       'assocVaultCouldNotOpen': 'Could not open {p}',
+      // Shared small labels (offline booking / posters / deal pipeline)
+      'unknownLabel': 'Unknown',
+      'valueLabel': 'Value',
+      'probabilityLabel': 'Probability',
+      'notesLabel': 'Notes',
+      // Associate workflows page
+      'assocWorkflowsTitle': 'Workflow Automation',
+      'assocWorkflowsLoadFallback': 'Workflows load nahi hue',
+      'assocWorkflowsEmpty':
+          'Koi automation rule nahi hai.\nNaye rules web builder se banayein.',
+      'assocWorkflowsNumber': 'Workflow #{id}',
+      'assocWorkflowsActive': 'ACTIVE',
+      'assocWorkflowsPaused': 'PAUSED',
+      // Associate marketing hub page
+      'assocMarketingTitle': 'WhatsApp Marketing Flyers',
+      'assocMarketingWhatsAppFail':
+          'WhatsApp खोलने में समस्या। टेक्स्ट क्लिपबोर्ड पर कॉपी हो गया!',
+      'assocMarketingBanner':
+          '⚡ 1-क्लिक में अपने नाम व नंबर के साथ प्रचार पोस्टर WhatsApp स्टेटस व ग्रुप्स में भेजें और रोज़ाना ग्राहक पाएँ!',
+      'assocMarketingEmptyCategory': 'इस श्रेणी में कोई पोस्टर नहीं मिला',
+      'assocMarketingFallbackTitle': 'Township',
+      'assocMarketingFallbackBadge': 'New',
+      'assocMarketingShareWhatsApp': 'Share WhatsApp',
+      'assocMarketingCopyText': 'Copy Text',
+      'assocMarketingCopied': 'पोस्टर टेक्स्ट कॉपी हो गया!',
+      // Associate offline booking page
+      'assocOfflineTitle': 'Offline Booking',
+      'assocOfflineSelectColonyPlot': 'Please select colony and plot',
+      'assocOfflineBookingSubmitted':
+          'Booking submitted to server successfully.',
+      'assocOfflineSavedNotConfirmed':
+          'Saved on this device — server did not confirm yet, will retry when online.',
+      'assocOfflineSavedOffline':
+          'Booking saved offline. Will sync when online.',
+      'assocOfflinePendingSync': '{n} booking(s) pending sync',
+      'assocOfflineAutoSyncing': 'Auto-syncing now...',
+      'assocOfflineSyncNowCta': 'Sync Now',
+      'assocOfflineSelectColonyPlotTitle': 'Select Colony & Plot',
+      'assocOfflineSelectColonyHint': 'Select colony',
+      'assocOfflineColonyLabel': 'Colony',
+      'assocOfflineSelectPlotHint': 'Select plot',
+      'assocOfflinePlotLabel': 'Plot',
+      'assocOfflinePlotNumber': 'Plot {n}',
+      'assocOfflineClientDetails': 'Client Details',
+      'assocOfflineClientName': 'Client Name',
+      'assocOfflineTokenAmount': 'Token Amount',
+      'assocOfflineSubmitBooking': 'Submit Booking',
+      'assocOfflineSaveOffline': 'Save Offline',
+      'assocOfflineRecentBookings': 'Recent Bookings ({n})',
+      'assocOfflinePlotTokenLine': 'Plot: {id} - ₹{amount}',
+      'assocOfflineSynced': 'Synced',
+      // Associate posters page
+      'assocPostersTitle': 'Auto-Branded WhatsApp Posters',
+      'assocPostersLoadFailed': 'Could not load posters. Please retry.',
+      'assocPostersContactLine': 'Contact: {name} • {phone}',
+      'assocPostersShareOnWhatsApp': 'Share on WhatsApp with Client',
+      // Agent deal pipeline page
+      'agentDealPipelineTitle': 'Deal Pipeline',
+      'agentDealStageAll': 'All Deals',
+      'agentDealStageLead': 'Lead',
+      'agentDealStageQualified': 'Qualified',
+      'agentDealStageProposal': 'Proposal',
+      'agentDealStageNegotiation': 'Negotiation',
+      'agentDealStageWon': 'Won',
+      'agentDealStageLost': 'Lost',
+      'agentDealEmptyTitle': 'No deals found',
+      'agentDealEmptyHint': 'Deals will appear here as you create them',
+      'agentDealFallbackName': 'Deal',
     },
     'hi': {
       'navHome': 'होम',
@@ -7359,6 +7523,74 @@ class AppLocalizations {
       'assocVaultOpenTooltip': 'दस्तावेज़ खोलें',
       'assocVaultNoFile': 'इस दस्तावेज़ के लिए अभी कोई फ़ाइल नहीं है',
       'assocVaultCouldNotOpen': '{p} नहीं खुल सका',
+      // Shared small labels (offline booking / posters / deal pipeline)
+      'unknownLabel': 'अज्ञात',
+      'valueLabel': 'वैल्यू',
+      'probabilityLabel': 'संभावना',
+      'notesLabel': 'नोट्स',
+      // Associate workflows page
+      'assocWorkflowsTitle': 'वर्कफ़्लो ऑटोमेशन',
+      'assocWorkflowsLoadFallback': 'वर्कफ़्लो लोड नहीं हुए',
+      'assocWorkflowsEmpty':
+          'कोई ऑटोमेशन रूल नहीं है।\nनए रूल्स वेब बिल्डर से बनाएँ।',
+      'assocWorkflowsNumber': 'वर्कफ़्लो #{id}',
+      'assocWorkflowsActive': 'सक्रिय',
+      'assocWorkflowsPaused': 'रुका हुआ',
+      // Associate marketing hub page
+      'assocMarketingTitle': 'WhatsApp मार्केटिंग फ्लायर्स',
+      'assocMarketingWhatsAppFail':
+          'WhatsApp खोलने में समस्या। टेक्स्ट क्लिपबोर्ड पर कॉपी हो गया!',
+      'assocMarketingBanner':
+          '⚡ 1-क्लिक में अपने नाम व नंबर के साथ प्रचार पोस्टर WhatsApp स्टेटस व ग्रुप्स में भेजें और रोज़ाना ग्राहक पाएँ!',
+      'assocMarketingEmptyCategory': 'इस श्रेणी में कोई पोस्टर नहीं मिला',
+      'assocMarketingFallbackTitle': 'टाउनशिप',
+      'assocMarketingFallbackBadge': 'नया',
+      'assocMarketingShareWhatsApp': 'WhatsApp पर शेयर करें',
+      'assocMarketingCopyText': 'टेक्स्ट कॉपी करें',
+      'assocMarketingCopied': 'पोस्टर टेक्स्ट कॉपी हो गया!',
+      // Associate offline booking page
+      'assocOfflineTitle': 'ऑफलाइन बुकिंग',
+      'assocOfflineSelectColonyPlot': 'कृपया कॉलोनी और प्लॉट चुनें',
+      'assocOfflineBookingSubmitted':
+          'बुकिंग सर्वर पर सफलतापूर्वक सबमिट हो गई।',
+      'assocOfflineSavedNotConfirmed':
+          'इस डिवाइस पर सेव हो गई — सर्वर ने अभी पुष्टि नहीं की, ऑनलाइन होने पर दोबारा कोशिश होगी।',
+      'assocOfflineSavedOffline':
+          'बुकिंग ऑफलाइन सेव हो गई। ऑनलाइन होने पर सिंक होगी।',
+      'assocOfflinePendingSync': '{n} बुकिंग सिंक बाकी',
+      'assocOfflineAutoSyncing': 'अभी ऑटो-सिंक हो रहा है...',
+      'assocOfflineSyncNowCta': 'अभी सिंक करें',
+      'assocOfflineSelectColonyPlotTitle': 'कॉलोनी और प्लॉट चुनें',
+      'assocOfflineSelectColonyHint': 'कॉलोनी चुनें',
+      'assocOfflineColonyLabel': 'कॉलोनी',
+      'assocOfflineSelectPlotHint': 'प्लॉट चुनें',
+      'assocOfflinePlotLabel': 'प्लॉट',
+      'assocOfflinePlotNumber': 'प्लॉट {n}',
+      'assocOfflineClientDetails': 'ग्राहक विवरण',
+      'assocOfflineClientName': 'ग्राहक का नाम',
+      'assocOfflineTokenAmount': 'टोकन राशि',
+      'assocOfflineSubmitBooking': 'बुकिंग सबमिट करें',
+      'assocOfflineSaveOffline': 'ऑफलाइन सेव करें',
+      'assocOfflineRecentBookings': 'हाल की बुकिंग ({n})',
+      'assocOfflinePlotTokenLine': 'प्लॉट: {id} - ₹{amount}',
+      'assocOfflineSynced': 'सिंक हुआ',
+      // Associate posters page
+      'assocPostersTitle': 'ऑटो-ब्रांडेड WhatsApp पोस्टर',
+      'assocPostersLoadFailed': 'पोस्टर लोड नहीं हुए। कृपया फिर कोशिश करें।',
+      'assocPostersContactLine': 'संपर्क: {name} • {phone}',
+      'assocPostersShareOnWhatsApp': 'ग्राहक के साथ WhatsApp पर शेयर करें',
+      // Agent deal pipeline page
+      'agentDealPipelineTitle': 'डील पाइपलाइन',
+      'agentDealStageAll': 'सभी डील',
+      'agentDealStageLead': 'लीड',
+      'agentDealStageQualified': 'योग्य',
+      'agentDealStageProposal': 'प्रस्ताव',
+      'agentDealStageNegotiation': 'बातचीत',
+      'agentDealStageWon': 'जीती',
+      'agentDealStageLost': 'हारी',
+      'agentDealEmptyTitle': 'कोई डील नहीं मिली',
+      'agentDealEmptyHint': 'जैसे ही आप डील बनाएँगे, वे यहाँ दिखेंगी',
+      'agentDealFallbackName': 'डील',
     },
   };
 }

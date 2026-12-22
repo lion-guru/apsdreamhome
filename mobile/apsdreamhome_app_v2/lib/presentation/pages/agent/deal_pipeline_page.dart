@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -21,13 +22,13 @@ class _DealPipelinePageState extends ConsumerState<DealPipelinePage> {
   String _selectedStage = 'all';
 
   static const _stages = [
-    {'key': 'all', 'label': 'All Deals', 'icon': Icons.dashboard, 'color': AppTheme.primaryColor},
-    {'key': 'lead', 'label': 'Lead', 'icon': Icons.person_search, 'color': AppTheme.infoColor},
-    {'key': 'qualification', 'label': 'Qualified', 'icon': Icons.verified, 'color': Colors.purple},
-    {'key': 'proposal', 'label': 'Proposal', 'icon': Icons.description, 'color': AppTheme.warningColor},
-    {'key': 'negotiation', 'label': 'Negotiation', 'icon': Icons.handshake, 'color': AppTheme.accentColor},
-    {'key': 'closed_won', 'label': 'Won', 'icon': Icons.check_circle, 'color': AppTheme.successColor},
-    {'key': 'closed_lost', 'label': 'Lost', 'icon': Icons.cancel, 'color': AppTheme.errorColor},
+    {'key': 'all', 'icon': Icons.dashboard, 'color': AppTheme.primaryColor},
+    {'key': 'lead', 'icon': Icons.person_search, 'color': AppTheme.infoColor},
+    {'key': 'qualification', 'icon': Icons.verified, 'color': Colors.purple},
+    {'key': 'proposal', 'icon': Icons.description, 'color': AppTheme.warningColor},
+    {'key': 'negotiation', 'icon': Icons.handshake, 'color': AppTheme.accentColor},
+    {'key': 'closed_won', 'icon': Icons.check_circle, 'color': AppTheme.successColor},
+    {'key': 'closed_lost', 'icon': Icons.cancel, 'color': AppTheme.errorColor},
   ];
 
   @override
@@ -63,9 +64,10 @@ class _DealPipelinePageState extends ConsumerState<DealPipelinePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Deal Pipeline'),
+        title: Text(l10n.agentDealPipelineTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         bottom: PreferredSize(
@@ -97,7 +99,7 @@ class _DealPipelinePageState extends ConsumerState<DealPipelinePage> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${stage['label']} ($count)',
+                          '${l10n.dealStageLabel(stage['key'] as String)} ($count)',
                           style: TextStyle(
                             fontSize: 11,
                             color: isSelected ? Colors.white : Colors.grey.shade700,
@@ -142,8 +144,8 @@ class _DealPipelinePageState extends ConsumerState<DealPipelinePage> {
                 )
               : _filteredDeals.isEmpty
                   ? AppWidgets.emptyState(
-                      title: 'No deals found',
-                      subtitle: 'Deals will appear here as you create them',
+                      title: l10n.agentDealEmptyTitle,
+                      subtitle: l10n.agentDealEmptyHint,
                       icon: Icons.local_shipping_outlined,
                     )
                   : RefreshIndicator(
@@ -161,6 +163,7 @@ class _DealPipelinePageState extends ConsumerState<DealPipelinePage> {
   }
 
   Widget _buildDealCard(Map<String, dynamic> deal) {
+    final l10n = AppLocalizations.of(context);
     final stage = (deal['stage'] ?? 'lead').toString();
     final stageInfo = _stages.firstWhere(
       (s) => s['key'] == stage,
@@ -169,7 +172,7 @@ class _DealPipelinePageState extends ConsumerState<DealPipelinePage> {
     final stageColor = stageInfo['color'] as Color;
     final double dealValue = parseDouble(deal['deal_value'] ?? deal['amount']);
     final double probability = parseDouble(deal['probability']);
-    final customerName = (deal['customer_name'] ?? deal['name'] ?? 'Unknown').toString();
+    final customerName = (deal['customer_name'] ?? deal['name'] ?? l10n.unknownLabel).toString();
     final propertyName = (deal['property_name'] ?? deal['plot_number'] ?? '').toString();
     final createdAt = deal['created_at'];
 
@@ -224,7 +227,7 @@ class _DealPipelinePageState extends ConsumerState<DealPipelinePage> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      (stageInfo['label'] as String).toUpperCase(),
+                      l10n.dealStageLabel(stageInfo['key'] as String).toUpperCase(),
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
@@ -313,6 +316,7 @@ class _DealPipelinePageState extends ConsumerState<DealPipelinePage> {
         maxChildSize: 0.9,
         expand: false,
         builder: (context, scrollController) {
+          final l10n = AppLocalizations.of(context);
           return ListView(
             controller: scrollController,
             padding: const EdgeInsets.all(20),
@@ -329,17 +333,17 @@ class _DealPipelinePageState extends ConsumerState<DealPipelinePage> {
               ),
               const SizedBox(height: 20),
               Text(
-                (deal['customer_name'] ?? deal['name'] ?? 'Deal').toString(),
+                (deal['customer_name'] ?? deal['name'] ?? l10n.agentDealFallbackName).toString(),
                 style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
-              _detailRow('Stage', (deal['stage'] ?? 'lead').toString()),
-              _detailRow('Value', '₹${_formatCurrency(double.tryParse(deal['deal_value'].toString()) ?? 0.0)}'),
-              _detailRow('Probability', '${deal['probability'] ?? 0}%'),
+              _detailRow(l10n.stageFallback, (deal['stage'] ?? 'lead').toString()),
+              _detailRow(l10n.valueLabel, '₹${_formatCurrency(double.tryParse(deal['deal_value'].toString()) ?? 0.0)}'),
+              _detailRow(l10n.probabilityLabel, '${deal['probability'] ?? 0}%'),
               if (deal['property_name'] != null)
-                _detailRow('Property', deal['property_name'].toString()),
+                _detailRow(l10n.propertyLabel, deal['property_name'].toString()),
               if (deal['notes'] != null && deal['notes'].toString().isNotEmpty)
-                _detailRow('Notes', deal['notes'].toString()),
+                _detailRow(l10n.notesLabel, deal['notes'].toString()),
               const SizedBox(height: 20),
               Row(
                 children: [
@@ -347,7 +351,7 @@ class _DealPipelinePageState extends ConsumerState<DealPipelinePage> {
                     child: OutlinedButton.icon(
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(Icons.close),
-                      label: const Text('Close'),
+                      label: Text(l10n.closeAction),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -355,7 +359,7 @@ class _DealPipelinePageState extends ConsumerState<DealPipelinePage> {
                     child: ElevatedButton.icon(
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(Icons.edit),
-                      label: const Text('Edit'),
+                      label: Text(l10n.editAction),
                     ),
                   ),
                 ],
