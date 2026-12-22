@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/services/employee_service.dart';
 
@@ -20,6 +21,7 @@ class _EmployeeAttendanceHistoryPageState
   bool _loading = true;
   String? _error;
   List<Map<String, dynamic>> _records = [];
+  Map<String, dynamic> _stats = {};
 
   @override
   void initState() {
@@ -36,6 +38,18 @@ class _EmployeeAttendanceHistoryPageState
       final res =
           await ref.read(employeeServiceProvider).getAttendance(days: 60);
       final raw = res['records'];
+      // Monthly stats strip (self-service API) - an enhancement only: a stats
+      // failure must never break the history list.
+      try {
+        final month = DateTime.now().toIso8601String().substring(0, 7);
+        final statsRes = await ApiService().get(
+          '/self-service/attendance/stats',
+          queryParameters: {'month': month},
+        );
+        if (statsRes['success'] == true && statsRes['data'] is Map) {
+          _stats = Map<String, dynamic>.from(statsRes['data'] as Map);
+        }
+      } catch (_) {}
       if (!mounted) return;
       setState(() {
         _records = raw is List
@@ -167,9 +181,13 @@ class _EmployeeAttendanceHistoryPageState
         ),
       );
     }
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: ListView.separated(
+    return Column(
+      children: [
+        if (_stats.values.any((v) => v != null)) _statsStrip(),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _load,
+            child: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: _records.length,
         separatorBuilder: (_, _) => const SizedBox(height: 10),
@@ -275,6 +293,46 @@ class _EmployeeAttendanceHistoryPageState
             ),
           );
         },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _statsStrip() {
+    Widget chip(String label, String value) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: const Color(0xFFE8DFD0)),
+          ),
+          child: Column(
+            children: [
+              Text(value,
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w700)),
+              Text(label,
+                  style: const TextStyle(
+                      fontSize: 9, color: AppTheme.textSecondaryLight)),
+            ],
+          ),
+        );
+    String v(String key) => _stats[key]?.toString() ?? '-';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          chip('Present', v('present')),
+          chip('Absent', v('absent')),
+          chip('Half day', v('half_day')),
+          chip('Late', v('late')),
+          chip('Hours', v('total_hours')),
+          chip('OT', v('total_overtime')),
+        ],
       ),
     );
   }
