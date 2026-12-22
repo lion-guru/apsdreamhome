@@ -103,7 +103,7 @@ class EMIStatementPdfService
         $this->kv($pdf, 'Deduction', $money($can['deduction'] ?? 0));
         $this->kv($pdf, 'Paid to date', $money($can['paid_to_date'] ?? 0));
         $this->kv($pdf, 'Estimated refund', $money($can['refund_estimate'] ?? 0));
-        $this->kv($pdf, 'Non-refundable token', $money($can['token_non_refundable'] ?? 0));
+        $this->kv($pdf, 'Non-refundable booking amount', $money($can['non_refundable_booking_amount'] ?? 0));
 
         $rows = is_array($sch['rows'] ?? null) ? $sch['rows'] : [];
         if ($rows) {

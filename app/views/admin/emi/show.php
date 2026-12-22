@@ -106,23 +106,59 @@ $flashError = $this->getFlash('error');
                     </div>
                     <div class="card-body aps-cp-card-body">
                         <?php if (!empty($schedule)): ?>
+                            <?php
+                            // Per-row late-charge estimate from the shared statement.
+                            $lateEst = [];
+                            foreach (($statement['late']['rows'] ?? []) as $lr) {
+                                $lateEst[(int)$lr['id']] = (float)$lr['estimated_penalty'];
+                            }
+                            ?>
+                            <div class="alert alert-light border small py-2 px-3 mb-3">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Interest is part of every EMI. While the interest-free offer is active it is waived
+                                (see the Waived column). <strong>3 consecutive missed EMIs</strong> (or completed
+                                registration) end the offer: interest then applies to the remaining balance, and
+                                overdue rows also accrue penalty after the grace period.
+                            </div>
                             <div class="table-responsive">
-                                <table class="table table-hover table-sm">
+                                <table class="table table-hover table-sm align-middle">
                                     <thead>
                                         <tr>
                                             <th scope="col">#</th>
                                             <th scope="col">Due Date</th>
-                                            <th scope="col">Due Amount</th>
+                                            <th scope="col">Due</th>
+                                            <th scope="col">Principal</th>
+                                            <th scope="col">Interest</th>
+                                            <th scope="col">Waived</th>
+                                            <th scope="col">Penalty</th>
+                                            <th scope="col">Balance</th>
                                             <th scope="col">Status</th>
                                             <th scope="col">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <?php foreach ($schedule as $item): ?>
+                                            <?php $est = (float)($lateEst[(int)($item['id'] ?? 0)] ?? 0); ?>
                                             <tr>
                                                 <td><?php echo e($item['installment_number']); ?></td>
                                                 <td><?php echo isset($item['due_date']) ? date('M d, Y', strtotime($item['due_date'])) : '-'; ?></td>
                                                 <td>₹<?php echo number_format(floatval($item['due_amount'] ?? 0) ?? 0); ?></td>
+                                                <td>₹<?php echo number_format((float)($item['principal'] ?? 0), 2); ?></td>
+                                                <td>₹<?php echo number_format((float)($item['interest'] ?? 0), 2); ?></td>
+                                                <td>
+                                                    <?php if ((float)($item['waived_interest'] ?? 0) > 0): ?>
+                                                        <span class="text-success">₹<?php echo number_format((float)$item['waived_interest'], 2); ?></span>
+                                                    <?php else: ?>
+                                                        <span class="text-muted">-</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td>
+                                                    ₹<?php echo number_format((float)($item['accrued_penalty'] ?? 0), 2); ?>
+                                                    <?php if ($est > 0): ?>
+                                                        <br><small class="text-danger">est. ₹<?php echo number_format($est, 2); ?></small>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td>₹<?php echo number_format((float)($item['closing_balance'] ?? 0), 2); ?></td>
                                                 <td>
                                                     <span class="badge bg-<?php echo ($item['status'] ?? '') === 'paid' ? 'success' : (($item['status'] ?? '') === 'pending' ? 'warning' : 'danger'); ?>">
                                                         <?php echo ucfirst($item['status'] ?? 'unknown'); ?>

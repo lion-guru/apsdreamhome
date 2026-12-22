@@ -1,6 +1,7 @@
 <?php
 $bookings = $bookings ?? [];
 $refundProgress = is_array($refund_progress ?? null) ? $refund_progress : [];
+$cancelEstimates = is_array($cancel_estimates ?? null) ? $cancel_estimates : [];
 $csrf = htmlspecialchars($_SESSION['csrf_token'] ?? '');
 $money = static fn($v) => '₹' . number_format((float)$v);
 $statusCls = ['cancelled' => 'danger', 'pending' => 'secondary'];
@@ -22,7 +23,17 @@ $statusCls = ['cancelled' => 'danger', 'pending' => 'secondary'];
                     <td class="fw-semibold"><?= htmlspecialchars($b['booking_number'] ?? ('#' . (int)$b['id'])) ?></td>
                     <td><span class="badge bg-<?= htmlspecialchars($statusCls[strtolower((string)($b['status'] ?? ''))] ?? 'secondary') ?>"><?= htmlspecialchars($b['status'] ?? '-') ?></span></td>
                     <td><small class="text-muted"><?= htmlspecialchars($b['created_at'] ?? '') ?></small></td>
-                    <td><?= $money($b['paid_total'] ?? 0) ?></td>
+                    <td>
+                        <?= $money($b['paid_total'] ?? 0) ?>
+                        <?php $ce = $cancelEstimates[(int)$b['id']] ?? null; ?>
+                        <?php if ($ce): ?>
+                            <div class="small text-danger mt-1">
+                                If cancelled today: <?= (int)$ce['slab_pct'] ?>% deduction
+                                (<?= $money($ce['deduction']) ?>) &rarr; est. refund <?= $money($ce['refund_estimate']) ?>
+                            </div>
+                            <div class="small text-muted">Slab is on the plot consideration by booking age; the booking amount is non-refundable.</div>
+                        <?php endif; ?>
+                    </td>
                     <td>
                         <?php if (strtolower((string)($b['status'] ?? '')) !== 'cancelled'): ?>
                         <form method="POST" action="<?= BASE_URL ?>/user/cancel-booking/submit" onsubmit="return confirm('Request cancellation of this booking? Our team will assess charges per your agreement.')">

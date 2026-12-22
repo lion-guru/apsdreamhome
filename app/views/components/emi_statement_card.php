@@ -133,7 +133,7 @@ $e = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
                     </tbody>
                 </table>
                 <div class="small text-muted mt-1">
-                    Token <?= $money($can['token_non_refundable'] ?? 0) ?> is non-refundable. <?= $e($can['note'] ?? '') ?>
+                    Booking/holding amount <?= $money($can['non_refundable_booking_amount'] ?? 0) ?> is non-refundable (standard token ₹51,000). <?= $e($can['note'] ?? '') ?>
                 </div>
             </div>
         </div>

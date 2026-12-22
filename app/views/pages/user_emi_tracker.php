@@ -5,6 +5,12 @@ $bookings = $bookings ?? [];
 $installments = $installments ?? [];
 $stats = $stats ?? ['total_bookings'=>0,'active_emis'=>0,'total_paid'=>0,'total_pending'=>0,'overdue_count'=>0,'next_payment'=>null];
 $today = date('Y-m-d');
+$lateEst = [];
+foreach (($statements ?? []) as $stRow) {
+    foreach (($stRow['late']['rows'] ?? []) as $lr) {
+        $lateEst[(int)$lr['id']] = (float)$lr['estimated_penalty'];
+    }
+}
 ?>
 
 <div class="aps-cp-hero">
@@ -133,6 +139,13 @@ $today = date('Y-m-d');
     </div>
 <?php endif; ?>
 
+<div class="alert alert-light border small mb-3">
+    <i class="fas fa-info-circle me-1"></i>
+    Every EMI includes interest; it is waived while the interest-free offer is active (shown per row as <em>waived</em>).
+    If <strong>3 consecutive EMIs</strong> are missed (or registration is done), the offer ends and interest applies to the
+    remaining balance; late installments also accrue penalty.
+</div>
+
 <!-- Installment Table -->
 <div class="aps-cp-card">
     <div class="aps-cp-card-header">
@@ -156,6 +169,7 @@ $today = date('Y-m-d');
                             <th scope="col">Plot / Colony</th>
                             <th scope="col">Due Date</th>
                             <th scope="col">Amount</th>
+                            <th scope="col">Interest</th>
                             <th scope="col">Paid</th>
                             <th scope="col">Penalty</th>
                             <th scope="col">Status</th>
@@ -192,6 +206,12 @@ $today = date('Y-m-d');
                             </td>
                             <td class="fw-bold">₹<?= number_format($amount) ?></td>
                             <td>
+                                ₹<?= number_format((float)($inst['interest'] ?? 0)) ?>
+                                <?php if ((float)($inst['waived_interest'] ?? 0) > 0): ?>
+                                    <br><small class="text-success">waived ₹<?= number_format((float)$inst['waived_interest']) ?></small>
+                                <?php endif; ?>
+                            </td>
+                            <td>
                                 <?php if ($isPaid): ?>
                                     <span class="text-success">₹<?= number_format($paid) ?></span>
                                 <?php else: ?>
@@ -203,6 +223,10 @@ $today = date('Y-m-d');
                                     <span class="text-danger fw-bold">₹<?= number_format($penalty) ?></span>
                                 <?php else: ?>
                                     <span class="text-muted">₹0</span>
+                                <?php endif; ?>
+                                <?php $est = (float)($lateEst[(int)($inst['id'] ?? 0)] ?? 0); ?>
+                                <?php if ($est > 0): ?>
+                                    <br><small class="text-danger">est. ₹<?= number_format($est) ?></small>
                                 <?php endif; ?>
                             </td>
                             <td>

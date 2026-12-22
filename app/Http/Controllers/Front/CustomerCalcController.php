@@ -528,10 +528,29 @@ class CustomerCalcController extends BaseController
             }
         }
 
+        // Same deed slab the admin cancellation desk uses, so the customer
+        // sees the deduction before requesting cancellation.
+        $cancelEstimates = [];
+        try {
+            $statementSvc = new \App\Services\Finance\EMIStatementService();
+            foreach ($bookings as $b) {
+                if (strtolower((string)($b['status'] ?? '')) === 'cancelled') {
+                    continue;
+                }
+                $st = $statementSvc->forBooking((int)$b['id']);
+                if ($st !== null) {
+                    $cancelEstimates[(int)$b['id']] = $st['cancellation'];
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log('CustomerCalcController::cancelBooking estimate: ' . $e->getMessage());
+        }
+
         $this->render('user/calc/cancel', [
             'page_title' => 'Cancel a Booking',
             'bookings' => $bookings,
             'refund_progress' => $refundProgress,
+            'cancel_estimates' => $cancelEstimates,
         ]);
     }
 

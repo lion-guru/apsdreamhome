@@ -405,8 +405,8 @@ class EMIStatementService
             'paid_to_date' => $paid,
             'deduction' => $deduction,
             'refund_estimate' => $refund,
-            'token_non_refundable' => (float)($booking['booking_amount'] ?? 0),
-            'note' => 'Estimate only (deed slab on consideration). Token is non-refundable; final settlement is approved by the management.',
+            'non_refundable_booking_amount' => (float)($booking['booking_amount'] ?? 0),
+            'note' => 'Estimate only (deed slab on consideration). The booking/holding amount is non-refundable per the Master Deed (standard token Rs 51,000 or as configured); any higher booking amount is adjusted against the plot price. Final settlement is approved by the management.',
         ];
     }
 
