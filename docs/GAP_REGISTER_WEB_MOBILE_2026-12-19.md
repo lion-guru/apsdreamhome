@@ -78,3 +78,13 @@ The web is the full system (4900 routes) and already has the phased audits
 - **Associate/agent**: wallet + bank accounts, my customers, career rewards, commission disputes, allowances, salary, collections, properties, call recordings, workflows, leaderboard, rank progress, follow-ups.
 - **Employee**: self-service hub with 15 desks incl. performance, expenses, documents.
 - **Release**: version bumped to 1.2.14+17 and a fresh release AAB built (101.4 MB) for the next Play upload.
+
+## Design ready for owner approval - customer `upgrade-to-associate` on mobile (2026-12-22)
+- **Aaj web par**: `ReferralController::upgradeToAssociate()` (149 lines) POST par user ka role `associate` karta hai, `associate_profiles` row banata hai aur wallet me Rs.500 credit karta hai. GET read-only hai (redirect).
+- **Mobile gap**: app me is flow ka koi screen nahi (web session chahiye).
+- **Proposed plan** (owner approval ke baad):
+  1. Method ki logic ko `AssociateUpgradeService` me extract karo (web controller usi ko call kare - behavior identical).
+  2. API: `POST /api/v2/mobile/user/upgrade-to-associate` - idempotent (already associate -> 409), confirmation field (`accept_terms: true`), audit log row.
+  3. Flutter: customer profile me "Become Associate" card - benefits + terms confirmation dialog + double-confirm; success par role refresh aur associate dashboard link.
+  4. Tests: web flow regression probe, service rollback test (role + profile + wallet credit sab rollback), API invalid-confirm -> 400, Flutter widget tests.
+- **Why it needs the owner**: role change + money credit ek irreversible action hai; approval ke bina nahi karunga.
