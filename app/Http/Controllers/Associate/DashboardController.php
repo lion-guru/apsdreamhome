@@ -136,19 +136,19 @@ class DashboardController extends BaseController
             $stmt->execute($params);
             $myBookings = (int)$stmt->fetchColumn();
 
-            // Overdue EMIs
+            // Overdue EMIs of this associate's clients (not the associate as a customer)
             $stmt = $db->prepare("SELECT COUNT(*) FROM booking_payment_schedules bps
                 JOIN plot_bookings pb ON pb.id = bps.booking_id
-                WHERE pb.user_id = ? AND bps.status = 'overdue'" . ($tid > 1 ? " AND bps.tenant_id = ?" : ""));
+                WHERE pb.associate_id = ? AND bps.status = 'overdue'" . ($tid > 1 ? " AND bps.tenant_id = ?" : ""));
             $params = [$userId];
             if ($tid > 1) $params[] = $tid;
             $stmt->execute($params);
             $overdueEmis = (int)$stmt->fetchColumn();
 
-            // EMI due this month (pending + overdue)
+            // EMI due this month for their clients (pending + overdue)
             $stmt = $db->prepare("SELECT COALESCE(SUM(bps.amount), 0) FROM booking_payment_schedules bps
                 JOIN plot_bookings pb ON pb.id = bps.booking_id
-                WHERE pb.user_id = ? AND bps.status IN ('pending','overdue')
+                WHERE pb.associate_id = ? AND bps.status IN ('pending','overdue')
                 AND YEAR(bps.due_date) = YEAR(CURDATE()) AND MONTH(bps.due_date) = MONTH(CURDATE())" . ($tid > 1 ? " AND bps.tenant_id = ?" : ""));
             $params = [$userId];
             if ($tid > 1) $params[] = $tid;
