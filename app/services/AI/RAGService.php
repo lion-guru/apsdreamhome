@@ -363,18 +363,9 @@ class RAGService
             default  => '', // admin/super_admin — no restriction
         };
 
-        // Get all chunks for this tenant + visibility scope
-        $chunks = $this->db->fetchAll(
-            "SELECT kc.*, kb.title as doc_title, kb.source, kb.visibility
-             FROM ai_knowledge_chunks kc
-             JOIN ai_knowledge_base kb ON kc.knowledge_base_id = kb.id
-             WHERE kb.tenant_id = ? AND kb.is_active = 1 " . $visSql,
-            [$tid > 1 ? $tid : 1]
-        ) ?: [];
-
-        if (empty($chunks)) return [];
-
-        // Generate query embedding
+        // Generate the query embedding FIRST: its model decides which stored
+        // vector column the scoring loop needs, so we never pull both LONGTEXT
+        // embedding columns into PHP on every search.
         $queryEmbedding = json_decode($this->generateEmbedding($query), true);
         $queryVector = $queryEmbedding['vector'] ?? [];
 
@@ -396,11 +387,24 @@ class RAGService
         $queryModel = (string)($queryEmbedding['model'] ?? '');
         $chunkColumn = ($queryModel === self::MODEL_OPENROUTER) ? 'embedding_openrouter' : 'embedding';
 
+        // Only the columns the scoring loop reads; the unused vector column
+        // never crosses the wire.
+        $chunks = $this->db->fetchAll(
+            "SELECT kc.id, kc.knowledge_base_id, kc.chunk_text, kc.metadata,
+                    kc.$chunkColumn AS chunk_embedding, kb.title as doc_title, kb.source, kb.visibility
+             FROM ai_knowledge_chunks kc
+             JOIN ai_knowledge_base kb ON kc.knowledge_base_id = kb.id
+             WHERE kb.tenant_id = ? AND kb.is_active = 1 " . $visSql,
+            [$tid > 1 ? $tid : 1]
+        ) ?: [];
+
+        if (empty($chunks)) return [];
+
         $queryDim = count($queryVector);
         $results = [];
         $dimMismatch = 0;
         foreach ($chunks as $chunk) {
-            $chunkEmbedding = json_decode((string)($chunk[$chunkColumn] ?? ''), true);
+            $chunkEmbedding = json_decode((string)($chunk['chunk_embedding'] ?? ''), true);
             $chunkVector = $chunkEmbedding['vector'] ?? [];
 
             if (!is_array($chunkVector) || $queryDim === 0 || count($chunkVector) !== $queryDim) {
@@ -1386,7 +1390,11 @@ class RAGService
         $probeModel = (string) ($probe['model'] ?? self::MODEL_HASH);
         $probeDim = is_array($probe['vector'] ?? null) ? count($probe['vector']) : 0;
 
-        // Stored chunk composition.
+        // Stored chunk composition - aggregated in SQL. The old version pulled
+        // every embedding (2 x ~50KB JSON per chunk) into PHP and json_decode'd
+        // them here: ~1s and a 136MB peak on every /admin/rag load, and one
+        // 79-minute stall recorded in the MySQL slow log. JSON_EXTRACT does
+        // the same parse server-side with no payload transfer.
         $stored = [];
         $dims = [];
         $totalChunks = 0;
@@ -1394,21 +1402,31 @@ class RAGService
         $orFilled = 0;
         $orMissing = 0;
         try {
-            $rows = $this->db->fetchAll("SELECT embedding, embedding_openrouter FROM ai_knowledge_chunks") ?: [];
-            foreach ($rows as $r) {
-                $dec = json_decode((string) ($r['embedding'] ?? ''), true);
-                $m = (string) ($dec['model'] ?? 'unknown');
-                $stored[$m] = ($stored[$m] ?? 0) + 1;
-                $v = $dec['vector'] ?? null;
-                $d = is_array($v) ? count($v) : 0;
-                $dims[$d] = ($dims[$d] ?? 0) + 1;
-                $totalChunks++;
-                if ($d === $probeDim) { $onDim++; }
-
-                $or = json_decode((string) ($r['embedding_openrouter'] ?? ''), true);
-                $orVec = $or['vector'] ?? null;
-                if (is_array($orVec) && count($orVec) === 1536) { $orFilled++; } else { $orMissing++; }
+            $grouped = $this->db->fetchAll(
+                "SELECT COALESCE(JSON_UNQUOTE(JSON_EXTRACT(embedding, '$.model')), 'unknown') AS model,
+                        COALESCE(JSON_LENGTH(JSON_EXTRACT(embedding, '$.vector')), 0) AS dim,
+                        COUNT(*) AS cnt
+                 FROM ai_knowledge_chunks
+                 GROUP BY model, dim"
+            ) ?: [];
+            foreach ($grouped as $g) {
+                $m = (string) ($g['model'] ?? 'unknown');
+                $d = (int) ($g['dim'] ?? 0);
+                $c = (int) ($g['cnt'] ?? 0);
+                $stored[$m] = ($stored[$m] ?? 0) + $c;
+                $dims[$d] = ($dims[$d] ?? 0) + $c;
+                $totalChunks += $c;
+                if ($d === $probeDim) { $onDim += $c; }
             }
+            $orRow = $this->db->fetchOne(
+                "SELECT COUNT(*) AS total,
+                        SUM(CASE WHEN embedding_openrouter IS NOT NULL
+                                  AND JSON_LENGTH(JSON_EXTRACT(embedding_openrouter, '$.vector')) = 1536
+                             THEN 1 ELSE 0 END) AS or_filled
+                 FROM ai_knowledge_chunks"
+            ) ?: [];
+            $orFilled = (int) ($orRow['or_filled'] ?? 0);
+            $orMissing = max(0, (int) ($orRow['total'] ?? 0) - $orFilled);
         } catch (\Throwable $e) {
             $stored = [];
             $dims = [];
