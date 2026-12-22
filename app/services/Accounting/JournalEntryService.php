@@ -28,6 +28,25 @@ class JournalEntryService
 
         // Validate balanced entry
         $lines = $data['lines'] ?? [];
+
+        // Tenant rollout (2026-12-22): an account id must belong to the
+        // current tenant before anything is posted to its ledger - an
+        // unscoped lookup here could post to another tenant's account.
+        if ($tid > 1 && $lines) {
+            $accountIds = array_values(array_unique(array_map(
+                static fn($l) => (int)($l['account_id'] ?? 0),
+                $lines
+            )));
+            $placeholders = implode(',', array_fill(0, count($accountIds), '?'));
+            $owned = $this->db->fetchAll(
+                "SELECT id FROM chart_of_accounts WHERE id IN ({$placeholders}) AND tenant_id = ?",
+                array_merge($accountIds, [$tid])
+            ) ?: [];
+            if (count($owned) !== count($accountIds)) {
+                throw new Exception('One or more accounts do not belong to the current tenant');
+            }
+        }
+
         $totalDebit = array_sum(array_column($lines, 'debit'));
         $totalCredit = array_sum(array_column($lines, 'credit'));
 
@@ -89,6 +108,16 @@ class JournalEntryService
     public function getLedger(int $accountId, string $fromDate, string $toDate): array
     {
         $tid = TenantContext::getId();
+        // Tenant rollout (2026-12-22): never read another tenant's account.
+        if ($tid > 1) {
+            $owns = $this->db->fetchOne(
+                "SELECT id FROM chart_of_accounts WHERE id = ? AND tenant_id = ?",
+                [$accountId, $tid]
+            );
+            if (!$owns) {
+                return [];
+            }
+        }
         $sql = "SELECT jel.*, je.entry_date, je.description as narration, je.source_document as reference_type, je.source_id as reference_id
                 FROM journal_entry_lines jel
                 JOIN journal_entries je ON je.id = jel.journal_entry_id
@@ -115,13 +144,13 @@ class JournalEntryService
                 JOIN journal_entries je ON je.id = jel.journal_entry_id
                 JOIN chart_of_accounts coa ON coa.id = jel.account_id
                 WHERE je.entry_date <= ?
-                " . ($tid > 1 ? " AND je.tenant_id = ?" : "") .
+                " . ($tid > 1 ? " AND coa.tenant_id = ? AND je.tenant_id = ?" : "") .
                 " GROUP BY jel.account_id, coa.account_type, coa.account_name
                 HAVING ABS(COALESCE(SUM(jel.debit_amount), 0) - COALESCE(SUM(jel.credit_amount), 0)) > 0.01
                 ORDER BY coa.account_type, coa.account_name";
 
         $params = [$asOfDate, $asOfDate, $asOfDate];
-        if ($tid > 1) $params[] = $tid;
+        if ($tid > 1) { $params[] = $tid; $params[] = $tid; }
 
         $rows = $this->db->fetchAll($sql, $params) ?: [];
 

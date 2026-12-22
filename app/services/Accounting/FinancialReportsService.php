@@ -21,13 +21,30 @@ class FinancialReportsService
         $this->db = \App\Core\Database\Database::getInstance();
     }
 
+    /**
+     * Tenant predicate for report aggregations (tenant_id rollout 2026-12-22):
+     * both the ledger entry and the chart account must belong to the tenant,
+     * so a report can never mix tenants for tenant > 1. The company tenant
+     * (1) keeps the all-rows view.
+     *
+     * @return array{0: string, 1: array<int, mixed>}
+     */
+    private function tenantScope(): array
+    {
+        $tid = (int)TenantContext::getId();
+        if ($tid <= 1) {
+            return ['', []];
+        }
+        return [' AND coa.tenant_id = ? AND je.tenant_id = ?', [$tid, $tid]];
+    }
+
     // ============================================================
     //  TRIAL BALANCE
     // ============================================================
     public function getTrialBalance(?string $asOfDate = null): array
     {
         $asOfDate = $asOfDate ?? date('Y-m-d');
-        $tid = TenantContext::getId();
+        [$tSql, $tParams] = $this->tenantScope();
 
         $sql = "SELECT
                     jel.account_id,
@@ -39,13 +56,12 @@ class FinancialReportsService
                 JOIN journal_entries je ON je.id = jel.journal_entry_id
                 JOIN chart_of_accounts coa ON coa.id = jel.account_id
                 WHERE je.entry_date <= ?
-                " . ($tid > 1 ? " AND je.tenant_id = ?" : "") .
+                " . $tSql .
                 " GROUP BY jel.account_id, coa.account_type, coa.account_name
                 HAVING ABS(COALESCE(SUM(jel.debit_amount), 0) - COALESCE(SUM(jel.credit_amount), 0)) > 0.01
                 ORDER BY coa.account_type, coa.account_name";
 
-        $params = [$asOfDate, $asOfDate, $asOfDate];
-        if ($tid > 1) $params[] = $tid;
+        $params = array_merge([$asOfDate, $asOfDate, $asOfDate], $tParams);
 
         $rows = $this->db->fetchAll($sql, $params) ?: [];
 
@@ -71,10 +87,8 @@ class FinancialReportsService
     // ============================================================
     public function getProfitLoss(string $fromDate, string $toDate): array
     {
-        $tid = TenantContext::getId();
-        $where = "WHERE je.entry_date BETWEEN ? AND ?" . ($tid > 1 ? " AND je.tenant_id = ?" : "");
-        $params = [$fromDate, $toDate];
-        if ($tid > 1) $params[] = $tid;
+        [$tSql, $tParams] = $this->tenantScope();
+        $params = array_merge([$fromDate, $toDate], $tParams);
 
         // Revenue accounts (type = 'revenue')
         $revenue = $this->db->fetchAll("
@@ -82,8 +96,8 @@ class FinancialReportsService
             FROM journal_entry_lines jel
             JOIN journal_entries je ON je.id = jel.journal_entry_id
             JOIN chart_of_accounts coa ON coa.id = jel.account_id
-            WHERE coa.account_type = 'revenue' AND je.entry_date BETWEEN ? AND ?" . ($tid > 1 ? " AND je.tenant_id = ?" : "") .
-            " GROUP BY coa.account_name ORDER BY coa.account_name", $params) ?: [];
+            WHERE coa.account_type = 'revenue' AND je.entry_date BETWEEN ? AND ?{$tSql}
+            GROUP BY coa.account_name ORDER BY coa.account_name", $params) ?: [];
 
         // Expense accounts (type = 'expense')
         $expenses = $this->db->fetchAll("
@@ -91,8 +105,8 @@ class FinancialReportsService
             FROM journal_entry_lines jel
             JOIN journal_entries je ON je.id = jel.journal_entry_id
             JOIN chart_of_accounts coa ON coa.id = jel.account_id
-            WHERE coa.account_type = 'expense' AND je.entry_date BETWEEN ? AND ?" . ($tid > 1 ? " AND je.tenant_id = ?" : "") .
-            " GROUP BY coa.account_name ORDER BY coa.account_name", $params) ?: [];
+            WHERE coa.account_type = 'expense' AND je.entry_date BETWEEN ? AND ?{$tSql}
+            GROUP BY coa.account_name ORDER BY coa.account_name", $params) ?: [];
 
         // Cost of Goods Sold
         $cogs = $this->db->fetchAll("
@@ -100,8 +114,8 @@ class FinancialReportsService
             FROM journal_entry_lines jel
             JOIN journal_entries je ON je.id = jel.journal_entry_id
             JOIN chart_of_accounts coa ON coa.id = jel.account_id
-            WHERE coa.account_type = 'cogs' AND je.entry_date BETWEEN ? AND ?" . ($tid > 1 ? " AND je.tenant_id = ?" : "") .
-            " GROUP BY coa.account_name ORDER BY coa.account_name", $params) ?: [];
+            WHERE coa.account_type = 'cogs' AND je.entry_date BETWEEN ? AND ?{$tSql}
+            GROUP BY coa.account_name ORDER BY coa.account_name", $params) ?: [];
 
         $totalRevenue = array_sum(array_column($revenue, 'amount'));
         $totalCogs = array_sum(array_column($cogs, 'amount'));
@@ -128,11 +142,8 @@ class FinancialReportsService
     public function getBalanceSheet(?string $asOfDate = null): array
     {
         $asOfDate = $asOfDate ?? date('Y-m-d');
-        $tid = TenantContext::getId();
-
-        $where = "WHERE je.entry_date <= ?" . ($tid > 1 ? " AND je.tenant_id = ?" : "");
-        $params = [$asOfDate];
-        if ($tid > 1) $params[] = $tid;
+        [$tSql, $tParams] = $this->tenantScope();
+        $params = array_merge([$asOfDate], $tParams);
 
         // Assets
         $assets = $this->db->fetchAll("
@@ -141,8 +152,8 @@ class FinancialReportsService
             FROM journal_entry_lines jel
             JOIN journal_entries je ON je.id = jel.journal_entry_id
             JOIN chart_of_accounts coa ON coa.id = jel.account_id
-            WHERE coa.account_type = 'asset' AND je.entry_date <= ?" . ($tid > 1 ? " AND je.tenant_id = ?" : "") .
-            " GROUP BY coa.account_name ORDER BY coa.account_name", $params) ?: [];
+            WHERE coa.account_type = 'asset' AND je.entry_date <= ?{$tSql}
+            GROUP BY coa.account_name ORDER BY coa.account_name", $params) ?: [];
 
         // Liabilities
         $liabilities = $this->db->fetchAll("
@@ -151,8 +162,8 @@ class FinancialReportsService
             FROM journal_entry_lines jel
             JOIN journal_entries je ON je.id = jel.journal_entry_id
             JOIN chart_of_accounts coa ON coa.id = jel.account_id
-            WHERE coa.account_type = 'liability' AND je.entry_date <= ?" . ($tid > 1 ? " AND je.tenant_id = ?" : "") .
-            " GROUP BY coa.account_name ORDER BY coa.account_name", $params) ?: [];
+            WHERE coa.account_type = 'liability' AND je.entry_date <= ?{$tSql}
+            GROUP BY coa.account_name ORDER BY coa.account_name", $params) ?: [];
 
         // Equity
         $equity = $this->db->fetchAll("
@@ -161,8 +172,8 @@ class FinancialReportsService
             FROM journal_entry_lines jel
             JOIN journal_entries je ON je.id = jel.journal_entry_id
             JOIN chart_of_accounts coa ON coa.id = jel.account_id
-            WHERE coa.account_type = 'equity' AND je.entry_date <= ?" . ($tid > 1 ? " AND je.tenant_id = ?" : "") .
-            " GROUP BY coa.account_name ORDER BY coa.account_name", $params) ?: [];
+            WHERE coa.account_type = 'equity' AND je.entry_date <= ?{$tSql}
+            GROUP BY coa.account_name ORDER BY coa.account_name", $params) ?: [];
 
         $totalAssets = array_sum(array_column($assets, 'balance'));
         $totalLiabilities = array_sum(array_column($liabilities, 'balance'));
@@ -185,10 +196,8 @@ class FinancialReportsService
     // ============================================================
     public function getCashFlowStatement(string $fromDate, string $toDate): array
     {
-        $tid = TenantContext::getId();
-        $where = "WHERE je.entry_date BETWEEN ? AND ?" . ($tid > 1 ? " AND je.tenant_id = ?" : "");
-        $params = [$fromDate, $toDate];
-        if ($tid > 1) $params[] = $tid;
+        [$tSql, $tParams] = $this->tenantScope();
+        $params = array_merge([$fromDate, $toDate], $tParams);
 
         // Operating activities
         $operating = $this->db->fetchAll("
@@ -199,8 +208,8 @@ class FinancialReportsService
             JOIN journal_entries je ON je.id = jel.journal_entry_id
             JOIN chart_of_accounts coa ON coa.id = jel.account_id
             WHERE coa.account_type IN ('asset','liability','expense','revenue')
-            AND je.entry_date BETWEEN ? AND ?" . ($tid > 1 ? " AND je.tenant_id = ?" : "") .
-            " GROUP BY coa.account_name", $params) ?: [];
+            AND je.entry_date BETWEEN ? AND ?{$tSql}
+            GROUP BY coa.account_name", $params) ?: [];
 
         // Simplified: Operating = Revenue - Expenses + Working Capital Changes
         $revenue = $this->db->fetchOne("
@@ -208,14 +217,14 @@ class FinancialReportsService
             FROM journal_entry_lines jel
             JOIN journal_entries je ON je.id = jel.journal_entry_id
             JOIN chart_of_accounts coa ON coa.id = jel.account_id
-            WHERE coa.account_type = 'revenue' AND je.entry_date BETWEEN ? AND ?" . ($tid > 1 ? " AND je.tenant_id = ?" : ""), $params);
+            WHERE coa.account_type = 'revenue' AND je.entry_date BETWEEN ? AND ?{$tSql}", $params);
 
         $expenses = $this->db->fetchOne("
             SELECT COALESCE(SUM(jel.debit_amount), 0) - COALESCE(SUM(jel.credit_amount), 0) AS amount
             FROM journal_entry_lines jel
             JOIN journal_entries je ON je.id = jel.journal_entry_id
             JOIN chart_of_accounts coa ON coa.id = jel.account_id
-            WHERE coa.account_type = 'expense' AND je.entry_date BETWEEN ? AND ?" . ($tid > 1 ? " AND je.tenant_id = ?" : ""), $params);
+            WHERE coa.account_type = 'expense' AND je.entry_date BETWEEN ? AND ?{$tSql}", $params);
 
         $netOperating = (float)($revenue['amount'] ?? 0) - (float)($expenses['amount'] ?? 0);
 
@@ -225,7 +234,7 @@ class FinancialReportsService
             FROM journal_entry_lines jel
             JOIN journal_entries je ON je.id = jel.journal_entry_id
             JOIN chart_of_accounts coa ON coa.id = jel.account_id
-            WHERE coa.account_type = 'asset' AND je.entry_date BETWEEN ? AND ?" . ($tid > 1 ? " AND je.tenant_id = ?" : ""), $params);
+            WHERE coa.account_type = 'asset' AND je.entry_date BETWEEN ? AND ?{$tSql}", $params);
 
         // Financing activities
         $financing = $this->db->fetchOne("
@@ -233,7 +242,7 @@ class FinancialReportsService
             FROM journal_entry_lines jel
             JOIN journal_entries je ON je.id = jel.journal_entry_id
             JOIN chart_of_accounts coa ON coa.id = jel.account_id
-            WHERE coa.account_type IN ('liability','equity') AND je.entry_date BETWEEN ? AND ?" . ($tid > 1 ? " AND je.tenant_id = ?" : ""), $params);
+            WHERE coa.account_type IN ('liability','equity') AND je.entry_date BETWEEN ? AND ?{$tSql}", $params);
 
         return [
             'period' => ['from' => $fromDate, 'to' => $toDate],

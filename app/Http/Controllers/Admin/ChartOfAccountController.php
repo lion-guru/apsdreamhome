@@ -31,6 +31,14 @@ class ChartOfAccountController extends AdminController
             $conditions = [];
             $params = [];
 
+            // Tenant rollout (2026-12-22): company tenant (1) keeps the
+            // all-rows view; a real tenant only sees its own accounts.
+            $tid = (int)TenantContext::getId();
+            if ($tid > 1) {
+                $conditions[] = "coa.tenant_id = ?";
+                $params[] = $tid;
+            }
+
             if ($search) {
                 $conditions[] = "(coa.account_code LIKE ? OR coa.account_name LIKE ? OR coa.description LIKE ?)";
                 $params[] = "%$search%"; $params[] = "%$search%"; $params[] = "%$search%";
@@ -110,16 +118,30 @@ class ChartOfAccountController extends AdminController
                 }
             }
 
-            // Check duplicate account_code
+            // Check duplicate account_code (per tenant for tenant > 1)
+            $tid = (int)TenantContext::getId();
             $existing = $this->db->fetchOne(
-                "SELECT id FROM chart_of_accounts WHERE account_code = ?",
-                [$data['account_code']]
+                "SELECT id FROM chart_of_accounts WHERE account_code = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""),
+                $tid > 1 ? [$data['account_code'], $tid] : [$data['account_code']]
             );
             if ($existing) {
                 return $this->jsonError('Account code already exists', 400);
             }
 
+            // A parent account must belong to the same tenant (all tenants -
+            // a cross-tenant parent would leak one tenant's tree into another).
+            if (!empty($data['parent_account_id'])) {
+                $parent = $this->db->fetchOne(
+                    "SELECT id FROM chart_of_accounts WHERE id = ? AND tenant_id = ?",
+                    [(int)$data['parent_account_id'], $tid]
+                );
+                if (!$parent) {
+                    return $this->jsonError('Parent account not found for this tenant', 400);
+                }
+            }
+
             $insertData = [
+                'tenant_id' => $tid,
                 'account_code' => $data['account_code'],
                 'account_name' => $data['account_name'],
                 'account_type' => $data['account_type'],
@@ -154,9 +176,10 @@ class ChartOfAccountController extends AdminController
     {
         $this->requireAdmin();
         try {
+            $tid = (int)TenantContext::getId();
             $account = $this->db->fetchOne(
-                "SELECT * FROM chart_of_accounts WHERE id = ?",
-                [$id]
+                "SELECT * FROM chart_of_accounts WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""),
+                $tid > 1 ? [$id, $tid] : [$id]
             );
 
             if (!$account) {
@@ -197,19 +220,20 @@ class ChartOfAccountController extends AdminController
 
         try {
             $data = $_POST;
+            $tid = (int)TenantContext::getId();
 
             $account = $this->db->fetchOne(
-                "SELECT * FROM chart_of_accounts WHERE id = ?",
-                [$id]
+                "SELECT * FROM chart_of_accounts WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""),
+                $tid > 1 ? [$id, $tid] : [$id]
             );
             if (!$account) {
                 return $this->jsonError('Account not found', 404);
             }
 
-            // Check duplicate account_code (excluding self)
+            // Check duplicate account_code (excluding self, per tenant for tenant > 1)
             $existing = $this->db->fetchOne(
-                "SELECT id FROM chart_of_accounts WHERE account_code = ? AND id != ?",
-                [$data['account_code'], $id]
+                "SELECT id FROM chart_of_accounts WHERE account_code = ? AND id != ?" . ($tid > 1 ? " AND tenant_id = ?" : ""),
+                $tid > 1 ? [$data['account_code'], $id, $tid] : [$data['account_code'], $id]
             );
             if ($existing) {
                 return $this->jsonError('Account code already exists', 400);
@@ -218,6 +242,17 @@ class ChartOfAccountController extends AdminController
             // Prevent circular parent reference
             if (!empty($data['parent_account_id']) && (int)$data['parent_account_id'] === (int)$id) {
                 return $this->jsonError('Account cannot be its own parent', 400);
+            }
+
+            // A parent account must belong to the same tenant (all tenants).
+            if (!empty($data['parent_account_id'])) {
+                $parent = $this->db->fetchOne(
+                    "SELECT id FROM chart_of_accounts WHERE id = ? AND tenant_id = ?",
+                    [(int)$data['parent_account_id'], $tid]
+                );
+                if (!$parent) {
+                    return $this->jsonError('Parent account not found for this tenant', 400);
+                }
             }
 
             $updateData = [
@@ -231,7 +266,12 @@ class ChartOfAccountController extends AdminController
                 'description' => $data['description'] ?? ''
             ];
 
-            $this->db->update('chart_of_accounts', $updateData, 'id = ?', [$id]);
+            $this->db->update(
+                'chart_of_accounts',
+                $updateData,
+                'id = ?' . ($tid > 1 ? ' AND tenant_id = ?' : ''),
+                $tid > 1 ? [$id, $tid] : [$id]
+            );
 
             $this->logActivity('coa_updated', [
                 'account_id' => $id,
@@ -257,9 +297,10 @@ class ChartOfAccountController extends AdminController
         }
 
         try {
+            $tid = (int)TenantContext::getId();
             $account = $this->db->fetchOne(
-                "SELECT * FROM chart_of_accounts WHERE id = ?",
-                [$id]
+                "SELECT * FROM chart_of_accounts WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""),
+                $tid > 1 ? [$id, $tid] : [$id]
             );
             if (!$account) {
                 return $this->jsonError('Account not found', 404);
@@ -276,7 +317,11 @@ class ChartOfAccountController extends AdminController
                 return $this->jsonError('Cannot delete account with existing journal entries. Deactivate instead.', 400);
             }
 
-            $this->db->delete('chart_of_accounts', 'id = ?', [$id]);
+            $this->db->delete(
+                'chart_of_accounts',
+                'id = ?' . ($tid > 1 ? ' AND tenant_id = ?' : ''),
+                $tid > 1 ? [$id, $tid] : [$id]
+            );
 
             $this->logActivity('coa_deleted', [
                 'account_id' => $id,
@@ -295,8 +340,10 @@ class ChartOfAccountController extends AdminController
 
     private function getAccountsForParent($excludeId = null)
     {
+        $tid = (int)TenantContext::getId();
         $sql = "SELECT id, account_code, account_name, account_type FROM chart_of_accounts WHERE is_active = 1";
         $params = [];
+        if ($tid > 1) { $sql .= " AND tenant_id = ?"; $params[] = $tid; }
         if ($excludeId) { $sql .= " AND id != ?"; $params[] = $excludeId; }
         $sql .= " ORDER BY account_code";
         return $this->db->fetchAll($sql, $params) ?: [];

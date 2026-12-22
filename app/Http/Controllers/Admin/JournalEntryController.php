@@ -203,10 +203,10 @@ class JournalEntryController extends AdminController
             $lines = $this->db->fetchAll(
                 "SELECT jel.*, coa.account_code, coa.account_name, coa.account_type
                  FROM journal_entry_lines jel
-                 JOIN chart_of_accounts coa ON coa.id = jel.account_id
+                 JOIN chart_of_accounts coa ON coa.id = jel.account_id" . ($tid > 1 ? " AND coa.tenant_id = ?" : "") . "
                  WHERE jel.journal_entry_id = ?
                  ORDER BY jel.line_order, jel.id",
-                [$id]
+                $tid > 1 ? [$tid, $id] : [$id]
             );
 
             $data = [

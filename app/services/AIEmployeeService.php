@@ -177,9 +177,11 @@ class AIEmployeeService
             error_log("AIEmployeeService::enqueue refused type={$type} for employee_id={$employeeId} (missing or task type disabled)");
             return 0;
         }
+        // Tenant rollout (2026-12-22): a task belongs to its employee's tenant.
+        $taskTenant = isset($employee['tenant_id']) ? (int)$employee['tenant_id'] : 1;
         $this->db->execute(
-            "INSERT INTO ai_employee_tasks (employee_id, type, lead_id, payload, status) VALUES (?, ?, ?, ?, 'pending')",
-            [$employeeId, $type, $leadId, json_encode($payload ?: new \stdClass())]
+            "INSERT INTO ai_employee_tasks (tenant_id, employee_id, type, lead_id, payload, status) VALUES (?, ?, ?, ?, ?, 'pending')",
+            [$taskTenant, $employeeId, $type, $leadId, json_encode($payload ?: new \stdClass())]
         );
         $insertRow = $this->db->fetchOne("SELECT LAST_INSERT_ID() as id");
         return (int) ($insertRow['id'] ?? 0);
@@ -209,13 +211,14 @@ class AIEmployeeService
      */
     public function approveTask(int $taskId, int $adminId): bool
     {
-        $task = $this->db->fetch("SELECT * FROM ai_employee_tasks WHERE id = ? AND status = 'pending'", [$taskId]);
+        [$tSql, $tParams] = $this->tenantWhere();
+        $task = $this->db->fetch("SELECT * FROM ai_employee_tasks WHERE id = ? AND status = 'pending'{$tSql}", array_merge([$taskId], $tParams));
         if (!$task || $this->approvalState($task) !== 'pending') {
             return false;
         }
         $payload = json_decode((string) ($task['payload'] ?? ''), true) ?: [];
         $payload['_approval'] = ['required' => true, 'status' => 'approved', 'by' => $adminId, 'at' => date('Y-m-d H:i:s')];
-        $this->db->execute("UPDATE ai_employee_tasks SET payload = ? WHERE id = ?", [json_encode($payload), $taskId]);
+        $this->db->execute("UPDATE ai_employee_tasks SET payload = ? WHERE id = ?{$tSql}", array_merge([json_encode($payload), $taskId], $tParams));
         return true;
     }
 
@@ -225,46 +228,74 @@ class AIEmployeeService
      */
     public function rejectTask(int $taskId, int $adminId): bool
     {
-        $task = $this->db->fetch("SELECT * FROM ai_employee_tasks WHERE id = ? AND status = 'pending'", [$taskId]);
+        [$tSql, $tParams] = $this->tenantWhere();
+        $task = $this->db->fetch("SELECT * FROM ai_employee_tasks WHERE id = ? AND status = 'pending'{$tSql}", array_merge([$taskId], $tParams));
         if (!$task || $this->approvalState($task) !== 'pending') {
             return false;
         }
         $payload = json_decode((string) ($task['payload'] ?? ''), true) ?: [];
         $payload['_approval'] = ['required' => true, 'status' => 'rejected', 'by' => $adminId, 'at' => date('Y-m-d H:i:s')];
         $this->db->execute(
-            "UPDATE ai_employee_tasks SET status = 'skipped', payload = ?, result = ? WHERE id = ?",
-            [json_encode($payload), json_encode(['rejected_by' => $adminId]), $taskId]
+            "UPDATE ai_employee_tasks SET status = 'skipped', payload = ?, result = ? WHERE id = ?{$tSql}",
+            array_merge([json_encode($payload), json_encode(['rejected_by' => $adminId]), $taskId], $tParams)
         );
         return true;
     }
 
     public function getQueue(int $employeeId = 0, int $limit = 50): array
     {
-        $where = '';
+        $where = [];
         $params = [];
         if ($employeeId > 0) {
-            $where = 'WHERE employee_id = ?';
+            $where[] = 'employee_id = ?';
             $params[] = $employeeId;
         }
+        [$tSql, $tParams] = $this->tenantWhere();
+        if ($tSql !== '') {
+            $where[] = 'tenant_id = ?';
+            $params[] = (int)$tParams[0];
+        }
+        $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
         return $this->db->fetchAll(
-            "SELECT * FROM ai_employee_tasks $where ORDER BY id DESC LIMIT ?",
+            "SELECT * FROM ai_employee_tasks $whereSql ORDER BY id DESC LIMIT ?",
             array_merge($params, [$limit])
         ) ?: [];
     }
 
     public function getStats(int $employeeId = 0): array
     {
-        $where = $employeeId > 0 ? 'WHERE employee_id = ?' : '';
-        $params = $employeeId > 0 ? [$employeeId] : [];
+        $where = [];
+        $params = [];
+        if ($employeeId > 0) {
+            $where[] = 'employee_id = ?';
+            $params[] = $employeeId;
+        }
+        [$tSql, $tParams] = $this->tenantWhere();
+        if ($tSql !== '') {
+            $where[] = 'tenant_id = ?';
+            $params[] = (int)$tParams[0];
+        }
+        $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
         $row = $this->db->fetchOne("SELECT
             COUNT(*) as total,
             SUM(status = 'pending') as pending,
             SUM(status = 'done') as done,
             SUM(status = 'failed') as failed
-            FROM ai_employee_tasks $where", $params) ?: [];
+            FROM ai_employee_tasks $whereSql", $params) ?: [];
         $awaiting = 0;
+        $approvalWhere = ["status = 'pending'"];
+        $approvalParams = [];
+        if ($employeeId > 0) {
+            $approvalWhere[] = 'employee_id = ?';
+            $approvalParams[] = $employeeId;
+        }
+        if ($tSql !== '') {
+            $approvalWhere[] = 'tenant_id = ?';
+            $approvalParams[] = (int)$tParams[0];
+        }
         $pendingRows = $this->db->fetchAll(
-            "SELECT payload FROM ai_employee_tasks WHERE status = 'pending'" . ($employeeId > 0 ? ' AND employee_id = ' . (int) $employeeId : '')
+            "SELECT payload FROM ai_employee_tasks WHERE " . implode(' AND ', $approvalWhere),
+            $approvalParams
         ) ?: [];
         foreach ($pendingRows as $pr) {
             if ($this->approvalState($pr) === 'pending') {
@@ -291,7 +322,8 @@ class AIEmployeeService
         }
         // Approval gate: scan oldest pending tasks, claim the first runnable
         // one (system tasks always runnable; manual tasks only after approval).
-        $candidates = $this->db->fetchAll("SELECT * FROM ai_employee_tasks WHERE employee_id = ? AND status = 'pending' ORDER BY id ASC LIMIT 10", [$employeeId]) ?: [];
+        [$tSql, $tParams] = $this->tenantWhere();
+        $candidates = $this->db->fetchAll("SELECT * FROM ai_employee_tasks WHERE employee_id = ? AND status = 'pending'{$tSql} ORDER BY id ASC LIMIT 10", array_merge([$employeeId], $tParams)) ?: [];
         $task = null;
         foreach ($candidates as $cand) {
             // Task-type gate (#13): a queued-but-now-disabled type is skipped
@@ -307,20 +339,20 @@ class AIEmployeeService
         if (!$task) {
             return ['success' => false, 'error' => $candidates ? 'No runnable pending tasks (awaiting approval or task type disabled for this employee)' : 'No pending tasks'];
         }
-        $this->db->execute("UPDATE ai_employee_tasks SET status = 'claimed', claimed_at = NOW() WHERE id = ?", [$task['id']]);
-        $this->db->execute("UPDATE ai_employees SET workload = workload + 1, last_active = NOW() WHERE id = ?" . $this->tenantWhere()[0], array_merge([$employeeId], $this->tenantWhere()[1]));
+        $this->db->execute("UPDATE ai_employee_tasks SET status = 'claimed', claimed_at = NOW() WHERE id = ?{$tSql}", array_merge([$task['id']], $tParams));
+        $this->db->execute("UPDATE ai_employees SET workload = workload + 1, last_active = NOW() WHERE id = ?{$tSql}", array_merge([$employeeId], $tParams));
 
         try {
             $result = $this->executeTask($emp, $task);
             $this->db->execute(
-                "UPDATE ai_employee_tasks SET status = 'done', result = ?, completed_at = NOW() WHERE id = ?",
-                [json_encode($result), $task['id']]
+                "UPDATE ai_employee_tasks SET status = 'done', result = ?, completed_at = NOW() WHERE id = ?{$tSql}",
+                array_merge([json_encode($result), $task['id']], $tParams)
             );
             return ['success' => true, 'task_id' => (int) $task['id'], 'result' => $result];
         } catch (\Throwable $e) {
             $this->db->execute(
-                "UPDATE ai_employee_tasks SET status = 'failed', result = ?, completed_at = NOW() WHERE id = ?",
-                [json_encode(['error' => $e->getMessage()]), $task['id']]
+                "UPDATE ai_employee_tasks SET status = 'failed', result = ?, completed_at = NOW() WHERE id = ?{$tSql}",
+                array_merge([json_encode(['error' => $e->getMessage()]), $task['id']], $tParams)
             );
             return ['success' => false, 'error' => $e->getMessage()];
         }
@@ -421,7 +453,8 @@ class AIEmployeeService
         } elseif ($role === 'cto_analyst') {
             $snapshot['tables'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()") ?: 0);
             $snapshot['ai_employees'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM ai_employees WHERE 1=1" . $this->tenantWhere()[0], $this->tenantWhere()[1]) ?: 0);
-            $snapshot['pending_tasks'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM ai_employee_tasks WHERE status = 'pending'") ?: 0);
+            [$taskTenantSql, $taskTenantParams] = $this->tenantWhere();
+            $snapshot['pending_tasks'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM ai_employee_tasks WHERE status = 'pending'{$taskTenantSql}", $taskTenantParams) ?: 0);
         } elseif ($role === 'coo_analyst') {
             $snapshot['stale_leads_30d'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM leads WHERE deleted_at IS NULL AND updated_at < DATE_SUB(NOW(), INTERVAL 30 DAY) AND status NOT IN ('closed_won','closed_lost')") ?: 0);
             $snapshot['available_plots'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM plots WHERE status = 'available'") ?: 0);

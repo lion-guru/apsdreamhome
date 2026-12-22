@@ -47,8 +47,14 @@ class RecurringJournalEntryController extends AdminController
     {
         $this->requireAdmin();
         try {
+            // Tenant rollout (2026-12-22): only this tenant's accounts are
+            // selectable; the company tenant (1) keeps the all-rows view.
+            $tid = (int)$this->tenantId();
             $accounts = $this->db->fetchAll(
-                "SELECT id, account_code, account_name, account_type FROM chart_of_accounts WHERE is_active = 1 ORDER BY account_code"
+                "SELECT id, account_code, account_name, account_type FROM chart_of_accounts WHERE is_active = 1"
+                . ($tid > 1 ? " AND tenant_id = ?" : "")
+                . " ORDER BY account_code",
+                $tid > 1 ? [$tid] : []
             ) ?: [];
             return $this->render('admin/recurring_journal_entries/create', [
                 'page_title' => 'Create Recurring Journal Entry',

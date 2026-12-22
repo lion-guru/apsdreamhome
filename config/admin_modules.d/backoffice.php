@@ -1737,4 +1737,35 @@ return [
         'actions' => [],
         'read_only_reason' => 'Confirming or completing a visit notifies the customer; it stays on the visits desk.',
     ],
+
+    // ───────────────────────────── FINANCE (tenant_id rollout 2026-12-22) ─────────────────────────────
+    // chart_of_accounts gained tenant_id on 2026-12-22 (migration
+    // add_tenant_id_chart_of_accounts); the engine now lists it per tenant.
+    'chart-of-accounts' => [
+        'label' => 'Chart of Accounts',
+        'section' => 'finance',
+        'web_url' => '/admin/chart-of-accounts',
+        'source' => ['table' => 'chart_of_accounts', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
+        'list' => [
+            'columns' => ['id', 'account_code', 'account_name', 'account_type', 'account_category', 'is_active', 'opening_balance', 'current_balance', 'created_at'],
+            'search' => ['account_code', 'account_name'],
+            'filters' => [
+                'account_type' => [
+                    'asset' => 'Asset', 'liability' => 'Liability', 'equity' => 'Equity',
+                    'income' => 'Income', 'expense' => 'Expense',
+                ],
+                'is_active' => ['1' => 'Active', '0' => 'Inactive'],
+            ],
+            'order' => ['account_code', 'ASC'],
+        ],
+        'detail' => [
+            'columns' => [
+                'id', 'tenant_id', 'parent_account_id', 'account_code', 'account_name',
+                'account_type', 'account_category', 'is_active', 'opening_balance',
+                'current_balance', 'description', 'created_at', 'updated_at',
+            ],
+        ],
+        'actions' => [],
+        'read_only_reason' => 'Account codes, activation and balances feed the ledger; create/edit/delete stay on the Chart of Accounts desk.',
+    ],
 ];

@@ -191,7 +191,15 @@ class RecurringTransactionService
         $map = ['emi' => 9, 'rent' => 3, 'subscription' => 3, 'salary' => 3, 'vendor' => 3, 'utility' => 3, 'other' => 3];
         $tid = $this->tenantId();
         $coa = $this->db->fetchOne("SELECT id FROM chart_of_accounts WHERE account_type = 'expense' AND is_active = 1" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY id LIMIT 1", $tid > 1 ? [$tid] : []);
-        return $coa ? (int)$coa['id'] : ($map[$type] ?? 3);
+        if ($coa) {
+            return (int)$coa['id'];
+        }
+        // The map below points at company-tenant (1) account ids - never use it
+        // for another tenant or the entry would post into tenant 1's ledger.
+        if ($tid > 1) {
+            throw new Exception('No active expense account configured for tenant ' . $tid . ' (chart_of_accounts)');
+        }
+        return $map[$type] ?? 3;
     }
 
     private function getCounterAccountForType(string $type): int
@@ -202,7 +210,13 @@ class RecurringTransactionService
         if (!$coa) {
             $coa = $this->db->fetchOne("SELECT id FROM chart_of_accounts WHERE account_type = 'asset' AND is_active = 1" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY id LIMIT 1", $tid > 1 ? [$tid] : []);
         }
-        return $coa ? (int)$coa['id'] : ($map[$type] ?? 9);
+        if ($coa) {
+            return (int)$coa['id'];
+        }
+        if ($tid > 1) {
+            throw new Exception('No active liability/asset account configured for tenant ' . $tid . ' (chart_of_accounts)');
+        }
+        return $map[$type] ?? 9;
     }
 
     private function calculateNextDate(string $current, string $frequency): string
