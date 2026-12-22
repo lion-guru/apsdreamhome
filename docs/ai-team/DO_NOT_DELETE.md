@@ -4214,6 +4214,32 @@ Verdict: all 8 stay in place - 7 live-rendered, 1 zero-reference candidate
 - and no zero-includer claim is made for the 7 live files। Registration
 only.
 
+## Registered LIVE view family - `app/views/front/` (3 files), KEPT in place (2026-12-22)
+
+Verified 2026-12-22 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 3 php files
+today (`digital-booking.php`, `digital-document.php`, `digital-success.php`)
+and none is registered in this file. All 3 are LIVE renders by
+`Front\DigitalBookingController`: `app/Http/Controllers/Front/DigitalBookingController.php:63`
+(digital-booking, method `show()`), `app/Http/Controllers/Front/DigitalBookingController.php:94`
+(digital-document, `viewDocument()`), `app/Http/Controllers/Front/DigitalBookingController.php:458`
+(digital-success, `success()`)। Routes: `routes/web.php:404`
+(`/booking/digital/{bookingNumber}`), `routes/web.php:405` (document),
+`routes/web.php:412` (success)। Dispatch goes through
+`app/Http/Controllers/BaseController.php:47` (trait) and
+`app/Http/Controllers/Traits/HasViewRendering.php:86` (path build), so
+full-path `views/front` = 0 in every live tree today (the only full-path
+hit is a docs/DESIGN.md prose line) - a quoted-literal-only grep is NOT
+proof। Stale citation, quoted as observed: the coordinator cited
+`DigitalBookingController.php:417`, which is an empty line today (the
+success render is at `:458`)। Sweep counts 2026-12-22: bare `front/` app=4
+(3 renders + unrelated `AIImageTagger.php:76`); dot form app=2;
+concatenation 0; no internal includes (the one naive `require` match is
+prose in `digital-booking.php:229`)। Verdict: all 3 files are LIVE
+keep-in-place digital-booking views - never archive or delete any outside
+a steps 3-6 change that rewires DigitalBookingController, and no
+zero-includer claim is made for any file. Registration only।
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
