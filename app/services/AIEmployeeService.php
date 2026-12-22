@@ -21,9 +21,33 @@ class AIEmployeeService
         $this->db = Database::getInstance();
     }
 
+    /**
+     * Tenant predicate for ai_employees (tenant_id rollout 2026-12-22): a
+     * real tenant is always scoped, the company tenant (1) keeps its
+     * all-rows view - the app-wide convention.
+     *
+     * @return array{0: string, 1: array<int, mixed>}
+     */
+    private function tenantWhere(): array
+    {
+        $tid = 0;
+        if (class_exists('\App\Core\Middleware\TenantContext')) {
+            try {
+                $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            } catch (\Throwable $e) {
+                $tid = 0;
+            }
+        }
+        if ($tid <= 1) {
+            return ['', []];
+        }
+        return [' AND tenant_id = ?', [$tid]];
+    }
+
     public function getEmployee(int $id): ?array
     {
-        $row = $this->db->fetch("SELECT * FROM ai_employees WHERE id = ?", [$id]);
+        [$tSql, $tParams] = $this->tenantWhere();
+        $row = $this->db->fetch("SELECT * FROM ai_employees WHERE id = ?{$tSql}", array_merge([$id], $tParams));
         return $row ?: null;
     }
 
@@ -32,7 +56,8 @@ class AIEmployeeService
         if (!in_array($status, ['active', 'paused', 'offline'], true)) {
             $status = 'paused';
         }
-        $this->db->execute("UPDATE ai_employees SET status = ?, last_active = IF(? = 'active', NOW(), NULL) WHERE id = ?", [$status, $status, $id]);
+        [$tSql, $tParams] = $this->tenantWhere();
+        $this->db->execute("UPDATE ai_employees SET status = ?, last_active = IF(? = 'active', NOW(), NULL) WHERE id = ?{$tSql}", array_merge([$status, $status, $id], $tParams));
     }
 
     /** Task types an admin may enable per employee (backlog #13).
@@ -96,14 +121,15 @@ class AIEmployeeService
         } else {
             $scope['enabled_task_types'] = $clean;
         }
-        $this->db->execute("UPDATE ai_employees SET scope = ? WHERE id = ?", [json_encode($scope), $id]);
+        $this->db->execute("UPDATE ai_employees SET scope = ? WHERE id = ?" . $this->tenantWhere()[0], array_merge([json_encode($scope), $id], $this->tenantWhere()[1]));
         return true;
     }
 
     /** First active employee with the given role, or null. */
     public function findActiveByRole(string $role): ?array
     {
-        $row = $this->db->fetch("SELECT * FROM ai_employees WHERE role = ? AND status = 'active' ORDER BY id ASC LIMIT 1", [$role]);
+        [$tSql, $tParams] = $this->tenantWhere();
+        $row = $this->db->fetch("SELECT * FROM ai_employees WHERE role = ? AND status = 'active'{$tSql} ORDER BY id ASC LIMIT 1", array_merge([$role], $tParams));
         return $row ?: null;
     }
 
@@ -115,7 +141,8 @@ class AIEmployeeService
      */
     public function findActiveForTaskType(string $type, ?string $preferredRole = null): ?array
     {
-        $rows = $this->db->fetchAll("SELECT * FROM ai_employees WHERE status = 'active' ORDER BY id ASC") ?: [];
+        [$tSql, $tParams] = $this->tenantWhere();
+        $rows = $this->db->fetchAll("SELECT * FROM ai_employees WHERE status = 'active'{$tSql} ORDER BY id ASC", $tParams) ?: [];
         if ($preferredRole !== null && $preferredRole !== '') {
             foreach ($rows as $row) {
                 if (($row['role'] ?? '') === $preferredRole && $this->employeeAllowsType($row, $type)) {
@@ -281,7 +308,7 @@ class AIEmployeeService
             return ['success' => false, 'error' => $candidates ? 'No runnable pending tasks (awaiting approval or task type disabled for this employee)' : 'No pending tasks'];
         }
         $this->db->execute("UPDATE ai_employee_tasks SET status = 'claimed', claimed_at = NOW() WHERE id = ?", [$task['id']]);
-        $this->db->execute("UPDATE ai_employees SET workload = workload + 1, last_active = NOW() WHERE id = ?", [$employeeId]);
+        $this->db->execute("UPDATE ai_employees SET workload = workload + 1, last_active = NOW() WHERE id = ?" . $this->tenantWhere()[0], array_merge([$employeeId], $this->tenantWhere()[1]));
 
         try {
             $result = $this->executeTask($emp, $task);
@@ -358,7 +385,8 @@ class AIEmployeeService
             'followup' => 'followup_draft',
         };
         $next = null;
-        $roleRows = $this->db->fetchAll("SELECT * FROM ai_employees WHERE role = ? AND status = 'active' ORDER BY id ASC", [$nextRole]) ?: [];
+        [$tSql, $tParams] = $this->tenantWhere();
+        $roleRows = $this->db->fetchAll("SELECT * FROM ai_employees WHERE role = ? AND status = 'active'{$tSql} ORDER BY id ASC", array_merge([$nextRole], $tParams)) ?: [];
         foreach ($roleRows as $row) {
             if ($this->employeeAllowsType($row, $nextType)) {
                 $next = $row;
@@ -392,7 +420,7 @@ class AIEmployeeService
             $snapshot['wallet_credits_30d'] = (float) ($this->db->fetchOne("SELECT COALESCE(SUM(amount),0) as s FROM wallet_transactions WHERE created_at > DATE_SUB(NOW(), INTERVAL 30 DAY)")['s'] ?? 0);
         } elseif ($role === 'cto_analyst') {
             $snapshot['tables'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()") ?: 0);
-            $snapshot['ai_employees'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM ai_employees") ?: 0);
+            $snapshot['ai_employees'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM ai_employees WHERE 1=1" . $this->tenantWhere()[0], $this->tenantWhere()[1]) ?: 0);
             $snapshot['pending_tasks'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM ai_employee_tasks WHERE status = 'pending'") ?: 0);
         } elseif ($role === 'coo_analyst') {
             $snapshot['stale_leads_30d'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM leads WHERE deleted_at IS NULL AND updated_at < DATE_SUB(NOW(), INTERVAL 30 DAY) AND status NOT IN ('closed_won','closed_lost')") ?: 0);

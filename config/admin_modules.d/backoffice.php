@@ -935,6 +935,41 @@ return [
         'actions' => [],
         'read_only_reason' => 'Scores are recomputed by the AI engine, never hand-edited.',
     ],
+    'ivr-flows' => [
+        'label' => 'IVR Flows',
+        'section' => 'ai_tech',
+        'web_url' => '/admin/ivr-flows',
+        'web_prefix' => '/admin/ivr-flows',
+        'source' => ['table' => 'ivr_flows', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
+        'list' => [
+            'columns' => ['id', 'name', 'is_active', 'created_at', 'updated_at'],
+            'search' => ['name', 'description'],
+            'filters' => ['is_active' => ['1' => 'Active', '0' => 'Inactive']],
+            'order' => ['created_at', 'DESC'],
+        ],
+        'detail' => [
+            'columns' => ['id', 'tenant_id', 'name', 'description', 'welcome_message', 'is_active', 'created_at', 'updated_at'],
+        ],
+        'actions' => [],
+        'read_only_reason' => 'Flow and step editing (menus, routing, prompts) runs on the IVR flows desk.',
+    ],
+    'ai-employee' => [
+        'label' => 'AI Employee Desk',
+        'section' => 'system',
+        'web_url' => '/admin/ai-employee',
+        'source' => ['table' => 'ai_employees', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
+        'list' => [
+            'columns' => ['id', 'name', 'role', 'status', 'workload', 'last_active', 'created_at'],
+            'search' => ['name', 'role'],
+            'filters' => ['status' => ['active' => 'Active', 'paused' => 'Paused', 'offline' => 'Offline']],
+            'order' => ['id', 'ASC'],
+        ],
+        'detail' => [
+            'columns' => ['id', 'tenant_id', 'name', 'role', 'status', 'workload', 'last_active', 'created_at', 'updated_at'],
+        ],
+        'actions' => [],
+        'read_only_reason' => 'Activating employees and approving their queued tasks runs on the AI Employee desk.',
+    ],
 
     // ───────────────────────────── COMMUNICATION ─────────────────────────────
     'communication-email-templates' => [

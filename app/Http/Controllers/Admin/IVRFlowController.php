@@ -21,14 +21,17 @@ class IVRFlowController extends AdminController
 
         $flows = [];
         try {
+            $tid = (int)$this->tenantId();
+            $tSql = $tid > 1 ? ' WHERE f.tenant_id = ?' : '';
             $flows = $this->db->fetchAll("
                 SELECT f.*, 
-                    (SELECT COUNT(*) FROM ivr_flow_steps WHERE flow_id = f.id) as step_count,
+                    (SELECT COUNT(*) FROM ivr_flow_steps s WHERE s.flow_id = f.id AND s.tenant_id = f.tenant_id) as step_count,
                     /* ai_call_sessions has no ivr_flow_id: report 0, don't fabricate */
                     (SELECT 0) as call_count
                 FROM ivr_flows f
+                {$tSql}
                 ORDER BY f.created_at DESC
-            ");
+            ", $tid > 1 ? [$tid] : []);
         } catch (\Throwable $e) { error_log('[' . __CLASS__ . ']: ' . $e->getMessage()); }
 
         $this->data = [
@@ -63,9 +66,9 @@ class IVRFlowController extends AdminController
 
         try {
             $this->db->execute("
-                INSERT INTO ivr_flows (name, description, welcome_message, is_active, created_at, updated_at)
-                VALUES (?, ?, ?, ?, NOW(), NOW())
-            ", [$name, $description, $welcome_message, $is_active]);
+                INSERT INTO ivr_flows (tenant_id, name, description, welcome_message, is_active, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, NOW(), NOW())
+            ", [(int)$this->tenantId(), $name, $description, $welcome_message, $is_active]);
             $this->setFlash('success', 'IVR Flow created successfully');
             $this->redirect('/admin/ivr-flows');
         } catch (\Throwable $e) {
@@ -79,9 +82,11 @@ class IVRFlowController extends AdminController
         $this->requireAdmin();
 
         $flow = null;
+        $steps = [];
         try {
-            $flow = $this->db->fetchOne("SELECT * FROM ivr_flows WHERE id = ?", [$id]);
-            $steps = $this->db->fetchAll("SELECT * FROM ivr_flow_steps WHERE flow_id = ? ORDER BY step_order", [$id]);
+            [$tSql, $tParams] = $this->tenantWhere();
+            $flow = $this->db->fetchOne("SELECT * FROM ivr_flows WHERE id = ?{$tSql}", array_merge([$id], $tParams));
+            $steps = $this->db->fetchAll("SELECT * FROM ivr_flow_steps WHERE flow_id = ?{$tSql} ORDER BY step_order", array_merge([$id], $tParams));
         } catch (\Throwable $e) { error_log('[' . __CLASS__ . ']: ' . $e->getMessage()); }
 
         if (!$flow) {
@@ -109,10 +114,11 @@ class IVRFlowController extends AdminController
         $is_active = isset($_POST['is_active']) ? 1 : 0;
 
         try {
+            [$tSql, $tParams] = $this->tenantWhere();
             $this->db->execute("
                 UPDATE ivr_flows SET name = ?, description = ?, welcome_message = ?, is_active = ?, updated_at = NOW()
-                WHERE id = ?
-            ", [$name, $description, $welcome_message, $is_active, $id]);
+                WHERE id = ?{$tSql}
+            ", array_merge([$name, $description, $welcome_message, $is_active, $id], $tParams));
             $this->setFlash('success', 'IVR Flow updated successfully');
             $this->redirect('/admin/ivr-flows');
         } catch (\Throwable $e) {
@@ -127,8 +133,9 @@ class IVRFlowController extends AdminController
         $this->validateCsrfOrFail();
 
         try {
-            $this->db->execute("DELETE FROM ivr_flow_steps WHERE flow_id = ?", [$id]);
-            $this->db->execute("DELETE FROM ivr_flows WHERE id = ?", [$id]);
+            [$tSql, $tParams] = $this->tenantWhere();
+            $this->db->execute("DELETE FROM ivr_flow_steps WHERE flow_id = ?{$tSql}", array_merge([$id], $tParams));
+            $this->db->execute("DELETE FROM ivr_flows WHERE id = ?{$tSql}", array_merge([$id], $tParams));
             $this->setFlash('success', 'IVR Flow deleted successfully');
         } catch (\Throwable $e) {
             $this->setFlash('error', 'Failed to delete flow: ' . $e->getMessage());
@@ -140,7 +147,9 @@ class IVRFlowController extends AdminController
     {
         $this->requireAdmin();
 
-        $flow = $this->db->fetchOne("SELECT * FROM ivr_flows WHERE id = ?", [$flowId]);
+        $flowId = (int)$flowId;
+        [$tSql, $tParams] = $this->tenantWhere();
+        $flow = $this->db->fetchOne("SELECT * FROM ivr_flows WHERE id = ?{$tSql}", array_merge([$flowId], $tParams));
         if (!$flow) {
             $this->setFlash('error', 'Flow not found');
             $this->redirect('/admin/ivr-flows');
@@ -149,7 +158,7 @@ class IVRFlowController extends AdminController
 
         $steps = [];
         try {
-            $steps = $this->db->fetchAll("SELECT * FROM ivr_flow_steps WHERE flow_id = ? ORDER BY step_order", [$flowId]);
+            $steps = $this->db->fetchAll("SELECT * FROM ivr_flow_steps WHERE flow_id = ?{$tSql} ORDER BY step_order", array_merge([$flowId], $tParams));
         } catch (\Throwable $e) { error_log('[' . __CLASS__ . ']: ' . $e->getMessage()); }
 
         $this->data = [
@@ -176,6 +185,13 @@ class IVRFlowController extends AdminController
             return;
         }
         try {
+            [$tSql, $tParams] = $this->tenantWhere();
+            $flow = $this->db->fetchOne("SELECT id FROM ivr_flows WHERE id = ?{$tSql}", array_merge([$flowId], $tParams));
+            if (!$flow) {
+                $this->setFlash('error', 'Flow not found');
+                $this->redirect('/admin/ivr-flows');
+                return;
+            }
             $configJson = json_encode($_POST['config'] ?? []);
             if ($configJson === false || strlen($configJson) > 65535) {
                 $this->setFlash('error', 'Step configuration is invalid or too large');
@@ -183,8 +199,8 @@ class IVRFlowController extends AdminController
                 return;
             }
             $this->db->execute(
-                "INSERT INTO ivr_flow_steps (flow_id, step_order, step_type, config_json) VALUES (?, ?, ?, ?)",
-                [$flowId, min(9999, max(1, (int)($_POST['step_order'] ?? 1))), $type, $configJson]
+                "INSERT INTO ivr_flow_steps (tenant_id, flow_id, step_order, step_type, config_json) VALUES (?, ?, ?, ?, ?)",
+                [(int)$this->tenantId(), $flowId, min(9999, max(1, (int)($_POST['step_order'] ?? 1))), $type, $configJson]
             );
             $this->setFlash('success', 'Step added successfully');
         } catch (\Throwable $e) {
@@ -206,7 +222,8 @@ class IVRFlowController extends AdminController
             return;
         }
         try {
-            $flowId = (int)($this->db->fetchColumn("SELECT flow_id FROM ivr_flow_steps WHERE id = ?", [$stepId]) ?: 0);
+            [$tSql, $tParams] = $this->tenantWhere();
+            $flowId = (int)($this->db->fetchColumn("SELECT flow_id FROM ivr_flow_steps WHERE id = ?{$tSql}", array_merge([$stepId], $tParams)) ?: 0);
             $configJson = json_encode($_POST['config'] ?? []);
             if ($configJson === false || strlen($configJson) > 65535) {
                 $this->setFlash('error', 'Step configuration is invalid or too large');
@@ -214,8 +231,8 @@ class IVRFlowController extends AdminController
                 return;
             }
             $this->db->execute(
-                "UPDATE ivr_flow_steps SET step_order = ?, step_type = ?, config_json = ?, updated_at = NOW() WHERE id = ?",
-                [min(9999, max(1, (int)($_POST['step_order'] ?? 1))), $type, $configJson, $stepId]
+                "UPDATE ivr_flow_steps SET step_order = ?, step_type = ?, config_json = ?, updated_at = NOW() WHERE id = ?{$tSql}",
+                array_merge([min(9999, max(1, (int)($_POST['step_order'] ?? 1))), $type, $configJson, $stepId], $tParams)
             );
             $this->setFlash('success', 'Step updated successfully');
             $this->redirect('/admin/ivr-flows/' . $flowId . '/steps');
@@ -232,8 +249,9 @@ class IVRFlowController extends AdminController
         $this->validateCsrfOrFail();
         $stepId = (int)$id;
         try {
-            $flowId = (int)($this->db->fetchColumn("SELECT flow_id FROM ivr_flow_steps WHERE id = ?", [$stepId]) ?: 0);
-            $this->db->execute("DELETE FROM ivr_flow_steps WHERE id = ?", [$stepId]);
+            [$tSql, $tParams] = $this->tenantWhere();
+            $flowId = (int)($this->db->fetchColumn("SELECT flow_id FROM ivr_flow_steps WHERE id = ?{$tSql}", array_merge([$stepId], $tParams)) ?: 0);
+            $this->db->execute("DELETE FROM ivr_flow_steps WHERE id = ?{$tSql}", array_merge([$stepId], $tParams));
             $this->setFlash('success', 'Step deleted successfully');
             $this->redirect($flowId > 0 ? '/admin/ivr-flows/' . $flowId . '/steps' : '/admin/ivr-flows');
         } catch (\Throwable $e) {

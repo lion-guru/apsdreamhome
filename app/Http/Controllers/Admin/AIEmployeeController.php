@@ -18,7 +18,8 @@ class AIEmployeeController extends AdminController
     {
         $this->requireAdmin();
         $db = \App\Core\Database\Database::getInstance();
-        $employees = $db->fetchAll("SELECT * FROM ai_employees ORDER BY id") ?: [];
+        [$tSql, $tParams] = $this->tenantWhere();
+        $employees = $db->fetchAll("SELECT * FROM ai_employees WHERE 1=1{$tSql} ORDER BY id", $tParams) ?: [];
         $stats = $this->service->getStats();
         $queue = $this->service->getQueue(0, 50);
 
