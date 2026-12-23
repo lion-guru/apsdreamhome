@@ -469,34 +469,17 @@ class EMI extends Model
      */
     public function getSchedule($emiPlanId)
     {
-        // Quarantined legacy emi_* (Session 105): fail soft when the
-        // legacy columns/tables are absent instead of fatal 1054.
+        // Reads the current installments table (the legacy emi_payments
+        // ledger is retired).
         try {
-            $sql = "SELECT * FROM emi_payments WHERE emi_plan_id = ? ORDER BY due_date ASC";
+            $sql = "SELECT * FROM emi_installments WHERE emi_plan_id = ? ORDER BY installment_number ASC";
             $stmt = self::getDb()->getConnection()->prepare($sql);
             $stmt->execute([$emiPlanId]);
             return $stmt->fetchAll();
         } catch (\Throwable $e) {
-            error_log('EMI::getSchedule quarantined: ' . $e->getMessage());
+            error_log('EMI::getSchedule: ' . $e->getMessage());
             return [];
         }
-    }
-
-    /**
-     * Record an EMI payment
-     */
-    public function recordPayment($data)
-    {
-        $sql = "INSERT INTO emi_payments (amount, transaction_id, status, paid_at, created_at) 
-                VALUES (?, ?, ?, ?, NOW())";
-
-        $stmt = self::getDb()->getConnection()->prepare($sql);
-        return $stmt->execute([
-            $data['amount'],
-            $data['transaction_id'] ?? null,
-            $data['status'] ?? 'completed',
-            $data['payment_date'] ?? date('Y-m-d')
-        ]);
     }
 
     /**
