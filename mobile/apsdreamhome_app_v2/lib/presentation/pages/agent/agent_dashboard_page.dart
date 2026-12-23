@@ -415,6 +415,12 @@ class AgentDashboardPage extends ConsumerWidget {
         'color': AppTheme.warningColor,
       },
       {
+        'icon': Icons.insights_outlined,
+        'label': 'Commissions',
+        'route': '/agent/commission-forecast',
+        'color': AppTheme.successColor,
+      },
+      {
         'icon': Icons.military_tech_outlined,
         'label': l10n.agentDashRank,
         'route': '/agent/rank-progress',

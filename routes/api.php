@@ -809,6 +809,11 @@ $router->post('/api/analytics/export', 'Api\AnalyticsController@exportData');
 $router->get('/api/analytics/properties', 'Api\AnalyticsController@getPropertyAnalytics');
 $router->get('/api/analytics/users', 'Api\AnalyticsController@getUserAnalytics');
 
+// Meta WhatsApp Business Cloud API: catalog feed + webhook
+$router->get('/api/whatsapp/catalog-feed', 'App\\Http\\Controllers\\Api\\WhatsAppCatalogFeedController@feed');
+$router->get('/api/whatsapp/webhook', 'App\\Http\\Controllers\\Api\\CommunicationController@whatsappWebhook');
+$router->post('/api/whatsapp/webhook', 'App\\Http\\Controllers\\Api\\CommunicationController@whatsappWebhook');
+
 // WhatsApp Templates API Routes
 $router->post('/api/whatsapp-templates/create', 'App\\Http\\Controllers\\WhatsAppTemplateController@createTemplate');
 $router->post('/api/whatsapp-templates/update/{id}', 'App\\Http\\Controllers\\WhatsAppTemplateController@updateTemplate');
@@ -1379,6 +1384,7 @@ $router->post('/api/v2/mobile/ai/email/classify', 'Api\EmailClassificationContro
 $router->get('/api/v2/mobile/agent/analytics', 'Api\MobileAgentApiController@analytics')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/agent/lead-to-cash', 'Api\MobileAgentApiController@leadToCash')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/agent/heatmap', 'Api\MobileAgentApiController@heatmap')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/agent/commission-forecast', 'Api\MobileAgentApiController@commissionForecast')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/agent/bookings', 'Api\MobileAgentApiController@bookings')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/agent/commissions', 'Api\MobileAgentApiController@commissions')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/agent/documents', 'Api\MobileAgentApiController@documents')->middleware('App\Http\Middleware\ApiAuthMiddleware');

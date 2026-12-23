@@ -888,4 +888,57 @@ class MobileAgentApiController extends BaseController
             $this->jsonError('Server error', 500);
         }
     }
+
+    /**
+     * GET /api/v2/mobile/agent/commission-forecast
+     * Mirrors the web agent Commissions page (Agent\AgentDashboardController::commissions),
+     * including its honest month projection (labelled an estimate in the UI).
+     */
+    public function commissionForecast()
+    {
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                return $this->jsonError('Unauthorized', 401);
+            }
+            $tid = (int)$this->tenantId();
+            // Allow-listed columns only (never ledger SELECT *).
+            $commissions = $this->db->fetchAll(
+                "SELECT id, commission_type, amount, status, level, period, created_at
+                 FROM mlm_commission_ledger
+                 WHERE beneficiary_user_id = ?
+                 ORDER BY created_at DESC LIMIT 50",
+                [$userId]
+            ) ?: [];
+            $total = (float)$this->db->fetchColumn(
+                "SELECT COALESCE(SUM(amount), 0) FROM mlm_commission_ledger WHERE beneficiary_user_id = ?",
+                [$userId]
+            );
+
+            $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $monthRow = $this->db->fetchOne(
+                "SELECT COUNT(*) as c, COALESCE(SUM(amount),0) as s
+                 FROM mlm_commission_ledger
+                 WHERE beneficiary_user_id = ? AND status = 'approved'
+                   AND YEAR(created_at) = YEAR(CURDATE()) AND MONTH(created_at) = MONTH(CURDATE()){$tidSql}",
+                $tid > 1 ? [$userId, $tid] : [$userId]
+            ) ?: [];
+            $monthCount = (int)($monthRow['c'] ?? 0);
+            $monthSum = (float)($monthRow['s'] ?? 0);
+
+            $this->jsonResponse(['success' => true, 'data' => [
+                'commissions' => $commissions,
+                'total_earned' => round($total, 2),
+                'projection' => [
+                    'month_count' => $monthCount,
+                    'month_earned' => round($monthSum, 2),
+                    'avg_per_row' => $monthCount > 0 ? round($monthSum / $monthCount, 2) : 0,
+                    'two_more_est' => $monthCount > 0 ? round(($monthSum / $monthCount) * 2, 2) : 0,
+                ],
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('Agent commissionForecast error: ' . $e->getMessage());
+            $this->jsonError('Server error', 500);
+        }
+    }
 }
