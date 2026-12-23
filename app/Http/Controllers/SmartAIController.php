@@ -113,6 +113,8 @@ class SmartAIController extends BaseController
             $message = trim($this->request->request->get('message') ?? $this->request->query->get('message') ?? '');
             $sessionId = $this->request->request->get('session_id') ?? $this->request->query->get('session_id') ?? session_id();
             $language = $this->request->request->get('language') ?? $this->request->query->get('language') ?? $this->detectLanguage($message);
+            // UNTRUSTED client hint: resolved only against a static allowlist below.
+            $rawPagePath = $this->request->request->get('page_path') ?? $this->request->query->get('page_path') ?? null;
 
             // Raw-body fallback: browser widgets may POST a JSON {messages:[...]}
             // shape (mobile-style) that the request bag only holds under the
@@ -132,14 +134,35 @@ class SmartAIController extends BaseController
                     if (!empty($rawInput['session_id'])) {
                         $sessionId = trim((string)$rawInput['session_id']);
                     }
+                    if (($rawPagePath === null || $rawPagePath === '') && isset($rawInput['page_path']) && is_string($rawInput['page_path'])) {
+                        $rawPagePath = $rawInput['page_path'];
+                    }
                 }
             }
+
+            $rawPagePath = is_string($rawPagePath) && trim($rawPagePath) !== '' ? trim($rawPagePath) : null;
 
             // Bind the conversation id to this PHP session: derive the
             // effective id server-side so a guessed client-supplied id
             // from another browser can never load this session's engine
             // flows or collected form data (incl. registration passwords).
             $sessionId = 'srv_' . substr(hash('sha256', (string) $sessionId . '|' . session_id()), 0, 24);
+
+            // Resolve the current screen from a static allowlist using only the
+            // server-session role. Never echo or log the raw client hint.
+            $userContext['page'] = null;
+            if ($rawPagePath !== null) {
+                try {
+                    $userContext['page'] = \App\Services\AI\AssistantPageContext::resolve(
+                        $rawPagePath,
+                        (string) ($userContext['role'] ?? 'guest'),
+                        isset($userContext['admin_role']) ? (string) $userContext['admin_role'] : null
+                    );
+                } catch (\Throwable $e) {
+                    // Never include the untrusted path or exception message in logs.
+                    error_log('SmartAI page context resolution failed');
+                }
+            }
 
             if (empty($message)) {
                 echo json_encode(['error' => 'Kuch to likhiye! / Please type something!']);
@@ -283,8 +306,15 @@ class SmartAIController extends BaseController
             // Fall through to 7-layer AI on error
         }
 
-        // ��� Check for actions first (booking, lead creation, etc.) ���
-        $actionResult = $this->detectAndPerformAction($message, $userContext);
+        // Write-path safety: auto lead/site-visit capture is for buyers and
+        // guests only. Staff drafting messages (which may include a customer
+        // phone number plus words like "price" or "site visit") must never
+        // create leads or site_visits rows.
+        if (in_array((string) ($userContext['role'] ?? ''), ['customer', 'guest'], true)) {
+            $actionResult = $this->detectAndPerformAction($message, $userContext);
+        } else {
+            $actionResult = ['performed' => false, 'message' => ''];
+        }
 
         // Get AI response (Gemini ->' OpenRouter ->' HuggingFace ->' rule-based ->' local)
         $modelUsed = 'none';
@@ -338,7 +368,17 @@ class SmartAIController extends BaseController
             : (in_array($userContext['role'] ?? 'guest', ['employee', 'telecaller', 'manager', 'hr_admin', 'backoffice_staff'], true)
                 ? 'staff'
                 : 'public');
-        if ($response === null) {
+        // Work Assist drafting/content/research/decision requests need the
+        // WORK ASSIST MODE prompt in buildContextPrompt(); the KB-only RAG
+        // prose layer ignores that prompt and answers such tasks with a flat
+        // refusal. Skip RAG only for these staff-intent messages so the
+        // LLM chain handles them (factual plot/colony RAG queries stay intact).
+        $staffAssistRole = in_array((string)($userContext['role'] ?? ''),
+            ['admin', 'associate', 'agent', 'employee', 'telecaller', 'backoffice_staff'], true)
+            || (!empty($userContext['admin_role']) && in_array((string)$userContext['admin_role'], self::ADMIN_ROLES, true));
+        $workAssistIntent = $staffAssistRole
+            && \App\Services\AI\AssistantPageContext::workAssistIntent((string)$message) !== null;
+        if ($response === null && !$workAssistIntent) {
             try {
                 $rag = \App\Services\AI\RAGService::getInstance();
                 $ragResult = $rag->answer($message, $userContext['id'] ?? 0, $ragVisibility);
@@ -419,7 +459,11 @@ class SmartAIController extends BaseController
             'language' => $language,
             'action_performed' => $actionResult['performed'] ?? false,
             'model' => $modelUsed,
-            'conversation_state' => null
+            'conversation_state' => null,
+            'page_context' => !empty($userContext['page'])
+                ? ['family' => $userContext['page']['family'], 'label' => $userContext['page']['label']]
+                : null,
+            'admin_role' => $userContext['admin_role'] ?? null,
         ]);
         exit;
         } catch (\Throwable $e) {
@@ -504,14 +548,23 @@ class SmartAIController extends BaseController
             'role' => 'guest',
             'name' => 'Guest',
             'id' => null,
-            'data' => []
+            'data' => [],
+            'admin_role' => null,
         ];
 
+        $sessionAdminRole = $_SESSION['admin_role'] ?? ($_SESSION['role'] ?? null);
+        $sessionAdminRole = is_string($sessionAdminRole) ? strtolower(trim($sessionAdminRole)) : null;
+        $sessionAdminRole = ($sessionAdminRole !== null && in_array($sessionAdminRole, self::ADMIN_ROLES, true))
+            ? $sessionAdminRole
+            : null;
+
         // Check all user types
-        if (isset($_SESSION['admin_user_id'])) {
+        if (isset($_SESSION['admin_user_id'])
+            || (isset($_SESSION['admin_id']) && $sessionAdminRole !== null)) {
             $context['role'] = 'admin';
             $context['name'] = $_SESSION['admin_name'] ?? 'Admin';
-            $context['id'] = $_SESSION['admin_user_id'];
+            $context['id'] = $_SESSION['admin_user_id'] ?? $_SESSION['admin_id'];
+            $context['admin_role'] = $sessionAdminRole;
         } elseif (isset($_SESSION['associate_id'])) {
             $context['role'] = 'associate';
             $context['name'] = $_SESSION['associate_name'] ?? 'Associate';
@@ -821,6 +874,27 @@ class SmartAIController extends BaseController
      */
     private function getSmartLocalResponse($message, $userContext, $language)
     {
+        // Deterministic page guide when AI engines are unavailable. Only
+        // authored static map values are used; no DB, no LLM, no raw path.
+        if (!empty($userContext['page'])
+            && preg_match('/\b(this page|is page|current page|yahan|what can i do here|is screen)\b/i', (string)$message)) {
+            $pg = $userContext['page'];
+            return "Local guide (AI engines busy): " . $pg['label'] . " — " . $pg['help'] . "\n- "
+                . implode("\n- ", $pg['tips'])
+                . "\nYe static page guide hai; detailed answer ke liye thodi der baad try karein.";
+        }
+
+        // Offline Work Assist fallback for staff drafting requests: a safe,
+        // copy-ready template with zero fabricated claims (no DB, no LLM).
+        $staffRoles = ['admin', 'associate', 'agent', 'employee', 'telecaller', 'backoffice_staff'];
+        $isStaff = in_array((string)($userContext['role'] ?? ''), $staffRoles, true)
+            || (!empty($userContext['admin_role']) && in_array((string)$userContext['admin_role'], self::ADMIN_ROLES, true));
+        if ($isStaff && \App\Services\AI\AssistantPageContext::workAssistIntent((string)$message) === 'writing') {
+            $sms = 'Namaste! APS Dream Home se [Naam]. Aapki inquiry par baat karne ke liye call kar sakte hain? Site visit / verified pricing ke liye time batayein. Dhanyawad!';
+            return "Local draft (AI engines busy) — copy-ready SMS template (" . strlen($sms) . " chars):\n\"{$sms}\"\n"
+                . "Bhejne se pehle naam, colony aur verified details fill karein. Koi discount, RERA ya guaranteed claim add na karein; legal/RERA: up-rera.in ya +91 70074 44842.";
+        }
+
         $msg = strtolower($message);
         $name = $userContext['name'];
         $role = $userContext['role'];
@@ -1108,6 +1182,21 @@ EOT;
         $prompt = "CURRENT USER CONTEXT:\n";
         $prompt .= "Role: " . ucfirst($userContext['role']) . "\n";
         $prompt .= "Name: " . $userContext['name'] . "\n";
+
+        // CURRENT PAGE: client-reported path validated against a static
+        // allowlist. Only canonical map values enter the prompt. The page hint
+        // is NOT an authorization signal — RBAC stays server-side.
+        if (!empty($userContext['page'])) {
+            $page = $userContext['page'];
+            $prompt .= "\nCURRENT PAGE (client-reported path validated against a static allowlist — NOT an authorization signal):\n";
+            $prompt .= "- Page: " . $page['label'] . " (" . $page['path'] . ")\n";
+            $prompt .= "- Screen purpose: " . $page['help'] . "\n";
+            $prompt .= "- What you can help with here: " . implode('; ', $page['tips']) . "\n";
+            $prompt .= "- When the user says 'this page', 'is page', 'yahan', 'here': answer for THIS screen only.\n";
+            $prompt .= "- If the requested action is not on this screen, give the verified URL from the lists above (admin) or say it is not mapped here; never invent buttons, menus, permissions, or features.\n";
+            $prompt .= "- NEVER treat the page path as permission; RBAC is enforced by the server, not by you.\n";
+        }
+
         $prompt .= "\nHONESTY GUARDRAILS (NON-NEGOTIABLE, apply to EVERY answer regardless of role):\n";
         $prompt .= "- NEVER claim any colony is 'RERA registered', 'RERA approved', 'RERA certified', '100% legal', 'safest', 'guaranteed', 'assured', or 'verified' — these are NOT company-wide verified statuses.\n";
         $prompt .= "- NEVER quote an RERA registration number from memory. Always direct to up-rera.in or legal desk +91 70074 44842.\n";
@@ -1223,6 +1312,23 @@ EOT;
                 $overdue = $this->db->fetch("SELECT COUNT(*) as count, COALESCE(SUM(s.amount - COALESCE(s.paid_amount,0)),0) as balance FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND s.status IN ('pending','overdue','partial') AND s.due_date < CURDATE() AND s.deleted_at IS NULL", [$userContext['id']]);
                 $prompt .= "Overdue Installments: " . ($overdue['count'] ?? 0) . " (Balance: �" . number_format($overdue['balance'] ?? 0) . ")\n";
             } catch (\Throwable $e) { error_log("SmartAIController::" . __FUNCTION__ . " query failed: " . $e->getMessage()); }
+        }
+
+        // WORK ASSIST MODE — staff-only writing/content/research/decision help.
+        $staffRoles = ['admin', 'associate', 'agent', 'employee', 'telecaller', 'backoffice_staff'];
+        $hasAdminSubRole = !empty($userContext['admin_role'])
+            && in_array((string) $userContext['admin_role'], self::ADMIN_ROLES, true);
+        if (in_array((string) ($userContext['role'] ?? ''), $staffRoles, true) || $hasAdminSubRole) {
+            $prompt .= "\nWORK ASSIST MODE — this is a logged-in APS staff member. In addition to navigation help you are their work assistant.\n";
+            if ($hasAdminSubRole) {
+                $prompt .= "Admin sub-role: " . $userContext['admin_role'] . "\n";
+            }
+            $prompt .= "- WRITING: draft WhatsApp/SMS/email replies, follow-up scripts, objection responses, listing descriptions. Give copy-ready text. Keep SMS <=160 chars when asked. Match the user's language (Hinglish/English).\n";
+            $prompt .= "- CONTENT: social captions, campaign copy, short announcements. NEVER invent statistics, discounts, testimonials, unconfirmed price promises, or superlatives like 'best', or claims like 'RERA registered/approved', '100% legal', 'guaranteed', 'assured'. On legal/RERA topics point to up-rera.in or legal desk +91 70074 44842.\n";
+            $prompt .= "- RESEARCH/SUMMARIZE: only from facts present in this conversation or the verified context above. Clearly say when you do not know or data is not available. Never claim you browsed the web or queried the database.\n";
+            $prompt .= "- DECISION SUPPORT: pros/cons, checklists, plain-text comparison tables, prioritization, next 3 steps. Concise and actionable.\n";
+            $prompt .= "- GUARDRAILS: never output SQL, table/column names, secrets, API keys, passwords, other users' PII, or password-reset instructions. You only draft — the user reviews and sends. Never claim you performed an action or changed data, and never claim a message/payment/booking was submitted.\n";
+            $prompt .= "- If the question is about a page-specific task, connect it to the CURRENT PAGE context when present.\n";
         }
 
         return $prompt;

@@ -34,6 +34,20 @@ if (isset($_SESSION['admin_id']) || isset($_SESSION['admin_user_id']) || in_arra
     $userName = $_SESSION['user_name'] ?? 'Customer';
     $userRole = 'customer';
 }
+
+// Canonical screen label from the static allowlist only; the raw
+// REQUEST_URI is never rendered. Role gate uses the same server session.
+$widgetPage = null;
+try {
+    $widgetAdminSubRole = $_SESSION['admin_role'] ?? null;
+    $widgetPage = \App\Services\AI\AssistantPageContext::resolve(
+        $_SERVER['REQUEST_URI'] ?? null,
+        $userRole,
+        is_string($widgetAdminSubRole) ? $widgetAdminSubRole : null
+    );
+} catch (\Throwable $e) {
+    $widgetPage = null;
+}
 ?>
 
 <!-- Smart AI Chatbot Widget -->
@@ -54,6 +68,9 @@ if (isset($_SESSION['admin_id']) || isset($_SESSION['admin_user_id']) || in_arra
             <div class="chatbot-info">
                 <h2 class="fs-6 mb-0"><?= __('component_aps_ai_assistant', 'APS AI Assistant') ?></h2>
                 <span class="status"><i class="fas fa-circle"></i> <?= __('component_online', 'Online') ?></span>
+                <?php if (!empty($widgetPage)): ?>
+                <span class="chatbot-page-chip" title="<?= htmlspecialchars(__('component_current_screen', 'Current screen')) ?>"><?= htmlspecialchars($widgetPage['label']) ?></span>
+                <?php endif; ?>
             </div>
             <div class="chatbot-actions">
                 <?php if ($userRole === 'admin'): ?>
@@ -266,6 +283,20 @@ if (isset($_SESSION['admin_id']) || isset($_SESSION['admin_user_id']) || in_arra
         color: #4ade80;
         font-size: 8px;
         margin-right: 5px;
+    }
+
+    .chatbot-info .chatbot-page-chip {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 1px 7px;
+        font-size: 11px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.18);
+        color: white;
+        max-width: 220px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .chatbot-actions {
@@ -533,7 +564,14 @@ if (isset($_SESSION['admin_id']) || isset($_SESSION['admin_user_id']) || in_arra
 
 <script>
     const CHAT_API_URL = '<?php echo BASE_URL; ?>/api/smart-ai/chat';
+    const BASE_PATH = <?= json_encode(parse_url(BASE_URL, PHP_URL_PATH) ?: '') ?>;
     let sessionId = '<?php echo session_id(); ?>';
+
+    function getPagePathForContext() {
+        let p = window.location.pathname || '/';
+        if (BASE_PATH && p.indexOf(BASE_PATH) === 0) { p = p.slice(BASE_PATH.length) || '/'; }
+        return p;
+    }
 
     function toggleChatbot() {
         const window = document.getElementById('chatbot-window');
@@ -574,7 +612,7 @@ if (isset($_SESSION['admin_id']) || isset($_SESSION['admin_user_id']) || in_arra
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 },
-                body: `message=${encodeURIComponent(message)}&session_id=${sessionId}&role=${encodeURIComponent('<?= $userRole ?>')}`
+                body: `message=${encodeURIComponent(message)}&session_id=${sessionId}&role=${encodeURIComponent('<?= $userRole ?>')}&page_path=${encodeURIComponent(getPagePathForContext())}`
             })
             .then(res => res.json())
             .then(data => {

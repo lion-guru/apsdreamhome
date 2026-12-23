@@ -40,6 +40,7 @@ $suites = [
         'EMI Desk Permissions'     => 'php testing/unit/test_emi_permissions.php',
         'Cancellation Slab Policy' => 'php testing/unit/test_cancellation_policy.php',
         'Interest-Free EMI Schedule' => 'php testing/unit/test_interest_free_schedule.php',
+        'Assistant Page Context (role gate + allowlist)' => 'php testing/unit/test_assistant_page_context.php',
         'Lead Scope Fallback & Privacy Controller Load' => 'php testing/unit/test_lead_scope_and_privacy.php',
     ],
     'Integration & E2E Workflows' => [

@@ -145,6 +145,7 @@ $label = AiCoachPacks::roleLabel[$role] ?? 'Employee';
             const params = new URLSearchParams();
             params.set('message', text.trim());
             params.set('session_id', sessionId);
+            params.set('page_path', window.location.pathname);
             const res = await fetch('<?= $base ?>/api/smart-ai/chat', {
                 method: 'POST',
                 credentials: 'same-origin',

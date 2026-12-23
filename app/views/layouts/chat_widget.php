@@ -494,7 +494,7 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['admin_name'] ?? '';
         fetch('<?= BASE_URL ?>/api/smart-ai/chat', {
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
-            body: JSON.stringify({message: msg, session_id: cwSession, role: cwUserRole, user_id: window.NOTIFY_USER && window.NOTIFY_USER.id ? window.NOTIFY_USER.id : ''})
+            body: JSON.stringify({message: msg, session_id: cwSession, role: cwUserRole, user_id: window.NOTIFY_USER && window.NOTIFY_USER.id ? window.NOTIFY_USER.id : '', page_path: (function(){ var p = window.location.pathname || '/', b = <?= json_encode(parse_url(BASE_URL, PHP_URL_PATH) ?: '') ?>; if (b && p.indexOf(b) === 0) { p = p.slice(b.length) || '/'; } return p; })()})
         })
         .then(function(r){ return r.json(); })
         .then(function(data){
