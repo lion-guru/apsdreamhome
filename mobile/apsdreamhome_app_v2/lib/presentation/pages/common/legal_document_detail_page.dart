@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 
 final documentDetailProvider =
     FutureProvider.family<Map<String, dynamic>?, int>((ref, id) async {
@@ -17,19 +18,20 @@ class LegalDocumentDetailPage extends ConsumerWidget {
   const LegalDocumentDetailPage({super.key, required this.documentId});
 
   String _statusLabel(String? s) {
+    final l10n = AppLocalizations.current;
     switch (s) {
       case 'draft':
-        return 'Draft';
+        return l10n.docStatusDraft;
       case 'final':
-        return 'Final';
+        return l10n.docStatusFinal;
       case 'signed':
-        return 'Signed';
+        return l10n.docStatusSigned;
       case 'expired':
-        return 'Expired';
+        return l10n.docStatusExpired;
       case 'cancelled':
-        return 'Cancelled';
+        return l10n.docStatusCancelled;
       default:
-        return s ?? 'Unknown';
+        return s ?? l10n.unknownLabel;
     }
   }
 
@@ -91,7 +93,7 @@ class LegalDocumentDetailPage extends ConsumerWidget {
     final detailAsync = ref.watch(documentDetailProvider(documentId));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Document Details'),
+        title: Text(AppLocalizations.of(context).legalDocDetailsTitle),
         centerTitle: true,
         flexibleSpace: Container(
           decoration: const BoxDecoration(
@@ -114,7 +116,7 @@ class LegalDocumentDetailPage extends ConsumerWidget {
                 Icon(Icons.error_outline, size: 64, color: Colors.red[300]),
                 const SizedBox(height: 16),
                 Text(
-                  'Error loading document',
+                  AppLocalizations.of(context).legalDocLoadError,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
@@ -129,7 +131,9 @@ class LegalDocumentDetailPage extends ConsumerWidget {
         ),
         data: (result) {
           if (result == null) {
-            return const Center(child: Text('Document not found'));
+            return Center(
+              child: Text(AppLocalizations.of(context).documentNotFound),
+            );
           }
           final doc = result['data'] as Map<String, dynamic>? ?? {};
           final uploads = result['uploads'] as List<dynamic>? ?? [];
@@ -193,7 +197,8 @@ class LegalDocumentDetailPage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        doc['title']?.toString() ?? 'Untitled',
+                        doc['title']?.toString() ??
+                            AppLocalizations.of(context).eSignUntitled,
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -228,7 +233,7 @@ class LegalDocumentDetailPage extends ConsumerWidget {
                     const Icon(Icons.verified, color: Colors.teal, size: 18),
                     const SizedBox(width: 6),
                     Text(
-                      'KYC Verified',
+                      AppLocalizations.of(context).legalDocsKycVerified,
                       style: TextStyle(
                         color: Colors.teal[700],
                         fontWeight: FontWeight.w500,
@@ -244,28 +249,29 @@ class LegalDocumentDetailPage extends ConsumerWidget {
   }
 
   Widget _buildInfoSection(Map<String, dynamic> doc) {
+    final l10n = AppLocalizations.current;
     final items = <MapEntry<String, String>>[];
     if (doc['category_name'] != null) {
-      items.add(MapEntry('Category', doc['category_name'].toString()));
+      items.add(MapEntry(l10n.categoryLabel, doc['category_name'].toString()));
     }
     if (doc['entity_type'] != null) {
-      items.add(MapEntry('Entity Type', doc['entity_type'].toString()));
+      items.add(MapEntry(l10n.entityTypeLabel, doc['entity_type'].toString()));
     }
     if (doc['entity_name'] != null) {
-      items.add(MapEntry('Entity', doc['entity_name'].toString()));
+      items.add(MapEntry(l10n.entityLabel, doc['entity_name'].toString()));
     }
     if (doc['created_at'] != null) {
       try {
         items.add(
           MapEntry(
-            'Created',
+            l10n.createdLabel,
             DateFormat(
               'dd MMM yyyy',
             ).format(DateTime.parse(doc['created_at'].toString())),
           ),
         );
       } catch (_) {
-        items.add(MapEntry('Created', doc['created_at'].toString()));
+        items.add(MapEntry(l10n.createdLabel, doc['created_at'].toString()));
       }
     }
     if (items.isEmpty) return const SizedBox.shrink();
@@ -277,9 +283,9 @@ class LegalDocumentDetailPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Details',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+            Text(
+              l10n.detailsLabel,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
             ),
             const SizedBox(height: 12),
             ...items.map(
@@ -317,7 +323,7 @@ class LegalDocumentDetailPage extends ConsumerWidget {
             onPressed: () =>
                 context.push('/legal-documents/$documentId/preview'),
             icon: const Icon(Icons.visibility),
-            label: const Text('Preview Full'),
+            label: Text(AppLocalizations.of(context).previewFullAction),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
@@ -339,9 +345,9 @@ class LegalDocumentDetailPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Content Preview',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+            Text(
+              AppLocalizations.of(context).contentPreviewTitle,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
             ),
             const SizedBox(height: 8),
             Container(
@@ -370,6 +376,7 @@ class LegalDocumentDetailPage extends ConsumerWidget {
   }
 
   Widget _buildUploadsSection(List<dynamic> uploads) {
+    final l10n = AppLocalizations.current;
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -378,9 +385,9 @@ class LegalDocumentDetailPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Uploads',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+            Text(
+              l10n.uploadsTitle,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
             ),
             const SizedBox(height: 12),
             ...uploads.map((u) {
@@ -396,7 +403,7 @@ class LegalDocumentDetailPage extends ConsumerWidget {
                   child: const Icon(Icons.upload_file, color: Colors.blue),
                 ),
                 title: Text(
-                  upload['file_name']?.toString() ?? 'Upload',
+                  upload['file_name']?.toString() ?? l10n.uploadFallback,
                   style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
                 subtitle: Text(

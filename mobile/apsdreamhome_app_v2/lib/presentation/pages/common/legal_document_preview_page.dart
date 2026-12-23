@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 
 final documentPreviewProvider =
     FutureProvider.family<Map<String, dynamic>?, int>((ref, id) async {
@@ -18,7 +19,7 @@ class LegalDocumentPreviewPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final previewAsync = ref.watch(documentPreviewProvider(documentId));
-    String title = 'Document Preview';
+    String title = AppLocalizations.of(context).legalPreviewTitle;
     String content = '';
 
     void share() {
@@ -35,7 +36,7 @@ class LegalDocumentPreviewPage extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.share),
             onPressed: content.isNotEmpty ? share : null,
-            tooltip: 'Share',
+            tooltip: AppLocalizations.of(context).share,
           ),
         ],
         flexibleSpace: Container(
@@ -59,7 +60,7 @@ class LegalDocumentPreviewPage extends ConsumerWidget {
                 Icon(Icons.error_outline, size: 64, color: Colors.red[300]),
                 const SizedBox(height: 16),
                 Text(
-                  'Preview unavailable',
+                  AppLocalizations.of(context).previewUnavailable,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
@@ -74,9 +75,12 @@ class LegalDocumentPreviewPage extends ConsumerWidget {
         ),
         data: (result) {
           if (result == null) {
-            return const Center(child: Text('Document not found'));
+            return Center(
+              child: Text(AppLocalizations.of(context).documentNotFound),
+            );
           }
-          title = result['title']?.toString() ?? 'Document';
+          title = result['title']?.toString() ??
+              AppLocalizations.of(context).eSignDocumentFallback;
           content = result['content']?.toString() ?? '';
           final docNumber = result['document_number']?.toString();
 

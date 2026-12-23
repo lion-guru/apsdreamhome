@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -112,6 +113,7 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
   }
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
       child: Column(
@@ -136,7 +138,7 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
               colors: [Colors.white, Color(0xFF5EEAD4)],
             ).createShader(bounds),
             child: Text(
-              'Document Gallery',
+              l10n.docGalleryTitle,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -145,9 +147,9 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Browse and download verified documents',
-            style: TextStyle(color: Colors.white70, fontSize: 14),
+          Text(
+            l10n.docGallerySubtitle,
+            style: const TextStyle(color: Colors.white70, fontSize: 14),
           ),
         ],
       ),
@@ -172,7 +174,7 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
                     controller: _searchController,
                     style: const TextStyle(color: AppTheme.textPrimaryLight),
                     decoration: InputDecoration(
-                      hintText: 'Search documents...',
+                      hintText: AppLocalizations.of(context).eSignSearchHint,
                       hintStyle: TextStyle(color: Colors.black.withValues(alpha: 0.5)),
                       border: InputBorder.none,
                     ),
@@ -198,7 +200,10 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 children: [
-                  _buildCategoryChip('All', ''),
+                  _buildCategoryChip(
+                    AppLocalizations.of(context).filterAll,
+                    '',
+                  ),
                   ..._categories.map((cat) => _buildCategoryChip(
                     (cat['category'] ?? cat['name'] ?? '').toString(),
                     (cat['category'] ?? cat['name'] ?? '').toString(),
@@ -250,14 +255,15 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
   }
 
   Widget _buildDocumentCard(Map<String, dynamic> doc) {
+    final l10n = AppLocalizations.of(context);
     final fileType = (doc['document_type'] ?? doc['type'] ?? 'pdf').toString().toLowerCase();
     final iconData = _getFileIcon(fileType);
     final iconColor = _getFileColor(fileType);
     final status = (doc['verification_status'] ?? doc['status'] ?? 'pending').toString().toLowerCase();
     final statusColor = _getStatusColor(status);
-    final statusLabel = status[0].toUpperCase() + status.substring(1);
+    final statusLabel = l10n.documentStatusLabel(status);
 
-    final docNumber = doc['document_number'] ?? doc['document_type'] ?? 'Document';
+    final docNumber = doc['document_number'] ?? doc['document_type'] ?? l10n.eSignDocumentFallback;
     final issuedBy = doc['issued_by'] ?? '';
     final issueDate = doc['issue_date'] ?? '';
     final expiryDate = doc['expiry_date'] ?? '';
@@ -307,13 +313,13 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
             Icon(Icons.calendar_today_rounded, size: 11, color: Colors.black.withValues(alpha: 0.5)),
             const SizedBox(width: 4),
             Text(
-              'Issued: $issueDate',
+              l10n.issuedLabel(issueDate.toString()),
               style: TextStyle(color: Colors.black.withValues(alpha: 0.6), fontSize: 11),
             ),
             if (expiryDate.toString().isNotEmpty) ...[
               const SizedBox(width: 12),
               Text(
-                'Expires: $expiryDate',
+                l10n.expiresLabel(expiryDate.toString()),
                 style: TextStyle(color: Colors.black.withValues(alpha: 0.6), fontSize: 11),
               ),
             ],
@@ -342,7 +348,7 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
         IconButton(
           onPressed: () => _launchUrl(docUrl.toString()),
           icon: const Icon(Icons.open_in_new_rounded, color: AppTheme.accentColor, size: 20),
-          tooltip: 'View Document',
+          tooltip: l10n.viewDocumentTooltip,
         ),
       );
     }
@@ -377,6 +383,9 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context);
+    final filtered =
+        _searchController.text.isNotEmpty || _selectedCategory.isNotEmpty;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -384,26 +393,25 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
           Icon(Icons.folder_open_rounded, size: 64, color: Colors.grey.shade400),
           const SizedBox(height: 16),
           Text(
-            _searchController.text.isNotEmpty || _selectedCategory.isNotEmpty
-                ? 'No documents found'
-                : 'No documents available',
+            filtered ? l10n.eSignEmptyTitle : l10n.noDocumentsAvailable,
             style: TextStyle(color: Colors.grey.shade400, fontSize: 16),
           ),
           const SizedBox(height: 8),
           Text(
-            _searchController.text.isNotEmpty || _selectedCategory.isNotEmpty
-                ? 'Try adjusting your search or filters'
-                : 'Documents will appear here when available',
+            filtered ? l10n.docFiltersAdjustHint : l10n.docGalleryEmptyHint,
             style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
           ),
-          if (_searchController.text.isNotEmpty || _selectedCategory.isNotEmpty) ...[
+          if (filtered) ...[
             const SizedBox(height: 16),
             TextButton(
               onPressed: () {
                 _searchController.clear();
                 setState(() => _selectedCategory = '');
               },
-              child: const Text('Clear Filters', style: TextStyle(color: AppTheme.accentColor)),
+              child: Text(
+                l10n.clearFilters,
+                style: const TextStyle(color: AppTheme.accentColor),
+              ),
             ),
           ],
         ],

@@ -39,7 +39,8 @@ New pieces (see `docs/LOCALIZATION.md` for unrelated i18n notes):
 - `scripts/commission_split_report.php` - split health (missing rows,
   mismatches, stale pending).
 - Admin desk: `/admin/customer-ownership` (direct customers, duplicate
-  groups, split health, sponsor claims).
+  groups, split health, sponsor claims) - verified live via the admin test
+  login: HTTP 200 and all four sections render.
 
 ## Tests
 

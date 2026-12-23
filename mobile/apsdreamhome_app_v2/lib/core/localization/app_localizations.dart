@@ -3676,6 +3676,81 @@ class AppLocalizations {
   String get eSignEmptyHint => _t('eSignEmptyHint');
   String get eSignSearchHint => _t('eSignSearchHint');
 
+  // Common document pages (gallery, document gallery, e-sign, legal previews)
+  String get galleryTitle => _t('galleryTitle');
+  String get galleryEmpty => _t('galleryEmpty');
+  String plotsCount(String count) =>
+      _t('plotsCount').replaceFirst('{n}', count);
+  String colonyNumberFallback(String n) =>
+      _t('colonyNumberFallback').replaceFirst('{n}', n);
+
+  String get docGalleryTitle => _t('docGalleryTitle');
+  String get docGallerySubtitle => _t('docGallerySubtitle');
+  String issuedLabel(String d) => _t('issuedLabel').replaceFirst('{d}', d);
+  String expiresLabel(String d) => _t('expiresLabel').replaceFirst('{d}', d);
+  String get viewDocumentTooltip => _t('viewDocumentTooltip');
+  String get noDocumentsAvailable => _t('noDocumentsAvailable');
+  String get docFiltersAdjustHint => _t('docFiltersAdjustHint');
+  String get docGalleryEmptyHint => _t('docGalleryEmptyHint');
+
+  /// Chip caption for a document verification status. The API value is never
+  /// rewritten; only the known captions are translated.
+  String documentStatusLabel(String status) {
+    switch (status) {
+      case 'verified':
+        return _t('verifiedShort');
+      case 'pending':
+        return _t('agreementsPageStatusPending');
+      case 'rejected':
+        return _t('agentDocsStatusRejected');
+      case 'expired':
+        return _t('docStatusExpired');
+      default:
+        return status.isEmpty
+            ? status
+            : status[0].toUpperCase() + status.substring(1);
+    }
+  }
+
+  String documentWithId(String id) =>
+      _t('documentWithId').replaceFirst('{id}', id);
+  String get esignLoadFailed => _t('esignLoadFailed');
+  String get esignContentUnavailable => _t('esignContentUnavailable');
+  String get esignEnterNameToSign => _t('esignEnterNameToSign');
+  String get esignSignedSuccess => _t('esignSignedSuccess');
+  String documentIdLine(String id) =>
+      _t('documentIdLine').replaceFirst('{id}', id);
+  String get documentContentTitle => _t('documentContentTitle');
+  String get signatureCaptureTitle => _t('signatureCaptureTitle');
+  String get signatureInstruction => _t('signatureInstruction');
+  String get enterYourSignature => _t('enterYourSignature');
+  String get signatureHint => _t('signatureHint');
+  String get signingInProgress => _t('signingInProgress');
+  String get signDocumentAction => _t('signDocumentAction');
+  String previousSignatureLine(String s) =>
+      _t('previousSignatureLine').replaceFirst('{s}', s);
+  String get clearAction => _t('clearAction');
+  String get preparingAction => _t('preparingAction');
+  String get anErrorOccurred => _t('anErrorOccurred');
+  String couldNotPreparePdf(String e) =>
+      _t('couldNotPreparePdf').replaceFirst('{e}', e);
+
+  // Legal document detail / preview pages
+  String get legalDocDetailsTitle => _t('legalDocDetailsTitle');
+  String get docStatusCancelled => _t('docStatusCancelled');
+  String get legalDocLoadError => _t('legalDocLoadError');
+  String get documentNotFound => _t('documentNotFound');
+  String get entityTypeLabel => _t('entityTypeLabel');
+  String get entityLabel => _t('entityLabel');
+  String get createdLabel => _t('createdLabel');
+  String get detailsLabel => _t('detailsLabel');
+  String get previewFullAction => _t('previewFullAction');
+  String get contentPreviewTitle => _t('contentPreviewTitle');
+  String get uploadsTitle => _t('uploadsTitle');
+  String get uploadFallback => _t('uploadFallback');
+  String get legalPreviewTitle => _t('legalPreviewTitle');
+  String get previewUnavailable => _t('previewUnavailable');
+
   // Testimonials
   String get testimonialTitle => _t('testimonialTitle');
   String get testimonialLoadError => _t('testimonialLoadError');
@@ -7681,6 +7756,53 @@ class AppLocalizations {
       'eSignEmptyTitle': 'No documents found',
       'eSignEmptyHint': 'Documents will appear here after creation',
       'eSignSearchHint': 'Search documents...',
+      // Common document pages (gallery / e-sign / legal previews)
+      'galleryTitle': 'Photo Gallery',
+      'galleryEmpty': 'Abhi koi colony photo upload nahi hui hai.',
+      'plotsCount': '{n} plots',
+      'colonyNumberFallback': 'Colony {n}',
+      'docGalleryTitle': 'Document Gallery',
+      'docGallerySubtitle': 'Browse and download verified documents',
+      'issuedLabel': 'Issued: {d}',
+      'expiresLabel': 'Expires: {d}',
+      'viewDocumentTooltip': 'View Document',
+      'noDocumentsAvailable': 'No documents available',
+      'docFiltersAdjustHint': 'Try adjusting your search or filters',
+      'docGalleryEmptyHint': 'Documents will appear here when available',
+      'documentWithId': 'Document {id}',
+      'esignLoadFailed': 'Failed to load document details',
+      'esignContentUnavailable':
+          'Unable to load document content. Please try again later.',
+      'esignEnterNameToSign': 'Please enter your name to sign',
+      'esignSignedSuccess': 'Document signed successfully',
+      'documentIdLine': 'Document ID: {id}',
+      'documentContentTitle': 'Document Content',
+      'signatureCaptureTitle': 'Signature Capture',
+      'signatureInstruction':
+          'Use your finger or stylus to sign the document above.',
+      'enterYourSignature': 'Enter Your Signature',
+      'signatureHint': 'Type your name as your signature',
+      'signingInProgress': 'Signing...',
+      'signDocumentAction': 'Sign Document',
+      'previousSignatureLine': 'Previous signature: {s}',
+      'clearAction': 'Clear',
+      'preparingAction': 'Preparing...',
+      'anErrorOccurred': 'An error occurred',
+      'couldNotPreparePdf': 'Could not prepare the PDF: {e}',
+      'legalDocDetailsTitle': 'Document Details',
+      'docStatusCancelled': 'Cancelled',
+      'legalDocLoadError': 'Error loading document',
+      'documentNotFound': 'Document not found',
+      'entityTypeLabel': 'Entity Type',
+      'entityLabel': 'Entity',
+      'createdLabel': 'Created',
+      'detailsLabel': 'Details',
+      'previewFullAction': 'Preview Full',
+      'contentPreviewTitle': 'Content Preview',
+      'uploadsTitle': 'Uploads',
+      'uploadFallback': 'Upload',
+      'legalPreviewTitle': 'Document Preview',
+      'previewUnavailable': 'Preview unavailable',
       // Testimonials
       'testimonialTitle': 'Testimonials',
       'testimonialLoadError':
@@ -11515,6 +11637,53 @@ class AppLocalizations {
       'eSignEmptyTitle': 'कोई दस्तावेज़ नहीं मिला',
       'eSignEmptyHint': 'दस्तावेज़ बनने के बाद यहाँ दिखेंगे',
       'eSignSearchHint': 'दस्तावेज़ खोजें...',
+      // Common document pages (gallery / e-sign / legal previews)
+      'galleryTitle': 'फ़ोटो गैलरी',
+      'galleryEmpty': 'अभी कोई कॉलोनी फ़ोटो अपलोड नहीं हुई है।',
+      'plotsCount': '{n} प्लॉट',
+      'colonyNumberFallback': 'कॉलोनी {n}',
+      'docGalleryTitle': 'डॉक्यूमेंट गैलरी',
+      'docGallerySubtitle': 'सत्यापित दस्तावेज़ देखें और डाउनलोड करें',
+      'issuedLabel': 'जारी: {d}',
+      'expiresLabel': 'समाप्ति: {d}',
+      'viewDocumentTooltip': 'दस्तावेज़ देखें',
+      'noDocumentsAvailable': 'कोई दस्तावेज़ उपलब्ध नहीं',
+      'docFiltersAdjustHint': 'खोज या फ़िल्टर बदलकर देखें',
+      'docGalleryEmptyHint': 'दस्तावेज़ उपलब्ध होने पर यहाँ दिखेंगे',
+      'documentWithId': 'दस्तावेज़ {id}',
+      'esignLoadFailed': 'दस्तावेज़ का विवरण लोड नहीं हो सका',
+      'esignContentUnavailable':
+          'दस्तावेज़ की सामग्री लोड नहीं हो सकी। कृपया बाद में फिर कोशिश करें।',
+      'esignEnterNameToSign': 'साइन करने के लिए कृपया अपना नाम लिखें',
+      'esignSignedSuccess': 'दस्तावेज़ सफलतापूर्वक साइन हो गया',
+      'documentIdLine': 'दस्तावेज़ ID: {id}',
+      'documentContentTitle': 'दस्तावेज़ की सामग्री',
+      'signatureCaptureTitle': 'हस्ताक्षर करें',
+      'signatureInstruction':
+          'ऊपर दिए दस्तावेज़ पर उँगली या स्टाइलस से हस्ताक्षर करें।',
+      'enterYourSignature': 'अपना हस्ताक्षर लिखें',
+      'signatureHint': 'अपना नाम ही हस्ताक्षर के रूप में टाइप करें',
+      'signingInProgress': 'साइन हो रहा है...',
+      'signDocumentAction': 'दस्तावेज़ साइन करें',
+      'previousSignatureLine': 'पिछला हस्ताक्षर: {s}',
+      'clearAction': 'साफ़ करें',
+      'preparingAction': 'तैयार हो रहा है...',
+      'anErrorOccurred': 'कुछ गड़बड़ हुई',
+      'couldNotPreparePdf': 'PDF तैयार नहीं हो सका: {e}',
+      'legalDocDetailsTitle': 'दस्तावेज़ का विवरण',
+      'docStatusCancelled': 'रद्द',
+      'legalDocLoadError': 'दस्तावेज़ लोड करने में गड़बड़ी',
+      'documentNotFound': 'दस्तावेज़ नहीं मिला',
+      'entityTypeLabel': 'एंटिटी प्रकार',
+      'entityLabel': 'एंटिटी',
+      'createdLabel': 'बनाया गया',
+      'detailsLabel': 'विवरण',
+      'previewFullAction': 'पूरा देखें',
+      'contentPreviewTitle': 'सामग्री की झलक',
+      'uploadsTitle': 'अपलोड',
+      'uploadFallback': 'अपलोड',
+      'legalPreviewTitle': 'दस्तावेज़ की झलक',
+      'previewUnavailable': 'झलक उपलब्ध नहीं',
       // Testimonials
       'testimonialTitle': 'ग्राहक राय',
       'testimonialLoadError':

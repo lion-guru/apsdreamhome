@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
 
@@ -38,7 +39,7 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
   @override
   void initState() {
     super.initState();
-    _title = widget.initialTitle ?? 'Document';
+    _title = widget.initialTitle ?? AppLocalizations.current.eSignDocumentFallback;
     _loadDocument();
   }
 
@@ -61,7 +62,9 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
         _document = data is Map<String, dynamic>
             ? data
             : (data != null ? Map<String, dynamic>.from(data as Map) : {});
-        _title = data['title']?.toString() ?? widget.initialTitle ?? 'Document';
+        _title = data['title']?.toString() ??
+            widget.initialTitle ??
+            AppLocalizations.current.eSignDocumentFallback;
         _content = data['content']?.toString() ?? '';
         _signatureData = data['signature_data']?.toString() ?? '';
         final dynamic statusVal = data['status'] ?? '';
@@ -70,20 +73,22 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
       });
     } catch (e) {
       setState(() {
-        _errorMessage = 'Failed to load document details';
+        _errorMessage = AppLocalizations.current.esignLoadFailed;
         _isLoading = false;
-        _title = widget.initialTitle ?? 'Document ${widget.documentId}';
-        _content = 'Unable to load document content. Please try again later.';
+        _title = widget.initialTitle ??
+            AppLocalizations.current.documentWithId('${widget.documentId}');
+        _content = AppLocalizations.current.esignContentUnavailable;
         _isSigned = false;
       });
     }
   }
 
   Future<void> _signDocument() async {
+    final l10n = AppLocalizations.of(context);
     final signatureText = _signatureController.text.trim();
     if (signatureText.isEmpty && _signatureData.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your name to sign')),
+        SnackBar(content: Text(l10n.esignEnterNameToSign)),
       );
       return;
     }
@@ -98,14 +103,14 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Document signed successfully')),
+          SnackBar(content: Text(l10n.esignSignedSuccess)),
         );
         GoRouter.of(context).pop();
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(l10n.errorWith('$e'))),
         );
       }
     } finally {
@@ -119,7 +124,9 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
     setState(() => _isDownloading = true);
     try {
       final doc = _document ?? const <String, dynamic>{};
-      final title = _title.trim().isEmpty ? 'Document' : _title.trim();
+      final title = _title.trim().isEmpty
+          ? AppLocalizations.current.eSignDocumentFallback
+          : _title.trim();
       final content = _content;
       final signature = _signatureData.trim();
       final signedAt = (doc['signed_at'] ?? '').toString();
@@ -207,7 +214,7 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not prepare the PDF: $e'),
+            content: Text(AppLocalizations.of(context).couldNotPreparePdf('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -253,6 +260,7 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
 
     final status = _document?['status'] ?? (_isSigned ? 'signed' : 'pending');
     final bool signed = status is String && status == 'signed';
+    final l10n = AppLocalizations.of(context);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -289,14 +297,18 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Document ID: ${widget.documentId}',
+                        l10n.documentIdLine('${widget.documentId}'),
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.grey.shade600,
                         ),
                       ),
                       Text(
-                        'Status: ${signed ? 'Signed' : 'Pending'}',
+                        l10n.statusLine(
+                          signed
+                              ? l10n.docStatusSigned
+                              : l10n.agreementsPageStatusPending,
+                        ),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -310,9 +322,9 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
             ),
           ),
           const SizedBox(height: 24),
-          const Text(
-            'Document Content',
-            style: TextStyle(
+          Text(
+            l10n.documentContentTitle,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppTheme.primaryColor,
@@ -327,18 +339,18 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
           const SizedBox(height: 24),
           if (!signed) ...[
             const Divider(height: 32),
-            const Text(
-              'Signature Capture',
-              style: TextStyle(
+            Text(
+              l10n.signatureCaptureTitle,
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: AppTheme.primaryColor,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Use your finger or stylus to sign the document above.',
-              style: TextStyle(fontSize: 13, color: Colors.black87),
+            Text(
+              l10n.signatureInstruction,
+              style: const TextStyle(fontSize: 13, color: Colors.black87),
             ),
             const SizedBox(height: 16),
             Container(
@@ -351,15 +363,18 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Enter Your Signature',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  Text(
+                    l10n.enterYourSignature,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _signatureController,
                     decoration: InputDecoration(
-                      hintText: 'Type your name as your signature',
+                      hintText: l10n.signatureHint,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -386,13 +401,17 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.send),
-                label: Text(_isSigning ? 'Signing...' : 'Sign Document'),
+                label: Text(
+                  _isSigning
+                      ? l10n.signingInProgress
+                      : l10n.signDocumentAction,
+                ),
               ),
             ),
             const SizedBox(height: 8),
             if (_signatureData.isNotEmpty) ...[
               Text(
-                'Previous signature: $_signatureData',
+                l10n.previousSignatureLine(_signatureData),
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
               const SizedBox(height: 8),
@@ -405,7 +424,7 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
                   setState(() {});
                 },
                 icon: const Icon(Icons.clear),
-                label: const Text('Clear'),
+                label: Text(l10n.clearAction),
               ),
             ),
           ],
@@ -417,11 +436,15 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
                 ElevatedButton.icon(
                   onPressed: _isDownloading ? null : _downloadSignedDocument,
                   icon: const Icon(Icons.download),
-                  label: Text(_isDownloading ? 'Preparing...' : 'Download'),
+                  label: Text(
+                    _isDownloading
+                        ? l10n.preparingAction
+                        : l10n.downloadAction,
+                  ),
                 ),
               TextButton(
                 onPressed: () => GoRouter.of(context).pop(),
-                child: const Text('Back'),
+                child: Text(l10n.back),
               ),
             ],
           ),
@@ -431,6 +454,7 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
   }
 
   Widget _buildErrorState() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -442,13 +466,13 @@ class _DocumentEsignDetailPageState extends State<DocumentEsignDetailPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            _errorMessage ?? 'An error occurred',
+            _errorMessage ?? l10n.anErrorOccurred,
             style: const TextStyle(fontSize: 16),
           ),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: _loadDocument,
-            child: const Text('Retry'),
+            child: Text(l10n.retry),
           ),
         ],
       ),

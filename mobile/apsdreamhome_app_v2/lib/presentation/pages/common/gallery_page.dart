@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 
 class GalleryPage extends StatefulWidget {
   const GalleryPage({super.key});
@@ -35,7 +36,8 @@ class _GalleryPageState extends State<GalleryPage> {
 
           for (int i = 0; i < colonies.length; i++) {
             final c = colonies[i] as Map<String, dynamic>;
-            final name = c['name'] ?? 'Colony ${i + 1}';
+            final name = c['name'] ??
+                AppLocalizations.current.colonyNumberFallback('${i + 1}');
             final totalPlots = c['total_plots'] ?? 0;
             // Only real colony imagery from the API (cover + master plan
             // + gallery list, all absolute URLs) - previously stock
@@ -57,7 +59,7 @@ class _GalleryPageState extends State<GalleryPage> {
             albums.add(
               _AlbumData(
                 name.toString(),
-                '$totalPlots plots',
+                AppLocalizations.current.plotsCount('$totalPlots'),
                 photos.first,
                 photos,
               ),
@@ -85,7 +87,7 @@ class _GalleryPageState extends State<GalleryPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Photo Gallery'),
+        title: Text(AppLocalizations.of(context).galleryTitle),
         centerTitle: true,
         flexibleSpace: Container(
           decoration: const BoxDecoration(
@@ -108,7 +110,7 @@ class _GalleryPageState extends State<GalleryPage> {
                           size: 64, color: Colors.grey.shade400),
                       const SizedBox(height: 12),
                       Text(
-                        'Abhi koi colony photo upload nahi hui hai.',
+                        AppLocalizations.of(context).galleryEmpty,
                         style: TextStyle(color: Colors.grey.shade600),
                       ),
                     ],
