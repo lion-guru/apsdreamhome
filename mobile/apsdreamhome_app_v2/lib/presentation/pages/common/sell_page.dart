@@ -1,42 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../widgets/glass_card.dart';
 
 class SellPage extends StatelessWidget {
   const SellPage({super.key});
 
-  static const _benefits = [
-    _BenefitData(
-      'Free Listing',
-      'List your property for free with no hidden charges',
-      Icons.money_off,
-      Colors.green,
-    ),
-    _BenefitData(
-      'Maximum Reach',
-      'Get your property seen by thousands of buyers',
-      Icons.people,
-      Colors.blue,
-    ),
-    _BenefitData(
-      'Expert Support',
-      'Dedicated relationship manager for your listing',
-      Icons.support_agent,
-      Colors.orange,
-    ),
-    _BenefitData(
-      'Quick Sale',
-      'Average sale time reduced by 40% with our platform',
-      Icons.timer,
-      Colors.red,
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final benefits = [
+      _BenefitData(
+        l10n.sellBenefitFreeTitle,
+        l10n.sellBenefitFreeDesc,
+        Icons.money_off,
+        Colors.green,
+      ),
+      _BenefitData(
+        l10n.sellBenefitReachTitle,
+        l10n.sellBenefitReachDesc,
+        Icons.people,
+        Colors.blue,
+      ),
+      _BenefitData(
+        l10n.sellBenefitSupportTitle,
+        l10n.sellBenefitSupportDesc,
+        Icons.support_agent,
+        Colors.orange,
+      ),
+      _BenefitData(
+        l10n.sellBenefitQuickTitle,
+        l10n.sellBenefitQuickDesc,
+        Icons.timer,
+        Colors.red,
+      ),
+    ];
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sell Property'),
+        title: Text(l10n.sellPropertyTitle),
         centerTitle: true,
         flexibleSpace: Container(
           decoration: const BoxDecoration(
@@ -59,16 +61,16 @@ class SellPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Sell Your Property Fast',
-                      style: TextStyle(
+                    Text(
+                      l10n.sellHeroTitle,
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'List your property and connect with serious buyers',
+                      l10n.sellHeroSubtitle,
                       style: TextStyle(color: Colors.grey[600], fontSize: 14),
                     ),
                     const SizedBox(height: 20),
@@ -77,7 +79,7 @@ class SellPage extends StatelessWidget {
                       child: ElevatedButton.icon(
                         onPressed: () => context.push('/post-property'),
                         icon: const Icon(Icons.add_circle),
-                        label: const Text('List Your Property'),
+                        label: Text(l10n.sellListProperty),
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
@@ -91,12 +93,12 @@ class SellPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Why Sell With Us',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.sellWhyUsTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            ..._benefits.map(
+            ...benefits.map(
               (b) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: GlassCard(
@@ -115,30 +117,30 @@ class SellPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Selling Process',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.sellProcessTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             _buildStep(
               '1',
-              'List Property',
-              'Upload details, photos, and set your price',
+              l10n.sellStepListTitle,
+              l10n.sellStepListDesc,
             ),
             _buildStep(
               '2',
-              'Get Verified',
-              'Our team verifies your property documents',
+              l10n.sellStepVerifyTitle,
+              l10n.sellStepVerifyDesc,
             ),
             _buildStep(
               '3',
-              'Connect With Buyers',
-              'Interested buyers contact you directly',
+              l10n.sellStepBuyersTitle,
+              l10n.sellStepBuyersDesc,
             ),
             _buildStep(
               '4',
-              'Close Deal',
-              'Complete sale with our legal support',
+              l10n.sellStepCloseTitle,
+              l10n.sellStepCloseDesc,
             ),
             const SizedBox(height: 24),
             SizedBox(
@@ -146,7 +148,7 @@ class SellPage extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => context.push('/post-property'),
                 icon: const Icon(Icons.arrow_forward),
-                label: const Text('Start Selling'),
+                label: Text(l10n.sellStartSelling),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(

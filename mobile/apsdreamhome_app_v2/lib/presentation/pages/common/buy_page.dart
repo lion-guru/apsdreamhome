@@ -1,65 +1,66 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../widgets/glass_card.dart';
 
 class BuyPage extends StatelessWidget {
   const BuyPage({super.key});
 
-  static const _steps = [
-    _StepData(
-      'Search',
-      Icons.search,
-      'Browse properties by location, budget, size, or type',
-    ),
-    _StepData(
-      'Visit',
-      Icons.visibility,
-      'Schedule site visits to shortlisted properties',
-    ),
-    _StepData(
-      'Select',
-      Icons.favorite_border,
-      'Choose your dream property and book online',
-    ),
-    _StepData(
-      'Own',
-      Icons.key,
-      'Complete registration and get your property papers',
-    ),
-  ];
-
-  static const _features = [
-    _FeatureData(
-      'Documented Properties',
-      'Land-chain documents reviewed before every booking',
-      Icons.verified,
-      Colors.green,
-    ),
-    _FeatureData(
-      'Transparent Pricing',
-      'No hidden charges. What you see is what you pay',
-      Icons.currency_rupee,
-      Colors.amber,
-    ),
-    _FeatureData(
-      'Legal Assistance',
-      'Complete legal support for registration and documentation',
-      Icons.gavel,
-      Colors.indigo,
-    ),
-    _FeatureData(
-      'Home Loan Help',
-      'Easy financing options with partner banks',
-      Icons.account_balance,
-      Colors.blue,
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final steps = [
+      _StepData(
+        l10n.buyStepSearch,
+        Icons.search,
+        l10n.buyStepSearchDesc,
+      ),
+      _StepData(
+        l10n.buyStepVisit,
+        Icons.visibility,
+        l10n.buyStepVisitDesc,
+      ),
+      _StepData(
+        l10n.buyStepSelect,
+        Icons.favorite_border,
+        l10n.buyStepSelectDesc,
+      ),
+      _StepData(
+        l10n.buyStepOwn,
+        Icons.key,
+        l10n.buyStepOwnDesc,
+      ),
+    ];
+    final features = [
+      _FeatureData(
+        l10n.buyFeatureDocsTitle,
+        l10n.buyFeatureDocsDesc,
+        Icons.verified,
+        Colors.green,
+      ),
+      _FeatureData(
+        l10n.buyFeaturePricingTitle,
+        l10n.buyFeaturePricingDesc,
+        Icons.currency_rupee,
+        Colors.amber,
+      ),
+      _FeatureData(
+        l10n.buyFeatureLegalTitle,
+        l10n.buyFeatureLegalDesc,
+        Icons.gavel,
+        Colors.indigo,
+      ),
+      _FeatureData(
+        l10n.buyFeatureLoanTitle,
+        l10n.buyFeatureLoanDesc,
+        Icons.account_balance,
+        Colors.blue,
+      ),
+    ];
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Buy Property'),
+        title: Text(l10n.buyPropertyTitle),
         centerTitle: true,
         flexibleSpace: Container(
           decoration: const BoxDecoration(
@@ -82,16 +83,16 @@ class BuyPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Find Your Dream Home',
-                      style: TextStyle(
+                    Text(
+                      l10n.buyHeroTitle,
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Properties across Gorakhpur, Lucknow and Purvanchal',
+                      l10n.buyHeroSubtitle,
                       style: TextStyle(color: Colors.grey[600], fontSize: 14),
                     ),
                     const SizedBox(height: 20),
@@ -100,7 +101,7 @@ class BuyPage extends StatelessWidget {
                       child: ElevatedButton.icon(
                         onPressed: () => context.push('/properties'),
                         icon: const Icon(Icons.search),
-                        label: const Text('Browse Properties'),
+                        label: Text(l10n.browseProperties),
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
@@ -114,12 +115,12 @@ class BuyPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'How It Works',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.toolLabel('How It Works'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            ..._steps.map(
+            ...steps.map(
               (s) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Row(
@@ -156,12 +157,12 @@ class BuyPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Why Buy With Us',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.buyWhyUsTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            ..._features.map(
+            ...features.map(
               (f) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: GlassCard(
@@ -185,7 +186,7 @@ class BuyPage extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => context.push('/properties'),
                 icon: const Icon(Icons.arrow_forward),
-                label: const Text('Start Your Search'),
+                label: Text(l10n.buyStartSearch),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(

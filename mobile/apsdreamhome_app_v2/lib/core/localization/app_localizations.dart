@@ -4240,6 +4240,128 @@ class AppLocalizations {
   String get vastuFaqColoniesQ => _t('vastuFaqColoniesQ');
   String get vastuFaqColoniesA => _t('vastuFaqColoniesA');
 
+  // Buy page
+  String get buyPropertyTitle => _t('buyPropertyTitle');
+  String get buyHeroTitle => _t('buyHeroTitle');
+  String get buyHeroSubtitle => _t('buyHeroSubtitle');
+  String get buyStepSearch => _t('buyStepSearch');
+  String get buyStepSearchDesc => _t('buyStepSearchDesc');
+  String get buyStepVisit => _t('buyStepVisit');
+  String get buyStepVisitDesc => _t('buyStepVisitDesc');
+  String get buyStepSelect => _t('buyStepSelect');
+  String get buyStepSelectDesc => _t('buyStepSelectDesc');
+  String get buyStepOwn => _t('buyStepOwn');
+  String get buyStepOwnDesc => _t('buyStepOwnDesc');
+  String get buyWhyUsTitle => _t('buyWhyUsTitle');
+  String get buyFeatureDocsTitle => _t('buyFeatureDocsTitle');
+  String get buyFeatureDocsDesc => _t('buyFeatureDocsDesc');
+  String get buyFeaturePricingTitle => _t('buyFeaturePricingTitle');
+  String get buyFeaturePricingDesc => _t('buyFeaturePricingDesc');
+  String get buyFeatureLegalTitle => _t('buyFeatureLegalTitle');
+  String get buyFeatureLegalDesc => _t('buyFeatureLegalDesc');
+  String get buyFeatureLoanTitle => _t('buyFeatureLoanTitle');
+  String get buyFeatureLoanDesc => _t('buyFeatureLoanDesc');
+  String get buyStartSearch => _t('buyStartSearch');
+
+  // Sell page
+  String get sellPropertyTitle => _t('sellPropertyTitle');
+  String get sellHeroTitle => _t('sellHeroTitle');
+  String get sellHeroSubtitle => _t('sellHeroSubtitle');
+  String get sellListProperty => _t('sellListProperty');
+  String get sellWhyUsTitle => _t('sellWhyUsTitle');
+  String get sellBenefitFreeTitle => _t('sellBenefitFreeTitle');
+  String get sellBenefitFreeDesc => _t('sellBenefitFreeDesc');
+  String get sellBenefitReachTitle => _t('sellBenefitReachTitle');
+  String get sellBenefitReachDesc => _t('sellBenefitReachDesc');
+  String get sellBenefitSupportTitle => _t('sellBenefitSupportTitle');
+  String get sellBenefitSupportDesc => _t('sellBenefitSupportDesc');
+  String get sellBenefitQuickTitle => _t('sellBenefitQuickTitle');
+  String get sellBenefitQuickDesc => _t('sellBenefitQuickDesc');
+  String get sellProcessTitle => _t('sellProcessTitle');
+  String get sellStepListTitle => _t('sellStepListTitle');
+  String get sellStepListDesc => _t('sellStepListDesc');
+  String get sellStepVerifyTitle => _t('sellStepVerifyTitle');
+  String get sellStepVerifyDesc => _t('sellStepVerifyDesc');
+  String get sellStepBuyersTitle => _t('sellStepBuyersTitle');
+  String get sellStepBuyersDesc => _t('sellStepBuyersDesc');
+  String get sellStepCloseTitle => _t('sellStepCloseTitle');
+  String get sellStepCloseDesc => _t('sellStepCloseDesc');
+  String get sellStartSelling => _t('sellStartSelling');
+
+  // Rent page
+  String get rentTitle => _t('rentTitle');
+  String get rentRefreshListings => _t('rentRefreshListings');
+  String get rentPostCta => _t('rentPostCta');
+  String get rentHeaderTitle => _t('rentHeaderTitle');
+  String get rentZeroBrokerage => _t('rentZeroBrokerage');
+  String get rentSearchHint => _t('rentSearchHint');
+  String get rentVoiceTooltip => _t('rentVoiceTooltip');
+  String get rentEmptyTitle => _t('rentEmptyTitle');
+  String get rentEmptyHint => _t('rentEmptyHint');
+  String get rentPostHome => _t('rentPostHome');
+  String rentPerMonth(String rent) =>
+      _t('rentPerMonth').replaceFirst('{r}', rent);
+  String get rentStandardArea => _t('rentStandardArea');
+  String get rentPropertyFallback => _t('rentPropertyFallback');
+  String get rentLocationFallback => _t('rentLocationFallback');
+  String get rentCallOwner => _t('rentCallOwner');
+  String get rentPostSheetTitle => _t('rentPostSheetTitle');
+  String get rentPostSheetSubtitle => _t('rentPostSheetSubtitle');
+  String get rentFieldTitleLabel => _t('rentFieldTitleLabel');
+  String get rentFieldTitleHint => _t('rentFieldTitleHint');
+  String get rentFieldPhoneLabel => _t('rentFieldPhoneLabel');
+  String get rentFieldPhoneHint => _t('rentFieldPhoneHint');
+  String get rentFieldRentLabel => _t('rentFieldRentLabel');
+  String get rentFieldLocationLabel => _t('rentFieldLocationLabel');
+  String get rentFieldLocationHint => _t('rentFieldLocationHint');
+  String get rentFieldTypeLabel => _t('rentFieldTypeLabel');
+  String get rentFieldFeaturesLabel => _t('rentFieldFeaturesLabel');
+  String get rentFieldFeaturesHint => _t('rentFieldFeaturesHint');
+  String get rentPublishCta => _t('rentPublishCta');
+  String get rentValidationFields => _t('rentValidationFields');
+  String get rentValidationRent => _t('rentValidationRent');
+  String get rentSubmitted => _t('rentSubmitted');
+  String get rentNotSaved => _t('rentNotSaved');
+  String rentPublishFailed(String e) =>
+      _t('rentPublishFailed').replaceFirst('{e}', e);
+
+  // Resell properties page
+  String get resellTitle => _t('resellTitle');
+  String get resellRefreshTooltip => _t('resellRefreshTooltip');
+  String get resellLoadFailed => _t('resellLoadFailed');
+  String resellLoadError(String e) =>
+      _t('resellLoadError').replaceFirst('{e}', e);
+  String get resellEmptyTitle => _t('resellEmptyTitle');
+  String get resellEmptyHint => _t('resellEmptyHint');
+  String get resellFeaturedBadge => _t('resellFeaturedBadge');
+  String areaSqft(String area) =>
+      _t('areaSqft').replaceFirst('{a}', area);
+
+  // Services directory page
+  String get svcSubtitle => _t('svcSubtitle');
+  String get svcSearchHint => _t('svcSearchHint');
+  String svcCategoriesTitle(int count) =>
+      _t('svcCategoriesTitle').replaceFirst('{n}', '$count');
+  String get svcFeaturedProviders => _t('svcFeaturedProviders');
+  String get svcJobsTitle => _t('svcJobsTitle');
+  String get svcNoCategories => _t('svcNoCategories');
+  String svcProvidersCount(String count) =>
+      _t('svcProvidersCount').replaceFirst('{n}', count);
+  String get svcNoFeatured => _t('svcNoFeatured');
+  String svcReviewCount(String rating, String count) => _t('svcReviewCount')
+      .replaceFirst('{r}', rating)
+      .replaceFirst('{n}', count);
+  String get svcNoJobs => _t('svcNoJobs');
+  String get svcViewAllJobsSnack => _t('svcViewAllJobsSnack');
+  String get svcViewAllJobs => _t('svcViewAllJobs');
+  String get svcListServiceTitle => _t('svcListServiceTitle');
+  String get svcListServiceSubtitle => _t('svcListServiceSubtitle');
+  String get svcListNow => _t('svcListNow');
+  String get svcListBusinessSnack => _t('svcListBusinessSnack');
+  String get svcNegotiable => _t('svcNegotiable');
+  String svcUpToSalary(String value) =>
+      _t('svcUpToSalary').replaceFirst('{v}', value);
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -8182,6 +8304,118 @@ class AppLocalizations {
       'vastuFaqColoniesQ': 'Do all your colonies follow Vastu?',
       'vastuFaqColoniesA':
           'We do not publish a Vastu certification for our colonies, so we cannot claim every colony follows Vastu. Plot facing and layout details are shown for each plot — ask our team about a specific colony or plot before booking.',
+      // Buy / sell / rent / resell / services directory pages
+      'buyPropertyTitle': 'Buy Property',
+      'buyHeroTitle': 'Find Your Dream Home',
+      'buyHeroSubtitle': 'Properties across Gorakhpur, Lucknow and Purvanchal',
+      'buyStepSearch': 'Search',
+      'buyStepSearchDesc': 'Browse properties by location, budget, size, or type',
+      'buyStepVisit': 'Visit',
+      'buyStepVisitDesc': 'Schedule site visits to shortlisted properties',
+      'buyStepSelect': 'Select',
+      'buyStepSelectDesc': 'Choose your dream property and book online',
+      'buyStepOwn': 'Own',
+      'buyStepOwnDesc': 'Complete registration and get your property papers',
+      'buyWhyUsTitle': 'Why Buy With Us',
+      'buyFeatureDocsTitle': 'Documented Properties',
+      'buyFeatureDocsDesc': 'Land-chain documents reviewed before every booking',
+      'buyFeaturePricingTitle': 'Transparent Pricing',
+      'buyFeaturePricingDesc': 'No hidden charges. What you see is what you pay',
+      'buyFeatureLegalTitle': 'Legal Assistance',
+      'buyFeatureLegalDesc':
+          'Complete legal support for registration and documentation',
+      'buyFeatureLoanTitle': 'Home Loan Help',
+      'buyFeatureLoanDesc': 'Easy financing options with partner banks',
+      'buyStartSearch': 'Start Your Search',
+      'sellPropertyTitle': 'Sell Property',
+      'sellHeroTitle': 'Sell Your Property Fast',
+      'sellHeroSubtitle': 'List your property and connect with serious buyers',
+      'sellListProperty': 'List Your Property',
+      'sellWhyUsTitle': 'Why Sell With Us',
+      'sellBenefitFreeTitle': 'Free Listing',
+      'sellBenefitFreeDesc': 'List your property for free with no hidden charges',
+      'sellBenefitReachTitle': 'Maximum Reach',
+      'sellBenefitReachDesc': 'Get your property seen by thousands of buyers',
+      'sellBenefitSupportTitle': 'Expert Support',
+      'sellBenefitSupportDesc': 'Dedicated relationship manager for your listing',
+      'sellBenefitQuickTitle': 'Quick Sale',
+      'sellBenefitQuickDesc':
+          'Average sale time reduced by 40% with our platform',
+      'sellProcessTitle': 'Selling Process',
+      'sellStepListTitle': 'List Property',
+      'sellStepListDesc': 'Upload details, photos, and set your price',
+      'sellStepVerifyTitle': 'Get Verified',
+      'sellStepVerifyDesc': 'Our team verifies your property documents',
+      'sellStepBuyersTitle': 'Connect With Buyers',
+      'sellStepBuyersDesc': 'Interested buyers contact you directly',
+      'sellStepCloseTitle': 'Close Deal',
+      'sellStepCloseDesc': 'Complete sale with our legal support',
+      'sellStartSelling': 'Start Selling',
+      'rentTitle': 'Rentals & Tenants (किराया का घर)',
+      'rentRefreshListings': 'Refresh listings',
+      'rentPostCta': 'Post Rental (मकान पोस्ट करें)',
+      'rentHeaderTitle': 'Gorakhpur Verified Rentals',
+      'rentZeroBrokerage': '0% Brokerage',
+      'rentSearchHint': 'Search by colony, road, or flat name...',
+      'rentVoiceTooltip': 'बोलकर खोजें (Hindi Voice Search)',
+      'rentEmptyTitle': 'No rentals matching your criteria',
+      'rentEmptyHint': 'Be the first landlord to post in this location!',
+      'rentPostHome': 'Post Rental Home',
+      'rentPerMonth': '{r} / mo',
+      'rentStandardArea': 'Standard Area',
+      'rentPropertyFallback': 'Rental Property',
+      'rentLocationFallback': 'Gorakhpur, UP',
+      'rentCallOwner': 'Call Owner',
+      'rentPostSheetTitle': 'Post Rental Home (किराया का घर)',
+      'rentPostSheetSubtitle':
+          'Free 2-minute landlord posting. Connect directly with tenants.',
+      'rentFieldTitleLabel': 'Property / Building Title *',
+      'rentFieldTitleHint': 'e.g. 2 BHK Ground Floor House',
+      'rentFieldPhoneLabel': 'Owner Phone Number *',
+      'rentFieldPhoneHint': '10-digit Mobile',
+      'rentFieldRentLabel': 'Monthly Rent (₹) *',
+      'rentFieldLocationLabel': 'Location / Landmark in Gorakhpur *',
+      'rentFieldLocationHint': 'e.g. Taramandal, Near Nauhar Lake',
+      'rentFieldTypeLabel': 'Type',
+      'rentFieldFeaturesLabel': 'Key Features / Restrictions',
+      'rentFieldFeaturesHint':
+          'e.g. For family only, 24h water, parking included',
+      'rentPublishCta': 'Publish Rental Listing (तुरंत पोस्ट करें)',
+      'rentValidationFields':
+          'Please enter property name, 10-digit phone and rent.',
+      'rentValidationRent': 'Please enter a valid monthly rent amount.',
+      'rentSubmitted':
+          'Listing submitted! Our team will review it before it goes live.',
+      'rentNotSaved': 'Listing was not saved. Please try again.',
+      'rentPublishFailed': 'Failed to publish listing: {e}',
+      'resellTitle': 'Resell Properties',
+      'resellRefreshTooltip': 'Refresh properties',
+      'resellLoadFailed': 'Failed to load properties',
+      'resellLoadError': 'Error loading properties: {e}',
+      'resellEmptyTitle': 'No Resell Properties Yet',
+      'resellEmptyHint': 'Be the first to list your property for resale!',
+      'resellFeaturedBadge': 'FEATURED',
+      'areaSqft': '{a} sqft',
+      'svcSubtitle':
+          'Find verified real estate professionals and services near you',
+      'svcSearchHint': 'Search for agents, lawyers, designers, contractors...',
+      'svcCategoriesTitle': 'Categories ({n})',
+      'svcFeaturedProviders': 'Featured Providers',
+      'svcJobsTitle': 'Jobs in Real Estate',
+      'svcNoCategories': 'No categories available',
+      'svcProvidersCount': '{n} providers',
+      'svcNoFeatured': 'No featured providers yet',
+      'svcReviewCount': '⭐ {r} ({n} reviews)',
+      'svcNoJobs': 'No jobs available yet',
+      'svcViewAllJobsSnack': 'View all jobs on our careers page',
+      'svcViewAllJobs': 'View All Jobs',
+      'svcListServiceTitle': 'List Your Service',
+      'svcListServiceSubtitle':
+          'Get discovered by thousands of property seekers',
+      'svcListNow': 'List Now',
+      'svcListBusinessSnack': 'List your business by contacting 9277121112',
+      'svcNegotiable': 'Negotiable',
+      'svcUpToSalary': 'Up to ₹{v}K/mo',
     },
     'hi': {
       'navHome': 'होम',
@@ -11897,6 +12131,115 @@ class AppLocalizations {
       'vastuFaqColoniesQ': 'क्या आपकी सभी कॉलोनियाँ Vastu का पालन करती हैं?',
       'vastuFaqColoniesA':
           'हम अपनी कॉलोनियों के लिए Vastu प्रमाणपत्र प्रकाशित नहीं करते, इसलिए हम यह दावा नहीं कर सकते कि हर कॉलोनी Vastu का पालन करती है। हर प्लॉट के लिए दिशा और लेआउट विवरण दिखाया जाता है — बुकिंग से पहले किसी विशेष कॉलोनी या प्लॉट के बारे में हमारी टीम से पूछें।',
+      // Buy / sell / rent / resell / services directory pages
+      'buyPropertyTitle': 'प्रॉपर्टी खरीदें',
+      'buyHeroTitle': 'अपना सपनों का घर खोजें',
+      'buyHeroSubtitle': 'गोरखपुर, लखनऊ और पूर्वांचल में प्रॉपर्टी',
+      'buyStepSearch': 'खोजें',
+      'buyStepSearchDesc': 'जगह, बजट, साइज़ या टाइप से प्रॉपर्टी देखें',
+      'buyStepVisit': 'विज़िट करें',
+      'buyStepVisitDesc': 'पसंद आई प्रॉपर्टी की साइट विज़िट तय करें',
+      'buyStepSelect': 'चुनें',
+      'buyStepSelectDesc': 'अपनी पसंद की प्रॉपर्टी चुनें और ऑनलाइन बुक करें',
+      'buyStepOwn': 'अपना बनाएँ',
+      'buyStepOwnDesc': 'रजिस्ट्री पूरी करें और प्रॉपर्टी के कागज़ात पाएँ',
+      'buyWhyUsTitle': 'हमसे क्यों खरीदें',
+      'buyFeatureDocsTitle': 'दस्तावेज़-सत्यापित प्रॉपर्टी',
+      'buyFeatureDocsDesc': 'हर बुकिंग से पहले ज़मीन की चेन के दस्तावेज़ जाँचे जाते हैं',
+      'buyFeaturePricingTitle': 'पारदर्शी कीमत',
+      'buyFeaturePricingDesc': 'कोई छिपा शुल्क नहीं। जो दिखे, वही चुकाएँ',
+      'buyFeatureLegalTitle': 'कानूनी सहायता',
+      'buyFeatureLegalDesc': 'रजिस्ट्री और दस्तावेज़ों के लिए पूरी कानूनी सहायता',
+      'buyFeatureLoanTitle': 'होम लोन सहायता',
+      'buyFeatureLoanDesc': 'पार्टनर बैंकों के साथ आसान फाइनेंसिंग विकल्प',
+      'buyStartSearch': 'अपनी खोज शुरू करें',
+      'sellPropertyTitle': 'प्रॉपर्टी बेचें',
+      'sellHeroTitle': 'अपनी प्रॉपर्टी जल्दी बेचें',
+      'sellHeroSubtitle': 'अपनी प्रॉपर्टी लिस्ट करें और गंभीर खरीदारों से जुड़ें',
+      'sellListProperty': 'अपनी प्रॉपर्टी लिस्ट करें',
+      'sellWhyUsTitle': 'हमसे क्यों बेचें',
+      'sellBenefitFreeTitle': 'मुफ़्त लिस्टिंग',
+      'sellBenefitFreeDesc':
+          'बिना किसी छिपे शुल्क के अपनी प्रॉपर्टी मुफ़्त लिस्ट करें',
+      'sellBenefitReachTitle': 'सबसे ज़्यादा पहुँच',
+      'sellBenefitReachDesc': 'हज़ारों खरीदारों तक अपनी प्रॉपर्टी दिखाएँ',
+      'sellBenefitSupportTitle': 'एक्सपर्ट सहायता',
+      'sellBenefitSupportDesc': 'आपकी लिस्टिंग के लिए समर्पित रिलेशनशिप मैनेजर',
+      'sellBenefitQuickTitle': 'तेज़ बिक्री',
+      'sellBenefitQuickDesc': 'हमारे प्लेटफ़ॉर्म से औसत बिक्री समय 40% कम',
+      'sellProcessTitle': 'बिक्री की प्रक्रिया',
+      'sellStepListTitle': 'प्रॉपर्टी लिस्ट करें',
+      'sellStepListDesc': 'विवरण, फ़ोटो अपलोड करें और कीमत तय करें',
+      'sellStepVerifyTitle': 'सत्यापित हों',
+      'sellStepVerifyDesc': 'हमारी टीम आपकी प्रॉपर्टी के दस्तावेज़ सत्यापित करती है',
+      'sellStepBuyersTitle': 'खरीदारों से जुड़ें',
+      'sellStepBuyersDesc': 'इच्छुक खरीदार सीधे आपसे संपर्क करते हैं',
+      'sellStepCloseTitle': 'डील पूरी करें',
+      'sellStepCloseDesc': 'हमारी कानूनी सहायता से बिक्री पूरी करें',
+      'sellStartSelling': 'बेचना शुरू करें',
+      'rentTitle': 'किराया और किरायेदार',
+      'rentRefreshListings': 'लिस्टिंग रीफ़्रेश करें',
+      'rentPostCta': 'मकान पोस्ट करें',
+      'rentHeaderTitle': 'गोरखपुर की सत्यापित रेंटल',
+      'rentZeroBrokerage': '0% ब्रोकरेज',
+      'rentSearchHint': 'कॉलोनी, रोड या फ्लैट के नाम से खोजें...',
+      'rentVoiceTooltip': 'बोलकर खोजें (हिंदी वॉइस सर्च)',
+      'rentEmptyTitle': 'आपकी शर्तों से मेल खाता कोई किराये का घर नहीं',
+      'rentEmptyHint': 'इस जगह पर पोस्ट करने वाले पहले मकान मालिक बनें!',
+      'rentPostHome': 'किराये का घर पोस्ट करें',
+      'rentPerMonth': '{r} / माह',
+      'rentStandardArea': 'स्टैंडर्ड एरिया',
+      'rentPropertyFallback': 'किराये की प्रॉपर्टी',
+      'rentLocationFallback': 'गोरखपुर, उत्तर प्रदेश',
+      'rentCallOwner': 'मालिक को कॉल करें',
+      'rentPostSheetTitle': 'किराये का घर पोस्ट करें',
+      'rentPostSheetSubtitle':
+          'मुफ़्त 2 मिनट की लिस्टिंग। सीधे किरायेदारों से जुड़ें।',
+      'rentFieldTitleLabel': 'प्रॉपर्टी / बिल्डिंग का नाम *',
+      'rentFieldTitleHint': 'जैसे: 2 BHK ग्राउंड फ्लोर का मकान',
+      'rentFieldPhoneLabel': 'मालिक का फ़ोन नंबर *',
+      'rentFieldPhoneHint': '10 अंकों का मोबाइल',
+      'rentFieldRentLabel': 'मासिक किराया (₹) *',
+      'rentFieldLocationLabel': 'गोरखपुर में लोकेशन / लैंडमार्क *',
+      'rentFieldLocationHint': 'जैसे: तारामंडल, नौहर झील के पास',
+      'rentFieldTypeLabel': 'टाइप',
+      'rentFieldFeaturesLabel': 'मुख्य सुविधाएँ / शर्तें',
+      'rentFieldFeaturesHint':
+          'जैसे: सिर्फ़ परिवार के लिए, 24 घंटे पानी, पार्किंग शामिल',
+      'rentPublishCta': 'किराये की लिस्टिंग पोस्ट करें',
+      'rentValidationFields':
+          'कृपया प्रॉपर्टी का नाम, 10 अंकों का फ़ोन और किराया भरें।',
+      'rentValidationRent': 'कृपया सही मासिक किराया राशि भरें।',
+      'rentSubmitted':
+          'लिस्टिंग सबमिट हो गई! हमारी टीम इसे लाइव करने से पहले जाँचेगी।',
+      'rentNotSaved': 'लिस्टिंग सेव नहीं हुई। कृपया दोबारा कोशिश करें।',
+      'rentPublishFailed': 'लिस्टिंग पब्लिश नहीं हो सकी: {e}',
+      'resellTitle': 'रीसेल प्रॉपर्टी',
+      'resellRefreshTooltip': 'प्रॉपर्टी रीफ़्रेश करें',
+      'resellLoadFailed': 'प्रॉपर्टी लोड नहीं हो सकीं',
+      'resellLoadError': 'प्रॉपर्टी लोड करने में गड़बड़ी: {e}',
+      'resellEmptyTitle': 'अभी कोई रीसेल प्रॉपर्टी नहीं',
+      'resellEmptyHint': 'अपनी प्रॉपर्टी रीसेल के लिए लिस्ट करने वाले पहले बनें!',
+      'resellFeaturedBadge': 'फ़ीचर्ड',
+      'areaSqft': '{a} वर्गफुट',
+      'svcSubtitle': 'अपने आस-पास सत्यापित रियल एस्टेट पेशेवर और सेवाएँ खोजें',
+      'svcSearchHint': 'एजेंट, वकील, डिज़ाइनर, ठेकेदार खोजें...',
+      'svcCategoriesTitle': 'श्रेणियाँ ({n})',
+      'svcFeaturedProviders': 'फ़ीचर्ड सर्विस प्रोवाइडर',
+      'svcJobsTitle': 'रियल एस्टेट में नौकरियाँ',
+      'svcNoCategories': 'अभी कोई श्रेणी उपलब्ध नहीं',
+      'svcProvidersCount': '{n} प्रोवाइडर',
+      'svcNoFeatured': 'अभी कोई फ़ीचर्ड प्रोवाइडर नहीं',
+      'svcReviewCount': '⭐ {r} ({n} रिव्यू)',
+      'svcNoJobs': 'अभी कोई नौकरी उपलब्ध नहीं',
+      'svcViewAllJobsSnack': 'सभी नौकरियाँ हमारे करियर पेज पर देखें',
+      'svcViewAllJobs': 'सभी नौकरियाँ देखें',
+      'svcListServiceTitle': 'अपनी सेवा लिस्ट करें',
+      'svcListServiceSubtitle': 'हज़ारों प्रॉपर्टी खोजने वालों तक पहुँचें',
+      'svcListNow': 'अभी लिस्ट करें',
+      'svcListBusinessSnack': '9277121112 पर संपर्क करके अपना बिज़नेस लिस्ट करें',
+      'svcNegotiable': 'बातचीत पर',
+      'svcUpToSalary': '₹{v}K/माह तक',
     },
   };
 }

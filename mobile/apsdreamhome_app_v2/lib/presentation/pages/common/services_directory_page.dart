@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
@@ -91,6 +92,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: MeshGradientBackground(
         child: SafeArea(
@@ -107,15 +109,15 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                       const SizedBox(height: 24),
                       _buildSearchBar(),
                       const SizedBox(height: 24),
-                      _buildSectionTitle('Categories (${_categories.length})'),
+                      _buildSectionTitle(l10n.svcCategoriesTitle(_categories.length)),
                       const SizedBox(height: 16),
                       _buildCategoriesGrid(),
                       const SizedBox(height: 24),
-                      _buildSectionTitle('Featured Providers'),
+                      _buildSectionTitle(l10n.svcFeaturedProviders),
                       const SizedBox(height: 16),
                       _buildFeaturedListings(),
                       const SizedBox(height: 24),
-                      _buildSectionTitle('Jobs in Real Estate'),
+                      _buildSectionTitle(l10n.svcJobsTitle),
                       const SizedBox(height: 12),
                       _buildJobsSection(context),
                       const SizedBox(height: 24),
@@ -130,12 +132,13 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         Align(
           alignment: Alignment.centerLeft,
           child: Tooltip(
-            message: 'Back',
+            message: l10n.back,
             child: GestureDetector(
               onTap: () => context.pop(),
               child: Container(
@@ -187,7 +190,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
             colors: [AppTheme.primaryColor, Color(0xFF6A1B9A)],
           ).createShader(bounds),
           child: Text(
-            'Services Directory',
+            l10n.toolLabel('Services Directory'),
             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w800,
@@ -196,7 +199,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Find verified real estate professionals and services near you',
+          l10n.svcSubtitle,
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
@@ -207,22 +210,23 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
   }
 
   Widget _buildSearchBar() {
-    return const GlassCard(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    final l10n = AppLocalizations.of(context);
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       opacity: 0.12,
       blur: 10,
       child: Row(
         children: [
-          Icon(
+          const Icon(
             Icons.search_rounded,
             color: AppTheme.textSecondaryLight,
             size: 22,
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Search for agents, lawyers, designers, contractors...',
-              style: TextStyle(
+              l10n.svcSearchHint,
+              style: const TextStyle(
                 color: AppTheme.textSecondaryLight,
                 fontSize: 14,
               ),
@@ -244,11 +248,12 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
   }
 
   Widget _buildCategoriesGrid() {
+    final l10n = AppLocalizations.of(context);
     if (_categories.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'No categories available',
-          style: TextStyle(color: AppTheme.textSecondaryLight),
+          l10n.svcNoCategories,
+          style: const TextStyle(color: AppTheme.textSecondaryLight),
         ),
       );
     }
@@ -306,7 +311,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
               Flexible(
                 flex: 1,
                 child: Text(
-                  '${cat['listing_count'] ?? 0} providers',
+                  l10n.svcProvidersCount('${cat['listing_count'] ?? 0}'),
                   style: const TextStyle(
                     color: AppTheme.textSecondaryLight,
                     fontSize: 10,
@@ -323,13 +328,14 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
   }
 
   Widget _buildFeaturedListings() {
+    final l10n = AppLocalizations.of(context);
     if (_featuredListings.isEmpty) {
-      return const SizedBox(
+      return SizedBox(
         height: 120,
         child: Center(
           child: Text(
-            'No featured providers yet',
-            style: TextStyle(color: AppTheme.textSecondaryLight),
+            l10n.svcNoFeatured,
+            style: const TextStyle(color: AppTheme.textSecondaryLight),
           ),
         ),
       );
@@ -399,7 +405,10 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  '⭐ ${(listing['rating'] ?? 0).toString()} (${listing['review_count'] ?? 0} reviews)',
+                  l10n.svcReviewCount(
+                    '${listing['rating'] ?? 0}',
+                    '${listing['review_count'] ?? 0}',
+                  ),
                   style: const TextStyle(
                     color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w700,
@@ -437,15 +446,16 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
   }
 
   Widget _buildJobsSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (_jobs.isEmpty) {
-      return const GlassCard(
-        padding: EdgeInsets.all(16),
+      return GlassCard(
+        padding: const EdgeInsets.all(16),
         opacity: 0.1,
         blur: 8,
         child: Center(
           child: Text(
-            'No jobs available yet',
-            style: TextStyle(color: AppTheme.textSecondaryLight),
+            l10n.svcNoJobs,
+            style: const TextStyle(color: AppTheme.textSecondaryLight),
           ),
         ),
       );
@@ -478,8 +488,8 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
             child: OutlinedButton(
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('View all jobs on our careers page'),
+                  SnackBar(
+                    content: Text(l10n.svcViewAllJobsSnack),
                     backgroundColor: AppTheme.primaryColor,
                   ),
                 );
@@ -491,9 +501,9 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text(
-                'View All Jobs',
-                style: TextStyle(fontWeight: FontWeight.w600),
+              child: Text(
+                l10n.svcViewAllJobs,
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -557,6 +567,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
   }
 
   Widget _buildCTASection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GlassCard(
       padding: const EdgeInsets.all(20),
       opacity: 0.15,
@@ -569,21 +580,21 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
             size: 28,
           ),
           const SizedBox(width: 14),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'List Your Service',
-                  style: TextStyle(
+                  l10n.svcListServiceTitle,
+                  style: const TextStyle(
                     color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
                   ),
                 ),
                 Text(
-                  'Get discovered by thousands of property seekers',
-                  style: TextStyle(
+                  l10n.svcListServiceSubtitle,
+                  style: const TextStyle(
                     color: AppTheme.textSecondaryLight,
                     fontSize: 12,
                   ),
@@ -596,9 +607,9 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
             child: ElevatedButton(
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text(
-                      'List your business by contacting 9277121112',
+                      l10n.svcListBusinessSnack,
                     ),
                     backgroundColor: AppTheme.successColor,
                   ),
@@ -611,9 +622,9 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text(
-                'List Now',
-                style: TextStyle(fontWeight: FontWeight.w600),
+              child: Text(
+                l10n.svcListNow,
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -669,13 +680,16 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
   }
 
   String _formatSalary(dynamic min, dynamic max) {
+    final l10n = AppLocalizations.current;
     final minVal = min is int ? min : int.tryParse('${min ?? 0}') ?? 0;
     final maxVal = max is int ? max : int.tryParse('${max ?? 0}') ?? 0;
-    if (minVal == 0 && maxVal == 0) return 'Negotiable';
+    if (minVal == 0 && maxVal == 0) return l10n.svcNegotiable;
     if (minVal > 0 && maxVal > 0) {
       return '₹${(minVal / 1000).toStringAsFixed(0)}K-${(maxVal / 1000).toStringAsFixed(0)}K/mo';
     }
-    if (maxVal > 0) return 'Up to ₹${(maxVal / 1000).toStringAsFixed(0)}K/mo';
+    if (maxVal > 0) {
+      return l10n.svcUpToSalary((maxVal / 1000).toStringAsFixed(0));
+    }
     return '₹${(minVal / 1000).toStringAsFixed(0)}K+/mo';
   }
 

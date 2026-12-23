@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/cache_service.dart';
 import '../../../core/services/voice_search_service.dart';
@@ -148,6 +149,7 @@ class _RentPageState extends State<RentPage> {
     String propType = 'flat';
     int bhk = 2;
     const String furnished = 'semi-furnished';
+    final l10n = AppLocalizations.of(context);
 
     showModalBottomSheet(
       context: context,
@@ -175,13 +177,13 @@ class _RentPageState extends State<RentPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Row(
+                        Row(
                           children: [
-                            Icon(Icons.add_home_work, color: Color(0xFF0B194C)),
-                            SizedBox(width: 8),
+                            const Icon(Icons.add_home_work, color: Color(0xFF0B194C)),
+                            const SizedBox(width: 8),
                             Text(
-                              'Post Rental Home (किराया का घर)',
-                              style: TextStyle(
+                              l10n.rentPostSheetTitle,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF0B194C),
@@ -195,17 +197,17 @@ class _RentPageState extends State<RentPage> {
                         ),
                       ],
                     ),
-                    const Text(
-                      'Free 2-minute landlord posting. Connect directly with tenants.',
-                      style: TextStyle(fontSize: 12, color: Colors.black54),
+                    Text(
+                      l10n.rentPostSheetSubtitle,
+                      style: const TextStyle(fontSize: 12, color: Colors.black54),
                     ),
                     const SizedBox(height: 16),
                     TextField(
                       controller: nameCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Property / Building Title *',
-                        hintText: 'e.g. 2 BHK Ground Floor House',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.rentFieldTitleLabel,
+                        hintText: l10n.rentFieldTitleHint,
+                        border: const OutlineInputBorder(),
                         isDense: true,
                       ),
                     ),
@@ -216,10 +218,10 @@ class _RentPageState extends State<RentPage> {
                           child: TextField(
                             controller: phoneCtrl,
                             keyboardType: TextInputType.phone,
-                            decoration: const InputDecoration(
-                              labelText: 'Owner Phone Number *',
-                              hintText: '10-digit Mobile',
-                              border: OutlineInputBorder(),
+                            decoration: InputDecoration(
+                              labelText: l10n.rentFieldPhoneLabel,
+                              hintText: l10n.rentFieldPhoneHint,
+                              border: const OutlineInputBorder(),
                               isDense: true,
                             ),
                           ),
@@ -229,10 +231,10 @@ class _RentPageState extends State<RentPage> {
                           child: TextField(
                             controller: rentCtrl,
                             keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Monthly Rent (₹) *',
+                            decoration: InputDecoration(
+                              labelText: l10n.rentFieldRentLabel,
                               hintText: '12000',
-                              border: OutlineInputBorder(),
+                              border: const OutlineInputBorder(),
                               isDense: true,
                             ),
                           ),
@@ -242,10 +244,10 @@ class _RentPageState extends State<RentPage> {
                     const SizedBox(height: 12),
                     TextField(
                       controller: locCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Location / Landmark in Gorakhpur *',
-                        hintText: 'e.g. Taramandal, Near Nauhar Lake',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.rentFieldLocationLabel,
+                        hintText: l10n.rentFieldLocationHint,
+                        border: const OutlineInputBorder(),
                         isDense: true,
                       ),
                     ),
@@ -256,15 +258,15 @@ class _RentPageState extends State<RentPage> {
                           child: DropdownButtonFormField<String>(
                             initialValue: propType,
                             isDense: true,
-                            decoration: const InputDecoration(
-                              labelText: 'Type',
-                              border: OutlineInputBorder(),
+                            decoration: InputDecoration(
+                              labelText: l10n.rentFieldTypeLabel,
+                              border: const OutlineInputBorder(),
                             ),
-                            items: const [
-                              DropdownMenuItem(value: 'flat', child: Text('Flat')),
-                              DropdownMenuItem(value: 'house', child: Text('House')),
-                              DropdownMenuItem(value: 'villa', child: Text('Villa')),
-                              DropdownMenuItem(value: 'shop', child: Text('Shop')),
+                            items: [
+                              DropdownMenuItem(value: 'flat', child: Text(l10n.typeFlat)),
+                              DropdownMenuItem(value: 'house', child: Text(l10n.typeHouse)),
+                              DropdownMenuItem(value: 'villa', child: Text(l10n.typeVilla)),
+                              DropdownMenuItem(value: 'shop', child: Text(l10n.typeShop)),
                             ],
                             onChanged: (v) => setSheetState(() => propType = v ?? 'flat'),
                           ),
@@ -293,10 +295,10 @@ class _RentPageState extends State<RentPage> {
                     TextField(
                       controller: descCtrl,
                       maxLines: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'Key Features / Restrictions',
-                        hintText: 'e.g. For family only, 24h water, parking included',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.rentFieldFeaturesLabel,
+                        hintText: l10n.rentFieldFeaturesHint,
+                        border: const OutlineInputBorder(),
                         isDense: true,
                       ),
                     ),
@@ -313,17 +315,17 @@ class _RentPageState extends State<RentPage> {
                           ),
                         ),
                         icon: const Icon(Icons.check_circle, color: Color(0xFFD4AF37)),
-                        label: const Text(
-                          'Publish Rental Listing (तुरंत पोस्ट करें)',
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                        label: Text(
+                          l10n.rentPublishCta,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         onPressed: () async {
                           if (nameCtrl.text.trim().isEmpty ||
                               phoneCtrl.text.trim().length < 10 ||
                               rentCtrl.text.trim().isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Please enter property name, 10-digit phone and rent.'),
+                              SnackBar(
+                                content: Text(l10n.rentValidationFields),
                                 backgroundColor: Colors.red,
                               ),
                             );
@@ -333,8 +335,8 @@ class _RentPageState extends State<RentPage> {
                           final rent = double.tryParse(rentCtrl.text.trim()) ?? 0;
                           if (rent <= 0) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Please enter a valid monthly rent amount.'),
+                              SnackBar(
+                                content: Text(l10n.rentValidationRent),
                                 backgroundColor: Colors.red,
                               ),
                             );
@@ -362,8 +364,8 @@ class _RentPageState extends State<RentPage> {
                             if (!context.mounted) return;
                             if (res['success'] == true) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Listing submitted! Our team will review it before it goes live.'),
+                                SnackBar(
+                                  content: Text(l10n.rentSubmitted),
                                   backgroundColor: Colors.green,
                                 ),
                               );
@@ -372,7 +374,7 @@ class _RentPageState extends State<RentPage> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(res['message']?.toString() ??
-                                      'Listing was not saved. Please try again.'),
+                                      l10n.rentNotSaved),
                                   backgroundColor: Colors.red,
                                 ),
                               );
@@ -381,7 +383,7 @@ class _RentPageState extends State<RentPage> {
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Failed to publish listing: $e'),
+                                content: Text(l10n.rentPublishFailed(e.toString())),
                                 backgroundColor: Colors.red,
                               ),
                             );
@@ -402,13 +404,14 @@ class _RentPageState extends State<RentPage> {
   @override
   Widget build(BuildContext context) {
     final filtered = _filteredRentals;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        title: const Text(
-          'Rentals & Tenants (किराया का घर)',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        title: Text(
+          l10n.rentTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         centerTitle: true,
         backgroundColor: const Color(0xFF0B194C),
@@ -417,7 +420,7 @@ class _RentPageState extends State<RentPage> {
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _fetchRentals,
-            tooltip: 'Refresh listings',
+            tooltip: l10n.rentRefreshListings,
           ),
         ],
       ),
@@ -425,9 +428,9 @@ class _RentPageState extends State<RentPage> {
         backgroundColor: const Color(0xFF0B194C),
         foregroundColor: const Color(0xFFD4AF37),
         icon: const Icon(Icons.add_home),
-        label: const Text(
-          'Post Rental (मकान पोस्ट करें)',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        label: Text(
+          l10n.rentPostCta,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         onPressed: _openPostRentalSheet,
       ),
@@ -449,9 +452,9 @@ class _RentPageState extends State<RentPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Gorakhpur Verified Rentals',
-                      style: TextStyle(
+                    Text(
+                      l10n.rentHeaderTitle,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
@@ -464,9 +467,9 @@ class _RentPageState extends State<RentPage> {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: const Color(0xFFD4AF37)),
                       ),
-                      child: const Text(
-                        '0% Brokerage',
-                        style: TextStyle(
+                      child: Text(
+                        l10n.rentZeroBrokerage,
+                        style: const TextStyle(
                           color: Color(0xFFD4AF37),
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -481,7 +484,7 @@ class _RentPageState extends State<RentPage> {
                   controller: _searchController,
                   style: const TextStyle(color: Colors.white, fontSize: 14),
                   decoration: InputDecoration(
-                    hintText: 'Search by colony, road, or flat name...',
+                    hintText: l10n.rentSearchHint,
                     hintStyle: const TextStyle(color: Colors.white54, fontSize: 13),
                     prefixIcon: const Icon(Icons.search, color: Color(0xFFD4AF37)),
                     suffixIcon: Row(
@@ -497,7 +500,7 @@ class _RentPageState extends State<RentPage> {
                           ),
                         IconButton(
                           icon: const Icon(Icons.mic, color: Color(0xFFD4AF37), size: 22),
-                          tooltip: 'बोलकर खोजें (Hindi Voice Search)',
+                          tooltip: l10n.rentVoiceTooltip,
                           onPressed: () {
                             VoiceSearchService().listen(
                               context: context,
@@ -534,7 +537,7 @@ class _RentPageState extends State<RentPage> {
                       return Padding(
                         padding: const EdgeInsets.only(right: 6),
                         child: ChoiceChip(
-                          label: Text(loc),
+                          label: Text(loc == 'All' ? l10n.filterAll : loc),
                           selected: isSelected,
                           selectedColor: const Color(0xFFD4AF37),
                           backgroundColor: Colors.white.withValues(alpha: 0.12),
@@ -561,7 +564,11 @@ class _RentPageState extends State<RentPage> {
                       return Padding(
                         padding: const EdgeInsets.only(right: 6),
                         child: FilterChip(
-                          label: Text(bhk),
+                          label: Text(
+                            bhk == 'All'
+                                ? l10n.filterAll
+                                : (bhk == 'Shop' ? l10n.typeShop : bhk),
+                          ),
                           selected: isSelected,
                           selectedColor: Colors.white,
                           backgroundColor: Colors.white.withValues(alpha: 0.1),
@@ -593,20 +600,20 @@ class _RentPageState extends State<RentPage> {
                           children: [
                             const Icon(Icons.home_work_outlined, size: 64, color: Colors.grey),
                             const SizedBox(height: 12),
-                            const Text(
-                              'No rentals matching your criteria',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            Text(
+                              l10n.rentEmptyTitle,
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                             ),
                             const SizedBox(height: 6),
-                            const Text(
-                              'Be the first landlord to post in this location!',
-                              style: TextStyle(color: Colors.grey, fontSize: 13),
+                            Text(
+                              l10n.rentEmptyHint,
+                              style: const TextStyle(color: Colors.grey, fontSize: 13),
                             ),
                             const SizedBox(height: 16),
                             ElevatedButton.icon(
                               onPressed: _openPostRentalSheet,
                               icon: const Icon(Icons.add_home),
-                              label: const Text('Post Rental Home'),
+                              label: Text(l10n.rentPostHome),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF0B194C),
                                 foregroundColor: Colors.white,
@@ -621,8 +628,12 @@ class _RentPageState extends State<RentPage> {
                         itemBuilder: (context, index) {
                           final item = filtered[index];
                           final rentStr = (item['formatted_rent']?.toString() ?? '?${item['monthly_rent']}');
-                          final area = item['area_sqft'] != null ? '${item['area_sqft']} sqft' : 'Standard Area';
-                          final bhkStr = (int.tryParse('${item['bedrooms']}') ?? 0) > 0 ? '${item['bedrooms']} BHK' : 'Commercial';
+                          final area = item['area_sqft'] != null
+                              ? l10n.areaSqft('${item['area_sqft']}')
+                              : l10n.rentStandardArea;
+                          final bhkStr = (int.tryParse('${item['bedrooms']}') ?? 0) > 0
+                              ? '${item['bedrooms']} BHK'
+                              : l10n.postPropTypeCommercial;
                           final furnishedStr = (item['furnished']?.toString() ?? 'unfurnished').toUpperCase();
                           final phone = (item['owner_phone']?.toString() ?? AppConstants.supportPhone);
                           final waLink = (item['whatsapp_link']?.toString() ?? 'https://wa.me/91$phone');
@@ -656,7 +667,7 @@ class _RentPageState extends State<RentPage> {
                                         ),
                                       ),
                                       Text(
-                                        '$rentStr / mo',
+                                        l10n.rentPerMonth(rentStr),
                                         style: const TextStyle(
                                           color: Color(0xFF0B194C),
                                           fontSize: 19,
@@ -668,7 +679,7 @@ class _RentPageState extends State<RentPage> {
                                   const SizedBox(height: 8),
                                   // Title
                                     Text(
-                                      (item['name']?.toString() ?? 'Rental Property'),
+                                      (item['name']?.toString() ?? l10n.rentPropertyFallback),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
@@ -683,7 +694,7 @@ class _RentPageState extends State<RentPage> {
                                       const SizedBox(width: 4),
                                       Expanded(
                                         child: Text(
-                                          (item['address']?.toString() ?? item['location']?.toString() ?? 'Gorakhpur, UP'),
+                                          (item['address']?.toString() ?? item['location']?.toString() ?? l10n.rentLocationFallback),
                                           style: const TextStyle(fontSize: 12, color: Colors.black54),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -754,9 +765,9 @@ class _RentPageState extends State<RentPage> {
                                             padding: const EdgeInsets.symmetric(vertical: 10),
                                           ),
                                           icon: const Icon(Icons.chat, size: 18),
-                                          label: const Text(
-                                            'WhatsApp',
-                                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                          label: Text(
+                                            l10n.whatsappLabel,
+                                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                                           ),
                                           onPressed: () => _launchContact(waLink),
                                         ),
@@ -771,9 +782,9 @@ class _RentPageState extends State<RentPage> {
                                             padding: const EdgeInsets.symmetric(vertical: 10),
                                           ),
                                           icon: const Icon(Icons.phone, size: 18, color: Color(0xFFD4AF37)),
-                                          label: const Text(
-                                            'Call Owner',
-                                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                          label: Text(
+                                            l10n.rentCallOwner,
+                                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                                           ),
                                           onPressed: () => _launchContact('tel:+91$phone'),
                                         ),

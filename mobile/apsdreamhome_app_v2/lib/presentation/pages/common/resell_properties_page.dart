@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
@@ -60,7 +61,8 @@ class _ResellPropertiesPageState extends ConsumerState<ResellPropertiesPage> {
           if (mounted) {
             setState(() {
               _loading = false;
-              _error = (data['message'] as String?) ?? 'Failed to load properties';
+              _error = (data['message'] as String?) ??
+                  AppLocalizations.current.resellLoadFailed;
             });
           }
         }
@@ -68,7 +70,7 @@ class _ResellPropertiesPageState extends ConsumerState<ResellPropertiesPage> {
         if (mounted) {
           setState(() {
             _loading = false;
-            _error = 'Failed to load properties';
+            _error = AppLocalizations.current.resellLoadFailed;
           });
         }
       }
@@ -76,7 +78,7 @@ class _ResellPropertiesPageState extends ConsumerState<ResellPropertiesPage> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = 'Error loading properties: ${e.toString()}';
+          _error = AppLocalizations.current.resellLoadError(e.toString());
         });
       }
     }
@@ -89,16 +91,17 @@ class _ResellPropertiesPageState extends ConsumerState<ResellPropertiesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Resell Properties'),
+        title: Text(l10n.resellTitle),
         centerTitle: true,
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
         actions: [
           IconButton(
-            tooltip: 'Refresh properties',
+            tooltip: l10n.resellRefreshTooltip,
             onPressed: _refresh,
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -145,7 +148,7 @@ const SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: _refresh,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry'),
+              label: Text(AppLocalizations.of(context).retry),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -158,6 +161,7 @@ const SizedBox(height: 16),
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -184,7 +188,7 @@ const SizedBox(height: 16),
             ),
             const SizedBox(height: 16),
             Text(
-              'No Resell Properties Yet',
+              l10n.resellEmptyTitle,
               style: AppTheme.headlineMedium.copyWith(
                 color: AppTheme.textPrimaryLight,
                 fontWeight: FontWeight.w700,
@@ -192,7 +196,7 @@ const SizedBox(height: 16),
             ),
             const SizedBox(height: 8),
             Text(
-              'Be the first to list your property for resale!',
+              l10n.resellEmptyHint,
               style: TextStyle(color: Colors.black.withValues(alpha: 0.6), fontSize: 14),
               textAlign: TextAlign.center,
             ),
@@ -200,7 +204,7 @@ const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: () => context.push('/resell-properties'),
               icon: const Icon(Icons.add_circle),
-              label: const Text('List Your Property'),
+              label: Text(l10n.sellListProperty),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -214,7 +218,8 @@ const SizedBox(height: 24),
   }
 
   Widget _buildPropertyCard(BuildContext context, Map<String, dynamic> property) {
-    final title = property['title']?.toString() ?? 'Untitled Property';
+    final l10n = AppLocalizations.of(context);
+    final title = property['title']?.toString() ?? l10n.untitledProperty;
     final location = property['location']?.toString() ?? property['city']?.toString() ?? '';
     final price = property['price']?.toString() ?? property['total_price']?.toString() ?? '';
     final area = property['area_sqft']?.toString() ?? property['plot_area']?.toString() ?? '';
@@ -271,9 +276,9 @@ const SizedBox(height: 24),
                               color: AppTheme.accentColor.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Text(
-                              'FEATURED',
-                              style: TextStyle(
+                            child: Text(
+                              l10n.resellFeaturedBadge,
+                              style: const TextStyle(
                                 color: AppTheme.accentColor,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 10,
@@ -318,7 +323,7 @@ const SizedBox(height: 24),
                           const Icon(Icons.square_foot, size: 12, color: Color(0xFF9E9E9E)),
                           const SizedBox(width: 4),
                           Text(
-                            '$area sqft',
+                            l10n.areaSqft(area),
                             style: TextStyle(color: Colors.black.withValues(alpha: 0.6), fontSize: 11),
                           ),
                           const SizedBox(width: 8),
@@ -361,7 +366,7 @@ const SizedBox(height: 24),
               TextButton.icon(
                 onPressed: () => _viewProperty(context, property),
                 icon: const Icon(Icons.visibility_rounded, size: 16),
-                label: const Text('View Details'),
+                label: Text(l10n.viewDetails),
                 style: TextButton.styleFrom(foregroundColor: AppTheme.primaryColor),
               ),
             ],
