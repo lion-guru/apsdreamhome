@@ -22,6 +22,8 @@ class RAGService
     public const MODEL_OPENROUTER = 'openrouter-text-embedding-3-small';
     /** Local Ollama embedding model (free forever, offline). 768 dims. */
     public const MODEL_OLLAMA = 'ollama-nomic-embed-text-v2-moe';
+    /** Any OpenAI-compatible /embeddings endpoint, configured from the DB/env. */
+    public const MODEL_CUSTOM = 'custom-openai-compatible';
 
     use \App\Traits\ServiceTenantTrait;
 
@@ -153,6 +155,7 @@ class RAGService
         try {
             $vec = match ($model) {
                 self::MODEL_OLLAMA => $this->ollamaEmbed('APS Dream Home RAG health probe'),
+                self::MODEL_CUSTOM => $this->customEmbed('APS Dream Home RAG health probe'),
                 self::MODEL_GEMINI => $this->geminiEmbed('APS Dream Home RAG health probe'),
                 self::MODEL_OPENROUTER => $this->openRouterEmbed('APS Dream Home RAG health probe'),
                 self::MODEL_HF => $this->hfEmbed('APS Dream Home RAG health probe'),
@@ -166,6 +169,7 @@ class RAGService
         }
         $verdict = match ($model) {
             self::MODEL_OLLAMA => $this->logGuards['ollama_err'] ?? 'unknown',
+            self::MODEL_CUSTOM => $this->logGuards['custom_err'] ?? 'unknown',
             self::MODEL_GEMINI => $this->logGuards['gemini_err'] ?? 'unknown',
             self::MODEL_OPENROUTER => $this->logGuards['openrouter_err'] ?? 'unknown',
             self::MODEL_HF => $this->logGuards['hf_err'] ?? 'unknown',
@@ -1105,13 +1109,15 @@ class RAGService
         // pennies) and HF (needs credits). An explicitly selected model is
         // honoured first. The dimension guard keeps providers from mixing
         // vectors of different dimensions into one index.
-        $order = [self::MODEL_OLLAMA, self::MODEL_GEMINI, self::MODEL_OPENROUTER, self::MODEL_HF];
+        $order = [self::MODEL_OLLAMA, self::MODEL_GEMINI, self::MODEL_OPENROUTER, self::MODEL_HF, self::MODEL_CUSTOM];
         if ($model === self::MODEL_HF) {
             $order = [self::MODEL_HF, self::MODEL_GEMINI, self::MODEL_OPENROUTER];
         } elseif ($model === self::MODEL_OPENROUTER) {
             $order = [self::MODEL_OPENROUTER, self::MODEL_GEMINI, self::MODEL_HF];
         } elseif ($model === self::MODEL_GEMINI) {
             $order = [self::MODEL_GEMINI, self::MODEL_OPENROUTER, self::MODEL_HF];
+        } elseif ($model === self::MODEL_CUSTOM) {
+            $order = [self::MODEL_CUSTOM, self::MODEL_GEMINI, self::MODEL_OPENROUTER, self::MODEL_HF];
         }
         if ($this->pinnedProvider !== null) {
             $order = [$this->pinnedProvider];
@@ -1139,6 +1145,9 @@ class RAGService
             } elseif ($candidate === self::MODEL_OPENROUTER) {
                 $vec = $this->openRouterEmbed($text);
                 $provider = 'openrouter';
+            } elseif ($candidate === self::MODEL_CUSTOM) {
+                $vec = $this->customEmbed($text);
+                $provider = 'custom';
             } else {
                 continue;
             }
@@ -1235,6 +1244,59 @@ class RAGService
         curl_close($ch);
         $available = $code === 200 && str_contains((string)$resp, 'nomic-embed-text-v2-moe');
         return $available;
+    }
+
+    /**
+     * Any OpenAI-compatible /embeddings endpoint (Cohere, Jina, Together,
+     * Mistral, Cloudflare, a local server, ...). Configure it from the DB/env -
+     * no code change needed:
+     *   ai_settings.settings (or env): rag_custom_embedding_url
+     *                                  rag_custom_embedding_model
+     *                                  rag_custom_embedding_key
+     * The dimension is unknown up front, so the vector-dimension guard in
+     * embed() accepts it only when it matches the stored index.
+     */
+    private function customEmbed(string $text): ?array
+    {
+        $s = $this->settings();
+        $url = $this->cfgValue($s, 'rag_custom_embedding_url', 'RAG_CUSTOM_EMBEDDING_URL');
+        $model = $this->cfgValue($s, 'rag_custom_embedding_model', 'RAG_CUSTOM_EMBEDDING_MODEL');
+        $key = $this->cfgValue($s, 'rag_custom_embedding_key', 'RAG_CUSTOM_EMBEDDING_KEY');
+
+        if ($url === '' || $model === '') {
+            $this->logGuards['custom_err'] = 'not configured';
+            return null;
+        }
+
+        $headers = ['Content-Type: application/json'];
+        if ($key !== '') {
+            $headers[] = 'Authorization: Bearer ' . $key;
+        }
+        $ch = curl_init(rtrim($url, '/') . '/embeddings');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode(['model' => $model, 'input' => mb_substr($text, 0, 8000)]),
+            CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 30,
+        ]);
+        $resp = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($code !== 200) {
+            $this->logGuards['custom_err'] = "HTTP {$code}";
+            $this->logOnce('custom_http_' . $code, 'RAGEmbeddingService: custom embedding HTTP ' . $code . ': ' . substr((string)$resp, 0, 160));
+            return null;
+        }
+        $data = json_decode((string)$resp, true);
+        $vec = $data['data'][0]['embedding'] ?? null;
+        if (!is_array($vec) || count($vec) < 32) {
+            $this->logGuards['custom_err'] = 'bad payload';
+            return null;
+        }
+        $this->logGuards['custom_err'] = null;
+        return array_map('floatval', $vec);
     }
 
     /** Ollama /api/embed - local, free, no key, 768-dim for nomic-embed-text-v2-moe. */
