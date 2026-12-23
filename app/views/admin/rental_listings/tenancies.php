@@ -100,7 +100,7 @@ $statusBadge = [
     <h6 class="mb-2">All tenancies (active first)</h6>
     <div class="card border-0 shadow-sm"><div class="table-responsive">
         <table class="table table-hover align-middle mb-0 aps-mcards">
-            <thead><tr><th scope="col">#</th><th scope="col">Listing</th><th scope="col">Tenant</th><th scope="col">Rent / Deposit</th><th scope="col">Dates</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+            <thead><tr><th scope="col">#</th><th scope="col">Listing</th><th scope="col">Tenant</th><th scope="col">Rent / Deposit</th><th scope="col">Dates</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col">Rent (<?= $esc($current_month ?? date('Y-m')) ?>)</th><th scope="col">Action</th></tr></thead>
             <tbody>
             <?php if (empty($rows)): ?>
                 <tr><td colspan="8" class="text-center text-muted py-3">No tenancies recorded yet.</td></tr>
@@ -125,6 +125,13 @@ $statusBadge = [
                     </td>
                     <td data-label="Owner"><?= $esc($r['owner_name'] ?? 'Owner') ?><?= !empty($r['owner_phone']) ? '<div class="small text-muted">' . $esc($r['owner_phone']) . '</div>' : '' ?></td>
                     <td data-label="Status"><span class="badge bg-<?= $statusBadge[$r['status'] ?? ''] ?? 'secondary' ?>"><?= $esc(ucwords(str_replace('_', ' ', (string) ($r['status'] ?? '')))) ?></span></td>
+                    <td data-label="Rent this month">
+                        <?php if (!empty($r['rent_recorded_this_month'])): ?>
+                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Recorded</span>
+                        <?php else: ?>
+                            <span class="badge bg-warning text-dark">Not recorded</span>
+                        <?php endif; ?>
+                    </td>
                     <td data-label="Action">
                         <?php if (in_array($r['status'] ?? '', ['active', 'notice'], true)): ?>
                             <form method="POST" action="<?= $esc($base) ?>/admin/rental-listings/tenancies/<?= (int) $r['id'] ?>/end" onsubmit="return confirm('End this tenancy?');">
@@ -137,7 +144,7 @@ $statusBadge = [
                     </td>
                 </tr>
                 <?php if (!empty($r['notes'])): ?>
-                    <tr><td colspan="8" class="bg-light small text-muted">Notes: <?= $esc($r['notes']) ?></td></tr>
+                    <tr><td colspan="9" class="bg-light small text-muted">Notes: <?= $esc($r['notes']) ?></td></tr>
                 <?php endif; ?>
             <?php endforeach; ?>
             </tbody>

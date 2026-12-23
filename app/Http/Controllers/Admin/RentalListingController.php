@@ -701,6 +701,24 @@ class RentalListingController extends AdminController
                 [$tid]
             ) ?: [];
 
+            // Is this month's rent recorded for each tenancy's listing?
+            $paidThisMonth = [];
+            $month = date('Y-m');
+            $payTidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $payParams = $tid > 1 ? [$month . '%', $month . '%', $tid] : [$month . '%', $month . '%'];
+            $paidRows = $this->db->fetchAll(
+                "SELECT DISTINCT listing_id FROM rental_payments
+                 WHERE (period_label LIKE ? OR paid_date LIKE ?){$payTidSql}",
+                $payParams
+            ) ?: [];
+            foreach ($paidRows as $paidRow) {
+                $paidThisMonth[(int) $paidRow['listing_id']] = true;
+            }
+            foreach ($rows as &$row) {
+                $row['rent_recorded_this_month'] = isset($paidThisMonth[(int) ($row['listing_id'] ?? 0)]);
+            }
+            unset($row);
+
             foreach ($rows as $row) {
                 $stats['total']++;
                 if (($row['status'] ?? '') === 'active') {
@@ -718,6 +736,7 @@ class RentalListingController extends AdminController
             'rows' => $rows,
             'approved_listings' => $approvedListings,
             'stats' => $stats,
+            'current_month' => date('Y-m'),
         ]);
     }
 
