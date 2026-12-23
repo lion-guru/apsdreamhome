@@ -822,6 +822,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                                   setModalState(() {
                                     _selectedStatus = selected ? status : 'all';
                                   });
+                                  if (!mounted) return;
                                   setState(() {
                                     _selectedStatus = selected ? status : 'all';
                                   });
@@ -853,6 +854,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                                   setModalState(() {
                                     _selectedSource = selected ? source : 'all';
                                   });
+                                  if (!mounted) return;
                                   setState(() {
                                     _selectedSource = selected ? source : 'all';
                                   });
@@ -886,6 +888,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                                         ? priority
                                         : 'all';
                                   });
+                                  if (!mounted) return;
                                   setState(() {
                                     _selectedPriority = selected
                                         ? priority
