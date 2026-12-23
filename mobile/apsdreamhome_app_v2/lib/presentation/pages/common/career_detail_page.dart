@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -66,7 +67,7 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
     final email = _emailCtrl.text.trim();
     final phone = _phoneCtrl.text.trim();
     if (name.isEmpty || email.isEmpty || phone.isEmpty) {
-      _showSnackBar('Name, email and phone are required');
+      _showSnackBar(AppLocalizations.of(context).careerValidationRequired);
       return;
     }
     setState(() => _isSubmitting = true);
@@ -90,12 +91,12 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
           _isSubmitting = false;
           _showForm = false;
         });
-        _showSnackBar('Application submitted successfully!');
+        _showSnackBar(AppLocalizations.of(context).careerSubmitSuccess);
       }
     } catch (_) {
       if (mounted) {
         setState(() => _isSubmitting = false);
-        _showSnackBar('Failed to submit application');
+        _showSnackBar(AppLocalizations.of(context).careerSubmitFailed);
       }
     }
   }
@@ -115,9 +116,10 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(_job?['title']?.toString() ?? 'Job Details'),
+        title: Text(_job?['title']?.toString() ?? l10n.careerDetailsFallback),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -127,7 +129,7 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
               child: CircularProgressIndicator(color: AppTheme.primaryColor),
             )
           : _job == null
-          ? const Center(child: Text('Job not found'))
+          ? Center(child: Text(l10n.careerJobNotFound))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -136,13 +138,13 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
                   _buildJobHeader(),
                   const SizedBox(height: 20),
                   _buildSection(
-                    'Description',
+                    l10n.descriptionLabel,
                     _job!['description']?.toString() ??
-                        'No description available',
+                        l10n.noDescriptionAvailable,
                   ),
                   const SizedBox(height: 16),
                   _buildSection(
-                    'Requirements',
+                    l10n.requirementsLabel,
                     _job!['requirements']?.toString() ?? '',
                   ),
                   if (_submitted)
@@ -157,7 +159,7 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
                         child: ElevatedButton.icon(
                           onPressed: () => setState(() => _showForm = true),
                           icon: const Icon(Icons.send_outlined),
-                          label: const Text('Apply Now'),
+                          label: Text(l10n.careerApplyNow),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.primaryColor,
                             foregroundColor: Colors.white,
@@ -252,7 +254,9 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
                 if (job['vacancies']?.toString().isNotEmpty == true)
                   _detailChip(
                     Icons.people_outline,
-                    '${job['vacancies']} Vacancies',
+                    AppLocalizations.of(
+                      context,
+                    ).careerVacancies('${job['vacancies']}'),
                   ),
               ],
             ),
@@ -306,6 +310,7 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
   }
 
   Widget _buildApplicationForm() {
+    final l10n = AppLocalizations.of(context);
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
@@ -317,43 +322,49 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.person_outline, color: AppTheme.primaryColor),
-                SizedBox(width: 8),
+                const Icon(Icons.person_outline, color: AppTheme.primaryColor),
+                const SizedBox(width: 8),
                 Text(
-                  'Apply for this Position',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  l10n.careerApplyForPosition,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
             const Divider(height: 20),
             TextField(
               controller: _nameCtrl,
-              decoration: _input('Full Name *', Icons.person_outline),
+              decoration: _input(l10n.fullNameLabel, Icons.person_outline),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _emailCtrl,
-              decoration: _input('Email *', Icons.email_outlined),
+              decoration: _input(l10n.emailRequiredLabel, Icons.email_outlined),
               keyboardType: TextInputType.emailAddress,
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _phoneCtrl,
-              decoration: _input('Phone *', Icons.phone_outlined),
+              decoration: _input(l10n.phoneRequiredLabel, Icons.phone_outlined),
               keyboardType: TextInputType.phone,
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _companyCtrl,
-              decoration: _input('Current Company', Icons.business_outlined),
+              decoration: _input(
+                l10n.careerCurrentCompany,
+                Icons.business_outlined,
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _expCtrl,
               decoration: _input(
-                'Years of Experience',
+                l10n.careerYearsExperience,
                 Icons.timeline_outlined,
               ),
               keyboardType: TextInputType.number,
@@ -362,7 +373,7 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
             TextField(
               controller: _coverCtrl,
               decoration: _input(
-                'Cover Letter (optional)',
+                l10n.careerCoverLetterOptional,
                 Icons.description_outlined,
               ),
               maxLines: 4,
@@ -379,7 +390,7 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text('Cancel'),
+                    child: Text(l10n.cancel),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -404,9 +415,11 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text(
-                            'Submit Application',
-                            style: TextStyle(fontWeight: FontWeight.w600),
+                        : Text(
+                            l10n.careerSubmitApplication,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                   ),
                 ),
@@ -426,29 +439,29 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(color: AppTheme.successColor.withValues(alpha: 0.3)),
       ),
-      child: const Padding(
-        padding: EdgeInsets.all(24),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            Icon(
+            const Icon(
               Icons.check_circle_outline,
               size: 48,
               color: AppTheme.successColor,
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             Text(
-              'Application Submitted!',
-              style: TextStyle(
+              AppLocalizations.of(context).careerApplicationSubmittedTitle,
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: AppTheme.successColor,
               ),
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
-              'We will review your application and get back to you.',
+              AppLocalizations.of(context).careerApplicationReviewNote,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey, fontSize: 14),
+              style: const TextStyle(color: Colors.grey, fontSize: 14),
             ),
           ],
         ),

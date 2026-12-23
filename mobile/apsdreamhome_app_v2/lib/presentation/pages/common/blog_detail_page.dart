@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -42,9 +43,10 @@ class _BlogDetailPageState extends ConsumerState<BlogDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Blog'),
+        title: Text(l10n.blogDetailTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -64,9 +66,9 @@ class _BlogDetailPageState extends ConsumerState<BlogDetailPage> {
                     color: Colors.grey.shade300,
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Blog post not found',
-                    style: TextStyle(fontSize: 16),
+                  Text(
+                    l10n.blogPostNotFound,
+                    style: const TextStyle(fontSize: 16),
                   ),
                 ],
               ),
@@ -161,7 +163,7 @@ class _BlogDetailPageState extends ConsumerState<BlogDetailPage> {
                             true) ...[
                           const SizedBox(height: 6),
                           Text(
-                            '${_post!['reading_time']} min read',
+                            l10n.blogMinRead('${_post!['reading_time']}'),
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.grey.shade400,
@@ -172,7 +174,7 @@ class _BlogDetailPageState extends ConsumerState<BlogDetailPage> {
                         Text(
                           _post!['content']?.toString() ??
                               _post!['body']?.toString() ??
-                              'No content available',
+                              l10n.blogNoContent,
                           style: TextStyle(
                             fontSize: 15,
                             color: Colors.grey.shade800,

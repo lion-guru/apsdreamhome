@@ -46,6 +46,12 @@ New pieces (see `docs/LOCALIZATION.md` for unrelated i18n notes):
 - `testing/customer_ownership_test.php` - 6/6
 - `testing/commission_split_test.php` - 7/7
 - Flutter suite: 468+ passing at the last run.
+- Accessibility baseline (`test/accessibility_pages_test.dart`): 157
+  representative pages checked against the Android tap-target and
+  labeled-tap-target guidelines.
+- Hindi localization: the whole customer surface plus the auth flow, the
+  associate and agent portals, employee self-service and the common pages
+  are migrated; en/hi maps are kept in parity (2920+ keys each).
 
 ## Open
 

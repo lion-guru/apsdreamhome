@@ -161,6 +161,7 @@ import 'package:apsdreamhome_app_v2/presentation/pages/common/career_detail_page
 import 'package:apsdreamhome_app_v2/presentation/pages/common/legal_document_detail_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/legal_document_preview_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/welcome_screen_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/buy_page.dart';
 
 /// Accessibility baseline for representative customer pages.
 /// These guidelines catch unlabeled tap targets and targets smaller than
@@ -736,6 +737,7 @@ void main() {
       const LegalDocumentPreviewPage(documentId: 1),
     ),
     ('WelcomeScreenPage', const WelcomeScreenPage()),
+    ('BuyPage', const BuyPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();

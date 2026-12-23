@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
@@ -81,12 +82,14 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
           final decoded = jsonDecode(response.body);
           if (decoded is Map<String, dynamic>) data = decoded;
         } catch (_) {}
+        final l10n = AppLocalizations.of(context);
         final ok = response.statusCode == 200 && data['success'] == true;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(ok
-                ? (data['message'] ?? 'Consultation request submitted!').toString()
-                : 'Failed to submit. Please call 9277121112 directly.'),
+                ? (data['message'] ?? l10n.interiorConsultationSubmitted)
+                    .toString()
+                : l10n.interiorSubmitFailedCall('9277121112')),
             backgroundColor: ok ? AppTheme.successColor : AppTheme.errorColor,
           ),
         );
@@ -103,8 +106,12 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
       if (mounted) {
         setState(() => _submitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to submit. Please call 9277121112 directly.'),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(
+                context,
+              ).interiorSubmitFailedCall('9277121112'),
+            ),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -150,6 +157,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
   }
 
   Widget _buildHero() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 40, 20, 30),
       child: Column(
@@ -157,7 +165,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
           Align(
             alignment: Alignment.centerLeft,
             child: IconButton(
-              tooltip: 'Back',
+              tooltip: l10n.back,
               onPressed: () => context.pop(),
               icon: Container(
                 padding: const EdgeInsets.all(8),
@@ -192,7 +200,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
               colors: [Colors.white, Color(0xFFE1BEE7)],
             ).createShader(bounds),
             child: Text(
-              'Interior Design Services',
+              l10n.interiorHeroTitle,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -203,7 +211,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Transform your space with award-winning designers — 200+ projects completed',
+            l10n.interiorHeroSubtitle,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white70),
             textAlign: TextAlign.center,
           ),
@@ -211,11 +219,11 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _statChip('200+', 'Projects'),
+              _statChip('200+', l10n.projectsLink),
               const SizedBox(width: 12),
-              _statChip('10+', 'Designers'),
+              _statChip('10+', l10n.interiorStatDesigners),
               const SizedBox(width: 12),
-              _statChip('98%', 'Satisfaction'),
+              _statChip('98%', l10n.interiorStatSatisfaction),
             ],
           ),
         ],
@@ -241,14 +249,15 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
   }
 
   Widget _buildServicesSection() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Design Services', style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+          Text(l10n.interiorDesignServices, style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          const Text('Comprehensive interior design solutions for every space', style: TextStyle(color: Colors.white70, fontSize: 14)),
+          Text(l10n.interiorDesignServicesHint, style: const TextStyle(color: Colors.white70, fontSize: 14)),
           const SizedBox(height: 20),
           GridView.builder(
             shrinkWrap: true,
@@ -291,7 +300,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      svc['title']?.toString() ?? 'Design Service',
+                      svc['title']?.toString() ?? l10n.interiorDesignServiceFallback,
                       style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 14),
                       textAlign: TextAlign.center,
                     ),
@@ -325,7 +334,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
                       ),
                     const SizedBox(height: 10),
                     Text(
-                      'Enquire Now →',
+                      l10n.interiorEnquireNow,
                       style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
                     ),
                   ],
@@ -339,14 +348,16 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
   }
 
   Widget _buildToolsSection() {
+    final l10n = AppLocalizations.of(context);
+    final tools = _designTools(l10n);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Free Design Tools', style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+          Text(l10n.interiorFreeTools, style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          const Text('Plan your space with our interactive calculators', style: TextStyle(color: Colors.white70, fontSize: 14)),
+          Text(l10n.interiorFreeToolsHint, style: const TextStyle(color: Colors.white70, fontSize: 14)),
           const SizedBox(height: 20),
           GridView.builder(
             shrinkWrap: true,
@@ -357,9 +368,9 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
               crossAxisSpacing: 14,
               mainAxisSpacing: 14,
             ),
-            itemCount: _designTools.length,
+            itemCount: tools.length,
             itemBuilder: (context, index) {
-              final tool = _designTools[index];
+              final tool = tools[index];
               return InkWell(
                   onTap: tool['onTap'] as void Function()?,
                   borderRadius: BorderRadius.circular(16),
@@ -405,14 +416,15 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
   Widget _buildPortfolioSection() {
     if (_portfolio.isEmpty) return const SizedBox.shrink();
 
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Our Portfolio', style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+          Text(l10n.interiorPortfolioTitle, style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          const Text('Recent interior design projects', style: TextStyle(color: Colors.white70, fontSize: 14)),
+          Text(l10n.interiorPortfolioSubtitle, style: const TextStyle(color: Colors.white70, fontSize: 14)),
           const SizedBox(height: 20),
           SizedBox(
             height: 240,
@@ -460,7 +472,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        item['title']?.toString() ?? 'Design Project',
+                                        item['title']?.toString() ?? l10n.interiorDesignProjectFallback,
                                         style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13),
                                       ),
                                       Text(
@@ -498,14 +510,15 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
   Widget _buildTestimonialsSection() {
     if (_testimonials.isEmpty) return const SizedBox.shrink();
 
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Client Testimonials', style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+          Text(l10n.interiorTestimonialsTitle, style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          const Text('What our clients say about us', style: TextStyle(color: Colors.white70, fontSize: 14)),
+          Text(l10n.interiorTestimonialsSubtitle, style: const TextStyle(color: Colors.white70, fontSize: 14)),
           const SizedBox(height: 20),
           GridView.builder(
             shrinkWrap: true,
@@ -551,7 +564,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                t['name']?.toString() ?? t['client_name']?.toString() ?? 'Client',
+                                t['name']?.toString() ?? t['client_name']?.toString() ?? l10n.interiorClientFallback,
                                 style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 11),
                               ),
                               Text(
@@ -574,6 +587,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
   }
 
   Widget _buildContactForm() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       child: GlassCard(
@@ -583,9 +597,9 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Free Design Consultation', style: AppTheme.titleLarge.copyWith(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700)),
+            Text(l10n.interiorConsultationTitle, style: AppTheme.titleLarge.copyWith(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            const Text('Book a free consultation with our expert designers', style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 13)),
+            Text(l10n.interiorConsultationSubtitle, style: const TextStyle(color: AppTheme.textSecondaryLight, fontSize: 13)),
             const SizedBox(height: 20),
             Form(
               key: _formKey,
@@ -596,19 +610,19 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
                       Expanded(
                         child: _buildField(
                           controller: _nameController,
-                          label: 'Full Name *',
+                          label: l10n.fullNameLabel,
                           icon: Icons.person_outline_rounded,
-                          validator: (v) => v?.trim().isEmpty == true ? 'Required' : null,
+                          validator: (v) => v?.trim().isEmpty == true ? l10n.requiredField : null,
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildField(
                           controller: _phoneController,
-                          label: 'Phone *',
+                          label: l10n.phoneRequiredLabel,
                           icon: Icons.phone_outlined,
                           keyboardType: TextInputType.phone,
-                          validator: (v) => v?.trim().isEmpty == true ? 'Required' : null,
+                          validator: (v) => v?.trim().isEmpty == true ? l10n.requiredField : null,
                         ),
                       ),
                     ],
@@ -619,7 +633,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
                       Expanded(
                         child: _buildField(
                           controller: _emailController,
-                          label: 'Email',
+                          label: l10n.fieldEmail,
                           icon: Icons.email_outlined,
                           keyboardType: TextInputType.emailAddress,
                         ),
@@ -628,13 +642,13 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
                       Expanded(
                         child: _buildDropdown(
                           value: _selectedPropertyType,
-                          label: 'Property Type *',
+                          label: l10n.interiorPropertyTypeLabel,
                           icon: Icons.home_outlined,
                           items: [
-                            {'value': 'apartment', 'label': 'Apartment'},
-                            {'value': 'house', 'label': 'House'},
-                            {'value': 'villa', 'label': 'Villa'},
-                            {'value': 'office', 'label': 'Office'},
+                            {'value': 'apartment', 'label': l10n.typeApartment},
+                            {'value': 'house', 'label': l10n.typeHouse},
+                            {'value': 'villa', 'label': l10n.typeVilla},
+                            {'value': 'office', 'label': l10n.typeOffice},
                           ],
                           onChanged: (v) => setState(() => _selectedPropertyType = v!),
                         ),
@@ -647,7 +661,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
                       Expanded(
                         child: _buildField(
                           controller: _areaController,
-                          label: 'Area (sq ft)',
+                          label: l10n.interiorAreaSqftLabel,
                           icon: Icons.square_foot_rounded,
                           keyboardType: TextInputType.number,
                         ),
@@ -656,14 +670,14 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
                       Expanded(
                         child: _buildDropdown(
                           value: _selectedBudget,
-                          label: 'Budget Range *',
+                          label: l10n.interiorBudgetRangeLabel,
                           icon: Icons.currency_rupee_rounded,
                           items: [
-                            {'value': '50000', 'label': 'Under ₹50,000'},
-                            {'value': '100000', 'label': '₹50,000 - ₹1,00,000'},
-                            {'value': '200000', 'label': '₹1,00,000 - ₹2,00,000'},
-                            {'value': '500000', 'label': '₹2,00,000 - ₹5,00,000'},
-                            {'value': '1000000', 'label': '₹5,00,000+'},
+                            {'value': '50000', 'label': l10n.budgetUnder50k},
+                            {'value': '100000', 'label': l10n.budget50kTo1L},
+                            {'value': '200000', 'label': l10n.budget1LTo2L},
+                            {'value': '500000', 'label': l10n.budget2LTo5L},
+                            {'value': '1000000', 'label': l10n.budgetAbove5L},
                           ],
                           onChanged: (v) => setState(() => _selectedBudget = v!),
                         ),
@@ -673,10 +687,10 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
                   const SizedBox(height: 14),
                   _buildField(
                     controller: _messageController,
-                    label: 'Requirements',
+                    label: l10n.requirementsLabel,
                     icon: Icons.description_outlined,
                     maxLines: 3,
-                    validator: (v) => v?.trim().isEmpty == true ? 'Required' : null,
+                    validator: (v) => v?.trim().isEmpty == true ? l10n.requiredField : null,
                   ),
                   const SizedBox(height: 20),
                   SizedBox(
@@ -692,12 +706,12 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
                       ),
                       child: _submitting
                           ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.primaryColor))
-                          : const Row(
+                          : Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.send_rounded, size: 20),
-                                SizedBox(width: 8),
-                                Text('Book Consultation', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                                const Icon(Icons.send_rounded, size: 20),
+                                const SizedBox(width: 8),
+                                Text(l10n.interiorBookConsultation, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                               ],
                             ),
                     ),
@@ -769,11 +783,13 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
         );
       }).toList(),
       onChanged: onChanged,
-      validator: (v) => v == null ? 'Required' : null,
+      validator: (v) =>
+          v == null ? AppLocalizations.of(context).requiredField : null,
     );
   }
 
   Widget _buildFooterCTA() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GlassCard(
@@ -785,15 +801,15 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
             Row(
               children: [
                 Expanded(
-                  child: _contactItem(Icons.phone_rounded, 'Call Us', '9277121112', () => _launchPhone()),
+                  child: _contactItem(Icons.phone_rounded, l10n.interiorCallUs, '9277121112', () => _launchPhone()),
                 ),
                 Container(width: 1, height: 40, color: Colors.black.withValues(alpha: 0.12)),
                 Expanded(
-                  child: _contactItem(Icons.chat_rounded, 'WhatsApp', '9277121112', () => _launchWhatsApp()),
+                  child: _contactItem(Icons.chat_rounded, l10n.whatsappLabel, '9277121112', () => _launchWhatsApp()),
                 ),
                 Container(width: 1, height: 40, color: Colors.black.withValues(alpha: 0.12)),
                 Expanded(
-                  child: _contactItem(Icons.location_on_rounded, 'Visit Us', 'Gorakhpur, UP', null),
+                  child: _contactItem(Icons.location_on_rounded, l10n.interiorVisitUs, 'Gorakhpur, UP', null),
                 ),
               ],
             ),
@@ -804,7 +820,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
               child: ElevatedButton.icon(
                 onPressed: () => _launchPhone(),
                 icon: const Icon(Icons.phone_rounded, size: 20),
-                label: const Text('Call Now', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                label: Text(l10n.interiorCallNow, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.warningColor,
                   foregroundColor: Colors.white,
@@ -846,6 +862,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
   }
 
   void _showPortfolioDetail(Map<String, dynamic> item) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -873,7 +890,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item['title']?.toString() ?? 'Project Details', style: AppTheme.titleLarge.copyWith(color: Colors.white)),
+                    Text(item['title']?.toString() ?? l10n.interiorProjectDetails, style: AppTheme.titleLarge.copyWith(color: Colors.white)),
                     const SizedBox(height: 8),
                     Text(item['category']?.toString() ?? '', style: const TextStyle(color: AppTheme.accentColor, fontSize: 13)),
                     const SizedBox(height: 16),
@@ -884,9 +901,9 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
                           : _portfolioPlaceholder(),
                     ),
                     const SizedBox(height: 16),
-                    Text('Project Details', style: AppTheme.titleMedium.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
+                    Text(l10n.interiorProjectDetails, style: AppTheme.titleMedium.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 12),
-                    Text(item['description']?.toString() ?? 'No description available', style: const TextStyle(color: Colors.white70, fontSize: 14, height: 1.5)),
+                    Text(item['description']?.toString() ?? l10n.noDescriptionAvailable, style: const TextStyle(color: Colors.white70, fontSize: 14, height: 1.5)),
                   ],
                 ),
               ),
@@ -910,12 +927,12 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
   }
 
 
-  static final _designTools = [
-    {'title': 'Cost Estimator', 'icon': Icons.calculate_rounded, 'color': const Color(0xFF6A1B9A), 'description': 'Estimate interior design costs instantly', 'onTap': null},
-    {'title': 'Room Planner', 'icon': Icons.straighten_rounded, 'color': const Color(0xFF4CAF50), 'description': 'Plan room layouts with dimensions', 'onTap': null},
-    {'title': 'Budget Planner', 'icon': Icons.pie_chart_rounded, 'color': const Color(0xFFFF6F00), 'description': 'Allocate budget across design categories', 'onTap': null},
-    {'title': 'Color Palette', 'icon': Icons.palette_rounded, 'color': const Color(0xFF2979FF), 'description': 'Generate color schemes by room & style', 'onTap': null},
-    {'title': 'Furniture Layout', 'icon': Icons.chair_rounded, 'color': const Color(0xFF4CAF50), 'description': 'Plan furniture placement for any room', 'onTap': null},
-    {'title': 'Material Selector', 'icon': Icons.format_paint_rounded, 'color': const Color(0xFFE91E63), 'description': 'Compare materials & finishes', 'onTap': null},
+  List<Map<String, Object?>> _designTools(AppLocalizations l10n) => [
+    {'title': l10n.interiorToolCostEstimator, 'icon': Icons.calculate_rounded, 'color': const Color(0xFF6A1B9A), 'description': l10n.interiorToolCostEstimatorDesc, 'onTap': null},
+    {'title': l10n.interiorToolRoomPlanner, 'icon': Icons.straighten_rounded, 'color': const Color(0xFF4CAF50), 'description': l10n.interiorToolRoomPlannerDesc, 'onTap': null},
+    {'title': l10n.interiorToolBudgetPlanner, 'icon': Icons.pie_chart_rounded, 'color': const Color(0xFFFF6F00), 'description': l10n.interiorToolBudgetPlannerDesc, 'onTap': null},
+    {'title': l10n.interiorToolColorPalette, 'icon': Icons.palette_rounded, 'color': const Color(0xFF2979FF), 'description': l10n.interiorToolColorPaletteDesc, 'onTap': null},
+    {'title': l10n.interiorToolFurnitureLayout, 'icon': Icons.chair_rounded, 'color': const Color(0xFF4CAF50), 'description': l10n.interiorToolFurnitureLayoutDesc, 'onTap': null},
+    {'title': l10n.interiorToolMaterialSelector, 'icon': Icons.format_paint_rounded, 'color': const Color(0xFFE91E63), 'description': l10n.interiorToolMaterialSelectorDesc, 'onTap': null},
   ];
 }

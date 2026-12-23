@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -54,7 +55,7 @@ class _ColonyHealthPageState extends State<ColonyHealthPage>
         });
       } else {
         setState(() {
-          _error = 'Failed to load health data';
+          _error = AppLocalizations.current.colonyHealthLoadFailed;
           _isLoading = false;
         });
       }
@@ -110,12 +111,13 @@ class _ColonyHealthPageState extends State<ColonyHealthPage>
   }
 
   Widget _buildAppBar() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Back',
+            tooltip: l10n.back,
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(
               Icons.arrow_back_ios,
@@ -123,10 +125,10 @@ class _ColonyHealthPageState extends State<ColonyHealthPage>
               size: 20,
             ),
           ),
-          const Expanded(
+          Expanded(
             child: Text(
-              'Colony Health',
-              style: TextStyle(
+              l10n.colonyHealthTitle,
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -134,7 +136,7 @@ class _ColonyHealthPageState extends State<ColonyHealthPage>
             ),
           ),
           IconButton(
-            tooltip: 'Refresh colony health',
+            tooltip: l10n.colonyHealthRefresh,
             onPressed: _fetchHealth,
             icon: const Icon(
               Icons.refresh,
@@ -171,7 +173,10 @@ class _ColonyHealthPageState extends State<ColonyHealthPage>
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.accentColor,
               ),
-              child: const Text('Retry', style: TextStyle(color: Colors.black)),
+              child: Text(
+                AppLocalizations.of(context).retry,
+                style: const TextStyle(color: Colors.black),
+              ),
             ),
           ],
         ),
@@ -180,19 +185,19 @@ class _ColonyHealthPageState extends State<ColonyHealthPage>
   }
 
   Widget _buildEmpty() {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          const Icon(
             Icons.health_and_safety_outlined,
             color: Colors.white24,
             size: 64,
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           Text(
-            'No colony data available',
-            style: TextStyle(color: Colors.white54, fontSize: 16),
+            AppLocalizations.of(context).colonyHealthNoData,
+            style: const TextStyle(color: Colors.white54, fontSize: 16),
           ),
         ],
       ),
@@ -224,9 +229,9 @@ class _ColonyHealthPageState extends State<ColonyHealthPage>
           const SizedBox(height: 20),
 
           // Section header
-          const Text(
-            'All Colonies',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).colonyHealthAllColonies,
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -316,9 +321,9 @@ class _ColonyHealthPageState extends State<ColonyHealthPage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Portfolio Health',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.of(context).colonyHealthPortfolioHealth,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -326,7 +331,9 @@ class _ColonyHealthPageState extends State<ColonyHealthPage>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${_colonies.length} colonies tracked',
+                  AppLocalizations.of(
+                    context,
+                  ).colonyHealthTrackedCount(_colonies.length),
                   style: const TextStyle(color: Colors.white54, fontSize: 13),
                 ),
                 const SizedBox(height: 8),
@@ -463,7 +470,9 @@ class _ColonyHealthPageState extends State<ColonyHealthPage>
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            '$riskCount risk${riskCount > 1 ? 's' : ''} — $topRisk',
+                            AppLocalizations.of(
+                              context,
+                            ).colonyHealthRiskLine(riskCount, topRisk),
                             style: const TextStyle(
                               color: AppTheme.warningColor,
                               fontSize: 11,
@@ -474,17 +483,17 @@ class _ColonyHealthPageState extends State<ColonyHealthPage>
                       ],
                     )
                   else
-                    const Row(
+                    Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.check_circle_outline,
                           size: 14,
                           color: AppTheme.successColor,
                         ),
-                        SizedBox(width: 4),
+                        const SizedBox(width: 4),
                         Text(
-                          'No risks detected',
-                          style: TextStyle(
+                          AppLocalizations.of(context).colonyHealthNoRisks,
+                          style: const TextStyle(
                             color: AppTheme.successColor,
                             fontSize: 11,
                           ),

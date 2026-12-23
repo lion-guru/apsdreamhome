@@ -3876,6 +3876,119 @@ class AppLocalizations {
   String get twoFactorViewBackupCodes => _t('twoFactorViewBackupCodes');
   String get twoFactorDisableButton => _t('twoFactorDisableButton');
 
+  // Blog detail page
+  String get blogDetailTitle => _t('blogDetailTitle');
+  String get blogPostNotFound => _t('blogPostNotFound');
+  String get blogNoContent => _t('blogNoContent');
+
+  // Career detail page
+  String get careerDetailsFallback => _t('careerDetailsFallback');
+  String get careerJobNotFound => _t('careerJobNotFound');
+  String get requirementsLabel => _t('requirementsLabel');
+  String get careerApplyNow => _t('careerApplyNow');
+  String get careerApplyForPosition => _t('careerApplyForPosition');
+  String get emailRequiredLabel => _t('emailRequiredLabel');
+  String get phoneRequiredLabel => _t('phoneRequiredLabel');
+  String get careerCurrentCompany => _t('careerCurrentCompany');
+  String get careerYearsExperience => _t('careerYearsExperience');
+  String get careerCoverLetterOptional => _t('careerCoverLetterOptional');
+  String get careerSubmitApplication => _t('careerSubmitApplication');
+  String get careerApplicationSubmittedTitle =>
+      _t('careerApplicationSubmittedTitle');
+  String get careerApplicationReviewNote => _t('careerApplicationReviewNote');
+  String get careerValidationRequired => _t('careerValidationRequired');
+  String get careerSubmitSuccess => _t('careerSubmitSuccess');
+  String get careerSubmitFailed => _t('careerSubmitFailed');
+  String careerVacancies(String n) =>
+      _t('careerVacancies').replaceFirst('{n}', n);
+
+  // Colony health page
+  String get colonyHealthTitle => _t('colonyHealthTitle');
+  String get colonyHealthRefresh => _t('colonyHealthRefresh');
+  String get colonyHealthNoData => _t('colonyHealthNoData');
+  String get colonyHealthLoadFailed => _t('colonyHealthLoadFailed');
+  String get colonyHealthAllColonies => _t('colonyHealthAllColonies');
+  String get colonyHealthPortfolioHealth => _t('colonyHealthPortfolioHealth');
+  String colonyHealthTrackedCount(int count) =>
+      _t('colonyHealthTrackedCount').replaceFirst('{n}', '$count');
+  String colonyHealthRiskLine(int count, String topRisk) => _t(
+    count > 1 ? 'colonyHealthRiskLineMany' : 'colonyHealthRiskLineOne',
+  ).replaceFirst('{n}', '$count').replaceFirst('{r}', topRisk);
+  String get colonyHealthNoRisks => _t('colonyHealthNoRisks');
+
+  // Interior design page
+  String get interiorHeroTitle => _t('interiorHeroTitle');
+  String get interiorHeroSubtitle => _t('interiorHeroSubtitle');
+  String get interiorStatDesigners => _t('interiorStatDesigners');
+  String get interiorStatSatisfaction => _t('interiorStatSatisfaction');
+  String get interiorDesignServices => _t('interiorDesignServices');
+  String get interiorDesignServicesHint => _t('interiorDesignServicesHint');
+  String get interiorDesignServiceFallback =>
+      _t('interiorDesignServiceFallback');
+  String get interiorEnquireNow => _t('interiorEnquireNow');
+  String get interiorFreeTools => _t('interiorFreeTools');
+  String get interiorFreeToolsHint => _t('interiorFreeToolsHint');
+  String get interiorToolCostEstimator => _t('interiorToolCostEstimator');
+  String get interiorToolCostEstimatorDesc =>
+      _t('interiorToolCostEstimatorDesc');
+  String get interiorToolRoomPlanner => _t('interiorToolRoomPlanner');
+  String get interiorToolRoomPlannerDesc => _t('interiorToolRoomPlannerDesc');
+  String get interiorToolBudgetPlanner => _t('interiorToolBudgetPlanner');
+  String get interiorToolBudgetPlannerDesc =>
+      _t('interiorToolBudgetPlannerDesc');
+  String get interiorToolColorPalette => _t('interiorToolColorPalette');
+  String get interiorToolColorPaletteDesc =>
+      _t('interiorToolColorPaletteDesc');
+  String get interiorToolFurnitureLayout => _t('interiorToolFurnitureLayout');
+  String get interiorToolFurnitureLayoutDesc =>
+      _t('interiorToolFurnitureLayoutDesc');
+  String get interiorToolMaterialSelector =>
+      _t('interiorToolMaterialSelector');
+  String get interiorToolMaterialSelectorDesc =>
+      _t('interiorToolMaterialSelectorDesc');
+  String get interiorPortfolioTitle => _t('interiorPortfolioTitle');
+  String get interiorPortfolioSubtitle => _t('interiorPortfolioSubtitle');
+  String get interiorDesignProjectFallback =>
+      _t('interiorDesignProjectFallback');
+  String get interiorTestimonialsTitle => _t('interiorTestimonialsTitle');
+  String get interiorTestimonialsSubtitle =>
+      _t('interiorTestimonialsSubtitle');
+  String get interiorClientFallback => _t('interiorClientFallback');
+  String get interiorConsultationTitle => _t('interiorConsultationTitle');
+  String get interiorConsultationSubtitle =>
+      _t('interiorConsultationSubtitle');
+  String get interiorPropertyTypeLabel => _t('interiorPropertyTypeLabel');
+  String get interiorAreaSqftLabel => _t('interiorAreaSqftLabel');
+  String get interiorBudgetRangeLabel => _t('interiorBudgetRangeLabel');
+  String get interiorBookConsultation => _t('interiorBookConsultation');
+  String get typeApartment => _t('typeApartment');
+  String get typeVilla => _t('typeVilla');
+  String get typeOffice => _t('typeOffice');
+  String get budgetUnder50k => _t('budgetUnder50k');
+  String get budget50kTo1L => _t('budget50kTo1L');
+  String get budget1LTo2L => _t('budget1LTo2L');
+  String get budget2LTo5L => _t('budget2LTo5L');
+  String get budgetAbove5L => _t('budgetAbove5L');
+  String get interiorCallUs => _t('interiorCallUs');
+  String get interiorVisitUs => _t('interiorVisitUs');
+  String get interiorCallNow => _t('interiorCallNow');
+  String get interiorProjectDetails => _t('interiorProjectDetails');
+  String get interiorConsultationSubmitted =>
+      _t('interiorConsultationSubmitted');
+  String interiorSubmitFailedCall(String phone) =>
+      _t('interiorSubmitFailedCall').replaceFirst('{p}', phone);
+
+  // Leaderboard page
+  String get leaderboardMetricSales => _t('leaderboardMetricSales');
+  String get leaderboardMetricTeam => _t('leaderboardMetricTeam');
+  String get leaderboardEmpty => _t('leaderboardEmpty');
+  String get leaderboardMemberFallback => _t('leaderboardMemberFallback');
+  String leaderboardTeamSize(String n) =>
+      _t('leaderboardTeamSize').replaceFirst('{n}', n);
+  String leaderboardSales(String amount) =>
+      _t('leaderboardSales').replaceFirst('{amt}', amount);
+  String get leaderboardLoadFailed => _t('leaderboardLoadFailed');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -7331,6 +7444,106 @@ class AppLocalizations {
       'twoFactorEnableAction': 'Enable 2FA',
       'twoFactorViewBackupCodes': 'Backup codes dekhein',
       'twoFactorDisableButton': 'Disable 2FA',
+      // Blog detail page
+      'blogDetailTitle': 'Blog',
+      'blogPostNotFound': 'Blog post not found',
+      'blogNoContent': 'No content available',
+      // Career detail page
+      'careerDetailsFallback': 'Job Details',
+      'careerJobNotFound': 'Job not found',
+      'requirementsLabel': 'Requirements',
+      'careerApplyNow': 'Apply Now',
+      'careerApplyForPosition': 'Apply for this Position',
+      'emailRequiredLabel': 'Email *',
+      'phoneRequiredLabel': 'Phone *',
+      'careerCurrentCompany': 'Current Company',
+      'careerYearsExperience': 'Years of Experience',
+      'careerCoverLetterOptional': 'Cover Letter (optional)',
+      'careerSubmitApplication': 'Submit Application',
+      'careerApplicationSubmittedTitle': 'Application Submitted!',
+      'careerApplicationReviewNote':
+          'We will review your application and get back to you.',
+      'careerValidationRequired': 'Name, email and phone are required',
+      'careerSubmitSuccess': 'Application submitted successfully!',
+      'careerSubmitFailed': 'Failed to submit application',
+      'careerVacancies': '{n} Vacancies',
+      // Colony health page
+      'colonyHealthTitle': 'Colony Health',
+      'colonyHealthRefresh': 'Refresh colony health',
+      'colonyHealthNoData': 'No colony data available',
+      'colonyHealthLoadFailed': 'Failed to load health data',
+      'colonyHealthAllColonies': 'All Colonies',
+      'colonyHealthPortfolioHealth': 'Portfolio Health',
+      'colonyHealthTrackedCount': '{n} colonies tracked',
+      'colonyHealthRiskLineOne': '{n} risk — {r}',
+      'colonyHealthRiskLineMany': '{n} risks — {r}',
+      'colonyHealthNoRisks': 'No risks detected',
+      // Interior design page
+      'interiorHeroTitle': 'Interior Design Services',
+      'interiorHeroSubtitle':
+          'Transform your space with award-winning designers — 200+ projects completed',
+      'interiorStatDesigners': 'Designers',
+      'interiorStatSatisfaction': 'Satisfaction',
+      'interiorDesignServices': 'Design Services',
+      'interiorDesignServicesHint':
+          'Comprehensive interior design solutions for every space',
+      'interiorDesignServiceFallback': 'Design Service',
+      'interiorEnquireNow': 'Enquire Now →',
+      'interiorFreeTools': 'Free Design Tools',
+      'interiorFreeToolsHint':
+          'Plan your space with our interactive calculators',
+      'interiorToolCostEstimator': 'Cost Estimator',
+      'interiorToolCostEstimatorDesc':
+          'Estimate interior design costs instantly',
+      'interiorToolRoomPlanner': 'Room Planner',
+      'interiorToolRoomPlannerDesc': 'Plan room layouts with dimensions',
+      'interiorToolBudgetPlanner': 'Budget Planner',
+      'interiorToolBudgetPlannerDesc':
+          'Allocate budget across design categories',
+      'interiorToolColorPalette': 'Color Palette',
+      'interiorToolColorPaletteDesc':
+          'Generate color schemes by room & style',
+      'interiorToolFurnitureLayout': 'Furniture Layout',
+      'interiorToolFurnitureLayoutDesc':
+          'Plan furniture placement for any room',
+      'interiorToolMaterialSelector': 'Material Selector',
+      'interiorToolMaterialSelectorDesc': 'Compare materials & finishes',
+      'interiorPortfolioTitle': 'Our Portfolio',
+      'interiorPortfolioSubtitle': 'Recent interior design projects',
+      'interiorDesignProjectFallback': 'Design Project',
+      'interiorTestimonialsTitle': 'Client Testimonials',
+      'interiorTestimonialsSubtitle': 'What our clients say about us',
+      'interiorClientFallback': 'Client',
+      'interiorConsultationTitle': 'Free Design Consultation',
+      'interiorConsultationSubtitle':
+          'Book a free consultation with our expert designers',
+      'interiorPropertyTypeLabel': 'Property Type *',
+      'interiorAreaSqftLabel': 'Area (sq ft)',
+      'interiorBudgetRangeLabel': 'Budget Range *',
+      'interiorBookConsultation': 'Book Consultation',
+      'typeApartment': 'Apartment',
+      'typeVilla': 'Villa',
+      'typeOffice': 'Office',
+      'budgetUnder50k': 'Under ₹50,000',
+      'budget50kTo1L': '₹50,000 - ₹1,00,000',
+      'budget1LTo2L': '₹1,00,000 - ₹2,00,000',
+      'budget2LTo5L': '₹2,00,000 - ₹5,00,000',
+      'budgetAbove5L': '₹5,00,000+',
+      'interiorCallUs': 'Call Us',
+      'interiorVisitUs': 'Visit Us',
+      'interiorCallNow': 'Call Now',
+      'interiorProjectDetails': 'Project Details',
+      'interiorConsultationSubmitted': 'Consultation request submitted!',
+      'interiorSubmitFailedCall': 'Failed to submit. Please call {p} directly.',
+      // Leaderboard page
+      'leaderboardMetricSales': 'Sales',
+      'leaderboardMetricTeam': 'Team',
+      'leaderboardEmpty':
+          'Is metric ka snapshot abhi empty hai.\nRanking data aate hi yahan dikhega.',
+      'leaderboardMemberFallback': 'Member',
+      'leaderboardTeamSize': 'Team size: {n}',
+      'leaderboardSales': 'Sales: {amt}',
+      'leaderboardLoadFailed': 'Leaderboard load nahi hua',
     },
     'hi': {
       'navHome': 'होम',
@@ -10636,6 +10849,105 @@ class AppLocalizations {
       'twoFactorEnableAction': '2FA चालू करें',
       'twoFactorViewBackupCodes': 'बैकअप कोड देखें',
       'twoFactorDisableButton': '2FA बंद करें',
+      // Blog detail page
+      'blogDetailTitle': 'ब्लॉग',
+      'blogPostNotFound': 'ब्लॉग पोस्ट नहीं मिली',
+      'blogNoContent': 'कोई सामग्री उपलब्ध नहीं',
+      // Career detail page
+      'careerDetailsFallback': 'नौकरी का विवरण',
+      'careerJobNotFound': 'नौकरी नहीं मिली',
+      'requirementsLabel': 'आवश्यकताएँ',
+      'careerApplyNow': 'अभी आवेदन करें',
+      'careerApplyForPosition': 'इस पद के लिए आवेदन करें',
+      'emailRequiredLabel': 'ईमेल *',
+      'phoneRequiredLabel': 'फ़ोन *',
+      'careerCurrentCompany': 'वर्तमान कंपनी',
+      'careerYearsExperience': 'अनुभव के वर्ष',
+      'careerCoverLetterOptional': 'कवर लेटर (वैकल्पिक)',
+      'careerSubmitApplication': 'आवेदन भेजें',
+      'careerApplicationSubmittedTitle': 'आवेदन जमा हो गया!',
+      'careerApplicationReviewNote':
+          'हम आपका आवेदन देखेंगे और आपसे संपर्क करेंगे।',
+      'careerValidationRequired': 'नाम, ईमेल और फ़ोन ज़रूरी हैं',
+      'careerSubmitSuccess': 'आवेदन सफलतापूर्वक जमा हो गया!',
+      'careerSubmitFailed': 'आवेदन जमा नहीं हो सका',
+      'careerVacancies': '{n} रिक्तियाँ',
+      // Colony health page
+      'colonyHealthTitle': 'कॉलोनी हेल्थ',
+      'colonyHealthRefresh': 'कॉलोनी हेल्थ रीफ़्रेश करें',
+      'colonyHealthNoData': 'कॉलोनी डेटा उपलब्ध नहीं',
+      'colonyHealthLoadFailed': 'हेल्थ डेटा लोड नहीं हो सका',
+      'colonyHealthAllColonies': 'सभी कॉलोनियाँ',
+      'colonyHealthPortfolioHealth': 'पोर्टफ़ोलियो हेल्थ',
+      'colonyHealthTrackedCount': '{n} कॉलोनियाँ ट्रैक',
+      'colonyHealthRiskLineOne': '{n} जोखिम — {r}',
+      'colonyHealthRiskLineMany': '{n} जोखिम — {r}',
+      'colonyHealthNoRisks': 'कोई जोखिम नहीं मिला',
+      // Interior design page
+      'interiorHeroTitle': 'इंटीरियर डिज़ाइन सेवाएँ',
+      'interiorHeroSubtitle':
+          'अवार्ड-विनिंग डिज़ाइनरों के साथ अपनी जगह संवारें — 200+ प्रोजेक्ट पूरे हुए',
+      'interiorStatDesigners': 'डिज़ाइनर',
+      'interiorStatSatisfaction': 'संतुष्टि',
+      'interiorDesignServices': 'डिज़ाइन सेवाएँ',
+      'interiorDesignServicesHint':
+          'हर जगह के लिए पूरा इंटीरियर डिज़ाइन समाधान',
+      'interiorDesignServiceFallback': 'डिज़ाइन सेवा',
+      'interiorEnquireNow': 'अभी पूछें →',
+      'interiorFreeTools': 'मुफ़्त डिज़ाइन टूल',
+      'interiorFreeToolsHint':
+          'हमारे इंटरैक्टिव कैल्कुलेटर से अपनी जगह की योजना बनाएँ',
+      'interiorToolCostEstimator': 'लागत अनुमान',
+      'interiorToolCostEstimatorDesc': 'इंटीरियर डिज़ाइन की लागत तुरंत आँकें',
+      'interiorToolRoomPlanner': 'रूम प्लानर',
+      'interiorToolRoomPlannerDesc': 'माप के साथ कमरे का लेआउट बनाएँ',
+      'interiorToolBudgetPlanner': 'बजट प्लानर',
+      'interiorToolBudgetPlannerDesc': 'डिज़ाइन श्रेणियों में बजट बाँटें',
+      'interiorToolColorPalette': 'रंग पैलेट',
+      'interiorToolColorPaletteDesc':
+          'कमरे और स्टाइल के हिसाब से रंग योजना बनाएँ',
+      'interiorToolFurnitureLayout': 'फर्नीचर लेआउट',
+      'interiorToolFurnitureLayoutDesc':
+          'किसी भी कमरे के लिए फर्नीचर की जगह तय करें',
+      'interiorToolMaterialSelector': 'मटेरियल चयन',
+      'interiorToolMaterialSelectorDesc': 'मटेरियल और फिनिश की तुलना करें',
+      'interiorPortfolioTitle': 'हमारा पोर्टफ़ोलियो',
+      'interiorPortfolioSubtitle': 'हाल के इंटीरियर डिज़ाइन प्रोजेक्ट',
+      'interiorDesignProjectFallback': 'डिज़ाइन प्रोजेक्ट',
+      'interiorTestimonialsTitle': 'ग्राहक राय',
+      'interiorTestimonialsSubtitle': 'हमारे ग्राहक हमारे बारे में क्या कहते हैं',
+      'interiorClientFallback': 'ग्राहक',
+      'interiorConsultationTitle': 'मुफ़्त डिज़ाइन परामर्श',
+      'interiorConsultationSubtitle':
+          'हमारे विशेषज्ञ डिज़ाइनरों के साथ मुफ़्त परामर्श बुक करें',
+      'interiorPropertyTypeLabel': 'प्रॉपर्टी टाइप *',
+      'interiorAreaSqftLabel': 'क्षेत्रफल (वर्ग फुट)',
+      'interiorBudgetRangeLabel': 'बजट रेंज *',
+      'interiorBookConsultation': 'परामर्श बुक करें',
+      'typeApartment': 'अपार्टमेंट',
+      'typeVilla': 'विला',
+      'typeOffice': 'ऑफ़िस',
+      'budgetUnder50k': '₹50,000 से कम',
+      'budget50kTo1L': '₹50,000 - ₹1,00,000',
+      'budget1LTo2L': '₹1,00,000 - ₹2,00,000',
+      'budget2LTo5L': '₹2,00,000 - ₹5,00,000',
+      'budgetAbove5L': '₹5,00,000 से ज़्यादा',
+      'interiorCallUs': 'हमें कॉल करें',
+      'interiorVisitUs': 'हमसे मिलें',
+      'interiorCallNow': 'अभी कॉल करें',
+      'interiorProjectDetails': 'प्रोजेक्ट विवरण',
+      'interiorConsultationSubmitted': 'परामर्श अनुरोध भेज दिया गया!',
+      'interiorSubmitFailedCall':
+          'सबमिट नहीं हो सका। कृपया सीधे {p} पर कॉल करें।',
+      // Leaderboard page
+      'leaderboardMetricSales': 'सेल्स',
+      'leaderboardMetricTeam': 'टीम',
+      'leaderboardEmpty':
+          'इस मेट्रिक का स्नैपशॉट अभी खाली है।\nरैंकिंग डेटा आते ही यहाँ दिखेगा।',
+      'leaderboardMemberFallback': 'सदस्य',
+      'leaderboardTeamSize': 'टीम साइज़: {n}',
+      'leaderboardSales': 'सेल्स: {amt}',
+      'leaderboardLoadFailed': 'लीडरबोर्ड लोड नहीं हुआ',
     },
   };
 }

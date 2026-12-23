@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -10,7 +11,10 @@ class LeaderboardApi {
   Future<Map<String, dynamic>> snapshot(String metric) async {
     final res = await get('/mlm/leaderboard/$metric');
     if (res['success'] != true || res['data'] is! Map) {
-      throw Exception(res['error']?.toString() ?? 'Leaderboard load nahi hua');
+      throw Exception(
+        res['error']?.toString() ??
+            AppLocalizations.current.leaderboardLoadFailed,
+      );
     }
     return Map<String, dynamic>.from(res['data'] as Map);
   }
@@ -27,10 +31,7 @@ class LeaderboardPage extends StatefulWidget {
 }
 
 class _LeaderboardPageState extends State<LeaderboardPage> {
-  static const _metrics = <String, String>{
-    'sales': 'Sales',
-    'team': 'Team',
-  };
+  static const _metrics = <String>['sales', 'team'];
 
   LeaderboardApi get _api => widget.api ?? LeaderboardApi();
 
@@ -73,8 +74,16 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
     return '₹${value.toStringAsFixed(0)}';
   }
 
+  String _metricLabel(String key) {
+    final l10n = AppLocalizations.of(context);
+    return key == 'team'
+        ? l10n.leaderboardMetricTeam
+        : l10n.leaderboardMetricSales;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final records = ((_snapshot?['records'] as List?) ?? const [])
         .whereType<Map<String, dynamic>>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -82,7 +91,7 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
     final snapshotDate = _snapshot?['snapshot_date']?.toString() ?? '';
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Leaderboard'),
+        title: Text(l10n.leaderboard),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -97,19 +106,19 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
                     spacing: 4,
                     runSpacing: 4,
                     children: [
-                      for (final metric in _metrics.entries)
+                      for (final metric in _metrics)
                         ChoiceChip(
-                          label: Text(metric.value),
-                          selected: _metric == metric.key,
+                          label: Text(_metricLabel(metric)),
+                          selected: _metric == metric,
                           selectedColor: AppTheme.primaryColor,
                           labelStyle: TextStyle(
-                            color: _metric == metric.key
+                            color: _metric == metric
                                 ? Colors.white
                                 : Colors.black87,
                             fontWeight: FontWeight.w600,
                           ),
                           onSelected: (_) {
-                            setState(() => _metric = metric.key);
+                            setState(() => _metric = metric);
                             _load();
                           },
                         ),
@@ -130,17 +139,18 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
   }
 
   Widget _body(List<Map<String, dynamic>> records) {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return ListView(
         children: [
           const SizedBox(height: 90),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(l10n.errorWith('$_error'))),
           const SizedBox(height: 12),
           Center(
             child: ElevatedButton(
               onPressed: _load,
-              child: const Text('Retry'),
+              child: Text(l10n.retry),
             ),
           ),
         ],
@@ -152,11 +162,11 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
           const SizedBox(height: 90),
           const Icon(Icons.emoji_events_outlined, size: 56, color: Colors.black26),
           const SizedBox(height: 12),
-          const Center(
+          Center(
             child: Text(
-              'Is metric ka snapshot abhi empty hai.\nRanking data aate hi yahan dikhega.',
+              l10n.leaderboardEmpty,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.black54, fontSize: 12),
+              style: const TextStyle(color: Colors.black54, fontSize: 12),
             ),
           ),
         ],
@@ -169,12 +179,12 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
         itemCount: records.length,
         itemBuilder: (context, i) {
           final r = records[i];
-          final name = r['user_name']?.toString() ?? 'Member';
+          final name = r['user_name']?.toString() ?? l10n.leaderboardMemberFallback;
           final sales = r['total_sales'];
           final team = r['team_size'];
           final subtitle = _metric == 'team'
-              ? (team != null ? 'Team size: $team' : '')
-              : (sales != null ? 'Sales: ${_inr(sales)}' : '');
+              ? (team != null ? l10n.leaderboardTeamSize('$team') : '')
+              : (sales != null ? l10n.leaderboardSales(_inr(sales)) : '');
           return Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Material(
