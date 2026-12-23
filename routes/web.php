@@ -827,6 +827,7 @@ $router->get('/admin/marketing-campaigns/{id}/stats', 'App\\Http\\Controllers\\A
 $router->get('/admin/marketing-campaigns/{id}/export', 'App\\Http\\Controllers\\Admin\\MarketingCampaignController@exportRecipients');
 $router->get('/admin/campaign-optimizer', 'App\\Http\\Controllers\\Admin\\CampaignOptimizerController@index');
 $router->get('/admin/analytics-v2', 'App\\Http\\Controllers\\Admin\\AnalyticsV2Controller@index');
+$router->get('/admin/scorecard', 'App\\Http\\Controllers\\Admin\\ScorecardController@index');
 $router->get('/admin/marketing-roi', 'App\\Http\\Controllers\\Admin\\MarketingRoiController@index');
 $router->post('/admin/marketing-roi/store', 'App\\Http\\Controllers\\Admin\\MarketingRoiController@store');
 
