@@ -255,12 +255,39 @@ class CommunicationController extends BaseApiController
                     return $this->jsonError('Invalid JSON data', 400);
                 }
 
+                // Meta `statuses` events (sent/delivered/read/failed) update
+                // whatsapp_messages by whatsapp_message_id; status-only
+                // payloads must return 200 (no messages to process).
+                $statusesUpdated = 0;
+                try {
+                    $waService = new \App\Services\Communication\WhatsAppService();
+                    foreach (($data['entry'] ?? []) as $entry) {
+                        foreach (($entry['changes'] ?? []) as $change) {
+                            $statusesUpdated += $waService->handleStatuses((array)($change['value'] ?? []));
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    error_log('[WhatsAppWebhook] status update failed: ' . $e->getMessage());
+                }
+                $hasMessages = false;
+                foreach (($data['entry'] ?? []) as $entry) {
+                    foreach (($entry['changes'] ?? []) as $change) {
+                        if (!empty($change['value']['messages'])) {
+                            $hasMessages = true;
+                        }
+                    }
+                }
+                if (!$hasMessages) {
+                    return $this->jsonSuccess(['statuses_updated' => $statusesUpdated], 'Webhook status event processed');
+                }
+
                 // Process via CommunicationAutomationService
                 $result = $this->automationService->processIncomingMessage('whatsapp', $data);
 
                 if ($result['success']) {
                     return $this->jsonSuccess([
                         'processed' => $result['processed'] ?? 0,
+                        'statuses_updated' => $statusesUpdated,
                         'reply_sent' => $result['reply_sent'] ?? false,
                         'lead_created' => $result['lead_created'] ?? false,
                         'lead_id' => $result['lead_id'] ?? null

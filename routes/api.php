@@ -809,10 +809,8 @@ $router->post('/api/analytics/export', 'Api\AnalyticsController@exportData');
 $router->get('/api/analytics/properties', 'Api\AnalyticsController@getPropertyAnalytics');
 $router->get('/api/analytics/users', 'Api\AnalyticsController@getUserAnalytics');
 
-// Meta WhatsApp Business Cloud API: catalog feed + webhook
+// Meta WhatsApp Business Cloud API: catalog feed (webhook lives in routes/web.php)
 $router->get('/api/whatsapp/catalog-feed', 'App\\Http\\Controllers\\Api\\WhatsAppCatalogFeedController@feed');
-$router->get('/api/whatsapp/webhook', 'App\\Http\\Controllers\\Api\\CommunicationController@whatsappWebhook');
-$router->post('/api/whatsapp/webhook', 'App\\Http\\Controllers\\Api\\CommunicationController@whatsappWebhook');
 
 // WhatsApp Templates API Routes
 $router->post('/api/whatsapp-templates/create', 'App\\Http\\Controllers\\WhatsAppTemplateController@createTemplate');

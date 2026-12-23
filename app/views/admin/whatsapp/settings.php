@@ -79,6 +79,22 @@ $webhookUrl = rtrim($base, '/') . '/api/communication/whatsapp-webhook';
                             <div class="form-text">Set this same token in Meta App Dashboard webhook settings</div>
                         </div>
 
+                        <div class="mb-3">
+                            <label class="form-label">Commerce Catalog ID</label>
+                            <input aria-label="Whatsapp catalog id" type="text" name="whatsapp_catalog_id" class="form-control"
+                                   value="<?php echo htmlspecialchars($settings['whatsapp_catalog_id'] ?? $_ENV['WHATSAPP_CATALOG_ID'] ?? ''); ?>"
+                                   placeholder="Meta Commerce Manager catalog ID">
+                            <div class="form-text">Required for Single Product and Multi-Product (product_list) messages</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Cloud API Version</label>
+                            <input aria-label="Whatsapp api version" type="text" name="whatsapp_api_version" class="form-control"
+                                   value="<?php echo htmlspecialchars($settings['whatsapp_api_version'] ?? $_ENV['WHATSAPP_API_VERSION'] ?? 'v21.0'); ?>"
+                                   placeholder="v21.0">
+                            <div class="form-text">Meta Graph API version (v21.0 or higher)</div>
+                        </div>
+
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-save me-1"></i> Save Settings
                         </button>
@@ -144,7 +160,7 @@ $webhookUrl = rtrim($base, '/') . '/api/communication/whatsapp-webhook';
                         </tr>
                         <tr>
                             <td class="text-muted">API Version:</td>
-                            <td class="text-end"><?php echo htmlspecialchars($_ENV['WHATSAPP_API_VERSION'] ?? 'v18.0'); ?></td>
+                            <td class="text-end"><?php echo htmlspecialchars($settings['whatsapp_api_version'] ?? $_ENV['WHATSAPP_API_VERSION'] ?? 'v21.0'); ?></td>
                         </tr>
                     </table></div>
                 </div>

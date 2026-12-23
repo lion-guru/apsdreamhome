@@ -16,14 +16,20 @@ class WhatsAppService
     private $accessToken;
     private $phoneNumberId;
     private $webhookVerifyToken;
-    private $apiVersion = 'v18.0';
+    private $catalogId;
+    private $apiVersion = 'v21.0';
     private $baseUrl = 'https://graph.facebook.com';
 
     public function __construct(array $config = [])
     {
-        $this->accessToken = $config['access_token'] ?? $_ENV['WHATSAPP_ACCESS_TOKEN'] ?? '';
-        $this->phoneNumberId = $config['phone_number_id'] ?? $_ENV['WHATSAPP_PHONE_NUMBER_ID'] ?? '';
-        $this->webhookVerifyToken = $config['verify_token'] ?? $_ENV['WHATSAPP_VERIFY_TOKEN'] ?? '';
+        $this->accessToken = $config['access_token'] ?? $_ENV['WHATSAPP_ACCESS_TOKEN'] ?? (getenv('WHATSAPP_ACCESS_TOKEN') ?: '');
+        $this->phoneNumberId = $config['phone_number_id'] ?? $_ENV['WHATSAPP_PHONE_NUMBER_ID'] ?? (getenv('WHATSAPP_PHONE_NUMBER_ID') ?: '');
+        $this->webhookVerifyToken = $config['verify_token']
+            ?? $_ENV['WHATSAPP_WEBHOOK_VERIFY_TOKEN']
+            ?? (getenv('WHATSAPP_WEBHOOK_VERIFY_TOKEN') ?: ($_ENV['WHATSAPP_VERIFY_TOKEN'] ?? (getenv('WHATSAPP_VERIFY_TOKEN') ?: '')));
+        $this->catalogId = $config['catalog_id'] ?? $_ENV['WHATSAPP_CATALOG_ID'] ?? (getenv('WHATSAPP_CATALOG_ID') ?: '');
+        $requestedVersion = $config['api_version'] ?? $_ENV['WHATSAPP_API_VERSION'] ?? (getenv('WHATSAPP_API_VERSION') ?: 'v21.0');
+        $this->apiVersion = preg_match('/^v\d+\.\d+$/', (string)$requestedVersion) ? (string)$requestedVersion : 'v21.0';
 
         // DB-settings fallback (aligned with WhatsAppSenderService):
         // credentials pasted in WhatsApp Settings live in site_settings.
@@ -34,12 +40,14 @@ class WhatsAppService
         $cfgToken = !empty($config['access_token'] ?? null);
         $cfgPhone = !empty($config['phone_number_id'] ?? null);
         $cfgVerify = !empty($config['verify_token'] ?? null);
-        if (!$cfgToken || !$cfgPhone || !$cfgVerify) {
+        $cfgCatalog = !empty($config['catalog_id'] ?? null);
+        $cfgVersion = !empty($config['api_version'] ?? null);
+        if (!$cfgToken || !$cfgPhone || !$cfgVerify || !$cfgCatalog || !$cfgVersion) {
             static $cachedRows = null;
             if ($cachedRows === null) {
                 try {
                     $cachedRows = Database::getInstance()->fetchAll(
-                        "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('whatsapp_access_token', 'whatsapp_phone_number_id', 'whatsapp_webhook_verify_token')"
+                        "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('whatsapp_access_token', 'whatsapp_phone_number_id', 'whatsapp_webhook_verify_token', 'whatsapp_catalog_id', 'whatsapp_api_version')"
                     ) ?: [];
                 } catch (\Throwable $e) {
                     $cachedRows = [];
@@ -56,9 +64,23 @@ class WhatsAppService
                     $this->phoneNumberId = $val;
                 } elseif ($row['setting_key'] === 'whatsapp_webhook_verify_token' && !$cfgVerify) {
                     $this->webhookVerifyToken = $val;
+                } elseif ($row['setting_key'] === 'whatsapp_catalog_id' && !$cfgCatalog) {
+                    $this->catalogId = $val;
+                } elseif ($row['setting_key'] === 'whatsapp_api_version' && !$cfgVersion && preg_match('/^v\d+\.\d+$/', $val)) {
+                    $this->apiVersion = $val;
                 }
             }
         }
+    }
+
+    public function getApiVersion(): string
+    {
+        return $this->apiVersion;
+    }
+
+    public function getCatalogId(): string
+    {
+        return $this->catalogId;
     }
 
     /**
@@ -321,6 +343,321 @@ class WhatsAppService
     }
 
     /**
+     * Build a Meta single-product interactive payload (dry-run safe).
+     */
+    public function buildSingleProductPayload(string $to, string $catalogId, string $productRetailerId, string $bodyText = ''): array
+    {
+        return [
+            'messaging_product' => 'whatsapp',
+            'recipient_type' => 'individual',
+            'to' => $this->formatPhoneNumber($to),
+            'type' => 'interactive',
+            'interactive' => [
+                'type' => 'product',
+                'body' => ['text' => $bodyText !== '' ? $bodyText : 'View plot details'],
+                'action' => [
+                    'catalog_id' => $catalogId,
+                    'product_retailer_id' => $productRetailerId,
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Send a single catalog product message.
+     */
+    public function sendProductMessage(string $to, string $catalogId, string $productRetailerId, string $bodyText = ''): array
+    {
+        if (!$this->isConfigured()) {
+            return ['success' => false, 'error' => 'WhatsApp not configured'];
+        }
+        return $this->sendRequest($this->buildSingleProductPayload($to, $catalogId, $productRetailerId, $bodyText));
+    }
+
+    /**
+     * Build a Meta Multi-Product Message (product_list) payload (dry-run safe).
+     * Meta limits: 10 sections, 30 product items total.
+     */
+    public function buildProductListPayload(
+        string $to,
+        string $headerText,
+        string $bodyText,
+        string $buttonText,
+        array $sections,
+        ?string $catalogId = null
+    ): array {
+        $catalog = trim((string)($catalogId ?: $this->catalogId));
+        $cleanSections = [];
+        $totalItems = 0;
+        foreach (array_slice($sections, 0, 10) as $section) {
+            $items = [];
+            foreach (($section['product_items'] ?? []) as $item) {
+                if ($totalItems >= 30) {
+                    break 2;
+                }
+                $retailerId = trim((string)($item['product_retailer_id'] ?? ''));
+                if ($retailerId === '') {
+                    continue;
+                }
+                $items[] = ['product_retailer_id' => $retailerId];
+                $totalItems++;
+            }
+            if ($items) {
+                $cleanSections[] = [
+                    'title' => mb_substr(trim((string)($section['title'] ?? 'Plots')), 0, 24),
+                    'product_items' => $items,
+                ];
+            }
+        }
+        return [
+            'messaging_product' => 'whatsapp',
+            'recipient_type' => 'individual',
+            'to' => $this->formatPhoneNumber($to),
+            'type' => 'interactive',
+            'interactive' => [
+                'type' => 'product_list',
+                'header' => ['type' => 'text', 'text' => mb_substr($headerText, 0, 60)],
+                'body' => ['text' => mb_substr($bodyText, 0, 1024)],
+                'action' => [
+                    'catalog_id' => $catalog,
+                    'button' => mb_substr($buttonText, 0, 20),
+                    'sections' => $cleanSections,
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Send a Multi-Product Message (product_list).
+     */
+    public function sendMultiProductMessage(
+        string $to,
+        string $headerText,
+        string $bodyText,
+        string $buttonText,
+        array $sections,
+        ?string $catalogId = null
+    ): array {
+        if (!$this->isConfigured()) {
+            return ['success' => false, 'error' => 'WhatsApp not configured'];
+        }
+        $catalog = trim((string)($catalogId ?: $this->catalogId));
+        if ($catalog === '') {
+            return ['success' => false, 'error' => 'WHATSAPP_CATALOG_ID is not configured'];
+        }
+        return $this->sendRequest($this->buildProductListPayload($to, $headerText, $bodyText, $buttonText, $sections, $catalog));
+    }
+
+    /**
+     * Build an Interactive Carousel Template payload (dry-run safe).
+     * Requires an approved carousel template in Meta Business Manager.
+     * Each card: image_url, body (title/price/location), url_suffix or button_payload.
+     */
+    public function buildCarouselTemplatePayload(
+        string $to,
+        string $bodyText,
+        array $cards,
+        string $templateName = 'carousel',
+        string $languageCode = 'en'
+    ): array {
+        $cardComponents = [];
+        foreach (array_slice($cards, 0, 10) as $card) {
+            $components = [];
+            if (!empty($card['image_url'])) {
+                $components[] = [
+                    'type' => 'header',
+                    'parameters' => [['type' => 'image', 'image' => ['link' => (string)$card['image_url']]]],
+                ];
+            }
+            $components[] = [
+                'type' => 'body',
+                'parameters' => [['type' => 'text', 'text' => mb_substr((string)($card['body'] ?? ''), 0, 1024)]],
+            ];
+            $ctaType = $card['cta_type'] ?? 'url';
+            if ($ctaType === 'url' && !empty($card['url_suffix'])) {
+                $components[] = [
+                    'type' => 'button',
+                    'sub_type' => 'url',
+                    'index' => '0',
+                    'parameters' => [['type' => 'payload', 'payload' => (string)$card['url_suffix']]],
+                ];
+            } elseif ($ctaType === 'quick_reply' && !empty($card['button_payload'])) {
+                $components[] = [
+                    'type' => 'button',
+                    'sub_type' => 'quick_reply',
+                    'index' => '0',
+                    'parameters' => [['type' => 'payload', 'payload' => (string)$card['button_payload']]],
+                ];
+            }
+            $cardComponents[] = ['components' => $components];
+        }
+        return [
+            'messaging_product' => 'whatsapp',
+            'recipient_type' => 'individual',
+            'to' => $this->formatPhoneNumber($to),
+            'type' => 'template',
+            'template' => [
+                'name' => $templateName !== '' ? $templateName : 'carousel',
+                'language' => ['code' => $languageCode !== '' ? $languageCode : 'en'],
+                'components' => [
+                    ['type' => 'body', 'parameters' => [['type' => 'text', 'text' => mb_substr($bodyText, 0, 1024)]]],
+                    ['type' => 'carousel', 'cards' => $cardComponents],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Send an Interactive Carousel Template message.
+     */
+    public function sendCarouselMessage(
+        string $to,
+        string $bodyText,
+        array $cards,
+        string $templateName = 'carousel',
+        string $languageCode = 'en'
+    ): array {
+        if (!$this->isConfigured()) {
+            return ['success' => false, 'error' => 'WhatsApp not configured'];
+        }
+        return $this->sendRequest($this->buildCarouselTemplatePayload($to, $bodyText, $cards, $templateName, $languageCode));
+    }
+
+    /**
+     * Load active plots (joined with colonies) as catalog items.
+     * Pure read; tenant-scoped; no hardcoded tenant_id.
+     */
+    public function buildCatalogItemsFromPlots(array $plotIds): array
+    {
+        $ids = array_values(array_filter(array_map('intval', $plotIds), static function (int $id): bool {
+            return $id > 0;
+        }));
+        if (!$ids) {
+            return [];
+        }
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $sql = "SELECT p.id, p.plot_code, p.plot_number, p.area_sqft, p.total_price, p.image_path, p.description,
+                       c.name AS colony_name, c.location AS colony_location
+                FROM plots p LEFT JOIN colonies c ON c.id = p.colony_id
+                WHERE p.id IN ({$placeholders}) AND p.status = 'available' AND p.is_active = 1
+                  AND p.deleted_at IS NULL{$this->tenantWhereForAlias('p')}
+                ORDER BY p.id ASC LIMIT 30";
+        try {
+            $rows = Database::getInstance()->fetchAll($sql, $this->tenantParams($ids)) ?: [];
+        } catch (\Throwable $e) {
+            error_log('[WhatsAppService] catalog plots query failed: ' . $e->getMessage());
+            return [];
+        }
+        $items = [];
+        foreach ($rows as $r) {
+            $id = (int)$r['id'];
+            $title = trim((string)($r['colony_name'] ?? 'APS Plot')) . ' — Plot ' . trim((string)($r['plot_number'] ?? $r['plot_code'] ?? $id));
+            $img = trim((string)($r['image_path'] ?? ''));
+            if ($img !== '' && strpos($img, 'http') !== 0) {
+                $img = rtrim((string) BASE_URL, '/') . '/' . ltrim($img, '/');
+            }
+            $items[] = [
+                'product_retailer_id' => 'plot_' . $id,
+                'id' => 'plot_' . $id,
+                'title' => mb_substr($title, 0, 150),
+                'description' => mb_substr(trim((string)($r['description'] ?? '')), 0, 500),
+                'colony' => (string)($r['colony_name'] ?? ''),
+                'location' => (string)($r['colony_location'] ?? ''),
+                'area_sqft' => (float)($r['area_sqft'] ?? 0),
+                'price' => (float)($r['total_price'] ?? 0),
+                'image_url' => $img,
+                'link' => rtrim((string) BASE_URL, '/') . '/plots/' . $id,
+                'availability' => 'in stock',
+                'condition' => 'new',
+            ];
+        }
+        return $items;
+    }
+
+    /**
+     * Map catalog items into product_list sections (max 10 items/section).
+     */
+    public function catalogItemsToProductSections(array $items): array
+    {
+        $chunks = array_chunk($items, 10);
+        $sections = [];
+        foreach ($chunks as $i => $chunk) {
+            $productItems = [];
+            foreach ($chunk as $item) {
+                if (!empty($item['product_retailer_id'])) {
+                    $productItems[] = ['product_retailer_id' => (string)$item['product_retailer_id']];
+                }
+            }
+            if ($productItems) {
+                $sections[] = ['title' => 'Available Plots ' . ($i + 1), 'product_items' => $productItems];
+            }
+        }
+        return $sections;
+    }
+
+    /**
+     * Map catalog items into carousel cards with CTA links.
+     */
+    public function catalogItemsToCarouselCards(array $items): array
+    {
+        $cards = [];
+        foreach (array_slice($items, 0, 10) as $item) {
+            $price = (float)($item['price'] ?? 0);
+            $body = ($item['title'] ?? 'APS Plot')
+                . ($price > 0 ? "\nPrice: Rs." . number_format($price) : '')
+                . (!empty($item['area_sqft']) ? ' | ' . number_format((float)$item['area_sqft'], 0) . ' sqft' : '')
+                . (!empty($item['location']) ? "\n" . $item['location'] : '');
+            $cards[] = [
+                'image_url' => (string)($item['image_url'] ?? ''),
+                'body' => mb_substr($body, 0, 1024),
+                'cta_type' => 'url',
+                'url_suffix' => 'plot=' . (int)preg_replace('/\D+/', '', (string)($item['product_retailer_id'] ?? '')) . '&src=wa_carousel',
+            ];
+        }
+        return $cards;
+    }
+
+    /**
+     * Update whatsapp_messages status from Meta `statuses` webhook events.
+     * Returns number of rows updated; no rows are created for status events.
+     */
+    public function handleStatuses(array $value): int
+    {
+        $statuses = $value['statuses'] ?? [];
+        if (!is_array($statuses) || !$statuses) {
+            return 0;
+        }
+        $allowed = ['sent', 'delivered', 'read', 'failed', 'pending'];
+        $updated = 0;
+        $db = Database::getInstance();
+        $tid = $this->tenantId();
+        foreach ($statuses as $s) {
+            $id = (string)($s['id'] ?? '');
+            $status = (string)($s['status'] ?? '');
+            if ($id === '' || !in_array($status, $allowed, true)) {
+                continue;
+            }
+            try {
+                if ($tid > 1) {
+                    $db->query(
+                        "UPDATE whatsapp_messages SET status = ?, updated_at = NOW() WHERE whatsapp_message_id = ? AND tenant_id = ?",
+                        [$status, $id, $tid]
+                    );
+                } else {
+                    $db->query(
+                        "UPDATE whatsapp_messages SET status = ?, updated_at = NOW() WHERE whatsapp_message_id = ?",
+                        [$status, $id]
+                    );
+                }
+                $updated++;
+            } catch (\Throwable $e) {
+                error_log('[WhatsAppService] status update failed: ' . $e->getMessage());
+            }
+        }
+        return $updated;
+    }
+
+    /**
      * Handle incoming webhook
      */
     public function handleWebhook(array $payload): array
@@ -337,6 +674,7 @@ class WhatsAppService
 
         $value = $changes['value'] ?? [];
         $messages = $value['messages'] ?? [];
+        $statusesUpdated = $this->handleStatuses($value);
 
         $processed = [];
 
@@ -344,7 +682,12 @@ class WhatsAppService
             $processed[] = $this->processIncomingMessage($message);
         }
 
-        return ['success' => true, 'processed' => count($processed), 'messages' => $processed];
+        return [
+            'success' => true,
+            'processed' => count($processed),
+            'statuses_updated' => $statusesUpdated,
+            'messages' => $processed,
+        ];
     }
 
     /**
@@ -603,10 +946,10 @@ class WhatsAppService
     /**
      * Verify webhook token
      */
-    public function verifyWebhook(string $mode, string $token): ?string
+    public function verifyWebhook(string $mode, string $token, ?string $challenge = null): ?string
     {
-        if ($mode === 'subscribe' && $token === $this->webhookVerifyToken) {
-            return Security::sanitize($_GET['challenge']) ?? 'verified';
+        if ($mode === 'subscribe' && $this->webhookVerifyToken !== '' && hash_equals($this->webhookVerifyToken, $token)) {
+            return $challenge ?? (isset($_GET['challenge']) ? Security::sanitize($_GET['challenge']) : 'verified');
         }
         return null;
     }

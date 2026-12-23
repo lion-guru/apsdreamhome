@@ -98,6 +98,18 @@ if (!defined('BASE_URL')) {
 if (!defined('WHATSAPP_SERVICE_URL')) {
     define('WHATSAPP_SERVICE_URL', getenv('WHATSAPP_SERVICE_URL') ?: 'http://localhost:3001');
 }
+if (!defined('WHATSAPP_API_VERSION')) {
+    define('WHATSAPP_API_VERSION', getenv('WHATSAPP_API_VERSION') ?: 'v21.0');
+}
+if (!defined('WHATSAPP_CATALOG_ID')) {
+    define('WHATSAPP_CATALOG_ID', getenv('WHATSAPP_CATALOG_ID') ?: '');
+}
+if (!defined('WHATSAPP_BUSINESS_ACCOUNT_ID')) {
+    define('WHATSAPP_BUSINESS_ACCOUNT_ID', getenv('WHATSAPP_BUSINESS_ACCOUNT_ID') ?: '');
+}
+if (!defined('WHATSAPP_WEBHOOK_VERIFY_TOKEN')) {
+    define('WHATSAPP_WEBHOOK_VERIFY_TOKEN', getenv('WHATSAPP_WEBHOOK_VERIFY_TOKEN') ?: '');
+}
 
 // Environment detection
 $environment = getenv('APP_ENV') ?: 'development';

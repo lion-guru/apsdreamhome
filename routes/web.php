@@ -5983,6 +5983,8 @@ $router->post('/admin/whatsapp/settings', 'App\\Http\\Controllers\\Admin\\WhatsA
 $router->post('/admin/whatsapp/test', 'App\\Http\\Controllers\\Admin\\WhatsAppConfigController@testMessage');
 $router->get('/admin/whatsapp/templates', 'App\\Http\\Controllers\\Admin\\WhatsAppConfigController@templates');
 $router->post('/admin/whatsapp/templates/sync', 'App\\Http\\Controllers\\Admin\\WhatsAppConfigController@syncTemplates');
+$router->get('/admin/whatsapp/catalog-send', 'App\\Http\\Controllers\\Admin\\WhatsAppCatalogController@index');
+$router->post('/admin/whatsapp/catalog-send', 'App\\Http\\Controllers\\Admin\\WhatsAppCatalogController@send');
 
 // ============================================================
 // UNROUTED CONTROLLER INTEGRATION (Batch - June 2026)
@@ -6801,9 +6803,14 @@ $router->get('/api/whatsapp/webhook', function() {
     $mode = $_GET['hub_mode'] ?? '';
     $token = $_GET['hub_verify_token'] ?? '';
     $challenge = $_GET['hub_challenge'] ?? '';
-    if ($mode === 'subscribe' && $token === (getenv('WHATSAPP_VERIFY_TOKEN') ?: 'aps_dream_homes_verify')) {
+    try {
+        $waVerify = (new \App\Services\Communication\WhatsAppService())->verifyWebhook($mode, $token, $challenge);
+    } catch (\Throwable $e) {
+        $waVerify = null;
+    }
+    if ($waVerify !== null && $waVerify !== '') {
         http_response_code(200);
-        echo $challenge;
+        echo $waVerify;
     } else {
         http_response_code(403);
         echo 'Forbidden';

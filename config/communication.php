@@ -42,6 +42,16 @@ return [
         'fallback' => $_ENV['WHATSAPP_FALLBACK'] ?? 'cloud_api',
     ],
 
+    // Meta WhatsApp Business Cloud API (catalog + carousel messages).
+    // Credentials come from site_settings (admin WhatsApp Settings) or env;
+    // never hardcode tokens or log them.
+    'whatsapp_cloud' => [
+        'api_version'          => $_ENV['WHATSAPP_API_VERSION'] ?? (getenv('WHATSAPP_API_VERSION') ?: 'v21.0'),
+        'business_account_id'  => $_ENV['WHATSAPP_BUSINESS_ACCOUNT_ID'] ?? (getenv('WHATSAPP_BUSINESS_ACCOUNT_ID') ?: ''),
+        'catalog_id'           => $_ENV['WHATSAPP_CATALOG_ID'] ?? (getenv('WHATSAPP_CATALOG_ID') ?: ''),
+        'webhook_verify_token' => $_ENV['WHATSAPP_WEBHOOK_VERIFY_TOKEN'] ?? (getenv('WHATSAPP_WEBHOOK_VERIFY_TOKEN') ?: ($_ENV['WHATSAPP_VERIFY_TOKEN'] ?? '')),
+    ],
+
     'push' => [
         'enabled'  => true,
         'driver'   => $_ENV['PUSH_DRIVER']  ?? 'webpush',
