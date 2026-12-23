@@ -91,9 +91,13 @@ $statusBadge = [
                 <label class="form-label small mb-0" for="rt_notes">Notes</label>
                 <input id="rt_notes" type="text" name="notes" class="form-control form-control-sm" maxlength="2000">
             </div>
+            <div class="col-md-3">
+                <label class="form-label small mb-0" for="rt_agreement">Agreement link (optional)</label>
+                <input id="rt_agreement" type="url" name="agreement_url" class="form-control form-control-sm" maxlength="500" placeholder="https://... (offline-signed copy)">
+            </div>
             <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-plus me-1"></i>Register tenancy</button></div>
         </form>
-        <div class="small text-muted mt-2">Tenant user ID is optional: when set, the tenant sees this record on their own page. Otherwise it stays a desk record only.</div>
+        <div class="small text-muted mt-2">Tenant user ID is optional: when set, the tenant sees this record on their own page. Otherwise it stays a desk record only. The agreement link is only a pointer to the offline-signed copy — no lease is generated here.</div>
         <?php endif; ?>
     </div></div>
 
@@ -122,6 +126,9 @@ $statusBadge = [
                     </td>
                     <td data-label="Dates">
                         <?= $esc($r['start_date'] ?? '') ?> → <?= $esc($r['end_date'] ?? 'open') ?>
+                        <?php if (!empty($r['agreement_url'])): ?>
+                            <div><a class="small" href="<?= $esc($r['agreement_url']) ?>" target="_blank" rel="noopener"><i class="fas fa-file-contract me-1"></i>Agreement</a></div>
+                        <?php endif; ?>
                     </td>
                     <td data-label="Owner"><?= $esc($r['owner_name'] ?? 'Owner') ?><?= !empty($r['owner_phone']) ? '<div class="small text-muted">' . $esc($r['owner_phone']) . '</div>' : '' ?></td>
                     <td data-label="Status"><span class="badge bg-<?= $statusBadge[$r['status'] ?? ''] ?? 'secondary' ?>"><?= $esc(ucwords(str_replace('_', ' ', (string) ($r['status'] ?? '')))) ?></span></td>

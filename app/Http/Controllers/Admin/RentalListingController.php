@@ -846,6 +846,15 @@ class RentalListingController extends AdminController
 
         $notes = mb_substr(trim((string) ($_POST['notes'] ?? '')), 0, 2000);
 
+        $agreementUrl = trim((string) ($_POST['agreement_url'] ?? ''));
+        if ($agreementUrl !== '') {
+            if (strlen($agreementUrl) > 500 || !filter_var($agreementUrl, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $agreementUrl)) {
+                $this->setFlash('error', 'Agreement link must be a valid http(s) URL (max 500 chars), or left blank.');
+                $this->redirect($back);
+                return;
+            }
+        }
+
         try {
             $existing = $this->db->fetchOne(
                 "SELECT id FROM rental_tenancies
@@ -872,6 +881,7 @@ class RentalListingController extends AdminController
                 'monthly_rent' => $rent,
                 'security_deposit' => $deposit,
                 'status' => 'active',
+                'agreement_url' => $agreementUrl !== '' ? $agreementUrl : null,
                 'notes' => $notes !== '' ? $notes : null,
             ]);
             $this->setFlash('success', 'Tenancy registered for "' . $tenantName . '". Record only — no lease agreement is generated.');
