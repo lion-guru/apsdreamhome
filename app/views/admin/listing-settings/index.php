@@ -23,7 +23,10 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
 </style>
 
 <div class="container-fluid py-4">
-    <h4 ><i class="fas fa-cog me-2"></i>Listing Settings</h4>
+    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+        <h4 class="mb-0"><i class="fas fa-cog me-2"></i>Listing Settings</h4>
+        <a href="<?= $base ?>/admin/activation-packages" class="btn btn-sm btn-outline-primary"><i class="fas fa-wallet me-1"></i>Wallet Activation Packages</a>
+    </div>
 
     <!-- Stats -->
     <div class="row mb-4">
