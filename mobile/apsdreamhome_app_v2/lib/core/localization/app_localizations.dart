@@ -258,6 +258,10 @@ class AppLocalizations {
   String get notificationPreferencesHint => _t('notificationPreferencesHint');
   String get saveAllPreferences => _t('saveAllPreferences');
   String get saving => _t('saving');
+  String get confirmRoleTitle => _t('confirmRoleTitle');
+  String confirmRoleBody(String role) =>
+      _t('confirmRoleBody').replaceFirst('{role}', role);
+  String get sponsorCodeRequired => _t('sponsorCodeRequired');
 
   // My site visits
   String get mySiteVisits => _t('mySiteVisits');
@@ -3881,6 +3885,11 @@ class AppLocalizations {
           'Choose which channel delivers your plot bookings, receipts and registry updates.',
       'saveAllPreferences': 'Save All Preferences',
       'saving': 'Saving...',
+      'confirmRoleTitle': 'Confirm your role',
+      'confirmRoleBody':
+          'You are registering as {role}. If this is wrong, go back and pick the right card.',
+      'sponsorCodeRequired':
+          'Sponsor / referral code is required for associates',
       'mySiteVisits': 'My Site Visits',
       'statusScheduled': 'Scheduled',
       'statusConfirmed': 'Confirmed',
@@ -6882,6 +6891,10 @@ class AppLocalizations {
           'चुनें कि बुकिंग, रसीद और रजिस्ट्री अपडेट किस चैनल से आएँ।',
       'saveAllPreferences': 'सभी सेटिंग्स सेव करें',
       'saving': 'सेव हो रहा है...',
+      'confirmRoleTitle': 'अपनी भूमिका कन्फर्म करें',
+      'confirmRoleBody':
+          'आप {role} के रूप में रजिस्टर कर रहे हैं। अगर गलत है तो वापस जाकर सही कार्ड चुनें।',
+      'sponsorCodeRequired': 'एसोसिएट के लिए स्पॉन्सर / रेफरल कोड ज़रूरी है',
       'mySiteVisits': 'मेरी साइट विज़िट',
       'statusScheduled': 'शेड्यूल्ड',
       'statusConfirmed': 'कन्फर्म',

@@ -100,15 +100,19 @@ class RegisterController extends BaseController
         if ($password !== $confirm) $errors[] = 'Passwords do not match';
         if (!in_array($role, ['customer', 'associate', 'agent'], true)) $errors[] = 'Invalid role selected';
 
-        // CAPTCHA validation
-        $captcha_code = trim($_POST['captcha_code'] ?? '');
-        if (empty($captcha_code)) {
-            $errors[] = 'Security code is required';
-        } else {
-            require_once __DIR__ . '/../../../Helpers/SimpleCaptcha.php';
-            if (!\SimpleCaptcha::validate($captcha_code)) {
+        // CAPTCHA validation: the math question ("4 + 5 = ?") is the
+        // primary form; the image code is still accepted for older pages.
+        require_once __DIR__ . '/../../../Helpers/SimpleCaptcha.php';
+        $mathAnswer = $_POST['captcha_answer'] ?? null;
+        $captcha_code = trim((string)($_POST['captcha_code'] ?? ''));
+        if ($mathAnswer !== null) {
+            if (!\SimpleCaptcha::validateMath($mathAnswer)) {
                 $errors[] = 'Invalid or expired security code. Please try again.';
             }
+        } elseif (empty($captcha_code)) {
+            $errors[] = 'Security code is required';
+        } elseif (!\SimpleCaptcha::validate($captcha_code)) {
+            $errors[] = 'Invalid or expired security code. Please try again.';
         }
 
         if (!empty($errors)) {
@@ -336,7 +340,42 @@ class RegisterController extends BaseController
             header('Location: ' . BASE_URL . '/login');
             exit;
         }
-        
+
+        // The session only carries the numeric id, so the ID card used to
+        // fall back to "New Associate / Associate / APS-000000". Load the
+        // real member details (never the password) for the card.
+        $userId = (int)$_SESSION['user_id'];
+        $userName = $userRole = $userCode = $joinDate = null;
+        $sponsorName = $sponsorCode = null;
+        try {
+            $db = \App\Core\Database\Database::getInstance();
+            $user = $db->fetchOne(
+                "SELECT name, role, referral_code, referred_by, created_at FROM users WHERE id = ? LIMIT 1",
+                [$userId]
+            );
+            if ($user) {
+                $userName = (string)($user['name'] ?? '');
+                $userRole = ucwords(str_replace('_', ' ', (string)($user['role'] ?? 'member')));
+                $userCode = (string)($user['referral_code'] ?? '');
+                $joinDate = !empty($user['created_at'])
+                    ? date('M Y', strtotime((string)$user['created_at']))
+                    : date('M Y');
+                $sponsorId = (int)($user['referred_by'] ?? 0);
+                if ($sponsorId > 0) {
+                    $sponsor = $db->fetchOne(
+                        "SELECT name, referral_code FROM users WHERE id = ? LIMIT 1",
+                        [$sponsorId]
+                    );
+                    if ($sponsor) {
+                        $sponsorName = (string)($sponsor['name'] ?? '');
+                        $sponsorCode = (string)($sponsor['referral_code'] ?? '');
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log('onboarding: member lookup failed: ' . $e->getMessage());
+        }
+
         include __DIR__ . '/../../../views/auth/onboarding_success.php';
     }
 }

@@ -11,6 +11,18 @@ class SimpleCaptcha
     private static string $sessionKey = 'captcha_code';
     private static int $length = 6;
 
+    /// How long a CAPTCHA stays valid. Long enough to fill a registration
+    /// form without being told the code expired.
+    private static int $expirySeconds = 900;
+
+    /// Whether the stored CAPTCHA is missing or older than the expiry.
+    private static function isStale(): bool
+    {
+        $stored = $_SESSION[self::$sessionKey] ?? null;
+        $storedAt = (int) ($_SESSION[self::$sessionKey . '_time'] ?? 0);
+        return $stored === null || (time() - $storedAt) > self::$expirySeconds;
+    }
+
     /**
      * Generate a random CAPTCHA code and store in session
      */
@@ -38,11 +50,19 @@ class SimpleCaptcha
      */
     public static function generateImage(?string $code = null): void
     {
+        if (session_status() !== PHP_SESSION_ACTIVE && !headers_sent()) {
+            session_start();
+        }
+
         if (empty($code)) {
-            if (session_status() !== PHP_SESSION_ACTIVE && !headers_sent()) {
-                session_start();
+            // A stale code must never be drawn again: the user would read
+            // a code that can no longer validate ("Invalid or expired
+            // security code" forever). Regenerate once it expires.
+            if (self::isStale()) {
+                $code = self::generate();
+            } else {
+                $code = (string) $_SESSION[self::$sessionKey];
             }
-            $code = $_SESSION[self::$sessionKey] ?? self::generate();
         }
 
         $length = strlen($code);
@@ -99,8 +119,8 @@ class SimpleCaptcha
         $sessionCode = (string)$_SESSION[self::$sessionKey];
         $time = (int)($_SESSION[self::$sessionKey . '_time'] ?? 0);
 
-        // Check expiration (5 minutes)
-        if (time() - $time > 300) {
+        // Check expiration
+        if (time() - $time > self::$expirySeconds) {
             unset($_SESSION[self::$sessionKey], $_SESSION[self::$sessionKey . '_time']);
             return false;
         }
@@ -112,6 +132,61 @@ class SimpleCaptcha
         }
 
         return $valid;
+    }
+
+    // ------------------------------------------------------------------
+    // Math CAPTCHA ("4 + 5 = ?") - friendlier than a noisy image, needs no
+    // GD, and regenerates on every page load so it can never go stale.
+    // ------------------------------------------------------------------
+
+    private static string $mathSessionKey = 'captcha_math_answer';
+
+    /** Creates a fresh addition question, stores the answer, returns it. */
+    public static function generateMath(): string
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE && !headers_sent()) {
+            session_start();
+        }
+        $a = random_int(2, 9);
+        $b = random_int(2, 9);
+        $_SESSION[self::$mathSessionKey] = $a + $b;
+        $_SESSION[self::$mathSessionKey . '_time'] = time();
+        return "$a + $b";
+    }
+
+    /** Validates the answer to the math question (one-time, expiring). */
+    public static function validateMath(mixed $answer): bool
+    {
+        if ($answer === null || trim((string)$answer) === '') {
+            return false;
+        }
+        if (session_status() !== PHP_SESSION_ACTIVE && !headers_sent()) {
+            session_start();
+        }
+        $expected = $_SESSION[self::$mathSessionKey] ?? null;
+        $time = (int)($_SESSION[self::$mathSessionKey . '_time'] ?? 0);
+        if ($expected === null || time() - $time > self::$expirySeconds) {
+            unset($_SESSION[self::$mathSessionKey], $_SESSION[self::$mathSessionKey . '_time']);
+            return false;
+        }
+        $valid = is_numeric($answer) && (int)$answer === (int)$expected;
+        if ($valid) {
+            unset($_SESSION[self::$mathSessionKey], $_SESSION[self::$mathSessionKey . '_time']);
+        }
+        return $valid;
+    }
+
+    /** Renders the math CAPTCHA field with a fresh question. */
+    public static function renderMathField(string $label = 'Security Question'): string
+    {
+        $question = self::generateMath();
+        $q = htmlspecialchars($question, ENT_QUOTES);
+        return "
+        <div class='form-group'>
+            <label for='captcha_answer'>{$label}: {$q} = ?</label>
+            <input aria-label='Captcha answer' type='number' name='captcha_answer' id='captcha_answer'
+                   class='form-control' required autocomplete='off' inputmode='numeric'>
+        </div>";
     }
 
     /**

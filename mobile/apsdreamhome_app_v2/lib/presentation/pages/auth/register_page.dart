@@ -189,6 +189,33 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     if (!_consentAccepted) return;
     if (!_formKey.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context);
+
+    // People often forget to change the role card and register as the
+    // default customer (even associates). Confirm the choice first.
+    final roleLabel = switch (_selectedRole) {
+      AppConstants.roleAssociate => l10n.roleAssociate,
+      'agent' => 'Agent',
+      _ => l10n.roleCustomer,
+    };
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.confirmRoleTitle),
+        content: Text(l10n.confirmRoleBody(roleLabel)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.ok),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
     setState(() => _isLoading = true);
     try {
       final authService = ref.read(authServiceProvider);
@@ -615,7 +642,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   : l10n.referralCodeHint,
               icon: Icons.card_giftcard_outlined,
               textCapitalization: TextCapitalization.characters,
-              validator: (v) => null,
+              validator: (v) {
+                if (_selectedRole == AppConstants.roleAssociate &&
+                    (v == null || v.trim().isEmpty)) {
+                  return l10n.sponsorCodeRequired;
+                }
+                return null;
+              },
               onChanged: _onSponsorCodeChanged,
             ),
             if (_sponsorLookupLine() != null) _sponsorLookupLine()!,

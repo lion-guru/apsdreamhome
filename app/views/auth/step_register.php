@@ -845,7 +845,7 @@ $base = BASE_URL;
                     </div>
 
                     <div style="margin-top:1rem">
-                        <?php echo SimpleCaptcha::renderField("Enter Security Code"); ?>
+                        <?php echo SimpleCaptcha::renderMathField("Security Question"); ?>
                     </div>
 
                     <!-- Submit -->

@@ -730,13 +730,29 @@ private function getUserSiteVisits($userId, ?string $status = null)
                     return;
                 }
                 $total = (float)($plot['total_price'] ?? 0);
+                // Credit the customer's sponsor even when the booking is
+                // made directly: customers often book straight with the
+                // company to avoid someone else getting a commission.
+                $sponsorId = 0;
+                try {
+                    $sp = $this->db->prepare("SELECT referred_by FROM users WHERE id = ? LIMIT 1");
+                    $sp->execute([$userId]);
+                    $sponsorId = (int)($sp->fetchColumn() ?: 0);
+                    if ($sponsorId <= 0) {
+                        $sp2 = $this->db->prepare("SELECT sponsor_user_id FROM mlm_profiles WHERE user_id = ? LIMIT 1");
+                        $sp2->execute([$userId]);
+                        $sponsorId = (int)($sp2->fetchColumn() ?: 0);
+                    }
+                } catch (\Throwable $sponsorError) {
+                    error_log('createBookingRequest sponsor lookup: ' . $sponsorError->getMessage());
+                }
                 $ins = $this->db->prepare(
                     "INSERT INTO bookings
                        (tenant_id, customer_id, property_id, plot_id, colony_id, booking_date,
-                        total_price, total_amount, booking_amount, amount, status, payment_status, created_at, updated_at)
-                     VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, 0, 'pending', 'pending', NOW(), NOW())"
+                        total_price, total_amount, booking_amount, amount, associate_id, status, payment_status, created_at, updated_at)
+                     VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, 0, ?, 'pending', 'pending', NOW(), NOW())"
                 );
-                $ins->execute([$tid, $userId, $plotId, (int)$plot['colony_id'], $bookingDate, $total, $total, $total]);
+                $ins->execute([$tid, $userId, $plotId, (int)$plot['colony_id'], $bookingDate, $total, $total, $total, $sponsorId]);
                 $bookingId = (int)$this->db->lastInsertId();
                 $number = 'APS-BK-' . date('Ymd') . '-' . str_pad((string)$bookingId, 5, '0', STR_PAD_LEFT);
                 $this->db->prepare("UPDATE bookings SET booking_number = ? WHERE id = ?")->execute([$number, $bookingId]);

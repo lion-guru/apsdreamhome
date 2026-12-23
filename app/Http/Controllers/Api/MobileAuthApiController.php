@@ -180,20 +180,11 @@ class MobileAuthApiController extends BaseController
                     return $this->jsonError('Invalid referral / sponsor code', 422);
                 }
                 if ($sponsorId === null) {
-                    // Sponsor policy (owner directive): MLM signup WITHOUT
-                    // a sponsor = direct/walk-in joiner. Attach to the
-                    // company root sponsor (APS0001) and activate
-                    // immediately; a later mentor change goes through the
-                    // reasoned SponsorChangeService request flow. Only if
-                    // the root account itself is missing do we fall back
-                    // to the old pending/inactive state.
-                    $rootStmt = $pdo->prepare("SELECT id FROM users WHERE referral_code = 'APS0001' OR email = 'company@apsdreamhome.com' ORDER BY id ASC LIMIT 1");
-                    $rootStmt->execute();
-                    $sponsorId = (int) ($rootStmt->fetchColumn() ?: 0) ?: null;
-                    if ($sponsorId === null) {
-                        $pendingApproval = true;
-                        error_log('MobileAuth register: company root sponsor (APS0001) missing; MLM signup parked as pending');
-                    }
+                    // Owner directive: associate/agent must have a sponsor.
+                    // (Previously a sponsorless MLM signup was attached to
+                    // the company root and activated - which let associates
+                    // register without any inviter.)
+                    return $this->jsonError('Associates and agents must register with a sponsor referral code', 422);
                 }
             } elseif ($sponsorId === null) {
                 $rootStmt = $pdo->prepare("SELECT id FROM users WHERE referral_code = 'APS0001' OR email = 'company@apsdreamhome.com' ORDER BY id ASC LIMIT 1");
@@ -344,6 +335,37 @@ class MobileAuthApiController extends BaseController
                 (new \App\Services\WalletService())->ensureWallet($userId);
             } catch (\Throwable $e) {
                 error_log('MobileAuth register: wallet ensure failed: ' . $e->getMessage());
+            }
+
+            // Welcome email (best-effort): the member must know the account
+            // exists and which ID to log in with. Passwords are NEVER emailed -
+            // a forgotten password is reset from the login page.
+            try {
+                if (class_exists('\App\Services\Communication\EmailService')) {
+                    $loginUrl = (defined('BASE_URL') ? BASE_URL : '') . '/login';
+                    $safeName = htmlspecialchars((string) $name);
+                    $safeEmail = htmlspecialchars((string) $email);
+                    $safeCode = htmlspecialchars((string) ($ownCode ?? ''));
+                    (new \App\Services\Communication\EmailService())->send(
+                        $email,
+                        'Your APS Dream Home account is ready',
+                        '<p>Hi ' . $safeName . ',</p>'
+                            . '<p>Your account has been created.</p><ul>'
+                            . '<li><strong>Login ID:</strong> ' . $safeEmail . '</li>'
+                            . ($safeCode !== ''
+                                ? '<li><strong>Your code:</strong> ' . $safeCode . '</li>'
+                                : '')
+                            . '<li><strong>Password:</strong> the one you chose at signup - we never email passwords.</li></ul>'
+                            . '<p>Keep this email. If you forget your password, use "Forgot password" on '
+                            . '<a href="' . htmlspecialchars($loginUrl) . '">the login page</a>.</p>',
+                        "Hi {$name},\nYour APS Dream Home account is ready.\nLogin ID: {$email}\n"
+                            . ($ownCode ? "Your code: {$ownCode}\n" : '')
+                            . "Password: the one you chose at signup (we never email passwords).\n"
+                            . "Forgot your password? Use 'Forgot password' at {$loginUrl}."
+                    );
+                }
+            } catch (\Throwable $mailError) {
+                error_log('MobileAuth register: welcome email failed: ' . $mailError->getMessage());
             }
 
             if ($pendingApproval) {

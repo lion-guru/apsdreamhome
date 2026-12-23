@@ -262,6 +262,34 @@ class BookingController extends BaseController
     }
 
     /**
+     * Sponsor (referrer) of a customer, if any. users.referred_by is the
+     * authoritative link written at registration; mlm_profiles is the MLM
+     * mirror used as a fallback for older accounts.
+     */
+    private function sponsorIdOfCustomer(int $customerId): ?int
+    {
+        try {
+            $row = $this->db->fetchRow(
+                "SELECT referred_by FROM users WHERE id = ? LIMIT 1",
+                [$customerId]
+            );
+            $sponsor = (int)($row['referred_by'] ?? 0);
+            if ($sponsor > 0) {
+                return $sponsor;
+            }
+            $profile = $this->db->fetchRow(
+                "SELECT sponsor_user_id FROM mlm_profiles WHERE user_id = ? LIMIT 1",
+                [$customerId]
+            );
+            $sponsor = (int)($profile['sponsor_user_id'] ?? 0);
+            return $sponsor > 0 ? $sponsor : null;
+        } catch (\Throwable $e) {
+            error_log('BookingController: sponsor lookup failed: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
      * POST handler — creates the booking via BookingLifecycleService.
      * Requires login + CSRF.
      */
@@ -311,6 +339,12 @@ class BookingController extends BaseController
             if ($assoc) {
                 $associateId = (int)$assoc['id'];
             }
+        }
+        if (!$associateId) {
+            // Direct booking by an already-referred customer must still
+            // credit their sponsor: customers often book straight with the
+            // company to avoid someone else getting a commission.
+            $associateId = $this->sponsorIdOfCustomer((int)$user['id']);
         }
 
         $promoCode = !empty($_POST['promo_code']) ? strtoupper(trim((string)$_POST['promo_code'])) : null;

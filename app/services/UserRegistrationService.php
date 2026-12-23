@@ -172,15 +172,21 @@ class UserRegistrationService
         // reject here (before any fallback) so a typo is fixed at signup
         // instead of silently attaching the user to the company root.
         if ($isMlmRole && !empty($referralCode) && !$resolvedSponsorId) {
-            return ['success' => false, 'message' => 'Invalid referral / sponsor code. Please check the code, or leave it blank to join under the company sponsor.'];
+            return ['success' => false, 'message' => 'Invalid referral / sponsor code. Please check the code.'];
         }
 
-        // Sponsor policy (owner directive): no sponsor supplied (direct /
-        // walk-in joiner) => attach to the company root sponsor (APS0001)
-        // and activate immediately, for MLM and non-MLM roles alike. A
-        // later mentor change goes through SponsorChangeService (reasoned
+        // Owner directive: associate/agent cannot register without a sponsor.
+        // Customers (buyer/seller) may leave it blank - they fall back to the
+        // company sponsor below so nothing in the MLM chain breaks.
+        if ($isMlmRole && !$resolvedSponsorId) {
+            return ['success' => false, 'message' => 'Associates and agents must register with a sponsor referral code.'];
+        }
+
+        // Sponsor policy: no sponsor supplied for a CUSTOMER (direct /
+        // walk-in buyer) => attach to the company root sponsor (APS0001).
+        // A later mentor change goes through SponsorChangeService (reasoned
         // admin-approved request). If the root account itself is missing,
-        // MLM signups stay pending/inactive below (existing fallback).
+        // signups stay pending/inactive below (existing fallback).
         if (!$resolvedSponsorId) {
             try {
                 $rootUser = $this->db->fetchOne(
@@ -313,15 +319,33 @@ class UserRegistrationService
                 if (class_exists('\App\Services\Communication\EmailService')) {
                     $base = defined('BASE_URL') ? BASE_URL : '';
                     $link = $base . '/verify-email?email=' . urlencode($email) . '&token=' . urlencode($verifyToken);
+                    $loginUrl = $base . '/login';
+                    $safeName = htmlspecialchars($name);
+                    $safeEmail = htmlspecialchars($email);
+                    $safeCode = htmlspecialchars((string) $finalRefCode);
                     $mailer = new \App\Services\Communication\EmailService();
                     $mailer->send(
                         $email,
-                        'Verify your email - APS Dream Home',
-                        '<p>Hi ' . htmlspecialchars($name) . ',</p>'
+                        'Your APS Dream Home account is ready - verify your email',
+                        '<p>Hi ' . $safeName . ',</p>'
+                            . '<p>Your account has been created.</p>'
+                            . '<ul>'
+                            . '<li><strong>Login ID:</strong> ' . $safeEmail . '</li>'
+                            . ($safeCode !== '' ? '<li><strong>Your referral code:</strong> ' . $safeCode . '</li>' : '')
+                            . '<li><strong>Password:</strong> the one you chose at signup - for security we never email passwords.</li>'
+                            . '</ul>'
                             . '<p>Please verify your email address by clicking the link below:</p>'
                             . '<p><a href="' . htmlspecialchars($link) . '">Verify Email</a></p>'
+                            . '<p>Keep this email: it contains your login ID. If you forget your password, open '
+                            . '<a href="' . htmlspecialchars($loginUrl) . '">the login page</a> and use "Forgot password" to set a new one.</p>'
                             . '<p>If you did not create this account, please ignore this email.</p>',
-                        "Hi {$name},\nVerify your email: {$link}\nIf you did not create this account, please ignore this email."
+                        "Hi {$name},\nYour APS Dream Home account is ready.\n"
+                            . "Login ID: {$email}\n"
+                            . ($finalRefCode ? "Your referral code: {$finalRefCode}\n" : '')
+                            . "Password: the one you chose at signup (we never email passwords).\n"
+                            . "Verify your email: {$link}\n"
+                            . "Keep this email - it contains your login ID. Forgot your password? Use 'Forgot password' at {$loginUrl}.\n"
+                            . "If you did not create this account, please ignore this email."
                     );
                 }
             } catch (\Throwable $e) {

@@ -5,14 +5,16 @@
  */
 $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
 
-// Fallback values if session data is missing
+// Fallback values if the controller could not load real member data.
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-$userName = $_SESSION['user_name'] ?? 'New Associate';
-$userRole = $_SESSION['user_role'] ?? 'Associate';
-$userId = $_SESSION['user_id'] ?? 'APS-000000';
-$joinDate = date('M Y');
+$userName = $userName ?? ($_SESSION['user_name'] ?? 'New Member');
+$userRole = $userRole ?? ($_SESSION['user_role'] ?? 'Member');
+$userCode = $userCode ?? '';
+$joinDate = $joinDate ?? date('M Y');
+$sponsorName = $sponsorName ?? '';
+$sponsorCode = $sponsorCode ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -378,15 +380,21 @@ $joinDate = date('M Y');
                     <div class="id-details">
                         <div class="detail-group">
                             <span class="detail-label">ID Number</span>
-                            <span class="detail-value"><?= htmlspecialchars($userId) ?></span>
+                            <span class="detail-value"><?= e($userCode !== '' ? $userCode : 'APS-000000') ?></span>
                         </div>
                         <div class="detail-group">
                             <span class="detail-label">Joined</span>
                             <span class="detail-value"><?= e($joinDate) ?></span>
                         </div>
+                        <?php if ($sponsorName !== '' || $sponsorCode !== ''): ?>
+                        <div class="detail-group">
+                            <span class="detail-label">Sponsor</span>
+                            <span class="detail-value"><?= e(trim($sponsorName . ($sponsorCode !== '' ? ' (' . $sponsorCode . ')' : ''))) ?></span>
+                        </div>
+                        <?php endif; ?>
                         <div class="qr-placeholder">
                             <!-- A static placeholder QR for aesthetics -->
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=<?= urlencode($userId)?>" alt="QR">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=<?= urlencode($userCode) ?>" alt="QR">
                         </div>
                     </div>
                 </div>

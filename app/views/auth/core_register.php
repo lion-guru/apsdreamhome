@@ -371,7 +371,7 @@ $selectedRole = $selectedRole ?? 'customer';
                     <label for="terms">I agree to the <a href="<?= BASE_URL ?>/terms">Terms of Service</a> and <a href="<?= BASE_URL ?>/privacy">Privacy Policy</a> *</label>
                 </div>
 
-<?php echo SimpleCaptcha::renderField("Enter Security Code"); ?>
+<?php echo SimpleCaptcha::renderMathField("Security Question"); ?>
 <button type="submit" class="btn-submit" id="btnSubmit">
                     <i class="fas fa-user-plus"></i> Create Account
                 </button>
@@ -589,6 +589,17 @@ fetch('<?= rtrim(BASE_URL, '/') ?>/api/user/resolve-sponsor?ref=' + encodeURICom
             if (!terms) {
                 e.preventDefault();
                 alert('Please accept the Terms of Service and Privacy Policy');
+                return false;
+            }
+
+            // People often forget to change the role card and register as the
+            // default customer (even associates). Confirm the choice first.
+            const roleField = document.getElementById('selectedRole');
+            const roleLabels = <?= json_encode(array_map(static fn($r) => $r['label'] ?? '', $roleOptions)) ?>;
+            const chosenRole = roleField ? roleField.value : 'customer';
+            const chosenLabel = roleLabels[chosenRole] || chosenRole;
+            if (!confirm('You are registering as:\n\n' + chosenLabel + '\n\nIf this is wrong, press Cancel and pick the right card above.\n\nContinue?')) {
+                e.preventDefault();
                 return false;
             }
             
