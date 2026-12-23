@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -59,7 +60,7 @@ class _EmployeePayslipsPageState extends ConsumerState<EmployeePayslipsPage> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'Could not load payslips. Please retry.';
+          _error = AppLocalizations.current.empPayslipLoadError;
           _loading = false;
         });
       }
@@ -77,7 +78,7 @@ class _EmployeePayslipsPageState extends ConsumerState<EmployeePayslipsPage> {
     if (m >= 1 && m <= 12 && y > 0) {
       return DateFormat('MMMM yyyy').format(DateTime(y, m));
     }
-    return 'Payslip';
+    return AppLocalizations.current.empPayslipFallback;
   }
 
   Future<void> _download(Map<String, dynamic> slip) async {
@@ -100,15 +101,19 @@ class _EmployeePayslipsPageState extends ConsumerState<EmployeePayslipsPage> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
-          subject: 'Payslip ${_monthLabel(slip)}',
-          text: 'My payslip — ${_monthLabel(slip)}',
+          subject:
+              AppLocalizations.current.empPayslipShareSubject(
+                  _monthLabel(slip)),
+          text: AppLocalizations.current.empPayslipShareText(
+              _monthLabel(slip)),
         ),
       );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Payslip download failed. Please try again.'),
+          SnackBar(
+            content: Text(
+                AppLocalizations.current.empPayslipDownloadFailed),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -120,6 +125,7 @@ class _EmployeePayslipsPageState extends ConsumerState<EmployeePayslipsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     if (_loading) {
       return const Center(
         child: CircularProgressIndicator(color: AppTheme.primaryColor),
@@ -138,33 +144,33 @@ class _EmployeePayslipsPageState extends ConsumerState<EmployeePayslipsPage> {
               child: Text(_error!, textAlign: TextAlign.center),
             ),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            ElevatedButton(onPressed: _load, child: Text(l.retry)),
           ],
         ),
       );
     }
     if (_slips.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.receipt_long_outlined,
+              const Icon(Icons.receipt_long_outlined,
                   size: 56, color: Color(0xFFBDBDBD)),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               Text(
-                'No payslips yet',
-                style: TextStyle(
+                l.empPayslipEmptyTitle,
+                style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.textPrimaryLight),
               ),
-              SizedBox(height: 6),
+              const SizedBox(height: 6),
               Text(
-                'Your salary slips will appear here after payroll is processed.',
+                l.empPayslipEmptyHint,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                     fontSize: 13, color: AppTheme.textSecondaryLight),
               ),
             ],
@@ -218,8 +224,8 @@ class _EmployeePayslipsPageState extends ConsumerState<EmployeePayslipsPage> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Net ${_money(s['net_salary'])}'
-                        '${s['paid_date'] != null ? ' · Paid ${s['paid_date']}' : ''}',
+                        '${l.empPayslipNet(_money(s['net_salary']))}'
+                        '${s['paid_date'] != null ? ' · ${l.empPayslipPaid('${s['paid_date']}')}' : ''}',
                         style: const TextStyle(
                             fontSize: 12,
                             color: AppTheme.textSecondaryLight),
@@ -259,7 +265,7 @@ class _EmployeePayslipsPageState extends ConsumerState<EmployeePayslipsPage> {
                         )
                       : const Icon(Icons.download_rounded,
                           color: AppTheme.primaryColor),
-                  tooltip: 'Download PDF',
+                  tooltip: l.empPayslipDownloadPdf,
                 ),
               ],
             ),

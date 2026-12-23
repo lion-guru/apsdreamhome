@@ -154,6 +154,11 @@ import 'package:apsdreamhome_app_v2/presentation/pages/common/nach_mandate_page.
 import 'package:apsdreamhome_app_v2/presentation/pages/common/document_esign_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/legal_documents_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/testimonials_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/inbox_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/chat_detail_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/blog_detail_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/career_detail_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/legal_document_detail_page.dart';
 
 /// Accessibility baseline for representative customer pages.
 /// These guidelines catch unlabeled tap targets and targets smaller than
@@ -716,6 +721,14 @@ void main() {
     ('DocumentEsignPage', const DocumentEsignPage()),
     ('LegalDocumentsPage', const LegalDocumentsPage()),
     ('TestimonialsPage', const TestimonialsPage()),
+    ('InboxPage', const InboxPage()),
+    (
+      'ChatDetailPage',
+      const ChatDetailPage(otherUserId: 2, otherUserName: 'Test User'),
+    ),
+    ('BlogDetailPage', const BlogDetailPage(slug: 'test-post')),
+    ('CareerDetailPage', const CareerDetailPage(jobId: '1')),
+    ('LegalDocumentDetailPage', const LegalDocumentDetailPage(documentId: 1)),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();

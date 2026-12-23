@@ -92,6 +92,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh messages',
             onPressed: _fetchConversations,
           ),
         ],

@@ -2870,6 +2870,9 @@ class AppLocalizations {
     }
   }
 
+  String get agentChipHot => _t('agentChipHot');
+  String get agentChipCold => _t('agentChipCold');
+
   // Agent portal - bookings page
   String get agentBookSubtitle => _t('agentBookSubtitle');
   String get agentBookNoInStatus => _t('agentBookNoInStatus');
@@ -3423,6 +3426,117 @@ class AppLocalizations {
   String get voiceReplay => _t('voiceReplay');
   String get voiceStopListening => _t('voiceStopListening');
   String get voiceStartVoiceInput => _t('voiceStartVoiceInput');
+
+  // Employee leave page
+  String get empLeaveLoadError => _t('empLeaveLoadError');
+  String get empLeaveSelectType => _t('empLeaveSelectType');
+  String get empLeaveSubmitted => _t('empLeaveSubmitted');
+  String get empLeaveSubmitFailed => _t('empLeaveSubmitFailed');
+  String get empLeaveApply => _t('empLeaveApply');
+  String get empLeaveTypeLabel => _t('empLeaveTypeLabel');
+  String empLeaveTypeOption(String name, String days) =>
+      _t('empLeaveTypeOption')
+          .replaceFirst('{name}', name)
+          .replaceFirst('{days}', days);
+  String get empLeaveFromDate => _t('empLeaveFromDate');
+  String get empLeaveToDate => _t('empLeaveToDate');
+  String get empLeaveReasonRequired => _t('empLeaveReasonRequired');
+  String get empLeaveEmergencyContact => _t('empLeaveEmergencyContact');
+  String get empLeaveBalances => _t('empLeaveBalances');
+  String get empLeaveNoBalances => _t('empLeaveNoBalances');
+  String empLeaveDaysCount(String n) =>
+      _t('empLeaveDaysCount').replaceFirst('{n}', n);
+  String empLeaveOfAllocated(String n) =>
+      _t('empLeaveOfAllocated').replaceFirst('{n}', n);
+  String get empLeaveHistoryTitle => _t('empLeaveHistoryTitle');
+  String get empLeaveNoHistory => _t('empLeaveNoHistory');
+  String get empLeaveTypeFallback => _t('empLeaveTypeFallback');
+
+  // Employee payslips page
+  String get empPayslipLoadError => _t('empPayslipLoadError');
+  String get empPayslipFallback => _t('empPayslipFallback');
+  String empPayslipShareSubject(String month) =>
+      _t('empPayslipShareSubject').replaceFirst('{month}', month);
+  String empPayslipShareText(String month) =>
+      _t('empPayslipShareText').replaceFirst('{month}', month);
+  String get empPayslipDownloadFailed => _t('empPayslipDownloadFailed');
+  String get empPayslipEmptyTitle => _t('empPayslipEmptyTitle');
+  String get empPayslipEmptyHint => _t('empPayslipEmptyHint');
+  String empPayslipNet(String amount) =>
+      _t('empPayslipNet').replaceFirst('{amount}', amount);
+  String empPayslipPaid(String date) =>
+      _t('empPayslipPaid').replaceFirst('{date}', date);
+  String get empPayslipDownloadPdf => _t('empPayslipDownloadPdf');
+
+  // Employee reimbursements page
+  String get empReimbLoadError => _t('empReimbLoadError');
+  String get empReimbSubmitted => _t('empReimbSubmitted');
+  String get empReimbSubmitFailed => _t('empReimbSubmitFailed');
+  String get empReimbNewClaim => _t('empReimbNewClaim');
+  String get empReimbClaimType => _t('empReimbClaimType');
+  String get empReimbAmount => _t('empReimbAmount');
+  String get empReimbExpenseDate => _t('empReimbExpenseDate');
+  String get empReimbAttachReceipt => _t('empReimbAttachReceipt');
+  String get empReimbReceiptAttached => _t('empReimbReceiptAttached');
+  String get empReimbSubmitClaim => _t('empReimbSubmitClaim');
+  String get empReimbEmpty => _t('empReimbEmpty');
+  String get empReimbClaimFallback => _t('empReimbClaimFallback');
+  String get empReimbTypeMedical => _t('empReimbTypeMedical');
+  String get empReimbTypeLta => _t('empReimbTypeLta');
+  String get empReimbTypeFuel => _t('empReimbTypeFuel');
+  String get empReimbTypePhone => _t('empReimbTypePhone');
+  String get empReimbTypeInternet => _t('empReimbTypeInternet');
+  String get empReimbTypeBooks => _t('empReimbTypeBooks');
+  String get empReimbTypeTraining => _t('empReimbTypeTraining');
+
+  // Employee site visits page
+  String get empVisitLoadFailed => _t('empVisitLoadFailed');
+  String empVisitLoadFailedWith(String e) =>
+      _t('empVisitLoadFailedWith').replaceFirst('{e}', e);
+  String get empVisitDateNotSet => _t('empVisitDateNotSet');
+  String empVisitCannotCall(String phone) =>
+      _t('empVisitCannotCall').replaceFirst('{phone}', phone);
+  String get empVisitValuedVisitor => _t('empVisitValuedVisitor');
+  String empVisitPlot(String p) =>
+      _t('empVisitPlot').replaceFirst('{p}', p);
+  String get empVisitTokenBooked => _t('empVisitTokenBooked');
+  String get empVisitNotInterested => _t('empVisitNotInterested');
+  String get empVisitRescheduled => _t('empVisitRescheduled');
+  String get empVisitSubtitle => _t('empVisitSubtitle');
+  String get empVisitEmptyTitle => _t('empVisitEmptyTitle');
+  String get empVisitEmptyHint => _t('empVisitEmptyHint');
+
+  // Bulk operations page
+  String get bulkOpsTitle => _t('bulkOpsTitle');
+  String get bulkOpsSelectAll => _t('bulkOpsSelectAll');
+  String get bulkOpsDeselectAll => _t('bulkOpsDeselectAll');
+  String get bulkOpsSearchHint => _t('bulkOpsSearchHint');
+  String get bulkOpsTemplateHint => _t('bulkOpsTemplateHint');
+  String get bulkOpsTemplateNone => _t('bulkOpsTemplateNone');
+  String get bulkOpsSmsHint => _t('bulkOpsSmsHint');
+  String get bulkOpsWhatsAppHint => _t('bulkOpsWhatsAppHint');
+  String bulkOpsLeadsSelected(String n) =>
+      _t('bulkOpsLeadsSelected').replaceFirst('{n}', n);
+  String get bulkOpsClear => _t('bulkOpsClear');
+  String get bulkOpsNoLeads => _t('bulkOpsNoLeads');
+  String get bulkOpsUnknownLead => _t('bulkOpsUnknownLead');
+  String get bulkOpsSelectLeadsFirst => _t('bulkOpsSelectLeadsFirst');
+  String bulkOpsCallCount(String n) =>
+      _t('bulkOpsCallCount').replaceFirst('{n}', n);
+  String bulkOpsSendSmsCount(String n) =>
+      _t('bulkOpsSendSmsCount').replaceFirst('{n}', n);
+  String bulkOpsSendWhatsAppCount(String n) =>
+      _t('bulkOpsSendWhatsAppCount').replaceFirst('{n}', n);
+  String get bulkOpsSelectAtLeastOne => _t('bulkOpsSelectAtLeastOne');
+  String get bulkOpsEnterMessage => _t('bulkOpsEnterMessage');
+  String bulkOpsError(String e) =>
+      _t('bulkOpsError').replaceFirst('{e}', e);
+  String bulkOpsLeadsDialing(String n) =>
+      _t('bulkOpsLeadsDialing').replaceFirst('{n}', n);
+  String bulkOpsLeadsSmsSent(String n) =>
+      _t('bulkOpsLeadsSmsSent').replaceFirst('{n}', n);
+  String bulkOpsLeadsWhatsAppSent(String n) =>
+      _t('bulkOpsLeadsWhatsAppSent').replaceFirst('{n}', n);
 
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
@@ -6451,6 +6565,100 @@ class AppLocalizations {
       'voiceReplay': 'Replay',
       'voiceStopListening': 'Stop listening',
       'voiceStartVoiceInput': 'Start voice input',
+      // Employee leave page
+      'empLeaveLoadError': 'Could not load leave details. Please retry.',
+      'empLeaveSelectType': 'Please select a leave type',
+      'empLeaveSubmitted': 'Leave application submitted',
+      'empLeaveSubmitFailed': 'Failed to submit leave. Please try again.',
+      'empLeaveApply': 'Apply for Leave',
+      'empLeaveTypeLabel': 'Leave Type',
+      'empLeaveTypeOption': '{name} ({days} days/yr)',
+      'empLeaveFromDate': 'From Date',
+      'empLeaveToDate': 'To Date',
+      'empLeaveReasonRequired': 'Reason is required',
+      'empLeaveEmergencyContact': 'Emergency Contact (optional)',
+      'empLeaveBalances': 'Leave Balances',
+      'empLeaveNoBalances':
+          'No leave balances configured for this year yet.',
+      'empLeaveDaysCount': '{n} days',
+      'empLeaveOfAllocated': 'of {n} allocated',
+      'empLeaveHistoryTitle': 'My Leave History',
+      'empLeaveNoHistory': 'No leave applications yet.',
+      'empLeaveTypeFallback': 'Leave',
+      // Employee payslips page
+      'empPayslipLoadError': 'Could not load payslips. Please retry.',
+      'empPayslipFallback': 'Payslip',
+      'empPayslipShareSubject': 'Payslip {month}',
+      'empPayslipShareText': 'My payslip — {month}',
+      'empPayslipDownloadFailed':
+          'Payslip download failed. Please try again.',
+      'empPayslipEmptyTitle': 'No payslips yet',
+      'empPayslipEmptyHint':
+          'Your salary slips will appear here after payroll is processed.',
+      'empPayslipNet': 'Net {amount}',
+      'empPayslipPaid': 'Paid {date}',
+      'empPayslipDownloadPdf': 'Download PDF',
+      // Employee reimbursements page
+      'empReimbLoadError': 'Could not load reimbursements. Please retry.',
+      'empReimbSubmitted': 'Reimbursement claim submitted',
+      'empReimbSubmitFailed': 'Failed to submit claim. Please try again.',
+      'empReimbNewClaim': 'New Reimbursement Claim',
+      'empReimbClaimType': 'Claim Type',
+      'empReimbAmount': 'Amount (₹) *',
+      'empReimbExpenseDate': 'Expense Date',
+      'empReimbAttachReceipt': 'Attach Receipt Photo (optional)',
+      'empReimbReceiptAttached': 'Receipt Attached — Change',
+      'empReimbSubmitClaim': 'Submit Claim',
+      'empReimbEmpty':
+          'No reimbursement claims yet. Tap “New Reimbursement Claim” to '
+              'submit your first expense.',
+      'empReimbClaimFallback': 'Claim',
+      'empReimbTypeMedical': 'Medical Reimbursement',
+      'empReimbTypeLta': 'Leave Travel Allowance (LTA)',
+      'empReimbTypeFuel': 'Fuel / Conveyance',
+      'empReimbTypePhone': 'Phone / Mobile',
+      'empReimbTypeInternet': 'Internet / Broadband',
+      'empReimbTypeBooks': 'Books & Periodicals',
+      'empReimbTypeTraining': 'Training & Development',
+      // Employee site visits page
+      'empVisitLoadFailed': 'Failed to load site visits',
+      'empVisitLoadFailedWith': 'Failed to load site visits: {e}',
+      'empVisitDateNotSet': 'Date not set',
+      'empVisitCannotCall': 'Cannot call {phone} from this device',
+      'empVisitValuedVisitor': 'Valued Visitor',
+      'empVisitPlot': 'Plot {p}',
+      'empVisitTokenBooked': 'Token Booked',
+      'empVisitNotInterested': 'Not Interested',
+      'empVisitRescheduled': 'Rescheduled',
+      'empVisitSubtitle': 'Visits assigned to you, by day',
+      'empVisitEmptyTitle': 'No site visits assigned',
+      'empVisitEmptyHint':
+          'Visits assigned to you will appear here, grouped by day.',
+      // Bulk operations page
+      'bulkOpsTitle': 'Bulk Operations',
+      'bulkOpsSelectAll': 'Select All',
+      'bulkOpsDeselectAll': 'Deselect All',
+      'bulkOpsSearchHint': 'Search leads by name or phone...',
+      'bulkOpsTemplateHint': 'Use saved template (optional)',
+      'bulkOpsTemplateNone': 'None (write custom)',
+      'bulkOpsSmsHint':
+          'Type SMS message... Use {{name}} for personalization',
+      'bulkOpsWhatsAppHint':
+          'Type WhatsApp message... Use {{name}} for personalization',
+      'bulkOpsLeadsSelected': '{n} leads selected',
+      'bulkOpsClear': 'Clear',
+      'bulkOpsNoLeads': 'No leads found',
+      'bulkOpsUnknownLead': 'Unknown',
+      'bulkOpsSelectLeadsFirst': 'Select leads first',
+      'bulkOpsCallCount': 'Call ({n})',
+      'bulkOpsSendSmsCount': 'Send SMS ({n})',
+      'bulkOpsSendWhatsAppCount': 'Send WhatsApp ({n})',
+      'bulkOpsSelectAtLeastOne': 'Select at least one lead',
+      'bulkOpsEnterMessage': 'Enter a message',
+      'bulkOpsError': 'Error: {e}',
+      'bulkOpsLeadsDialing': '{n} leads dialing',
+      'bulkOpsLeadsSmsSent': '{n} leads SMS sent',
+      'bulkOpsLeadsWhatsAppSent': '{n} leads WhatsApp sent',
     },
     'hi': {
       'navHome': 'होम',
@@ -9335,6 +9543,96 @@ class AppLocalizations {
       'voiceReplay': 'दोबारा सुनें',
       'voiceStopListening': 'सुनना रोकें',
       'voiceStartVoiceInput': 'बोलकर दें',
+      // Employee leave page
+      'empLeaveLoadError': 'छुट्टी की जानकारी लोड नहीं हो सकी। कृपया फिर कोशिश करें।',
+      'empLeaveSelectType': 'कृपया छुट्टी का प्रकार चुनें',
+      'empLeaveSubmitted': 'छुट्टी की अर्जी जमा हो गई',
+      'empLeaveSubmitFailed': 'छुट्टी की अर्जी जमा नहीं हो सकी। कृपया फिर कोशिश करें।',
+      'empLeaveApply': 'छुट्टी के लिए अर्जी दें',
+      'empLeaveTypeLabel': 'छुट्टी का प्रकार',
+      'empLeaveTypeOption': '{name} ({days} दिन/वर्ष)',
+      'empLeaveFromDate': 'कब से',
+      'empLeaveToDate': 'कब तक',
+      'empLeaveReasonRequired': 'कारण ज़रूरी है',
+      'empLeaveEmergencyContact': 'इमरजेंसी संपर्क (वैकल्पिक)',
+      'empLeaveBalances': 'छुट्टी का बैलेंस',
+      'empLeaveNoBalances': 'इस वर्ष के लिए अभी कोई छुट्टी बैलेंस तय नहीं है।',
+      'empLeaveDaysCount': '{n} दिन',
+      'empLeaveOfAllocated': '{n} में से आवंटित',
+      'empLeaveHistoryTitle': 'मेरी छुट्टी का इतिहास',
+      'empLeaveNoHistory': 'अभी कोई छुट्टी की अर्जी नहीं।',
+      'empLeaveTypeFallback': 'छुट्टी',
+      // Employee payslips page
+      'empPayslipLoadError': 'पेस्लिप लोड नहीं हो सकीं। कृपया फिर कोशिश करें।',
+      'empPayslipFallback': 'पेस्लिप',
+      'empPayslipShareSubject': 'पेस्लिप {month}',
+      'empPayslipShareText': 'मेरी पेस्लिप — {month}',
+      'empPayslipDownloadFailed':
+          'पेस्लिप डाउनलोड नहीं हो सकी। कृपया फिर कोशिश करें।',
+      'empPayslipEmptyTitle': 'अभी कोई पेस्लिप नहीं',
+      'empPayslipEmptyHint':
+          'सैलरी प्रोसेस होने के बाद आपकी सैलरी स्लिप यहाँ दिखेंगी।',
+      'empPayslipNet': 'नेट {amount}',
+      'empPayslipPaid': 'भुगतान {date}',
+      'empPayslipDownloadPdf': 'PDF डाउनलोड करें',
+      // Employee reimbursements page
+      'empReimbLoadError': 'रिइंबर्समेंट लोड नहीं हो सके। कृपया फिर कोशिश करें।',
+      'empReimbSubmitted': 'रिइंबर्समेंट का क्लेम जमा हो गया',
+      'empReimbSubmitFailed': 'क्लेम जमा नहीं हो सका। कृपया फिर कोशिश करें।',
+      'empReimbNewClaim': 'नया रिइंबर्समेंट क्लेम',
+      'empReimbClaimType': 'क्लेम का प्रकार',
+      'empReimbAmount': 'रकम (₹) *',
+      'empReimbExpenseDate': 'खर्च की तारीख',
+      'empReimbAttachReceipt': 'रसीद की फ़ोटो जोड़ें (वैकल्पिक)',
+      'empReimbReceiptAttached': 'रसीद जुड़ गई — बदलें',
+      'empReimbSubmitClaim': 'क्लेम जमा करें',
+      'empReimbEmpty':
+          'अभी कोई रिइंबर्समेंट क्लेम नहीं। पहला खर्च जमा करने के लिए “नया रिइंबर्समेंट क्लेम” दबाएँ।',
+      'empReimbClaimFallback': 'क्लेम',
+      'empReimbTypeMedical': 'मेडिकल रिइंबर्समेंट',
+      'empReimbTypeLta': 'छुट्टी यात्रा भत्ता (LTA)',
+      'empReimbTypeFuel': 'ईंधन / आवागमन',
+      'empReimbTypePhone': 'फ़ोन / मोबाइल',
+      'empReimbTypeInternet': 'इंटरनेट / ब्रॉडबैंड',
+      'empReimbTypeBooks': 'किताबें और पत्रिकाएँ',
+      'empReimbTypeTraining': 'ट्रेनिंग और विकास',
+      // Employee site visits page
+      'empVisitLoadFailed': 'साइट विज़िट लोड नहीं हो सकीं',
+      'empVisitLoadFailedWith': 'साइट विज़िट लोड नहीं हो सकीं: {e}',
+      'empVisitDateNotSet': 'तारीख तय नहीं',
+      'empVisitCannotCall': 'इस डिवाइस से {phone} पर कॉल नहीं कर सकते',
+      'empVisitValuedVisitor': 'सम्मानित विज़िटर',
+      'empVisitPlot': 'प्लॉट {p}',
+      'empVisitTokenBooked': 'टोकन बुक',
+      'empVisitNotInterested': 'रुचि नहीं',
+      'empVisitRescheduled': 'रीशेड्यूल',
+      'empVisitSubtitle': 'आपको सौंपी गई विज़िट, दिन के हिसाब से',
+      'empVisitEmptyTitle': 'कोई साइट विज़िट नहीं सौंपी गई',
+      'empVisitEmptyHint': 'आपको सौंपी गई विज़िट यहाँ दिन के हिसाब से दिखेंगी।',
+      // Bulk operations page
+      'bulkOpsTitle': 'बल्क ऑपरेशन',
+      'bulkOpsSelectAll': 'सभी चुनें',
+      'bulkOpsDeselectAll': 'सभी हटाएँ',
+      'bulkOpsSearchHint': 'नाम या फ़ोन से लीड खोजें...',
+      'bulkOpsTemplateHint': 'सेव्ड टेम्पलेट इस्तेमाल करें (वैकल्पिक)',
+      'bulkOpsTemplateNone': 'कोई नहीं (खुद लिखें)',
+      'bulkOpsSmsHint': 'SMS मैसेज लिखें... नाम जोड़ने के लिए {{name}} लिखें',
+      'bulkOpsWhatsAppHint':
+          'WhatsApp मैसेज लिखें... नाम जोड़ने के लिए {{name}} लिखें',
+      'bulkOpsLeadsSelected': '{n} लीड चुनी गईं',
+      'bulkOpsClear': 'हटाएँ',
+      'bulkOpsNoLeads': 'कोई लीड नहीं मिली',
+      'bulkOpsUnknownLead': 'अज्ञात',
+      'bulkOpsSelectLeadsFirst': 'पहले लीड चुनें',
+      'bulkOpsCallCount': 'कॉल ({n})',
+      'bulkOpsSendSmsCount': 'SMS भेजें ({n})',
+      'bulkOpsSendWhatsAppCount': 'WhatsApp भेजें ({n})',
+      'bulkOpsSelectAtLeastOne': 'कम से कम एक लीड चुनें',
+      'bulkOpsEnterMessage': 'मैसेज लिखें',
+      'bulkOpsError': 'गड़बड़ी: {e}',
+      'bulkOpsLeadsDialing': '{n} लीड्स पर कॉल शुरू',
+      'bulkOpsLeadsSmsSent': '{n} लीड्स को SMS भेजा गया',
+      'bulkOpsLeadsWhatsAppSent': '{n} लीड्स को WhatsApp भेजा गया',
     },
   };
 }

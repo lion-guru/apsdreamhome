@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -73,7 +74,7 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'Could not load leave details. Please retry.';
+          _error = AppLocalizations.current.empLeaveLoadError;
           _loading = false;
         });
       }
@@ -134,8 +135,9 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
               if (!(formKey.currentState?.validate() ?? false)) return;
               if (selectedType == null) {
                 ScaffoldMessenger.of(ctx).showSnackBar(
-                  const SnackBar(
-                      content: Text('Please select a leave type')),
+                  SnackBar(
+                      content: Text(
+                          AppLocalizations.current.empLeaveSelectType)),
                 );
                 return;
               }
@@ -157,8 +159,9 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
                 if (res['success'] == true) {
                   navigator.pop();
                   messenger.showSnackBar(
-                    const SnackBar(
-                      content: Text('Leave application submitted'),
+                    SnackBar(
+                      content: Text(
+                          AppLocalizations.current.empLeaveSubmitted),
                       backgroundColor: AppTheme.successColor,
                     ),
                   );
@@ -168,7 +171,7 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
                   messenger.showSnackBar(
                     SnackBar(
                       content: Text(
-                          '${res['error'] ?? res['message'] ?? 'Failed to submit leave. Please try again.'}'),
+                          '${res['error'] ?? res['message'] ?? AppLocalizations.current.empLeaveSubmitFailed}'),
                       backgroundColor: AppTheme.errorColor,
                     ),
                   );
@@ -177,9 +180,9 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
                 if (!mounted) return;
                 setSheetState(() => submitting = false);
                 messenger.showSnackBar(
-                  const SnackBar(
-                    content:
-                        Text('Failed to submit leave. Please try again.'),
+                  SnackBar(
+                    content: Text(
+                        AppLocalizations.current.empLeaveSubmitFailed),
                     backgroundColor: AppTheme.errorColor,
                   ),
                 );
@@ -199,9 +202,9 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Apply for Leave',
-                      style: TextStyle(
+                    Text(
+                      AppLocalizations.current.empLeaveApply,
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.textPrimaryLight,
@@ -210,15 +213,19 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
                     const SizedBox(height: 16),
                     DropdownButtonFormField<int>(
                       initialValue: selectedType,
-                      decoration: const InputDecoration(
-                        labelText: 'Leave Type',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText:
+                            AppLocalizations.current.empLeaveTypeLabel,
+                        border: const OutlineInputBorder(),
                       ),
                       items: _types.map((t) {
+                        final l = AppLocalizations.current;
                         return DropdownMenuItem<int>(
                           value: int.tryParse('${t['id'] ?? ''}'),
                           child: Text(
-                              '${t['name'] ?? 'Leave'} (${t['days_per_year'] ?? ''} days/yr)'),
+                              l.empLeaveTypeOption(
+                                  '${t['name'] ?? l.empLeaveTypeFallback}',
+                                  '${t['days_per_year'] ?? ''}')),
                         );
                       }).toList(),
                       onChanged: (v) =>
@@ -231,9 +238,10 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
                           child: InkWell(
                             onTap: () => pickDate(true),
                             child: InputDecorator(
-                              decoration: const InputDecoration(
-                                labelText: 'From Date',
-                                border: OutlineInputBorder(),
+                              decoration: InputDecoration(
+                                labelText:
+                                    AppLocalizations.current.empLeaveFromDate,
+                                border: const OutlineInputBorder(),
                               ),
                               child: Text(DateFormat('d MMM yyyy')
                                   .format(start)),
@@ -245,9 +253,10 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
                           child: InkWell(
                             onTap: () => pickDate(false),
                             child: InputDecorator(
-                              decoration: const InputDecoration(
-                                labelText: 'To Date',
-                                border: OutlineInputBorder(),
+                              decoration: InputDecoration(
+                                labelText:
+                                    AppLocalizations.current.empLeaveToDate,
+                                border: const OutlineInputBorder(),
                               ),
                               child: Text(
                                   DateFormat('d MMM yyyy').format(end)),
@@ -260,22 +269,25 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
                     TextFormField(
                       controller: reasonCtrl,
                       maxLines: 3,
-                      decoration: const InputDecoration(
-                        labelText: 'Reason *',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText:
+                            AppLocalizations.current.assocSponsorReasonLabel,
+                        border: const OutlineInputBorder(),
                       ),
                       validator: (v) =>
                           (v == null || v.trim().isEmpty)
-                              ? 'Reason is required'
+                              ? AppLocalizations
+                                  .current.empLeaveReasonRequired
                               : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: emergencyCtrl,
                       keyboardType: TextInputType.phone,
-                      decoration: const InputDecoration(
-                        labelText: 'Emergency Contact (optional)',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations
+                            .current.empLeaveEmergencyContact,
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -295,7 +307,8 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
                                 child: CircularProgressIndicator(
                                     strokeWidth: 2, color: Colors.white),
                               )
-                            : const Text('Submit Application'),
+                            : Text(
+                                AppLocalizations.current.submitApplication),
                       ),
                     ),
                   ],
@@ -325,7 +338,9 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        status.isEmpty ? 'Pending' : status.toUpperCase(),
+        status.isEmpty
+            ? AppLocalizations.current.pendingStatus
+            : status.toUpperCase(),
         style: TextStyle(
             fontSize: 10, fontWeight: FontWeight.w700, color: color),
       ),
@@ -334,6 +349,7 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     if (_loading) {
       return const Center(
         child: CircularProgressIndicator(color: AppTheme.primaryColor),
@@ -352,7 +368,7 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
               child: Text(_error!, textAlign: TextAlign.center),
             ),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            ElevatedButton(onPressed: _load, child: Text(l.retry)),
           ],
         ),
       );
@@ -365,10 +381,10 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Leave Balances',
-                  style: TextStyle(
+                  l.empLeaveBalances,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.textPrimaryLight,
@@ -384,11 +400,11 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
           ),
           const SizedBox(height: 10),
           if (_balances.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'No leave balances configured for this year yet.',
-                style: TextStyle(color: AppTheme.textSecondaryLight),
+                l.empLeaveNoBalances,
+                style: const TextStyle(color: AppTheme.textSecondaryLight),
               ),
             )
           else
@@ -423,7 +439,9 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                (b['leave_type_name'] ?? 'Leave').toString(),
+                                (b['leave_type_name'] ??
+                                        l.empLeaveTypeFallback)
+                                    .toString(),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -437,7 +455,8 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '${remaining % 1 == 0 ? remaining.toInt() : remaining} days',
+                          l.empLeaveDaysCount(
+                              '${remaining % 1 == 0 ? remaining.toInt() : remaining}'),
                           style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
@@ -446,7 +465,8 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'of ${allocated % 1 == 0 ? allocated.toInt() : allocated} allocated',
+                          l.empLeaveOfAllocated(
+                              '${allocated % 1 == 0 ? allocated.toInt() : allocated}'),
                           style: const TextStyle(
                               fontSize: 11,
                               color: AppTheme.textSecondaryLight),
@@ -474,7 +494,7 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
             child: ElevatedButton.icon(
               onPressed: _openApplySheet,
               icon: const Icon(Icons.event_available_outlined, size: 18),
-              label: const Text('Apply for Leave'),
+              label: Text(l.empLeaveApply),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -483,9 +503,9 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'My Leave History',
-            style: TextStyle(
+          Text(
+            l.empLeaveHistoryTitle,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: AppTheme.textPrimaryLight,
@@ -493,11 +513,11 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
           ),
           const SizedBox(height: 10),
           if (_history.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'No leave applications yet.',
-                style: TextStyle(color: AppTheme.textSecondaryLight),
+                l.empLeaveNoHistory,
+                style: const TextStyle(color: AppTheme.textSecondaryLight),
               ),
             )
           else
@@ -519,7 +539,8 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            (h['leave_type_name'] ?? 'Leave').toString(),
+                            (h['leave_type_name'] ?? l.empLeaveTypeFallback)
+                                .toString(),
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,

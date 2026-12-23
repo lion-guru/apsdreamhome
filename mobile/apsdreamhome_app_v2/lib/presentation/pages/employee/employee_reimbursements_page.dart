@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -24,16 +25,19 @@ class _EmployeeReimbursementsPageState
   List<Map<String, dynamic>> _claims = [];
   Map<String, String> _claimTypes = {};
 
-  static const _fallbackTypes = <String, String>{
-    'medical': 'Medical Reimbursement',
-    'lta': 'Leave Travel Allowance (LTA)',
-    'fuel': 'Fuel / Conveyance',
-    'phone': 'Phone / Mobile',
-    'internet': 'Internet / Broadband',
-    'books': 'Books & Periodicals',
-    'training': 'Training & Development',
-    'other': 'Other',
-  };
+  Map<String, String> get _fallbackTypes {
+    final l = AppLocalizations.current;
+    return {
+      'medical': l.empReimbTypeMedical,
+      'lta': l.empReimbTypeLta,
+      'fuel': l.empReimbTypeFuel,
+      'phone': l.empReimbTypePhone,
+      'internet': l.empReimbTypeInternet,
+      'books': l.empReimbTypeBooks,
+      'training': l.empReimbTypeTraining,
+      'other': l.claimTypeOther,
+    };
+  }
 
   @override
   void initState() {
@@ -71,7 +75,7 @@ class _EmployeeReimbursementsPageState
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'Could not load reimbursements. Please retry.';
+          _error = AppLocalizations.current.empReimbLoadError;
           _loading = false;
         });
       }
@@ -146,8 +150,9 @@ class _EmployeeReimbursementsPageState
               final amount = double.tryParse(amountCtrl.text.trim());
               if (amount == null || amount <= 0) {
                 ScaffoldMessenger.of(ctx).showSnackBar(
-                  const SnackBar(
-                      content: Text('Enter a valid amount')),
+                  SnackBar(
+                      content: Text(
+                          AppLocalizations.current.enterValidAmount)),
                 );
                 return;
               }
@@ -167,8 +172,9 @@ class _EmployeeReimbursementsPageState
                 if (res['success'] == true) {
                   navigator.pop();
                   messenger.showSnackBar(
-                    const SnackBar(
-                      content: Text('Reimbursement claim submitted'),
+                    SnackBar(
+                      content: Text(
+                          AppLocalizations.current.empReimbSubmitted),
                       backgroundColor: AppTheme.successColor,
                     ),
                   );
@@ -178,7 +184,7 @@ class _EmployeeReimbursementsPageState
                   messenger.showSnackBar(
                     SnackBar(
                       content: Text(
-                          '${res['error'] ?? res['message'] ?? 'Failed to submit claim. Please try again.'}'),
+                          '${res['error'] ?? res['message'] ?? AppLocalizations.current.empReimbSubmitFailed}'),
                       backgroundColor: AppTheme.errorColor,
                     ),
                   );
@@ -187,9 +193,9 @@ class _EmployeeReimbursementsPageState
                 if (!mounted) return;
                 setSheetState(() => submitting = false);
                 messenger.showSnackBar(
-                  const SnackBar(
-                    content:
-                        Text('Failed to submit claim. Please try again.'),
+                  SnackBar(
+                    content: Text(
+                        AppLocalizations.current.empReimbSubmitFailed),
                     backgroundColor: AppTheme.errorColor,
                   ),
                 );
@@ -210,9 +216,9 @@ class _EmployeeReimbursementsPageState
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'New Reimbursement Claim',
-                        style: TextStyle(
+                      Text(
+                        AppLocalizations.current.empReimbNewClaim,
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.textPrimaryLight,
@@ -221,9 +227,10 @@ class _EmployeeReimbursementsPageState
                       const SizedBox(height: 16),
                       DropdownButtonFormField<String>(
                         initialValue: selectedType,
-                        decoration: const InputDecoration(
-                          labelText: 'Claim Type',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText:
+                              AppLocalizations.current.empReimbClaimType,
+                          border: const OutlineInputBorder(),
                         ),
                         items: _claimTypes.entries.map((e) {
                           return DropdownMenuItem<String>(
@@ -243,14 +250,14 @@ class _EmployeeReimbursementsPageState
                         keyboardType:
                             const TextInputType.numberWithOptions(
                                 decimal: true),
-                        decoration: const InputDecoration(
-                          labelText: 'Amount (₹) *',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.current.empReimbAmount,
+                          border: const OutlineInputBorder(),
                         ),
                         validator: (v) {
                           final n = double.tryParse(v ?? '');
                           return (n == null || n <= 0)
-                              ? 'Enter a valid amount'
+                              ? AppLocalizations.current.enterValidAmount
                               : null;
                         },
                       ),
@@ -258,9 +265,10 @@ class _EmployeeReimbursementsPageState
                       InkWell(
                         onTap: pickDate,
                         child: InputDecorator(
-                          decoration: const InputDecoration(
-                            labelText: 'Expense Date',
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations
+                                .current.empReimbExpenseDate,
+                            border: const OutlineInputBorder(),
                           ),
                           child: Text(
                               DateFormat('d MMM yyyy').format(expenseDate)),
@@ -270,12 +278,14 @@ class _EmployeeReimbursementsPageState
                       TextFormField(
                         controller: descCtrl,
                         maxLines: 3,
-                        decoration: const InputDecoration(
-                          labelText: 'Description *',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText:
+                              AppLocalizations.current.assocDispDescLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         validator: (v) => (v == null || v.trim().isEmpty)
-                            ? 'Description is required'
+                            ? AppLocalizations
+                                .current.postPropDescRequired
                             : null,
                       ),
                       const SizedBox(height: 12),
@@ -283,8 +293,10 @@ class _EmployeeReimbursementsPageState
                         onPressed: () => pickReceipt(setSheetState),
                         icon: const Icon(Icons.attach_file, size: 18),
                         label: Text(receiptPath == null
-                            ? 'Attach Receipt Photo (optional)'
-                            : 'Receipt Attached — Change'),
+                            ? AppLocalizations
+                                .current.empReimbAttachReceipt
+                            : AppLocalizations
+                                .current.empReimbReceiptAttached),
                       ),
                       const SizedBox(height: 16),
                       SizedBox(
@@ -303,7 +315,9 @@ class _EmployeeReimbursementsPageState
                                   child: CircularProgressIndicator(
                                       strokeWidth: 2, color: Colors.white),
                                 )
-                              : const Text('Submit Claim'),
+                              : Text(
+                                  AppLocalizations
+                                      .current.empReimbSubmitClaim),
                         ),
                       ),
                     ],
@@ -319,6 +333,7 @@ class _EmployeeReimbursementsPageState
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     if (_loading) {
       return const Center(
         child: CircularProgressIndicator(color: AppTheme.primaryColor),
@@ -337,7 +352,7 @@ class _EmployeeReimbursementsPageState
               child: Text(_error!, textAlign: TextAlign.center),
             ),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            ElevatedButton(onPressed: _load, child: Text(l.retry)),
           ],
         ),
       );
@@ -352,7 +367,7 @@ class _EmployeeReimbursementsPageState
             child: ElevatedButton.icon(
               onPressed: _openApplySheet,
               icon: const Icon(Icons.add_circle_outline, size: 18),
-              label: const Text('New Reimbursement Claim'),
+              label: Text(l.empReimbNewClaim),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -361,9 +376,9 @@ class _EmployeeReimbursementsPageState
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'My Claims',
-            style: TextStyle(
+          Text(
+            l.myClaims,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: AppTheme.textPrimaryLight,
@@ -371,11 +386,11 @@ class _EmployeeReimbursementsPageState
           ),
           const SizedBox(height: 10),
           if (_claims.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'No reimbursement claims yet. Tap “New Reimbursement Claim” to submit your first expense.',
-                style: TextStyle(color: AppTheme.textSecondaryLight),
+                l.empReimbEmpty,
+                style: const TextStyle(color: AppTheme.textSecondaryLight),
               ),
             )
           else
@@ -400,7 +415,9 @@ class _EmployeeReimbursementsPageState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            typeLabel.isNotEmpty ? typeLabel : 'Claim',
+                            typeLabel.isNotEmpty
+                                ? typeLabel
+                                : l.empReimbClaimFallback,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,

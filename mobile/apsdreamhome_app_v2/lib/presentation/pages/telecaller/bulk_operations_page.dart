@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/auto_dialer_service.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -170,10 +171,11 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
   }
 
   Future<void> _executeBulkAction() async {
+    final l = AppLocalizations.current;
     if (_selectedLeadIds.isEmpty) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Select at least one lead')));
+      ).showSnackBar(SnackBar(content: Text(l.bulkOpsSelectAtLeastOne)));
       return;
     }
 
@@ -181,7 +183,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
     if (_actionType != 'call' && message.isEmpty) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Enter a message')));
+      ).showSnackBar(SnackBar(content: Text(l.bulkOpsEnterMessage)));
       return;
     }
 
@@ -233,15 +235,15 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
       }
 
       if (mounted) {
+        final n = selectedLeads.length;
+        final summary = _actionType == 'call'
+            ? l.bulkOpsLeadsDialing('$n')
+            : _actionType == 'sms'
+            ? l.bulkOpsLeadsSmsSent('$n')
+            : l.bulkOpsLeadsWhatsAppSent('$n');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              '${selectedLeads.length} leads ${_actionType == 'call'
-                  ? 'dialing'
-                  : _actionType == 'sms'
-                  ? 'SMS sent'
-                  : 'WhatsApp sent'}',
-            ),
+            content: Text(summary),
             backgroundColor: Colors.green,
           ),
         );
@@ -253,7 +255,9 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(
+              content: Text(l.bulkOpsError('$e')),
+              backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -277,14 +281,15 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: const Color(0xFF0D1B2A),
       appBar: AppBar(
         backgroundColor: const Color(0xFF1B2838),
-        title: const Text('Bulk Operations'),
+        title: Text(l.bulkOpsTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          tooltip: 'Back',
+          tooltip: l.back,
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
@@ -293,8 +298,8 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
               onPressed: _toggleSelectAll,
               child: Text(
                 _selectedLeadIds.length == _filteredLeads.length
-                    ? 'Deselect All'
-                    : 'Select All',
+                    ? l.bulkOpsDeselectAll
+                    : l.bulkOpsSelectAll,
                 style: const TextStyle(color: Colors.amber),
               ),
             ),
@@ -317,6 +322,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
   }
 
   Widget _buildSearchBar() {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
       color: const Color(0xFF1B2838),
@@ -327,7 +333,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
               onChanged: (v) => setState(() => _searchQuery = v),
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
-                hintText: 'Search leads by name or phone...',
+                hintText: l.bulkOpsSearchHint,
                 hintStyle: const TextStyle(color: Colors.white38),
                 prefixIcon: const Icon(Icons.search, color: Colors.white54),
                 filled: true,
@@ -353,15 +359,15 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
                 dropdownColor: const Color(0xFF0D1B2A),
                 style: const TextStyle(color: Colors.white, fontSize: 13),
                 isDense: true,
-                items: const [
-                  DropdownMenuItem(value: 'all', child: Text('All')),
-                  DropdownMenuItem(value: 'new', child: Text('New')),
+                items: [
+                  DropdownMenuItem(value: 'all', child: Text(l.filterAll)),
+                  DropdownMenuItem(value: 'new', child: Text(l.stageNew)),
                   DropdownMenuItem(
                     value: 'contacted',
-                    child: Text('Contacted'),
+                    child: Text(l.stageContacted),
                   ),
-                  DropdownMenuItem(value: 'hot', child: Text('Hot')),
-                  DropdownMenuItem(value: 'cold', child: Text('Cold')),
+                  DropdownMenuItem(value: 'hot', child: Text(l.agentChipHot)),
+                  DropdownMenuItem(value: 'cold', child: Text(l.agentChipCold)),
                 ],
                 onChanged: (v) => setState(() => _filterStatus = v ?? 'all'),
               ),
@@ -373,6 +379,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
   }
 
   Widget _buildActionSelector() {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       color: const Color(0xFF1B2838),
@@ -382,13 +389,14 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
           const SizedBox(width: 8),
           _actionChip('WhatsApp', 'whatsapp', Icons.chat, Colors.green),
           const SizedBox(width: 8),
-          _actionChip('Call', 'call', Icons.phone, Colors.amber),
+          _actionChip(l.callLabel, 'call', Icons.phone, Colors.amber),
         ],
       ),
     );
   }
 
   Widget _buildTemplatePicker() {
+    final l = AppLocalizations.of(context);
     final templates = _currentTemplates;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -402,18 +410,18 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
               child: DropdownButton<Map<String, dynamic>>(
                 value: _selectedTemplate,
                 dropdownColor: const Color(0xFF0D1B2A),
-                hint: const Text(
-                  'Use saved template (optional)',
-                  style: TextStyle(color: Colors.white54, fontSize: 13),
+                hint: Text(
+                  l.bulkOpsTemplateHint,
+                  style: const TextStyle(color: Colors.white54, fontSize: 13),
                 ),
                 style: const TextStyle(color: Colors.white, fontSize: 13),
                 isExpanded: true,
                 items: [
-                  const DropdownMenuItem<Map<String, dynamic>>(
+                  DropdownMenuItem<Map<String, dynamic>>(
                     value: null,
                     child: Text(
-                      'None (write custom)',
-                      style: TextStyle(color: Colors.white54),
+                      l.bulkOpsTemplateNone,
+                      style: const TextStyle(color: Colors.white54),
                     ),
                   ),
                   ...templates.map(
@@ -488,6 +496,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
   }
 
   Widget _buildMessageInput() {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
       color: const Color(0xFF1B2838),
@@ -497,8 +506,8 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
         maxLines: 3,
         decoration: InputDecoration(
           hintText: _actionType == 'sms'
-              ? 'Type SMS message... Use {{name}} for personalization'
-              : 'Type WhatsApp message... Use {{name}} for personalization',
+              ? l.bulkOpsSmsHint
+              : l.bulkOpsWhatsAppHint,
           hintStyle: const TextStyle(color: Colors.white38),
           filled: true,
           fillColor: const Color(0xFF0D1B2A),
@@ -512,6 +521,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
   }
 
   Widget _buildSelectedCount() {
+    final l = AppLocalizations.of(context);
     if (_selectedLeadIds.isEmpty) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -521,7 +531,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
           const Icon(Icons.check_circle, color: Colors.amber, size: 18),
           const SizedBox(width: 8),
           Text(
-            '${_selectedLeadIds.length} leads selected',
+            l.bulkOpsLeadsSelected('${_selectedLeadIds.length}'),
             style: const TextStyle(
               color: Colors.amber,
               fontWeight: FontWeight.bold,
@@ -530,9 +540,9 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
           const Spacer(),
           GestureDetector(
             onTap: () => setState(() => _selectedLeadIds.clear()),
-            child: const Text(
-              'Clear',
-              style: TextStyle(color: Colors.amber, fontSize: 12),
+            child: Text(
+              l.bulkOpsClear,
+              style: const TextStyle(color: Colors.amber, fontSize: 12),
             ),
           ),
         ],
@@ -541,17 +551,18 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
   }
 
   Widget _buildLeadsList() {
+    final l = AppLocalizations.of(context);
     final filtered = _filteredLeads;
     if (filtered.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.people_outline, size: 48, color: Colors.white30),
-            SizedBox(height: 16),
+            const Icon(Icons.people_outline, size: 48, color: Colors.white30),
+            const SizedBox(height: 16),
             Text(
-              'No leads found',
-              style: TextStyle(color: Colors.white54, fontSize: 16),
+              l.bulkOpsNoLeads,
+              style: const TextStyle(color: Colors.white54, fontSize: 16),
             ),
           ],
         ),
@@ -565,7 +576,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
         final lead = filtered[index];
         final id = parseInt(lead['id']);
         final isSelected = _selectedLeadIds.contains(id);
-        final name = (lead['name'] ?? 'Unknown').toString();
+        final name = (lead['name'] ?? l.bulkOpsUnknownLead).toString();
         final phone = (lead['phone'] ?? '').toString();
         final status = (lead['status'] ?? '').toString();
         final budget = lead['budget'] ?? 0;
@@ -669,6 +680,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
   }
 
   Widget _buildBottomBar() {
+    final l = AppLocalizations.of(context);
     return Container(
       color: const Color(0xFF1B2838),
       padding: const EdgeInsets.all(12),
@@ -696,14 +708,14 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
                 ),
           label: Text(
             _isSending
-                ? 'Sending...'
+                ? l.ownerPropSending
                 : _selectedLeadIds.isEmpty
-                ? 'Select leads first'
-                : '${_actionType == 'call'
-                      ? 'Call'
-                      : _actionType == 'sms'
-                      ? 'Send SMS'
-                      : 'Send WhatsApp'} (${_selectedLeadIds.length})',
+                ? l.bulkOpsSelectLeadsFirst
+                : _actionType == 'call'
+                ? l.bulkOpsCallCount('${_selectedLeadIds.length}')
+                : _actionType == 'sms'
+                ? l.bulkOpsSendSmsCount('${_selectedLeadIds.length}')
+                : l.bulkOpsSendWhatsAppCount('${_selectedLeadIds.length}'),
           ),
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.amber.shade700,

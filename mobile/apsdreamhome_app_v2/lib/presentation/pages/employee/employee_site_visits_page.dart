@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -57,14 +58,14 @@ class _EmployeeSiteVisitsPageState extends ConsumerState<EmployeeSiteVisitsPage>
         setState(() {
           _error = response['message']?.toString() ??
               response['error']?.toString() ??
-              'Failed to load site visits';
+              AppLocalizations.current.empVisitLoadFailed;
           _loading = false;
         });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = 'Failed to load site visits: $e';
+        _error = AppLocalizations.current.empVisitLoadFailedWith('$e');
         _loading = false;
       });
     }
@@ -79,17 +80,18 @@ class _EmployeeSiteVisitsPageState extends ConsumerState<EmployeeSiteVisitsPage>
   }
 
   String _dayLabel(String key) {
+    final l = AppLocalizations.current;
     final date = DateTime.tryParse(key);
-    if (date == null) return 'Date not set';
+    if (date == null) return l.empVisitDateNotSet;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final day = DateTime(date.year, date.month, date.day);
     final diff = day.difference(today).inDays;
     final formatted = DateFormat('EEE, d MMM yyyy').format(date);
     return switch (diff) {
-      0 => 'Today · $formatted',
-      1 => 'Tomorrow · $formatted',
-      -1 => 'Yesterday · $formatted',
+      0 => '${l.todayLabel} · $formatted',
+      1 => '${l.crmTomorrow} · $formatted',
+      -1 => '${l.yesterday} · $formatted',
       _ => formatted,
     };
   }
@@ -103,15 +105,16 @@ class _EmployeeSiteVisitsPageState extends ConsumerState<EmployeeSiteVisitsPage>
   }
 
   (String, Color) _statusOf(Map<String, dynamic> v) {
+    final l = AppLocalizations.current;
     final s = '${v['status'] ?? 'scheduled'}'.toLowerCase();
     return switch (s) {
-      'completed' => ('Completed', AppTheme.successColor),
-      'cancelled' => ('Cancelled', Colors.red),
-      'interested' => ('Interested', AppTheme.infoColor),
-      'token_booked' => ('Token Booked', AppTheme.infoColor),
-      'not_interested' => ('Not Interested', Colors.grey),
-      'rescheduled' => ('Rescheduled', AppTheme.warningColor),
-      _ => ('Scheduled', AppTheme.warningColor),
+      'completed' => (l.statusCompleted, AppTheme.successColor),
+      'cancelled' => (l.statusCancelled, Colors.red),
+      'interested' => (l.assocLeadInterested, AppTheme.infoColor),
+      'token_booked' => (l.empVisitTokenBooked, AppTheme.infoColor),
+      'not_interested' => (l.empVisitNotInterested, Colors.grey),
+      'rescheduled' => (l.empVisitRescheduled, AppTheme.warningColor),
+      _ => (l.statusScheduled, AppTheme.warningColor),
     };
   }
 
@@ -122,13 +125,17 @@ class _EmployeeSiteVisitsPageState extends ConsumerState<EmployeeSiteVisitsPage>
     } else if (mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Cannot call $phone from this device')));
+      ).showSnackBar(SnackBar(
+          content: Text(
+              AppLocalizations.current.empVisitCannotCall(phone))));
     }
   }
 
   Widget _buildVisitCard(Map<String, dynamic> v) {
+    final l = AppLocalizations.current;
     final visitor =
-        (v['visitor_name'] ?? v['lead_name'] ?? 'Valued Visitor').toString();
+        (v['visitor_name'] ?? v['lead_name'] ?? l.empVisitValuedVisitor)
+            .toString();
     final phone = (v['visitor_phone'] ?? v['lead_phone'] ?? '').toString();
     final colony = (v['colony_name'] ?? '').toString();
     final plot = (v['plot_number'] ?? '').toString();
@@ -188,7 +195,7 @@ class _EmployeeSiteVisitsPageState extends ConsumerState<EmployeeSiteVisitsPage>
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    [colony, if (plot.isNotEmpty) 'Plot $plot']
+                    [colony, if (plot.isNotEmpty) l.empVisitPlot(plot)]
                         .where((s) => s.isNotEmpty)
                         .join(' · '),
                     style: TextStyle(fontFamily: 'Inter', color: Colors.grey[700], fontSize: 13),
@@ -220,7 +227,8 @@ class _EmployeeSiteVisitsPageState extends ConsumerState<EmployeeSiteVisitsPage>
                   OutlinedButton.icon(
                     onPressed: () => _call(phone),
                     icon: const Icon(Icons.call, size: 15),
-                    label: const Text('Call', style: TextStyle(fontSize: 12)),
+                    label: Text(l.callLabel,
+                        style: const TextStyle(fontSize: 12)),
                   ),
                 ],
               ),
@@ -233,6 +241,7 @@ class _EmployeeSiteVisitsPageState extends ConsumerState<EmployeeSiteVisitsPage>
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -251,7 +260,7 @@ class _EmployeeSiteVisitsPageState extends ConsumerState<EmployeeSiteVisitsPage>
                 style: TextStyle(fontFamily: 'Inter', color: Colors.grey[700]),
               ),
               const SizedBox(height: 16),
-              ElevatedButton(onPressed: _load, child: const Text('Retry')),
+              ElevatedButton(onPressed: _load, child: Text(l.retry)),
             ],
           ),
         ),
@@ -270,9 +279,9 @@ class _EmployeeSiteVisitsPageState extends ConsumerState<EmployeeSiteVisitsPage>
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          const Text(
-            'Site Visits',
-            style: TextStyle(
+          Text(
+            l.agentVisitTitle,
+            style: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 20,
               fontWeight: FontWeight.w700,
@@ -280,7 +289,7 @@ class _EmployeeSiteVisitsPageState extends ConsumerState<EmployeeSiteVisitsPage>
           ),
           const SizedBox(height: 4),
           Text(
-            'Visits assigned to you, by day',
+            l.empVisitSubtitle,
             style: TextStyle(fontFamily: 'Inter', color: Colors.grey[600], fontSize: 13),
           ),
           const SizedBox(height: 16),
@@ -291,9 +300,9 @@ class _EmployeeSiteVisitsPageState extends ConsumerState<EmployeeSiteVisitsPage>
                 children: [
                   Icon(Icons.map_outlined, size: 56, color: Colors.grey[400]),
                   const SizedBox(height: 12),
-                  const Text(
-                    'No site visits assigned',
-                    style: TextStyle(
+                  Text(
+                    l.empVisitEmptyTitle,
+                    style: const TextStyle(
                       fontFamily: 'Inter',
                       fontWeight: FontWeight.w600,
                       fontSize: 16,
@@ -301,7 +310,7 @@ class _EmployeeSiteVisitsPageState extends ConsumerState<EmployeeSiteVisitsPage>
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Visits assigned to you will appear here, grouped by day.',
+                    l.empVisitEmptyHint,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontFamily: 'Inter', color: Colors.grey[600], fontSize: 13),
                   ),
