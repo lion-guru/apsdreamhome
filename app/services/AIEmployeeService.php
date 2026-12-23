@@ -537,6 +537,18 @@ class AIEmployeeService
             }
             return ['success' => false, 'error' => $candidates ? 'No runnable pending tasks (awaiting approval or task type disabled for this employee)' : 'No pending tasks'];
         }
+        // A lead deleted after the task was queued must SKIP, not fail:
+        // failing hides it as an error forever, skipping records the reason.
+        $leadBoundTypes = ['qualify_lead', 'followup_draft', 'notify_stale'];
+        $leadId = (int) ($task['lead_id'] ?? 0);
+        if ($leadId > 0 && in_array((string) ($task['type'] ?? ''), $leadBoundTypes, true) && !$this->leadIsLive($leadId)) {
+            $this->db->execute(
+                "UPDATE ai_employee_tasks SET status = 'skipped', result = ?, completed_at = NOW() WHERE id = ? AND status = 'claimed'{$tSql}",
+                array_merge([json_encode(['skipped' => true, 'reason' => 'Lead #' . $leadId . ' is missing or deleted']), $task['id']], $tParams)
+            );
+            $this->refreshWorkload($employeeId);
+            return ['success' => true, 'task_id' => (int) $task['id'], 'skipped' => true, 'reason' => 'Lead missing or deleted'];
+        }
         $this->db->execute("UPDATE ai_employees SET last_active = NOW() WHERE id = ?{$tSql}", array_merge([$employeeId], $tParams));
 
         try {
