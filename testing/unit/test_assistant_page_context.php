@@ -91,5 +91,21 @@ foreach (['admin', 'super_admin', 'associate', 'agent', 'employee', 'telecaller'
     assert_equals(false, \App\Http\Controllers\SmartAIController::allowsAutoAction($blocked), "auto-action blocked: '{$blocked}'");
 }
 
+echo "\n-- Plan coverage (representative required prefixes, all 6 families) --\n";
+$coverage = [
+    ['/admin/erp', 'admin'], ['/admin/leads', 'admin'], ['/admin/plots/development', 'admin'],
+    ['/admin/payments', 'admin'], ['/admin/sales/bookings', 'admin'], ['/admin/reports/receivables-aging', 'admin'],
+    ['/admin/gst-invoices', 'admin'], ['/admin/legal-approval', 'admin'], ['/admin/ai/hub', 'admin'],
+    ['/admin/ai-morning-brief', 'admin'], ['/admin/scheduled-reports', 'admin'], ['/admin/recurring-journal-entries', 'admin'],
+    ['/associate/followups', 'associate'], ['/associate/site-visits/schedule', 'associate'],
+    ['/associate/payment-history', 'associate'], ['/associate/leads/bulk-whatsapp', 'associate'],
+    ['/agent/bookings', 'agent'], ['/employee/ai-coach', 'employee'], ['/telecaller/dashboard', 'telecaller'],
+    ['/user/ai-assistant', 'customer'], ['/wallet/dashboard', 'customer'], ['/properties', 'guest'],
+    ['/emi-calculator', 'guest'], ['/franchise-apply', 'guest'],
+];
+foreach ($coverage as [$p, $role]) {
+    assert_equals(true, PageCtx::resolve($p, $role, $role === 'admin' ? 'admin' : null) !== null, "covered: {$p} [{$role}]");
+}
+
 echo "\nResult: {$pass} passed, {$fail} failed\n";
 exit($fail > 0 ? 1 : 0);
