@@ -316,7 +316,10 @@ class LoginNotificationService
         if (!$this->whatsappService || empty($phone)) return ['sent' => false, 'error' => 'WhatsApp service unavailable'];
 
         try {
-            $result = $this->whatsappService->sendWelcomeMessage($phone, $name);
+            $message = "Welcome to APS Dream Home, {$name}!\n\n"
+                . "Your account is ready. Explore colonies, bookings and offers in the app.\n\n"
+                . "Support: " . BASE_URL . "/support";
+            $result = $this->whatsappService->sendMessage($phone, $message);
             return ['sent' => !empty($result['success']), 'channel' => 'whatsapp'];
         } catch (\Throwable $e) {
             error_log("[LoginNotification] Welcome WhatsApp failed: " . $e->getMessage());

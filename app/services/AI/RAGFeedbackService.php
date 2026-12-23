@@ -38,7 +38,7 @@ class RAGFeedbackService
         try {
             $stmt = $this->db->prepare(
                 "SELECT m.id, m.session_id, m.message, m.intent, m.created_at,
-                        (SELECT COUNT(*) FROM ai_feedback f WHERE f.message_id = m.id) AS feedback_count
+                        (SELECT COUNT(*) FROM ai_feedback f WHERE CAST(f.message_id AS UNSIGNED) = m.id) AS feedback_count
                    FROM ai_chat_messages m
                   WHERE m.sender = 'bot' AND m.message IS NOT NULL AND m.message <> ''
                ORDER BY m.id DESC LIMIT {$limit}"
