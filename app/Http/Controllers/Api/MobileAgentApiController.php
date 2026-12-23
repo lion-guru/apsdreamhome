@@ -786,4 +786,70 @@ class MobileAgentApiController extends BaseController
             $this->jsonError('Server error', 500);
         }
     }
+
+    /**
+     * GET /api/v2/mobile/agent/lead-to-cash
+     * Mirrors the web agent Lead-to-Cash funnel (Agent\LeadToCashController).
+     */
+    public function leadToCash()
+    {
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                return $this->jsonError('Unauthorized', 401);
+            }
+            $tid = (int)$this->tenantId();
+            $leadTid = $tid > 1 ? ' AND l.tenant_id = ?' : '';
+            $lead2Tid = $tid > 1 ? ' AND l2.tenant_id = ?' : '';
+            $scoped = [$userId];
+            if ($tid > 1) {
+                $scoped[] = $tid;
+            }
+
+            $funnel = $this->db->fetchOne(
+                "SELECT
+                    (SELECT COUNT(*) FROM leads l WHERE l.assigned_to = ? AND l.deleted_at IS NULL{$leadTid}) AS leads_total,
+                    (SELECT COUNT(DISTINCT sv.lead_id) FROM site_visits sv JOIN leads l2 ON l2.id = sv.lead_id WHERE sv.lead_id IS NOT NULL AND l2.assigned_to = ? AND l2.deleted_at IS NULL{$lead2Tid}) AS leads_with_visit,
+                    (SELECT COUNT(*) FROM leads l WHERE l.assigned_to = ? AND l.deleted_at IS NULL AND (l.is_converted = 1 OR l.converted_at IS NOT NULL){$leadTid}) AS leads_converted",
+                array_merge($scoped, $scoped, $scoped)
+            ) ?: [];
+
+            $timing = $this->db->fetchOne(
+                "SELECT
+                    AVG(DATEDIFF(fv.first_at, l.created_at)) AS avg_days_to_visit,
+                    COUNT(fv.first_at) AS visit_sample,
+                    AVG(DATEDIFF(l.converted_at, l.created_at)) AS avg_days_to_convert,
+                    COUNT(l.converted_at) AS convert_sample
+                 FROM leads l
+                 LEFT JOIN (
+                    SELECT lead_id, MIN(created_at) AS first_at FROM site_visits WHERE lead_id IS NOT NULL GROUP BY lead_id
+                 ) fv ON fv.lead_id = l.id
+                 WHERE l.assigned_to = ? AND l.deleted_at IS NULL{$leadTid}",
+                $scoped
+            ) ?: [];
+
+            $stuck = $this->db->fetchAll(
+                "SELECT l.id, l.name, l.phone, l.status, l.created_at,
+                        DATEDIFF(NOW(), l.created_at) AS age_days
+                 FROM leads l
+                 WHERE l.assigned_to = ? AND l.deleted_at IS NULL
+                   AND l.status NOT IN ('closed_won','closed_lost','converted','not_interested')
+                   AND (l.is_converted IS NULL OR l.is_converted = 0)
+                   AND l.converted_at IS NULL
+                   AND l.created_at < DATE_SUB(NOW(), INTERVAL 30 DAY){$leadTid}
+                 ORDER BY l.created_at ASC
+                 LIMIT 20",
+                $scoped
+            ) ?: [];
+
+            $this->jsonResponse(['success' => true, 'data' => [
+                'funnel' => $funnel,
+                'timing' => $timing,
+                'stuck' => $stuck,
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('Agent leadToCash error: ' . $e->getMessage());
+            $this->jsonError('Server error', 500);
+        }
+    }
 }

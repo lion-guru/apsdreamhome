@@ -403,6 +403,12 @@ class AgentDashboardPage extends ConsumerWidget {
         'color': AppTheme.successColor,
       },
       {
+        'icon': Icons.filter_alt_outlined,
+        'label': 'Lead-to-Cash',
+        'route': '/agent/lead-to-cash',
+        'color': AppTheme.infoColor,
+      },
+      {
         'icon': Icons.military_tech_outlined,
         'label': l10n.agentDashRank,
         'route': '/agent/rank-progress',
