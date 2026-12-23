@@ -302,6 +302,14 @@ class AppLocalizations {
   String noFavoritesIn(String filter) =>
       _t('noFavoritesIn').replaceFirst('{f}', filter);
 
+  // Abandoned payment
+  String get paymentNotCompletedTitle => _t('paymentNotCompletedTitle');
+  String get paymentNotCompletedBody => _t('paymentNotCompletedBody');
+  String get releasePlotAction => _t('releasePlotAction');
+  String get resumePaymentAction => _t('resumePaymentAction');
+  String get plotReleased => _t('plotReleased');
+  String get plotReleaseFailed => _t('plotReleaseFailed');
+
   // Saved searches
   String get savedSearches => _t('savedSearches');
   String get saveSearch => _t('saveSearch');
@@ -3911,6 +3919,14 @@ class AppLocalizations {
       'removedFromFavorites': 'Removed from favorites',
       'untitledProperty': 'Untitled Property',
       'noFavoritesIn': 'No {f} in favorites',
+      'paymentNotCompletedTitle': 'Payment not completed',
+      'paymentNotCompletedBody':
+          'Your plot is still on hold. You can resume the payment or release the plot for others.',
+      'releasePlotAction': 'Release Plot',
+      'resumePaymentAction': 'Resume Payment',
+      'plotReleased': 'Plot released - it is available for booking again',
+      'plotReleaseFailed':
+          'Could not release the plot hold. It will expire automatically.',
       'savedSearches': 'Saved Searches',
       'saveSearch': 'Save a Search',
       'searchNameLabel': 'Search name *',
@@ -6904,6 +6920,14 @@ class AppLocalizations {
       'removedFromFavorites': 'फेवरेट से हटा दिया',
       'untitledProperty': 'बिना नाम की प्रॉपर्टी',
       'noFavoritesIn': '{f} में कोई सेव्ड नहीं',
+      'paymentNotCompletedTitle': 'भुगतान पूरा नहीं हुआ',
+      'paymentNotCompletedBody':
+          'आपका प्लॉट अभी hold पर है। आप भुगतान दोबारा शुरू कर सकते हैं या प्लॉट दूसरों के लिए छोड़ सकते हैं।',
+      'releasePlotAction': 'प्लॉट छोड़ें',
+      'resumePaymentAction': 'भुगतान दोबारा करें',
+      'plotReleased': 'प्लॉट छोड़ दिया - अब दोबारा बुकिंग के लिए उपलब्ध है',
+      'plotReleaseFailed':
+          'प्लॉट का hold नहीं छूटा। यह अपने आप एक्सपायर हो जाएगा।',
       'savedSearches': 'सेव्ड सर्च',
       'saveSearch': 'सर्च सेव करें',
       'searchNameLabel': 'सर्च का नाम *',

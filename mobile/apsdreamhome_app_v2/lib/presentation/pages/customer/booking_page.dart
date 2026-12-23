@@ -751,6 +751,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
 
     setState(() => isLoading = true);
 
+    Map<String, dynamic>? abandonedPayment;
     try {
       // Hold the plot first
       final user = ref.read(authProvider);
@@ -792,25 +793,28 @@ class _BookingPageState extends ConsumerState<BookingPage> {
       final double amount = getPaymentAmount(plot);
       final double discount = _promoDiscount();
 
-      // Navigate to payment page
+      // Navigate to payment page and wait for it to close. A successful
+      // payment replaces the whole stack (this page is disposed), so
+      // returning here with the page still mounted means the user backed
+      // out without paying.
       if (mounted) {
-        context.push(
-          '/payment',
-          extra: {
-            'amount': amount,
-            'description': '${l10n.plotBookingDesc(plot.plotNumber)}'
-                '${_appliedPromo != null ? l10n.promoAppliedSuffix : ''}',
-            'entity_type': 'plot',
-            'entity_id': plot.id,
-            'booking_id': bookingId,
-            'entity_name': '${plot.plotNumber} - ${plot.colonyName}',
-            if (_appliedPromo != null && discount > 0) ...{
-              'promo_code': _appliedPromo!['promo_code'] ?? '',
-              'discount_amount': discount,
-              'net_payable': _netPrice(plot),
-            },
+        final paymentExtra = <String, dynamic>{
+          'amount': amount,
+          'description': '${l10n.plotBookingDesc(plot.plotNumber)}'
+              '${_appliedPromo != null ? l10n.promoAppliedSuffix : ''}',
+          'entity_type': 'plot',
+          'entity_id': plot.id,
+          'booking_id': bookingId,
+          'entity_name': '${plot.plotNumber} - ${plot.colonyName}',
+          if (_appliedPromo != null && discount > 0) ...{
+            'promo_code': _appliedPromo!['promo_code'] ?? '',
+            'discount_amount': discount,
+            'net_payable': _netPrice(plot),
           },
-        );
+        };
+        await context.push('/payment', extra: paymentExtra);
+        if (!mounted) return;
+        abandonedPayment = paymentExtra;
       }
     } catch (e) {
       if (!mounted) return;
@@ -819,6 +823,69 @@ class _BookingPageState extends ConsumerState<BookingPage> {
       if (mounted) {
         setState(() => isLoading = false);
       }
+    }
+
+    if (abandonedPayment != null && mounted) {
+      await _handleAbandonedPayment(plot, abandonedPayment);
+    }
+  }
+
+  /// The user left the payment page without paying. The plot hold would
+  /// otherwise block the plot for everyone until it expires, so offer to
+  /// resume the payment or release it (the release endpoint existed but
+  /// nothing in the app ever called it).
+  Future<void> _handleAbandonedPayment(
+    PlotModel plot,
+    Map<String, dynamic> paymentExtra,
+  ) async {
+    while (mounted) {
+      final l10n = AppLocalizations.of(context);
+      final choice = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.paymentNotCompletedTitle),
+          content: Text(l10n.paymentNotCompletedBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, 'release'),
+              child: Text(l10n.releasePlotAction),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, 'resume'),
+              child: Text(l10n.resumePaymentAction),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      if (choice == 'resume') {
+        await context.push('/payment', extra: paymentExtra);
+        // If the payment succeeded the stack was replaced and we are gone.
+        if (!mounted) return;
+        continue;
+      }
+      if (choice == 'release') {
+        final released =
+            await ref.read(colonyServiceProvider).releasePlotHold(plot.id);
+        // Also cancel the pending booking row, otherwise "Pay Now" could
+        // still resurrect a plot that was just released to someone else.
+        try {
+          await ref.read(apiServiceProvider).delete(
+            'bookings/${paymentExtra['booking_id']}',
+          );
+        } catch (_) {
+          // Server may already have expired it - the release is what matters.
+        }
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              released ? l10n.plotReleased : l10n.plotReleaseFailed,
+            ),
+          ),
+        );
+      }
+      return;
     }
   }
 }
