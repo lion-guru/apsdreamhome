@@ -5,7 +5,7 @@
  * Usage (CLI): php testing/production_smoke_runner.php [--base=http://localhost/apsdreamhome] [--no-color]
  *
  * Probes 38 endpoints (public + associate + employee + customer + admin + APIs) with cURL:
- *   - timeout 15s, follow redirects, per-role cookie jars
+ *   - timeout 30s (heavy admin pages measured up to 10.4s under load), follow redirects, per-role cookie jars
  *   - protected routes use dev bypass /admin/login?test_login=2 (super_admin),
  *     ?test_login=5 (associate), ?test_login=4 (employee), ?test_login=7 (customer).
  *     Bypass is 403-blocked in production (see AdminAuthController), so this runner is
@@ -51,7 +51,7 @@ function hit(string $url, string $jar): array {
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => false,
         CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 5,
-        CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 15,
+        CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 30,
         CURLOPT_COOKIEJAR => $jar, CURLOPT_COOKIEFILE => $jar,
         CURLOPT_USERAGENT => 'APS-Smoke-Runner/1.0',
         CURLOPT_SSL_VERIFYPEER => false,
