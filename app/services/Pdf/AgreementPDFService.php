@@ -144,6 +144,7 @@ class AgreementPDFService extends ServiceTenantTrait
             $this->renderAgreementProperty($pdf, $plot, $colony);
             $this->renderAgreementTerms($pdf, $booking);
             $this->renderPaymentSchedule($pdf, $schedule);
+            $this->renderCancellationPolicy($pdf);
             $this->renderSignatures($pdf);
             $this->renderFooter($pdf, 'booking_agreement');
 
@@ -908,6 +909,30 @@ class AgreementPDFService extends ServiceTenantTrait
 
         $pdf->Ln(3);
         $this->renderBodyText($pdf, 'Remaining Balance: ' . $this->inr($totalAmount - $totalPaid));
+    }
+
+    /**
+     * Cancellation deduction slab (Section 2.9) rendered from the single
+     * source of truth (CancellationPolicyService), so a policy change applies
+     * to every agreement generated afterwards.
+     */
+    private function renderCancellationPolicy(TCPDF $pdf): void
+    {
+        $this->renderSectionTitle($pdf, '5. CANCELLATION & REFUND (SECTION 2.9)');
+
+        $this->renderBodyText($pdf, 'In the event of cancellation by the Allottee after execution of this Agreement, administrative deduction shall be applied on the total plot consideration according to the age of the booking on the date of the written cancellation request:');
+
+        $headers = ['Booking age', 'Deduction on plot value'];
+        $widths = [90, 90];
+        $this->renderTableHeader($pdf, $headers, $widths);
+        foreach ((new \App\Services\Finance\CancellationPolicyService($this->db))->slabTable() as $i => $tier) {
+            $this->renderTableRow($pdf, [
+                (string)($tier[0] ?? ''),
+                (int)($tier[1] ?? 0) . '%',
+            ], $widths, $i % 2 === 1);
+        }
+
+        $this->renderBodyText($pdf, 'Refund = amounts deposited minus the applicable deduction, subject to a minimum of zero. The booking token is non-refundable. Refunds are processed through the Company\'s corporate channels in accordance with the refund policy and cash-flow; no market appreciation or interest is payable on the deposited amount. Final settlement is approved by the Management.');
     }
 
     /* =========================================================

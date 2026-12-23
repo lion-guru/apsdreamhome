@@ -41,6 +41,7 @@ $suites = [
         'Cancellation Slab Policy' => 'php testing/unit/test_cancellation_policy.php',
         'Interest-Free EMI Schedule' => 'php testing/unit/test_interest_free_schedule.php',
         'Assistant Page Context (role gate + allowlist)' => 'php testing/unit/test_assistant_page_context.php',
+        'WhatsApp Catalog Payload Builders' => 'php testing/unit/test_whatsapp_catalog_payloads.php',
         'Lead Scope Fallback & Privacy Controller Load' => 'php testing/unit/test_lead_scope_and_privacy.php',
     ],
     'Integration & E2E Workflows' => [
