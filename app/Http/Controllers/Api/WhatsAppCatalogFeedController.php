@@ -20,7 +20,20 @@ class WhatsAppCatalogFeedController extends BaseController
             $format = 'xml';
         }
 
-        $items = $this->activeItems();
+        $tid = method_exists($this, 'tenantId') ? (int)$this->tenantId() : 0;
+        $refresh = ($_GET['refresh'] ?? '') === '1';
+        $cacheFile = sys_get_temp_dir() . '/aps_wa_feed_' . md5($tid . '|' . BASE_URL) . '.json';
+        $cached = null;
+        if (!$refresh && is_file($cacheFile) && (time() - (int)filemtime($cacheFile)) < 120) {
+            $cached = json_decode((string)@file_get_contents($cacheFile), true);
+        }
+        if (is_array($cached) && isset($cached['items']) && is_array($cached['items'])) {
+            $items = $cached['items'];
+        } else {
+            $items = $this->activeItems();
+            @file_put_contents($cacheFile, json_encode(['items' => $items]), LOCK_EX);
+            @chmod($cacheFile, 0600);
+        }
         $etag = '"' . hash('sha256', (string)json_encode($items)) . '"';
         if (trim((string)($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) {
             http_response_code(304);
