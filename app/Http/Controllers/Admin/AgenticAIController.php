@@ -355,6 +355,9 @@ class AgenticAIController extends AdminController
     public function runAll()
     {
         $this->requireAdmin();
+        // Real agent work happens on the non-dry path: require the CSRF token
+        // (the dashboard JS already sends X-CSRF-Token).
+        $this->validateCsrfOrFail();
         header('Content-Type: application/json');
 
         $rawFlag = $_POST['dry_run'] ?? $_GET['dry_run'] ?? '';
