@@ -92,7 +92,7 @@ class AgenticAIController extends AdminController
             $sysStats = $db->fetch("SELECT
                 (SELECT COUNT(*) FROM agent_task_logs WHERE DATE(created_at) = CURDATE(){$tSql}) as today_tasks,
                 (SELECT COUNT(*) FROM agent_task_logs WHERE status = 'running'{$tSql}) as running_now,
-                (SELECT COUNT(*) FROM agent_task_logs WHERE status = 'escalated'{$tSql}) as escalated,
+                (SELECT COUNT(*) FROM agent_escalations WHERE status = 'pending'{$tSql}) as escalated,
                 (SELECT COUNT(*) FROM agent_conversations WHERE DATE(created_at) = CURDATE(){$tSql}) as today_conversations,
                 (SELECT COUNT(*) FROM whatsapp_click_log WHERE DATE(clicked_at) = CURDATE(){$tSql}) as wa_clicks,
                 (SELECT COUNT(*) FROM leads WHERE DATE(created_at) = CURDATE(){$tSql}) as new_leads

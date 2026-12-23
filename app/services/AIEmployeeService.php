@@ -664,7 +664,7 @@ class AIEmployeeService
     }
 
     /**
-     * C-suite analyst reports: real snapshots + AI prose (read-only, no writes).
+     * C-suite analyst reports: real read-only snapshots (no AI call, no writes).
      */
     private function analystReport(array $emp, string $type): array
     {
