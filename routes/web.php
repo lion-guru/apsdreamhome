@@ -5221,6 +5221,7 @@ $router->post('/admin/agentic-ai/api/send',           'App\\Http\\Controllers\\A
 $router->post('/admin/agentic-ai/api/claim',          'App\\Http\\Controllers\\Admin\\AgenticAIController@claimConversation');
 $router->post('/admin/agentic-ai/api/resolve',        'App\\Http\\Controllers\\Admin\\AgenticAIController@resolveConversation');
 $router->get('/admin/agentic-ai/api/messages',        'App\\Http\\Controllers\\Admin\\AgenticAIController@getMessages');
+$router->post('/admin/agentic-ai/escalation/{id}/resolve', 'App\\Http\\Controllers\\Admin\\AgenticAIController@resolveEscalation');
 
 // PDF Service (Cluster 2 - 2026-06-05)
 $router->get('/pdf/download/{type}/{id}',                          'App\\Http\\Controllers\\Front\\PdfController@download');

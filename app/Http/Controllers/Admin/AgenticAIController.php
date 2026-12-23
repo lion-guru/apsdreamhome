@@ -43,7 +43,6 @@ class AgenticAIController extends AdminController
     public function __construct()
     {
         parent::__construct();
-        $this->ensureAgentTables();
     }
 
     /**
@@ -301,6 +300,52 @@ class AgenticAIController extends AdminController
     }
 
     /**
+     * Resolve one pending escalation (CAS: pending → resolved).
+     *
+     * Only the pending row is updated, so a double-click or a stale page can
+     * never overwrite an already-resolved escalation. Tenant predicate is
+     * guarded through tenantClause() exactly like the read paths above.
+     */
+    public function resolveEscalation($id)
+    {
+        $this->requireAdmin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('/admin/agentic-ai');
+            return;
+        }
+        $this->validateCsrfOrFail();
+
+        $id = (int) $id;
+        $userId = (int) ($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+
+        // Return only to an agentic-ai admin page; anything else goes to the hub.
+        $returnTo = (string) ($_POST['return_to'] ?? '');
+        if (!preg_match('#^/admin/agentic-ai(?:/agent/[A-Za-z0-9_]+)?$#', $returnTo)) {
+            $returnTo = '/admin/agentic-ai';
+        }
+
+        try {
+            $stmt = $this->db->execute(
+                "UPDATE agent_escalations
+                    SET status = 'resolved', resolved_by = ?, resolved_at = NOW()
+                  WHERE id = ? AND status = 'pending'" . $this->tenantClause(),
+                [$userId, $id]
+            );
+            if ($stmt->rowCount() > 0) {
+                $this->setFlash('success', "Escalation #{$id} resolved.");
+            } else {
+                $this->setFlash('error', "Escalation #{$id} was not pending (already resolved or not found).");
+            }
+        } catch (\Throwable $e) {
+            error_log('AgenticAI resolveEscalation error: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not resolve the escalation. Please try again.');
+        }
+
+        $this->redirect($returnTo);
+    }
+
+    /**
      * Run all agents — triggers the Agentic AI Orchestrator
      */
     public function runAll()
@@ -421,90 +466,6 @@ class AgenticAIController extends AdminController
             echo json_encode(['success' => true, 'messages' => $messages]);
         } catch (\Throwable $e) {
             echo json_encode(['success' => false, 'messages' => []]);
-        }
-    }
-
-    // ═══════════════════════════════════════════════
-    // TABLE CREATION
-    // ═══════════════════════════════════════════════
-
-    private function ensureAgentTables()
-    {
-        try {
-            $this->db->execute("CREATE TABLE IF NOT EXISTS agent_task_logs (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                agent_type VARCHAR(50) NOT NULL,
-                task_name VARCHAR(200) NOT NULL,
-                task_data JSON,
-                status VARCHAR(20) NOT NULL DEFAULT 'pending',
-                result JSON,
-                confidence FLOAT DEFAULT 0,
-                triggered_by INT NULL,
-                started_at DATETIME NULL,
-                completed_at DATETIME NULL,
-                created_at DATETIME NOT NULL,
-                INDEX idx_agent (agent_type),
-                INDEX idx_status (status),
-                INDEX idx_date (created_at)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-
-            $this->db->execute("CREATE TABLE IF NOT EXISTS agent_insights (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                agent_type VARCHAR(50) NOT NULL,
-                insight_type VARCHAR(50) NOT NULL,
-                title VARCHAR(200) NOT NULL,
-                summary TEXT,
-                data JSON,
-                priority VARCHAR(10) DEFAULT 'normal',
-                is_read TINYINT(1) DEFAULT 0,
-                created_at DATETIME NOT NULL,
-                INDEX idx_agent (agent_type),
-                INDEX idx_date (created_at)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-
-            $this->db->execute("CREATE TABLE IF NOT EXISTS agent_escalations (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                agent_type VARCHAR(50) NOT NULL,
-                escalation_type VARCHAR(50) NOT NULL,
-                title VARCHAR(200) NOT NULL,
-                description TEXT,
-                context JSON,
-                status VARCHAR(20) DEFAULT 'pending',
-                assigned_to INT NULL,
-                resolved_by INT NULL,
-                created_at DATETIME NOT NULL,
-                resolved_at DATETIME NULL,
-                INDEX idx_agent (agent_type),
-                INDEX idx_status (status)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-
-            $this->db->execute("CREATE TABLE IF NOT EXISTS agent_conversations (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                lead_id INT NULL,
-                agent_id INT NULL,
-                channel VARCHAR(20) NOT NULL DEFAULT 'chatbot',
-                status VARCHAR(20) NOT NULL DEFAULT 'active',
-                last_message TEXT,
-                last_message_at DATETIME,
-                claimed_at DATETIME NULL,
-                resolved_at DATETIME NULL,
-                created_at DATETIME NOT NULL,
-                INDEX idx_agent (agent_id),
-                INDEX idx_status (status)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-
-            $this->db->execute("CREATE TABLE IF NOT EXISTS agent_messages (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                conversation_id INT NOT NULL,
-                sender_type VARCHAR(20) NOT NULL DEFAULT 'customer',
-                sender_id INT NULL,
-                message TEXT NOT NULL,
-                created_at DATETIME NOT NULL,
-                INDEX idx_conv (conversation_id)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-
-        } catch (\Throwable $e) {
-            error_log("AgenticAI table creation error: " . $e->getMessage());
         }
     }
 }

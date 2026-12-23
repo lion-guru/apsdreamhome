@@ -95,6 +95,11 @@ $_escalations = $escalations ?? [];
                                     <strong><?= htmlspecialchars($esc['title'] ?? '') ?></strong>
                                     <p class="small text-muted mb-0"><?= htmlspecialchars($esc['description'] ?? '') ?></p>
                                     <small class="text-muted"><?= date('M d, H:i', strtotime($esc['created_at'])) ?></small>
+                                    <form method="POST" action="<?= BASE_URL ?>/admin/agentic-ai/escalation/<?= (int)($esc['id'] ?? 0) ?>/resolve" class="mt-2">
+                                        <?php echo CSRFProtection::csrfField(); ?>
+                                        <input type="hidden" name="return_to" value="/admin/agentic-ai/agent/<?= htmlspecialchars($_type, ENT_QUOTES, 'UTF-8') ?>">
+                                        <button type="submit" class="btn btn-sm btn-outline-success"><i class="fas fa-check"></i> Resolve</button>
+                                    </form>
                                 </li>
                                 <?php endforeach; ?>
                             </ul>
