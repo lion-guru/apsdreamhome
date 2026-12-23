@@ -707,11 +707,14 @@ try {
     }
 
     function formatMessage(text) {
-        // Convert URLs to links
-        text = text.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" >$1</a>');
+        // Escape all model/user text BEFORE adding our own safe markup.
+        // Work Assist drafts may contain HTML-like characters or markdown;
+        // they must render as text, never execute inside insertAdjacentHTML.
+        const escaped = escapeHtml(String(text == null ? '' : text));
+        // Convert escaped http(s) URLs to links (rel=noopener for safety)
+        const linked = escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
         // Convert newlines to breaks
-        text = text.replace(/\n/g, '<br>');
-        return text;
+        return linked.replace(/\n/g, '<br>');
     }
 
     function showTyping() {
@@ -743,7 +746,7 @@ try {
             const price = '₹' + Number(l.price).toLocaleString('en-IN');
             const area = Number(l.area_sqft).toLocaleString('en-IN') + ' sqft';
             const facing = l.facing ? ' 💬 ' + l.facing + ' facing' : '';
-            return '<a class="chatbot-listing" href="' + l.link + '" target="_blank" rel="noopener">' +
+            return '<a class="chatbot-listing" href="' + escapeHtml(String(l.link || '#')) + '" target="_blank" rel="noopener noreferrer">' +
                 '<div class="cl-colony">' + escapeHtml(l.colony) + '</div>' +
                 '<div class="cl-sub">Plot ' + escapeHtml(String(l.plot_number)) + ' 💬 ' + area + facing + '</div>' +
                 '<div class="cl-price">' + price + '</div>' +

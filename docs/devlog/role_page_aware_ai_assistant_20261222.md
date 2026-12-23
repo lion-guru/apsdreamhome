@@ -16,6 +16,7 @@ Worktree-only upgrade to the shared assistant (`POST /api/smart-ai/chat`), no co
 - Widget page-context role gate mirrors `SmartAIController::getUserContext()` (fail-closed on partial/stale admin sessions); `CURRENT PAGE` URL wording made role-neutral; Work Assist guard forbids repeating unverified productivity/bonus figures in drafted copy.
 - Known pre-existing scope boundary (not changed): `ConversationEngine` confirmed multi-turn `add_lead`/`book_site_visit` flows permit staff writes by design — separate from the automatic `detectAndPerformAction` capture gate; disabling it needs an owner CRM workflow decision.
 - Final audit: all 91 plan-required page prefixes resolve for their role; all 107 static allowlist entries have literal route prefixes in `routes/*.php` (zero invented pages); 24 representative coverage assertions added to the unit suite.
+- Output escaping hardening (suggestion #1): `smart_chatbot.php` `formatMessage()` now escapes all model/user text with `escapeHtml()` before adding safe `<a>`/`<br>` markup, and `renderListings()` escapes `l.link`; 6 Node.js escaping assertions PASS; live `/admin/leads` 200/507,778 B carries `const escaped = escapeHtml(` + `rel="noopener noreferrer"` + chip + page prompts.
 - `WORK ASSIST MODE` writing rule adds at most 2 clarifying questions or `[placeholders]` when colony/tone/length is missing (no guessed figures).
 
 ## Policy / behavior notes
