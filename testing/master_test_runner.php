@@ -6,7 +6,7 @@
  *   [Level 1] Syntax & File Health
  *   [Level 2] Unit & Domain Engine Tests (Commission, Payout, Tenant Scoping, InputValidator, Captcha)
  *   [Level 3] End-to-End Workflow & Database Consistency Probe
- *   [Level 4] Live HTTP Production Smoke Test (24 Endpoints)
+ *   [Level 4] Live HTTP Production Smoke Test (38 Probes)
  *
  * Usage:
  *   php testing/master_test_runner.php
@@ -55,7 +55,7 @@ $suites = [
         'Disbursement Dual-Approval E2E' => 'php testing/test_disbursement_e2e.php',
     ],
     'HTTP Production Smoke Tests' => [
-        'Production Smoke Runner (24 Routes)' => 'php testing/production_smoke_runner.php',
+        'Production Smoke Runner (38 Probes)' => 'php testing/production_smoke_runner.php',
     ]
 ];
 
