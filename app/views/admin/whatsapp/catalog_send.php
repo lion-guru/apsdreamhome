@@ -9,13 +9,29 @@ $base = rtrim((string)(defined('BASE_URL') ? BASE_URL : ''), '/');
             <p class="text-muted small mb-0">Send real active plots as a Multi-Product (<code>product_list</code>) or Interactive Carousel message. Dry-run by default — nothing is sent until you tick Live Send.</p>
         </div>
         <div class="col-auto">
-            <a href="<?= e($base) ?>/admin/whatsapp/settings" class="btn btn-sm btn-outline-secondary">WhatsApp Settings</a>
+            <a href="<?= e($base) ?>/admin/whatsapp/hub" class="btn btn-sm btn-outline-secondary">Hub</a>
+            <a href="<?= e($base) ?>/admin/whatsapp/catalog-preview" class="btn btn-sm btn-outline-secondary">Catalog Preview</a>
+            <a href="<?= e($base) ?>/admin/whatsapp/message-logs" class="btn btn-sm btn-outline-secondary">Logs</a>
+            <a href="<?= e($base) ?>/admin/whatsapp/settings" class="btn btn-sm btn-outline-secondary">Settings</a>
         </div>
     </div>
 
     <div class="card shadow-sm mb-3">
         <div class="card-body">
             <div class="row g-3 mb-3">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Select Lead (optional)</label>
+                    <select id="waLead" class="form-select">
+                        <option value="">— Enter phone manually —</option>
+                        <?php foreach (($leads ?? []) as $lead): ?>
+                            <?php $leadPhone = preg_replace('/[^0-9]/', '', (string)($lead['whatsapp_number'] ?? $lead['phone'] ?? '')); ?>
+                            <?php if (strlen($leadPhone) < 10) continue; ?>
+                            <option value="<?= htmlspecialchars(substr($leadPhone, -10), ENT_QUOTES, 'UTF-8') ?>">
+                                <?= htmlspecialchars((string)($lead['name'] ?? 'Lead') . ' — ' . substr($leadPhone, -10), ENT_QUOTES, 'UTF-8') ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
                 <div class="col-md-3">
                     <label class="form-label small fw-bold">Customer Phone (10 digits)</label>
                     <input type="text" id="waPhone" class="form-control" placeholder="9876543210" maxlength="15">
@@ -82,6 +98,12 @@ $base = rtrim((string)(defined('BASE_URL') ? BASE_URL : ''), '/');
 (function() {
     const btn = document.getElementById('waSendBtn');
     if (!btn) return;
+    const leadSelect = document.getElementById('waLead');
+    if (leadSelect) {
+        leadSelect.addEventListener('change', function() {
+            if (leadSelect.value) document.getElementById('waPhone').value = leadSelect.value;
+        });
+    }
     btn.addEventListener('click', function() {
         const ids = Array.from(document.querySelectorAll('.wa-plot:checked')).map(el => el.value);
         const fd = new URLSearchParams();

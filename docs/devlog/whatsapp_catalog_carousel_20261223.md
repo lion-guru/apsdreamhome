@@ -15,6 +15,10 @@ Existing: `app/services/Communication/WhatsAppService.php` (Cloud API v18.0 text
 - `/admin/whatsapp/settings`: link to Catalog & Carousel Sender.
 - Registered in `docs/ai-team/SYSTEM_MAP.md` §13.
 
+## Full workflow UI (follow-up)
+- Routes/views: `/admin/whatsapp/hub` (setup state, delivery counters, 6-step workflow, recent activity), `/admin/whatsapp/catalog-preview` (active plots with `product_retailer_id`, feed URL + copy), `/admin/whatsapp/message-logs` (whitelisted status filter tabs), `/admin/whatsapp/catalog-send` lead picker (auto-fills phone), cross-links from `/admin/whatsapp/settings`.
+- Probes (admin jar): hub 200/445,696 B; preview 200/457,580 B; logs 200/443,574 B; logs?status=delivered 200/442,033 B; sender 200/497,692 B; settings 200/450,761 B — all expected needles present, DB delta 0.
+
 ## Gates & probes
 `php -l` clean, JS `node --check` clean, PHPStan `[OK] No errors` (`--memory-limit=1G`; bare 512M hit memory limit once), `AGENTS.md integrity OK`, master `22/22 PASS` (→ `23/23` after wiring unit test), `TOTAL MISMATCHES: 0`.
 Live dry-run probes: feed XML 200/437,860 B; JSON 200/321,584 B (700 products); CSV 200/219,643 B; admin sender 200/492,911 B; dry-run `product_list` 200/486 B, `carousel` 200/850 B, `product` 200/314 B; webhook wrong token 403/9 B; status-only event 200/`ok`. DB before/after across `leads`, `site_visits`, `whatsapp_messages`, `plots`, `properties`, `ai_conversations`: **delta 0**. No live WhatsApp sends; `WHATSAPP_CATALOG_ID` and an approved `carousel` template are needed before `live_send=1`.

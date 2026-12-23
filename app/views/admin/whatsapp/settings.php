@@ -172,7 +172,10 @@ $webhookUrl = rtrim($base, '/') . '/api/communication/whatsapp-webhook';
                         <h6 class="mb-1 fw-bold"><i class="fas fa-box-open me-1 text-success"></i> Catalog &amp; Carousel Sender</h6>
                         <div class="text-muted small">Select active plots and build a Multi-Product (<code>product_list</code>) or Interactive Carousel WhatsApp message (dry-run by default).</div>
                     </div>
-                    <a href="<?php echo e($base); ?>/admin/whatsapp/catalog-send" class="btn btn-sm btn-outline-success"><i class="fas fa-paper-plane me-1"></i> Open Sender</a>
+                    <div class="d-flex gap-2">
+                        <a href="<?php echo e($base); ?>/admin/whatsapp/hub" class="btn btn-sm btn-outline-secondary">Workflow Hub</a>
+                        <a href="<?php echo e($base); ?>/admin/whatsapp/catalog-send" class="btn btn-sm btn-outline-success"><i class="fas fa-paper-plane me-1"></i> Open Sender</a>
+                    </div>
                 </div>
             </div>
 

@@ -5983,6 +5983,9 @@ $router->post('/admin/whatsapp/settings', 'App\\Http\\Controllers\\Admin\\WhatsA
 $router->post('/admin/whatsapp/test', 'App\\Http\\Controllers\\Admin\\WhatsAppConfigController@testMessage');
 $router->get('/admin/whatsapp/templates', 'App\\Http\\Controllers\\Admin\\WhatsAppConfigController@templates');
 $router->post('/admin/whatsapp/templates/sync', 'App\\Http\\Controllers\\Admin\\WhatsAppConfigController@syncTemplates');
+$router->get('/admin/whatsapp/hub', 'App\\Http\\Controllers\\Admin\\WhatsAppCatalogController@hub');
+$router->get('/admin/whatsapp/catalog-preview', 'App\\Http\\Controllers\\Admin\\WhatsAppCatalogController@catalogPreview');
+$router->get('/admin/whatsapp/message-logs', 'App\\Http\\Controllers\\Admin\\WhatsAppCatalogController@messageLogs');
 $router->get('/admin/whatsapp/catalog-send', 'App\\Http\\Controllers\\Admin\\WhatsAppCatalogController@index');
 $router->post('/admin/whatsapp/catalog-send', 'App\\Http\\Controllers\\Admin\\WhatsAppCatalogController@send');
 

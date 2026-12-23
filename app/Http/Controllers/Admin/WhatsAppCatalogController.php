@@ -140,4 +140,111 @@ class WhatsAppCatalogController extends AdminController
         echo json_encode(array_merge(['success' => (bool)($result['success'] ?? false), 'dry_run' => false, 'mode' => $mode, 'item_count' => count($items)], $result));
         exit;
     }
+
+    /**
+     * Workflow hub: setup state, delivery counters and quick links.
+     */
+    public function hub()
+    {
+        $this->requireAdmin();
+        [$twSql, $twParams] = $this->tenantWhere();
+        $stats = ['total' => 0, 'inbound' => 0, 'outbound' => 0, 'sent' => 0, 'delivered' => 0, 'read' => 0, 'failed' => 0];
+        $recent = [];
+        $activePlots = 0;
+        try {
+            $row = $this->db->fetch(
+                "SELECT COUNT(*) AS total,
+                        SUM(direction = 'inbound') AS inbound, SUM(direction = 'outbound') AS outbound,
+                        SUM(status = 'sent') AS sent, SUM(status = 'delivered') AS delivered,
+                        SUM(status = 'read') AS read_count, SUM(status = 'failed') AS failed
+                 FROM whatsapp_messages WHERE 1=1{$twSql}",
+                $twParams
+            ) ?: [];
+            foreach (['total', 'inbound', 'outbound', 'sent', 'delivered', 'failed'] as $k) {
+                $stats[$k] = (int)($row[$k] ?? 0);
+            }
+            $stats['read'] = (int)($row['read_count'] ?? 0);
+            $recent = $this->db->fetchAll(
+                "SELECT phone_number, direction, message_type, status, created_at FROM whatsapp_messages WHERE 1=1{$twSql} ORDER BY id DESC LIMIT 10",
+                $twParams
+            ) ?: [];
+            $plotRow = $this->db->fetch(
+                "SELECT COUNT(*) AS cnt FROM plots WHERE status = 'available' AND is_active = 1 AND deleted_at IS NULL AND 1=1{$twSql}",
+                $twParams
+            ) ?: [];
+            $activePlots = (int)($plotRow['cnt'] ?? 0);
+        } catch (\Throwable $e) {
+            error_log('[WhatsAppCatalog] hub stats failed: ' . $e->getMessage());
+        }
+
+        return $this->render('admin/whatsapp/hub', [
+            'page_title' => 'WhatsApp Business Hub',
+            'stats' => $stats,
+            'recent' => $recent,
+            'active_plots' => $activePlots,
+            'configured' => $this->whatsapp->isConfigured(),
+            'catalog_id' => $this->whatsapp->getCatalogId(),
+            'api_version' => $this->whatsapp->getApiVersion(),
+        ]);
+    }
+
+    /**
+     * Preview active plots exactly as exposed to Meta via catalog feed.
+     */
+    public function catalogPreview()
+    {
+        $this->requireAdmin();
+        [$twSql, $twParams] = $this->tenantWhere();
+        $ids = [];
+        try {
+            $rows = $this->db->fetchAll(
+                "SELECT id FROM plots WHERE status = 'available' AND is_active = 1 AND deleted_at IS NULL AND 1=1{$twSql} ORDER BY id ASC LIMIT 60",
+                $twParams
+            ) ?: [];
+            foreach ($rows as $r) {
+                $ids[] = (int)$r['id'];
+            }
+        } catch (\Throwable $e) {
+            error_log('[WhatsAppCatalog] preview ids failed: ' . $e->getMessage());
+        }
+        $items = $this->whatsapp->buildCatalogItemsFromPlots($ids);
+        return $this->render('admin/whatsapp/catalog_preview', [
+            'page_title' => 'WhatsApp Catalog Preview',
+            'items' => $items,
+            'feed_url' => rtrim((string) BASE_URL, '/') . '/api/whatsapp/catalog-feed',
+            'catalog_id' => $this->whatsapp->getCatalogId(),
+            'api_version' => $this->whatsapp->getApiVersion(),
+        ]);
+    }
+
+    /**
+     * Delivery/inbound log with whitelisted status filter.
+     */
+    public function messageLogs()
+    {
+        $this->requireAdmin();
+        [$twSql, $twParams] = $this->tenantWhere();
+        $status = strtolower(trim((string)($_GET['status'] ?? '')));
+        $allowed = ['sent', 'delivered', 'read', 'failed', 'pending'];
+        $statusClause = in_array($status, $allowed, true) ? ' AND status = ?' : '';
+        $params = $twParams;
+        if ($statusClause !== '') {
+            $params[] = $status;
+        }
+        $logs = [];
+        try {
+            $logs = $this->db->fetchAll(
+                "SELECT phone_number, direction, message_type, status, whatsapp_message_id, created_at
+                 FROM whatsapp_messages WHERE 1=1{$twSql}{$statusClause} ORDER BY id DESC LIMIT 100",
+                $params
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('[WhatsAppCatalog] logs query failed: ' . $e->getMessage());
+        }
+        return $this->render('admin/whatsapp/message_logs', [
+            'page_title' => 'WhatsApp Message Logs',
+            'logs' => $logs,
+            'status_filter' => $statusClause !== '' ? $status : '',
+        ]);
+    }
 }
