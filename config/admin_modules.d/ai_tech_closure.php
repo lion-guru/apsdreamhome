@@ -74,6 +74,30 @@ return [
             // `metadata` blob are excluded, leaving 9 honest columns.
             'columns' => ['id', 'title', 'content', 'source', 'tags', 'visibility', 'is_active', 'created_at', 'updated_at'],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'title' => ['label' => 'Title', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'content' => ['label' => 'Content', 'type' => 'textarea', 'required' => true, 'max' => 20000],
+                    'source' => ['label' => 'Source', 'type' => 'text', 'max' => 100, 'default' => 'manual'],
+                    'tags' => ['label' => 'Tags', 'type' => 'textarea', 'max' => 20000, 'help' => 'Comma-separated tags or a JSON list'],
+                    'visibility' => ['label' => 'Visibility', 'type' => 'select', 'options' => ['public' => 'Public', 'staff' => 'Staff', 'admin' => 'Admin'], 'default' => 'admin'],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+            // `metadata` stays off the form: it holds internal embedding data
+            // and is filtered as a sensitive column by the API.
+            'edit' => [
+                'fields' => [
+                    'title' => ['label' => 'Title', 'type' => 'text', 'max' => 255],
+                    'content' => ['label' => 'Content', 'type' => 'textarea', 'max' => 20000],
+                    'source' => ['label' => 'Source', 'type' => 'text', 'max' => 100],
+                    'tags' => ['label' => 'Tags', 'type' => 'textarea', 'max' => 20000],
+                    'visibility' => ['label' => 'Visibility', 'type' => 'select', 'options' => ['public' => 'Public', 'staff' => 'Staff', 'admin' => 'Admin']],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive']],
+                ],
+            ],
+        ],
         'actions' => [],
         'read_only_reason' => 'Document upload, version rollback and the embedding-model switch stay on the RAG web desk.',
     ],

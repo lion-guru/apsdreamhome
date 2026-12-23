@@ -729,6 +729,26 @@ return [
                 'created_by', 'created_at', 'updated_at',
             ],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'name' => ['label' => 'Campaign name', 'type' => 'text', 'required' => true, 'max' => 150],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'trigger_event' => ['label' => 'Trigger event', 'type' => 'select', 'options' => ['new_lead' => 'New lead', 'property_inquiry' => 'Property inquiry', 'inactive_lead' => 'Inactive lead', 'post_visit' => 'Post visit', 'post_purchase' => 'Post purchase', 'manual' => 'Manual'], 'default' => 'new_lead'],
+                    'target_filter' => ['label' => 'Target filter (JSON)', 'type' => 'textarea', 'max' => 20000, 'help' => 'Audience filter as JSON; leave blank for everyone'],
+                ],
+            ],
+            // Status and A/B flags stay off the form: activating a drip sends
+            // real emails, so a created campaign is always a draft.
+            'edit' => [
+                'fields' => [
+                    'name' => ['label' => 'Campaign name', 'type' => 'text', 'max' => 150],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'trigger_event' => ['label' => 'Trigger event', 'type' => 'select', 'options' => ['new_lead' => 'New lead', 'property_inquiry' => 'Property inquiry', 'inactive_lead' => 'Inactive lead', 'post_visit' => 'Post visit', 'post_purchase' => 'Post purchase', 'manual' => 'Manual']],
+                    'target_filter' => ['label' => 'Target filter (JSON)', 'type' => 'textarea', 'max' => 20000],
+                ],
+            ],
+        ],
         'actions' => [],
         'read_only_reason' => 'Toggling a drip sends real emails; it stays on the web desk.',
     ],
@@ -748,6 +768,26 @@ return [
                 'id', 'platform', 'post_content', 'image_url', 'post_url', 'posted_by',
                 'scheduled_date', 'status', 'engagement_likes', 'engagement_shares',
                 'engagement_comments', 'created_at', 'updated_at',
+            ],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'platform' => ['label' => 'Platform', 'type' => 'text', 'max' => 50, 'default' => 'facebook', 'help' => 'facebook, instagram, linkedin, ...'],
+                    'post_content' => ['label' => 'Post content', 'type' => 'textarea', 'max' => 20000],
+                    'image_url' => ['label' => 'Image URL', 'type' => 'text', 'max' => 1024],
+                    'post_url' => ['label' => 'Post URL', 'type' => 'text', 'max' => 500],
+                ],
+            ],
+            // Status/scheduling and engagement counters stay off the form:
+            // publishing is a live external effect owned by the web desk.
+            'edit' => [
+                'fields' => [
+                    'platform' => ['label' => 'Platform', 'type' => 'text', 'max' => 50],
+                    'post_content' => ['label' => 'Post content', 'type' => 'textarea', 'max' => 20000],
+                    'image_url' => ['label' => 'Image URL', 'type' => 'text', 'max' => 1024],
+                    'post_url' => ['label' => 'Post URL', 'type' => 'text', 'max' => 500],
+                ],
             ],
         ],
         'actions' => [],
@@ -1004,6 +1044,38 @@ return [
                 'updated_by', 'created_at', 'updated_at',
             ],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'template_name' => ['label' => 'Template name', 'type' => 'text', 'required' => true, 'max' => 100],
+                    'template_code' => ['label' => 'Template code', 'type' => 'text', 'max' => 50, 'help' => 'Unique code the sending code looks up'],
+                    'template_type' => ['label' => 'Template type', 'type' => 'select', 'required' => true, 'options' => ['registration' => 'Registration', 'login' => 'Login', 'password_reset' => 'Password reset', 'property_inquiry' => 'Property inquiry', 'payment_success' => 'Payment success', 'payment_failed' => 'Payment failed', 'payment_reminder' => 'Payment reminder', 'booking_confirmation' => 'Booking confirmation', 'property_alert' => 'Property alert', 'newsletter' => 'Newsletter', 'general' => 'General'], 'default' => 'general'],
+                    'subject' => ['label' => 'Subject', 'type' => 'text', 'required' => true, 'max' => 200],
+                    'html_content' => ['label' => 'HTML content', 'type' => 'textarea', 'required' => true, 'max' => 20000],
+                    'body_html' => ['label' => 'HTML body (legacy)', 'type' => 'textarea', 'max' => 20000, 'help' => 'Sender prefers this field when set - keep it in sync with HTML content'],
+                    'text_content' => ['label' => 'Text content', 'type' => 'textarea', 'max' => 20000],
+                    'body_text' => ['label' => 'Text body (legacy)', 'type' => 'textarea', 'max' => 20000, 'help' => 'Sender prefers this field when set - keep it in sync with Text content'],
+                    'variables' => ['label' => 'Variables', 'type' => 'textarea', 'max' => 20000, 'help' => 'Placeholders used by this template, e.g. {{customer_name}}'],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+            // is_default stays off the form: it decides which template a type
+            // uses, a configuration the web desk owns.
+            'edit' => [
+                'fields' => [
+                    'template_name' => ['label' => 'Template name', 'type' => 'text', 'max' => 100],
+                    'template_code' => ['label' => 'Template code', 'type' => 'text', 'max' => 50],
+                    'template_type' => ['label' => 'Template type', 'type' => 'select', 'options' => ['registration' => 'Registration', 'login' => 'Login', 'password_reset' => 'Password reset', 'property_inquiry' => 'Property inquiry', 'payment_success' => 'Payment success', 'payment_failed' => 'Payment failed', 'payment_reminder' => 'Payment reminder', 'booking_confirmation' => 'Booking confirmation', 'property_alert' => 'Property alert', 'newsletter' => 'Newsletter', 'general' => 'General']],
+                    'subject' => ['label' => 'Subject', 'type' => 'text', 'max' => 200],
+                    'html_content' => ['label' => 'HTML content', 'type' => 'textarea', 'max' => 20000],
+                    'body_html' => ['label' => 'HTML body (legacy)', 'type' => 'textarea', 'max' => 20000],
+                    'text_content' => ['label' => 'Text content', 'type' => 'textarea', 'max' => 20000],
+                    'body_text' => ['label' => 'Text body (legacy)', 'type' => 'textarea', 'max' => 20000],
+                    'variables' => ['label' => 'Variables', 'type' => 'textarea', 'max' => 20000],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive']],
+                ],
+            ],
+        ],
         'actions' => [
             'activate' => ['label' => 'Activate', 'type' => 'update', 'field' => 'is_active', 'options' => ['1' => 'Active']],
             'deactivate' => ['label' => 'Deactivate', 'type' => 'update', 'field' => 'is_active', 'options' => ['0' => 'Inactive']],
@@ -1226,6 +1298,46 @@ return [
                 'phone', 'whatsapp', 'email', 'website', 'address', 'city', 'state', 'pincode',
                 'experience_years', 'price_range', 'is_verified', 'is_featured', 'status',
                 'views', 'rating', 'review_count', 'created_at', 'updated_at',
+            ],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'category_id' => ['label' => 'Category ID', 'type' => 'int', 'required' => true, 'min' => 1, 'help' => 'Directory Categories screen se category ID dekhein'],
+                    'business_name' => ['label' => 'Business name', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'owner_name' => ['label' => 'Owner name', 'type' => 'text', 'max' => 255],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'phone' => ['label' => 'Phone', 'type' => 'text', 'max' => 20],
+                    'whatsapp' => ['label' => 'WhatsApp', 'type' => 'text', 'max' => 20],
+                    'email' => ['label' => 'Email', 'type' => 'email', 'max' => 255],
+                    'website' => ['label' => 'Website', 'type' => 'text', 'max' => 500],
+                    'address' => ['label' => 'Address', 'type' => 'textarea', 'max' => 20000],
+                    'city' => ['label' => 'City', 'type' => 'text', 'max' => 100],
+                    'state' => ['label' => 'State', 'type' => 'text', 'max' => 100],
+                    'pincode' => ['label' => 'Pincode', 'type' => 'text', 'max' => 10],
+                    'experience_years' => ['label' => 'Experience (years)', 'type' => 'int', 'min' => 0, 'max' => 100000],
+                    'photo' => ['label' => 'Photo URL', 'type' => 'text', 'max' => 500],
+                ],
+            ],
+            // Verification/featured/status and rating counters stay off the
+            // form: approval changes what the public directory shows.
+            'edit' => [
+                'fields' => [
+                    'category_id' => ['label' => 'Category ID', 'type' => 'int', 'min' => 1],
+                    'business_name' => ['label' => 'Business name', 'type' => 'text', 'max' => 255],
+                    'owner_name' => ['label' => 'Owner name', 'type' => 'text', 'max' => 255],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'phone' => ['label' => 'Phone', 'type' => 'text', 'max' => 20],
+                    'whatsapp' => ['label' => 'WhatsApp', 'type' => 'text', 'max' => 20],
+                    'email' => ['label' => 'Email', 'type' => 'email', 'max' => 255],
+                    'website' => ['label' => 'Website', 'type' => 'text', 'max' => 500],
+                    'address' => ['label' => 'Address', 'type' => 'textarea', 'max' => 20000],
+                    'city' => ['label' => 'City', 'type' => 'text', 'max' => 100],
+                    'state' => ['label' => 'State', 'type' => 'text', 'max' => 100],
+                    'pincode' => ['label' => 'Pincode', 'type' => 'text', 'max' => 10],
+                    'experience_years' => ['label' => 'Experience (years)', 'type' => 'int', 'min' => 0, 'max' => 100000],
+                    'photo' => ['label' => 'Photo URL', 'type' => 'text', 'max' => 500],
+                ],
             ],
         ],
         'actions' => [],
