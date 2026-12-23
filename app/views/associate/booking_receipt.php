@@ -8,7 +8,13 @@ $video_consent = $video_consent ?? null;
 
 $totalPlotValue = (float)($booking['property_price'] ?? $booking['total_plot_value'] ?? $booking['total_amount'] ?? 0);
 $tokenPaid = (float)($booking['booking_amount_paid'] ?? $booking['booking_amount'] ?? 0);
-$balanceAmount = max(0, $totalPlotValue - $tokenPaid);
+// Balance must reflect every credited rupee: the booking token, the EMI
+// schedule and the receipts. max() avoids double counting when the same
+// payment appears in more than one ledger.
+$schedulePaid = array_sum(array_map(static fn($s) => (float)($s['paid_amount'] ?? 0), $schedule));
+$receiptsPaid = array_sum(array_map(static fn($r) => (float)($r['amount'] ?? 0), $receipts));
+$paidSoFar = max($tokenPaid, $schedulePaid, $receiptsPaid);
+$balanceAmount = max(0, $totalPlotValue - $paidSoFar);
 $bookingRef = $booking['booking_number'] ?? ('BK-' . date('Ymd', strtotime($booking['created_at'] ?? 'now')) . '-' . str_pad($booking['id'] ?? '1', 4, '0', STR_PAD_LEFT));
 ?>
 

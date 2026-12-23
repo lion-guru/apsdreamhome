@@ -1224,3 +1224,58 @@ php scripts/setup_production.php --yes  # sirf app-side: checks + storage dirs +
 | OCR binary | Installed (winget, proven) | `apt install tesseract-ocr` (Linux) — 1 command; na ho to feature honest-off |
 | Cron/Task Scheduler | Windows Task Scheduler | Linux crontab (ek line) |
 | HTTPS | — | Certificate + assetlinks SHA-256 (owner) |
+
+---
+
+## Release checklist - mobile 1.2.14+17 (2026-12-23)
+
+Prepared by the dev session; the owner executes the server steps.
+
+### What changed since 1.2.13
+- Admin Module Engine (mobile admin): 216 native modules, create/edit forms, CSV export, global search, service actions.
+- Employee self-service (15 desks), associate/agent portal extras, customer portal extras (wallet, dues, snagging, nominee, insurance, 2FA, ...).
+- Tenant_id rollout on operational tables (township logs, IVR, AI employees, chart of accounts, AI tasks).
+- Booking service repairs (createBooking + EMI generation + exact schedule rounding).
+
+### 1. Deploy the code
+`git pull` on the server (or upload the release archive), then clear caches (`php scripts/clear_cache.php` if present, else restart PHP-FPM/OPcache).
+
+No NEW environment variables are required for this batch.
+
+### 2. Run the migrations (additive + idempotent)
+Each file only ADDS `tenant_id INT UNSIGNED NOT NULL DEFAULT 1` + an index; existing rows become tenant 1 and every file can be re-run safely.
+
+    php database/migrations/add_tenant_id_township_water_logs_20261222.php
+    php database/migrations/add_tenant_id_township_cctv_logs_20261222.php
+    php database/migrations/add_tenant_id_township_fire_safety_logs_20261222.php
+    php database/migrations/add_tenant_id_township_genset_logs_20261222.php
+    php database/migrations/add_tenant_id_township_horticulture_logs_20261222.php
+    php database/migrations/add_tenant_id_township_lighting_logs_20261222.php
+    php database/migrations/add_tenant_id_township_rwh_logs_20261222.php
+    php database/migrations/add_tenant_id_township_stp_logs_20261222.php
+    php database/migrations/add_tenant_id_township_waste_logs_20261222.php
+    php database/migrations/add_tenant_id_township_security_incidents_20261222.php
+    php database/migrations/add_tenant_id_township_security_rosters_20261222.php
+    php database/migrations/add_tenant_id_ivr_flows_20261222.php
+    php database/migrations/add_tenant_id_ivr_flow_steps_20261222.php
+    php database/migrations/add_tenant_id_ai_employees_20261222.php
+    php database/migrations/add_tenant_id_ai_employee_tasks_20261222.php
+    php database/migrations/add_tenant_id_chart_of_accounts_20261222.php
+
+### 3. Post-deploy verification
+    php testing/production_smoke_runner.php        # 38/38
+    php scripts/mobile_admin_parity.php            # OK, 0 unresolved
+    php testing/master_test_runner.php             # 21/21 (PHPStan needs --memory-limit=1G)
+
+Then log in on the web as admin / customer / associate / employee and open one screen each.
+
+### 4. Mobile release
+- Upload `build/app/outputs/bundle/release/app-release.aab` (versionCode 17) to Play Console.
+- Add the release upload-key SHA-256 to `public/.well-known/assetlinks.json` (owner credential).
+- The release build targets https://apsdreamhome.com - it only works after this deploy.
+
+### Rollback
+Reverting the code is safe: the added `tenant_id` columns are additive (default 1) and older code ignores them. No destructive migration ran.
+
+### Deferred (owner decisions, not part of this deploy)
+QA-seat rotation (audit tool ready: `php scripts/qa_password_audit.php`), 2FA enablement for super_admin/admin, and the remaining hub-only admin pages.
