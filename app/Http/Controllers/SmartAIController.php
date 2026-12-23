@@ -310,7 +310,7 @@ class SmartAIController extends BaseController
         // guests only. Staff drafting messages (which may include a customer
         // phone number plus words like "price" or "site visit") must never
         // create leads or site_visits rows.
-        if (in_array((string) ($userContext['role'] ?? ''), ['customer', 'guest'], true)) {
+        if (self::allowsAutoAction((string) ($userContext['role'] ?? ''))) {
             $actionResult = $this->detectAndPerformAction($message, $userContext);
         } else {
             $actionResult = ['performed' => false, 'message' => ''];
@@ -533,6 +533,16 @@ class SmartAIController extends BaseController
         } catch (\Throwable $e) {
             return [];
         }
+    }
+
+    /**
+     * Write-path safety gate: only buyer/guest sessions may run the legacy
+     * auto lead/site-visit capture. Staff drafting messages must never insert
+     * leads or site_visits rows.
+     */
+    public static function allowsAutoAction(string $role): bool
+    {
+        return in_array(strtolower(trim($role)), ['customer', 'guest'], true);
     }
 
     /**

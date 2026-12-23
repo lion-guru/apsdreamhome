@@ -80,5 +80,13 @@ assert_equals('decision', PageCtx::workAssistIntent('Give me pros and cons plus 
 assert_equals(null, PageCtx::workAssistIntent('What is the price of Plot RN-B-010?'), 'plain price fact query is not work-assist');
 assert_equals(null, PageCtx::workAssistIntent('Where is the payments page?'), 'navigation query is not work-assist');
 
+echo "\n-- Write-path safety gate (staff cannot auto-create leads/site_visits) --\n";
+foreach (['customer', 'guest', 'CUSTOMER', ' guest '] as $allowed) {
+    assert_equals(true, \App\Http\Controllers\SmartAIController::allowsAutoAction($allowed), "auto-action allowed: '{$allowed}'");
+}
+foreach (['admin', 'super_admin', 'associate', 'agent', 'employee', 'telecaller', 'backoffice_staff', 'builder_portal', ''] as $blocked) {
+    assert_equals(false, \App\Http\Controllers\SmartAIController::allowsAutoAction($blocked), "auto-action blocked: '{$blocked}'");
+}
+
 echo "\nResult: {$pass} passed, {$fail} failed\n";
 exit($fail > 0 ? 1 : 0);
