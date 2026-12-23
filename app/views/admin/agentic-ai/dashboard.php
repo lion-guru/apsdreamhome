@@ -212,6 +212,7 @@ $_ag = $agents ?? [];
 <script>
 const AA_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 function runAllAgents(btn) {
+    if (!confirm('Run all 8 AI agents now? The Lead Generator agent can reassign real leads. Continue?')) { return; }
     btn.disabled = true;
     var orig = btn.innerHTML;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Running...';
