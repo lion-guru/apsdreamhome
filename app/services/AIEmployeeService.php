@@ -724,13 +724,71 @@ class AIEmployeeService
         return ['drafted' => true, 'message' => $draft, 'ai' => $this->lastAiMeta];
     }
 
+    /**
+     * Stale-lead nudge: create a real in-app notification for the lead's
+     * assigned staff member, or for admins (user_id NULL) when unassigned.
+     * Never throws because of a notification failure - the DB insert is
+     * best-effort and its outcome is reported honestly.
+     *
+     * @return array{notified:bool, recipient:?int, assigned_to:?int, action_url:string}
+     */
     private function notifyStale(int $leadId, int $employeeId): array
     {
-        $lead = $this->db->fetch("SELECT id, assigned_to FROM leads WHERE id = ? AND deleted_at IS NULL", [$leadId]);
+        $lead = $this->db->fetch("SELECT id, name, assigned_to FROM leads WHERE id = ? AND deleted_at IS NULL", [$leadId]);
         if (!$lead) {
             throw new \RuntimeException('Lead not found');
         }
-        return ['notified' => ($lead['assigned_to'] ?? null) !== null, 'assigned_to' => $lead['assigned_to'] ?? null];
+
+        $assignedTo = !empty($lead['assigned_to']) ? (int) $lead['assigned_to'] : null;
+        $recipient = $assignedTo; // null => admins (notifications.user_id IS NULL)
+        $actionUrl = $this->leadActionUrl($leadId, $assignedTo);
+
+        $leadLabel = trim((string) ($lead['name'] ?? '')) !== '' ? $lead['name'] : ('#' . $leadId);
+        $message = $assignedTo !== null
+            ? "Lead {$leadLabel} (#{$leadId}) is stale and needs follow-up."
+            : "Stale lead {$leadLabel} (#{$leadId}) has no assignee - needs admin attention.";
+
+        $notified = false;
+        try {
+            $notif = new \App\Services\NotificationService($this->db);
+            $notified = $notif->notify('lead_stale', $message, $recipient, $actionUrl, 'Stale Lead Follow-up');
+        } catch (\Throwable $e) {
+            error_log('AIEmployeeService::notifyStale notification error: ' . $e->getMessage());
+            $notified = false;
+        }
+
+        return [
+            'notified'    => $notified,
+            'recipient'   => $recipient,
+            'assigned_to' => $assignedTo,
+            'action_url'  => $actionUrl,
+        ];
+    }
+
+    /**
+     * Lead-detail URL the recipient can actually open. Staff portals have
+     * their own lead pages, so resolve by role; admins (or unknown roles)
+     * fall back to the admin lead page.
+     */
+    private function leadActionUrl(int $leadId, ?int $userId): string
+    {
+        if ($userId !== null) {
+            try {
+                $row = $this->db->fetch("SELECT role FROM users WHERE id = ?", [$userId]);
+                $role = $row ? (string) ($row['role'] ?? '') : '';
+            } catch (\Throwable $e) {
+                $role = '';
+            }
+            switch ($role) {
+                case 'agent':
+                    return '/agent/leads/' . $leadId;
+                case 'associate':
+                    return '/associate/leads/' . $leadId;
+                case 'employee':
+                    return '/employee/leads/' . $leadId;
+            }
+        }
+        return '/admin/leads/' . $leadId;
     }
 
     /**

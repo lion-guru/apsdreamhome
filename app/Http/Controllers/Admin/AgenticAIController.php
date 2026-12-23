@@ -29,20 +29,16 @@ class AgenticAIController extends AdminController
 {
     use TenantAwareTrait;
 
-    private $agents = [
-        'lead_gen'     => ['name' => 'Lead Generation Agent',  'icon' => 'fa-magnet',              'color' => '#3b82f6', 'description' => 'Auto-qualifies, scores, and nurtures leads 24/7'],
-        'sales'        => ['name' => 'Sales Agent',            'icon' => 'fa-handshake',            'color' => '#10b981', 'description' => 'Booking follow-ups, payment reminders, closing deals'],
-        'marketing'    => ['name' => 'Marketing Agent',        'icon' => 'fa-bullhorn',             'color' => '#f59e0b', 'description' => 'Campaigns, social media, content, SEO'],
-        'ceo'          => ['name' => 'CEO Dashboard Agent',    'icon' => 'fa-crown',                'color' => '#8b5cf6', 'description' => 'Executive insights, P&L alerts, strategic decisions'],
-        'hr'           => ['name' => 'HR Agent',               'icon' => 'fa-users',                'color' => '#ec4899', 'description' => 'Attendance, leaves, payroll, hiring pipeline'],
-        'finance'      => ['name' => 'Finance Agent',          'icon' => 'fa-calculator',           'color' => '#06b6d4', 'description' => 'TDS, GST, reconciliation, cash flow, budgets'],
-        'operations'   => ['name' => 'Operations Agent',       'icon' => 'fa-cogs',                 'color' => '#f97316', 'description' => 'Site visits, maintenance, inventory, scheduling'],
-        'customer'     => ['name' => 'Customer Success Agent', 'icon' => 'fa-heart',                'color' => '#ef4444', 'description' => 'Complaints, NPS surveys, retention, feedback'],
-    ];
+    /**
+     * Agent roster, loaded from the shared config (single source of truth).
+     * @var array<string, array{name:string, icon:string, color:string, description:string, enabled:bool}>
+     */
+    private $agents = [];
 
     public function __construct()
     {
         parent::__construct();
+        $this->agents = require dirname(__DIR__, 4) . '/config/agentic_agents.php';
     }
 
     /**
