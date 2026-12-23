@@ -404,8 +404,56 @@ class BookingComplianceService
 
         for ($i = 1; $i <= $installments; $i++) {
             $dueDate = date('Y-m-d', strtotime($startDate . " + $i months"));
-            $stmt->execute([$bookingId, $i, $dueDate, $monthlyAmount, $this->tenantId()]);
+            // The last installment absorbs the rounding remainder so the
+            // schedule sums exactly to the remaining amount.
+            $amount = $i === $installments
+                ? round($remainingAmount - $monthlyAmount * ($installments - 1), 2)
+                : $monthlyAmount;
+            $stmt->execute([$bookingId, $i, $dueDate, $amount, $this->tenantId()]);
         }
+    }
+
+    /**
+     * Idempotent EMI backfill for one confirmed booking (the owner-approved
+     * repair for historical bookings without a schedule). Never touches a
+     * booking that already has installments.
+     *
+     * @return array{success: bool, message: string, rows?: int}
+     */
+    public function backfillEmiSchedule(int $bookingId): array
+    {
+        $booking = $this->db->fetchOne(
+            'SELECT id, status, total_amount, amount, booking_date FROM bookings WHERE id = ? LIMIT 1',
+            [$bookingId]
+        );
+        if (!$booking) {
+            return ['success' => false, 'message' => 'Booking not found'];
+        }
+        if (strtolower((string)$booking['status']) !== 'confirmed') {
+            return ['success' => false, 'message' => 'Only confirmed bookings are backfilled'];
+        }
+        $existing = (int)$this->db->fetchOne(
+            'SELECT COUNT(*) c FROM plot_emi_schedule WHERE booking_id = ?',
+            [$bookingId]
+        )['c'];
+        if ($existing > 0) {
+            return ['success' => true, 'message' => "Already has {$existing} installments", 'rows' => 0];
+        }
+        $remaining = max(0, (float)$booking['total_amount'] - (float)$booking['amount']);
+        if ($remaining <= 0) {
+            return ['success' => false, 'message' => 'Nothing remaining to schedule'];
+        }
+        $this->generateEMISchedule(
+            $bookingId,
+            $remaining,
+            (string)($booking['booking_date'] ?: date('Y-m-d')),
+            'EMI'
+        );
+        $rows = (int)$this->db->fetchOne(
+            'SELECT COUNT(*) c FROM plot_emi_schedule WHERE booking_id = ?',
+            [$bookingId]
+        )['c'];
+        return ['success' => true, 'message' => "{$rows} installments created", 'rows' => $rows];
     }
 
     public function enforceTokenRule(): array
