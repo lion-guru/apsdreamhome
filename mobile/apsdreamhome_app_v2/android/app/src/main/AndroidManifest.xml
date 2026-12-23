@@ -120,6 +120,13 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="apsdreamhome.com" android:pathPrefix="/"/>
             </intent-filter>
+            <!-- ADDITIONAL verified App Link domain for dev deep-link testing (assetlinks.json served via ngrok tunnel) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="unforced-willena-seclusively.ngrok-free.dev" android:pathPrefix="/"/>
+            </intent-filter>
         </activity>
         
         <!-- Firebase Messaging Service -->
