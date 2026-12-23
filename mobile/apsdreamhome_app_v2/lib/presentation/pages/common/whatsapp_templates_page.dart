@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -72,6 +73,7 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
   }
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
       child: Column(
@@ -96,7 +98,7 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
               colors: [Colors.white, Color(0xFF82E0AA)],
             ).createShader(bounds),
             child: Text(
-              'WhatsApp Templates',
+              l10n.waTemplatesTitle,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -105,9 +107,9 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Pre-approved message templates for automated communication',
-            style: TextStyle(color: Colors.white70, fontSize: 14),
+          Text(
+            l10n.waTemplatesSubtitle,
+            style: const TextStyle(color: Colors.white70, fontSize: 14),
           ),
         ],
       ),
@@ -129,8 +131,9 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
   }
 
   Widget _buildTemplateCard(Map<String, dynamic> template) {
-    final name = template['name']?.toString() ?? 'Template';
-    final category = template['category']?.toString() ?? 'General';
+    final l10n = AppLocalizations.of(context);
+    final name = template['name']?.toString() ?? l10n.waTemplateFallback;
+    final category = template['category']?.toString() ?? l10n.agentDocsTypeGeneral;
     final status = (template['status'] ?? template['approval_status'] ?? 'approved').toString().toLowerCase();
     final statusColor = _getStatusColor(status);
     final statusLabel = status[0].toUpperCase() + status.substring(1);
@@ -243,14 +246,14 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
               Icon(Icons.analytics_rounded, size: 14, color: Colors.black.withValues(alpha: 0.55)),
               const SizedBox(width: 4),
               Text(
-                '$usageCount uses',
+                l10n.waUsesCount('$usageCount'),
                 style: TextStyle(color: Colors.black.withValues(alpha: 0.55), fontSize: 11),
               ),
               const Spacer(),
               if (status == 'approved' || status == 'active')
-                _buildActionButton('Preview', Icons.preview_rounded, () => _showPreview(template)),
+                _buildActionButton(l10n.waPreview, Icons.preview_rounded, () => _showPreview(template)),
               const SizedBox(width: 8),
-              _buildActionButton('Copy', Icons.copy_rounded, () => _copyTemplate(template)),
+              _buildActionButton(l10n.assocDashCopy, Icons.copy_rounded, () => _copyTemplate(template)),
             ],
           ),
         ],
@@ -282,6 +285,7 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -289,12 +293,12 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
           Icon(Icons.chat_bubble_outline_rounded, size: 64, color: Colors.grey.shade400),
           const SizedBox(height: 16),
           Text(
-            'No WhatsApp Templates',
+            l10n.waNoTemplates,
             style: TextStyle(color: Colors.grey.shade400, fontSize: 16),
           ),
           const SizedBox(height: 8),
           Text(
-            'Approved templates will appear here',
+            l10n.waApprovedWillAppear,
             style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
           ),
         ],
@@ -303,9 +307,10 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
   }
 
   void _showPreview(Map<String, dynamic> template) {
+    final l10n = AppLocalizations.of(context);
     final body = template['body']?.toString() ?? template['content']?.toString() ?? '';
     final variables = template['variables'] as List? ?? [];
-    final name = template['name']?.toString() ?? 'Template';
+    final name = template['name']?.toString() ?? l10n.waTemplateFallback;
 
     showModalBottomSheet(
       context: context,
@@ -358,7 +363,7 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
                             children: [
                               const Icon(Icons.smartphone_rounded, color: Color(0xFF25D366), size: 20),
                               const SizedBox(width: 8),
-                              const Text('Preview', style: TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13)),
+                              Text(l10n.waPreview, style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13)),
                               const Spacer(),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -366,7 +371,7 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
                                   color: Colors.green.withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
-                                child: const Text('APPROVED', style: TextStyle(color: Colors.green, fontSize: 9, fontWeight: FontWeight.w600)),
+                                child: Text(l10n.waApprovedBadge, style: const TextStyle(color: Colors.green, fontSize: 9, fontWeight: FontWeight.w600)),
                               ),
                             ],
                           ),
@@ -389,7 +394,7 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
                     ),
                     if (variables.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      const Text('Variables Used', style: TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13)),
+                      Text(l10n.waVariablesUsed, style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13)),
                       const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
@@ -425,11 +430,12 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
   }
 
   Future<void> _copyTemplate(Map<String, dynamic> template) async {
+    final l10n = AppLocalizations.of(context);
     final body = template['body']?.toString() ?? template['content']?.toString() ?? '';
     if (body.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('This template has no message body to copy'),
+        SnackBar(
+          content: Text(l10n.waNoBodyToCopy),
           backgroundColor: AppTheme.errorColor,
         ),
       );
@@ -438,8 +444,8 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
     await Clipboard.setData(ClipboardData(text: body));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Template copied to clipboard'),
+      SnackBar(
+        content: Text(l10n.waTemplateCopied),
         backgroundColor: AppTheme.successColor,
       ),
     );

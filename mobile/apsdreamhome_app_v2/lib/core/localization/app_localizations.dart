@@ -4437,6 +4437,159 @@ class AppLocalizations {
   String svcUpToSalary(String value) =>
       _t('svcUpToSalary').replaceFirst('{v}', value);
 
+  // Public document verification
+  String get pubVerifyTitle => _t('pubVerifyTitle');
+  String pubVerifyServiceError(String code) =>
+      _t('pubVerifyServiceError').replaceFirst('{code}', code);
+  String get pubVerifyUnreachable => _t('pubVerifyUnreachable');
+  String get pubVerifyReference => _t('pubVerifyReference');
+  String get pubVerifyDocumentVerified => _t('pubVerifyDocumentVerified');
+  String pubVerifyTypeVerified(String label) =>
+      _t('pubVerifyTypeVerified').replaceFirst('{label}', label);
+  String get pubVerifyAuthentic => _t('pubVerifyAuthentic');
+  String pubVerifyReferenceId(String ref) =>
+      _t('pubVerifyReferenceId').replaceFirst('{ref}', ref);
+  String get pubVerifyNotVerified => _t('pubVerifyNotVerified');
+  String get pubVerifyNotFound => _t('pubVerifyNotFound');
+  String pubVerifyRef(String ref) =>
+      _t('pubVerifyRef').replaceFirst('{ref}', ref);
+  String get pubVerifyGenuineHint => _t('pubVerifyGenuineHint');
+  String get pubVerifyServiceUnavailable => _t('pubVerifyServiceUnavailable');
+  // QR scanner
+  String get qrScanTitle => _t('qrScanTitle');
+  String get qrTorch => _t('qrTorch');
+  String get qrSwitchCamera => _t('qrSwitchCamera');
+  String get qrPointCamera => _t('qrPointCamera');
+  String get qrCameraPermission => _t('qrCameraPermission');
+  String qrCameraStartError(String error) =>
+      _t('qrCameraStartError').replaceFirst('{error}', error);
+  String get qrTryAgain => _t('qrTryAgain');
+  String get qrReferralTitle => _t('qrReferralTitle');
+  String get qrReferralBody => _t('qrReferralBody');
+  String get qrCopyCode => _t('qrCopyCode');
+  String get qrOpenRegistration => _t('qrOpenRegistration');
+  String get qrScannedCode => _t('qrScannedCode');
+  String get qrExternalLink => _t('qrExternalLink');
+  String get qrOpenAsProperty => _t('qrOpenAsProperty');
+  // WhatsApp templates
+  String get waTemplatesTitle => _t('waTemplatesTitle');
+  String get waTemplatesSubtitle => _t('waTemplatesSubtitle');
+  String get waTemplateFallback => _t('waTemplateFallback');
+  String waUsesCount(String n) => _t('waUsesCount').replaceFirst('{n}', n);
+  String get waPreview => _t('waPreview');
+  String get waNoTemplates => _t('waNoTemplates');
+  String get waApprovedWillAppear => _t('waApprovedWillAppear');
+  String get waApprovedBadge => _t('waApprovedBadge');
+  String get waVariablesUsed => _t('waVariablesUsed');
+  String get waNoBodyToCopy => _t('waNoBodyToCopy');
+  String get waTemplateCopied => _t('waTemplateCopied');
+  // Legal services
+  String get legalServicesTitle => _t('legalServicesTitle');
+  String get legalServicesSubtitle => _t('legalServicesSubtitle');
+  String get legalDueDiligenceTitle => _t('legalDueDiligenceTitle');
+  String get legalDueDiligenceDesc => _t('legalDueDiligenceDesc');
+  String get legalSaleDeedTitle => _t('legalSaleDeedTitle');
+  String get legalSaleDeedDesc => _t('legalSaleDeedDesc');
+  String get legalReraComplianceTitle => _t('legalReraComplianceTitle');
+  String get legalReraComplianceDesc => _t('legalReraComplianceDesc');
+  String get legalMutationTitle => _t('legalMutationTitle');
+  String get legalMutationDesc => _t('legalMutationDesc');
+  String get legalLeaseTitle => _t('legalLeaseTitle');
+  String get legalLeaseDesc => _t('legalLeaseDesc');
+  String get legalHomeLoanTitle => _t('legalHomeLoanTitle');
+  String get legalHomeLoanDesc => _t('legalHomeLoanDesc');
+  String get legalDisputeTitle => _t('legalDisputeTitle');
+  String get legalDisputeDesc => _t('legalDisputeDesc');
+  String get legalBuilderBuyerTitle => _t('legalBuilderBuyerTitle');
+  String get legalBuilderBuyerDesc => _t('legalBuilderBuyerDesc');
+  String get legalEStampingTitle => _t('legalEStampingTitle');
+  String get legalEStampingDesc => _t('legalEStampingDesc');
+  String get legalNoticesTitle => _t('legalNoticesTitle');
+  String get legalNoticesDesc => _t('legalNoticesDesc');
+  // Settings page
+  String get settingsTitle => _t('settingsTitle');
+  String get settingsGuest => _t('settingsGuest');
+  String get settingsAccount => _t('settingsAccount');
+  String get settingsChangePassword => _t('settingsChangePassword');
+  String get settingsChangePasswordHint => _t('settingsChangePasswordHint');
+  String get settingsPushHint => _t('settingsPushHint');
+  String get settingsEmailNotifications => _t('settingsEmailNotifications');
+  String get settingsEmailHint => _t('settingsEmailHint');
+  String get settingsSmsNotifications => _t('settingsSmsNotifications');
+  String get settingsSmsHint => _t('settingsSmsHint');
+  String get settingsPerType => _t('settingsPerType');
+  String get settingsPerTypeHint => _t('settingsPerTypeHint');
+  String get settingsAppearance => _t('settingsAppearance');
+  String get settingsLanguage => _t('settingsLanguage');
+  String settingsLanguageSubtitle(String lang) =>
+      _t('settingsLanguageSubtitle').replaceFirst('{lang}', lang);
+  String get settingsDarkMode => _t('settingsDarkMode');
+  String get settingsDarkModeHint => _t('settingsDarkModeHint');
+  String get settingsLanguageNotTranslated => _t('settingsLanguageNotTranslated');
+  String settingsLabelSoon(String label) =>
+      _t('settingsLabelSoon').replaceFirst('{label}', label);
+  String get settingsPrivacySecurity => _t('settingsPrivacySecurity');
+  String get settingsTwoFactorSubtitle => _t('settingsTwoFactorSubtitle');
+  String get settingsTwoFactorSnack => _t('settingsTwoFactorSnack');
+  String get settingsBiometricLogin => _t('settingsBiometricLogin');
+  String get settingsBiometricHint => _t('settingsBiometricHint');
+  String get settingsBiometricRememberFirst => _t('settingsBiometricRememberFirst');
+  String get settingsAppLock => _t('settingsAppLock');
+  String get settingsAppLockHint => _t('settingsAppLockHint');
+  String get settingsNoBiometricPin => _t('settingsNoBiometricPin');
+  String get settingsClearCache => _t('settingsClearCache');
+  String get settingsClearCacheHint => _t('settingsClearCacheHint');
+  String get settingsClearCacheConfirm => _t('settingsClearCacheConfirm');
+  String get settingsCacheCleared => _t('settingsCacheCleared');
+  String get settingsClearNotifHistory => _t('settingsClearNotifHistory');
+  String get settingsClearNotifHint => _t('settingsClearNotifHint');
+  String get settingsClearNotifConfirm => _t('settingsClearNotifConfirm');
+  String get settingsNotifHistoryCleared => _t('settingsNotifHistoryCleared');
+  String get settingsRetryUploads => _t('settingsRetryUploads');
+  String get settingsRetryUploadsHint => _t('settingsRetryUploadsHint');
+  String settingsRetryUploadsResult(String n, String msg) => _t('settingsRetryUploadsResult')
+      .replaceFirst('{n}', n)
+      .replaceFirst('{msg}', msg);
+  String get settingsPrivacyConsent => _t('settingsPrivacyConsent');
+  String get settingsMarketingMessages => _t('settingsMarketingMessages');
+  String get settingsMarketingHint => _t('settingsMarketingHint');
+  String get settingsMarketingGranted => _t('settingsMarketingGranted');
+  String get settingsMarketingWithdrawn => _t('settingsMarketingWithdrawn');
+  String get settingsConsentSaveFailed => _t('settingsConsentSaveFailed');
+  String get settingsDownloadData => _t('settingsDownloadData');
+  String get settingsDownloadDataHint => _t('settingsDownloadDataHint');
+  String get settingsExportSubject => _t('settingsExportSubject');
+  String get settingsExportFailed => _t('settingsExportFailed');
+  String get settingsRequestDeletion => _t('settingsRequestDeletion');
+  String get settingsRequestDeletionConfirm => _t('settingsRequestDeletionConfirm');
+  String get settingsRequestAction => _t('settingsRequestAction');
+  String get settingsRequestRecorded => _t('settingsRequestRecorded');
+  String get settingsRequestFailed => _t('settingsRequestFailed');
+  String get settingsCancelDeletionFailed => _t('settingsCancelDeletionFailed');
+  String get settingsDeletionGrace => _t('settingsDeletionGrace');
+  String get settingsCancelDeletion => _t('settingsCancelDeletion');
+  String settingsDeletionScheduledFor(String d) =>
+      _t('settingsDeletionScheduledFor').replaceFirst('{d}', d);
+  String get settingsDeletionUnderReview => _t('settingsDeletionUnderReview');
+  String get settingsDeleteAccount => _t('settingsDeleteAccount');
+  String get settingsDeleteAccountHint => _t('settingsDeleteAccountHint');
+  String get settingsDeleteAccountExplain => _t('settingsDeleteAccountExplain');
+  String get settingsCurrentPassword => _t('settingsCurrentPassword');
+  String get settingsTypeDeleteConfirm => _t('settingsTypeDeleteConfirm');
+  String get settingsPasswordRequired => _t('settingsPasswordRequired');
+  String get settingsDeleteFailed => _t('settingsDeleteFailed');
+  String settingsContactUsAt(String p) =>
+      _t('settingsContactUsAt').replaceFirst('{p}', p);
+  String get settingsReportBug => _t('settingsReportBug');
+  String get settingsReportBugHint => _t('settingsReportBugHint');
+  String get settingsAppVersion => _t('settingsAppVersion');
+  String get settingsCompanyTagline => _t('settingsCompanyTagline');
+  String get settingsHeadOfficeCity => _t('settingsHeadOfficeCity');
+  String get settingsDangerZone => _t('settingsDangerZone');
+  String get settingsSaveNotifServerFailed => _t('settingsSaveNotifServerFailed');
+  String get settingsSaveNotifLocalOnly => _t('settingsSaveNotifLocalOnly');
+  String get settingsBugReportSubject => _t('settingsBugReportSubject');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -8538,6 +8691,180 @@ class AppLocalizations {
       'svcListBusinessSnack': 'List your business by contacting 9277121112',
       'svcNegotiable': 'Negotiable',
       'svcUpToSalary': 'Up to ₹{v}K/mo',
+      'pubVerifyTitle': 'Document Verification',
+      'pubVerifyServiceError':
+          'Verification service error ({code}). Try again.',
+      'pubVerifyUnreachable':
+          'Unable to reach the verification service. Check your connection.',
+      'pubVerifyReference': 'Reference',
+      'pubVerifyDocumentVerified': 'Document Verified',
+      'pubVerifyTypeVerified': '{label} Verified',
+      'pubVerifyAuthentic': 'APS Dream Home — authentic document',
+      'pubVerifyReferenceId': 'Reference ID: {ref}',
+      'pubVerifyNotVerified': 'Not Verified',
+      'pubVerifyNotFound':
+          'This document was not found in APS Dream Home records.',
+      'pubVerifyRef': 'Ref: {ref}',
+      'pubVerifyGenuineHint':
+          'If this is genuine, contact your APS Dream Home associate or the office.',
+      'pubVerifyServiceUnavailable': 'Service Unavailable',
+      'qrScanTitle': 'Scan QR Code',
+      'qrTorch': 'Torch',
+      'qrSwitchCamera': 'Switch camera',
+      'qrPointCamera':
+          'Point the camera at an APS property or referral QR code',
+      'qrCameraPermission':
+          'Camera permission is needed to scan QR codes. Please allow camera access in your device settings, then try again.',
+      'qrCameraStartError':
+          'Could not start the camera ({error}). Please try again.',
+      'qrTryAgain': 'Try Again',
+      'qrReferralTitle': 'Referral Code',
+      'qrReferralBody':
+          'This QR code carries a referral code. The registration page does not prefill it automatically — copy the code and enter it while registering.',
+      'qrCopyCode': 'Copy Code',
+      'qrOpenRegistration': 'Open Registration',
+      'qrScannedCode': 'Scanned Code',
+      'qrExternalLink':
+          'This is an external link. It was not opened automatically — copy it to open it yourself.',
+      'qrOpenAsProperty': 'Open as Property',
+      'waTemplatesTitle': 'WhatsApp Templates',
+      'waTemplatesSubtitle':
+          'Pre-approved message templates for automated communication',
+      'waTemplateFallback': 'Template',
+      'waUsesCount': '{n} uses',
+      'waPreview': 'Preview',
+      'waNoTemplates': 'No WhatsApp Templates',
+      'waApprovedWillAppear': 'Approved templates will appear here',
+      'waApprovedBadge': 'APPROVED',
+      'waVariablesUsed': 'Variables Used',
+      'waNoBodyToCopy': 'This template has no message body to copy',
+      'waTemplateCopied': 'Template copied to clipboard',
+      'legalServicesTitle': 'Legal Services',
+      'legalServicesSubtitle':
+          'Expert legal assistance for all your property needs',
+      'legalDueDiligenceTitle': 'Property Due Diligence',
+      'legalDueDiligenceDesc':
+          'Comprehensive legal verification of property titles, ownership history, encumbrances, and regulatory compliance before purchase.',
+      'legalSaleDeedTitle': 'Sale Deed Drafting & Registration',
+      'legalSaleDeedDesc':
+          'End-to-end drafting, review, and registration of sale deeds, conveyance deeds, and transfer documents with stamp duty calculation.',
+      'legalReraComplianceTitle': 'RERA Compliance & Filing',
+      'legalReraComplianceDesc':
+          'Registration of projects under RERA, quarterly compliance filings, and dispute resolution representation before RERA authorities.',
+      'legalMutationTitle': 'Property Mutation & Transfer',
+      'legalMutationDesc':
+          'Legal assistance for mutation of property records, transfer of ownership in revenue records, and updating municipal records.',
+      'legalLeaseTitle': 'Lease & Rental Agreements',
+      'legalLeaseDesc':
+          'Drafting and registration of residential and commercial lease agreements, leave & license agreements, and rent review clauses.',
+      'legalHomeLoanTitle': 'Home Loan Documentation',
+      'legalHomeLoanDesc':
+          'Legal verification for home loans, mortgage deed preparation, and coordination with banks for smooth loan disbursement.',
+      'legalDisputeTitle': 'Property Dispute Resolution',
+      'legalDisputeDesc':
+          'Legal representation in property disputes including title disputes, boundary disputes, eviction proceedings, and partition suits.',
+      'legalBuilderBuyerTitle': 'Builder-Buyer Agreements',
+      'legalBuilderBuyerDesc':
+          'Review and negotiation of builder-buyer agreements, allotment letters, and possession certificates with buyer protection clauses.',
+      'legalEStampingTitle': 'E-Stamping & E-Registration',
+      'legalEStampingDesc':
+          'Digital stamping and online registration services through government portals for faster, paperless property transactions.',
+      'legalNoticesTitle': 'Legal Notices & Documentation',
+      'legalNoticesDesc':
+          'Drafting and serving legal notices for possession, eviction, breach of contract, and other property-related matters.',
+      'settingsTitle': 'Settings',
+      'settingsGuest': 'Guest',
+      'settingsAccount': 'Account',
+      'settingsChangePassword': 'Change Password',
+      'settingsChangePasswordHint': 'Update your account password',
+      'settingsPushHint': 'Receive push alerts on this device',
+      'settingsEmailNotifications': 'Email Notifications',
+      'settingsEmailHint': 'Receive updates via email',
+      'settingsSmsNotifications': 'SMS Notifications',
+      'settingsSmsHint': 'Receive alerts via SMS',
+      'settingsPerType': 'Per-type Preferences',
+      'settingsPerTypeHint':
+          'Fine-tune channels per alert type (bookings, receipts, registry…)',
+      'settingsAppearance': 'Appearance',
+      'settingsLanguage': 'Language',
+      'settingsLanguageSubtitle': '{lang} — interface language',
+      'settingsDarkMode': 'Dark Mode',
+      'settingsDarkModeHint': 'Coming soon — light theme only for now',
+      'settingsLanguageNotTranslated':
+          'This language is not translated yet. Hindi (Phase 1) and English are available.',
+      'settingsLabelSoon': '{label} · Soon',
+      'settingsPrivacySecurity': 'Privacy & Security',
+      'settingsTwoFactorSubtitle':
+          'Set up from the web portal (My Account → Two-Factor)',
+      'settingsTwoFactorSnack':
+          'Two-factor authentication can be set up from the web portal (My Account → Two-Factor). Mobile setup is not supported yet.',
+      'settingsBiometricLogin': 'Biometric Login',
+      'settingsBiometricHint': 'Unlock sign-in with fingerprint or face',
+      'settingsBiometricRememberFirst':
+          'Sign in once with Remember me first — biometric unlock needs saved credentials.',
+      'settingsAppLock': 'App Lock',
+      'settingsAppLockHint':
+          'Require fingerprint, face or device PIN when the app opens',
+      'settingsNoBiometricPin':
+          'No biometric or device PIN is set up on this device.',
+      'settingsClearCache': 'Clear Cache',
+      'settingsClearCacheHint': 'Free up storage space',
+      'settingsClearCacheConfirm': 'This will clear all cached data. Continue?',
+      'settingsCacheCleared': 'Cache cleared successfully',
+      'settingsClearNotifHistory': 'Clear Notification History',
+      'settingsClearNotifHint':
+          'Removes saved push notifications from this device',
+      'settingsClearNotifConfirm':
+          'Removes the saved push notifications from this device. Server notifications stay in your account. Continue?',
+      'settingsNotifHistoryCleared': 'Notification history cleared',
+      'settingsRetryUploads': 'Retry Pending Uploads',
+      'settingsRetryUploadsHint': 'Offline forms waiting to sync',
+      'settingsRetryUploadsResult': '{n} failed item(s) requeued · {msg}',
+      'settingsPrivacyConsent': 'Privacy & Consent (DPDP)',
+      'settingsMarketingMessages': 'Marketing Messages',
+      'settingsMarketingHint': 'Offers and updates on WhatsApp, SMS or email',
+      'settingsMarketingGranted': 'Marketing consent granted',
+      'settingsMarketingWithdrawn': 'Marketing consent withdrawn',
+      'settingsConsentSaveFailed': 'Could not save consent. Please try again.',
+      'settingsDownloadData': 'Download My Data',
+      'settingsDownloadDataHint':
+          'JSON export of your profile, bookings and consent history',
+      'settingsExportSubject': 'My APS Dream Home data',
+      'settingsExportFailed': 'Could not export your data. Please try again.',
+      'settingsRequestDeletion': 'Request Account Deletion',
+      'settingsRequestDeletionConfirm':
+          'Your data will be anonymized after a 30-day grace period. You can cancel the request any time during that period. Continue?',
+      'settingsRequestAction': 'Request',
+      'settingsRequestRecorded': 'Request recorded',
+      'settingsRequestFailed':
+          'Could not record the request. Please try again.',
+      'settingsCancelDeletionFailed':
+          'Could not cancel the request. Please try again.',
+      'settingsDeletionGrace': '30-day grace period, cancelable',
+      'settingsCancelDeletion': 'Cancel Deletion Request',
+      'settingsDeletionScheduledFor': 'Scheduled for {d}',
+      'settingsDeletionUnderReview': 'Under review by our team',
+      'settingsDeleteAccount': 'Delete Account',
+      'settingsDeleteAccountHint': 'Permanently remove your account and data',
+      'settingsDeleteAccountExplain':
+          'This deactivates your account and anonymizes your name and email. Financial and KYC records are retained as required by law. This cannot be undone.',
+      'settingsCurrentPassword': 'Current password',
+      'settingsTypeDeleteConfirm': 'Type DELETE to confirm',
+      'settingsPasswordRequired': 'Password is required',
+      'settingsDeleteFailed':
+          'Could not delete account. Check your password and try again.',
+      'settingsContactUsAt': 'Contact us at +91 {p}',
+      'settingsReportBug': 'Report a Bug',
+      'settingsReportBugHint': 'Send us a detailed report',
+      'settingsAppVersion': 'App Version',
+      'settingsCompanyTagline': 'Real Estate & Colony Development',
+      'settingsHeadOfficeCity': 'Gorakhpur, Uttar Pradesh',
+      'settingsDangerZone': 'Danger Zone',
+      'settingsSaveNotifServerFailed':
+          'Could not save notification preferences on server',
+      'settingsSaveNotifLocalOnly':
+          'Notification preferences saved locally only (server unreachable)',
+      'settingsBugReportSubject': 'Bug Report - APS Dream Home App',
     },
     'hi': {
       'navHome': 'होम',
@@ -12409,6 +12736,235 @@ class AppLocalizations {
       'svcListBusinessSnack': '9277121112 पर संपर्क करके अपना बिज़नेस लिस्ट करें',
       'svcNegotiable': 'बातचीत पर',
       'svcUpToSalary': '₹{v}K/माह तक',
+      'pubVerifyTitle': 'दस्तावेज़ सत्यापन',
+      'pubVerifyServiceError':
+          'सत्यापन सेवा में गड़बड़ी ({code})। फिर कोशिश करें।',
+      'pubVerifyUnreachable':
+          'सत्यापन सेवा तक नहीं पहुँच सके। अपना इंटरनेट कनेक्शन जाँचें।',
+      'pubVerifyReference': 'संदर्भ',
+      'pubVerifyDocumentVerified':
+          'दस्तावेज़ सत्यापित',
+      'pubVerifyTypeVerified': '{label} सत्यापित',
+      'pubVerifyAuthentic':
+          'APS Dream Home — प्रामाणिक दस्तावेज़',
+      'pubVerifyReferenceId': 'संदर्भ आईडी: {ref}',
+      'pubVerifyNotVerified': 'सत्यापित नहीं',
+      'pubVerifyNotFound':
+          'यह दस्तावेज़ APS Dream Home के रिकॉर्ड में नहीं मिला।',
+      'pubVerifyRef': 'संदर्भ: {ref}',
+      'pubVerifyGenuineHint':
+          'अगर यह असली है, तो अपने APS Dream Home एसोसिएट या ऑफ़िस से संपर्क करें।',
+      'pubVerifyServiceUnavailable':
+          'सेवा उपलब्ध नहीं',
+      'qrScanTitle': 'QR कोड स्कैन करें',
+      'qrTorch': 'टॉर्च',
+      'qrSwitchCamera': 'कैमरा बदलें',
+      'qrPointCamera':
+          'कैमरा APS प्रॉपर्टी या रेफ़रल QR कोड पर रखें',
+      'qrCameraPermission':
+          'QR कोड स्कैन करने के लिए कैमरा अनुमति ज़रूरी है। डिवाइस सेटिंग्स में कैमरा एक्सेस की अनुमति दें, फिर कोशिश करें।',
+      'qrCameraStartError':
+          'कैमरा शुरू नहीं हो सका ({error})। फिर कोशिश करें।',
+      'qrTryAgain': 'फिर कोशिश करें',
+      'qrReferralTitle': 'रेफ़रल कोड',
+      'qrReferralBody':
+          'इस QR कोड में रेफ़रल कोड है। रजिस्ट्रेशन पेज इसे अपने आप नहीं भरता — कोड कॉपी करें और रजिस्ट्रेशन के समय डालें।',
+      'qrCopyCode': 'कोड कॉपी करें',
+      'qrOpenRegistration': 'रजिस्ट्रेशन खोलें',
+      'qrScannedCode': 'स्कैन किया गया कोड',
+      'qrExternalLink':
+          'यह बाहरी लिंक है। इसे अपने आप नहीं खोला गया — खुद खोलने के लिए इसे कॉपी करें।',
+      'qrOpenAsProperty':
+          'प्रॉपर्टी के रूप में खोलें',
+      'waTemplatesTitle': 'WhatsApp टेम्पलेट',
+      'waTemplatesSubtitle':
+          'ऑटोमेटेड संचार के लिए पहले से स्वीकृत मैसेज टेम्पलेट',
+      'waTemplateFallback': 'टेम्पलेट',
+      'waUsesCount': '{n} बार इस्तेमाल',
+      'waPreview': 'प्रीव्यू',
+      'waNoTemplates':
+          'कोई WhatsApp टेम्पलेट नहीं',
+      'waApprovedWillAppear':
+          'स्वीकृत टेम्पलेट यहाँ दिखेंगे',
+      'waApprovedBadge': 'स्वीकृत',
+      'waVariablesUsed':
+          'इस्तेमाल किए गए वेरिएबल',
+      'waNoBodyToCopy':
+          'इस टेम्पलेट में कॉपी करने के लिए कोई मैसेज नहीं है',
+      'waTemplateCopied':
+          'टेम्पलेट क्लिपबोर्ड पर कॉपी हो गया',
+      'legalServicesTitle': 'कानूनी सेवाएँ',
+      'legalServicesSubtitle':
+          'आपकी सभी प्रॉपर्टी ज़रूरतों के लिए विशेषज्ञ कानूनी सहायता',
+      'legalDueDiligenceTitle':
+          'प्रॉपर्टी ड्यू डिलिजेंस',
+      'legalDueDiligenceDesc':
+          'खरीद से पहले प्रॉपर्टी टाइटल, स्वामित्व इतिहास, भार और नियामक अनुपालन की संपूर्ण कानूनी जाँच।',
+      'legalSaleDeedTitle':
+          'सेल डीड ड्राफ़्टिंग और रजिस्ट्रेशन',
+      'legalSaleDeedDesc':
+          'स्टांप ड्यूटी गणना के साथ सेल डीड, कन्वेयंस डीड और ट्रांसफर दस्तावेज़ों की पूरी ड्राफ़्टिंग, समीक्षा और रजिस्ट्रेशन।',
+      'legalReraComplianceTitle':
+          'RERA अनुपालन और फाइलिंग',
+      'legalReraComplianceDesc':
+          'RERA के तहत प्रोजेक्ट रजिस्ट्रेशन, तिमाही अनुपालन फाइलिंग और RERA अधिकारियों के समक्ष विवाद निपटान में प्रतिनिधित्व।',
+      'legalMutationTitle':
+          'प्रॉपर्टी म्यूटेशन और ट्रांसफर',
+      'legalMutationDesc':
+          'प्रॉपर्टी रिकॉर्ड के म्यूटेशन, राजस्व रिकॉर्ड में स्वामित्व हस्तांतरण और नगर निगम रिकॉर्ड अपडेट के लिए कानूनी सहायता।',
+      'legalLeaseTitle':
+          'लीज़ और किरायानामा समझौते',
+      'legalLeaseDesc':
+          'आवासीय और व्यावसायिक लीज़ समझौतों, लीव और लाइसेंस समझौतों तथा किराया समीक्षा क्लॉज़ की ड्राफ़्टिंग और रजिस्ट्रेशन।',
+      'legalHomeLoanTitle': 'होम लोन दस्तावेज़',
+      'legalHomeLoanDesc':
+          'होम लोन के लिए कानूनी सत्यापन, मॉर्गेज डीड तैयारी और आसान लोन वितरण के लिए बैंकों के साथ समन्वय।',
+      'legalDisputeTitle':
+          'प्रॉपर्टी विवाद समाधान',
+      'legalDisputeDesc':
+          'टाइटल विवाद, सीमा विवाद, बेदखली कार्यवाही और बँटवारा मुकदमों सहित प्रॉपर्टी विवादों में कानूनी प्रतिनिधित्व।',
+      'legalBuilderBuyerTitle':
+          'बिल्डर-खरीदार समझौते',
+      'legalBuilderBuyerDesc':
+          'खरीदार संरक्षण क्लॉज़ के साथ बिल्डर-खरीदार समझौतों, अलॉटमेंट लेटर और कब्ज़ा प्रमाणपत्रों की समीक्षा और बातचीत।',
+      'legalEStampingTitle':
+          'ई-स्टांपिंग और ई-रजिस्ट्रेशन',
+      'legalEStampingDesc':
+          'तेज़, कागज़-रहित प्रॉपर्टी लेन-देन के लिए सरकारी पोर्टलों से डिजिटल स्टांपिंग और ऑनलाइन रजिस्ट्रेशन सेवाएँ।',
+      'legalNoticesTitle':
+          'कानूनी नोटिस और दस्तावेज़',
+      'legalNoticesDesc':
+          'कब्ज़ा, बेदखली, अनुबंध भंग और अन्य प्रॉपर्टी-संबंधी मामलों के लिए कानूनी नोटिस तैयार करना और भेजना।',
+      'settingsTitle': 'सेटिंग्स',
+      'settingsGuest': 'अतिथि',
+      'settingsAccount': 'अकाउंट',
+      'settingsChangePassword': 'पासवर्ड बदलें',
+      'settingsChangePasswordHint':
+          'अपने अकाउंट का पासवर्ड अपडेट करें',
+      'settingsPushHint':
+          'इस डिवाइस पर पुश अलर्ट पाएँ',
+      'settingsEmailNotifications': 'ईमेल सूचनाएँ',
+      'settingsEmailHint': 'ईमेल पर अपडेट पाएँ',
+      'settingsSmsNotifications': 'SMS सूचनाएँ',
+      'settingsSmsHint': 'SMS पर अलर्ट पाएँ',
+      'settingsPerType':
+          'प्रकार-वार प्राथमिकताएँ',
+      'settingsPerTypeHint':
+          'हर अलर्ट प्रकार (बुकिंग, रसीद, रजिस्ट्री…) के लिए चैनल बदलें',
+      'settingsAppearance': 'दिखावट',
+      'settingsLanguage': 'भाषा',
+      'settingsLanguageSubtitle':
+          '{lang} — इंटरफ़ेस भाषा',
+      'settingsDarkMode': 'डार्क मोड',
+      'settingsDarkModeHint':
+          'जल्द आ रहा है — अभी केवल लाइट थीम',
+      'settingsLanguageNotTranslated':
+          'यह भाषा अभी अनुवादित नहीं है। हिंदी (चरण 1) और अंग्रेज़ी उपलब्ध हैं।',
+      'settingsLabelSoon': '{label} · जल्द',
+      'settingsPrivacySecurity':
+          'गोपनीयता और सुरक्षा',
+      'settingsTwoFactorSubtitle':
+          'वेब पोर्टल से सेट करें (My Account → Two-Factor)',
+      'settingsTwoFactorSnack':
+          'दो-चरणीय प्रमाणीकरण वेब पोर्टल से सेट किया जा सकता है (My Account → Two-Factor)। मोबाइल पर सेटअप अभी समर्थित नहीं है।',
+      'settingsBiometricLogin':
+          'बायोमेट्रिक लॉगिन',
+      'settingsBiometricHint':
+          'फ़िंगरप्रिंट या चेहरे से साइन-इन अनलॉक करें',
+      'settingsBiometricRememberFirst':
+          'पहले Remember me के साथ एक बार साइन इन करें — बायोमेट्रिक अनलॉक के लिए सेव किए गए क्रेडेंशियल ज़रूरी हैं।',
+      'settingsAppLock': 'ऐप लॉक',
+      'settingsAppLockHint':
+          'ऐप खुलने पर फ़िंगरप्रिंट, चेहरा या डिवाइस PIN माँगें',
+      'settingsNoBiometricPin':
+          'इस डिवाइस पर कोई बायोमेट्रिक या डिवाइस PIN सेट नहीं है।',
+      'settingsClearCache': 'कैश साफ़ करें',
+      'settingsClearCacheHint':
+          'स्टोरेज जगह खाली करें',
+      'settingsClearCacheConfirm':
+          'इससे सारा कैश डेटा साफ़ हो जाएगा। जारी रखें?',
+      'settingsCacheCleared':
+          'कैश सफलतापूर्वक साफ़ हो गया',
+      'settingsClearNotifHistory':
+          'सूचना इतिहास साफ़ करें',
+      'settingsClearNotifHint':
+          'इस डिवाइस से सेव की गई पुश सूचनाएँ हटाता है',
+      'settingsClearNotifConfirm':
+          'इस डिवाइस से सेव की गई पुश सूचनाएँ हटाता है। सर्वर की सूचनाएँ आपके अकाउंट में रहेंगी। जारी रखें?',
+      'settingsNotifHistoryCleared':
+          'सूचना इतिहास साफ़ हो गया',
+      'settingsRetryUploads':
+          'बाकी अपलोड फिर कोशिश करें',
+      'settingsRetryUploadsHint':
+          'ऑफ़लाइन फ़ॉर्म जो सिंक होने बाकी हैं',
+      'settingsRetryUploadsResult':
+          '{n} असफल आइटम फिर कतार में · {msg}',
+      'settingsPrivacyConsent':
+          'गोपनीयता और सहमति (DPDP)',
+      'settingsMarketingMessages':
+          'मार्केटिंग संदेश',
+      'settingsMarketingHint':
+          'WhatsApp, SMS या ईमेल पर ऑफ़र और अपडेट',
+      'settingsMarketingGranted':
+          'मार्केटिंग सहमति दी गई',
+      'settingsMarketingWithdrawn':
+          'मार्केटिंग सहमति वापस ली गई',
+      'settingsConsentSaveFailed':
+          'सहमति सेव नहीं हो सकी। फिर कोशिश करें।',
+      'settingsDownloadData':
+          'मेरा डेटा डाउनलोड करें',
+      'settingsDownloadDataHint':
+          'आपकी प्रोफ़ाइल, बुकिंग और सहमति इतिहास का JSON एक्सपोर्ट',
+      'settingsExportSubject': 'मेरा APS Dream Home डेटा',
+      'settingsExportFailed':
+          'आपका डेटा एक्सपोर्ट नहीं हो सका। फिर कोशिश करें।',
+      'settingsRequestDeletion':
+          'अकाउंट हटाने का अनुरोध करें',
+      'settingsRequestDeletionConfirm':
+          '30 दिन की अवधि के बाद आपका डेटा अनाम कर दिया जाएगा। इस अवधि में आप कभी भी अनुरोध रद्द कर सकते हैं। जारी रखें?',
+      'settingsRequestAction': 'अनुरोध करें',
+      'settingsRequestRecorded':
+          'अनुरोध दर्ज हो गया',
+      'settingsRequestFailed':
+          'अनुरोध दर्ज नहीं हो सका। फिर कोशिश करें।',
+      'settingsCancelDeletionFailed':
+          'अनुरोध रद्द नहीं हो सका। फिर कोशिश करें।',
+      'settingsDeletionGrace':
+          '30 दिन की अवधि, रद्द करने योग्य',
+      'settingsCancelDeletion':
+          'हटाने का अनुरोध रद्द करें',
+      'settingsDeletionScheduledFor':
+          '{d} के लिए निर्धारित',
+      'settingsDeletionUnderReview':
+          'हमारी टीम समीक्षा कर रही है',
+      'settingsDeleteAccount': 'अकाउंट हटाएँ',
+      'settingsDeleteAccountHint':
+          'अपना अकाउंट और डेटा हमेशा के लिए हटाएँ',
+      'settingsDeleteAccountExplain':
+          'इससे आपका अकाउंट निष्क्रिय हो जाएगा और नाम व ईमेल अनाम कर दिए जाएँगे। वित्तीय और KYC रिकॉर्ड कानून के अनुसार रखे जाते हैं। इसे वापस नहीं किया जा सकता।',
+      'settingsCurrentPassword': 'मौजूदा पासवर्ड',
+      'settingsTypeDeleteConfirm':
+          'पुष्टि के लिए DELETE लिखें',
+      'settingsPasswordRequired':
+          'पासवर्ड ज़रूरी है',
+      'settingsDeleteFailed':
+          'अकाउंट नहीं हट सका। पासवर्ड जाँचें और फिर कोशिश करें।',
+      'settingsContactUsAt':
+          'हमसे +91 {p} पर संपर्क करें',
+      'settingsReportBug': 'बग की रिपोर्ट करें',
+      'settingsReportBugHint':
+          'हमें विस्तृत रिपोर्ट भेजें',
+      'settingsAppVersion': 'ऐप संस्करण',
+      'settingsCompanyTagline':
+          'रियल एस्टेट और कॉलोनी विकास',
+      'settingsHeadOfficeCity':
+          'गोरखपुर, उत्तर प्रदेश',
+      'settingsDangerZone': 'जोखिम क्षेत्र',
+      'settingsSaveNotifServerFailed':
+          'सर्वर पर सूचना सेटिंग्स सेव नहीं हो सकीं',
+      'settingsSaveNotifLocalOnly':
+          'सूचना सेटिंग्स केवल इस डिवाइस पर सेव हुईं (सर्वर उपलब्ध नहीं)',
+      'settingsBugReportSubject': 'बग रिपोर्ट - APS Dream Home ऐप',
     },
   };
 }

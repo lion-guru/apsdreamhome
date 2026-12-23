@@ -1,66 +1,69 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
 class LegalServicesPage extends StatelessWidget {
   const LegalServicesPage({super.key});
 
-  static const _services = [
+  List<_ServiceItem> _services(AppLocalizations l10n) => [
     _ServiceItem(
-      'Property Due Diligence',
-      'Comprehensive legal verification of property titles, ownership history, encumbrances, and regulatory compliance before purchase.',
+      l10n.legalDueDiligenceTitle,
+      l10n.legalDueDiligenceDesc,
       Icons.search_rounded,
     ),
     _ServiceItem(
-      'Sale Deed Drafting & Registration',
-      'End-to-end drafting, review, and registration of sale deeds, conveyance deeds, and transfer documents with stamp duty calculation.',
+      l10n.legalSaleDeedTitle,
+      l10n.legalSaleDeedDesc,
       Icons.description_rounded,
     ),
     _ServiceItem(
-      'RERA Compliance & Filing',
-      'Registration of projects under RERA, quarterly compliance filings, and dispute resolution representation before RERA authorities.',
+      l10n.legalReraComplianceTitle,
+      l10n.legalReraComplianceDesc,
       Icons.gavel_rounded,
     ),
     _ServiceItem(
-      'Property Mutation & Transfer',
-      'Legal assistance for mutation of property records, transfer of ownership in revenue records, and updating municipal records.',
+      l10n.legalMutationTitle,
+      l10n.legalMutationDesc,
       Icons.swap_horiz_rounded,
     ),
     _ServiceItem(
-      'Lease & Rental Agreements',
-      'Drafting and registration of residential and commercial lease agreements, leave & license agreements, and rent review clauses.',
+      l10n.legalLeaseTitle,
+      l10n.legalLeaseDesc,
       Icons.home_work_rounded,
     ),
     _ServiceItem(
-      'Home Loan Documentation',
-      'Legal verification for home loans, mortgage deed preparation, and coordination with banks for smooth loan disbursement.',
+      l10n.legalHomeLoanTitle,
+      l10n.legalHomeLoanDesc,
       Icons.account_balance_rounded,
     ),
     _ServiceItem(
-      'Property Dispute Resolution',
-      'Legal representation in property disputes including title disputes, boundary disputes, eviction proceedings, and partition suits.',
+      l10n.legalDisputeTitle,
+      l10n.legalDisputeDesc,
       Icons.balance_rounded,
     ),
     _ServiceItem(
-      'Builder-Buyer Agreements',
-      'Review and negotiation of builder-buyer agreements, allotment letters, and possession certificates with buyer protection clauses.',
+      l10n.legalBuilderBuyerTitle,
+      l10n.legalBuilderBuyerDesc,
       Icons.handshake_rounded,
     ),
     _ServiceItem(
-      'E-Stamping & E-Registration',
-      'Digital stamping and online registration services through government portals for faster, paperless property transactions.',
+      l10n.legalEStampingTitle,
+      l10n.legalEStampingDesc,
       Icons.verified_rounded,
     ),
     _ServiceItem(
-      'Legal Notices & Documentation',
-      'Drafting and serving legal notices for possession, eviction, breach of contract, and other property-related matters.',
+      l10n.legalNoticesTitle,
+      l10n.legalNoticesDesc,
       Icons.mail_rounded,
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final services = _services(l10n);
     return Scaffold(
       body: MeshGradientBackground(
         child: SafeArea(
@@ -77,8 +80,8 @@ class LegalServicesPage extends StatelessWidget {
                     childAspectRatio: 0.85,
                   ),
                   delegate: SliverChildBuilderDelegate(
-                    (context, index) => _buildServiceCard(context, _services[index]),
-                    childCount: _services.length,
+                    (context, index) => _buildServiceCard(context, services[index]),
+                    childCount: services.length,
                   ),
                 ),
               ),
@@ -90,6 +93,7 @@ class LegalServicesPage extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -141,7 +145,7 @@ class LegalServicesPage extends StatelessWidget {
               colors: [AppTheme.primaryColor, AppTheme.accentColor],
             ).createShader(bounds),
             child: Text(
-              'Legal Services',
+              l10n.legalServicesTitle,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -150,7 +154,7 @@ class LegalServicesPage extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Expert legal assistance for all your property needs',
+            l10n.legalServicesSubtitle,
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
@@ -222,6 +226,7 @@ class LegalServicesPage extends StatelessWidget {
   }
 
   void _showServiceDetail(BuildContext context, _ServiceItem service) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -301,7 +306,7 @@ class LegalServicesPage extends StatelessWidget {
                       child: OutlinedButton.icon(
                         onPressed: () => context.pop(),
                         icon: const Icon(Icons.close_rounded),
-                        label: const Text('Close'),
+                        label: Text(l10n.closeAction),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppTheme.textSecondaryLight,
                           side: const BorderSide(color: Color(0xFFE0E0E0)),
@@ -317,7 +322,7 @@ class LegalServicesPage extends StatelessWidget {
                           context.go('/contact');
                         },
                         icon: const Icon(Icons.contact_mail_rounded),
-                        label: const Text('Contact Us'),
+                        label: Text(l10n.contactUsTitle),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.primaryColor,
                           foregroundColor: Colors.white,

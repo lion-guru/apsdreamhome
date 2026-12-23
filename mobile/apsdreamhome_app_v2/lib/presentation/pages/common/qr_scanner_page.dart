@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/deep_link_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -111,18 +112,16 @@ class _QrScannerPageState extends State<QrScannerPage> {
   }
 
   Future<void> _showReferralDialog(String code) {
+    final l10n = AppLocalizations.of(context);
     return showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Referral Code'),
+        title: Text(l10n.qrReferralTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-                'This QR code carries a referral code. The registration '
-                'page does not prefill it automatically — copy the code '
-                'and enter it while registering.'),
+            Text(l10n.qrReferralBody),
             const SizedBox(height: 12),
             SelectableText(
               code,
@@ -140,14 +139,14 @@ class _QrScannerPageState extends State<QrScannerPage> {
               await Clipboard.setData(ClipboardData(text: code));
               if (ctx.mounted) Navigator.pop(ctx);
             },
-            child: const Text('Copy Code'),
+            child: Text(l10n.qrCopyCode),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
               context.push('/register');
             },
-            child: const Text('Open Registration'),
+            child: Text(l10n.qrOpenRegistration),
           ),
         ],
       ),
@@ -155,6 +154,7 @@ class _QrScannerPageState extends State<QrScannerPage> {
   }
 
   Future<void> _showRawDialog(String raw, Uri? uri) {
+    final l10n = AppLocalizations.of(context);
     final isNumeric = int.tryParse(raw) != null;
     final isExternal = uri != null &&
         uri.scheme.isNotEmpty &&
@@ -164,18 +164,17 @@ class _QrScannerPageState extends State<QrScannerPage> {
     return showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Scanned Code'),
+        title: Text(l10n.qrScannedCode),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (isExternal)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 8),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  'This is an external link. It was not opened '
-                  'automatically — copy it to open it yourself.',
-                  style: TextStyle(fontSize: 12),
+                  l10n.qrExternalLink,
+                  style: const TextStyle(fontSize: 12),
                 ),
               ),
             SelectableText(
@@ -191,7 +190,7 @@ class _QrScannerPageState extends State<QrScannerPage> {
               await Clipboard.setData(ClipboardData(text: raw));
               if (ctx.mounted) Navigator.pop(ctx);
             },
-            child: const Text('Copy'),
+            child: Text(l10n.assocDashCopy),
           ),
           if (isNumeric)
             FilledButton(
@@ -199,12 +198,12 @@ class _QrScannerPageState extends State<QrScannerPage> {
                 Navigator.pop(ctx);
                 context.push('/property-detail/$raw');
               },
-              child: const Text('Open as Property'),
+              child: Text(l10n.qrOpenAsProperty),
             )
           else
             FilledButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Done'),
+              child: Text(l10n.doneLabel),
             ),
         ],
       ),
@@ -213,15 +212,16 @@ class _QrScannerPageState extends State<QrScannerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
-        title: const Text('Scan QR Code'),
+        title: Text(l10n.qrScanTitle),
         actions: [
           IconButton(
             icon: Icon(_torchOn ? Icons.flash_on : Icons.flash_off),
-            tooltip: 'Torch',
+            tooltip: l10n.qrTorch,
             onPressed: () async {
               await _controller.toggleTorch();
               if (mounted) setState(() => _torchOn = !_torchOn);
@@ -229,7 +229,7 @@ class _QrScannerPageState extends State<QrScannerPage> {
           ),
           IconButton(
             icon: const Icon(Icons.cameraswitch),
-            tooltip: 'Switch camera',
+            tooltip: l10n.qrSwitchCamera,
             onPressed: () => _controller.switchCamera(),
           ),
         ],
@@ -256,15 +256,14 @@ class _QrScannerPageState extends State<QrScannerPage> {
                       const SizedBox(height: 16),
                       Text(
                         denied
-                            ? 'Camera permission is needed to scan QR codes. '
-                                'Please allow camera access in your device settings, then try again.'
-                            : 'Could not start the camera (${error.toString()}). Please try again.',
+                            ? l10n.qrCameraPermission
+                            : l10n.qrCameraStartError(error.toString()),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),
                       FilledButton(
                         onPressed: () => _controller.start(),
-                        child: const Text('Try Again'),
+                        child: Text(l10n.qrTryAgain),
                       ),
                     ],
                   ),
@@ -287,7 +286,7 @@ class _QrScannerPageState extends State<QrScannerPage> {
             right: 0,
             bottom: 48,
             child: Text(
-              'Point the camera at an APS property or referral QR code',
+              l10n.qrPointCamera,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.white,

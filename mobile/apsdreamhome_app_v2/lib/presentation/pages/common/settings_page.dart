@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/services/app_lock_service.dart';
 import '../../../core/services/notification_service.dart';
@@ -109,6 +110,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   Future<void> _postNotificationPreferences() async {
+    final l10n = AppLocalizations.of(context);
     try {
       final api = ref.read(apiServiceProvider);
       final res = await api.get('/api/v2/mobile/notification-preferences');
@@ -129,11 +131,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         data: {'preferences': payload},
       );
       if (saved['success'] != true && mounted) {
-        _showSnackBar('Could not save notification preferences on server');
+        _showSnackBar(l10n.settingsSaveNotifServerFailed);
       }
     } catch (_) {
       if (mounted) {
-        _showSnackBar('Notification preferences saved locally only (server unreachable)');
+        _showSnackBar(l10n.settingsSaveNotifLocalOnly);
       }
     }
   }
@@ -156,21 +158,22 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   Future<void> _clearCache() async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Clear Cache'),
-        content: const Text('This will clear all cached data. Continue?'),
+        title: Text(l10n.settingsClearCache),
+        content: Text(l10n.settingsClearCacheConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(
-              'Clear',
-              style: TextStyle(color: AppTheme.errorColor),
+            child: Text(
+              l10n.clearAction,
+              style: const TextStyle(color: AppTheme.errorColor),
             ),
           ),
         ],
@@ -180,29 +183,27 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('pref_cached_properties');
       await prefs.remove('pref_cached_leads');
-      _showSnackBar('Cache cleared successfully');
+      _showSnackBar(l10n.settingsCacheCleared);
     }
   }
 
   Future<void> _clearNotificationHistory() async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Clear Notification History'),
-        content: const Text(
-          'Removes the saved push notifications from this device. '
-          'Server notifications stay in your account. Continue?',
-        ),
+        title: Text(l10n.settingsClearNotifHistory),
+        content: Text(l10n.settingsClearNotifConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(
-              'Clear',
-              style: TextStyle(color: AppTheme.errorColor),
+            child: Text(
+              l10n.clearAction,
+              style: const TextStyle(color: AppTheme.errorColor),
             ),
           ),
         ],
@@ -210,13 +211,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
     if (confirmed != true) return;
     await NotificationService().clearAll();
-    _showSnackBar('Notification history cleared');
+    _showSnackBar(l10n.settingsNotifHistoryCleared);
   }
 
   Future<void> _retryPendingSync() async {
+    final l10n = AppLocalizations.of(context);
     final requeued = await SyncService().retryFailedItems();
     final result = await SyncService().performSync();
-    _showSnackBar('$requeued failed item(s) requeued · ${result.message}');
+    _showSnackBar(
+      l10n.settingsRetryUploadsResult('$requeued', result.message),
+    );
   }
 
   // ── DPDP privacy rights ─────────────────────────────────────────────────
@@ -239,6 +243,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   Future<void> _setMarketingConsent(bool value) async {
+    final l10n = AppLocalizations.of(context);
     setState(() => _marketingConsent = value);
     try {
       final api = ref.read(apiServiceProvider);
@@ -250,15 +255,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         throw Exception(res['error'] ?? 'failed');
       }
       _showSnackBar(
-        value ? 'Marketing consent granted' : 'Marketing consent withdrawn',
+        value ? l10n.settingsMarketingGranted : l10n.settingsMarketingWithdrawn,
       );
     } catch (_) {
       if (mounted) setState(() => _marketingConsent = !value);
-      _showSnackBar('Could not save consent. Please try again.');
+      _showSnackBar(l10n.settingsConsentSaveFailed);
     }
   }
 
   Future<void> _exportMyData() async {
+    final l10n = AppLocalizations.of(context);
     try {
       final api = ref.read(apiServiceProvider);
       final res = await api.get('/user/privacy/export');
@@ -271,33 +277,31 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path, mimeType: 'application/json')],
-          subject: 'My APS Dream Home data',
+          subject: l10n.settingsExportSubject,
         ),
       );
     } catch (_) {
-      _showSnackBar('Could not export your data. Please try again.');
+      _showSnackBar(l10n.settingsExportFailed);
     }
   }
 
   Future<void> _requestDeletion() async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Request Account Deletion'),
-        content: const Text(
-          'Your data will be anonymized after a 30-day grace period. '
-          'You can cancel the request any time during that period. Continue?',
-        ),
+        title: Text(l10n.settingsRequestDeletion),
+        content: Text(l10n.settingsRequestDeletionConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(
-              'Request',
-              style: TextStyle(color: AppTheme.errorColor),
+            child: Text(
+              l10n.settingsRequestAction,
+              style: const TextStyle(color: AppTheme.errorColor),
             ),
           ),
         ],
@@ -308,26 +312,31 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       final api = ref.read(apiServiceProvider);
       final res = await api.post('/user/privacy/delete-request');
       _showSnackBar(
-        (res['message'] ?? res['error'] ?? 'Request recorded').toString(),
+        (res['message'] ?? res['error'] ?? l10n.settingsRequestRecorded)
+            .toString(),
       );
       await _loadPrivacyStatus();
     } catch (_) {
-      _showSnackBar('Could not record the request. Please try again.');
+      _showSnackBar(l10n.settingsRequestFailed);
     }
   }
 
   Future<void> _cancelDeletion() async {
+    final l10n = AppLocalizations.of(context);
     try {
       final api = ref.read(apiServiceProvider);
       final res = await api.post('/user/privacy/delete-cancel');
-      _showSnackBar((res['message'] ?? res['error'] ?? 'Done').toString());
+      _showSnackBar(
+        (res['message'] ?? res['error'] ?? l10n.doneLabel).toString(),
+      );
       await _loadPrivacyStatus();
     } catch (_) {
-      _showSnackBar('Could not cancel the request. Please try again.');
+      _showSnackBar(l10n.settingsCancelDeletionFailed);
     }
   }
 
   Future<void> _deleteAccount() async {
+    final l10n = AppLocalizations.of(context);
     final passwordCtrl = TextEditingController();
     final confirmCtrl = TextEditingController();
     String? dialogError;
@@ -336,32 +345,30 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialog) => AlertDialog(
-          title: const Text('Delete Account'),
+          title: Text(l10n.settingsDeleteAccount),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Matches what the server actually does: deactivate +
               // anonymize, never hard-delete financial/KYC records.
-              const Text(
-                'This deactivates your account and anonymizes your name and '
-                'email. Financial and KYC records are retained as required '
-                'by law. This cannot be undone.',
-                style: TextStyle(fontSize: 13),
+              Text(
+                l10n.settingsDeleteAccountExplain,
+                style: const TextStyle(fontSize: 13),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: passwordCtrl,
                 obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Current password',
+                decoration: InputDecoration(
+                  labelText: l10n.settingsCurrentPassword,
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: confirmCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Type DELETE to confirm',
+                decoration: InputDecoration(
+                  labelText: l10n.settingsTypeDeleteConfirm,
                 ),
               ),
               if (dialogError != null) ...[
@@ -379,23 +386,27 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             TextButton(
               onPressed: () {
                 if (passwordCtrl.text.isEmpty) {
-                  setDialog(() => dialogError = 'Password is required');
+                  setDialog(
+                    () => dialogError = l10n.settingsPasswordRequired,
+                  );
                   return;
                 }
                 if (confirmCtrl.text.trim().toUpperCase() != 'DELETE') {
-                  setDialog(() => dialogError = 'Type DELETE to confirm');
+                  setDialog(
+                    () => dialogError = l10n.settingsTypeDeleteConfirm,
+                  );
                   return;
                 }
                 Navigator.of(ctx).pop(true);
               },
-              child: const Text(
-                'Delete',
-                style: TextStyle(color: AppTheme.errorColor),
+              child: Text(
+                l10n.bankAccountsDeleteAction,
+                style: const TextStyle(color: AppTheme.errorColor),
               ),
             ),
           ],
@@ -420,7 +431,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       if (!mounted) return;
       context.go('/login');
     } catch (_) {
-      _showSnackBar('Could not delete account. Check your password and try again.');
+      _showSnackBar(l10n.settingsDeleteFailed);
     } finally {
       passwordCtrl.dispose();
       confirmCtrl.dispose();
@@ -433,7 +444,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: Text(AppLocalizations.of(context).settingsTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -459,14 +470,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   // ─── 1. Account Section ───────────────────────────────────────────────
   Widget _buildAccountSection(User? user) {
-    final name = user?.name ?? 'Guest';
+    final l10n = AppLocalizations.of(context);
+    final name = user?.name ?? l10n.settingsGuest;
     final email = user?.email ?? '';
     final avatar = user?.avatar ?? '';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('Account'),
+        _sectionHeader(l10n.settingsAccount),
         Card(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: ListTile(
@@ -497,8 +509,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         _divider(),
         ListTile(
           leading: const Icon(Icons.lock_outline, color: AppTheme.primaryColor),
-          title: const Text('Change Password'),
-          subtitle: const Text('Update your account password'),
+          title: Text(l10n.settingsChangePassword),
+          subtitle: Text(l10n.settingsChangePasswordHint),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push('/forgot-password'),
         ),
@@ -509,10 +521,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   // ─── 2. Notifications Section ─────────────────────────────────────────
   Widget _buildNotificationsSection() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('Notifications'),
+        _sectionHeader(l10n.notificationsTitle),
         Card(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Column(
@@ -522,8 +535,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.notifications_active,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Push Notifications'),
-                subtitle: const Text('Receive push alerts on this device'),
+                title: Text(l10n.pushNotifications),
+                subtitle: Text(l10n.settingsPushHint),
                 value: _pushEnabled,
                 onChanged: (val) {
                   setState(() => _pushEnabled = val);
@@ -537,8 +550,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.email_outlined,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Email Notifications'),
-                subtitle: const Text('Receive updates via email'),
+                title: Text(l10n.settingsEmailNotifications),
+                subtitle: Text(l10n.settingsEmailHint),
                 value: _emailEnabled,
                 onChanged: (val) {
                   setState(() => _emailEnabled = val);
@@ -552,8 +565,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.sms_outlined,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('SMS Notifications'),
-                subtitle: const Text('Receive alerts via SMS'),
+                title: Text(l10n.settingsSmsNotifications),
+                subtitle: Text(l10n.settingsSmsHint),
                 value: _smsEnabled,
                 onChanged: (val) {
                   setState(() => _smsEnabled = val);
@@ -567,9 +580,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.tune_outlined,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Per-type Preferences'),
-                subtitle: const Text(
-                    'Fine-tune channels per alert type (bookings, receipts, registry…)'),
+                title: Text(l10n.settingsPerType),
+                subtitle: Text(l10n.settingsPerTypeHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/notification-preferences'),
               ),
@@ -583,21 +595,26 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   // ─── 3. Appearance Section ────────────────────────────────────────────
   Widget _buildAppearanceSection() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('Appearance'),
+        _sectionHeader(l10n.settingsAppearance),
         Card(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Column(
             children: [
-              const ListTile(
-                leading: Icon(
+              ListTile(
+                leading: const Icon(
                   Icons.language,
                   color: AppTheme.primaryColor,
                 ),
-                title: Text('Language'),
-                subtitle: Text('English — interface language'),
+                title: Text(l10n.settingsLanguage),
+                subtitle: Text(
+                  l10n.settingsLanguageSubtitle(
+                    _selectedLanguage == 'hi' ? 'हिंदी' : 'English',
+                  ),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 56, right: 16, bottom: 12),
@@ -613,13 +630,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               // Dark mode is paused: most pages hardcode light surfaces,
               // so the dark theme made content invisible. The toggle is
               // disabled until a page-by-page audit lands.
-              const SwitchListTile(
-                secondary: Icon(
+              SwitchListTile(
+                secondary: const Icon(
                   Icons.light_mode,
                   color: AppTheme.primaryColor,
                 ),
-                title: Text('Dark Mode'),
-                subtitle: Text('Coming soon — light theme only for now'),
+                title: Text(l10n.settingsDarkMode),
+                subtitle: Text(l10n.settingsDarkModeHint),
                 value: false,
                 onChanged: null,
               ),
@@ -632,6 +649,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   Widget _languageTile(String label, String code, {bool comingSoon = false}) {
+    final l10n = AppLocalizations.of(context);
     final isSelected = !comingSoon && _selectedLanguage == code;
     return GestureDetector(
       onTap: () {
@@ -639,9 +657,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           // Only languages without translations reach this branch. Hindi is
           // selectable now (Phase 1: app shell) - see Language Settings.
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('This language is not translated yet. Hindi (Phase 1) and English are available.'),
-              duration: Duration(seconds: 3),
+            SnackBar(
+              content: Text(l10n.settingsLanguageNotTranslated),
+              duration: const Duration(seconds: 3),
             ),
           );
           return;
@@ -678,7 +696,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                comingSoon ? '$label · Soon' : label,
+                comingSoon ? l10n.settingsLabelSoon(label) : label,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 14,
@@ -697,10 +715,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   // ─── 4. Privacy & Security Section ────────────────────────────────────
   Widget _buildPrivacySecuritySection() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('Privacy & Security'),
+        _sectionHeader(l10n.settingsPrivacySecurity),
         Card(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Column(
@@ -710,15 +729,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.shield_outlined,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Two-Factor Authentication'),
-                subtitle: const Text('Set up from the web portal (My Account → Two-Factor)'),
+                title: Text(l10n.twoFactorTitle),
+                subtitle: Text(l10n.settingsTwoFactorSubtitle),
                 value: _twoFactorEnabled,
                 onChanged: (val) {
                   if (val) {
                     // Mobile login does not enforce a 2FA code yet, so
                     // enabling it here would be theatre. Web portal has
                     // the real setup flow.
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Two-factor authentication can be set up from the web portal (My Account → Two-Factor). Mobile setup is not supported yet.')));
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.settingsTwoFactorSnack)));
                   } else {
                     setState(() => _twoFactorEnabled = false);
                     _savePref('pref_two_factor', false);
@@ -735,8 +754,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.fingerprint,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Biometric Login'),
-                subtitle: const Text('Unlock sign-in with fingerprint or face'),
+                title: Text(l10n.settingsBiometricLogin),
+                subtitle: Text(l10n.settingsBiometricHint),
                 value: _biometricEnabled,
                 onChanged: (val) async {
                   if (val) {
@@ -745,9 +764,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     if (!mounted) return;
                     if (remember != 'true') {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Sign in once with Remember me first — biometric unlock needs saved credentials.'),
-                          duration: Duration(seconds: 3),
+                        SnackBar(
+                          content: Text(l10n.settingsBiometricRememberFirst),
+                          duration: const Duration(seconds: 3),
                         ),
                       );
                       return;
@@ -766,20 +785,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.lock_outline,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('App Lock'),
-                subtitle: const Text(
-                  'Require fingerprint, face or device PIN when the app opens',
-                ),
+                title: Text(l10n.settingsAppLock),
+                subtitle: Text(l10n.settingsAppLockHint),
                 value: _appLockEnabled,
                 onChanged: (val) async {
                   final ok = await AppLockService().setEnabled(val);
                   if (!mounted) return;
                   if (val && !ok) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'No biometric or device PIN is set up on this device.',
-                        ),
+                      SnackBar(
+                        content: Text(l10n.settingsNoBiometricPin),
                       ),
                     );
                     return;
@@ -793,8 +808,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.cleaning_services_outlined,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Clear Cache'),
-                subtitle: const Text('Free up storage space'),
+                title: Text(l10n.settingsClearCache),
+                subtitle: Text(l10n.settingsClearCacheHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _clearCache,
               ),
@@ -804,10 +819,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.notifications_off_outlined,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Clear Notification History'),
-                subtitle: const Text(
-                  'Removes saved push notifications from this device',
-                ),
+                title: Text(l10n.settingsClearNotifHistory),
+                subtitle: Text(l10n.settingsClearNotifHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _clearNotificationHistory,
               ),
@@ -817,8 +830,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.sync_problem_outlined,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Retry Pending Uploads'),
-                subtitle: const Text('Offline forms waiting to sync'),
+                title: Text(l10n.settingsRetryUploads),
+                subtitle: Text(l10n.settingsRetryUploadsHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _retryPendingSync,
               ),
@@ -832,12 +845,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   // ─── 5. DPDP Privacy & Consent ────────────────────────────────────────
   Widget _buildPrivacySection() {
+    final l10n = AppLocalizations.of(context);
     final deletion = _deletionRequest;
     final scheduledFor = deletion?['scheduled_for']?.toString();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('Privacy & Consent (DPDP)'),
+        _sectionHeader(l10n.settingsPrivacyConsent),
         Card(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Column(
@@ -847,10 +861,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.campaign_outlined,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Marketing Messages'),
-                subtitle: const Text(
-                  'Offers and updates on WhatsApp, SMS or email',
-                ),
+                title: Text(l10n.settingsMarketingMessages),
+                subtitle: Text(l10n.settingsMarketingHint),
                 value: _marketingConsent,
                 onChanged:
                     _privacyLoading ? null : (val) => _setMarketingConsent(val),
@@ -861,10 +873,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.download_outlined,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Download My Data'),
-                subtitle: const Text(
-                  'JSON export of your profile, bookings and consent history',
-                ),
+                title: Text(l10n.settingsDownloadData),
+                subtitle: Text(l10n.settingsDownloadDataHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _exportMyData,
               ),
@@ -875,8 +885,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     Icons.delete_forever_outlined,
                     color: AppTheme.errorColor,
                   ),
-                  title: const Text('Request Account Deletion'),
-                  subtitle: const Text('30-day grace period, cancelable'),
+                  title: Text(l10n.settingsRequestDeletion),
+                  subtitle: Text(l10n.settingsDeletionGrace),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _requestDeletion,
                 )
@@ -886,11 +896,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     Icons.restore_from_trash_outlined,
                     color: AppTheme.primaryColor,
                   ),
-                  title: const Text('Cancel Deletion Request'),
+                  title: Text(l10n.settingsCancelDeletion),
                   subtitle: Text(
                     scheduledFor != null && scheduledFor.isNotEmpty
-                        ? 'Scheduled for $scheduledFor'
-                        : 'Under review by our team',
+                        ? l10n.settingsDeletionScheduledFor(scheduledFor)
+                        : l10n.settingsDeletionUnderReview,
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _cancelDeletion,
@@ -905,10 +915,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   // ─── 5. Support Section ───────────────────────────────────────────────
   Widget _buildSupportSection() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('Support'),
+        _sectionHeader(l10n.support),
         Card(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Column(
@@ -918,8 +929,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.help_outline,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Help & Support'),
-                subtitle: const Text('Contact us at +91 ${AppConstants.supportPhone}'),
+                title: Text(l10n.empProfileHelpSupport),
+                subtitle: Text(
+                  l10n.settingsContactUsAt(AppConstants.supportPhone),
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () async {
                   final uri = Uri.parse('tel:+91${AppConstants.supportPhone}');
@@ -934,14 +947,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.bug_report_outlined,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Report a Bug'),
-                subtitle: const Text('Send us a detailed report'),
+                title: Text(l10n.settingsReportBug),
+                subtitle: Text(l10n.settingsReportBugHint),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () async {
                   final uri = Uri(
                     scheme: 'mailto',
                     path: 'support@apsdreamhome.com',
-                    query: 'subject=Bug Report - APS Dream Home App',
+                    query: 'subject=${l10n.settingsBugReportSubject}',
                   );
                   if (await canLaunchUrl(uri)) {
                     await launchUrl(uri);
@@ -954,7 +967,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.description_outlined,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Terms & Conditions'),
+                title: Text(l10n.refTermsTitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () async {
                   final uri = Uri.parse('https://apsdreamhome.com/terms');
@@ -969,7 +982,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.privacy_tip_outlined,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Privacy Policy'),
+                title: Text(l10n.privacyPolicy),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () async {
                   final uri = Uri.parse('https://apsdreamhome.com/privacy');
@@ -988,10 +1001,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   // ─── 6. About Section ─────────────────────────────────────────────────
   Widget _buildAboutSection() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('About'),
+        _sectionHeader(l10n.aboutSectionTitle),
         Card(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Column(
@@ -1001,26 +1015,26 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   Icons.info_outline,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('App Version'),
+                title: Text(l10n.settingsAppVersion),
                 trailing: Text(
                   'v$_appVersion ($_buildNumber)',
                   style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                 ),
               ),
               const Divider(height: 1, indent: 56),
-              const ListTile(
-                leading: Icon(Icons.business, color: AppTheme.primaryColor),
-                title: Text('APS Dream Home'),
-                subtitle: Text('Real Estate & Colony Development'),
+              ListTile(
+                leading: const Icon(Icons.business, color: AppTheme.primaryColor),
+                title: const Text('APS Dream Home'),
+                subtitle: Text(l10n.settingsCompanyTagline),
               ),
               const Divider(height: 1, indent: 56),
-              const ListTile(
-                leading: Icon(
+              ListTile(
+                leading: const Icon(
                   Icons.location_on_outlined,
                   color: AppTheme.primaryColor,
                 ),
-                title: Text('Gorakhpur, Uttar Pradesh'),
-                subtitle: Text('Head Office'),
+                title: Text(l10n.settingsHeadOfficeCity),
+                subtitle: Text(l10n.headOffice),
               ),
             ],
           ),
@@ -1032,10 +1046,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   // ─── 7. Danger Zone ───────────────────────────────────────────────────
   Widget _buildDangerZone() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('Danger Zone'),
+        _sectionHeader(l10n.settingsDangerZone),
         Card(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: ListTile(
@@ -1043,13 +1058,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               Icons.delete_forever,
               color: AppTheme.errorColor,
             ),
-            title: const Text(
-              'Delete Account',
-              style: TextStyle(color: AppTheme.errorColor),
+            title: Text(
+              l10n.settingsDeleteAccount,
+              style: const TextStyle(color: AppTheme.errorColor),
             ),
-            subtitle: const Text(
-              'Permanently remove your account and data',
-              style: TextStyle(fontSize: 12),
+            subtitle: Text(
+              l10n.settingsDeleteAccountHint,
+              style: const TextStyle(fontSize: 12),
             ),
             trailing: const Icon(
               Icons.chevron_right,
