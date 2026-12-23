@@ -189,6 +189,7 @@ import '../../presentation/pages/agent/agent_analytics_page.dart';
 import '../../presentation/pages/agent/agent_bookings_page.dart';
 import '../../presentation/pages/agent/agent_documents_page.dart';
 import '../../presentation/pages/agent/agent_lead_to_cash_page.dart';
+import '../../presentation/pages/agent/agent_heatmap_page.dart';
 import '../../presentation/pages/agent/agent_follow_ups_page.dart';
 import '../../presentation/pages/agent/agent_lead_detail_page.dart';
 import '../../presentation/pages/agent/agent_properties_page.dart';
@@ -2096,6 +2097,10 @@ isDisclaimer ||
       GoRoute(
         path: '/agent/lead-to-cash',
         builder: (context, state) => const AgentLeadToCashPage(),
+      ),
+      GoRoute(
+        path: '/agent/heatmap',
+        builder: (context, state) => const AgentHeatmapPage(),
       ),
       GoRoute(
         path: '/agent/wallet',

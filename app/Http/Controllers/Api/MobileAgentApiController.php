@@ -852,4 +852,40 @@ class MobileAgentApiController extends BaseController
             $this->jsonError('Server error', 500);
         }
     }
+
+    /**
+     * GET /api/v2/mobile/agent/heatmap
+     * Mirrors the web agent Heatmap (Agent\HeatmapController): colony-wise
+     * lead volume and conversion for the signed-in agent.
+     */
+    public function heatmap()
+    {
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                return $this->jsonError('Unauthorized', 401);
+            }
+            $tid = (int)$this->tenantId();
+            $tidSql = $tid > 1 ? ' AND l.tenant_id = ?' : '';
+            $params = [$userId];
+            if ($tid > 1) {
+                $params[] = $tid;
+            }
+            $rows = $this->db->fetchAll(
+                "SELECT l.colony_id, c.name AS colony_name,
+                        COUNT(*) AS total,
+                        SUM(CASE WHEN l.is_converted = 1 OR l.converted_at IS NOT NULL THEN 1 ELSE 0 END) AS converted
+                 FROM leads l
+                 LEFT JOIN colonies c ON c.id = l.colony_id
+                 WHERE l.assigned_to = ? AND l.deleted_at IS NULL{$tidSql}
+                 GROUP BY l.colony_id, c.name
+                 ORDER BY converted DESC, total DESC",
+                $params
+            ) ?: [];
+            $this->jsonResponse(['success' => true, 'data' => $rows]);
+        } catch (\Throwable $e) {
+            error_log('Agent heatmap error: ' . $e->getMessage());
+            $this->jsonError('Server error', 500);
+        }
+    }
 }

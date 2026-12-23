@@ -409,6 +409,12 @@ class AgentDashboardPage extends ConsumerWidget {
         'color': AppTheme.infoColor,
       },
       {
+        'icon': Icons.grid_on_outlined,
+        'label': 'Heatmap',
+        'route': '/agent/heatmap',
+        'color': AppTheme.warningColor,
+      },
+      {
         'icon': Icons.military_tech_outlined,
         'label': l10n.agentDashRank,
         'route': '/agent/rank-progress',

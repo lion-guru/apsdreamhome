@@ -1378,6 +1378,7 @@ $router->post('/api/v2/mobile/ai/email/classify', 'Api\EmailClassificationContro
 // Agent Portal API (Mobile App)
 $router->get('/api/v2/mobile/agent/analytics', 'Api\MobileAgentApiController@analytics')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/agent/lead-to-cash', 'Api\MobileAgentApiController@leadToCash')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/agent/heatmap', 'Api\MobileAgentApiController@heatmap')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/agent/bookings', 'Api\MobileAgentApiController@bookings')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/agent/commissions', 'Api\MobileAgentApiController@commissions')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/agent/documents', 'Api\MobileAgentApiController@documents')->middleware('App\Http\Middleware\ApiAuthMiddleware');
