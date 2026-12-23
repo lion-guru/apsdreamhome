@@ -24,7 +24,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 4,
+      version: 5,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -69,12 +69,22 @@ class DatabaseHelper {
     ''');
 
     // Bookings Table
+    // Serves two writers: booking_repository (property_id/amount) and the
+    // associate offline booking page (colony_id/plot_id/client_*/token_amount).
+    // All of them are nullable except the row id - it is a local cache/queue,
+    // not the server's plot_bookings schema.
     await db.execute('''
       CREATE TABLE bookings (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         server_id INTEGER,
-        property_id INTEGER NOT NULL,
-        user_id INTEGER NOT NULL,
+        property_id INTEGER,
+        user_id INTEGER,
+        colony_id INTEGER,
+        plot_id INTEGER,
+        client_name TEXT,
+        client_phone TEXT,
+        client_email TEXT,
+        token_amount REAL DEFAULT 0,
         booking_date TEXT,
         status TEXT DEFAULT 'pending',
         amount REAL,
@@ -232,6 +242,43 @@ class DatabaseHelper {
       // Version 4: surface why a queued upload failed instead of
       // silently expiring rows after maxRetryAttempts.
       await db.execute('ALTER TABLE sync_queue ADD COLUMN last_error TEXT');
+    }
+    if (oldVersion < 5) {
+      // Version 5: the bookings table could not hold what the associate
+      // offline-booking page inserts (colony_id/plot_id/client_*/token_amount)
+      // and it wrongly required property_id/user_id - every submit threw
+      // "table bookings has no column named colony_id". Rebuilt while
+      // preserving any queued rows.
+      await db.execute('''
+        CREATE TABLE bookings_v5 (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          server_id INTEGER,
+          property_id INTEGER,
+          user_id INTEGER,
+          colony_id INTEGER,
+          plot_id INTEGER,
+          client_name TEXT,
+          client_phone TEXT,
+          client_email TEXT,
+          token_amount REAL DEFAULT 0,
+          booking_date TEXT,
+          status TEXT DEFAULT 'pending',
+          amount REAL,
+          notes TEXT,
+          is_synced INTEGER DEFAULT 0,
+          created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+      ''');
+      await db.execute('''
+        INSERT INTO bookings_v5
+          (id, server_id, property_id, user_id, booking_date, status,
+           amount, notes, is_synced, created_at)
+        SELECT id, server_id, property_id, user_id, booking_date, status,
+               amount, notes, is_synced, created_at
+        FROM bookings
+      ''');
+      await db.execute('DROP TABLE bookings');
+      await db.execute('ALTER TABLE bookings_v5 RENAME TO bookings');
     }
   }
 

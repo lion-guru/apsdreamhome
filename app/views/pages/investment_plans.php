@@ -15,9 +15,12 @@ $page_title = $page_title ?? 'Investment Plans';
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h4 class="mb-0"><i class="fas fa-chart-line me-2 text-success"></i>Investment Plans</h4>
-        <a href="<?= $base ?>/user/investments" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>My Investments</a>
+        <?php if (!empty($_SESSION['user_id'])): ?>
+            <a href="<?= $base ?>/user/investments" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>My Investments</a>
+        <?php endif; ?>
     </div>
 
+    <?php if (!empty($_SESSION['user_id'])): ?>
     <div class="row g-3 mb-4">
         <div class="col-md-3">
             <div class="card border-0 shadow-sm text-center bg-gradient-primary text-white h-100">
@@ -52,6 +55,7 @@ $page_title = $page_title ?? 'Investment Plans';
             </div>
         </div>
     </div>
+    <?php endif; ?>
 
     <!-- Available Plans -->
     <h5 class="mb-3"><i class="fas fa-list me-2"></i>Available Plans</h5>

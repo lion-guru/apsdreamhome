@@ -518,7 +518,7 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      _buildTextField(_clientNameController, l10n.assocOfflineClientName, Icons.person),
+                      _buildTextField(_clientNameController, l10n.assocOfflineClientName, Icons.person, isRequired: true),
                       const SizedBox(height: 12),
                       _buildTextField(_clientPhoneController, l10n.fieldPhone, Icons.phone, keyboardType: TextInputType.phone),
                       const SizedBox(height: 12),
@@ -628,8 +628,12 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
         ),
       ),
       validator: (v) {
-        if (maxLines == 1 && (v == null || v.trim().isEmpty)) return l10n.requiredField;
-        if (isRequired && (v == null || v.isEmpty)) return l10n.requiredField;
+        // Only fields explicitly marked required are enforced - the old
+        // check treated EVERY single-line field as required, so "Email
+        // (optional)" was rejected as empty.
+        if (isRequired && (v == null || v.trim().isEmpty)) {
+          return l10n.requiredField;
+        }
         return null;
       },
     );

@@ -25,12 +25,19 @@ class InvestmentController extends BaseController
 
     public function plans()
     {
-        $this->requireCustomer();
-        $userId = (int)$_SESSION['user_id'];
-        
+        // Plans are public marketing material (the printed flyer is handed
+        // out openly) - guests can browse. Only the invest action itself
+        // needs a customer login.
+        $isLoggedIn = !empty($_SESSION['user_id']);
+        $userId = $isLoggedIn ? (int)$_SESSION['user_id'] : 0;
+
         $plans = $this->investmentService->listPlans();
-        $userInvestments = $this->investmentService->getUserInvestments($userId);
-        $userStats = $this->investmentService->getStats($userId);
+        $userInvestments = $isLoggedIn
+            ? $this->investmentService->getUserInvestments($userId)
+            : [];
+        $userStats = $isLoggedIn
+            ? $this->investmentService->getStats($userId)
+            : [];
 
         $base = BASE_URL;
         $csrf_token = $this->getCsrfToken();

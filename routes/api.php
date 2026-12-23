@@ -326,7 +326,8 @@ $router->post('/api/v2/mobile/promo/validate', 'Api\MobileUserApiController@vali
 // ============================================================
 // CUSTOMER INVESTMENTS
 // ============================================================
-$router->get('/api/v2/mobile/investment-plans', 'Api\MobileUserApiController@investmentPlans')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+// Public: plans are marketing material (guests browse them in the app).
+$router->get('/api/v2/mobile/investment-plans', 'Api\MobileUserApiController@investmentPlans');
 $router->get('/api/v2/mobile/user/investments', 'Api\MobileUserApiController@userInvestments')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/user/ai-suggestions', 'Api\MobileUserApiController@userAiSuggestions')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/user/invest', 'Api\MobileUserApiController@investmentCreate')->middleware('App\Http\Middleware\ApiAuthMiddleware');

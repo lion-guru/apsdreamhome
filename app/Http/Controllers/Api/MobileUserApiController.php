@@ -3625,12 +3625,8 @@ class MobileUserApiController extends BaseController
     public function investmentPlans() {
         $this->setCorsHeaders();
         try {
-            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
-            if (!$userId) {
-                http_response_code(401);
-                echo json_encode(['success' => false, 'error' => 'Unauthorized']);
-                return;
-            }
+            // Public endpoint: the plans are marketing material. Only the
+            // invest/cancel actions below require a token.
             $service = new \App\Services\InvestmentService();
             $plans = $service->listPlans();
             echo json_encode(['success' => true, 'data' => $plans]);
