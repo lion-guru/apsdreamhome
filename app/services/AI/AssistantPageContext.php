@@ -68,15 +68,32 @@ class AssistantPageContext
      */
     public static function workAssistIntent(string $message): ?string
     {
+        // Require a drafting verb/context: bare channel nouns like 'WhatsApp
+        // number' or 'Email ID' are factual lookups, NOT writing tasks.
+        // Content is checked before writing so "write a social caption" is
+        // classified as content rather than a generic writing task.
         $patterns = [
-            'writing' => '/\b(likho|likhiye|likh kar|draft|compose|reply|script|sms|whatsapp|email|follow-up message|objection response)\b/i',
-            'content' => '/\b(caption|announcement|campaign copy|social post|post likho|copy likho|tagline)\b/i',
-            'research' => '/\b(summarize|summarise|summary|research|key points|brief karo|saar)\b/i',
-            'decision' => '/\b(pros and cons|checklist|next steps|compare|comparison|prioritize|priority order|plan karo)\b/i',
+            'content' => [
+                '/\b(caption|announcement|campaign copy|social post|tagline)\b/i',
+                '/\b(post|copy)\s+likho\b/i',
+            ],
+            'writing' => [
+                '/\b(likho|likhiye|likh kar|likh do|draft|compose|write a|write an|follow-up message|objection response|call script|reply script)\b/i',
+                '/\b(sms|whatsapp|email|message|reply)\b.{0,60}\b(likho|likhiye|likh do|draft|compose|banao|banayiye)\b/i',
+                '/\b(likho|likhiye|likh do|draft|compose|banao)\b.{0,60}\b(sms|whatsapp|email|message|reply)\b/i',
+            ],
+            'research' => [
+                '/\b(summarize|summarise|summary|research|key points|brief karo|saar)\b/i',
+            ],
+            'decision' => [
+                '/\b(pros and cons|checklist|next steps|compare|comparison|prioritize|priority order|plan karo)\b/i',
+            ],
         ];
-        foreach ($patterns as $intent => $regex) {
-            if (preg_match($regex, $message) === 1) {
-                return $intent;
+        foreach ($patterns as $intent => $regexes) {
+            foreach ($regexes as $regex) {
+                if (preg_match($regex, $message) === 1) {
+                    return $intent;
+                }
             }
         }
         return null;
