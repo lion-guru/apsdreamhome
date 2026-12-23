@@ -1253,15 +1253,16 @@ class RAGService
      *   ai_settings.settings (or env): rag_custom_embedding_url
      *                                  rag_custom_embedding_model
      *                                  rag_custom_embedding_key
+     *   ...or the generic admin editor: service_configs group `rag_embeddings`
+     *   with keys url / model / key.
      * The dimension is unknown up front, so the vector-dimension guard in
      * embed() accepts it only when it matches the stored index.
      */
     private function customEmbed(string $text): ?array
     {
-        $s = $this->settings();
-        $url = $this->cfgValue($s, 'rag_custom_embedding_url', 'RAG_CUSTOM_EMBEDDING_URL');
-        $model = $this->cfgValue($s, 'rag_custom_embedding_model', 'RAG_CUSTOM_EMBEDDING_MODEL');
-        $key = $this->cfgValue($s, 'rag_custom_embedding_key', 'RAG_CUSTOM_EMBEDDING_KEY');
+        $url = $this->customEmbeddingConfig('url');
+        $model = $this->customEmbeddingConfig('model');
+        $key = $this->customEmbeddingConfig('key');
 
         if ($url === '' || $model === '') {
             $this->logGuards['custom_err'] = 'not configured';
@@ -1297,6 +1298,23 @@ class RAGService
         }
         $this->logGuards['custom_err'] = null;
         return array_map('floatval', $vec);
+    }
+
+    /**
+     * Resolve one custom-embedding setting: ai_settings JSON -> env ->
+     * service_configs[rag_embeddings] (the generic admin config editor).
+     */
+    private function customEmbeddingConfig(string $key): string
+    {
+        $v = $this->cfgValue($this->settings(), 'rag_custom_embedding_' . $key, 'RAG_CUSTOM_EMBEDDING_' . strtoupper($key));
+        if ($v !== '') {
+            return $v;
+        }
+        try {
+            return trim((string)\App\Services\ServiceConfigService::getVal('rag_embeddings', $key, ''));
+        } catch (\Throwable $e) {
+            return '';
+        }
     }
 
     /** Ollama /api/embed - local, free, no key, 768-dim for nomic-embed-text-v2-moe. */
