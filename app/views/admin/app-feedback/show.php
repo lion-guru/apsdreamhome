@@ -116,6 +116,24 @@ $typeColors = ['bug' => 'danger', 'feature' => 'primary', 'improvement' => 'info
                         </div>
                     </div>
 
+                    <div class="mb-3">
+                        <label class="text-muted small d-block mb-1">AI triage</label>
+                        <?php if (!empty($item['ai_triage'])): ?>
+                            <div class="p-3 bg-light rounded border-start border-4 border-info mb-2">
+                                <pre class="mb-1 small" style="white-space: pre-wrap;"><?= htmlspecialchars((string)$item['ai_triage']) ?></pre>
+                                <span class="text-muted small"><?= htmlspecialchars((string)($item['triaged_at'] ?? '')) ?></span>
+                            </div>
+                        <?php else: ?>
+                            <p class="text-muted small mb-2">No AI triage yet - run it once to get category, severity, likely area and next step.</p>
+                        <?php endif; ?>
+                        <form method="post" action="<?= e($base) ?>/admin/app-feedback/<?= (int)$item['id'] ?>/triage" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)($_SESSION['csrf_token'] ?? '')) ?>">
+                            <button class="btn btn-sm btn-outline-info">
+                                <i class="fas fa-robot me-1"></i><?= empty($item['ai_triage']) ? 'Run AI triage' : 'Re-run AI triage' ?>
+                            </button>
+                        </form>
+                    </div>
+
                     <?php if (!empty($item['screenshot_path'])): ?>
                         <?php
                         $shot = (string)$item['screenshot_path'];

@@ -4023,6 +4023,7 @@ $router->get('/admin/app-feedback', 'App\\Http\\Controllers\\Admin\\AppFeedbackC
 $router->get('/admin/app-feedback/{id}/screenshot', 'App\\Http\\Controllers\\Admin\\AppFeedbackController@downloadScreenshot');
 $router->get('/admin/app-feedback/{id}', 'App\\Http\\Controllers\\Admin\\AppFeedbackController@show');
 $router->post('/admin/app-feedback/{id}/status', 'App\\Http\\Controllers\\Admin\\AppFeedbackController@updateStatus');
+$router->post('/admin/app-feedback/{id}/triage', 'App\\Http\\Controllers\\Admin\\AppFeedbackController@triage');
 $router->post('/admin/app-feedback/{id}/respond', 'App\\Http\\Controllers\\Admin\\AppFeedbackController@respond');
 $router->post('/admin/app-feedback/{id}/delete', 'App\\Http\\Controllers\\Admin\\AppFeedbackController@delete');
 

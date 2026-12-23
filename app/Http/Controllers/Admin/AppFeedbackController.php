@@ -21,11 +21,53 @@ protected function pdo(): \PDO
 }
 
     /**
-     * GET /admin/app-feedback/{id}/screenshot
-     * Streams a locally stored screenshot (storage/app/<path>) after auth.
-     * External strings are never fetched or redirected to - they could be
-     * attacker-controlled - they are shown as text on the detail page instead.
+     * POST /admin/app-feedback/{id}/triage
+     * One AI pass over the report: category, severity, likely area, next step.
+     * Stored in ai_triage (separate from the human admin_response).
      */
+    public function triage($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        try {
+            $stmt = $this->pdo()->prepare("SELECT * FROM app_feedback WHERE id = ? LIMIT 1");
+            $stmt->execute([(int)$id]);
+            $item = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$item) {
+                $this->setFlash('error', 'Feedback not found');
+                return $this->redirect('/admin/app-feedback');
+            }
+
+            $prompt = "You triage user reports for a real-estate ERP (APS Dream Home, India).\n"
+                . 'Platform: ' . ($item['platform'] ?? 'unknown') . ' | Type: ' . ($item['feedback_type'] ?? '') . "\n"
+                . 'Title: ' . ($item['title'] ?? '') . "\n"
+                . 'Description: ' . ($item['description'] ?? '') . "\n"
+                . 'Device: ' . ($item['device_info'] ?? '') . "\n"
+                . "Answer in at most 6 short lines, exactly these labels:\n"
+                . "Category: (bug|ui|payment|data|performance|other)\n"
+                . "Severity: (low|medium|high|critical)\n"
+                . "Area: (module or page guess)\n"
+                . "Likely cause: ...\n"
+                . "Next step: ...";
+
+            $engines = \App\Services\AI\FreeAIEngines::getInstance();
+            $res = $engines->generate($prompt, ['max_tokens' => 220, 'temperature' => 0.2]);
+            $text = trim((string)($res['text'] ?? ''));
+            if ($text === '') {
+                $this->setFlash('error', 'AI did not return a triage (no engine available right now)');
+                return $this->redirect('/admin/app-feedback/' . (int)$id);
+            }
+
+            $this->pdo()->prepare("UPDATE app_feedback SET ai_triage = ?, triaged_at = NOW(), updated_at = NOW() WHERE id = ?")
+                ->execute([$text . "\n(engine: " . ($res['engine'] ?? '?') . ')', (int)$id]);
+            $this->setFlash('success', 'AI triage saved');
+        } catch (\Throwable $e) {
+            error_log('AppFeedbackController::triage ' . $e->getMessage());
+            $this->setFlash('error', 'Triage failed: ' . $e->getMessage());
+        }
+        return $this->redirect('/admin/app-feedback/' . (int)$id);
+    }
+
     public function downloadScreenshot($id)
     {
         $this->requireAdmin();
