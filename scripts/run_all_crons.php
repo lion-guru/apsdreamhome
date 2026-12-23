@@ -83,6 +83,9 @@
  *    65. Inquiry SLA Follow-up (open inquiries past crm_sla_response_hours ->
  *        one in-app admin bell per inquiry per 24h; no email/SMS, no money;
  *        dry-run unless --live)
+ *    66. Rent Due Reminder (approved rental listings with no rent recorded
+ *        this month -> one in-app bell to the listing owner per month;
+ *        no email/SMS/WhatsApp, no money; dry-run unless --live)
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -240,6 +243,7 @@ if ($statusOnly || $dryRun) {
         echo "   61. SMS Queue Processor (dry unless --live; drains sms_queue, bounded 50/run)" . PHP_EOL;
         echo "   64. Site Visit SLA Escalation (unassigned >30 min -> admin bell; dry-run unless --live)" . PHP_EOL;
         echo "   65. Inquiry SLA Follow-up (open inquiries past SLA -> admin bell; dry-run unless --live)" . PHP_EOL;
+        echo "   66. Rent Due Reminder (approved listings with no rent this month -> owner bell; dry-run unless --live)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -1145,6 +1149,30 @@ $runScriptTask('EMI Offer Revocation (dry-run unless --live)', 'cron_emi_offer_r
         } catch (\Throwable $e) {
             echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
             $errors[] = 'inquiry_sla: ' . $e->getMessage();
+        }
+        echo PHP_EOL;
+
+        // 66. RENT DUE REMINDER (operational only). Approved rental listings
+        //     with no rent recorded this month notify their OWNER once per
+        //     listing per month (suppression via existing notifications rows -
+        //     no schema change). In-app only: no email/SMS/WhatsApp, no money.
+        //     Dry-run unless --live, like every notifying task here.
+        $taskNum++;
+        echo "===============================================================" . PHP_EOL;
+        echo "{$taskNum}  Rent Due Reminder (approved listings with no rent this month)" . PHP_EOL;
+        echo "===============================================================" . PHP_EOL;
+        try {
+            $rentLive = in_array('--live', $argv, true);
+            $rentSvc = new \App\Services\CRM\RentDueReminderService($pdo);
+            $rent = $rentSvc->remind($tenantId, null, !$rentLive);
+            $log['rent_due_reminder'] = $rent;
+            echo ($rentLive ? "  [OK] " : "  [INFO] ")
+                . "rent due {$rent['month']}: found {$rent['found']}, notified {$rent['notified']}, "
+                . "already-recent {$rent['already_recent']}, no-owner {$rent['skipped_no_owner']}"
+                . ($rentLive ? '' : ' (dry-run - pass --live to notify)') . PHP_EOL;
+        } catch (\Throwable $e) {
+            echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
+            $errors[] = 'rent_due_reminder: ' . $e->getMessage();
         }
         echo PHP_EOL;
     }
