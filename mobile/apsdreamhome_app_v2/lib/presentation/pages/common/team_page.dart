@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
@@ -148,13 +149,18 @@ class _TeamPageState extends State<TeamPage>
             slivers: [
               SliverToBoxAdapter(child: _buildHeader(context)),
               if (_teamMembers.isEmpty)
-                const SliverToBoxAdapter(
+                SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 24,
+                    ),
                     child: Center(
                       child: Text(
-                        'Team profiles will appear here once published.',
-                        style: TextStyle(color: AppTheme.textSecondaryLight),
+                        AppLocalizations.of(context).teamEmptyHint,
+                        style: const TextStyle(
+                          color: AppTheme.textSecondaryLight,
+                        ),
                       ),
                     ),
                   ),
@@ -210,6 +216,7 @@ class _TeamPageState extends State<TeamPage>
   }
 
   Widget _buildHeader(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -217,7 +224,7 @@ class _TeamPageState extends State<TeamPage>
           Align(
             alignment: Alignment.centerLeft,
             child: IconButton(
-              tooltip: 'Back',
+              tooltip: l10n.back,
               onPressed: () => context.pop(),
               icon: const Icon(
                 Icons.arrow_back,
@@ -269,7 +276,7 @@ class _TeamPageState extends State<TeamPage>
               colors: [AppTheme.primaryColor, AppTheme.accentColor],
             ).createShader(bounds),
             child: Text(
-              'Our Leadership',
+              l10n.teamTitle,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -279,7 +286,7 @@ class _TeamPageState extends State<TeamPage>
           ),
           const SizedBox(height: 10),
           Text(
-            'Meet the passionate professionals driving APS Dream Home forward',
+            l10n.teamSubtitle,
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
@@ -305,7 +312,7 @@ class _TeamPageState extends State<TeamPage>
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${_teamMembers.length} Core Team Members',
+                  l10n.teamCoreMembers(_teamMembers.length),
                   style: const TextStyle(
                     color: AppTheme.accentColor,
                     fontWeight: FontWeight.w600,
@@ -418,7 +425,7 @@ class _TeamPageState extends State<TeamPage>
                     icon: Icons.email_rounded,
                     color: const Color(0xFFEA4335),
                     onTap: () => _launchUrl('mailto:${member.email}'),
-                    tooltip: 'Email',
+                    tooltip: AppLocalizations.current.fieldEmail,
                   ),
                 ],
               ),
@@ -437,9 +444,9 @@ class _TeamPageState extends State<TeamPage>
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Tap to view details →',
-              style: TextStyle(
+            Text(
+              AppLocalizations.current.teamTapDetails,
+              style: const TextStyle(
                 color: AppTheme.textSecondaryLight,
                 fontSize: 10,
                 fontStyle: FontStyle.italic,
@@ -462,6 +469,7 @@ class _TeamPageState extends State<TeamPage>
   }
 
   Widget _buildCTASection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GlassCard(
       opacity: 0.15,
       blur: 12,
@@ -486,18 +494,18 @@ class _TeamPageState extends State<TeamPage>
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Want to Join Our Team?',
-            style: TextStyle(
+          Text(
+            l10n.teamJoinTitle,
+            style: const TextStyle(
               color: AppTheme.primaryColor,
               fontWeight: FontWeight.w700,
               fontSize: 18,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'We are always looking for passionate professionals to join our mission.',
-            style: TextStyle(
+          Text(
+            l10n.teamJoinSubtitle,
+            style: const TextStyle(
               color: AppTheme.textSecondaryLight,
               fontSize: 13,
             ),
@@ -530,9 +538,9 @@ class _TeamPageState extends State<TeamPage>
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text(
-                  'View Open Positions',
-                  style: TextStyle(
+                child: Text(
+                  l10n.teamViewPositions,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
@@ -693,13 +701,16 @@ class _MemberDetailSheet extends StatelessWidget {
                   member.phone != null)
                 _buildSocialRow(),
               const SizedBox(height: 24),
-              _buildSection('About', member.bio),
+              _buildSection(
+                AppLocalizations.of(context).aboutSectionTitle,
+                member.bio,
+              ),
               const SizedBox(height: 20),
               if (member.expertise.isNotEmpty) _buildExpertiseChips(),
               const SizedBox(height: 24),
               if (member.email != null)
                 _buildActionButton(
-                  'Send Email',
+                  AppLocalizations.of(context).teamSendEmail,
                   Icons.email_rounded,
                   const Color(0xFFEA4335),
                   () => onLaunchUrl('mailto:${member.email}'),
@@ -707,7 +718,7 @@ class _MemberDetailSheet extends StatelessWidget {
               if (member.phone != null) ...[
                 const SizedBox(height: 12),
                 _buildActionButton(
-                  'Call',
+                  AppLocalizations.of(context).callLabel,
                   Icons.phone_rounded,
                   const Color(0xFF4CAF50),
                   () => onLaunchUrl('tel:${member.phone}'),
@@ -745,7 +756,7 @@ class _MemberDetailSheet extends StatelessWidget {
           const SizedBox(width: 12),
           _SocialActionButton(
             icon: Icons.email_rounded,
-            label: 'Email',
+            label: AppLocalizations.current.fieldEmail,
             color: const Color(0xFFEA4335),
             onTap: () => onLaunchUrl('mailto:${member.email}'),
           ),
@@ -758,9 +769,9 @@ class _MemberDetailSheet extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Areas of Expertise',
-          style: TextStyle(
+        Text(
+          AppLocalizations.current.teamExpertise,
+          style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w700,
             fontSize: 16,

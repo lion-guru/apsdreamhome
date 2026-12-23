@@ -34,7 +34,18 @@ class InvestmentService
         $stmt->execute($params);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
         foreach ($rows as &$r) {
-            $r['features'] = $r['features'] ? json_decode($r['features'], true) : [];
+            // Historical rows were saved double-encoded (e.g. "Γé╣5,000"
+            // instead of "₹5,000") - repair for display without touching
+            // the stored data.
+            $r['plan_name'] = \App\Helpers\Mojibake::fix($r['plan_name'] ?? null);
+            $r['description'] = \App\Helpers\Mojibake::fix($r['description'] ?? null);
+            $features = $r['features'] ? json_decode($r['features'], true) : [];
+            $r['features'] = is_array($features)
+                ? array_map(
+                    static fn($f) => is_string($f) ? \App\Helpers\Mojibake::fix($f) : $f,
+                    $features
+                )
+                : [];
         }
         return $rows;
     }

@@ -4,6 +4,17 @@
  * Used when PDF generation fails or file not found
  */
 $doc = $doc ?? [];
+// Build the reference once: the old expression printed "AL-AL-000123"
+// when allotment_number was empty (it prefixed an already-prefixed value).
+$refNumber = trim((string)($doc['allotment_number'] ?? ''));
+if ($refNumber === '') {
+    $refNumber = 'AL-' . str_pad((string)($doc['id'] ?? 0), 6, '0', STR_PAD_LEFT);
+} elseif (!str_starts_with($refNumber, 'AL-')) {
+    $refNumber = 'AL-' . $refNumber;
+}
+// Display-time repair for historical double-encoded values (never touches
+// the stored data).
+$fixText = static fn($v) => \App\Helpers\Mojibake::fix(is_string($v) ? $v : (string) ($v ?? ''));
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -45,13 +56,13 @@ $doc = $doc ?? [];
                 </div>
             </div>
             <h3 class="fw-bold text-primary mb-1">ALLOTMENT LETTER</h3>
-            <p class="text-muted mb-0">Ref: AL-<?php echo  htmlspecialchars($doc['allotment_number'] ?? 'AL-' . str_pad($doc['id'] ?? 0, 6, '0', STR_PAD_LEFT)) ?></p>
+            <p class="text-muted mb-0">Ref: <?php echo  htmlspecialchars($refNumber) ?></p>
         </div>
 
         <div class="letter-body">
             <p class="text-center mb-4"><strong>Date:</strong> <?php echo  htmlspecialchars($doc['issue_date'] ?? date('d M Y')) ?></p>
 
-            <p>Dear <strong><?php echo  htmlspecialchars($doc['customer_name'] ?? 'Valued Customer') ?></strong>,</p>
+            <p>Dear <strong><?php echo  htmlspecialchars($fixText($doc['customer_name'] ?? 'Valued Customer')) ?></strong>,</p>
 
             <p>We are pleased to inform you that the following property has been allotted to you as per the terms and conditions agreed upon:</p>
 
@@ -74,7 +85,7 @@ $doc = $doc ?? [];
                     <?php endif; ?>
                     <div class="detail-row">
                         <span class="detail-label">Colony:</span>
-                        <span class="detail-value"><?php echo  htmlspecialchars($doc['colony_name'] ?? '—') ?></span>
+                        <span class="detail-value"><?php echo  htmlspecialchars($fixText($doc['colony_name'] ?? '-')) ?></span>
                     </div>
                     <div class="detail-row">
                         <span class="detail-label">Plot Area:</span>

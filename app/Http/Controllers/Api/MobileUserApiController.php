@@ -7239,7 +7239,7 @@ class MobileUserApiController extends BaseController
                 $this->jsonError('Referral code is required', 422);
             }
 
-            $userStmt = $this->db->prepare("SELECT id, referred_by FROM users WHERE id = ? LIMIT 1");
+            $userStmt = $this->db->prepare("SELECT id, role, referred_by FROM users WHERE id = ? LIMIT 1");
             $userStmt->execute([$userId]);
             $user = $userStmt->fetch(PDO::FETCH_ASSOC);
             if (!$user) {
@@ -7265,6 +7265,23 @@ class MobileUserApiController extends BaseController
                 $this->jsonError('You cannot use your own referral code', 422);
             }
 
+            // Cycle guard: the claimed sponsor must not already sit below
+            // this user, otherwise the referral tree becomes a loop.
+            $cursor = (int)$sponsor['id'];
+            $seen = [];
+            $upStmt = $this->db->prepare("SELECT referred_by FROM users WHERE id = ? LIMIT 1");
+            for ($i = 0; $i < 100 && $cursor > 0; $i++) {
+                if ($cursor === $userId) {
+                    $this->jsonError('This would create a referral cycle', 422);
+                }
+                if (isset($seen[$cursor])) {
+                    break;
+                }
+                $seen[$cursor] = true;
+                $upStmt->execute([$cursor]);
+                $cursor = (int)($upStmt->fetchColumn() ?: 0);
+            }
+
             $this->db->prepare("UPDATE users SET referred_by = ?, updated_at = NOW() WHERE id = ?")
                 ->execute([(int)$sponsor['id'], $userId]);
             try {
@@ -7272,6 +7289,36 @@ class MobileUserApiController extends BaseController
                     ->execute([(int)$sponsor['id'], $userId]);
             } catch (\Throwable $e) {
                 // Non-associate users may not have an associate_profiles row
+            }
+            try {
+                // Keep the MLM mirror in step - the ownership service reads
+                // it as a fallback for older accounts.
+                $this->db->prepare("UPDATE mlm_profiles SET sponsor_user_id = ?, updated_at = NOW() WHERE user_id = ?")
+                    ->execute([(int)$sponsor['id'], $userId]);
+            } catch (\Throwable $e) {
+                error_log('claimSponsor mlm_profiles sync: ' . $e->getMessage());
+            }
+            try {
+                $this->db->prepare(
+                    "INSERT INTO audit_logs
+                       (tenant_id, user_id, user_role, action, action_type, entity_type, entity_id,
+                        description, old_values, new_values, ip_address, created_at)
+                     VALUES (?, ?, ?, 'sponsor_claimed', 'update', 'user', ?, ?, ?, ?, ?, NOW())"
+                )->execute([
+                    (int)$this->tenantId(),
+                    $userId,
+                    (string)($user['role'] ?? 'customer'),
+                    $userId,
+                    'Sponsor claimed from company root',
+                    json_encode(['referred_by' => $currentSponsor]),
+                    json_encode([
+                        'referred_by' => (int)$sponsor['id'],
+                        'referral_code' => $sponsor['referral_code'],
+                    ]),
+                    $_SERVER['REMOTE_ADDR'] ?? null,
+                ]);
+            } catch (\Throwable $e) {
+                error_log('claimSponsor audit log: ' . $e->getMessage());
             }
 
             $this->jsonResponse([

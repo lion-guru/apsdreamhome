@@ -731,21 +731,8 @@ private function getUserSiteVisits($userId, ?string $status = null)
                 }
                 $total = (float)($plot['total_price'] ?? 0);
                 // Credit the customer's sponsor even when the booking is
-                // made directly: customers often book straight with the
-                // company to avoid someone else getting a commission.
-                $sponsorId = 0;
-                try {
-                    $sp = $this->db->prepare("SELECT referred_by FROM users WHERE id = ? LIMIT 1");
-                    $sp->execute([$userId]);
-                    $sponsorId = (int)($sp->fetchColumn() ?: 0);
-                    if ($sponsorId <= 0) {
-                        $sp2 = $this->db->prepare("SELECT sponsor_user_id FROM mlm_profiles WHERE user_id = ? LIMIT 1");
-                        $sp2->execute([$userId]);
-                        $sponsorId = (int)($sp2->fetchColumn() ?: 0);
-                    }
-                } catch (\Throwable $sponsorError) {
-                    error_log('createBookingRequest sponsor lookup: ' . $sponsorError->getMessage());
-                }
+                // made directly (ownership lock).
+                $sponsorId = (new \App\Services\CustomerOwnershipService())->sponsorOf($userId) ?? 0;
                 $ins = $this->db->prepare(
                     "INSERT INTO bookings
                        (tenant_id, customer_id, property_id, plot_id, colony_id, booking_date,

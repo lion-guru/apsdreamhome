@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -59,7 +60,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('About Us'),
+        title: Text(AppLocalizations.of(context).aboutUsTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -90,6 +91,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
   }
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.current;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
@@ -124,7 +126,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            _content['tagline'] ?? 'Building Dreams, Creating Communities',
+            _content['tagline'] ?? l10n.aboutTaglineFallback,
             style: TextStyle(
               fontSize: 14,
               color: Colors.white.withValues(alpha: 0.85),
@@ -137,26 +139,27 @@ class _AboutPageState extends ConsumerState<AboutPage> {
   }
 
   Widget _buildStatsRow() {
+    final l10n = AppLocalizations.current;
     final items = [
       {
         'icon': Icons.flag,
         'value': '${_stats['colonies'] ?? '—'}',
-        'label': 'Colonies',
+        'label': l10n.actionColonies,
       },
       {
         'icon': Icons.grid_view,
         'value': '${_stats['plots'] ?? '—'}',
-        'label': 'Plots',
+        'label': l10n.actionPlots,
       },
       {
         'icon': Icons.check_circle_outline,
         'value': '${_stats['available_plots'] ?? '—'}',
-        'label': 'Available',
+        'label': l10n.availableLabel,
       },
       {
         'icon': Icons.people,
         'value': '${_stats['families'] ?? '—'}',
-        'label': 'Families',
+        'label': l10n.familiesLabel,
       },
     ];
 
@@ -200,12 +203,13 @@ class _AboutPageState extends ConsumerState<AboutPage> {
   }
 
   Widget _buildQuickLinks(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final links = [
-      (Icons.location_city_outlined, 'Colonies', '/colonies'),
-      (Icons.view_kanban_outlined, 'Projects', '/projects'),
-      (Icons.work_outline, 'Careers', '/careers'),
-      (Icons.mail_outline, 'Contact', '/contact'),
-      (Icons.star_border, 'Reviews', '/testimonials'),
+      (Icons.location_city_outlined, l10n.actionColonies, '/colonies'),
+      (Icons.view_kanban_outlined, l10n.projectsLink, '/projects'),
+      (Icons.work_outline, l10n.careersTitle, '/careers'),
+      (Icons.mail_outline, l10n.contactLink, '/contact'),
+      (Icons.star_border, l10n.reviewsLink, '/testimonials'),
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -226,10 +230,10 @@ class _AboutPageState extends ConsumerState<AboutPage> {
   }
 
   Widget _buildMissionSection() {
-    final description =
-        _content['description'] ??
+    final l10n = AppLocalizations.current;
+    final description = _content['description'] ??
         _content['mission'] ??
-        'APS Dream Home is a premier real estate development company based in Gorakhpur, committed to delivering exceptional residential and commercial properties. With a focus on quality, transparency, and customer satisfaction, we have been transforming landscapes and building communities that stand the test of time.';
+        l10n.aboutMissionFallback;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -241,17 +245,20 @@ class _AboutPageState extends ConsumerState<AboutPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.flag_outlined,
                     color: AppTheme.primaryColor,
                     size: 20,
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Text(
-                    'Our Mission',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    l10n.ourMission,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -277,19 +284,22 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(left: 4, bottom: 12),
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 12),
             child: Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.group_outlined,
                   color: AppTheme.primaryColor,
                   size: 20,
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Text(
-                  'Our Team',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  AppLocalizations.current.ourTeam,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -368,26 +378,27 @@ class _AboutPageState extends ConsumerState<AboutPage> {
   }
 
   Widget _buildValuesSection() {
+    final l10n = AppLocalizations.current;
     final values = [
       {
         'icon': Icons.verified,
-        'title': 'Trust & Transparency',
-        'desc': 'Clear communication and honest dealings',
+        'title': l10n.valueTrustTitle,
+        'desc': l10n.valueTrustDesc,
       },
       {
         'icon': Icons.verified,
-        'title': 'Quality First',
-        'desc': 'Premium construction and materials',
+        'title': l10n.valueQualityTitle,
+        'desc': l10n.valueQualityDesc,
       },
       {
         'icon': Icons.access_time,
-        'title': 'Timely Delivery',
-        'desc': 'Milestones documented and tracked progress',
+        'title': l10n.valueTimelyTitle,
+        'desc': l10n.valueTimelyDesc,
       },
       {
         'icon': Icons.support_agent,
-        'title': 'Customer Focus',
-        'desc': 'Your satisfaction is our priority',
+        'title': l10n.valueCustomerTitle,
+        'desc': l10n.valueCustomerDesc,
       },
     ];
 
@@ -396,19 +407,22 @@ class _AboutPageState extends ConsumerState<AboutPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(left: 4, bottom: 12),
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 12),
             child: Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.star_outlined,
                   color: AppTheme.primaryColor,
                   size: 20,
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Text(
-                  'Our Values',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  l10n.ourValues,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),

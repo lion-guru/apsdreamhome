@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -74,7 +75,7 @@ class _BlogPageState extends ConsumerState<BlogPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Blog & News'),
+        title: Text(AppLocalizations.of(context).blogTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -103,7 +104,7 @@ class _BlogPageState extends ConsumerState<BlogPage> {
                                 ),
                                 const SizedBox(height: 16),
                                 Text(
-                                  'No blog posts yet',
+                                  AppLocalizations.current.blogEmptyTitle,
                                   style: TextStyle(
                                     fontSize: 16,
                                     color: Colors.grey.shade500,
@@ -113,7 +114,9 @@ class _BlogPageState extends ConsumerState<BlogPage> {
                                 TextButton.icon(
                                   onPressed: _onRefresh,
                                   icon: const Icon(Icons.refresh),
-                                  label: const Text('Refresh'),
+                                  label: Text(
+                                    AppLocalizations.current.refresh,
+                                  ),
                                 ),
                               ],
                             ),
@@ -134,7 +137,7 @@ class _BlogPageState extends ConsumerState<BlogPage> {
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.edit_outlined),
-        label: const Text('Write Blog'),
+        label: Text(AppLocalizations.of(context).blogWriteCta),
       ),
     );
   }
@@ -142,6 +145,7 @@ class _BlogPageState extends ConsumerState<BlogPage> {
   /// Any logged-in user may submit a blog post; it lands as a draft for
   /// the admin Blogs Manager moderation (/admin/blog).
   Future<void> _openWriteBlog() async {
+    final l10n = AppLocalizations.current;
     final titleController = TextEditingController();
     final excerptController = TextEditingController();
     final contentController = TextEditingController();
@@ -149,31 +153,32 @@ class _BlogPageState extends ConsumerState<BlogPage> {
     final submitted = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Blog likhein'),
+        title: Text(l10n.blogDialogTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                  'Aapka blog admin review ke baad publish hoga (abhi draft me jayega).',
-                  style: TextStyle(fontSize: 12)),
+              Text(
+                l10n.blogDialogHint,
+                style: const TextStyle(fontSize: 12),
+              ),
               const SizedBox(height: 10),
               TextField(
                 controller: titleController,
                 maxLength: 255,
-                decoration: const InputDecoration(
-                  labelText: 'Title *',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.blogTitleField,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: excerptController,
                 maxLength: 500,
-                decoration: const InputDecoration(
-                  labelText: 'Short excerpt (optional)',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.blogExcerptField,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
@@ -181,17 +186,17 @@ class _BlogPageState extends ConsumerState<BlogPage> {
                 controller: contentController,
                 minLines: 5,
                 maxLines: 10,
-                decoration: const InputDecoration(
-                  labelText: 'Blog content *',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.blogContentField,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 initialValue: category,
-                decoration: const InputDecoration(
-                  labelText: 'Category (optional)',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.blogCategoryField,
+                  border: const OutlineInputBorder(),
                 ),
                 items: [
                   for (final c in _categories)
@@ -205,15 +210,15 @@ class _BlogPageState extends ConsumerState<BlogPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () {
               if (titleController.text.trim().isEmpty ||
                   contentController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Title aur content zaroori hai'),
+                  SnackBar(
+                    content: Text(l10n.blogMissingFields),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -221,7 +226,7 @@ class _BlogPageState extends ConsumerState<BlogPage> {
               }
               Navigator.of(dialogContext).pop(true);
             },
-            child: const Text('Submit for review'),
+            child: Text(l10n.blogSubmitReview),
           ),
         ],
       ),
@@ -244,7 +249,9 @@ class _BlogPageState extends ConsumerState<BlogPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(res['message']?.toString() ??
-              (res['success'] == true ? 'Submitted' : 'Submit nahi hua')),
+              (res['success'] == true
+                  ? l10n.blogSubmitSuccess
+                  : l10n.blogSubmitFailed)),
           backgroundColor: res['success'] == true
               ? const Color(0xFF15803D)
               : Colors.red,
@@ -254,7 +261,7 @@ class _BlogPageState extends ConsumerState<BlogPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Submit nahi hua: $e'),
+            content: Text(l10n.blogSubmitFailedWith('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -274,7 +281,7 @@ class _BlogPageState extends ConsumerState<BlogPage> {
         child: ListView(
           scrollDirection: Axis.horizontal,
           children: [
-            _buildChip('All', null),
+            _buildChip(AppLocalizations.current.filterAll, null),
             ..._categories.map((c) => _buildChip(c, c)),
           ],
         ),
@@ -398,7 +405,7 @@ class _BlogPageState extends ConsumerState<BlogPage> {
                           const SizedBox(width: 8),
                         if (readingTime.isNotEmpty)
                           Text(
-                            '$readingTime min read',
+                            AppLocalizations.current.blogMinRead(readingTime),
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey.shade500,
@@ -477,7 +484,7 @@ class _BlogPageState extends ConsumerState<BlogPage> {
           Icon(Icons.article_outlined, size: 48, color: Colors.grey.shade300),
           const SizedBox(height: 8),
           Text(
-            'No Image',
+            AppLocalizations.current.noImage,
             style: TextStyle(color: Colors.grey.shade400, fontSize: 12),
           ),
         ],

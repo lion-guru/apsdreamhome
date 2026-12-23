@@ -397,13 +397,21 @@ class MLMRealEstateController extends \App\Http\Controllers\Admin\AdminControlle
     {
         $this->requireAdmin();
         if ($_SERVER['REQUEST_METHOD'] === 'POST') { $this->validateCsrfOrFail();
+            // Ownership lock: the customer's sponsor always wins over the
+            // operator's agent dropdown (a real transfer goes through the
+            // reasoned sponsor-change flow).
+            $agentId = (new \App\Services\CustomerOwnershipService())
+                ->associateForBooking(
+                    (int)($_POST['customer_id'] ?? 0),
+                    (int)($_POST['agent_id'] ?? 0)
+                ) ?? 0;
             $bookingService = new BookingComplianceService();
             $result = $bookingService->createBooking([
                 'plot_id' => (int)$_POST['plot_id'],
                 'customer_name' => $_POST['customer_name'] ?? '',
                 'customer_id' => (int)($_POST['customer_id'] ?? 0),
                 'property_id' => (int)$_POST['plot_id'],
-                'agent_id' => (int)($_POST['agent_id'] ?? 0),
+                'agent_id' => $agentId,
                 'payment_mode' => $_POST['payment_mode'] ?? 'Full',
                 'booking_date' => $_POST['booking_date'] ?? date('Y-m-d'),
                 'initial_payment' => (float)($_POST['initial_payment'] ?? 0),

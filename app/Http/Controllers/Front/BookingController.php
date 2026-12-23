@@ -346,6 +346,13 @@ class BookingController extends BaseController
             // company to avoid someone else getting a commission.
             $associateId = $this->sponsorIdOfCustomer((int)$user['id']);
         }
+        // Ownership lock: for an owned customer the sponsor always wins over
+        // a typed code; only walk-ins can choose an associate.
+        $associateId = (new \App\Services\CustomerOwnershipService())
+            ->associateForBooking(
+                (int)$user['id'],
+                $associateId ? (int)$associateId : null
+            );
 
         $promoCode = !empty($_POST['promo_code']) ? strtoupper(trim((string)$_POST['promo_code'])) : null;
         $discountAmount = !empty($_POST['discount_amount']) ? (float)$_POST['discount_amount'] : 0.0;

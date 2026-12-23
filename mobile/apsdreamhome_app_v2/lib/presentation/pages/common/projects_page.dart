@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../widgets/glass_card.dart';
@@ -29,16 +30,10 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
       case 'Coming Soon':
         return _colonies.where((c) => c['status'] == 'Coming Soon').toList();
       case 'Featured':
-        return _colonies
-            .where((c) => (c['features'] as List? ?? []).contains('Featured'))
-            .toList();
+        return _colonies.where((c) => c['is_featured'] == true).toList();
       case 'Available':
         return _colonies
-            .where(
-              (c) => (c['features'] as List? ?? []).any(
-                (f) => f.toString().contains('Available'),
-              ),
-            )
+            .where((c) => ((c['available_plots'] as int?) ?? 0) > 0)
             .toList();
       default:
         return _colonies;
@@ -88,7 +83,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
     final ap = colony['available_plots'];
     final num availablePlots = ap is num ? ap : 0;
 
-    String priceRange;
+    String? priceRange;
     if (startingPrice > 0) {
       if (startingPrice >= 10000000) {
         priceRange = '₹${(startingPrice / 10000000).toStringAsFixed(1)}Cr+';
@@ -97,8 +92,6 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
       } else {
         priceRange = '₹${startingPrice.toStringAsFixed(0)}';
       }
-    } else {
-      priceRange = 'Contact for Price';
     }
 
     final num sold = totalPlots - availablePlots;
@@ -112,26 +105,23 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
         ? district
         : location.split(',').first;
 
-    final features = <String>[];
-    if (totalPlots > 0) features.add('${totalPlots.toInt()} Plots');
-    if (availablePlots > 0) features.add('${availablePlots.toInt()} Available');
-    if (colony['is_featured'] == true) features.add('Featured');
-
     return {
       'id': colony['id']?.toString() ?? '',
       'name': name,
       'location': shortLocation,
-      'type': 'Residential Plots',
       'price_range': priceRange,
       'status': status,
       'completion': completion,
-      'features': features,
+      'total_plots': totalPlots.toInt(),
+      'available_plots': availablePlots.toInt(),
+      'is_featured': colony['is_featured'] == true,
       'image_url': colony['image_url']?.toString() ?? '',
     };
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: MeshGradientBackground(
         child: SafeArea(
@@ -160,8 +150,10 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
                             child: Center(
                               child: Text(
                                 _colonies.isEmpty
-                                    ? 'No colonies available right now. Pull to refresh.'
-                                    : 'No colonies match “$_selectedFilter”.',
+                                    ? l10n.projectsEmptyAll
+                                    : l10n.projectsEmptyFiltered(
+                                        _selectedFilter,
+                                      ),
                                 style: const TextStyle(
                                   color: AppTheme.textSecondaryLight,
                                   fontSize: 15,
@@ -239,7 +231,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
             colors: [AppTheme.primaryColor, Color(0xFF1565C0)],
           ).createShader(bounds),
           child: Text(
-            'Our Projects',
+            AppLocalizations.of(context).projectsTitle,
             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w800,
@@ -248,7 +240,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Explore our premium residential and commercial developments',
+          AppLocalizations.of(context).projectsSubtitle,
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
@@ -268,7 +260,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
         itemBuilder: (context, index) {
           final isSelected = _selectedFilter == _filters[index];
           return FilterChip(
-            label: Text(_filters[index]),
+            label: Text(_filterLabel(_filters[index])),
             selected: isSelected,
             onSelected: (_) {
               setState(() => _selectedFilter = _filters[index]);
@@ -290,15 +282,53 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
     );
   }
 
+  /// Localized caption for an internal filter value. The value itself stays
+  /// English because it drives the filtering comparisons.
+  String _filterLabel(String filter) {
+    final l10n = AppLocalizations.current;
+    switch (filter) {
+      case 'All':
+        return l10n.filterAll;
+      case 'Active':
+        return l10n.activeLabel;
+      case 'Coming Soon':
+        return l10n.comingSoonStatus;
+      case 'Featured':
+        return l10n.featuredLabel;
+      case 'Available':
+        return l10n.availableLabel;
+      default:
+        return filter;
+    }
+  }
+
+  /// Localized caption for a colony status; `_getStatusColor` keeps matching
+  /// on the English value.
+  String _statusLabel(String status) {
+    final l10n = AppLocalizations.current;
+    if (status == 'Active') return l10n.activeLabel;
+    if (status == 'Coming Soon') return l10n.comingSoonStatus;
+    return status;
+  }
+
   Widget _buildProjectCard(BuildContext context, Map<String, dynamic> project) {
+    final l10n = AppLocalizations.of(context);
     final colonyId = project['id']?.toString() ?? '';
     final name = project['name']?.toString() ?? '';
     final location = project['location']?.toString() ?? '';
-    final type = project['type']?.toString() ?? '';
-    final priceRange = project['price_range']?.toString() ?? '';
+    final type = l10n.residentialPlotsType;
+    final rawPrice = project['price_range']?.toString() ?? '';
+    final priceRange = rawPrice.isEmpty ? l10n.contactForPrice : rawPrice;
     final status = project['status']?.toString() ?? '';
     final completion = project['completion'] == null ? 0 : parseInt(project['completion']);
-    final features = project['features'] as List<dynamic>? ?? [];
+    final totalPlots = (project['total_plots'] as int?) ?? 0;
+    final availablePlots = (project['available_plots'] as int?) ?? 0;
+    final isFeatured = project['is_featured'] == true;
+    final features = <String>[
+      if (totalPlots > 0) l10n.projectsPlotsFeature('$totalPlots'),
+      if (availablePlots > 0) l10n.projectsAvailableFeature('$availablePlots'),
+      if (isFeatured) l10n.featuredLabel,
+    ];
 
     final iconColors = [
       const Color(0xFF4CAF50),
@@ -380,7 +410,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  status,
+                  _statusLabel(status),
                   style: TextStyle(
                     color: _getStatusColor(status),
                     fontWeight: FontWeight.w600,
@@ -408,7 +438,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
               Expanded(
                 child: _buildInfoChip(
                   Icons.percent_rounded,
-                  '$completion% Sold',
+                  l10n.projectsSoldPercent('$completion'),
                   const Color(0xFF4CAF50),
                 ),
               ),
@@ -456,10 +486,8 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
                     // int.parse (plots).
                     if (colonyId.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Colony details are unavailable right now. Pull to refresh.',
-                          ),
+                        SnackBar(
+                          content: Text(l10n.projectsDetailsUnavailable),
                         ),
                       );
                       return;
@@ -476,9 +504,9 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  child: const Text(
-                    'View Details',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                  child: Text(
+                    l10n.viewDetails,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -488,10 +516,8 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
                   onPressed: () {
                     if (colonyId.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Colony plots are unavailable right now. Pull to refresh.',
-                          ),
+                        SnackBar(
+                          content: Text(l10n.projectsPlotsUnavailable),
                         ),
                       );
                       return;
@@ -509,9 +535,9 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  child: const Text(
-                    'View Plots',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                  child: Text(
+                    l10n.projectsViewPlots,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -564,6 +590,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
   }
 
   Widget _buildCTASection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GlassCard(
       padding: const EdgeInsets.all(24),
       opacity: 0.15,
@@ -576,18 +603,18 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
             size: 40,
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Want to Partner with Us?',
-            style: TextStyle(
+          Text(
+            l10n.projectsPartnerTitle,
+            style: const TextStyle(
               color: AppTheme.primaryColor,
               fontWeight: FontWeight.w700,
               fontSize: 18,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'We are always looking for quality land parcels and development partners.',
-            style: TextStyle(
+          Text(
+            l10n.projectsPartnerSubtitle,
+            style: const TextStyle(
               color: AppTheme.textSecondaryLight,
               fontSize: 13,
             ),
@@ -614,10 +641,8 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
               child: ElevatedButton(
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Contact our team at 9277121112 or visit the office to submit a land proposal',
-                      ),
+                    SnackBar(
+                      content: Text(l10n.projectsPartnerSnack),
                       backgroundColor: AppTheme.successColor,
                     ),
                   );
@@ -629,9 +654,9 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text(
-                  'Submit Land Proposal',
-                  style: TextStyle(
+                child: Text(
+                  l10n.projectsSubmitProposal,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
                     fontSize: 15,

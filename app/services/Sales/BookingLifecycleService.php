@@ -246,6 +246,22 @@ class BookingLifecycleService
             }
             $this->db->commit();
 
+            // Record who gets the booking commission: the source associate
+            // (the customer's locked sponsor) and, when different, the
+            // closer (sales manager). Best-effort, after the commit - a
+            // failure here never affects the booking.
+            try {
+                (new \App\Services\Commission\BookingCommissionSplitService())->record(
+                    $bookingId,
+                    'plot_bookings',
+                    $commissionAmt,
+                    !empty($data['associate_id']) ? (int)$data['associate_id'] : null,
+                    !empty($data['sales_manager_id']) ? (int)$data['sales_manager_id'] : null
+                );
+            } catch (\Throwable $e) {
+                error_log('[BookingLifecycleService] commission split failed: ' . $e->getMessage());
+            }
+
             // Interlink promotional offer redemption counter
             if ($promotionalOfferId) {
                 try {

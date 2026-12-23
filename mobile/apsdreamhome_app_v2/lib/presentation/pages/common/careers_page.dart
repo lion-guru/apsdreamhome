@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -62,7 +63,7 @@ class _CareersPageState extends ConsumerState<CareersPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Careers'),
+        title: Text(AppLocalizations.of(context).careersTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -93,7 +94,7 @@ class _CareersPageState extends ConsumerState<CareersPage> {
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'No open positions',
+                              AppLocalizations.current.careersNoOpenings,
                               style: TextStyle(
                                 fontSize: 16,
                                 color: Colors.grey.shade500,
@@ -121,19 +122,23 @@ class _CareersPageState extends ConsumerState<CareersPage> {
   }
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.current;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Join Our Team',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          Text(
+            l10n.careersJoinTeam,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
-            'Be part of India\'s growing real estate success story. We\'re looking for talented individuals.',
+            l10n.careersJoinTeamSubtitle,
             style: TextStyle(
               fontSize: 14,
               color: Colors.grey.shade600,
@@ -157,7 +162,7 @@ class _CareersPageState extends ConsumerState<CareersPage> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  '${_jobs.length} Open Positions',
+                  l10n.careersOpenPositions(_jobs.length),
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     color: AppTheme.primaryColor,
@@ -182,7 +187,11 @@ class _CareersPageState extends ConsumerState<CareersPage> {
             return Padding(
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
-                label: Text(dept),
+                label: Text(
+                  dept == 'All'
+                      ? AppLocalizations.current.filterAll
+                      : dept,
+                ),
                 selected: selected,
                 onSelected: (_) => setState(() => _selectedDepartment = dept),
                 selectedColor: AppTheme.primaryColor,
@@ -290,13 +299,18 @@ class _CareersPageState extends ConsumerState<CareersPage> {
                     if (salary.isNotEmpty)
                       _infoChip(Icons.currency_rupee, salary),
                     if (vacancies.isNotEmpty)
-                      _infoChip(Icons.people_outline, '$vacancies openings'),
+                      _infoChip(
+                        Icons.people_outline,
+                        AppLocalizations.current.careersOpeningsChip(
+                          vacancies,
+                        ),
+                      ),
                   ],
                 ),
                 if (formattedDate.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'Posted $formattedDate',
+                    AppLocalizations.current.careersPostedOn(formattedDate),
                     style: TextStyle(fontSize: 11, color: Colors.grey.shade400),
                   ),
                 ],

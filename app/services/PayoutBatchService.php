@@ -349,6 +349,30 @@ class PayoutBatchService
 
         if ($ledgerId) {
             $this->pdo->prepare("UPDATE mlm_commission_ledger SET status = 'paid' WHERE id = ? AND status = 'processing' AND tenant_id = ?")->execute([$ledgerId, $this->tenantId()]);
+
+            // Mirror the payout into the booking commission split (when the
+            // booking has one) so a paid commission never leaves its split
+            // rows stuck on "pending".
+            try {
+                $led = $this->pdo->prepare("SELECT booking_id, beneficiary_user_id FROM mlm_commission_ledger WHERE id = ? LIMIT 1");
+                $led->execute([$ledgerId]);
+                $ledRow = $led->fetch(\PDO::FETCH_ASSOC) ?: [];
+                $bookingId = (int)($ledRow['booking_id'] ?? 0);
+                $beneficiary = (int)($ledRow['beneficiary_user_id'] ?? 0);
+                if ($bookingId > 0 && $beneficiary > 0) {
+                    $this->pdo->prepare(
+                        "UPDATE booking_commission_splits
+                         SET status = 'paid', payment_reference = ?
+                         WHERE booking_id = ? AND beneficiary_user_id = ? AND status = 'pending'"
+                    )->execute([
+                        $paymentRef !== '' ? $paymentRef : ('LEDGER-' . $ledgerId),
+                        $bookingId,
+                        $beneficiary,
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                error_log('PayoutBatchService: commission split mirror failed: ' . $e->getMessage());
+            }
         }
 
         // Check if batch is complete

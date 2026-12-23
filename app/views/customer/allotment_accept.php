@@ -4,6 +4,16 @@
 $allotment = $allotment ?? [];
 $acceptance = $acceptance ?? null;
 $base = BASE_URL ?? '';
+// Role-aware dashboard link: this page is used by associates and customers,
+// and navigating back must never strand them on the public homepage.
+$sessionRole = (string)($_SESSION['role'] ?? '');
+$dashboardPath = match ($sessionRole) {
+    'associate' => '/associate/dashboard',
+    'agent' => '/agent/dashboard',
+    'employee' => '/employee/dashboard',
+    'admin', 'super_admin' => '/admin/dashboard',
+    default => '/user/dashboard',
+};
 ?>
 <style nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
     .allotment-card { border: 1px solid #e9ecef; border-radius: 12px; overflow: hidden; }
@@ -16,9 +26,14 @@ $base = BASE_URL ?? '';
             <h2 class="mb-1"><i class="fas fa-file-contract me-2"></i>Accept Allotment Letter</h2>
             <p class="text-muted mb-0">Verify and accept your allotment letter via OTP</p>
         </div>
-        <a href="<?= $base ?>/customer/documents" class="btn btn-outline-secondary">
-            <i class="fas fa-arrow-left me-1"></i> Back to Documents
-        </a>
+        <div class="d-flex gap-2">
+            <a href="<?= $base ?><?= $dashboardPath ?>" class="btn btn-primary">
+                <i class="fas fa-gauge-high me-1"></i> My Dashboard
+            </a>
+            <a href="<?= $base ?>/customer/documents" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Back to Documents
+            </a>
+        </div>
     </div>
 
     <?php if (!empty($_SESSION['error'])): ?>
@@ -71,9 +86,10 @@ $base = BASE_URL ?? '';
                         Generated: <?= date('d M Y', strtotime($allotment['created_at'] ?? 'now')) ?>
                     </div>
                     <?php if (!empty($allotment['file_path'])): ?>
-                    <a href="<?= BASE_URL . '/' . $allotment['file_path'] ?>" class="btn btn-outline-primary" target="_blank">
+                    <a href="<?= BASE_URL . '/' . htmlspecialchars($allotment['file_path']) ?>" class="btn btn-outline-primary" target="_blank" rel="noopener">
                         <i class="fas fa-eye me-1"></i>View Full Document
                     </a>
+                    <div class="form-text mt-1">The document opens in a new tab, so this page stays open for the OTP acceptance.</div>
                     <?php endif; ?>
                 </div>
             </div>

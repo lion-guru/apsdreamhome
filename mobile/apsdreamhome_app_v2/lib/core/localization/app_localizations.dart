@@ -3550,6 +3550,92 @@ class AppLocalizations {
   String bulkOpsLeadsWhatsAppSent(String n) =>
       _t('bulkOpsLeadsWhatsAppSent').replaceFirst('{n}', n);
 
+  // Common info pages: about / blog / careers / projects / team
+  String get aboutUsTitle => _t('aboutUsTitle');
+  String get aboutTaglineFallback => _t('aboutTaglineFallback');
+  String get familiesLabel => _t('familiesLabel');
+  String get projectsLink => _t('projectsLink');
+  String get careersTitle => _t('careersTitle');
+  String get contactLink => _t('contactLink');
+  String get reviewsLink => _t('reviewsLink');
+  String get ourMission => _t('ourMission');
+  String get aboutMissionFallback => _t('aboutMissionFallback');
+  String get ourTeam => _t('ourTeam');
+  String get ourValues => _t('ourValues');
+  String get valueTrustTitle => _t('valueTrustTitle');
+  String get valueTrustDesc => _t('valueTrustDesc');
+  String get valueQualityTitle => _t('valueQualityTitle');
+  String get valueQualityDesc => _t('valueQualityDesc');
+  String get valueTimelyTitle => _t('valueTimelyTitle');
+  String get valueTimelyDesc => _t('valueTimelyDesc');
+  String get valueCustomerTitle => _t('valueCustomerTitle');
+  String get valueCustomerDesc => _t('valueCustomerDesc');
+
+  String get blogTitle => _t('blogTitle');
+  String get blogEmptyTitle => _t('blogEmptyTitle');
+  String get blogWriteCta => _t('blogWriteCta');
+  String get blogDialogTitle => _t('blogDialogTitle');
+  String get blogDialogHint => _t('blogDialogHint');
+  String get blogTitleField => _t('blogTitleField');
+  String get blogExcerptField => _t('blogExcerptField');
+  String get blogContentField => _t('blogContentField');
+  String get blogCategoryField => _t('blogCategoryField');
+  String get blogMissingFields => _t('blogMissingFields');
+  String get blogSubmitReview => _t('blogSubmitReview');
+  String get blogSubmitSuccess => _t('blogSubmitSuccess');
+  String get blogSubmitFailed => _t('blogSubmitFailed');
+  String blogSubmitFailedWith(String e) =>
+      _t('blogSubmitFailedWith').replaceFirst('{e}', e);
+  String blogMinRead(String minutes) =>
+      _t('blogMinRead').replaceFirst('{n}', minutes);
+  String get noImage => _t('noImage');
+
+  String get careersNoOpenings => _t('careersNoOpenings');
+  String get careersJoinTeam => _t('careersJoinTeam');
+  String get careersJoinTeamSubtitle => _t('careersJoinTeamSubtitle');
+  String careersOpenPositions(int n) =>
+      _t('careersOpenPositions').replaceFirst('{n}', '$n');
+  String careersOpeningsChip(String n) =>
+      _t('careersOpeningsChip').replaceFirst('{n}', n);
+  String careersPostedOn(String d) =>
+      _t('careersPostedOn').replaceFirst('{d}', d);
+
+  String get projectsTitle => _t('projectsTitle');
+  String get projectsSubtitle => _t('projectsSubtitle');
+  String get projectsEmptyAll => _t('projectsEmptyAll');
+  String projectsEmptyFiltered(String filter) =>
+      _t('projectsEmptyFiltered').replaceFirst('{f}', filter);
+  String get projectsViewPlots => _t('projectsViewPlots');
+  String get projectsPartnerTitle => _t('projectsPartnerTitle');
+  String get projectsPartnerSubtitle => _t('projectsPartnerSubtitle');
+  String get projectsPartnerSnack => _t('projectsPartnerSnack');
+  String get projectsSubmitProposal => _t('projectsSubmitProposal');
+  String get projectsDetailsUnavailable => _t('projectsDetailsUnavailable');
+  String get projectsPlotsUnavailable => _t('projectsPlotsUnavailable');
+  String projectsSoldPercent(String pct) =>
+      _t('projectsSoldPercent').replaceFirst('{n}', pct);
+  String get residentialPlotsType => _t('residentialPlotsType');
+  String get contactForPrice => _t('contactForPrice');
+  String get comingSoonStatus => _t('comingSoonStatus');
+  String get featuredLabel => _t('featuredLabel');
+  String projectsPlotsFeature(String n) =>
+      _t('projectsPlotsFeature').replaceFirst('{n}', n);
+  String projectsAvailableFeature(String n) =>
+      _t('projectsAvailableFeature').replaceFirst('{n}', n);
+
+  String get teamTitle => _t('teamTitle');
+  String get teamSubtitle => _t('teamSubtitle');
+  String teamCoreMembers(int n) =>
+      _t('teamCoreMembers').replaceFirst('{n}', '$n');
+  String get teamEmptyHint => _t('teamEmptyHint');
+  String get teamTapDetails => _t('teamTapDetails');
+  String get teamJoinTitle => _t('teamJoinTitle');
+  String get teamJoinSubtitle => _t('teamJoinSubtitle');
+  String get teamViewPositions => _t('teamViewPositions');
+  String get aboutSectionTitle => _t('aboutSectionTitle');
+  String get teamSendEmail => _t('teamSendEmail');
+  String get teamExpertise => _t('teamExpertise');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -6684,6 +6770,87 @@ class AppLocalizations {
       'bulkOpsLeadsDialing': '{n} leads dialing',
       'bulkOpsLeadsSmsSent': '{n} leads SMS sent',
       'bulkOpsLeadsWhatsAppSent': '{n} leads WhatsApp sent',
+      // Common info pages: about / blog / careers / projects / team
+      'aboutUsTitle': 'About Us',
+      'aboutTaglineFallback': 'Building Dreams, Creating Communities',
+      'familiesLabel': 'Families',
+      'projectsLink': 'Projects',
+      'careersTitle': 'Careers',
+      'contactLink': 'Contact',
+      'reviewsLink': 'Reviews',
+      'ourMission': 'Our Mission',
+      'aboutMissionFallback':
+          'APS Dream Home is a premier real estate development company based in Gorakhpur, committed to delivering exceptional residential and commercial properties. With a focus on quality, transparency, and customer satisfaction, we have been transforming landscapes and building communities that stand the test of time.',
+      'ourTeam': 'Our Team',
+      'ourValues': 'Our Values',
+      'valueTrustTitle': 'Trust & Transparency',
+      'valueTrustDesc': 'Clear communication and honest dealings',
+      'valueQualityTitle': 'Quality First',
+      'valueQualityDesc': 'Premium construction and materials',
+      'valueTimelyTitle': 'Timely Delivery',
+      'valueTimelyDesc': 'Milestones documented and tracked progress',
+      'valueCustomerTitle': 'Customer Focus',
+      'valueCustomerDesc': 'Your satisfaction is our priority',
+      'blogTitle': 'Blog & News',
+      'blogEmptyTitle': 'No blog posts yet',
+      'blogWriteCta': 'Write Blog',
+      'blogDialogTitle': 'Blog likhein',
+      'blogDialogHint':
+          'Aapka blog admin review ke baad publish hoga (abhi draft me jayega).',
+      'blogTitleField': 'Title *',
+      'blogExcerptField': 'Short excerpt (optional)',
+      'blogContentField': 'Blog content *',
+      'blogCategoryField': 'Category (optional)',
+      'blogMissingFields': 'Title aur content zaroori hai',
+      'blogSubmitReview': 'Submit for review',
+      'blogSubmitSuccess': 'Submitted',
+      'blogSubmitFailed': 'Submit nahi hua',
+      'blogSubmitFailedWith': 'Submit nahi hua: {e}',
+      'blogMinRead': '{n} min read',
+      'noImage': 'No Image',
+      'careersNoOpenings': 'No open positions',
+      'careersJoinTeam': 'Join Our Team',
+      'careersJoinTeamSubtitle':
+          'Be part of India\'s growing real estate success story. We\'re looking for talented individuals.',
+      'careersOpenPositions': '{n} Open Positions',
+      'careersOpeningsChip': '{n} openings',
+      'careersPostedOn': 'Posted {d}',
+      'projectsTitle': 'Our Projects',
+      'projectsSubtitle':
+          'Explore our premium residential and commercial developments',
+      'projectsEmptyAll': 'No colonies available right now. Pull to refresh.',
+      'projectsEmptyFiltered': 'No colonies match “{f}”.',
+      'projectsViewPlots': 'View Plots',
+      'projectsPartnerTitle': 'Want to Partner with Us?',
+      'projectsPartnerSubtitle':
+          'We are always looking for quality land parcels and development partners.',
+      'projectsPartnerSnack':
+          'Contact our team at 9277121112 or visit the office to submit a land proposal',
+      'projectsSubmitProposal': 'Submit Land Proposal',
+      'projectsDetailsUnavailable':
+          'Colony details are unavailable right now. Pull to refresh.',
+      'projectsPlotsUnavailable':
+          'Colony plots are unavailable right now. Pull to refresh.',
+      'projectsSoldPercent': '{n}% Sold',
+      'residentialPlotsType': 'Residential Plots',
+      'contactForPrice': 'Contact for Price',
+      'comingSoonStatus': 'Coming Soon',
+      'featuredLabel': 'Featured',
+      'projectsPlotsFeature': '{n} Plots',
+      'projectsAvailableFeature': '{n} Available',
+      'teamTitle': 'Our Leadership',
+      'teamSubtitle':
+          'Meet the passionate professionals driving APS Dream Home forward',
+      'teamCoreMembers': '{n} Core Team Members',
+      'teamEmptyHint': 'Team profiles will appear here once published.',
+      'teamTapDetails': 'Tap to view details →',
+      'teamJoinTitle': 'Want to Join Our Team?',
+      'teamJoinSubtitle':
+          'We are always looking for passionate professionals to join our mission.',
+      'teamViewPositions': 'View Open Positions',
+      'aboutSectionTitle': 'About',
+      'teamSendEmail': 'Send Email',
+      'teamExpertise': 'Areas of Expertise',
     },
     'hi': {
       'navHome': 'होम',
@@ -9670,6 +9837,86 @@ class AppLocalizations {
       'bulkOpsLeadsDialing': '{n} लीड्स पर कॉल शुरू',
       'bulkOpsLeadsSmsSent': '{n} लीड्स को SMS भेजा गया',
       'bulkOpsLeadsWhatsAppSent': '{n} लीड्स को WhatsApp भेजा गया',
+      // Common info pages: about / blog / careers / projects / team
+      'aboutUsTitle': 'हमारे बारे में',
+      'aboutTaglineFallback': 'सपने बनाते हैं, समुदाय रचते हैं',
+      'familiesLabel': 'परिवार',
+      'projectsLink': 'प्रोजेक्ट्स',
+      'careersTitle': 'करियर',
+      'contactLink': 'संपर्क',
+      'reviewsLink': 'समीक्षाएँ',
+      'ourMission': 'हमारा मिशन',
+      'aboutMissionFallback':
+          'APS Dream Home गोरखपुर में स्थित एक अग्रणी रियल एस्टेट डेवलपमेंट कंपनी है, जो बेहतरीन रेसिडेंशियल और कमर्शियल प्रॉपर्टी देने के लिए प्रतिबद्ध है। गुणवत्ता, पारदर्शिता और ग्राहक संतुष्टि पर हमारा ध्यान है, और हम ऐसे समुदाय बना रहे हैं जो समय की कसौटी पर खरे उतरें।',
+      'ourTeam': 'हमारी टीम',
+      'ourValues': 'हमारे मूल्य',
+      'valueTrustTitle': 'भरोसा और पारदर्शिता',
+      'valueTrustDesc': 'स्पष्ट संवाद और ईमानदार व्यवहार',
+      'valueQualityTitle': 'गुणवत्ता सर्वोपरि',
+      'valueQualityDesc': 'प्रीमियम निर्माण और सामग्री',
+      'valueTimelyTitle': 'समय पर डिलीवरी',
+      'valueTimelyDesc': 'माइलस्टोन दर्ज और प्रगति ट्रैक की जाती है',
+      'valueCustomerTitle': 'ग्राहक केंद्रित',
+      'valueCustomerDesc': 'आपकी संतुष्टि हमारी प्राथमिकता है',
+      'blogTitle': 'ब्लॉग और समाचार',
+      'blogEmptyTitle': 'अभी कोई ब्लॉग पोस्ट नहीं',
+      'blogWriteCta': 'ब्लॉग लिखें',
+      'blogDialogTitle': 'ब्लॉग लिखें',
+      'blogDialogHint':
+          'आपका ब्लॉग एडमिन रिव्यू के बाद पब्लिश होगा (अभी ड्राफ्ट में जाएगा)।',
+      'blogTitleField': 'शीर्षक *',
+      'blogExcerptField': 'छोटा सारांश (वैकल्पिक)',
+      'blogContentField': 'ब्लॉग सामग्री *',
+      'blogCategoryField': 'श्रेणी (वैकल्पिक)',
+      'blogMissingFields': 'शीर्षक और सामग्री ज़रूरी है',
+      'blogSubmitReview': 'रिव्यू के लिए भेजें',
+      'blogSubmitSuccess': 'भेज दिया गया',
+      'blogSubmitFailed': 'सबमिट नहीं हो सका',
+      'blogSubmitFailedWith': 'सबमिट नहीं हो सका: {e}',
+      'blogMinRead': '{n} मिनट पढ़ें',
+      'noImage': 'कोई इमेज नहीं',
+      'careersNoOpenings': 'कोई खुली पोज़िशन नहीं',
+      'careersJoinTeam': 'हमारी टीम से जुड़ें',
+      'careersJoinTeamSubtitle':
+          'भारत की बढ़ती रियल एस्टेट सफलता की कहानी का हिस्सा बनें। हम प्रतिभाशाली लोगों की तलाश में हैं।',
+      'careersOpenPositions': '{n} खुली पोज़िशन',
+      'careersOpeningsChip': '{n} पद',
+      'careersPostedOn': '{d} को पोस्ट किया गया',
+      'projectsTitle': 'हमारे प्रोजेक्ट्स',
+      'projectsSubtitle': 'हमारे प्रीमियम रेसिडेंशियल और कमर्शियल डेवलपमेंट्स देखें',
+      'projectsEmptyAll': 'अभी कोई कॉलोनी उपलब्ध नहीं है। रिफ्रेश के लिए नीचे खींचें।',
+      'projectsEmptyFiltered': '“{f}” से मेल खाती कोई कॉलोनी नहीं।',
+      'projectsViewPlots': 'प्लॉट देखें',
+      'projectsPartnerTitle': 'हमारे साथ पार्टनर बनना चाहते हैं?',
+      'projectsPartnerSubtitle':
+          'हम हमेशा बेहतरीन ज़मीन और डेवलपमेंट पार्टनर्स की तलाश में रहते हैं।',
+      'projectsPartnerSnack':
+          'जमीन प्रस्ताव भेजने के लिए हमारी टीम से 9277121112 पर संपर्क करें या ऑफिस आएँ',
+      'projectsSubmitProposal': 'जमीन का प्रस्ताव भेजें',
+      'projectsDetailsUnavailable':
+          'कॉलोनी की जानकारी अभी उपलब्ध नहीं है। रिफ्रेश के लिए नीचे खींचें।',
+      'projectsPlotsUnavailable':
+          'कॉलोनी के प्लॉट अभी उपलब्ध नहीं हैं। रिफ्रेश के लिए नीचे खींचें।',
+      'projectsSoldPercent': '{n}% बिके',
+      'residentialPlotsType': 'रेसिडेंशियल प्लॉट',
+      'contactForPrice': 'कीमत के लिए संपर्क करें',
+      'comingSoonStatus': 'जल्द आ रहा है',
+      'featuredLabel': 'फ़ीचर्ड',
+      'projectsPlotsFeature': '{n} प्लॉट',
+      'projectsAvailableFeature': '{n} उपलब्ध',
+      'teamTitle': 'हमारा नेतृत्व',
+      'teamSubtitle':
+          'मिलिए उन जुनूनी प्रोफेशनल्स से जो APS Dream Home को आगे बढ़ा रहे हैं',
+      'teamCoreMembers': '{n} कोर टीम मेंबर्स',
+      'teamEmptyHint': 'टीम प्रोफाइल पब्लिश होते ही यहाँ दिखेंगी।',
+      'teamTapDetails': 'पूरी जानकारी के लिए टैप करें →',
+      'teamJoinTitle': 'हमारी टीम से जुड़ना चाहते हैं?',
+      'teamJoinSubtitle':
+          'हम हमेशा उन जुनूनी प्रोफेशनल्स की तलाश में हैं जो हमारे मिशन से जुड़ें।',
+      'teamViewPositions': 'खुली पोज़िशन देखें',
+      'aboutSectionTitle': 'परिचय',
+      'teamSendEmail': 'ईमेल भेजें',
+      'teamExpertise': 'विशेषज्ञता के क्षेत्र',
     },
   };
 }

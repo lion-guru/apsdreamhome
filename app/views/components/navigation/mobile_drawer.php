@@ -62,6 +62,18 @@
                             <small class="text-muted"><?php echo __($nav->userRole()); ?></small>
                         </div>
                     </div>
+                    <!-- Without these the logged-in user could land on the public
+                         homepage and have no way back to their dashboard on a phone. -->
+                    <div class="d-grid gap-2 mt-3">
+                        <a href="<?php echo BASE_URL . $nav->dashboardUrl(); ?>"
+                           class="btn btn-primary btn-sm">
+                            <i class="fas fa-gauge-high me-2"></i>Dashboard
+                        </a>
+                        <a href="<?php echo BASE_URL . $nav->logoutUrl(); ?>"
+                           class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </a>
+                    </div>
                 </div>
             <?php else: ?>
                 <div class="p-3 border-bottom">
