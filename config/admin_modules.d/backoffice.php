@@ -671,6 +671,34 @@ return [
                 'status', 'sort_order', 'views', 'clicks', 'created_at', 'updated_at',
             ],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'slot_key' => ['label' => 'Slot key', 'type' => 'text', 'required' => true, 'max' => 50, 'help' => 'Unique placement key, e.g. home_hero_banner'],
+                    'title' => ['label' => 'Title', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'content' => ['label' => 'Content', 'type' => 'textarea', 'max' => 60000],
+                    'image_url' => ['label' => 'Image URL', 'type' => 'text', 'max' => 500],
+                    'link_url' => ['label' => 'Link URL', 'type' => 'text', 'max' => 500],
+                    'slot_type' => ['label' => 'Slot type', 'type' => 'select', 'options' => [
+                        'banner' => 'Banner', 'sidebar' => 'Sidebar', 'inline' => 'Inline', 'popup' => 'Popup', 'footer' => 'Footer',
+                    ], 'default' => 'banner'],
+                    'sort_order' => ['label' => 'Sort order', 'type' => 'int', 'min' => 0, 'max' => 100000, 'default' => 0],
+                ],
+            ],
+            'edit' => [
+                'fields' => [
+                    'slot_key' => ['label' => 'Slot key', 'type' => 'text', 'max' => 50],
+                    'title' => ['label' => 'Title', 'type' => 'text', 'max' => 255],
+                    'content' => ['label' => 'Content', 'type' => 'textarea', 'max' => 60000],
+                    'image_url' => ['label' => 'Image URL', 'type' => 'text', 'max' => 500],
+                    'link_url' => ['label' => 'Link URL', 'type' => 'text', 'max' => 500],
+                    'slot_type' => ['label' => 'Slot type', 'type' => 'select', 'options' => [
+                        'banner' => 'Banner', 'sidebar' => 'Sidebar', 'inline' => 'Inline', 'popup' => 'Popup', 'footer' => 'Footer',
+                    ]],
+                    'sort_order' => ['label' => 'Sort order', 'type' => 'int', 'min' => 0, 'max' => 100000],
+                ],
+            ],
+        ],
         'actions' => [
             'activate' => ['label' => 'Activate', 'type' => 'update', 'field' => 'status', 'options' => ['active' => 'Active']],
             'deactivate' => ['label' => 'Deactivate', 'type' => 'update', 'field' => 'status', 'options' => ['inactive' => 'Inactive']],
@@ -1055,6 +1083,24 @@ return [
         ],
         'detail' => [
             'columns' => ['id', 'tenant_id', 'name', 'description', 'welcome_message', 'is_active', 'created_at', 'updated_at'],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'name' => ['label' => 'Flow name', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 60000],
+                    'welcome_message' => ['label' => 'Welcome message', 'type' => 'textarea', 'max' => 60000, 'help' => 'First message the caller hears'],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+            'edit' => [
+                'fields' => [
+                    'name' => ['label' => 'Flow name', 'type' => 'text', 'max' => 255],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 60000],
+                    'welcome_message' => ['label' => 'Welcome message', 'type' => 'textarea', 'max' => 60000],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive']],
+                ],
+            ],
         ],
         'actions' => [],
         'read_only_reason' => 'Flow and step editing (menus, routing, prompts) runs on the IVR flows desk.',
@@ -1830,6 +1876,34 @@ return [
             'columns' => [
                 'id', 'section', 'content_key', 'content_value', 'content_type',
                 'content_group', 'sort_order', 'is_active', 'created_at', 'updated_at',
+            ],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'section' => ['label' => 'Section', 'type' => 'text', 'required' => true, 'max' => 50, 'help' => 'e.g. home, about, contact'],
+                    'content_key' => ['label' => 'Content key', 'type' => 'text', 'required' => true, 'max' => 100, 'help' => 'Unique inside the section, e.g. hero_title'],
+                    'content_value' => ['label' => 'Value', 'type' => 'textarea', 'max' => 60000],
+                    'content_type' => ['label' => 'Type', 'type' => 'select', 'options' => [
+                        'text' => 'Text', 'textarea' => 'Textarea', 'image' => 'Image', 'number' => 'Number', 'json' => 'JSON',
+                    ], 'default' => 'text'],
+                    'content_group' => ['label' => 'Group', 'type' => 'text', 'max' => 50],
+                    'sort_order' => ['label' => 'Sort order', 'type' => 'int', 'min' => 0, 'max' => 100000, 'default' => 0],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+            'edit' => [
+                'fields' => [
+                    'section' => ['label' => 'Section', 'type' => 'text', 'max' => 50],
+                    'content_key' => ['label' => 'Content key', 'type' => 'text', 'max' => 100],
+                    'content_value' => ['label' => 'Value', 'type' => 'textarea', 'max' => 60000],
+                    'content_type' => ['label' => 'Type', 'type' => 'select', 'options' => [
+                        'text' => 'Text', 'textarea' => 'Textarea', 'image' => 'Image', 'number' => 'Number', 'json' => 'JSON',
+                    ]],
+                    'content_group' => ['label' => 'Group', 'type' => 'text', 'max' => 50],
+                    'sort_order' => ['label' => 'Sort order', 'type' => 'int', 'min' => 0, 'max' => 100000],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive']],
+                ],
             ],
         ],
         'actions' => [

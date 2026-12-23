@@ -105,6 +105,50 @@ return [
                 'variables', 'is_active', 'is_default', 'created_by', 'updated_by', 'created_at', 'updated_at',
             ],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'template_name' => ['label' => 'Template name', 'type' => 'text', 'required' => true, 'max' => 100],
+                    'template_code' => ['label' => 'Template code', 'type' => 'text', 'max' => 50, 'help' => 'Optional unique code, e.g. booking_confirmation_v2'],
+                    'template_type' => ['label' => 'Template type', 'type' => 'select', 'required' => true, 'options' => [
+                        'registration' => 'Registration', 'login' => 'Login', 'password_reset' => 'Password reset',
+                        'property_inquiry' => 'Property inquiry', 'payment_success' => 'Payment success',
+                        'payment_failed' => 'Payment failed', 'payment_reminder' => 'Payment reminder',
+                        'booking_confirmation' => 'Booking confirmation', 'property_alert' => 'Property alert',
+                        'newsletter' => 'Newsletter', 'general' => 'General',
+                    ]],
+                    'subject' => ['label' => 'Subject', 'type' => 'text', 'required' => true, 'max' => 200],
+                    'html_content' => ['label' => 'HTML body', 'type' => 'textarea', 'required' => true, 'max' => 60000],
+                    'body_html' => ['label' => 'Body HTML (legacy)', 'type' => 'textarea', 'max' => 60000],
+                    'body_text' => ['label' => 'Body text (legacy)', 'type' => 'textarea', 'max' => 60000],
+                    'text_content' => ['label' => 'Plain-text body', 'type' => 'textarea', 'max' => 60000],
+                    'variables' => ['label' => 'Variables', 'type' => 'textarea', 'max' => 60000, 'help' => 'Placeholders the template expects, e.g. {{customer_name}}'],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+            // Edit: required flags omitted on purpose - an omitted field is
+            // left unchanged, so a partial edit never fails on NOT NULL columns.
+            'edit' => [
+                'fields' => [
+                    'template_name' => ['label' => 'Template name', 'type' => 'text', 'max' => 100],
+                    'template_code' => ['label' => 'Template code', 'type' => 'text', 'max' => 50],
+                    'template_type' => ['label' => 'Template type', 'type' => 'select', 'options' => [
+                        'registration' => 'Registration', 'login' => 'Login', 'password_reset' => 'Password reset',
+                        'property_inquiry' => 'Property inquiry', 'payment_success' => 'Payment success',
+                        'payment_failed' => 'Payment failed', 'payment_reminder' => 'Payment reminder',
+                        'booking_confirmation' => 'Booking confirmation', 'property_alert' => 'Property alert',
+                        'newsletter' => 'Newsletter', 'general' => 'General',
+                    ]],
+                    'subject' => ['label' => 'Subject', 'type' => 'text', 'max' => 200],
+                    'html_content' => ['label' => 'HTML body', 'type' => 'textarea', 'max' => 60000],
+                    'body_html' => ['label' => 'Body HTML (legacy)', 'type' => 'textarea', 'max' => 60000],
+                    'body_text' => ['label' => 'Body text (legacy)', 'type' => 'textarea', 'max' => 60000],
+                    'text_content' => ['label' => 'Plain-text body', 'type' => 'textarea', 'max' => 60000],
+                    'variables' => ['label' => 'Variables', 'type' => 'textarea', 'max' => 60000],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive']],
+                ],
+            ],
+        ],
         'actions' => [],
         'read_only_reason' => 'Template editing (HTML bodies) stays on the CRM desk; the SMS template library is a parallel table.',
     ],
@@ -268,6 +312,32 @@ return [
         ],
         'detail' => [
             'columns' => ['id', 'name', 'rule_type', 'target_minutes', 'applies_to_roles', 'applies_to_stages', 'is_active', 'created_at', 'updated_at'],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'name' => ['label' => 'Rule name', 'type' => 'text', 'required' => true, 'max' => 150],
+                    'rule_type' => ['label' => 'Rule type', 'type' => 'select', 'options' => [
+                        'first_response' => 'First response', 'resolution' => 'Resolution', 'follow_up' => 'Follow-up',
+                    ], 'default' => 'first_response'],
+                    'target_minutes' => ['label' => 'Target (minutes)', 'type' => 'int', 'min' => 1, 'max' => 100000, 'default' => 60],
+                    'applies_to_roles' => ['label' => 'Applies to roles', 'type' => 'text', 'max' => 255, 'default' => 'all', 'help' => 'Comma-separated roles or "all"'],
+                    'applies_to_stages' => ['label' => 'Applies to stages', 'type' => 'text', 'max' => 255, 'default' => 'all', 'help' => 'Comma-separated lead stages or "all"'],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+            'edit' => [
+                'fields' => [
+                    'name' => ['label' => 'Rule name', 'type' => 'text', 'max' => 150],
+                    'rule_type' => ['label' => 'Rule type', 'type' => 'select', 'options' => [
+                        'first_response' => 'First response', 'resolution' => 'Resolution', 'follow_up' => 'Follow-up',
+                    ]],
+                    'target_minutes' => ['label' => 'Target (minutes)', 'type' => 'int', 'min' => 1, 'max' => 100000],
+                    'applies_to_roles' => ['label' => 'Applies to roles', 'type' => 'text', 'max' => 255],
+                    'applies_to_stages' => ['label' => 'Applies to stages', 'type' => 'text', 'max' => 255],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive']],
+                ],
+            ],
         ],
         'actions' => [
             'activate' => ['label' => 'Activate', 'type' => 'update', 'field' => 'is_active', 'options' => ['1' => 'Active']],

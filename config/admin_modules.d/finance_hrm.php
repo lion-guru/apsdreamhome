@@ -1424,6 +1424,56 @@ return [
                 'passing_score_percentage', 'points_reward', 'created_by', 'created_at', 'updated_at',
             ],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'course_title' => ['label' => 'Course title', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'course_description' => ['label' => 'Description', 'type' => 'textarea', 'required' => true, 'max' => 60000],
+                    'course_category' => ['label' => 'Category', 'type' => 'select', 'options' => [
+                        'sales' => 'Sales', 'product' => 'Product', 'compliance' => 'Compliance',
+                        'leadership' => 'Leadership', 'technical' => 'Technical', 'business' => 'Business',
+                    ], 'default' => 'sales'],
+                    'difficulty_level' => ['label' => 'Difficulty', 'type' => 'select', 'options' => [
+                        'beginner' => 'Beginner', 'intermediate' => 'Intermediate', 'advanced' => 'Advanced', 'expert' => 'Expert',
+                    ], 'default' => 'beginner'],
+                    'course_duration_hours' => ['label' => 'Duration (hours)', 'type' => 'decimal', 'min' => 0, 'max' => 999.99],
+                    'course_objectives' => ['label' => 'Objectives', 'type' => 'textarea', 'max' => 60000],
+                    'prerequisites' => ['label' => 'Prerequisites', 'type' => 'textarea', 'max' => 60000],
+                    'target_audience' => ['label' => 'Target audience', 'type' => 'textarea', 'max' => 60000],
+                    'course_image' => ['label' => 'Course image URL', 'type' => 'text', 'max' => 500],
+                    'course_video_url' => ['label' => 'Course video URL', 'type' => 'text', 'max' => 500],
+                    'max_enrollments' => ['label' => 'Max enrollments', 'type' => 'int', 'min' => 0, 'max' => 1000000],
+                    'passing_score_percentage' => ['label' => 'Passing score (%)', 'type' => 'decimal', 'min' => 0, 'max' => 100],
+                    'is_mandatory' => ['label' => 'Mandatory', 'type' => 'select', 'options' => ['1' => 'Yes', '0' => 'No'], 'default' => '0'],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+            // Edit: required flags omitted on purpose - an omitted field is
+            // left unchanged, so a partial edit never fails on NOT NULL columns.
+            'edit' => [
+                'fields' => [
+                    'course_title' => ['label' => 'Course title', 'type' => 'text', 'max' => 255],
+                    'course_description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 60000],
+                    'course_category' => ['label' => 'Category', 'type' => 'select', 'options' => [
+                        'sales' => 'Sales', 'product' => 'Product', 'compliance' => 'Compliance',
+                        'leadership' => 'Leadership', 'technical' => 'Technical', 'business' => 'Business',
+                    ]],
+                    'difficulty_level' => ['label' => 'Difficulty', 'type' => 'select', 'options' => [
+                        'beginner' => 'Beginner', 'intermediate' => 'Intermediate', 'advanced' => 'Advanced', 'expert' => 'Expert',
+                    ]],
+                    'course_duration_hours' => ['label' => 'Duration (hours)', 'type' => 'decimal', 'min' => 0, 'max' => 999.99],
+                    'course_objectives' => ['label' => 'Objectives', 'type' => 'textarea', 'max' => 60000],
+                    'prerequisites' => ['label' => 'Prerequisites', 'type' => 'textarea', 'max' => 60000],
+                    'target_audience' => ['label' => 'Target audience', 'type' => 'textarea', 'max' => 60000],
+                    'course_image' => ['label' => 'Course image URL', 'type' => 'text', 'max' => 500],
+                    'course_video_url' => ['label' => 'Course video URL', 'type' => 'text', 'max' => 500],
+                    'max_enrollments' => ['label' => 'Max enrollments', 'type' => 'int', 'min' => 0, 'max' => 1000000],
+                    'passing_score_percentage' => ['label' => 'Passing score (%)', 'type' => 'decimal', 'min' => 0, 'max' => 100],
+                    'is_mandatory' => ['label' => 'Mandatory', 'type' => 'select', 'options' => ['1' => 'Yes', '0' => 'No']],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive']],
+                ],
+            ],
+        ],
         'actions' => [],
         'read_only_reason' => 'Course authoring and publication stay on the Training desk.',
     ],
