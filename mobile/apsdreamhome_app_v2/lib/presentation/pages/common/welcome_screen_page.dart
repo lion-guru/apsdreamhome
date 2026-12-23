@@ -148,35 +148,46 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
             SafeArea(
               child: FadeTransition(
                 opacity: _fadeController,
-                child: Column(
-                  children: [
-                    const SizedBox(height: 40),
+                child: LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: IntrinsicHeight(
+                        child: Column(
+                          children: [
+                            const SizedBox(height: 40),
 
-                    // Celebration icon
-                    _buildCelebrationIcon(),
+                            // Celebration icon
+                            _buildCelebrationIcon(),
 
-                    const SizedBox(height: 24),
+                            const SizedBox(height: 24),
 
-                    // Welcome text
-                    _buildWelcomeText(),
+                            // Welcome text
+                            _buildWelcomeText(),
 
-                    const SizedBox(height: 8),
+                            const SizedBox(height: 8),
 
-                    // Notification confirmation
-                    _buildNotificationBadges(),
+                            // Notification confirmation
+                            _buildNotificationBadges(),
 
-                    const Spacer(),
+                            const Spacer(),
 
-                    // Feature card
-                    _buildFeatureCard(),
+                            // Feature card
+                            _buildFeatureCard(),
 
-                    const SizedBox(height: 24),
+                            const SizedBox(height: 24),
 
-                    // Navigation dots + buttons
-                    _buildNavigation(),
+                            // Navigation dots + buttons
+                            _buildNavigation(),
 
-                    const SizedBox(height: 32),
-                  ],
+                            const SizedBox(height: 32),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -275,13 +286,16 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
           const SizedBox(width: 12),
           GestureDetector(
             onTap: _pushGranted ? null : _requestPush,
-            child: _NotificationBadge(
-              icon: Icons.notifications_active_rounded,
-              label: _pushGranted ? 'Push' : 'Push (tap to enable)',
-              color: _pushGranted
-                  ? const Color(0xFFF59E0B)
-                  : Colors.white.withValues(alpha: 0.45),
-              showCheck: _pushGranted,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: _NotificationBadge(
+                icon: Icons.notifications_active_rounded,
+                label: _pushGranted ? 'Push' : 'Push (tap to enable)',
+                color: _pushGranted
+                    ? const Color(0xFFF59E0B)
+                    : Colors.white.withValues(alpha: 0.45),
+                showCheck: _pushGranted,
+              ),
             ),
           ),
         ],

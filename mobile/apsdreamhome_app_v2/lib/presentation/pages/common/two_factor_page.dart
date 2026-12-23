@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -80,7 +81,7 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
   Future<void> _enable() async {
     final otp = _otp.text.trim();
     if (!RegExp(r'^\d{6}$').hasMatch(otp)) {
-      _snack('6-digit code daalein', red: true);
+      _snack(AppLocalizations.current.twoFactorEnter6Digit, red: true);
       return;
     }
     setState(() => _busy = true);
@@ -101,25 +102,27 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
   }
 
   Future<void> _disable() async {
+    final l10n = AppLocalizations.of(context);
     final otp = _otp.text.trim();
     if (!RegExp(r'^\d{6}$').hasMatch(otp)) {
-      _snack('6-digit code daalein', red: true);
+      _snack(l10n.twoFactorEnter6Digit, red: true);
       return;
     }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('2FA disable karein?'),
-        content: const Text('Account ki extra security hat jayegi.'),
+        title: Text(l10n.twoFactorDisableTitle),
+        content: Text(l10n.twoFactorDisableBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Nahi'),
+            child: Text(l10n.nahiLabel),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Disable', style: TextStyle(color: Colors.white)),
+            child: Text(l10n.twoFactorDisableAction,
+                style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -130,7 +133,7 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
       await _api.disable(otp);
       if (!mounted) return;
       _otp.clear();
-      _snack('2FA disabled');
+      _snack(AppLocalizations.current.twoFactorDisabledSnack);
       await _load();
     } catch (e) {
       if (mounted) _snack('$e', red: true);
@@ -157,21 +160,22 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
   }
 
   Future<void> _showBackupCodes(List<String> codes) async {
+    final l10n = AppLocalizations.of(context);
     if (codes.isEmpty) {
-      _snack('Koi backup code nahi mila', red: true);
+      _snack(l10n.twoFactorNoBackupCodes, red: true);
       return;
     }
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Backup codes'),
+        title: Text(l10n.twoFactorBackupCodesTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Inhe safe jagah save karein - authenticator kho jaye to yehi kaam aayenge. Har code ek hi baar chalta hai.',
-              style: TextStyle(fontSize: 11, color: Colors.black54),
+            Text(
+              l10n.twoFactorBackupCodesNote,
+              style: const TextStyle(fontSize: 11, color: Colors.black54),
             ),
             const SizedBox(height: 10),
             SelectableText(codes.join('\n'),
@@ -185,11 +189,11 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
               await Clipboard.setData(ClipboardData(text: codes.join('\n')));
               if (dialogContext.mounted) Navigator.of(dialogContext).pop();
             },
-            child: const Text('Copy'),
+            child: Text(l10n.assocDashCopy),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Close'),
+            child: Text(l10n.closeAction),
           ),
         ],
       ),
@@ -207,9 +211,10 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Two-Factor Authentication'),
+        title: Text(l10n.twoFactorTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -219,11 +224,11 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
               ? ListView(
                   children: [
                     const SizedBox(height: 100),
-                    Center(child: Text('Error: $_error')),
+                    Center(child: Text(l10n.errorWith('$_error'))),
                     const SizedBox(height: 12),
                     Center(
                       child: ElevatedButton(
-                          onPressed: _load, child: const Text('Retry')),
+                          onPressed: _load, child: Text(l10n.retry)),
                     ),
                   ],
                 )
@@ -250,8 +255,8 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
                           Expanded(
                             child: Text(
                               _enabled
-                                  ? '2FA ON hai - login par authenticator code lagega.'
-                                  : '2FA OFF hai - account sirf password se protected hai.',
+                                  ? l10n.twoFactorOnBanner
+                                  : l10n.twoFactorOffBanner,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: _enabled
@@ -265,13 +270,14 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
                     ),
                     const SizedBox(height: 16),
                     if (!_enabled) ...[
-                      const Text('Setup',
-                          style: TextStyle(
+                      Text(l10n.twoFactorSetup,
+                          style: const TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 6),
-                      const Text(
-                        'Apne authenticator app (Google Authenticator, Authy...) me ye key add karein (ya otpauth link paste karein), phir app ka 6-digit code daalein.',
-                        style: TextStyle(fontSize: 12, color: Colors.black54),
+                      Text(
+                        l10n.twoFactorSetupHint,
+                        style: const TextStyle(
+                            fontSize: 12, color: Colors.black54),
                       ),
                       const SizedBox(height: 10),
                       Container(
@@ -283,8 +289,8 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Secret key',
-                                style: TextStyle(
+                            Text(l10n.twoFactorSecretKey,
+                                style: const TextStyle(
                                     fontSize: 10, color: Colors.black54)),
                             SelectableText(_secret,
                                 style: const TextStyle(
@@ -297,12 +303,12 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
                                 onPressed: () async {
                                   await Clipboard.setData(ClipboardData(text: _uri));
                                   if (context.mounted) {
-                                    _snack('otpauth link copy ho gaya');
+                                    _snack(l10n.twoFactorOtpAuthCopied);
                                   }
                                 },
                                 icon: const Icon(Icons.copy, size: 16),
-                                label: const Text('Copy otpauth link',
-                                    style: TextStyle(fontSize: 12)),
+                                label: Text(l10n.twoFactorCopyOtpAuth,
+                                    style: const TextStyle(fontSize: 12)),
                               ),
                           ],
                         ),
@@ -315,8 +321,8 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
                       maxLength: 6,
                       decoration: InputDecoration(
                         labelText: _enabled
-                            ? 'Authenticator code (disable ke liye)'
-                            : 'Authenticator code (6 digits)',
+                            ? l10n.twoFactorCodeDisableLabel
+                            : l10n.twoFactorCodeLabel,
                         isDense: true,
                         counterText: '',
                         border: const OutlineInputBorder(),
@@ -329,7 +335,7 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
                         child: ElevatedButton.icon(
                           onPressed: _busy ? null : _enable,
                           icon: const Icon(Icons.lock, size: 18),
-                          label: const Text('Enable 2FA'),
+                          label: Text(l10n.twoFactorEnableAction),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.primaryColor,
                             foregroundColor: Colors.white,
@@ -342,7 +348,7 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
                         child: OutlinedButton.icon(
                           onPressed: _busy ? null : _viewBackupCodes,
                           icon: const Icon(Icons.key_outlined, size: 18),
-                          label: const Text('Backup codes dekhein'),
+                          label: Text(l10n.twoFactorViewBackupCodes),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -351,7 +357,7 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
                         child: ElevatedButton.icon(
                           onPressed: _busy ? null : _disable,
                           icon: const Icon(Icons.lock_open, size: 18),
-                          label: const Text('Disable 2FA'),
+                          label: Text(l10n.twoFactorDisableButton),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.red,
                             foregroundColor: Colors.white,

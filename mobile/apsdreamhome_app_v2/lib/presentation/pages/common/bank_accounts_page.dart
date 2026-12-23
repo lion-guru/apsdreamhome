@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -51,7 +52,8 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
       final res = await _api.list();
       if (!mounted) return;
       if (res['success'] != true) {
-        throw Exception(res['error']?.toString() ?? 'Bank accounts load nahi hue');
+        throw Exception(res['error']?.toString() ??
+            AppLocalizations.current.bankAccountsLoadError);
       }
       setState(() {
         _accounts = ((res['data'] as List?) ?? const [])
@@ -87,16 +89,17 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
       if (!mounted) return;
       if (res['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Bank account saved'),
-            backgroundColor: Color(0xFF15803D),
+          SnackBar(
+            content: Text(AppLocalizations.current.bankAccountsSaved),
+            backgroundColor: const Color(0xFF15803D),
           ),
         );
         await _load();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['error']?.toString() ?? 'Save nahi hua'),
+            content: Text(res['error']?.toString() ??
+                AppLocalizations.current.bankAccountsSaveFailed),
             backgroundColor: Colors.red,
           ),
         );
@@ -110,23 +113,27 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
   }
 
   Future<void> _deleteAccount(Map<String, dynamic> account) async {
+    final l10n = AppLocalizations.current;
     final id = (account['id'] as num?)?.toInt() ?? 0;
     if (id <= 0) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Bank account hatayein?'),
-        content: Text(
-            '${account['bank_name'] ?? ''} ${_masked(account['account_number']?.toString())} delete ho jayega.'),
+        title: Text(l10n.bankAccountsDeleteTitle),
+        content: Text(l10n.bankAccountsDeleteBody(
+          '${account['bank_name'] ?? ''}',
+          _masked(account['account_number']?.toString()),
+        )),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Nahi'),
+            child: Text(l10n.nahiLabel),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+            child: Text(l10n.bankAccountsDeleteAction,
+                style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -141,7 +148,8 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['error']?.toString() ?? 'Delete nahi hua'),
+            content: Text(res['error']?.toString() ??
+                AppLocalizations.current.bankAccountsDeleteFailed),
             backgroundColor: Colors.red,
           ),
         );
@@ -158,16 +166,17 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Bank Accounts'),
+        title: Text(l10n.bankAccountsTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addAccount,
         icon: const Icon(Icons.add),
-        label: const Text('Add account'),
+        label: Text(l10n.bankAccountsAddAccount),
       ),
       body: RefreshIndicator(
         onRefresh: _load,
@@ -177,16 +186,17 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
   }
 
   Widget _body() {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(l10n.errorWith('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(onPressed: _load, child: Text(l10n.retry)),
           ),
         ],
       );
@@ -194,15 +204,16 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
     if (_accounts.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: const [
-          SizedBox(height: 100),
-          Icon(Icons.account_balance_outlined, size: 56, color: Colors.black26),
-          SizedBox(height: 12),
+        children: [
+          const SizedBox(height: 100),
+          const Icon(Icons.account_balance_outlined,
+              size: 56, color: Colors.black26),
+          const SizedBox(height: 12),
           Center(
             child: Text(
-              'Koi bank account nahi hai.\nPayout ke liye ek account add karein.',
+              l10n.bankAccountsEmpty,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.black54, fontSize: 12),
+              style: const TextStyle(color: Colors.black54, fontSize: 12),
             ),
           ),
         ],
@@ -212,9 +223,9 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
       children: [
-        const Text(
-          'Payout ke liye use hone wale accounts (account number masked).',
-          style: TextStyle(fontSize: 11, color: Colors.black54),
+        Text(
+          l10n.bankAccountsPayoutNote,
+          style: const TextStyle(fontSize: 11, color: Colors.black54),
         ),
         const SizedBox(height: 10),
         for (final account in _accounts) _accountCard(account),
@@ -223,6 +234,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
   }
 
   Widget _accountCard(Map<String, dynamic> account) {
+    final l10n = AppLocalizations.of(context);
     final id = (account['id'] as num?)?.toInt() ?? 0;
     final isDefault = account['is_default'] == 1 || account['is_primary'] == 1;
     return Container(
@@ -252,7 +264,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
                       child: Text(
                         (account['bank_name']?.toString().isNotEmpty ?? false)
                             ? account['bank_name'].toString()
-                            : 'Bank account',
+                            : l10n.bankAccountsFallbackName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -268,8 +280,8 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
                           color: const Color(0xFFDCFCE7),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Text('DEFAULT',
-                            style: TextStyle(
+                        child: Text(l10n.bankAccountsDefaultBadge,
+                            style: const TextStyle(
                                 fontSize: 8,
                                 color: Color(0xFF166534),
                                 fontWeight: FontWeight.w700)),
@@ -294,7 +306,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : IconButton(
-                  tooltip: 'Delete account',
+                  tooltip: l10n.bankAccountsDeleteTooltip,
                   onPressed: () => _deleteAccount(account),
                   icon: const Icon(Icons.delete_outline,
                       size: 20, color: Colors.red),
@@ -330,6 +342,7 @@ class _AddBankAccountSheetState extends State<_AddBankAccountSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(
         left: 16,
@@ -343,25 +356,33 @@ class _AddBankAccountSheetState extends State<_AddBankAccountSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Naya Bank Account',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(l10n.bankAccountsNewSheetTitle,
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             TextFormField(
               controller: _holder,
-              decoration: const InputDecoration(
-                  labelText: 'Account holder name', isDense: true, border: OutlineInputBorder()),
-              validator: (v) => (v ?? '').trim().isEmpty ? 'Required' : null,
+              decoration: InputDecoration(
+                  labelText: l10n.bankAccountsHolderLabel,
+                  isDense: true,
+                  border: const OutlineInputBorder()),
+              validator: (v) =>
+                  (v ?? '').trim().isEmpty ? l10n.requiredField : null,
             ),
             const SizedBox(height: 10),
             TextFormField(
               controller: _number,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                  labelText: 'Account number', isDense: true, border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                  labelText: l10n.bankAccountsNumberLabel,
+                  isDense: true,
+                  border: const OutlineInputBorder()),
               validator: (v) {
                 final t = (v ?? '').trim();
-                if (t.isEmpty) return 'Required';
-                if (t.length < 6 || t.length > 50) return '6-50 digits';
+                if (t.isEmpty) return l10n.requiredField;
+                if (t.length < 6 || t.length > 50) {
+                  return l10n.bankAccountsDigitsRange;
+                }
                 return null;
               },
             ),
@@ -369,12 +390,14 @@ class _AddBankAccountSheetState extends State<_AddBankAccountSheet> {
             TextFormField(
               controller: _ifsc,
               textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(
-                  labelText: 'IFSC code', isDense: true, border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                  labelText: l10n.bankAccountsIfscLabel,
+                  isDense: true,
+                  border: const OutlineInputBorder()),
               validator: (v) {
                 final t = (v ?? '').trim().toUpperCase();
                 if (!RegExp(r'^[A-Z]{4}0[A-Z0-9]{6}$').hasMatch(t)) {
-                  return 'Valid IFSC (e.g. SBIN0001234)';
+                  return l10n.bankAccountsIfscInvalid;
                 }
                 return null;
               },
@@ -382,8 +405,10 @@ class _AddBankAccountSheetState extends State<_AddBankAccountSheet> {
             const SizedBox(height: 10),
             TextFormField(
               controller: _bank,
-              decoration: const InputDecoration(
-                  labelText: 'Bank name (optional)', isDense: true, border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                  labelText: l10n.bankAccountsBankNameOptional,
+                  isDense: true,
+                  border: const OutlineInputBorder()),
             ),
             const SizedBox(height: 14),
             SizedBox(
@@ -398,7 +423,7 @@ class _AddBankAccountSheetState extends State<_AddBankAccountSheet> {
                     if (_bank.text.trim().isNotEmpty) 'bank_name': _bank.text.trim(),
                   });
                 },
-                child: const Text('Save account'),
+                child: Text(l10n.bankAccountsSaveAction),
               ),
             ),
           ],

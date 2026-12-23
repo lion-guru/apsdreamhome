@@ -3716,6 +3716,166 @@ class AppLocalizations {
   String testimonialShareStars(int n) =>
       _t('testimonialShareStars').replaceFirst('{n}', '$n');
 
+  // Agreements & e-sign page (common/agreement_page.dart)
+  String get agreementsPageTitle => _t('agreementsPageTitle');
+  String get agreementsPageSubtitle => _t('agreementsPageSubtitle');
+  String get agreementsPageYourAgreements =>
+      _t('agreementsPageYourAgreements');
+  String get agreementsPageEmpty => _t('agreementsPageEmpty');
+  String get agreementsPageHowESignWorks => _t('agreementsPageHowESignWorks');
+  String get agreementsPageStatusDraft => _t('agreementsPageStatusDraft');
+  String get agreementsPageStatusPending => _t('agreementsPageStatusPending');
+  String get agreementsPageESignUnavailable =>
+      _t('agreementsPageESignUnavailable');
+  String get agreementsPageESignNow => _t('agreementsPageESignNow');
+  String get agreementsPageViewDocumentHint =>
+      _t('agreementsPageViewDocumentHint');
+  String get agreementsPageOpenLegalDocs => _t('agreementsPageOpenLegalDocs');
+  String get agreementsPageSignDocumentsOnline =>
+      _t('agreementsPageSignDocumentsOnline');
+  String get agreementsPageFaqTitle => _t('agreementsPageFaqTitle');
+  String get agreementsPageStep1 => _t('agreementsPageStep1');
+  String get agreementsPageStep2 => _t('agreementsPageStep2');
+  String get agreementsPageStep3 => _t('agreementsPageStep3');
+  String get agreementsPageStep4 => _t('agreementsPageStep4');
+  String get agreementsPageFaq1Q => _t('agreementsPageFaq1Q');
+  String get agreementsPageFaq1A => _t('agreementsPageFaq1A');
+  String get agreementsPageFaq2Q => _t('agreementsPageFaq2Q');
+  String get agreementsPageFaq2A => _t('agreementsPageFaq2A');
+  String get agreementsPageFaq3Q => _t('agreementsPageFaq3Q');
+  String get agreementsPageFaq3A => _t('agreementsPageFaq3A');
+  String get agreementsPageFaq4Q => _t('agreementsPageFaq4Q');
+  String get agreementsPageFaq4A => _t('agreementsPageFaq4A');
+
+  // Bank accounts page (common/bank_accounts_page.dart)
+  String get bankAccountsTitle => _t('bankAccountsTitle');
+  String get bankAccountsAddAccount => _t('bankAccountsAddAccount');
+  String get bankAccountsLoadError => _t('bankAccountsLoadError');
+  String get bankAccountsSaved => _t('bankAccountsSaved');
+  String get bankAccountsSaveFailed => _t('bankAccountsSaveFailed');
+  String get bankAccountsDeleteTitle => _t('bankAccountsDeleteTitle');
+  String bankAccountsDeleteBody(String bank, String masked) =>
+      _t('bankAccountsDeleteBody')
+          .replaceFirst('{bank}', bank)
+          .replaceFirst('{masked}', masked);
+  String get nahiLabel => _t('nahiLabel');
+  String get bankAccountsDeleteAction => _t('bankAccountsDeleteAction');
+  String get bankAccountsDeleteFailed => _t('bankAccountsDeleteFailed');
+  String get bankAccountsEmpty => _t('bankAccountsEmpty');
+  String get bankAccountsPayoutNote => _t('bankAccountsPayoutNote');
+  String get bankAccountsFallbackName => _t('bankAccountsFallbackName');
+  String get bankAccountsDefaultBadge => _t('bankAccountsDefaultBadge');
+  String get bankAccountsDeleteTooltip => _t('bankAccountsDeleteTooltip');
+  String get bankAccountsNewSheetTitle => _t('bankAccountsNewSheetTitle');
+  String get bankAccountsHolderLabel => _t('bankAccountsHolderLabel');
+  String get bankAccountsNumberLabel => _t('bankAccountsNumberLabel');
+  String get bankAccountsDigitsRange => _t('bankAccountsDigitsRange');
+  String get bankAccountsIfscLabel => _t('bankAccountsIfscLabel');
+  String get bankAccountsIfscInvalid => _t('bankAccountsIfscInvalid');
+  String get bankAccountsBankNameOptional =>
+      _t('bankAccountsBankNameOptional');
+  String get bankAccountsSaveAction => _t('bankAccountsSaveAction');
+
+  // Insurance page (common/insurance_page.dart)
+  String get insurancePageTitle => _t('insurancePageTitle');
+  String get insurancePageSubtitle => _t('insurancePageSubtitle');
+  String get insurancePagePlansTitle => _t('insurancePagePlansTitle');
+  String get insurancePagePlanShieldName => _t('insurancePagePlanShieldName');
+  String get insurancePagePlanShieldDesc => _t('insurancePagePlanShieldDesc');
+  String get insurancePagePlanConstructionName =>
+      _t('insurancePagePlanConstructionName');
+  String get insurancePagePlanConstructionDesc =>
+      _t('insurancePagePlanConstructionDesc');
+  String get insurancePagePlanTitleName =>
+      _t('insurancePagePlanTitleName');
+  String get insurancePagePlanTitleDesc =>
+      _t('insurancePagePlanTitleDesc');
+  String get insurancePagePlanEarthquakeName =>
+      _t('insurancePagePlanEarthquakeName');
+  String get insurancePagePlanEarthquakeDesc =>
+      _t('insurancePagePlanEarthquakeDesc');
+  String get insurancePageQuoteOnRequest => _t('insurancePageQuoteOnRequest');
+  String get insurancePageBenefitsTitle => _t('insurancePageBenefitsTitle');
+  String get insurancePageBenefit1 => _t('insurancePageBenefit1');
+  String get insurancePageBenefit2 => _t('insurancePageBenefit2');
+  String get insurancePageBenefit3 => _t('insurancePageBenefit3');
+  String get insurancePageBenefit4 => _t('insurancePageBenefit4');
+  String get insurancePageBenefit5 => _t('insurancePageBenefit5');
+  String get insurancePageNeedHelp => _t('insurancePageNeedHelp');
+  String get insurancePageAdvisorHint => _t('insurancePageAdvisorHint');
+  String get insurancePageContactAdvisor =>
+      _t('insurancePageContactAdvisor');
+
+  // NACH / e-mandate page (common/nach_mandate_page.dart)
+  String get nachTitle => _t('nachTitle');
+  String get nachSubtitle => _t('nachSubtitle');
+  String get nachSetupProcess => _t('nachSetupProcess');
+  String get nachMajorBanks => _t('nachMajorBanks');
+  String get nachYourMandates => _t('nachYourMandates');
+  String get nachStep1Title => _t('nachStep1Title');
+  String get nachStep1Desc => _t('nachStep1Desc');
+  String get nachStep2Title => _t('nachStep2Title');
+  String get nachStep2Desc => _t('nachStep2Desc');
+  String get nachStep3Title => _t('nachStep3Title');
+  String get nachStep3Desc => _t('nachStep3Desc');
+  String get nachStep4Desc => _t('nachStep4Desc');
+  String get nachLoadError => _t('nachLoadError');
+  String get nachLoadErrorRetry => _t('nachLoadErrorRetry');
+  String get nachBookingsLoadError => _t('nachBookingsLoadError');
+  String get nachNoEligibleBooking => _t('nachNoEligibleBooking');
+  String get nachCallAction => _t('nachCallAction');
+  String get nachRegisterTitle => _t('nachRegisterTitle');
+  String get nachBookingLabel => _t('nachBookingLabel');
+  String nachBookingFallback(String id) =>
+      _t('nachBookingFallback').replaceFirst('{n}', id);
+  String get nachBankNameRequired => _t('nachBankNameRequired');
+  String get nachAccountNumberRequired => _t('nachAccountNumberRequired');
+  String get nachIfscRequired => _t('nachIfscRequired');
+  String get nachHolderRequired => _t('nachHolderRequired');
+  String get nachAmountRequired => _t('nachAmountRequired');
+  String get nachActivationNote => _t('nachActivationNote');
+  String get nachFieldsRequired => _t('nachFieldsRequired');
+  String get nachRegisterFailed => _t('nachRegisterFailed');
+  String nachRegisterError(String e) =>
+      _t('nachRegisterError').replaceFirst('{e}', e);
+  String get nachRegisterAction => _t('nachRegisterAction');
+  String get nachRegisteredSnack => _t('nachRegisteredSnack');
+  String get nachNoMandatesYet => _t('nachNoMandatesYet');
+  String get nachRegisterAnother => _t('nachRegisterAnother');
+  String get nachAutoEmiHint => _t('nachAutoEmiHint');
+  String get nachSetUpAutoPay => _t('nachSetUpAutoPay');
+  String get nachStatusActive => _t('nachStatusActive');
+  String get nachStatusCancelled => _t('nachStatusCancelled');
+  String get nachStatusCompleted => _t('nachStatusCompleted');
+  String get nachStatusPendingBank => _t('nachStatusPendingBank');
+  String get nachCardActivationNote => _t('nachCardActivationNote');
+  String get nachMonthlyFallback => _t('nachMonthlyFallback');
+  String get nachRegulatedTitle => _t('nachRegulatedTitle');
+  String get nachRegulatedBody => _t('nachRegulatedBody');
+
+  // Two-factor authentication page (common/two_factor_page.dart)
+  String get twoFactorTitle => _t('twoFactorTitle');
+  String get twoFactorEnter6Digit => _t('twoFactorEnter6Digit');
+  String get twoFactorDisableTitle => _t('twoFactorDisableTitle');
+  String get twoFactorDisableBody => _t('twoFactorDisableBody');
+  String get twoFactorDisableAction => _t('twoFactorDisableAction');
+  String get twoFactorDisabledSnack => _t('twoFactorDisabledSnack');
+  String get twoFactorNoBackupCodes => _t('twoFactorNoBackupCodes');
+  String get twoFactorBackupCodesTitle => _t('twoFactorBackupCodesTitle');
+  String get twoFactorBackupCodesNote => _t('twoFactorBackupCodesNote');
+  String get twoFactorOnBanner => _t('twoFactorOnBanner');
+  String get twoFactorOffBanner => _t('twoFactorOffBanner');
+  String get twoFactorSetup => _t('twoFactorSetup');
+  String get twoFactorSetupHint => _t('twoFactorSetupHint');
+  String get twoFactorSecretKey => _t('twoFactorSecretKey');
+  String get twoFactorOtpAuthCopied => _t('twoFactorOtpAuthCopied');
+  String get twoFactorCopyOtpAuth => _t('twoFactorCopyOtpAuth');
+  String get twoFactorCodeDisableLabel => _t('twoFactorCodeDisableLabel');
+  String get twoFactorCodeLabel => _t('twoFactorCodeLabel');
+  String get twoFactorEnableAction => _t('twoFactorEnableAction');
+  String get twoFactorViewBackupCodes => _t('twoFactorViewBackupCodes');
+  String get twoFactorDisableButton => _t('twoFactorDisableButton');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -6999,6 +7159,178 @@ class AppLocalizations {
       'testimonialEmptyHint': 'Try a different filter',
       'testimonialAnonymousName': 'Anonymous',
       'testimonialShareStars': '{n}/5 stars',
+      // Agreements & e-sign page
+      'agreementsPageTitle': 'Agreements & E-Sign',
+      'agreementsPageSubtitle':
+          'View, sign, and manage all your property agreements digitally',
+      'agreementsPageYourAgreements': 'Your Agreements',
+      'agreementsPageEmpty':
+          'No agreements issued yet. Documents issued to you will appear here.',
+      'agreementsPageHowESignWorks': 'How E-Sign Works',
+      'agreementsPageStatusDraft': 'Draft',
+      'agreementsPageStatusPending': 'Pending',
+      'agreementsPageESignUnavailable':
+          'E-sign is available for issued documents',
+      'agreementsPageESignNow': 'E-Sign Now',
+      'agreementsPageViewDocumentHint':
+          'View the full document in the Legal Documents section.',
+      'agreementsPageOpenLegalDocs': 'Open Legal Documents',
+      'agreementsPageSignDocumentsOnline': 'Sign Documents Online →',
+      'agreementsPageFaqTitle': 'Frequently Asked Questions',
+      'agreementsPageStep1': 'Review the agreement document carefully',
+      'agreementsPageStep2': 'Authenticate via Aadhaar OTP or mobile OTP',
+      'agreementsPageStep3': 'Apply your digital signature',
+      'agreementsPageStep4':
+          'Receive signed copy via email & document locker',
+      'agreementsPageFaq1Q': 'What is E-Sign?',
+      'agreementsPageFaq1A':
+          'E-Sign is a legally valid digital signature under the IT Act, 2000. It uses Aadhaar-based authentication to sign documents electronically.',
+      'agreementsPageFaq2Q': 'Is E-Sign legally binding?',
+      'agreementsPageFaq2A':
+          'Yes, E-Sign documents are legally valid and enforceable in Indian courts under the Information Technology Act.',
+      'agreementsPageFaq3Q': 'How long does it take?',
+      'agreementsPageFaq3A':
+          'The entire E-Sign process takes less than 5 minutes once you review the document.',
+      'agreementsPageFaq4Q': 'Can I download signed agreements?',
+      'agreementsPageFaq4A':
+          'Yes, all signed agreements are available for download from the document locker section.',
+      // Bank accounts page
+      'bankAccountsTitle': 'Bank Accounts',
+      'bankAccountsAddAccount': 'Add account',
+      'bankAccountsLoadError': 'Bank accounts load nahi hue',
+      'bankAccountsSaved': 'Bank account saved',
+      'bankAccountsSaveFailed': 'Save nahi hua',
+      'bankAccountsDeleteTitle': 'Bank account hatayein?',
+      'bankAccountsDeleteBody': '{bank} {masked} delete ho jayega.',
+      'nahiLabel': 'Nahi',
+      'bankAccountsDeleteAction': 'Delete',
+      'bankAccountsDeleteFailed': 'Delete nahi hua',
+      'bankAccountsEmpty':
+          'Koi bank account nahi hai.\nPayout ke liye ek account add karein.',
+      'bankAccountsPayoutNote':
+          'Payout ke liye use hone wale accounts (account number masked).',
+      'bankAccountsFallbackName': 'Bank account',
+      'bankAccountsDefaultBadge': 'DEFAULT',
+      'bankAccountsDeleteTooltip': 'Delete account',
+      'bankAccountsNewSheetTitle': 'Naya Bank Account',
+      'bankAccountsHolderLabel': 'Account holder name',
+      'bankAccountsNumberLabel': 'Account number',
+      'bankAccountsDigitsRange': '6-50 digits',
+      'bankAccountsIfscLabel': 'IFSC code',
+      'bankAccountsIfscInvalid': 'Valid IFSC (e.g. SBIN0001234)',
+      'bankAccountsBankNameOptional': 'Bank name (optional)',
+      'bankAccountsSaveAction': 'Save account',
+      // Insurance page
+      'insurancePageTitle': 'Property Insurance',
+      'insurancePageSubtitle':
+          'Protect your property investment with comprehensive insurance plans',
+      'insurancePagePlansTitle': 'Insurance Plans',
+      'insurancePagePlanShieldName': 'Property Shield',
+      'insurancePagePlanShieldDesc':
+          'Comprehensive coverage for your property against fire, theft, and natural disasters.',
+      'insurancePagePlanConstructionName': 'Construction Guard',
+      'insurancePagePlanConstructionDesc':
+          'Coverage during construction phase including material theft and structural damage.',
+      'insurancePagePlanTitleName': 'Title Protect',
+      'insurancePagePlanTitleDesc':
+          'Legal title insurance protecting your ownership rights against disputes.',
+      'insurancePagePlanEarthquakeName': 'Earthquake Cover',
+      'insurancePagePlanEarthquakeDesc':
+          'Specialized coverage for earthquake and seismic event damage.',
+      'insurancePageQuoteOnRequest': 'Quote on request',
+      'insurancePageBenefitsTitle': 'Benefits',
+      'insurancePageBenefit1':
+          'Coverage options for structural damage — limits vary by insurer policy',
+      'insurancePageBenefit2':
+          'Claim assistance from our team during office hours',
+      'insurancePageBenefit3':
+          'Add-on covers may be available — terms confirmed at quote',
+      'insurancePageBenefit4': 'Transfer terms depend on insurer policy',
+      'insurancePageBenefit5': 'Add-on covers for natural disasters',
+      'insurancePageNeedHelp': 'Need Help Choosing?',
+      'insurancePageAdvisorHint':
+          'Our insurance advisors can help you pick the right plan.',
+      'insurancePageContactAdvisor': 'Contact Advisor',
+      // NACH / e-mandate page
+      'nachTitle': 'NACH / e-Mandate',
+      'nachSubtitle':
+          'Set up automatic EMI payments directly from your bank account',
+      'nachSetupProcess': 'Setup Process',
+      'nachMajorBanks': 'Major Banks',
+      'nachYourMandates': 'Your Mandates',
+      'nachStep1Title': 'Select Bank',
+      'nachStep1Desc': 'Pick your bank below, or type it in the form.',
+      'nachStep2Title': 'Fill Details',
+      'nachStep2Desc':
+          'Provide your account number, IFSC and monthly amount.',
+      'nachStep3Title': 'Verify & Submit',
+      'nachStep3Desc':
+          'We verify your details; your bank may ask for e-sign / Aadhaar OTP.',
+      'nachStep4Desc':
+          'Your mandate becomes active after bank approval, usually within 2-3 working days.',
+      'nachLoadError': 'Could not load mandates',
+      'nachLoadErrorRetry':
+          'Could not load mandates. Pull the page down / reopen to retry.',
+      'nachBookingsLoadError': 'Could not load your bookings',
+      'nachNoEligibleBooking':
+          'No eligible booking found. NACH can be set up once you have a booking with us — call us to start.',
+      'nachCallAction': 'CALL',
+      'nachRegisterTitle': 'Register NACH Mandate',
+      'nachBookingLabel': 'Booking',
+      'nachBookingFallback': 'Booking #{n}',
+      'nachBankNameRequired': 'Bank name *',
+      'nachAccountNumberRequired': 'Account number * (9-18 digits)',
+      'nachIfscRequired': 'IFSC code *',
+      'nachHolderRequired': 'Account holder name *',
+      'nachAmountRequired': 'Monthly mandate amount (₹) *',
+      'nachActivationNote':
+          'Your mandate activates after bank confirmation (usually 2-3 working days). No debit happens before that.',
+      'nachFieldsRequired': 'Booking, bank, holder and amount are required',
+      'nachRegisterFailed': 'Could not register mandate',
+      'nachRegisterError': 'Could not register: {e}',
+      'nachRegisterAction': 'Register',
+      'nachRegisteredSnack':
+          'Mandate registered. It will be activated after your bank confirms (usually 2-3 working days).',
+      'nachNoMandatesYet': 'No Mandates Yet',
+      'nachRegisterAnother': 'Register Another Mandate',
+      'nachAutoEmiHint': 'Automatic EMI collection from your bank account',
+      'nachSetUpAutoPay': 'Set Up Auto-Pay',
+      'nachStatusActive': 'ACTIVE',
+      'nachStatusCancelled': 'CANCELLED',
+      'nachStatusCompleted': 'COMPLETED',
+      'nachStatusPendingBank': 'PENDING BANK CONFIRMATION',
+      'nachCardActivationNote':
+          'Registered — activates after bank confirmation (usually 2-3 working days). No debit before that.',
+      'nachMonthlyFallback': 'monthly',
+      'nachRegulatedTitle': 'Regulated System',
+      'nachRegulatedBody':
+          'NACH is operated by NPCI under RBI oversight. Setup is completed with our team.',
+      // Two-factor authentication page
+      'twoFactorTitle': 'Two-Factor Authentication',
+      'twoFactorEnter6Digit': '6-digit code daalein',
+      'twoFactorDisableTitle': '2FA disable karein?',
+      'twoFactorDisableBody': 'Account ki extra security hat jayegi.',
+      'twoFactorDisableAction': 'Disable',
+      'twoFactorDisabledSnack': '2FA disabled',
+      'twoFactorNoBackupCodes': 'Koi backup code nahi mila',
+      'twoFactorBackupCodesTitle': 'Backup codes',
+      'twoFactorBackupCodesNote':
+          'Inhe safe jagah save karein - authenticator kho jaye to yehi kaam aayenge. Har code ek hi baar chalta hai.',
+      'twoFactorOnBanner':
+          '2FA ON hai - login par authenticator code lagega.',
+      'twoFactorOffBanner':
+          '2FA OFF hai - account sirf password se protected hai.',
+      'twoFactorSetup': 'Setup',
+      'twoFactorSetupHint':
+          'Apne authenticator app (Google Authenticator, Authy...) me ye key add karein (ya otpauth link paste karein), phir app ka 6-digit code daalein.',
+      'twoFactorSecretKey': 'Secret key',
+      'twoFactorOtpAuthCopied': 'otpauth link copy ho gaya',
+      'twoFactorCopyOtpAuth': 'Copy otpauth link',
+      'twoFactorCodeDisableLabel': 'Authenticator code (disable ke liye)',
+      'twoFactorCodeLabel': 'Authenticator code (6 digits)',
+      'twoFactorEnableAction': 'Enable 2FA',
+      'twoFactorViewBackupCodes': 'Backup codes dekhein',
+      'twoFactorDisableButton': 'Disable 2FA',
     },
     'hi': {
       'navHome': 'होम',
@@ -10134,6 +10466,176 @@ class AppLocalizations {
       'testimonialEmptyHint': 'कोई दूसरा फ़िल्टर आज़माएँ',
       'testimonialAnonymousName': 'गुमनाम',
       'testimonialShareStars': '{n}/5 स्टार',
+      // Agreements & e-sign page
+      'agreementsPageTitle': 'एग्रीमेंट और ई-साइन',
+      'agreementsPageSubtitle':
+          'अपने सभी प्रॉपर्टी एग्रीमेंट डिजिटल रूप से देखें, साइन करें और मैनेज करें',
+      'agreementsPageYourAgreements': 'आपके एग्रीमेंट',
+      'agreementsPageEmpty':
+          'अभी कोई एग्रीमेंट जारी नहीं हुआ है। आपको जारी किए गए दस्तावेज़ यहाँ दिखेंगे।',
+      'agreementsPageHowESignWorks': 'ई-साइन कैसे काम करता है',
+      'agreementsPageStatusDraft': 'ड्राफ़्ट',
+      'agreementsPageStatusPending': 'लंबित',
+      'agreementsPageESignUnavailable':
+          'ई-साइन सिर्फ जारी किए गए दस्तावेज़ों के लिए उपलब्ध है',
+      'agreementsPageESignNow': 'अभी ई-साइन करें',
+      'agreementsPageViewDocumentHint':
+          'पूरा दस्तावेज़ लीगल डॉक्यूमेंट्स सेक्शन में देखें।',
+      'agreementsPageOpenLegalDocs': 'लीगल डॉक्यूमेंट्स खोलें',
+      'agreementsPageSignDocumentsOnline': 'दस्तावेज़ ऑनलाइन साइन करें →',
+      'agreementsPageFaqTitle': 'अक्सर पूछे जाने वाले सवाल',
+      'agreementsPageStep1': 'एग्रीमेंट दस्तावेज़ ध्यान से पढ़ें',
+      'agreementsPageStep2': 'आधार OTP या मोबाइल OTP से वेरिफ़ाई करें',
+      'agreementsPageStep3': 'अपना डिजिटल साइन लगाएँ',
+      'agreementsPageStep4':
+          'साइन की हुई कॉपी ईमेल और डॉक्यूमेंट लॉकर में पाएँ',
+      'agreementsPageFaq1Q': 'ई-साइन क्या है?',
+      'agreementsPageFaq1A':
+          'ई-साइन IT Act, 2000 के तहत कानूनी रूप से मान्य डिजिटल साइन है। यह दस्तावेज़ों को इलेक्ट्रॉनिक रूप से साइन करने के लिए आधार-आधारित वेरिफिकेशन का उपयोग करता है।',
+      'agreementsPageFaq2Q': 'क्या ई-साइन कानूनी रूप से मान्य है?',
+      'agreementsPageFaq2A':
+          'हाँ, Information Technology Act के तहत ई-साइन दस्तावेज़ भारतीय अदालतों में कानूनी रूप से मान्य और लागू करने योग्य हैं।',
+      'agreementsPageFaq3Q': 'इसमें कितना समय लगता है?',
+      'agreementsPageFaq3A':
+          'दस्तावेज़ पढ़ने के बाद पूरी ई-साइन प्रक्रिया में 5 मिनट से कम समय लगता है।',
+      'agreementsPageFaq4Q':
+          'क्या मैं साइन किए हुए एग्रीमेंट डाउनलोड कर सकता हूँ?',
+      'agreementsPageFaq4A':
+          'हाँ, सभी साइन किए एग्रीमेंट डॉक्यूमेंट लॉकर सेक्शन से डाउनलोड किए जा सकते हैं।',
+      // Bank accounts page
+      'bankAccountsTitle': 'बैंक खाते',
+      'bankAccountsAddAccount': 'खाता जोड़ें',
+      'bankAccountsLoadError': 'बैंक खाते लोड नहीं हुए',
+      'bankAccountsSaved': 'बैंक खाता सेव हो गया',
+      'bankAccountsSaveFailed': 'सेव नहीं हुआ',
+      'bankAccountsDeleteTitle': 'बैंक खाता हटाएँ?',
+      'bankAccountsDeleteBody': '{bank} {masked} हट जाएगा।',
+      'nahiLabel': 'नहीं',
+      'bankAccountsDeleteAction': 'हटाएँ',
+      'bankAccountsDeleteFailed': 'हटाया नहीं जा सका',
+      'bankAccountsEmpty':
+          'कोई बैंक खाता नहीं है।\nपेआउट के लिए एक खाता जोड़ें।',
+      'bankAccountsPayoutNote':
+          'पेआउट के लिए इस्तेमाल होने वाले खाते (खाता संख्या छिपी हुई)।',
+      'bankAccountsFallbackName': 'बैंक खाता',
+      'bankAccountsDefaultBadge': 'डिफ़ॉल्ट',
+      'bankAccountsDeleteTooltip': 'खाता हटाएँ',
+      'bankAccountsNewSheetTitle': 'नया बैंक खाता',
+      'bankAccountsHolderLabel': 'खाताधारक का नाम',
+      'bankAccountsNumberLabel': 'खाता संख्या',
+      'bankAccountsDigitsRange': '6-50 अंक',
+      'bankAccountsIfscLabel': 'IFSC कोड',
+      'bankAccountsIfscInvalid': 'मान्य IFSC डालें (जैसे SBIN0001234)',
+      'bankAccountsBankNameOptional': 'बैंक का नाम (वैकल्पिक)',
+      'bankAccountsSaveAction': 'खाता सेव करें',
+      // Insurance page
+      'insurancePageTitle': 'प्रॉपर्टी बीमा',
+      'insurancePageSubtitle':
+          'व्यापक बीमा प्लान से अपनी प्रॉपर्टी के निवेश को सुरक्षित रखें',
+      'insurancePagePlansTitle': 'बीमा प्लान',
+      'insurancePagePlanShieldName': 'Property Shield',
+      'insurancePagePlanShieldDesc':
+          'आग, चोरी और प्राकृतिक आपदाओं से आपकी प्रॉपर्टी के लिए व्यापक कवरेज।',
+      'insurancePagePlanConstructionName': 'Construction Guard',
+      'insurancePagePlanConstructionDesc':
+          'निर्माण के दौरान कवरेज - मटेरियल चोरी और ढाँचे के नुकसान सहित।',
+      'insurancePagePlanTitleName': 'Title Protect',
+      'insurancePagePlanTitleDesc':
+          'विवादों से आपके मालिकाना अधिकारों की रक्षा करने वाला कानूनी टाइटल इंश्योरेंस।',
+      'insurancePagePlanEarthquakeName': 'Earthquake Cover',
+      'insurancePagePlanEarthquakeDesc':
+          'भूकंप और भूकंपीय घटनाओं से होने वाले नुकसान के लिए विशेष कवरेज।',
+      'insurancePageQuoteOnRequest': 'कोटेशन अनुरोध पर',
+      'insurancePageBenefitsTitle': 'फ़ायदे',
+      'insurancePageBenefit1':
+          'ढाँचे के नुकसान के लिए कवरेज विकल्प — सीमाएँ बीमाकर्ता की पॉलिसी पर निर्भर हैं',
+      'insurancePageBenefit2': 'ऑफ़िस समय में हमारी टीम से क्लेम सहायता',
+      'insurancePageBenefit3':
+          'एड-ऑन कवर उपलब्ध हो सकते हैं — शर्तें कोटेशन पर तय होंगी',
+      'insurancePageBenefit4':
+          'ट्रांसफर की शर्तें बीमाकर्ता की पॉलिसी पर निर्भर हैं',
+      'insurancePageBenefit5': 'प्राकृतिक आपदाओं के लिए एड-ऑन कवर',
+      'insurancePageNeedHelp': 'चुनने में मदद चाहिए?',
+      'insurancePageAdvisorHint':
+          'हमारे बीमा सलाहकार सही प्लान चुनने में मदद कर सकते हैं।',
+      'insurancePageContactAdvisor': 'सलाहकार से संपर्क करें',
+      // NACH / e-mandate page
+      'nachTitle': 'NACH / ई-मैंडेट',
+      'nachSubtitle':
+          'अपने बैंक खाते से सीधे EMI का ऑटोमैटिक भुगतान सेट करें',
+      'nachSetupProcess': 'सेटअप प्रक्रिया',
+      'nachMajorBanks': 'प्रमुख बैंक',
+      'nachYourMandates': 'आपके मैंडेट',
+      'nachStep1Title': 'बैंक चुनें',
+      'nachStep1Desc': 'नीचे अपना बैंक चुनें, या फ़ॉर्म में लिखें।',
+      'nachStep2Title': 'जानकारी भरें',
+      'nachStep2Desc': 'अपनी खाता संख्या, IFSC और मासिक राशि दें।',
+      'nachStep3Title': 'वेरिफ़ाई और जमा करें',
+      'nachStep3Desc':
+          'हम आपकी जानकारी वेरिफ़ाई करते हैं; आपका बैंक ई-साइन / आधार OTP मांग सकता है।',
+      'nachStep4Desc':
+          'बैंक की मंज़ूरी के बाद आपका मैंडेट सक्रिय हो जाता है, आमतौर पर 2-3 कार्यदिवस में।',
+      'nachLoadError': 'मैंडेट लोड नहीं हो सके',
+      'nachLoadErrorRetry':
+          'मैंडेट लोड नहीं हो सके। पेज नीचे खींचें / दोबारा खोलकर कोशिश करें।',
+      'nachBookingsLoadError': 'आपकी बुकिंग लोड नहीं हो सकीं',
+      'nachNoEligibleBooking':
+          'कोई योग्य बुकिंग नहीं मिली। हमारे साथ बुकिंग होने पर NACH सेट हो सकता है — शुरू करने के लिए हमें कॉल करें।',
+      'nachCallAction': 'कॉल',
+      'nachRegisterTitle': 'NACH मैंडेट रजिस्टर करें',
+      'nachBookingLabel': 'बुकिंग',
+      'nachBookingFallback': 'बुकिंग #{n}',
+      'nachBankNameRequired': 'बैंक का नाम *',
+      'nachAccountNumberRequired': 'खाता संख्या * (9-18 अंक)',
+      'nachIfscRequired': 'IFSC कोड *',
+      'nachHolderRequired': 'खाताधारक का नाम *',
+      'nachAmountRequired': 'मासिक मैंडेट राशि (₹) *',
+      'nachActivationNote':
+          'बैंक की पुष्टि के बाद आपका मैंडेट सक्रिय होता है (आमतौर पर 2-3 कार्यदिवस)। उससे पहले कोई डेबिट नहीं होता।',
+      'nachFieldsRequired': 'बुकिंग, बैंक, खाताधारक और राशि ज़रूरी हैं',
+      'nachRegisterFailed': 'मैंडेट रजिस्टर नहीं हो सका',
+      'nachRegisterError': 'रजिस्टर नहीं हो सका: {e}',
+      'nachRegisterAction': 'रजिस्टर करें',
+      'nachRegisteredSnack':
+          'मैंडेट रजिस्टर हो गया। बैंक की पुष्टि के बाद (आमतौर पर 2-3 कार्यदिवस) यह सक्रिय हो जाएगा।',
+      'nachNoMandatesYet': 'अभी कोई मैंडेट नहीं',
+      'nachRegisterAnother': 'एक और मैंडेट रजिस्टर करें',
+      'nachAutoEmiHint': 'आपके बैंक खाते से अपने-आप EMI कलेक्शन',
+      'nachSetUpAutoPay': 'ऑटो-पे सेट करें',
+      'nachStatusActive': 'सक्रिय',
+      'nachStatusCancelled': 'रद्द',
+      'nachStatusCompleted': 'पूर्ण',
+      'nachStatusPendingBank': 'बैंक पुष्टि बाकी',
+      'nachCardActivationNote':
+          'रजिस्टर हो गया — बैंक की पुष्टि के बाद सक्रिय होगा (आमतौर पर 2-3 कार्यदिवस)। उससे पहले कोई डेबिट नहीं।',
+      'nachMonthlyFallback': 'मासिक',
+      'nachRegulatedTitle': 'नियंत्रित प्रणाली',
+      'nachRegulatedBody':
+          'NACH को NPCI, RBI की निगरानी में चलाता है। सेटअप हमारी टीम के साथ पूरा होता है।',
+      // Two-factor authentication page
+      'twoFactorTitle': 'टू-फैक्टर ऑथेंटिकेशन',
+      'twoFactorEnter6Digit': '6 अंकों का कोड डालें',
+      'twoFactorDisableTitle': '2FA बंद करें?',
+      'twoFactorDisableBody': 'अकाउंट की अतिरिक्त सुरक्षा हट जाएगी।',
+      'twoFactorDisableAction': 'बंद करें',
+      'twoFactorDisabledSnack': '2FA बंद हो गया',
+      'twoFactorNoBackupCodes': 'कोई बैकअप कोड नहीं मिला',
+      'twoFactorBackupCodesTitle': 'बैकअप कोड',
+      'twoFactorBackupCodesNote':
+          'इन्हें सुरक्षित जगह सेव करें - ऑथेंटिकेटर खो जाए तो यही काम आएंगे। हर कोड एक ही बार चलता है।',
+      'twoFactorOnBanner': '2FA चालू है - लॉगिन पर ऑथेंटिकेटर कोड लगेगा।',
+      'twoFactorOffBanner': '2FA बंद है - अकाउंट सिर्फ पासवर्ड से सुरक्षित है।',
+      'twoFactorSetup': 'सेटअप',
+      'twoFactorSetupHint':
+          'अपने ऑथेंटिकेटर ऐप (Google Authenticator, Authy...) में यह की जोड़ें (या otpauth लिंक पेस्ट करें), फिर ऐप का 6 अंकों का कोड डालें।',
+      'twoFactorSecretKey': 'सीक्रेट की',
+      'twoFactorOtpAuthCopied': 'otpauth लिंक कॉपी हो गया',
+      'twoFactorCopyOtpAuth': 'otpauth लिंक कॉपी करें',
+      'twoFactorCodeDisableLabel': 'ऑथेंटिकेटर कोड (बंद करने के लिए)',
+      'twoFactorCodeLabel': 'ऑथेंटिकेटर कोड (6 अंक)',
+      'twoFactorEnableAction': '2FA चालू करें',
+      'twoFactorViewBackupCodes': 'बैकअप कोड देखें',
+      'twoFactorDisableButton': '2FA बंद करें',
     },
   };
 }

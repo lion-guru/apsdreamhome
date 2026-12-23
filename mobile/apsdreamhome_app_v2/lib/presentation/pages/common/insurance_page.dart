@@ -2,41 +2,43 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
 class InsurancePage extends StatelessWidget {
   const InsurancePage({super.key});
 
-  static const _insurancePlans = [
+  List<_InsurancePlan> _insurancePlansFor(AppLocalizations l10n) => [
     _InsurancePlan(
-      'Property Shield',
-      'Comprehensive coverage for your property against fire, theft, and natural disasters.',
+      l10n.insurancePagePlanShieldName,
+      l10n.insurancePagePlanShieldDesc,
       Icons.shield_rounded,
-      Color(0xFF4CAF50),
+      const Color(0xFF4CAF50),
     ),
     _InsurancePlan(
-      'Construction Guard',
-      'Coverage during construction phase including material theft and structural damage.',
+      l10n.insurancePagePlanConstructionName,
+      l10n.insurancePagePlanConstructionDesc,
       Icons.construction_rounded,
-      Color(0xFFFF9800),
+      const Color(0xFFFF9800),
     ),
     _InsurancePlan(
-      'Title Protect',
-      'Legal title insurance protecting your ownership rights against disputes.',
+      l10n.insurancePagePlanTitleName,
+      l10n.insurancePagePlanTitleDesc,
       Icons.description_rounded,
-      Color(0xFF2196F3),
+      const Color(0xFF2196F3),
     ),
     _InsurancePlan(
-      'Earthquake Cover',
-      'Specialized coverage for earthquake and seismic event damage.',
+      l10n.insurancePagePlanEarthquakeName,
+      l10n.insurancePagePlanEarthquakeDesc,
       Icons.landslide_rounded,
-      Color(0xFF9C27B0),
+      const Color(0xFF9C27B0),
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: MeshGradientBackground(
         child: SafeArea(
@@ -47,18 +49,18 @@ class InsurancePage extends StatelessWidget {
               children: [
                 _buildHeader(context),
                 const SizedBox(height: 24),
-                _buildSectionTitle('Insurance Plans'),
+                _buildSectionTitle(l10n.insurancePagePlansTitle),
                 const SizedBox(height: 16),
-                ..._insurancePlans.map(
+                ..._insurancePlansFor(l10n).map(
                   (p) => Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: _buildPlanCard(context, p),
                   ),
                 ),
                 const SizedBox(height: 24),
-                _buildSectionTitle('Benefits'),
+                _buildSectionTitle(l10n.insurancePageBenefitsTitle),
                 const SizedBox(height: 12),
-                ..._benefits.map(
+                ..._benefitsFor(l10n).map(
                   (b) => Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: _buildBenefitRow(b),
@@ -76,12 +78,13 @@ class InsurancePage extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         Align(
           alignment: Alignment.centerLeft,
           child: Tooltip(
-            message: 'Back',
+            message: l10n.back,
             child: GestureDetector(
               onTap: () => context.pop(),
               child: Container(
@@ -133,7 +136,7 @@ class InsurancePage extends StatelessWidget {
             colors: [AppTheme.primaryColor, Color(0xFF4CAF50)],
           ).createShader(bounds),
           child: Text(
-            'Property Insurance',
+            l10n.insurancePageTitle,
             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w800,
@@ -142,7 +145,7 @@ class InsurancePage extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Protect your property investment with comprehensive insurance plans',
+          l10n.insurancePageSubtitle,
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
@@ -163,6 +166,7 @@ class InsurancePage extends StatelessWidget {
   }
 
   Widget _buildPlanCard(BuildContext context, _InsurancePlan plan) {
+    final l10n = AppLocalizations.of(context);
     return GlassCard(
       padding: const EdgeInsets.all(16),
       opacity: 0.1,
@@ -195,9 +199,9 @@ class InsurancePage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    const Text(
-                      'Quote on request',
-                      style: TextStyle(
+                    Text(
+                      l10n.insurancePageQuoteOnRequest,
+                      style: const TextStyle(
                         color: AppTheme.accentColor,
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
@@ -248,9 +252,9 @@ class InsurancePage extends StatelessWidget {
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: const Text(
-                            'Close',
-                            style: TextStyle(color: Colors.white54),
+                          child: Text(
+                            l10n.closeAction,
+                            style: const TextStyle(color: Colors.white54),
                           ),
                         ),
                       ],
@@ -264,9 +268,9 @@ class InsurancePage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                child: const Text(
-                  'View Details',
-                  style: TextStyle(
+                child: Text(
+                  l10n.viewDetails,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
@@ -304,6 +308,7 @@ class InsurancePage extends StatelessWidget {
   }
 
   Widget _buildCTASection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GlassCard(
       padding: const EdgeInsets.all(24),
       opacity: 0.15,
@@ -316,18 +321,18 @@ class InsurancePage extends StatelessWidget {
             size: 40,
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Need Help Choosing?',
-            style: TextStyle(
+          Text(
+            l10n.insurancePageNeedHelp,
+            style: const TextStyle(
               color: AppTheme.primaryColor,
               fontWeight: FontWeight.w700,
               fontSize: 18,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Our insurance advisors can help you pick the right plan.',
-            style: TextStyle(
+          Text(
+            l10n.insurancePageAdvisorHint,
+            style: const TextStyle(
               color: AppTheme.textSecondaryLight,
               fontSize: 13,
             ),
@@ -370,9 +375,9 @@ class InsurancePage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text(
-                  'Contact Advisor',
-                  style: TextStyle(
+                child: Text(
+                  l10n.insurancePageContactAdvisor,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
@@ -400,23 +405,23 @@ class _InsurancePlan {
   );
 }
 
-final _benefits = [
-  const _BenefitData(
+List<_BenefitData> _benefitsFor(AppLocalizations l10n) => [
+  _BenefitData(
     Icons.check_circle_rounded,
-    'Coverage options for structural damage — limits vary by insurer policy',
+    l10n.insurancePageBenefit1,
   ),
-  const _BenefitData(
+  _BenefitData(
     Icons.check_circle_rounded,
-    'Claim assistance from our team during office hours',
+    l10n.insurancePageBenefit2,
   ),
-  const _BenefitData(
+  _BenefitData(
     Icons.check_circle_rounded,
-    'Add-on covers may be available — terms confirmed at quote',
+    l10n.insurancePageBenefit3,
   ),
-  const _BenefitData(Icons.check_circle_rounded, 'Transfer terms depend on insurer policy'),
-  const _BenefitData(
+  _BenefitData(Icons.check_circle_rounded, l10n.insurancePageBenefit4),
+  _BenefitData(
     Icons.check_circle_rounded,
-    'Add-on covers for natural disasters',
+    l10n.insurancePageBenefit5,
   ),
 ];
 

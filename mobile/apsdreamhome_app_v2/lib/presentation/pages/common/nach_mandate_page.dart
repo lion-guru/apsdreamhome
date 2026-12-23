@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -22,26 +23,26 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
 
   // In-app registration stores your mandate details; activation still
   // needs bank confirmation (2-3 working days), via our team.
-  static const _steps = [
+  List<_NachStepData> _stepsFor(AppLocalizations l10n) => [
     _NachStepData(
       Icons.account_balance_rounded,
-      'Select Bank',
-      'Pick your bank below, or type it in the form.',
+      l10n.nachStep1Title,
+      l10n.nachStep1Desc,
     ),
     _NachStepData(
       Icons.edit_note_rounded,
-      'Fill Details',
-      'Provide your account number, IFSC and monthly amount.',
+      l10n.nachStep2Title,
+      l10n.nachStep2Desc,
     ),
     _NachStepData(
       Icons.verified_rounded,
-      'Verify & Submit',
-      'We verify your details; your bank may ask for e-sign / Aadhaar OTP.',
+      l10n.nachStep3Title,
+      l10n.nachStep3Desc,
     ),
     _NachStepData(
       Icons.check_circle_rounded,
-      'Active',
-      'Your mandate becomes active after bank approval, usually within 2-3 working days.',
+      l10n.activeLabel,
+      l10n.nachStep4Desc,
     ),
   ];
 
@@ -94,20 +95,22 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
         });
       } else {
         setState(() {
-          _mandatesError = res['error']?.toString() ?? 'Could not load mandates';
+          _mandatesError = res['error']?.toString() ??
+              AppLocalizations.current.nachLoadError;
           _mandatesLoading = false;
         });
       }
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _mandatesError = 'Could not load mandates. Pull the page down / reopen to retry.';
+        _mandatesError = AppLocalizations.current.nachLoadErrorRetry;
         _mandatesLoading = false;
       });
     }
   }
 
   Future<void> _showRegisterDialog() async {
+    final l10n = AppLocalizations.of(context);
     List<Map<String, dynamic>> bookings = [];
     String? loadError;
     try {
@@ -118,19 +121,18 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
             .map((e) => Map<String, dynamic>.from(e as Map))
             .toList();
       } else {
-        loadError = res['error']?.toString() ?? 'Could not load your bookings';
+        loadError = res['error']?.toString() ?? l10n.nachBookingsLoadError;
       }
     } catch (_) {
-      loadError = 'Could not load your bookings';
+      loadError = l10n.nachBookingsLoadError;
     }
     if (!mounted) return;
     if (bookings.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(loadError ??
-              'No eligible booking found. NACH can be set up once you have a booking with us — call us to start.'),
+          content: Text(loadError ?? l10n.nachNoEligibleBooking),
           action: SnackBarAction(
-            label: 'CALL',
+            label: l10n.nachCallAction,
             onPressed: () =>
                 launchUrl(Uri.parse('tel:+91${AppConstants.supportPhone}')),
           ),
@@ -152,20 +154,22 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('Register NACH Mandate'),
+          title: Text(l10n.nachRegisterTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Booking',
-                    style: TextStyle(fontWeight: FontWeight.w600)),
+                Text(l10n.nachBookingLabel,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<int>(
                   initialValue: selectedBookingId,
                   items: bookings.map((b) {
+                    final bookingLabel = b['booking_number'] ??
+                        l10n.nachBookingFallback('${b['id']}');
                     final label =
-                        '${b['booking_number'] ?? 'Booking #${b['id']}'} · ${b['plot_number'] ?? ''} ${b['colony_name'] ?? ''}'
+                        '$bookingLabel · ${b['plot_number'] ?? ''} ${b['colony_name'] ?? ''}'
                             .trim();
                     return DropdownMenuItem<int>(
                       value: parseInt(b['id']),
@@ -178,34 +182,36 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                 ),
                 TextField(
                   controller: bankCtrl,
-                  decoration: const InputDecoration(labelText: 'Bank name *'),
+                  decoration:
+                      InputDecoration(labelText: l10n.nachBankNameRequired),
                 ),
                 TextField(
                   controller: acctCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                      labelText: 'Account number * (9-18 digits)'),
+                  decoration: InputDecoration(
+                      labelText: l10n.nachAccountNumberRequired),
                 ),
                 TextField(
                   controller: ifscCtrl,
                   textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                      labelText: 'IFSC code *', hintText: 'HDFC0001234'),
+                  decoration: InputDecoration(
+                      labelText: l10n.nachIfscRequired,
+                      hintText: 'HDFC0001234'),
                 ),
                 TextField(
                   controller: holderCtrl,
                   decoration:
-                      const InputDecoration(labelText: 'Account holder name *'),
+                      InputDecoration(labelText: l10n.nachHolderRequired),
                 ),
                 TextField(
                   controller: amountCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                      labelText: 'Monthly mandate amount (₹) *'),
+                  decoration:
+                      InputDecoration(labelText: l10n.nachAmountRequired),
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Your mandate activates after bank confirmation (usually 2-3 working days). No debit happens before that.',
+                  l10n.nachActivationNote,
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                 ),
               ],
@@ -214,7 +220,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
           actions: [
             TextButton(
               onPressed: submitting ? null : () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             ElevatedButton(
               onPressed: submitting
@@ -225,8 +231,8 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                           bankCtrl.text.trim().isEmpty ||
                           holderCtrl.text.trim().isEmpty ||
                           amount <= 0) {
-                        ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(
-                          content: Text('Booking, bank, holder and amount are required'),
+                        ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
+                          content: Text(l10n.nachFieldsRequired),
                           backgroundColor: Colors.red,
                         ));
                         return;
@@ -252,7 +258,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                           ScaffoldMessenger.of(ctx).showSnackBar(
                             SnackBar(
                               content: Text(res['error']?.toString() ??
-                                  'Could not register mandate'),
+                                  l10n.nachRegisterFailed),
                               backgroundColor: Colors.red,
                             ),
                           );
@@ -262,7 +268,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                         setDialogState(() => submitting = false);
                         ScaffoldMessenger.of(ctx).showSnackBar(
                           SnackBar(
-                            content: Text('Could not register: $e'),
+                            content: Text(l10n.nachRegisterError('$e')),
                             backgroundColor: Colors.red,
                           ),
                         );
@@ -273,16 +279,15 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Register'),
+                  : Text(l10n.nachRegisterAction),
             ),
           ],
         ),
       ),
     );
     if (done == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text(
-            'Mandate registered. It will be activated after your bank confirms (usually 2-3 working days).'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(l10n.nachRegisteredSnack),
       ));
       _fetchMandates();
     }
@@ -290,6 +295,8 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final steps = _stepsFor(l10n);
     return Scaffold(
       body: MeshGradientBackground(
         child: SafeArea(
@@ -300,21 +307,21 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
               children: [
                 _buildHeader(context),
                 const SizedBox(height: 24),
-                _buildSectionTitle('Setup Process'),
+                _buildSectionTitle(l10n.nachSetupProcess),
                 const SizedBox(height: 16),
                 ...List.generate(
-                  _steps.length,
+                  steps.length,
                   (i) => Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: _buildStepCard(_steps[i], i),
+                    child: _buildStepCard(steps[i], i),
                   ),
                 ),
                 const SizedBox(height: 24),
-                _buildSectionTitle('Major Banks'),
+                _buildSectionTitle(l10n.nachMajorBanks),
                 const SizedBox(height: 12),
                 _buildBankGrid(),
                 const SizedBox(height: 24),
-                _buildSectionTitle('Your Mandates'),
+                _buildSectionTitle(l10n.nachYourMandates),
                 const SizedBox(height: 12),
                 _buildActiveMandates(),
                 const SizedBox(height: 24),
@@ -329,12 +336,13 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         Align(
           alignment: Alignment.centerLeft,
           child: IconButton(
-            tooltip: 'Back',
+            tooltip: l10n.back,
             onPressed: () => context.pop(),
             icon: Container(
               padding: const EdgeInsets.all(8),
@@ -379,7 +387,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
             colors: [AppTheme.primaryColor, Color(0xFF00897B)],
           ).createShader(bounds),
           child: Text(
-            'NACH / e-Mandate',
+            l10n.nachTitle,
             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w800,
@@ -388,7 +396,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Set up automatic EMI payments directly from your bank account',
+          l10n.nachSubtitle,
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
@@ -520,6 +528,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
   }
 
   Widget _buildActiveMandates() {
+    final l10n = AppLocalizations.of(context);
     if (_mandatesLoading) {
       return const GlassCard(
         padding: EdgeInsets.all(24),
@@ -542,7 +551,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
             const SizedBox(height: 10),
             ElevatedButton(
               onPressed: _fetchMandates,
-              child: const Text('Retry'),
+              child: Text(l10n.retry),
             ),
           ],
         ),
@@ -582,18 +591,18 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                       children: [
                         Text(
                           _mandates.isEmpty
-                              ? 'No Mandates Yet'
-                              : 'Register Another Mandate',
+                              ? l10n.nachNoMandatesYet
+                              : l10n.nachRegisterAnother,
                           style: const TextStyle(
                             color: AppTheme.primaryColor,
                             fontWeight: FontWeight.w600,
                             fontSize: 15,
                           ),
                         ),
-                        const Text(
-                          'Automatic EMI collection from your bank account',
-                          style:
-                              TextStyle(color: Color(0xFF9E9E9E), fontSize: 12),
+                        Text(
+                          l10n.nachAutoEmiHint,
+                          style: const TextStyle(
+                              color: Color(0xFF9E9E9E), fontSize: 12),
                         ),
                       ],
                     ),
@@ -620,9 +629,9 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
-                      'Set Up Auto-Pay',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.nachSetUpAutoPay,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w600,
                       ),
@@ -638,6 +647,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
   }
 
   Widget _buildMandateCard(Map<String, dynamic> m) {
+    final l10n = AppLocalizations.of(context);
     final status = (m['status']?.toString() ?? '').toLowerCase();
     final isActive = status == 'active';
     final amount = parseDouble(m['mandate_amount']);
@@ -655,7 +665,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
             children: [
               Expanded(
                 child: Text(
-                  (m['bank_name'] ?? 'Bank').toString(),
+                  (m['bank_name'] ?? l10n.fieldBank).toString(),
                   style: const TextStyle(
                     color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w700,
@@ -673,12 +683,12 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                 ),
                 child: Text(
                   isActive
-                      ? 'ACTIVE'
+                      ? l10n.nachStatusActive
                       : status == 'cancelled'
-                          ? 'CANCELLED'
+                          ? l10n.nachStatusCancelled
                           : status == 'completed'
-                              ? 'COMPLETED'
-                              : 'PENDING BANK CONFIRMATION',
+                              ? l10n.nachStatusCompleted
+                              : l10n.nachStatusPendingBank,
                   style: TextStyle(
                     color: isActive
                         ? const Color(0xFF2E7D32)
@@ -697,7 +707,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
           ),
           const SizedBox(height: 4),
           Text(
-            '₹${amount.toStringAsFixed(0)}/month · ${m['frequency'] ?? 'monthly'}',
+            '₹${amount.toStringAsFixed(0)}/month · ${m['frequency'] ?? l10n.nachMonthlyFallback}',
             style: const TextStyle(color: AppTheme.primaryColor, fontSize: 13),
           ),
           if (plot.isNotEmpty || bookingNo.isNotEmpty) ...[
@@ -709,9 +719,9 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
           ],
           if (!isActive && status != 'cancelled' && status != 'completed') ...[
             const SizedBox(height: 6),
-            const Text(
-              'Registered — activates after bank confirmation (usually 2-3 working days). No debit before that.',
-              style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 11.5),
+            Text(
+              l10n.nachCardActivationNote,
+              style: const TextStyle(color: AppTheme.textSecondaryLight, fontSize: 11.5),
             ),
           ],
         ],
@@ -720,33 +730,34 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
   }
 
   Widget _buildCTASection(BuildContext context) {
-    return const GlassCard(
-      padding: EdgeInsets.all(20),
+    final l10n = AppLocalizations.of(context);
+    return GlassCard(
+      padding: const EdgeInsets.all(20),
       opacity: 0.15,
       blur: 10,
       child: Row(
         children: [
-          Icon(
+          const Icon(
             Icons.security_rounded,
             color: AppTheme.accentColor,
             size: 32,
           ),
-          SizedBox(width: 14),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Regulated System',
-                  style: TextStyle(
+                  l10n.nachRegulatedTitle,
+                  style: const TextStyle(
                     color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                   ),
                 ),
                 Text(
-                  'NACH is operated by NPCI under RBI oversight. Setup is completed with our team.',
-                  style: TextStyle(
+                  l10n.nachRegulatedBody,
+                  style: const TextStyle(
                     color: AppTheme.textSecondaryLight,
                     fontSize: 12,
                   ),

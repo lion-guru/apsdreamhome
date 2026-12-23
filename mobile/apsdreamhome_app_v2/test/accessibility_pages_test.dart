@@ -159,6 +159,8 @@ import 'package:apsdreamhome_app_v2/presentation/pages/common/chat_detail_page.d
 import 'package:apsdreamhome_app_v2/presentation/pages/common/blog_detail_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/career_detail_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/legal_document_detail_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/legal_document_preview_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/welcome_screen_page.dart';
 
 /// Accessibility baseline for representative customer pages.
 /// These guidelines catch unlabeled tap targets and targets smaller than
@@ -729,6 +731,11 @@ void main() {
     ('BlogDetailPage', const BlogDetailPage(slug: 'test-post')),
     ('CareerDetailPage', const CareerDetailPage(jobId: '1')),
     ('LegalDocumentDetailPage', const LegalDocumentDetailPage(documentId: 1)),
+    (
+      'LegalDocumentPreviewPage',
+      const LegalDocumentPreviewPage(documentId: 1),
+    ),
+    ('WelcomeScreenPage', const WelcomeScreenPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();
