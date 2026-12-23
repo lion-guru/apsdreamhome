@@ -171,7 +171,6 @@ class MobileAuthApiController extends BaseController
                 $sponsorId = (int) ($sponsorStmt->fetchColumn() ?: 0) ?: null;
             }
 
-            $pendingApproval = false;
             if (in_array($role, ['associate', 'agent'], true)) {
                 if ($referralParam !== '' && $sponsorId === null) {
                     // A deliberately-entered but wrong code must never be
@@ -195,7 +194,9 @@ class MobileAuthApiController extends BaseController
             $hash = Security::hashPassword($password);
             $cols = "name, email, phone, password, role, status, registration_status, approved_at, created_at, updated_at";
             $vals = "?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()";
-            $uParams = [$name, $email, $phone, $hash, $role, $pendingApproval ? 'inactive' : 'active', $pendingApproval ? 'pending' : 'approved', $pendingApproval ? null : date('Y-m-d H:i:s')];
+            // Owner directive: new mobile signups are active immediately
+            // (associate/agent sponsor is enforced above); no pending state.
+            $uParams = [$name, $email, $phone, $hash, $role, 'active', 'approved', date('Y-m-d H:i:s')];
             $insertExtra = $this->tenantInsertData();
             if (!empty($insertExtra)) { $cols .= ", tenant_id"; $vals .= ", ?"; $uParams[] = $insertExtra['tenant_id']; }
             $stmt = $pdo->prepare("INSERT INTO users ($cols) VALUES ($vals)");
@@ -366,17 +367,6 @@ class MobileAuthApiController extends BaseController
                 }
             } catch (\Throwable $mailError) {
                 error_log('MobileAuth register: welcome email failed: ' . $mailError->getMessage());
-            }
-
-            if ($pendingApproval) {
-                // Defensive fallback only (company root sponsor missing):
-                // inactive pending accounts cannot log in (status gate);
-                // return an explicit pending payload instead of a token.
-                return $this->jsonSuccess([
-                    'pending' => true,
-                    'user_id' => $userId,
-                    'message' => 'Account created! Admin approval pending hai — approve hone par login hoga.',
-                ], 'Registration successful! Admin approval pending hai — approve hone par login hoga.');
             }
 
             $result = $this->apiAuthService->login($email, $password);

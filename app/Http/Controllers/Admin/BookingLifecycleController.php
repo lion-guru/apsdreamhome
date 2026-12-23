@@ -310,30 +310,6 @@ class BookingLifecycleController extends AdminController
         ]);
     }
 
-    /** Sponsor (referrer) of a customer, if any - see BookingController. */
-    private function sponsorIdOfCustomer(int $customerId): ?int
-    {
-        try {
-            $row = $this->db->fetchOne(
-                "SELECT referred_by FROM users WHERE id = ? LIMIT 1",
-                [$customerId]
-            );
-            $sponsor = (int)($row['referred_by'] ?? 0);
-            if ($sponsor > 0) {
-                return $sponsor;
-            }
-            $profile = $this->db->fetchOne(
-                "SELECT sponsor_user_id FROM mlm_profiles WHERE user_id = ? LIMIT 1",
-                [$customerId]
-            );
-            $sponsor = (int)($profile['sponsor_user_id'] ?? 0);
-            return $sponsor > 0 ? $sponsor : null;
-        } catch (\Throwable $e) {
-            error_log('BookingLifecycleController: sponsor lookup failed: ' . $e->getMessage());
-            return null;
-        }
-    }
-
     public function createBookingStore()
     {
         $this->requireAdmin();
@@ -359,7 +335,7 @@ class BookingLifecycleController extends AdminController
         $data['associate_id'] = (new \App\Services\CustomerOwnershipService())
             ->associateForBooking(
                 (int)$data['customer_id'],
-                (int)($data['associate_id'] ?? 0)
+                (int)$data['associate_id']
             ) ?? 0;
         $result = $this->service->createBooking($data);
         if (!empty($result['success'])) {

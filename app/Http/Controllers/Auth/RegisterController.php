@@ -102,16 +102,15 @@ class RegisterController extends BaseController
 
         // CAPTCHA validation: the math question ("4 + 5 = ?") is the
         // primary form; the image code is still accepted for older pages.
-        require_once __DIR__ . '/../../../Helpers/SimpleCaptcha.php';
         $mathAnswer = $_POST['captcha_answer'] ?? null;
         $captcha_code = trim((string)($_POST['captcha_code'] ?? ''));
         if ($mathAnswer !== null) {
-            if (!\SimpleCaptcha::validateMath($mathAnswer)) {
+            if (!\App\Helpers\SimpleCaptcha::validateMath($mathAnswer)) {
                 $errors[] = 'Invalid or expired security code. Please try again.';
             }
         } elseif (empty($captcha_code)) {
             $errors[] = 'Security code is required';
-        } elseif (!\SimpleCaptcha::validate($captcha_code)) {
+        } elseif (!\App\Helpers\SimpleCaptcha::validate($captcha_code)) {
             $errors[] = 'Invalid or expired security code. Please try again.';
         }
 
