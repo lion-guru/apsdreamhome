@@ -1663,7 +1663,7 @@ class MobileUserApiController extends BaseController
         // schedule are summed; legacy bookings WITHOUT an EMI schedule
         // contribute their unpaid balance (total_amount - amount paid)
         // so app-created bookings show a real due figure instead of ₹0.
-        $stmt = $this->db->prepare("SELECT COALESCE(SUM(s.amount - COALESCE(s.paid_amount,0)),0) AS due FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND s.status IN ('pending','overdue')");
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(s.amount - COALESCE(s.paid_amount,0)),0) AS due FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND s.status IN ('pending','partial','overdue')");
         $stmt->execute([$userId]);
         $plotDue = (float)($stmt->fetchColumn() ?: 0);
 
@@ -1678,7 +1678,7 @@ class MobileUserApiController extends BaseController
         $nextDue = null;
         $nextDueAmount = 0.0;
         try {
-            $stmt = $this->db->prepare("SELECT s.due_date, (s.amount - COALESCE(s.paid_amount,0)) AS due FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND s.status IN ('pending','overdue') ORDER BY s.due_date ASC LIMIT 1");
+            $stmt = $this->db->prepare("SELECT s.due_date, (s.amount - COALESCE(s.paid_amount,0)) AS due FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND s.status IN ('pending','partial','overdue') ORDER BY s.due_date ASC LIMIT 1");
             $stmt->execute([$userId]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             if ($row) {

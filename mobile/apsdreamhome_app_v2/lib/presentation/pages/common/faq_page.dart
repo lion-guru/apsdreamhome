@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -23,7 +24,7 @@ class _FaqPageState extends State<FaqPage> {
   // what the desk actually publishes.
   Map<String, List<Map<String, String>>> _faqData = {};
   bool _loading = true;
-  String? _error;
+  bool _hasError = false;
 
   @override
   void initState() {
@@ -41,7 +42,7 @@ class _FaqPageState extends State<FaqPage> {
     if (mounted) {
       setState(() {
         _loading = true;
-        _error = null;
+        _hasError = false;
       });
     }
     try {
@@ -51,7 +52,7 @@ class _FaqPageState extends State<FaqPage> {
       if (response['success'] != true || data is! List) {
         setState(() {
           _loading = false;
-          _error = 'FAQs load nahi hue. Internet check karke retry karein.';
+          _hasError = true;
         });
         return;
       }
@@ -78,7 +79,7 @@ class _FaqPageState extends State<FaqPage> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'FAQs load nahi hue. Internet check karke retry karein.';
+        _hasError = true;
       });
     }
   }
@@ -124,7 +125,7 @@ class _FaqPageState extends State<FaqPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Help Center')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).helpCenter)),
       body: Column(
         children: [
           _buildSearchBar(),
@@ -132,7 +133,7 @@ class _FaqPageState extends State<FaqPage> {
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
-                : _error != null
+                : _hasError
                     ? _buildErrorState()
                     : _filteredFaqs.isEmpty
                         ? _buildEmptyState()
@@ -145,6 +146,7 @@ class _FaqPageState extends State<FaqPage> {
   }
 
   Widget _buildErrorState() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -154,7 +156,7 @@ class _FaqPageState extends State<FaqPage> {
             Icon(Icons.cloud_off_outlined, size: 64, color: Colors.grey.shade400),
             const SizedBox(height: 16),
             Text(
-              _error!,
+              l10n.faqsLoadError,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
             ),
@@ -165,7 +167,7 @@ class _FaqPageState extends State<FaqPage> {
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Retry'),
+              child: Text(l10n.retry),
             ),
           ],
         ),
@@ -181,7 +183,7 @@ class _FaqPageState extends State<FaqPage> {
         onChanged: _searchAllCategories,
         style: const TextStyle(fontSize: 14),
         decoration: InputDecoration(
-          hintText: 'Search questions...',
+          hintText: AppLocalizations.of(context).searchQuestions,
           prefixIcon: const Icon(
             Icons.search,
             size: 20,
@@ -277,6 +279,7 @@ class _FaqPageState extends State<FaqPage> {
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context);
     final noDataAtAll = _faqData.isEmpty;
     return Center(
       child: Padding(
@@ -287,7 +290,7 @@ class _FaqPageState extends State<FaqPage> {
             Icon(Icons.help_outline, size: 64, color: Colors.grey.shade300),
             const SizedBox(height: 16),
             Text(
-              noDataAtAll ? 'Abhi koi FAQs available nahi hain' : 'No questions found',
+              noDataAtAll ? l10n.noFaqsAvailable : l10n.noQuestionsFound,
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -296,9 +299,7 @@ class _FaqPageState extends State<FaqPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              noDataAtAll
-                  ? 'Help team jald hi yahan questions add karegi. Tab tak neeche call/email kar sakte hain.'
-                  : 'Try a different search term or category',
+              noDataAtAll ? l10n.faqHelpTeamNote : l10n.tryDifferentSearch,
               style: TextStyle(fontSize: 13, color: Colors.grey.shade500),
             ),
           ],
@@ -308,6 +309,7 @@ class _FaqPageState extends State<FaqPage> {
   }
 
   Widget _buildContactBar() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -319,9 +321,9 @@ class _FaqPageState extends State<FaqPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              "Couldn't find your answer?",
-              style: TextStyle(
+            Text(
+              l10n.couldNotFindAnswer,
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimaryLight,
@@ -344,7 +346,7 @@ class _FaqPageState extends State<FaqPage> {
                       }
                     },
                     icon: const Icon(Icons.phone_outlined, size: 18),
-                    label: const Text('Call Us'),
+                    label: Text(l10n.callUs),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.primaryColor,
                       side: const BorderSide(color: AppTheme.primaryColor),
@@ -370,7 +372,7 @@ class _FaqPageState extends State<FaqPage> {
                       }
                     },
                     icon: const Icon(Icons.email_outlined, size: 18),
-                    label: const Text('Email Support'),
+                    label: Text(l10n.emailSupport),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryColor,
                       foregroundColor: Colors.white,

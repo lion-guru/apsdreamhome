@@ -1,88 +1,87 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
 class HowItWorksPage extends StatelessWidget {
   const HowItWorksPage({super.key});
 
-  static const _steps = [
-    _StepData(
-      Icons.search_rounded,
-      'Browse Properties',
-      'Explore our wide range of plots, houses, and commercial properties with advanced filters. Use the map view to find properties near your preferred locations.',
-    ),
-    _StepData(
-      Icons.favorite_border_rounded,
-      'Shortlist & Compare',
-      'Save your favorite properties and compare them side by side. Set up alerts for new listings that match your criteria.',
-    ),
-    _StepData(
-      Icons.calendar_today_rounded,
-      'Schedule Site Visit',
-      'Book a site visit directly from the app at a time that suits you. Get reminders and directions to the property location.',
-    ),
-    _StepData(
-      Icons.handshake_rounded,
-      'Book & Pay',
-      'Complete your booking online with secure payment options. Track your EMI schedule and download receipts instantly.',
-    ),
-    _StepData(
-      Icons.description_rounded,
-      'Documentation',
-      'Upload and manage all your property documents in the document locker. Track KYC status and download agreements.',
-    ),
-    _StepData(
-      Icons.key_rounded,
-      'Possession',
-      'Get possession of your dream property with complete support from our team. Rate and review your experience.',
-    ),
-  ];
-
-  static const _tools = [
-    _ToolData(Icons.calculate_rounded, 'EMI Calculator', 'Plan your finances'),
-    _ToolData(
-      Icons.monetization_on_rounded,
-      'Stamp Duty Calculator',
-      'Estimate costs',
-    ),
-    _ToolData(
-      Icons.assessment_rounded,
-      'Property Valuation',
-      'Know your property worth',
-    ),
-    _ToolData(
-      Icons.square_foot_rounded,
-      'Area Converter',
-      'Convert units easily',
-    ),
-  ];
-
-  static const _features = [
-    _FeatureData(
-      Icons.people_rounded,
-      'For Buyers',
-      'Browse, compare, and book properties with complete transparency. Get expert advice and personalized recommendations.',
-    ),
-    _FeatureData(
-      Icons.trending_up_rounded,
-      'For Associates',
-      'Earn commissions by referring buyers. Track your network, team performance, and payouts in real-time.',
-    ),
-    _FeatureData(
-      Icons.admin_panel_settings_rounded,
-      'For Agents',
-      'Manage leads, deals, and commissions. Access CRM tools, track performance, and grow your business.',
-    ),
-    _FeatureData(
-      Icons.business_rounded,
-      'For Employees',
-      'Attendance tracking, task management, CRM access, and performance dashboards for daily operations.',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final steps = [
+      _StepData(
+        Icons.search_rounded,
+        l10n.browseProperties,
+        l10n.hiwStep1Desc,
+      ),
+      _StepData(
+        Icons.favorite_border_rounded,
+        l10n.hiwStep2Title,
+        l10n.hiwStep2Desc,
+      ),
+      _StepData(
+        Icons.calendar_today_rounded,
+        l10n.hiwStep3Title,
+        l10n.hiwStep3Desc,
+      ),
+      _StepData(
+        Icons.handshake_rounded,
+        l10n.hiwStep4Title,
+        l10n.hiwStep4Desc,
+      ),
+      _StepData(
+        Icons.description_rounded,
+        l10n.hiwStep5Title,
+        l10n.hiwStep5Desc,
+      ),
+      _StepData(Icons.key_rounded, l10n.possessionLabel, l10n.hiwStep6Desc),
+    ];
+    final tools = [
+      _ToolData(
+        Icons.calculate_rounded,
+        l10n.toolLabel('EMI Calculator'),
+        l10n.hiwToolPlanFinances,
+      ),
+      _ToolData(
+        Icons.monetization_on_rounded,
+        l10n.toolLabel('Stamp Duty Calculator'),
+        l10n.hiwToolEstimateCosts,
+      ),
+      _ToolData(
+        Icons.assessment_rounded,
+        l10n.toolLabel('Property Valuation'),
+        l10n.hiwToolKnowWorth,
+      ),
+      _ToolData(
+        Icons.square_foot_rounded,
+        l10n.toolLabel('Area Converter'),
+        l10n.hiwToolConvertUnits,
+      ),
+    ];
+    final features = [
+      _FeatureData(
+        Icons.people_rounded,
+        l10n.hiwForBuyers,
+        l10n.hiwForBuyersDesc,
+      ),
+      _FeatureData(
+        Icons.trending_up_rounded,
+        l10n.hiwForAssociates,
+        l10n.hiwForAssociatesDesc,
+      ),
+      _FeatureData(
+        Icons.admin_panel_settings_rounded,
+        l10n.hiwForAgents,
+        l10n.hiwForAgentsDesc,
+      ),
+      _FeatureData(
+        Icons.business_rounded,
+        l10n.hiwForEmployees,
+        l10n.hiwForEmployeesDesc,
+      ),
+    ];
     return Scaffold(
       body: MeshGradientBackground(
         child: SafeArea(
@@ -92,32 +91,32 @@ class HowItWorksPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(context),
+                  _buildHeader(context, l10n),
                   const SizedBox(height: 24),
-                  _buildSectionTitle('Your Journey in 6 Steps'),
+                  _buildSectionTitle(l10n.hiwJourneyTitle),
                   const SizedBox(height: 16),
                   ...List.generate(
-                    _steps.length,
+                    steps.length,
                     (i) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: _buildStepCard(_steps[i], i + 1),
+                      child: _buildStepCard(steps[i], i + 1),
                     ),
                   ),
                   const SizedBox(height: 28),
-                  _buildSectionTitle('Useful Tools'),
+                  _buildSectionTitle(l10n.hiwUsefulTools),
                   const SizedBox(height: 16),
-                  _buildToolsGrid(),
+                  _buildToolsGrid(tools),
                   const SizedBox(height: 28),
-                  _buildSectionTitle('Who Can Use This App'),
+                  _buildSectionTitle(l10n.hiwWhoCanUse),
                   const SizedBox(height: 16),
-                  ..._features.map(
+                  ...features.map(
                     (f) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: _buildFeatureCard(f),
                     ),
                   ),
                   const SizedBox(height: 28),
-                  _buildCTASection(context),
+                  _buildCTASection(context, l10n),
                   const SizedBox(height: 40),
                 ],
               ),
@@ -128,7 +127,7 @@ class HowItWorksPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
     return Column(
       children: [
         Align(
@@ -139,7 +138,7 @@ class HowItWorksPage extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
             child: IconButton(
-              tooltip: 'Back',
+              tooltip: l10n.back,
               onPressed: () => context.pop(),
               icon: const Icon(
                 Icons.arrow_back,
@@ -178,7 +177,7 @@ class HowItWorksPage extends StatelessWidget {
             colors: [AppTheme.primaryColor, AppTheme.accentColor],
           ).createShader(bounds),
           child: Text(
-            'How It Works',
+            l10n.toolLabel('How It Works'),
             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w800,
@@ -187,7 +186,7 @@ class HowItWorksPage extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Your complete guide to finding and owning your dream property',
+          l10n.hiwSubtitle,
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
@@ -263,7 +262,7 @@ class HowItWorksPage extends StatelessWidget {
     );
   }
 
-  Widget _buildToolsGrid() {
+  Widget _buildToolsGrid(List<_ToolData> tools) {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -273,9 +272,9 @@ class HowItWorksPage extends StatelessWidget {
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
       ),
-      itemCount: _tools.length,
+      itemCount: tools.length,
       itemBuilder: (context, index) {
-        final tool = _tools[index];
+        final tool = tools[index];
         return GlassCard(
           padding: const EdgeInsets.all(14),
           opacity: 0.08,
@@ -355,7 +354,7 @@ class HowItWorksPage extends StatelessWidget {
     );
   }
 
-  Widget _buildCTASection(BuildContext context) {
+  Widget _buildCTASection(BuildContext context, AppLocalizations l10n) {
     return GlassCard(
       padding: const EdgeInsets.all(24),
       opacity: 0.15,
@@ -368,18 +367,18 @@ class HowItWorksPage extends StatelessWidget {
             size: 40,
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Ready to Find Your Dream Home?',
-            style: TextStyle(
+          Text(
+            l10n.hiwCtaTitle,
+            style: const TextStyle(
               color: AppTheme.primaryColor,
               fontWeight: FontWeight.w700,
               fontSize: 18,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Start exploring properties and begin your journey today.',
-            style: TextStyle(
+          Text(
+            l10n.hiwCtaSubtitle,
+            style: const TextStyle(
               color: AppTheme.textSecondaryLight,
               fontSize: 13,
             ),
@@ -412,9 +411,9 @@ class HowItWorksPage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text(
-                  'Browse Properties',
-                  style: TextStyle(
+                child: Text(
+                  l10n.browseProperties,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
                     fontSize: 15,

@@ -3989,6 +3989,104 @@ class AppLocalizations {
       _t('leaderboardSales').replaceFirst('{amt}', amount);
   String get leaderboardLoadFailed => _t('leaderboardLoadFailed');
 
+  // Tools hub page
+  String get toolsHubSubtitle => _t('toolsHubSubtitle');
+  String get toolsHubSearchHint => _t('toolsHubSearchHint');
+  String toolsCount(int count) =>
+      _t('toolsCount').replaceFirst('{n}', '$count');
+
+  /// Translates a tool description by its English source text.
+  /// Unknown descriptions fall back to the English text - never a raw key.
+  String toolDescription(String english) =>
+      _toolDescriptions[languageCode]?[english] ?? english;
+
+  // Contact page
+  String get contactUsTitle => _t('contactUsTitle');
+  String get contactUsSubtitle => _t('contactUsSubtitle');
+  String get getInTouch => _t('getInTouch');
+  String get callUs => _t('callUs');
+  String get emailUs => _t('emailUs');
+  String get visitOffice => _t('visitOffice');
+  String get officeHours => _t('officeHours');
+  String get responseTime24h => _t('responseTime24h');
+  String get contactGetDirections => _t('contactGetDirections');
+  String get instantChatSupport => _t('instantChatSupport');
+  String get sendUsMessage => _t('sendUsMessage');
+  String get sendingEllipsis => _t('sendingEllipsis');
+  String get sendMessage => _t('sendMessage');
+  String get ourOffices => _t('ourOffices');
+  String get headOffice => _t('headOffice');
+  String get siteOfficeSuryoday => _t('siteOfficeSuryoday');
+  String get siteOfficeBrajRadha => _t('siteOfficeBrajRadha');
+  String get siteOfficeRaghunath => _t('siteOfficeRaghunath');
+  String get enterName => _t('enterName');
+  String get enterValidEmail => _t('enterValidEmail');
+  String get enterPhone => _t('enterPhone');
+  String get writeMessage => _t('writeMessage');
+  String get messageSentSuccess => _t('messageSentSuccess');
+  String get couldNotSendMessageTryAgain => _t('couldNotSendMessageTryAgain');
+  String couldNotSendMessageWithError(String error) =>
+      _t('couldNotSendMessageWithError').replaceFirst('{e}', error);
+
+  // FAQ page
+  String get helpCenter => _t('helpCenter');
+  String get faqsLoadError => _t('faqsLoadError');
+  String get searchQuestions => _t('searchQuestions');
+  String get noQuestionsFound => _t('noQuestionsFound');
+  String get noFaqsAvailable => _t('noFaqsAvailable');
+  String get faqHelpTeamNote => _t('faqHelpTeamNote');
+  String get tryDifferentSearch => _t('tryDifferentSearch');
+  String get couldNotFindAnswer => _t('couldNotFindAnswer');
+  String get emailSupport => _t('emailSupport');
+
+  // How it works page
+  String get hiwSubtitle => _t('hiwSubtitle');
+  String get hiwJourneyTitle => _t('hiwJourneyTitle');
+  String get hiwUsefulTools => _t('hiwUsefulTools');
+  String get hiwWhoCanUse => _t('hiwWhoCanUse');
+  String get hiwStep1Desc => _t('hiwStep1Desc');
+  String get hiwStep2Title => _t('hiwStep2Title');
+  String get hiwStep2Desc => _t('hiwStep2Desc');
+  String get hiwStep3Title => _t('hiwStep3Title');
+  String get hiwStep3Desc => _t('hiwStep3Desc');
+  String get hiwStep4Title => _t('hiwStep4Title');
+  String get hiwStep4Desc => _t('hiwStep4Desc');
+  String get hiwStep5Title => _t('hiwStep5Title');
+  String get hiwStep5Desc => _t('hiwStep5Desc');
+  String get hiwStep6Desc => _t('hiwStep6Desc');
+  String get hiwToolPlanFinances => _t('hiwToolPlanFinances');
+  String get hiwToolEstimateCosts => _t('hiwToolEstimateCosts');
+  String get hiwToolKnowWorth => _t('hiwToolKnowWorth');
+  String get hiwToolConvertUnits => _t('hiwToolConvertUnits');
+  String get hiwForBuyers => _t('hiwForBuyers');
+  String get hiwForBuyersDesc => _t('hiwForBuyersDesc');
+  String get hiwForAssociates => _t('hiwForAssociates');
+  String get hiwForAssociatesDesc => _t('hiwForAssociatesDesc');
+  String get hiwForAgents => _t('hiwForAgents');
+  String get hiwForAgentsDesc => _t('hiwForAgentsDesc');
+  String get hiwForEmployees => _t('hiwForEmployees');
+  String get hiwForEmployeesDesc => _t('hiwForEmployeesDesc');
+  String get hiwCtaTitle => _t('hiwCtaTitle');
+  String get hiwCtaSubtitle => _t('hiwCtaSubtitle');
+
+  // Welcome screen
+  String welcomeUser(String name) =>
+      _t('welcomeUser').replaceFirst('{name}', name);
+  String get accountAllSet => _t('accountAllSet');
+  String get welcomeExploreTitle => _t('welcomeExploreTitle');
+  String get welcomeExploreDesc => _t('welcomeExploreDesc');
+  String get welcomeTrackTitle => _t('welcomeTrackTitle');
+  String get welcomeTrackDesc => _t('welcomeTrackDesc');
+  String get welcomeNetworkTitle => _t('welcomeNetworkTitle');
+  String get welcomeNetworkDesc => _t('welcomeNetworkDesc');
+  String get welcomeStayUpdatedTitle => _t('welcomeStayUpdatedTitle');
+  String get welcomeStayUpdatedDesc => _t('welcomeStayUpdatedDesc');
+  String get pushLabel => _t('pushLabel');
+  String get pushTapToEnable => _t('pushTapToEnable');
+  String get skip => _t('skip');
+  String get next => _t('next');
+  String get getStarted => _t('getStarted');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -4111,6 +4209,77 @@ class AppLocalizations {
       'Loan\nClose 5%': 'लोन\nक्लोज़ 5%',
       'NRI Global\nDesk': 'NRI ग्लोबल\nडेस्क',
       'Alert\nPreferences': 'अलर्ट\nसेटिंग्स',
+      // Tools hub categories
+      'Outreach': 'आउटरीच',
+      'Financial Calculators': 'फाइनेंशियल कैल्कुलेटर',
+      'Property Tools': 'प्रॉपर्टी टूल्स',
+      'Documentation': 'डॉक्युमेंटेशन',
+      'Insurance & Protection': 'बीमा और सुरक्षा',
+      // Tools hub / How it works tool names
+      'EMI Calculator': 'EMI कैल्कुलेटर',
+      'Home Loan Eligibility': 'होम लोन पात्रता',
+      'Property Tax Calculator': 'प्रॉपर्टी टैक्स कैल्कुलेटर',
+      'Rental Yield Calculator': 'रेंटल यील्ड कैल्कुलेटर',
+      'Capital Gains Calculator': 'कैपिटल गेन्स कैल्कुलेटर',
+      'Property Appreciation': 'प्रॉपर्टी मूल्य वृद्धि',
+      'GST Calculator': 'GST कैल्कुलेटर',
+      'SIP vs Real Estate': 'SIP बनाम रियल एस्टेट',
+      'PMAY Subsidy Checker': 'PMAY सब्सिडी चेकर',
+      'Property Valuation': 'प्रॉपर्टी वैल्यूएशन',
+      'Construction Cost Estimator': 'कंस्ट्रक्शन कॉस्ट एस्टिमेटर',
+      'Rent vs Buy Calculator': 'किराया बनाम खरीद कैल्कुलेटर',
+      'RERA Lookup': 'RERA लुकअप',
+      'Neighborhood Analysis': 'आस-पास का विश्लेषण',
+      'Scan QR Code': 'QR कोड स्कैन करें',
+      'Document Gallery': 'डॉक्युमेंट गैलरी',
+      'Agreement Generator': 'एग्रीमेंट जेनरेटर',
+      'Document E-Sign': 'डॉक्युमेंट ई-साइन',
+      'NACH Mandate Setup': 'NACH मैंडेट सेटअप',
+      'Terms & Conditions': 'नियम और शर्तें',
+      'Legal Services': 'कानूनी सेवाएँ',
+      'Disclaimer': 'डिस्क्लेमर',
+      'Cancellation Policy': 'कैंसलेशन पॉलिसी',
+      'Title Protection': 'टाइटल प्रोटेक्शन',
+      'Area Converter': 'एरिया कन्वर्टर',
+    },
+  };
+
+  /// English tool description -> Hindi. Only the strings the Tools Hub
+  /// actually shows are listed; anything else falls back to English.
+  static const Map<String, Map<String, String>> _toolDescriptions = {
+    'hi': {
+      'SMS / WhatsApp from your own phone (one tap)':
+          'अपने फोन से SMS / WhatsApp (एक टैप)',
+      'Calculate monthly loan payments': 'मासिक लोन भुगतान की गणना करें',
+      'Check how much you can borrow': 'देखें आप कितना लोन ले सकते हैं',
+      'Estimate registration costs': 'रजिस्ट्री खर्च का अनुमान लगाएँ',
+      'Calculate annual property tax': 'सालाना प्रॉपर्टी टैक्स की गणना करें',
+      'ROI on rental property': 'किराए की प्रॉपर्टी पर ROI',
+      'Tax on property sale profit': 'प्रॉपर्टी बेचने के मुनाफ़े पर टैक्स',
+      'Future value with appreciation + rent':
+          'मूल्यवृद्धि + किराए के साथ भविष्य की कीमत',
+      'GST on property transactions': 'प्रॉपर्टी लेन-देन पर GST',
+      'Compare investment returns': 'निवेश रिटर्न की तुलना करें',
+      'Indicative income band + documents': 'अनुमानित आय वर्ग + दस्तावेज़',
+      'AI-powered price estimation': 'AI से कीमत का अनुमान',
+      'Convert area units instantly': 'एरिया यूनिट तुरंत बदलें',
+      'Estimate building costs': 'निर्माण खर्च का अनुमान लगाएँ',
+      'Which is better for you?': 'आपके लिए कौन बेहतर है?',
+      'Verify project registration': 'प्रोजेक्ट रजिस्ट्रेशन जाँचें',
+      'Schools, hospitals & more': 'स्कूल, अस्पताल और बहुत कुछ',
+      '360° property walkthrough': '360° प्रॉपर्टी वॉकथ्रू',
+      'Open property or referral links from a QR':
+          'QR से प्रॉपर्टी या रेफरल लिंक खोलें',
+      'Sample agreements & forms': 'सैंपल एग्रीमेंट और फॉर्म',
+      'Create legal documents': 'कानूनी दस्तावेज़ बनाएँ',
+      'Sign documents digitally': 'दस्तावेज़ डिजिटल रूप से साइन करें',
+      'Auto EMI payments': 'ऑटो EMI भुगतान',
+      'Read our terms of use': 'हमारे उपयोग की शर्तें पढ़ें',
+      'Property legal assistance': 'प्रॉपर्टी कानूनी सहायता',
+      'Read our disclaimer': 'हमारा डिस्क्लेमर पढ़ें',
+      'Booking cancellation rules': 'बुकिंग कैंसलेशन के नियम',
+      'Compare & buy insurance': 'बीमा तुलना करें और खरीदें',
+      'Legal title insurance': 'लीगल टाइटल बीमा',
     },
   };
 
@@ -7544,6 +7713,113 @@ class AppLocalizations {
       'leaderboardTeamSize': 'Team size: {n}',
       'leaderboardSales': 'Sales: {amt}',
       'leaderboardLoadFailed': 'Leaderboard load nahi hua',
+      // Tools hub page
+      'toolsHubSubtitle':
+          'All calculators, converters & utilities in one place',
+      'toolsHubSearchHint':
+          'Search tools... (e.g. "EMI", "Stamp Duty", "Area")',
+      'toolsCount': '{n} tools',
+      // Contact page
+      'contactUsTitle': 'Contact Us',
+      'contactUsSubtitle':
+          'We\'d love to hear from you. Send us a message and we\'ll respond as soon as possible.',
+      'getInTouch': 'Get in Touch',
+      'callUs': 'Call Us',
+      'emailUs': 'Email Us',
+      'visitOffice': 'Visit Office',
+      'officeHours': 'Mon-Sat 9AM-7PM',
+      'responseTime24h': '24hr response time',
+      'contactGetDirections': 'Get directions',
+      'instantChatSupport': 'Instant chat support',
+      'sendUsMessage': 'Send us a Message',
+      'sendingEllipsis': 'Sending…',
+      'sendMessage': 'Send Message',
+      'ourOffices': 'Our Offices',
+      'headOffice': 'Head Office',
+      'siteOfficeSuryoday': 'Site Office - Suryoday',
+      'siteOfficeBrajRadha': 'Site Office - Braj Radha',
+      'siteOfficeRaghunath': 'Site Office - Raghunath',
+      'enterName': 'Please enter your name',
+      'enterValidEmail': 'Please enter a valid email',
+      'enterPhone': 'Please enter your phone number',
+      'writeMessage': 'Please write a message',
+      'messageSentSuccess':
+          'Message sent successfully! We\'ll get back to you soon.',
+      'couldNotSendMessageTryAgain':
+          'Could not send your message. Please try again.',
+      'couldNotSendMessageWithError': 'Could not send your message: {e}',
+      // FAQ page
+      'helpCenter': 'Help Center',
+      'faqsLoadError':
+          'FAQs load nahi hue. Internet check karke retry karein.',
+      'searchQuestions': 'Search questions...',
+      'noQuestionsFound': 'No questions found',
+      'noFaqsAvailable': 'Abhi koi FAQs available nahi hain',
+      'faqHelpTeamNote':
+          'Help team jald hi yahan questions add karegi. Tab tak neeche call/email kar sakte hain.',
+      'tryDifferentSearch': 'Try a different search term or category',
+      'couldNotFindAnswer': 'Couldn\'t find your answer?',
+      'emailSupport': 'Email Support',
+      // How it works page
+      'hiwSubtitle':
+          'Your complete guide to finding and owning your dream property',
+      'hiwJourneyTitle': 'Your Journey in 6 Steps',
+      'hiwUsefulTools': 'Useful Tools',
+      'hiwWhoCanUse': 'Who Can Use This App',
+      'hiwStep1Desc':
+          'Explore our wide range of plots, houses, and commercial properties with advanced filters. Use the map view to find properties near your preferred locations.',
+      'hiwStep2Title': 'Shortlist & Compare',
+      'hiwStep2Desc':
+          'Save your favorite properties and compare them side by side. Set up alerts for new listings that match your criteria.',
+      'hiwStep3Title': 'Schedule Site Visit',
+      'hiwStep3Desc':
+          'Book a site visit directly from the app at a time that suits you. Get reminders and directions to the property location.',
+      'hiwStep4Title': 'Book & Pay',
+      'hiwStep4Desc':
+          'Complete your booking online with secure payment options. Track your EMI schedule and download receipts instantly.',
+      'hiwStep5Title': 'Documentation',
+      'hiwStep5Desc':
+          'Upload and manage all your property documents in the document locker. Track KYC status and download agreements.',
+      'hiwStep6Desc':
+          'Get possession of your dream property with complete support from our team. Rate and review your experience.',
+      'hiwToolPlanFinances': 'Plan your finances',
+      'hiwToolEstimateCosts': 'Estimate costs',
+      'hiwToolKnowWorth': 'Know your property worth',
+      'hiwToolConvertUnits': 'Convert units easily',
+      'hiwForBuyers': 'For Buyers',
+      'hiwForBuyersDesc':
+          'Browse, compare, and book properties with complete transparency. Get expert advice and personalized recommendations.',
+      'hiwForAssociates': 'For Associates',
+      'hiwForAssociatesDesc':
+          'Earn commissions by referring buyers. Track your network, team performance, and payouts in real-time.',
+      'hiwForAgents': 'For Agents',
+      'hiwForAgentsDesc':
+          'Manage leads, deals, and commissions. Access CRM tools, track performance, and grow your business.',
+      'hiwForEmployees': 'For Employees',
+      'hiwForEmployeesDesc':
+          'Attendance tracking, task management, CRM access, and performance dashboards for daily operations.',
+      'hiwCtaTitle': 'Ready to Find Your Dream Home?',
+      'hiwCtaSubtitle':
+          'Start exploring properties and begin your journey today.',
+      // Welcome screen
+      'welcomeUser': 'Welcome, {name}!',
+      'accountAllSet': 'Your account is all set up',
+      'welcomeExploreTitle': 'Explore Properties',
+      'welcomeExploreDesc':
+          'Browse colonies, plots, and premium listings near you',
+      'welcomeTrackTitle': 'Track Your Investments',
+      'welcomeTrackDesc':
+          'Monitor EMI payments, commissions, and wallet balance',
+      'welcomeNetworkTitle': 'Build Your Network',
+      'welcomeNetworkDesc': 'Refer friends and earn through our MLM program',
+      'welcomeStayUpdatedTitle': 'Stay Updated',
+      'welcomeStayUpdatedDesc':
+          'Get real-time alerts in the app, plus updates on your registered email, SMS and WhatsApp',
+      'pushLabel': 'Push',
+      'pushTapToEnable': 'Push (tap to enable)',
+      'skip': 'Skip',
+      'next': 'Next',
+      'getStarted': 'Get Started',
     },
     'hi': {
       'navHome': 'होम',
@@ -7554,8 +7830,8 @@ class AppLocalizations {
       'notifications': 'सूचनाएँ',
       'languageTitle': 'भाषा सेटिंग्स',
       'phaseOneNote':
-          'हिंदी अभी ऐप के shell (navigation और यह स्क्रीन) में है। बाकी स्क्रीन '
-              'का अनुवाद चरणबद्ध तरीके से हो रहा है, इसलिए कुछ जगह English दिखेगा।',
+          'हिंदी अभी ऐप के शेल (नेविगेशन और यह स्क्रीन) में है। बाकी स्क्रीन '
+              'का अनुवाद चरणबद्ध तरीके से हो रहा है, इसलिए कुछ जगह अंग्रेज़ी दिखेगी।',
       'notificationsTitle': 'सूचनाएँ',
       'markAllRead': 'सभी पढ़ी हुई करें',
       'readAll': 'सभी पढ़ें',
@@ -7889,7 +8165,7 @@ class AppLocalizations {
       'completedBookingsHint': 'पूरी हुई बुकिंग यहाँ दिखेंगी',
       'holdExpired': 'प्लॉट होल्ड खत्म — दोबारा ब्लॉक करने के लिए भुगतान करें',
       'holdExpiresIn':
-          'प्लॉट होल्ड {h}घं {m}मि में खत्म — टोकन भरकर पक्का करें',
+          'प्लॉट होल्ड {h} घंटे {m} मिनट में खत्म — टोकन भरकर पक्का करें',
       'cancelBookingTitle': 'बुकिंग रद्द करें?',
       'cancelBookingBody':
           'बुकिंग #{n} रद्द हो जाएगी। यह कार्रवाई वापस नहीं होती। रिफंड की प्रक्रिया वेब डेस्क पर होती है।',
@@ -8325,7 +8601,7 @@ class AppLocalizations {
       'emiScheduleBookingTitle': 'EMI शेड्यूल - बुकिंग #{n}',
       'noEmiScheduleFound': 'इस बुकिंग का EMI शेड्यूल नहीं मिला।',
       'emisPaidProgress': '{t} में से {p} EMI भर दी गईं',
-      'paidShort': 'भर दी',
+      'paidShort': 'भुगतान हुआ',
       'payEmiNumber': 'EMI #{n} भरें',
       'dueDateValue': 'देय तारीख़: {d}',
       'noUpiAppFound':
@@ -8705,7 +8981,7 @@ class AppLocalizations {
       'failedToLoadPlotDetails': 'प्लॉट विवरण लोड नहीं हो सका',
       'totalDealPrice': 'कुल डील कीमत',
       'enquire': 'पूछताछ करें',
-      'plotMayNotExist': 'यह प्लॉट अब उपलब्ध न हो।',
+      'plotMayNotExist': 'यह प्लॉट अब उपलब्ध नहीं हो सकता।',
       'premiumLocation': 'प्रीमियम लोकेशन',
       'plotNoLabel': 'प्लॉट नं.',
       'specificationsLabel': 'स्पेसिफिकेशन',
@@ -10134,7 +10410,7 @@ class AppLocalizations {
       'agentAnalyticsStageContacted': 'संपर्क किया',
       'agentAnalyticsStageQualified': 'क्वालिफ़ाइड',
       'agentAnalyticsStageProposal': 'प्रस्ताव',
-      'agentAnalyticsStageWon': 'क्लोज़्ड वन',
+      'agentAnalyticsStageWon': 'क्लोज़्ड जीत',
       'agentAnalyticsSourceWebsite': 'वेबसाइट',
       'agentAnalyticsSourceReferral': 'रेफरल',
       'agentAnalyticsSourceSocial': 'सोशल मीडिया',
@@ -10176,7 +10452,7 @@ class AppLocalizations {
       'kanbanStageQualified': 'क्वालिफ़ाइड',
       'kanbanStageViewing': 'व्यूइंग',
       'kanbanStageNegotiation': 'बातचीत',
-      'kanbanStageWon': 'वन',
+      'kanbanStageWon': 'जीत',
       'kanbanEmptyTitle': 'इस स्टेज में कोई लीड नहीं',
       'kanbanEmptyHint': 'लीड्स आगे बढ़ने पर यहाँ दिखेंगी',
       'kanbanDragToReorder': 'क्रम बदलने के लिए ड्रैग करें',
@@ -10279,7 +10555,7 @@ class AppLocalizations {
       'checkInLabel': 'चेक-इन',
       'checkOutLabel': 'चेक-आउट',
       'employeeDashTasksPending': 'लंबित टास्क',
-      'employeeDashOverdue': 'समय से ज़्यादा',
+      'employeeDashOverdue': 'ओवरड्यू',
       'employeeDashStatusIn': 'इन',
       'employeeDashStatusOut': 'आउट',
       'employeeDashHours': 'घंटे',
@@ -10323,7 +10599,7 @@ class AppLocalizations {
       'crmTasksAllDone': 'सारे टास्क पूरे हो गए!',
       'crmCreateFollowupsHint': 'लीड की डिटेल से फॉलो-अप बनाएँ',
       'crmMarkComplete': 'पूरा मार्क करें',
-      'crmOverdueTag': 'समय से ज़्यादा',
+      'crmOverdueTag': 'ओवरड्यू',
       'crmTaskMarkedComplete': 'टास्क पूरा मार्क हो गया',
       'crmAddNote': 'नोट जोड़ें',
       'leadLine': 'लीड: {name}',
@@ -10948,6 +11224,107 @@ class AppLocalizations {
       'leaderboardTeamSize': 'टीम साइज़: {n}',
       'leaderboardSales': 'सेल्स: {amt}',
       'leaderboardLoadFailed': 'लीडरबोर्ड लोड नहीं हुआ',
+      // Tools hub page
+      'toolsHubSubtitle': 'सभी कैल्कुलेटर, कन्वर्टर और यूटिलिटी एक ही जगह',
+      'toolsHubSearchHint': 'टूल खोजें... (जैसे "EMI", "स्टांप ड्यूटी", "एरिया")',
+      'toolsCount': '{n} टूल',
+      // Contact page
+      'contactUsTitle': 'संपर्क करें',
+      'contactUsSubtitle':
+          'हम आपसे सुनना चाहेंगे। हमें संदेश भेजें, हम जल्द से जल्द जवाब देंगे।',
+      'getInTouch': 'हमसे संपर्क करें',
+      'callUs': 'हमें कॉल करें',
+      'emailUs': 'हमें ईमेल करें',
+      'visitOffice': 'ऑफ़िस आएँ',
+      'officeHours': 'सोम-शनि, सुबह 9 से शाम 7',
+      'responseTime24h': '24 घंटे में जवाब',
+      'contactGetDirections': 'दिशा-निर्देश पाएँ',
+      'instantChatSupport': 'तुरंत चैट सहायता',
+      'sendUsMessage': 'हमें संदेश भेजें',
+      'sendingEllipsis': 'भेजा जा रहा है…',
+      'sendMessage': 'संदेश भेजें',
+      'ourOffices': 'हमारे ऑफ़िस',
+      'headOffice': 'प्रधान कार्यालय',
+      'siteOfficeSuryoday': 'साइट ऑफ़िस - Suryoday',
+      'siteOfficeBrajRadha': 'साइट ऑफ़िस - Braj Radha',
+      'siteOfficeRaghunath': 'साइट ऑफ़िस - Raghunath',
+      'enterName': 'कृपया अपना नाम दर्ज करें',
+      'enterValidEmail': 'कृपया सही ईमेल दर्ज करें',
+      'enterPhone': 'कृपया अपना फोन नंबर दर्ज करें',
+      'writeMessage': 'कृपया संदेश लिखें',
+      'messageSentSuccess':
+          'संदेश सफलतापूर्वक भेजा गया! हम जल्द आपसे संपर्क करेंगे।',
+      'couldNotSendMessageTryAgain':
+          'आपका संदेश नहीं भेजा जा सका। कृपया फिर कोशिश करें।',
+      'couldNotSendMessageWithError': 'आपका संदेश नहीं भेजा जा सका: {e}',
+      // FAQ page
+      'helpCenter': 'हेल्प सेंटर',
+      'faqsLoadError': 'FAQs लोड नहीं हुए। इंटरनेट जाँचकर फिर कोशिश करें।',
+      'searchQuestions': 'सवाल खोजें...',
+      'noQuestionsFound': 'कोई सवाल नहीं मिला',
+      'noFaqsAvailable': 'अभी कोई FAQs उपलब्ध नहीं हैं',
+      'faqHelpTeamNote':
+          'हेल्प टीम जल्द ही यहाँ सवाल जोड़ेगी। तब तक आप नीचे कॉल/ईमेल कर सकते हैं।',
+      'tryDifferentSearch': 'कोई दूसरा सर्च शब्द या श्रेणी आज़माएँ',
+      'couldNotFindAnswer': 'अपने सवाल का जवाब नहीं मिला?',
+      'emailSupport': 'ईमेल सपोर्ट',
+      // How it works page
+      'hiwSubtitle': 'अपनी सपनों की प्रॉपर्टी खोजने और पाने की पूरी गाइड',
+      'hiwJourneyTitle': 'आपकी यात्रा 6 चरणों में',
+      'hiwUsefulTools': 'काम के टूल्स',
+      'hiwWhoCanUse': 'यह ऐप कौन इस्तेमाल कर सकता है',
+      'hiwStep1Desc':
+          'एडवांस फ़िल्टर के साथ हमारे प्लॉट, मकान और कमर्शियल प्रॉपर्टीज़ की विस्तृत रेंज देखें। अपनी पसंदीदा जगहों के पास प्रॉपर्टी खोजने के लिए मैप व्यू का उपयोग करें।',
+      'hiwStep2Title': 'शॉर्टलिस्ट और तुलना',
+      'hiwStep2Desc':
+          'अपनी पसंदीदा प्रॉपर्टी सेव करें और साथ-साथ तुलना करें। अपनी पसंद से मिलती नई लिस्टिंग के लिए अलर्ट सेट करें।',
+      'hiwStep3Title': 'साइट विज़िट शेड्यूल करें',
+      'hiwStep3Desc':
+          'ऐप से सीधे अपने सुविधा के समय पर साइट विज़िट बुक करें। प्रॉपर्टी की जगह के लिए रिमाइंडर और दिशा-निर्देश पाएँ।',
+      'hiwStep4Title': 'बुक करें और भुगतान करें',
+      'hiwStep4Desc':
+          'सुरक्षित भुगतान विकल्पों के साथ ऑनलाइन बुकिंग पूरी करें। अपना EMI शेड्यूल ट्रैक करें और रसीदें तुरंत डाउनलोड करें।',
+      'hiwStep5Title': 'डॉक्युमेंटेशन',
+      'hiwStep5Desc':
+          'डॉक्युमेंट लॉकर में अपनी सभी प्रॉपर्टी दस्तावेज़ अपलोड और मैनेज करें। KYC स्थिति ट्रैक करें और एग्रीमेंट डाउनलोड करें।',
+      'hiwStep6Desc':
+          'हमारी टीम के पूरे सहयोग के साथ अपनी सपनों की प्रॉपर्टी का कब्ज़ा पाएँ। अपने अनुभव को रेट और रिव्यू करें।',
+      'hiwToolPlanFinances': 'अपने फाइनेंस प्लान करें',
+      'hiwToolEstimateCosts': 'खर्च का अनुमान',
+      'hiwToolKnowWorth': 'अपनी प्रॉपर्टी की कीमत जानें',
+      'hiwToolConvertUnits': 'यूनिट आसानी से बदलें',
+      'hiwForBuyers': 'खरीदारों के लिए',
+      'hiwForBuyersDesc':
+          'पूरी पारदर्शिता के साथ प्रॉपर्टी देखें, तुलना करें और बुक करें। एक्सपर्ट सलाह और आपके लिए सुझाव पाएँ।',
+      'hiwForAssociates': 'एसोसिएट्स के लिए',
+      'hiwForAssociatesDesc':
+          'खरीदारों को रेफ़र करके कमीशन कमाएँ। अपना नेटवर्क, टीम परफॉर्मेंस और पेआउट रियल-टाइम में ट्रैक करें।',
+      'hiwForAgents': 'एजेंट्स के लिए',
+      'hiwForAgentsDesc':
+          'लीड, डील और कमीशन मैनेज करें। CRM टूल्स इस्तेमाल करें, परफॉर्मेंस ट्रैक करें और अपना काम बढ़ाएँ।',
+      'hiwForEmployees': 'कर्मचारियों के लिए',
+      'hiwForEmployeesDesc':
+          'रोज़मर्रा के काम के लिए अटेंडेंस ट्रैकिंग, टास्क मैनेजमेंट, CRM एक्सेस और परफॉर्मेंस डैशबोर्ड।',
+      'hiwCtaTitle': 'अपना सपनों का घर खोजने के लिए तैयार हैं?',
+      'hiwCtaSubtitle': 'आज ही प्रॉपर्टी देखना शुरू करें और अपनी यात्रा आगे बढ़ाएँ।',
+      // Welcome screen
+      'welcomeUser': 'स्वागत है, {name}!',
+      'accountAllSet': 'आपका खाता पूरी तरह तैयार है',
+      'welcomeExploreTitle': 'प्रॉपर्टी देखें',
+      'welcomeExploreDesc':
+          'अपने आस-पास की कॉलोनियाँ, प्लॉट और प्रीमियम लिस्टिंग देखें',
+      'welcomeTrackTitle': 'अपने निवेश ट्रैक करें',
+      'welcomeTrackDesc': 'EMI भुगतान, कमीशन और वॉलेट बैलेंस देखें',
+      'welcomeNetworkTitle': 'अपना नेटवर्क बनाएँ',
+      'welcomeNetworkDesc': 'दोस्तों को रेफ़र करें और हमारे MLM प्रोग्राम से कमाएँ',
+      'welcomeStayUpdatedTitle': 'अपडेट रहें',
+      'welcomeStayUpdatedDesc':
+          'ऐप में रियल-टाइम अलर्ट पाएँ, साथ ही अपने रजिस्टर्ड ईमेल, SMS और WhatsApp पर अपडेट पाएँ',
+      'pushLabel': 'पुश',
+      'pushTapToEnable': 'पुश (चालू करने के लिए टैप करें)',
+      'skip': 'छोड़ें',
+      'next': 'आगे',
+      'getStarted': 'शुरू करें',
     },
   };
 }

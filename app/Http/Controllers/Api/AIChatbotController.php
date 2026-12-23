@@ -129,6 +129,22 @@ class AIChatbotController extends BaseController
             }
         }
 
+        // Language: the client may send the UI language; answer in it.
+        // Appended after the RBAC block so it applies to every role without
+        // letting a client replace the persona prompt.
+        $requestedLanguage = strtolower(substr(
+            (string)($input['language'] ?? ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'en')),
+            0,
+            2
+        ));
+        if ($requestedLanguage === 'hi') {
+            $options['system_prompt'] = trim(
+                ($options['system_prompt'] ?? '')
+                . "\nAlways answer in Hindi (Devanagari script), even when the question is in English. "
+                . 'Keep numbers, UPI, KYC, PAN, EMI and brand names unchanged.'
+            );
+        }
+
         $chatbotService = new \App\Services\AIChatbotService();
 
         // Multimodal: image attached

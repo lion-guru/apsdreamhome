@@ -354,6 +354,33 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
                     style: TextStyle(
                         fontSize: 12, color: Colors.grey.shade600),
                   ),
+                // Same feature list as the package cards: what the active
+                // plan actually includes, right where the plan is shown.
+                if (pkg['features'] is Map) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: _featureLabels(l10n)
+                        .entries
+                        .where((e) =>
+                            (pkg['features'] as Map)[e.key] == true)
+                        .map((e) => Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: Colors.green.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                e.value,
+                                style: const TextStyle(
+                                    fontSize: 11, color: Colors.green),
+                              ),
+                            ))
+                        .toList(),
+                  ),
+                ],
               ],
             ),
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -31,6 +32,7 @@ class _ContactPageState extends State<ContactPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: MeshGradientBackground(
         child: SafeArea(
@@ -41,11 +43,11 @@ class _ContactPageState extends State<ContactPage> {
               children: [
                 _buildHeader(context),
                 const SizedBox(height: 24),
-                _buildContactInfo(),
+                _buildContactInfo(l10n),
                 const SizedBox(height: 24),
-                _buildContactForm(context),
+                _buildContactForm(context, l10n),
                 const SizedBox(height: 24),
-                _buildOfficeLocations(),
+                _buildOfficeLocations(l10n),
                 const SizedBox(height: 40),
               ],
             ),
@@ -56,6 +58,7 @@ class _ContactPageState extends State<ContactPage> {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         Align(
@@ -66,7 +69,7 @@ class _ContactPageState extends State<ContactPage> {
               borderRadius: BorderRadius.circular(10),
             ),
             child: IconButton(
-              tooltip: 'Back',
+              tooltip: l10n.back,
               onPressed: () => context.pop(),
               icon: const Icon(
                 Icons.arrow_back,
@@ -105,7 +108,7 @@ class _ContactPageState extends State<ContactPage> {
             colors: [AppTheme.primaryColor, AppTheme.accentColor],
           ).createShader(bounds),
           child: Text(
-            'Contact Us',
+            l10n.contactUsTitle,
             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w800,
@@ -114,7 +117,7 @@ class _ContactPageState extends State<ContactPage> {
         ),
         const SizedBox(height: 8),
         Text(
-          'We\'d love to hear from you. Send us a message and we\'ll respond as soon as possible.',
+          l10n.contactUsSubtitle,
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
@@ -124,35 +127,35 @@ class _ContactPageState extends State<ContactPage> {
     );
   }
 
-  Widget _buildContactInfo() {
+  Widget _buildContactInfo(AppLocalizations l10n) {
     final contacts = [
-      const _ContactItem(
+      _ContactItem(
         Icons.phone_rounded,
-        'Call Us',
+        l10n.callUs,
         '+91 92771 21112',
-        'Mon-Sat 9AM-7PM',
+        l10n.officeHours,
         AppTheme.primaryColor,
       ),
-      const _ContactItem(
+      _ContactItem(
         Icons.email_rounded,
-        'Email Us',
+        l10n.emailUs,
         'info@apsdreamhome.com',
-        '24hr response time',
+        l10n.responseTime24h,
         AppTheme.successColor,
       ),
-      const _ContactItem(
+      _ContactItem(
         Icons.location_on_rounded,
-        'Visit Office',
+        l10n.visitOffice,
         'Gorakhpur, Uttar Pradesh',
-        'Get directions',
+        l10n.contactGetDirections,
         AppTheme.warningColor,
       ),
-      const _ContactItem(
+      _ContactItem(
         Icons.chat_rounded,
-        'WhatsApp',
+        l10n.whatsappLabel,
         '+91 92771 21112',
-        'Instant chat support',
-        Color(0xFF25D366),
+        l10n.instantChatSupport,
+        const Color(0xFF25D366),
       ),
     ];
 
@@ -160,7 +163,7 @@ class _ContactPageState extends State<ContactPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Get in Touch',
+          l10n.getInTouch,
           style: AppTheme.titleLarge.copyWith(
             color: AppTheme.primaryColor,
             fontWeight: FontWeight.w700,
@@ -231,7 +234,7 @@ class _ContactPageState extends State<ContactPage> {
     );
   }
 
-  Widget _buildContactForm(BuildContext context) {
+  Widget _buildContactForm(BuildContext context, AppLocalizations l10n) {
     return GlassCard(
       padding: const EdgeInsets.all(20),
       opacity: 0.1,
@@ -240,27 +243,27 @@ class _ContactPageState extends State<ContactPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Send us a Message',
+            l10n.sendUsMessage,
             style: AppTheme.titleLarge.copyWith(
               color: AppTheme.primaryColor,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 20),
-          _buildFormField('Name', Icons.person_rounded, TextInputType.name, _nameCtrl),
+          _buildFormField(l10n.labelName, Icons.person_rounded, TextInputType.name, _nameCtrl),
           const SizedBox(height: 14),
           _buildFormField(
-            'Email',
+            l10n.fieldEmail,
             Icons.email_rounded,
             TextInputType.emailAddress,
             _emailCtrl,
           ),
           const SizedBox(height: 14),
-          _buildFormField('Phone', Icons.phone_rounded, TextInputType.phone, _phoneCtrl),
+          _buildFormField(l10n.fieldPhone, Icons.phone_rounded, TextInputType.phone, _phoneCtrl),
           const SizedBox(height: 14),
-          _buildFormField('Subject', Icons.subject_rounded, TextInputType.text, _subjectCtrl),
+          _buildFormField(l10n.subjectLabel, Icons.subject_rounded, TextInputType.text, _subjectCtrl),
           const SizedBox(height: 14),
-          _buildTextArea('Message', _messageCtrl),
+          _buildTextArea(l10n.messageLabel, _messageCtrl),
           const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
@@ -289,7 +292,7 @@ class _ContactPageState extends State<ContactPage> {
                   ),
                 ),
                 child: Text(
-                  _submitting ? 'Sending…' : 'Send Message',
+                  _submitting ? l10n.sendingEllipsis : l10n.sendMessage,
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
@@ -361,19 +364,49 @@ class _ContactPageState extends State<ContactPage> {
     );
   }
 
-  Widget _buildOfficeLocations() {
+  Widget _buildOfficeLocations(AppLocalizations l10n) {
+    final offices = [
+      _OfficeData(
+        l10n.headOffice,
+        'Gorakhpur, Uttar Pradesh\nNear Medical College',
+        '+91 92771 21112',
+        Icons.business_rounded,
+        AppTheme.primaryColor,
+      ),
+      _OfficeData(
+        l10n.siteOfficeSuryoday,
+        'Suryoday Heights, Gorakhpur',
+        '+91 92771 21112',
+        Icons.location_city_rounded,
+        AppTheme.successColor,
+      ),
+      _OfficeData(
+        l10n.siteOfficeBrajRadha,
+        'Braj Radha Colony, Gorakhpur',
+        '+91 92771 21112',
+        Icons.location_city_rounded,
+        const Color(0xFFFF9800),
+      ),
+      _OfficeData(
+        l10n.siteOfficeRaghunath,
+        'Raghunath Nagri, Gorakhpur',
+        '+91 92771 21112',
+        Icons.location_city_rounded,
+        const Color(0xFF9C27B0),
+      ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Our Offices',
+          l10n.ourOffices,
           style: AppTheme.titleLarge.copyWith(
             color: AppTheme.primaryColor,
             fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 16),
-        ..._offices.map(
+        ...offices.map(
           (office) => Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: GlassCard(
@@ -431,19 +464,20 @@ class _ContactPageState extends State<ContactPage> {
   }
 
   Future<void> _submitForm() async {
+    final l10n = AppLocalizations.of(context);
     final name = _nameCtrl.text.trim();
     final email = _emailCtrl.text.trim();
     final phone = _phoneCtrl.text.trim();
     final message = _messageCtrl.text.trim();
     String? error;
     if (name.isEmpty) {
-      error = 'Please enter your name';
+      error = l10n.enterName;
     } else if (email.isEmpty || !email.contains('@')) {
-      error = 'Please enter a valid email';
+      error = l10n.enterValidEmail;
     } else if (phone.isEmpty) {
-      error = 'Please enter your phone number';
+      error = l10n.enterPhone;
     } else if (message.isEmpty) {
-      error = 'Please write a message';
+      error = l10n.writeMessage;
     }
     if (error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -469,8 +503,8 @@ class _ContactPageState extends State<ContactPage> {
         _subjectCtrl.clear();
         _messageCtrl.clear();
         messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Message sent successfully! We\'ll get back to you soon.'),
+          SnackBar(
+            content: Text(l10n.messageSentSuccess),
             backgroundColor: AppTheme.successColor,
             behavior: SnackBarBehavior.floating,
           ),
@@ -478,14 +512,14 @@ class _ContactPageState extends State<ContactPage> {
       } else {
         messenger.showSnackBar(
           SnackBar(
-            content: Text((response['error'] ?? 'Could not send your message. Please try again.').toString()),
+            content: Text((response['error'] ?? l10n.couldNotSendMessageTryAgain).toString()),
             backgroundColor: AppTheme.errorColor,
           ),
         );
       }
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(content: Text('Could not send your message: $e'), backgroundColor: AppTheme.errorColor),
+        SnackBar(content: Text(l10n.couldNotSendMessageWithError(e.toString())), backgroundColor: AppTheme.errorColor),
       );
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -507,37 +541,6 @@ class _ContactItem {
     this.color,
   );
 }
-
-final _offices = [
-  const _OfficeData(
-    'Head Office',
-    'Gorakhpur, Uttar Pradesh\nNear Medical College',
-    '+91 92771 21112',
-    Icons.business_rounded,
-    AppTheme.primaryColor,
-  ),
-  const _OfficeData(
-    'Site Office - Suryoday',
-    'Suryoday Heights, Gorakhpur',
-    '+91 92771 21112',
-    Icons.location_city_rounded,
-    AppTheme.successColor,
-  ),
-  const _OfficeData(
-    'Site Office - Braj Radha',
-    'Braj Radha Colony, Gorakhpur',
-    '+91 92771 21112',
-    Icons.location_city_rounded,
-    Color(0xFFFF9800),
-  ),
-  const _OfficeData(
-    'Site Office - Raghunath',
-    'Raghunath Nagri, Gorakhpur',
-    '+91 92771 21112',
-    Icons.location_city_rounded,
-    Color(0xFF9C27B0),
-  ),
-];
 
 class _OfficeData {
   final String name;

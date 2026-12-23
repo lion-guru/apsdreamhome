@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
@@ -34,33 +35,35 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
   int _currentStep = 0;
   bool _pushGranted = false;
 
-  final List<_WelcomeFeature> _features = [
-    const _WelcomeFeature(
-      icon: Icons.home_rounded,
-      title: 'Explore Properties',
-      description: 'Browse colonies, plots, and premium listings near you',
-      color: AppTheme.primaryColor,
-    ),
-    const _WelcomeFeature(
-      icon: Icons.account_balance_wallet_rounded,
-      title: 'Track Your Investments',
-      description: 'Monitor EMI payments, commissions, and wallet balance',
-      color: Color(0xFF22C55E),
-    ),
-    const _WelcomeFeature(
-      icon: Icons.people_rounded,
-      title: 'Build Your Network',
-      description: 'Refer friends and earn through our MLM program',
-      color: Color(0xFFF59E0B),
-    ),
-    const _WelcomeFeature(
-      icon: Icons.notifications_active_rounded,
-      title: 'Stay Updated',
-      description:
-          'Get real-time alerts in the app, plus updates on your registered email, SMS and WhatsApp',
-      color: Color(0xFF3B82F6),
-    ),
-  ];
+  List<_WelcomeFeature> get _features {
+    final l10n = AppLocalizations.of(context);
+    return [
+      _WelcomeFeature(
+        icon: Icons.home_rounded,
+        title: l10n.welcomeExploreTitle,
+        description: l10n.welcomeExploreDesc,
+        color: AppTheme.primaryColor,
+      ),
+      _WelcomeFeature(
+        icon: Icons.account_balance_wallet_rounded,
+        title: l10n.welcomeTrackTitle,
+        description: l10n.welcomeTrackDesc,
+        color: const Color(0xFF22C55E),
+      ),
+      _WelcomeFeature(
+        icon: Icons.people_rounded,
+        title: l10n.welcomeNetworkTitle,
+        description: l10n.welcomeNetworkDesc,
+        color: const Color(0xFFF59E0B),
+      ),
+      _WelcomeFeature(
+        icon: Icons.notifications_active_rounded,
+        title: l10n.welcomeStayUpdatedTitle,
+        description: l10n.welcomeStayUpdatedDesc,
+        color: const Color(0xFF3B82F6),
+      ),
+    ];
+  }
 
   @override
   void initState() {
@@ -228,6 +231,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
   }
 
   Widget _buildWelcomeText() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         ShaderMask(
@@ -235,7 +239,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
             colors: [AppTheme.primaryColor, AppTheme.accentColor],
           ).createShader(bounds),
           child: Text(
-            'Welcome, ${widget.userName}!',
+            l10n.welcomeUser(widget.userName),
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w800,
@@ -245,7 +249,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
         ),
         const SizedBox(height: 8),
         Text(
-          'Your account is all set up',
+          l10n.accountAllSet,
           style: Theme.of(
             context,
           ).textTheme.bodyLarge?.copyWith(color: AppTheme.textSecondaryLight),
@@ -255,6 +259,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
   }
 
   Widget _buildNotificationBadges() {
+    final l10n = AppLocalizations.of(context);
     // Email/SMS/WhatsApp are the registered account contacts. Push is the
     // one channel with a real on-device state: show its actual permission,
     // dimmed until granted, and let a tap request it (previously all four
@@ -266,22 +271,22 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const _NotificationBadge(
+          _NotificationBadge(
             icon: Icons.email_rounded,
-            label: 'Email',
-            color: Color(0xFF3B82F6),
+            label: l10n.fieldEmail,
+            color: const Color(0xFF3B82F6),
           ),
           const SizedBox(width: 12),
-          const _NotificationBadge(
+          _NotificationBadge(
             icon: Icons.sms_rounded,
-            label: 'SMS',
-            color: Color(0xFF22C55E),
+            label: l10n.smsLabel,
+            color: const Color(0xFF22C55E),
           ),
           const SizedBox(width: 12),
-          const _NotificationBadge(
+          _NotificationBadge(
             icon: Icons.chat_rounded,
-            label: 'WhatsApp',
-            color: Color(0xFF25D366),
+            label: l10n.whatsappLabel,
+            color: const Color(0xFF25D366),
           ),
           const SizedBox(width: 12),
           GestureDetector(
@@ -290,7 +295,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
               constraints: const BoxConstraints(minHeight: 48),
               child: _NotificationBadge(
                 icon: Icons.notifications_active_rounded,
-                label: _pushGranted ? 'Push' : 'Push (tap to enable)',
+                label: _pushGranted ? l10n.pushLabel : l10n.pushTapToEnable,
                 color: _pushGranted
                     ? const Color(0xFFF59E0B)
                     : Colors.white.withValues(alpha: 0.45),
@@ -358,6 +363,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
   }
 
   Widget _buildNavigation() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         // Dots
@@ -391,7 +397,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
                   child: TextButton(
                     onPressed: _goToDashboard,
                     child: Text(
-                      'Skip',
+                      l10n.skip,
                       style: TextStyle(
                         color: Colors.black.withValues(alpha: 0.55),
                         fontSize: 15,
@@ -432,8 +438,8 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
                       ),
                       child: Text(
                         _currentStep < _features.length - 1
-                            ? 'Next'
-                            : 'Get Started',
+                            ? l10n.next
+                            : l10n.getStarted,
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
                               color: Colors.white,

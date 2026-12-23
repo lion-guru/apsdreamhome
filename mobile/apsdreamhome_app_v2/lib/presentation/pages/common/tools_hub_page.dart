@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
@@ -220,6 +221,7 @@ class ToolsHubPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: MeshGradientBackground(
         child: SafeArea(
@@ -228,14 +230,14 @@ class ToolsHubPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHeader(context),
+                _buildHeader(context, l10n),
                 const SizedBox(height: 24),
-                _buildSearchBar(),
+                _buildSearchBar(l10n),
                 const SizedBox(height: 24),
                 ..._tools.map(
                   (cat) => Padding(
                     padding: const EdgeInsets.only(bottom: 24),
-                    child: _buildCategorySection(cat),
+                    child: _buildCategorySection(l10n, cat),
                   ),
                 ),
                 const SizedBox(height: 40),
@@ -247,7 +249,7 @@ class ToolsHubPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
     return Column(
       children: [
         Align(
@@ -258,7 +260,7 @@ class ToolsHubPage extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
             child: IconButton(
-              tooltip: 'Back',
+              tooltip: l10n.back,
               onPressed: () => context.pop(),
               icon: const Icon(
                 Icons.arrow_back,
@@ -297,7 +299,7 @@ class ToolsHubPage extends StatelessWidget {
             colors: [AppTheme.primaryColor, Color(0xFF4CAF50)],
           ).createShader(bounds),
           child: Text(
-            'Tools Hub',
+            l10n.toolLabel('Tools Hub'),
             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w800,
@@ -306,7 +308,7 @@ class ToolsHubPage extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'All calculators, converters & utilities in one place',
+          l10n.toolsHubSubtitle,
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
@@ -316,7 +318,7 @@ class ToolsHubPage extends StatelessWidget {
     );
   }
 
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(AppLocalizations l10n) {
     return GlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       opacity: 0.12,
@@ -331,7 +333,7 @@ class ToolsHubPage extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Search tools... (e.g. "EMI", "Stamp Duty", "Area")',
+              l10n.toolsHubSearchHint,
               style: TextStyle(
                 color: Colors.black.withValues(alpha: 0.55),
                 fontSize: 14,
@@ -343,7 +345,10 @@ class ToolsHubPage extends StatelessWidget {
     );
   }
 
-  Widget _buildCategorySection(_ToolCategory category) {
+  Widget _buildCategorySection(
+    AppLocalizations l10n,
+    _ToolCategory category,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -361,7 +366,7 @@ class ToolsHubPage extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                category.name,
+                l10n.toolLabel(category.name),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTheme.titleLarge.copyWith(
@@ -372,7 +377,7 @@ class ToolsHubPage extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              '${category.tools.length} tools',
+              l10n.toolsCount(category.tools.length),
               style: TextStyle(
                 color: Colors.black.withValues(alpha: 0.5),
                 fontSize: 12,
@@ -408,7 +413,7 @@ class ToolsHubPage extends StatelessWidget {
                       Icon(tool.icon, color: category.color, size: 24),
                       const SizedBox(height: 8),
                       Text(
-                        tool.title,
+                        l10n.toolLabel(tool.title),
                         style: const TextStyle(
                           color: AppTheme.textPrimaryLight,
                           fontWeight: FontWeight.w600,
@@ -419,7 +424,7 @@ class ToolsHubPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        tool.description,
+                        l10n.toolDescription(tool.description),
                         style: TextStyle(
                           color: Colors.black.withValues(alpha: 0.5),
                           fontSize: 11,
