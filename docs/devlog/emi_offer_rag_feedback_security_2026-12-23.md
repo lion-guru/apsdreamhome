@@ -50,6 +50,16 @@ Continuation of `emi_statement_ledger_2026-12-21.md`. Every change was gated
 - Fixed a 1267 collation error and a ~20s `indexDimension()` scan
   (now samples the newest 50 vectors).
 
+## Policy decisions recorded
+
+- **Cancellation slab (2026-12-23, owner): stays 25 / 20 / 15 / 10 / 5 %**
+  (<=1y / 1-2y / 2-3y / 3-5y / >5y). The 5th year remains 10%; 5% starts
+  after five complete years. Tiers live in
+  `service_configs[cancellation_policy].slab_tiers` (dashboard-editable).
+- **RAG embedding provider (2026-12-23, owner): Gemini stays active**; Ollama
+  remains the local free option, and any OpenAI-compatible provider can be
+  added later from `/admin/service-configs` (group `rag_embeddings`).
+
 ## Associate portal & MLM
 
 - Team, commissions (incl. clawback banner), genealogy stats, EMI tracker and
