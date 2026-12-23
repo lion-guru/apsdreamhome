@@ -112,6 +112,29 @@ class AIEmployeeController extends AdminController
         exit;
     }
 
+    public function retryTask($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        [$tSql, $tParams] = $this->tenantWhere();
+        $adminId = (int) ($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+        try {
+            $stmt = $this->db->execute(
+                "UPDATE ai_employee_tasks
+                 SET status = 'pending', claimed_at = NULL, completed_at = NULL, result = ?
+                 WHERE id = ? AND status = 'failed'{$tSql}",
+                array_merge([json_encode(['retried_by' => $adminId, 'retried_at' => date('Y-m-d H:i:s')]), (int) $id], $tParams)
+            );
+            $ok = $stmt->rowCount() === 1;
+            $this->setFlash($ok ? 'success' : 'error', $ok ? 'Task re-queued for the worker' : 'Only failed tasks can be retried');
+        } catch (\Throwable $e) {
+            error_log('AIEmployeeController::retryTask: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not retry the task');
+        }
+        header('Location: ' . (defined('BASE_URL') ? rtrim(BASE_URL, '/') : '') . '/admin/ai-employee');
+        exit;
+    }
+
     public function updateTaskTypes($id)
     {
         $this->requireAdmin();

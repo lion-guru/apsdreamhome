@@ -7502,5 +7502,6 @@ $router->post('/admin/ai-employee/{id}/run', 'App\\Http\\Controllers\\Admin\\AIE
 $router->post('/admin/ai-employee/{id}/task-types', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@updateTaskTypes');
 $router->post('/admin/ai-employee/enqueue-lead', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@enqueueLead');
 $router->post('/admin/ai-employee/task/{id}/approve', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@approveTask');
+$router->post('/admin/ai-employee/task/{id}/retry', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@retryTask');
 $router->post('/admin/ai-employee/task/{id}/reject', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@rejectTask');
 

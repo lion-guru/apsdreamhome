@@ -131,6 +131,8 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                         </div>
                     <?php elseif (!empty($appr['required'])): ?>
                         <span class="badge bg-<?= ($appr['status'] ?? '') === 'approved' ? 'success' : 'secondary' ?>"><?= htmlspecialchars((string)($appr['status'] ?? '')) ?><?= !empty($appr['by']) ? ' by #' . (int)$appr['by'] : '' ?></span>
+                    <?php elseif (($q['status'] ?? '') === 'failed'): ?>
+                        <form method="POST" action="<?= $base ?>/admin/ai-employee/task/<?= (int)$q['id'] ?>/retry"><input type="hidden" name="csrf_token" value="<?= $csrf ?>"><button class="btn btn-sm btn-outline-warning" type="submit">Retry</button></form>
                     <?php else: ?>
                         <span class="text-muted">—</span>
                     <?php endif; ?>
