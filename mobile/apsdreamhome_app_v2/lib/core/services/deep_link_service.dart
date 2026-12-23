@@ -234,6 +234,32 @@ class DeepLinkService {
           return id == null ? '/careers' : '/careers/$id';
         }
         return '/careers';
+      // First-party screens added 2026-12: deep-linkable for testing/support.
+      // The router guards still decide what a role may actually open.
+      case 'two-factor':
+        return '/two-factor';
+      case 'my-dues':
+        return '/my-dues';
+      case 'bank-accounts':
+        return '/bank-accounts';
+      case 'transactions':
+        return '/transactions';
+      case 'nominee-sheet':
+        return '/nominee-sheet';
+      case 'insurance-claims':
+        return '/insurance-claims';
+      case 'construction-track':
+        return '/construction-track';
+      case 'snagging':
+        return '/snagging';
+      case 'pmay-checker':
+        return '/pmay-checker';
+      case 'prepayment-calculator':
+        return '/prepayment-calculator';
+      case 'wallet':
+        return '/wallet';
+      case 'become-associate':
+        return '/become-associate';
       default:
         return null;
     }

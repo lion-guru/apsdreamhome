@@ -114,4 +114,23 @@ void main() {
       expect(DeepLinkService.parseRoute('apsdreamhome://unknown-thing'), isNull);
     });
   });
+
+  group('first-party deep links added 2026-12', () {
+    test('maps the new screens', () {
+      expect(DeepLinkService.parseRoute('apsdreamhome://two-factor'),
+          '/two-factor');
+      expect(DeepLinkService.parseRoute('apsdreamhome://bank-accounts'),
+          '/bank-accounts');
+      expect(DeepLinkService.parseRoute('apsdreamhome://my-dues'),
+          '/my-dues');
+      expect(DeepLinkService.parseRoute('apsdreamhome://wallet'),
+          '/wallet');
+      expect(DeepLinkService.parseRoute('apsdreamhome://nominee-sheet'),
+          '/nominee-sheet');
+    });
+
+    test('still rejects paths that are not screens', () {
+      expect(DeepLinkService.parseRoute('apsdreamhome://not-a-screen'), isNull);
+    });
+  });
 }
