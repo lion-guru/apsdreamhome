@@ -21,6 +21,13 @@ class WhatsAppCatalogFeedController extends BaseController
         }
 
         $items = $this->activeItems();
+        $etag = '"' . hash('sha256', (string)json_encode($items)) . '"';
+        if (trim((string)($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) {
+            http_response_code(304);
+            exit;
+        }
+        header('ETag: ' . $etag);
+        header('Cache-Control: public, max-age=300');
 
         if ($format === 'json') {
             header('Content-Type: application/json; charset=utf-8');

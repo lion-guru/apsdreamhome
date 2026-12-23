@@ -51,6 +51,9 @@ $router->get('/public/', function () {
 $router->get('/about', 'Front\\PageController@about');
 $router->get('/contact', 'Front\\ContactController@contact');
 $router->post('/contact', 'Front\\ContactController@contact');
+// Public feedback / bug report intake (reaches the admin app-feedback desk)
+$router->get('/feedback', 'Front\\FeedbackController@index');
+$router->post('/feedback/submit', 'Front\\FeedbackController@submit');
 $router->get('/team', 'Front\\PageController@team');
 $router->get('/opportunity', 'Front\\CareerController@opportunity');
 $router->get('/our-team', function () {
@@ -4017,6 +4020,7 @@ $router->post('/admin/voice-uploads/{id}/delete', 'App\\Http\\Controllers\\Admin
 // ============================================================
 
 $router->get('/admin/app-feedback', 'App\\Http\\Controllers\\Admin\\AppFeedbackController@index');
+$router->get('/admin/app-feedback/{id}/screenshot', 'App\\Http\\Controllers\\Admin\\AppFeedbackController@downloadScreenshot');
 $router->get('/admin/app-feedback/{id}', 'App\\Http\\Controllers\\Admin\\AppFeedbackController@show');
 $router->post('/admin/app-feedback/{id}/status', 'App\\Http\\Controllers\\Admin\\AppFeedbackController@updateStatus');
 $router->post('/admin/app-feedback/{id}/respond', 'App\\Http\\Controllers\\Admin\\AppFeedbackController@respond');
@@ -6821,10 +6825,15 @@ $router->get('/api/whatsapp/webhook', function() {
 });
 
 $router->post('/api/whatsapp/webhook', function() {
-    $payload = json_decode(file_get_contents('php://input'), true) ?: [];
+    $raw = file_get_contents('php://input');
     try {
         $wa = new \App\Services\Communication\WhatsAppService();
-        $wa->handleWebhook($payload);
+        if (!$wa->verifyWebhookSignature((string)$raw, $_SERVER['HTTP_X_HUB_SIGNATURE_256'] ?? null)) {
+            http_response_code(403);
+            echo 'Invalid signature';
+            return;
+        }
+        $wa->handleWebhook(json_decode((string)$raw, true) ?: []);
     } catch (\Throwable $e) {
         error_log("WhatsApp webhook error: " . $e->getMessage());
     }

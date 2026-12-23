@@ -110,6 +110,9 @@ if (!defined('WHATSAPP_BUSINESS_ACCOUNT_ID')) {
 if (!defined('WHATSAPP_WEBHOOK_VERIFY_TOKEN')) {
     define('WHATSAPP_WEBHOOK_VERIFY_TOKEN', getenv('WHATSAPP_WEBHOOK_VERIFY_TOKEN') ?: '');
 }
+if (!defined('WHATSAPP_APP_SECRET')) {
+    define('WHATSAPP_APP_SECRET', getenv('WHATSAPP_APP_SECRET') ?: '');
+}
 
 // Environment detection
 $environment = getenv('APP_ENV') ?: 'development';

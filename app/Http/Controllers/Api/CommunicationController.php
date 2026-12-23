@@ -255,6 +255,18 @@ class CommunicationController extends BaseApiController
                     return $this->jsonError('Invalid JSON data', 400);
                 }
 
+                try {
+                    $waSignatureService = new \App\Services\Communication\WhatsAppService();
+                    if (!$waSignatureService->verifyWebhookSignature(
+                        (string)file_get_contents('php://input'),
+                        $_SERVER['HTTP_X_HUB_SIGNATURE_256'] ?? null
+                    )) {
+                        return $this->jsonError('Invalid webhook signature', 403);
+                    }
+                } catch (\Throwable $e) {
+                    error_log('[WhatsAppWebhook] signature check failed: ' . $e->getMessage());
+                }
+
                 // Meta `statuses` events (sent/delivered/read/failed) update
                 // whatsapp_messages by whatsapp_message_id; status-only
                 // payloads must return 200 (no messages to process).

@@ -117,11 +117,22 @@ $typeColors = ['bug' => 'danger', 'feature' => 'primary', 'improvement' => 'info
                     </div>
 
                     <?php if (!empty($item['screenshot_path'])): ?>
+                        <?php
+                        $shot = (string)$item['screenshot_path'];
+                        $isExternal = (bool)preg_match('#^[a-z][a-z0-9+.\-]*://#i', $shot) || strpos($shot, 'data:') === 0;
+                        ?>
                         <div class="mb-3">
                             <label class="text-muted small d-block mb-1">Screenshot</label>
-                            <div class="border rounded p-2 d-inline-block">
-                                <img src="<?= htmlspecialchars($item['screenshot_path']) ?>" alt="Screenshot" class="img-fluid rounded" style="max-height:300px">
-                            </div>
+                            <?php if ($isExternal): ?>
+                                <div class="border rounded p-3 bg-light small">
+                                    External reference (not embedded for safety):
+                                    <code><?= htmlspecialchars($shot) ?></code>
+                                </div>
+                            <?php else: ?>
+                                <div class="border rounded p-2 d-inline-block">
+                                    <img src="<?= BASE_URL ?>/admin/app-feedback/<?= (int)($item['id'] ?? 0) ?>/screenshot" alt="Screenshot" class="img-fluid rounded" style="max-height:300px">
+                                </div>
+                            <?php endif; ?>
                         </div>
                     <?php else: ?>
                         <div class="mb-3">

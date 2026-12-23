@@ -95,6 +95,13 @@ $webhookUrl = rtrim($base, '/') . '/api/communication/whatsapp-webhook';
                             <div class="form-text">Meta Graph API version (v21.0 or higher)</div>
                         </div>
 
+                        <div class="mb-3">
+                            <label class="form-label">Meta App Secret (Webhook HMAC)</label>
+                            <input aria-label="Whatsapp app secret" type="password" name="whatsapp_app_secret" class="form-control" value=""
+                                   placeholder="<?php echo !empty($settings['whatsapp_app_secret']) ? 'Saved: ••••' . htmlspecialchars(substr((string)$settings['whatsapp_app_secret'], -4)) . ' — leave blank to keep' : 'Meta App Secret'; ?>">
+                            <div class="form-text">Enables X-Hub-Signature-256 verification on incoming webhooks (recommended)</div>
+                        </div>
+
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-save me-1"></i> Save Settings
                         </button>

@@ -1,4 +1,11 @@
 # Private application storage (uploaded documents etc.).
 # Files here are served only through authenticated download controllers.
-Require all denied
-Deny from all
+# Mixed 2.4/2.2 directives ("Require all denied" + "Deny from all") produced
+# HTTP 500 when mod_access_compat is off, so each syntax sits in its IfModule.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

@@ -20,6 +20,54 @@ protected function pdo(): \PDO
     return $this->db->getConnection();
 }
 
+    /**
+     * GET /admin/app-feedback/{id}/screenshot
+     * Streams a locally stored screenshot (storage/app/<path>) after auth.
+     * External strings are never fetched or redirected to - they could be
+     * attacker-controlled - they are shown as text on the detail page instead.
+     */
+    public function downloadScreenshot($id)
+    {
+        $this->requireAdmin();
+        $tid = (int)$this->tenantId();
+        $sql = "SELECT screenshot_path FROM app_feedback WHERE id = ?";
+        $params = [(int)$id];
+        if ($tid > 1) {
+            $sql .= " AND tenant_id = ?";
+            $params[] = $tid;
+        }
+        $stmt = $this->pdo()->prepare($sql . " LIMIT 1");
+        $stmt->execute($params);
+        $rel = str_replace('\\', '/', ltrim((string)$stmt->fetchColumn(), '/'));
+
+        if ($rel === '' || preg_match('#^[a-z][a-z0-9+.\-]*://#i', $rel) || strpos($rel, '..') !== false) {
+            http_response_code(404);
+            echo 'Screenshot not available';
+            return;
+        }
+
+        $root = defined('APP_ROOT') ? APP_ROOT : dirname(__DIR__, 4);
+        $base = realpath($root . '/storage/app');
+        $real = realpath($root . '/storage/app/' . $rel);
+        if ($base === false || $real === false || strpos($real, $base) !== 0 || !is_file($real)) {
+            http_response_code(404);
+            echo 'Screenshot not found';
+            return;
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = (string)$finfo->file($real);
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+            $mime = 'application/octet-stream';
+        }
+        header('Content-Type: ' . $mime);
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Length: ' . filesize($real));
+        header('Content-Disposition: inline; filename="' . basename($real) . '"');
+        readfile($real);
+        exit;
+    }
+
     public function index()
     {
         $this->requireAdmin();

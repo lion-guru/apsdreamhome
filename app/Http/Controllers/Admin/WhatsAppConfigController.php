@@ -81,6 +81,7 @@ class WhatsAppConfigController extends AdminController
             'whatsapp_webhook_verify_token',
             'whatsapp_catalog_id',
             'whatsapp_api_version',
+            'whatsapp_app_secret',
         ];
 
         foreach ($keys as $key) {

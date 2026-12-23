@@ -91,5 +91,22 @@ check($svc->verifyWebhook('subscribe', 'TEST_VERIFY_TOKEN', 'CHALLENGE_123') ===
 check($svc->verifyWebhook('subscribe', 'WRONG', 'CHALLENGE_123') === null, 'webhook wrong token rejected');
 check(!str_contains(json_encode([$single, $list, $carousel]), 'TEST_ONLY_TOKEN'), 'access token never appears in payloads');
 
+echo "\n-- webhook HMAC signature verification --\n";
+$secretSvc = new WhatsAppService([
+    'access_token' => 'TEST_ONLY_TOKEN',
+    'phone_number_id' => '123456789',
+    'catalog_id' => 'CAT_TEST',
+    'api_version' => 'v21.0',
+    'verify_token' => 'TEST_VERIFY_TOKEN',
+    'app_secret' => 'TEST_APP_SECRET',
+]);
+$raw = '{"object":"whatsapp_business_account"}';
+$sig = 'sha256=' . hash_hmac('sha256', $raw, 'TEST_APP_SECRET');
+check($secretSvc->hasWebhookSecret(), 'app secret present');
+check($secretSvc->verifyWebhookSignature($raw, $sig), 'valid X-Hub-Signature-256 accepted');
+check(!$secretSvc->verifyWebhookSignature($raw, 'sha256=deadbeef'), 'bad signature rejected');
+check(!$secretSvc->verifyWebhookSignature($raw, null), 'missing signature rejected');
+check(!$svc->hasWebhookSecret() && $svc->verifyWebhookSignature($raw, null), 'legacy pass-through when no secret configured');
+
 echo "\nResult: {$pass} passed, {$fail} failed\n";
 exit($fail > 0 ? 1 : 0);
