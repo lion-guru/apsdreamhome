@@ -911,6 +911,31 @@ class UserController extends BaseController
         return $this->myTickets();
     }
 
+    /**
+     * Customer-facing list of document e-sign records created by this user.
+     * document_esign has no user_id column; the owner is `created_by`.
+     * Signing/cancelling stays an admin-desk action (Admin\DocumentEsignController).
+     */
+    public function myDocumentEsign()
+    {
+        $this->requireCustomerLogin();
+        $user = $this->getUser();
+
+        try {
+            $svc = new \App\Services\DocumentService();
+            $documents = $svc->getESignDocuments((int)$user['id']);
+        } catch (\Throwable $e) {
+            error_log("[UserController::myDocumentEsign] " . $e->getMessage());
+            $documents = [];
+        }
+
+        $this->layout = 'layouts/customer';
+        $this->render('pages/user_document_esign', [
+            'page_title' => 'My Document E-Sign - APS Dream Home',
+            'documents' => $documents,
+        ]);
+    }
+
     public function createTicket()
     {
         $this->requireCustomerLogin();
@@ -1518,24 +1543,51 @@ class UserController extends BaseController
             exit;
         }
         
+        $message = '';
+        $message_type = '';
+        $properties = [];
+
         try {
             $db = \App\Core\Database\Database::getInstance()->getConnection();
             
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $this->validateCsrfOrFail();
-                $stmt = $db->prepare("INSERT INTO site_visit_requests (user_id, user_name, user_email, user_phone, property_id, preferred_date, preferred_time, notes, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', NOW())");
-                $stmt->execute([
-                    $_SESSION['user_id'],
-                    $_SESSION['user_name'] ?? '',
-                    $_SESSION['user_email'] ?? '',
-                    $_POST['phone'] ?? $_SESSION['user_phone'] ?? '',
-                    (int)($_POST['property_id'] ?? 0),
-                    $_POST['visit_date'] ?? '',
-                    $_POST['visit_time'] ?? '',
-                    $_POST['notes'] ?? '',
-                ]);
-                $message = 'Your site visit request has been submitted. Our team will contact you within 24 hours.';
-                $message_type = 'success';
+
+                // This form posts a time slot ("09:00-11:00"); site_visits.visit_time is a TIME column,
+                // so the slot start is what gets scheduled.
+                $postedTime = trim((string)($_POST['visit_time'] ?? ''));
+                if (preg_match('/^(([01]\d|2[0-3]):[0-5]\d)\s*-\s*([01]\d|2[0-3]):[0-5]\d$/', $postedTime, $slot)) {
+                    $postedTime = $slot[1];
+                }
+
+                $visitorName = trim((string)($_SESSION['user_name'] ?? ''));
+                $visitorPhone = trim((string)($_POST['phone'] ?? $_SESSION['user_phone'] ?? ''));
+                if ($visitorName === '' || $visitorPhone === '') {
+                    $u = $db->prepare("SELECT name, phone FROM users WHERE id = ? LIMIT 1");
+                    $u->execute([(int)$_SESSION['user_id']]);
+                    $userRow = $u->fetch(\PDO::FETCH_ASSOC) ?: [];
+                    if ($visitorName === '') { $visitorName = (string)($userRow['name'] ?? ''); }
+                    if ($visitorPhone === '') { $visitorPhone = (string)($userRow['phone'] ?? ''); }
+                }
+
+                $result = $this->createSiteVisit(
+                    (int)$_SESSION['user_id'],
+                    $visitorName,
+                    $visitorPhone,
+                    (string)($_POST['visit_date'] ?? ''),
+                    $postedTime,
+                    (int)($_POST['colony_id'] ?? 0),
+                    (string)($_POST['notes'] ?? ''),
+                    (int)($_POST['property_id'] ?? 0)
+                );
+
+                if ($result['ok']) {
+                    $_SESSION['success'] = $result['message'];
+                    $this->redirect('/user/site-visits');
+                    return;
+                }
+                $message = $result['message'];
+                $message_type = 'danger';
             }
             
             // Get user's properties for dropdown
@@ -1544,16 +1596,19 @@ class UserController extends BaseController
             $properties = $props->fetchAll(\PDO::FETCH_ASSOC);
             
         } catch (\Throwable $e) {
-            $message = $message ?? 'An error occurred. Please try again.';
-            $message_type = $message_type ?? 'danger';
-            $properties = $properties ?? [];
+            if ($message === '') {
+                $message = 'An error occurred. Please try again.';
+            }
+            if ($message_type === '') {
+                $message_type = 'danger';
+            }
         }
         
         $this->render('pages/user_book_site_visit', [
             'page_title' => 'Book Site Visit',
-            'message' => $message ?? '',
-            'message_type' => $message_type ?? '',
-            'properties' => $properties ?? [],
+            'message' => $message,
+            'message_type' => $message_type,
+            'properties' => $properties,
         ]);
     }
 
@@ -3841,34 +3896,73 @@ class UserController extends BaseController
             return;
         }
 
-        $visitorName = mb_substr(trim((string) ($_POST['visitor_name'] ?? '')), 0, 150);
-        $visitorPhone = mb_substr(trim((string) ($_POST['visitor_phone'] ?? '')), 0, 20);
-        $visitDate = trim((string) ($_POST['visit_date'] ?? ''));
-        $visitTime = trim((string) ($_POST['visit_time'] ?? ''));
-        $colonyId = (int)($_POST['colony_id'] ?? 0);
-        $notes = mb_substr(trim((string) ($_POST['notes'] ?? '')), 0, 2000);
+        $result = $this->createSiteVisit(
+            $userId,
+            (string) ($_POST['visitor_name'] ?? ''),
+            (string) ($_POST['visitor_phone'] ?? ''),
+            trim((string) ($_POST['visit_date'] ?? '')),
+            trim((string) ($_POST['visit_time'] ?? '')),
+            (int)($_POST['colony_id'] ?? 0),
+            (string) ($_POST['notes'] ?? ''),
+            0,
+            '/user/site-visits'
+        );
+
+        $_SESSION[$result['ok'] ? 'success' : 'error'] = $result['message'];
+        $this->redirect('/user/site-visits');
+    }
+
+    /**
+     * Validate and insert one site visit into the real visit desk table (site_visits).
+     * Shared by bookSiteVisit() (legacy /user/book-site-visit form) and
+     * bookSiteVisitAction() (/user/site-visits form), so both flows use one
+     * validation path.
+     *
+     * After the insert it auto-assigns the least-loaded executive (shared
+     * SiteVisitDispatchService), fans out notifications (admins, executive,
+     * customer), appends a timestamped step trace to notes (site_visits has
+     * no history table) and makes a best-effort customer email. Every side
+     * effect is best-effort: the booking itself never fails because of one.
+     *
+     * @param string $source Route label written into the notes trace.
+     * @return array{ok: bool, message: string}
+     */
+    private function createSiteVisit(
+        int $userId,
+        string $visitorName,
+        string $visitorPhone,
+        string $visitDate,
+        string $visitTime,
+        int $colonyId,
+        string $notes,
+        int $propertyId = 0,
+        string $source = '/user/book-site-visit'
+    ): array {
+        $visitorName = mb_substr(trim($visitorName), 0, 150);
+        $visitorPhone = mb_substr(trim($visitorPhone), 0, 20);
+        $visitDate = trim($visitDate);
+        $visitTime = trim($visitTime);
+        $notes = mb_substr(trim($notes), 0, 2000);
 
         if (empty($visitorName) || empty($visitorPhone) || empty($visitDate) || empty($visitTime)) {
-            $_SESSION['error'] = 'Please fill all required fields.';
-            $this->redirect('/user/site-visits');
-            return;
+            return ['ok' => false, 'message' => 'Please fill all required fields.'];
         }
 
         $parsedDate = \DateTimeImmutable::createFromFormat('Y-m-d', $visitDate);
         if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $visitDate || $visitDate < date('Y-m-d')) {
-            $_SESSION['error'] = 'Please choose a valid future visit date.';
-            $this->redirect('/user/site-visits');
-            return;
+            return ['ok' => false, 'message' => 'Please choose a valid future visit date.'];
         }
         if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $visitTime)) {
-            $_SESSION['error'] = 'Please choose a valid visit time.';
-            $this->redirect('/user/site-visits');
-            return;
+            return ['ok' => false, 'message' => 'Please choose a valid visit time.'];
         }
 
+        $assignee = null;
+        $dispatchResult = ['task_id' => null, 'admin_notified' => 0, 'assignee_notified' => false, 'customer_notified' => false];
+        $visitId = 0;
+        $colonyName = '';
+
         try {
-            $db = \App\Core\Database\Database::getInstance();
-            $pdo = $db->getConnection();
+            $pdo = \App\Core\Database\Database::getInstance()->getConnection();
 
             $tenantId = (int) \App\Core\Middleware\TenantContext::getId();
             if ($tenantId <= 0) {
@@ -3876,28 +3970,105 @@ class UserController extends BaseController
             }
             if ($colonyId > 0) {
                 $colonySql = $tenantId > 1
-                    ? "SELECT id FROM colonies WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL LIMIT 1"
-                    : "SELECT id FROM colonies WHERE id = ? AND deleted_at IS NULL LIMIT 1";
+                    ? "SELECT name FROM colonies WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL LIMIT 1"
+                    : "SELECT name FROM colonies WHERE id = ? AND deleted_at IS NULL LIMIT 1";
                 $colonyStmt = $pdo->prepare($colonySql);
                 $colonyStmt->execute($tenantId > 1 ? [$colonyId, $tenantId] : [$colonyId]);
-                if ($colonyStmt->fetchColumn() === false) {
-                    $_SESSION['error'] = 'Selected colony was not found. Please choose again.';
-                    $this->redirect('/user/site-visits');
-                    return;
+                $colonyName = (string) ($colonyStmt->fetchColumn() ?: '');
+                if ($colonyName === '') {
+                    return ['ok' => false, 'message' => 'Selected colony was not found. Please choose again.'];
+                }
+            }
+            if ($propertyId > 0) {
+                // Only attach a marketplace property that actually belongs to this customer.
+                $propStmt = $pdo->prepare("SELECT id FROM user_properties WHERE id = ? AND user_id = ? LIMIT 1");
+                $propStmt->execute([$propertyId, $userId]);
+                if ($propStmt->fetchColumn() === false) {
+                    $propertyId = 0;
                 }
             }
 
-            $st = $pdo->prepare("
-                INSERT INTO site_visits (tenant_id, colony_id, user_id, visitor_name, visitor_phone, visit_date, visit_time, status, notes, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 'scheduled', ?, NOW())
-            ");
-            $st->execute([$tenantId, $colonyId ?: null, $userId, $visitorName, $visitorPhone, $visitDate, $visitTime, $notes]);
+            $dispatch = new \App\Services\CRM\SiteVisitDispatchService($pdo);
+            try {
+                $assignee = $dispatch->pickAssignee($tenantId);
+            } catch (\Throwable $e) {
+                error_log('UserController::createSiteVisit assignee pick error: ' . $e->getMessage());
+            }
 
-            $_SESSION['success'] = 'Site visit scheduled for ' . date('M d, Y', strtotime($visitDate)) . ' at ' . date('h:i A', strtotime($visitTime)) . '!';
+            $st = $pdo->prepare("
+                INSERT INTO site_visits (tenant_id, colony_id, property_id, user_id, assigned_to, visitor_name, visitor_phone, visit_date, visit_time, status, notes, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'scheduled', ?, NOW())
+            ");
+            $st->execute([
+                $tenantId,
+                $colonyId ?: null,
+                $propertyId ?: null,
+                $userId,
+                $assignee['user_id'] ?? null,
+                $visitorName,
+                $visitorPhone,
+                $visitDate,
+                $visitTime,
+                $notes,
+            ]);
+            $visitId = (int) $pdo->lastInsertId();
+
+            $dispatchResult = $dispatch->dispatch(
+                $tenantId,
+                $visitId,
+                $visitorName,
+                $visitDate,
+                $assignee,
+                $userId > 0 ? $userId : null,
+                null,
+                $visitTime
+            );
         } catch (\Throwable $e) {
-            error_log('bookSiteVisitAction error: ' . $e->getMessage());
-            $_SESSION['error'] = 'Failed to schedule visit.';
+            error_log('UserController::createSiteVisit error: ' . $e->getMessage());
+            return ['ok' => false, 'message' => 'Failed to schedule visit.'];
         }
-        $this->redirect('/user/site-visits');
+
+        // Step trace without a schema change: site_visits has no history table,
+        // so the workflow steps are appended to notes in a fixed format.
+        try {
+            $stamp = date('Y-m-d H:i');
+            $trace = ['[' . $stamp . '] Requested by customer via ' . $source];
+            if ($assignee !== null) {
+                $trace[] = '[' . $stamp . '] Auto-assigned to ' . $assignee['name'] . ' (#' . $assignee['user_id'] . ')';
+            } else {
+                $trace[] = '[' . $stamp . '] No executive available - queued for admin assignment';
+            }
+            $trace[] = '[' . $stamp . '] Admin notified' . ($dispatchResult['admin_notified'] > 0 ? ' (' . $dispatchResult['admin_notified'] . ')' : ' (0 recipients)');
+            if ($assignee !== null) {
+                $trace[] = '[' . $stamp . '] Assigned executive notified' . (!empty($dispatchResult['task_id']) ? ', task #' . $dispatchResult['task_id'] : '');
+            }
+            $trace[] = '[' . $stamp . '] Customer confirmation' . ($dispatchResult['customer_notified'] ? ' recorded' : ' not recorded');
+
+            $fullNotes = mb_substr(trim($notes . "\n" . implode("\n", $trace)), 0, 16000);
+            $pdo->prepare("UPDATE site_visits SET notes = ? WHERE id = ?")->execute([$fullNotes, $visitId]);
+        } catch (\Throwable $e) {
+            error_log('UserController::createSiteVisit trace update error: ' . $e->getMessage());
+        }
+
+        // Best-effort customer email; skipped silently when the user has none.
+        if ($userId > 0) {
+            try {
+                $emailSvc = new \App\Services\Communication\EmailService();
+                $emailSvc->sendSiteVisitConfirmed($userId, [
+                    'colony_name' => $colonyName,
+                    'visit_date' => date('d M Y', strtotime($visitDate)),
+                    'visit_time' => date('h:i A', strtotime($visitTime)),
+                    'agent_name' => $assignee['name'] ?? 'APS Team',
+                    'agent_phone' => '+91 92771 21112',
+                ]);
+            } catch (\Throwable $e) {
+                error_log('UserController::createSiteVisit email error: ' . $e->getMessage());
+            }
+        }
+
+        return [
+            'ok' => true,
+            'message' => 'Site visit scheduled for ' . date('M d, Y', strtotime($visitDate)) . ' at ' . date('h:i A', strtotime($visitTime)) . '!',
+        ];
     }
 }
