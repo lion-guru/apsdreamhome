@@ -148,14 +148,14 @@ Tables without `tenant_id` were the last blocker for native modules. Decision:
 
 Live sidebar: 440 distinct URLs (398 `/admin`, 41 employee portal, 1 placeholder).| Status | Count | Meaning |
 |---|---|---|
-| BESPOKE | 124 | Dedicated Flutter desk exists (incl. 28 dashboard URLs mapped to the admin dashboard / telecaller desk) |
-| MODULE | 158 | Native module list/detail screen |
-| HUB | 117 | Native section hub (menu only) |
+| BESPOKE | 128 | Dedicated Flutter desk exists (incl. dashboard URLs mapped to the admin dashboard / telecaller desk) |
+| MODULE | 172 | Native module list/detail screen |
+| HUB | 125 | Native section hub (menu only) |
 | EMPLOYEE | 41 | Employee portal URL |
 | UNRESOLVED | 0 | - |
 
-Registry: **205 modules** across the core file and section files.
-Every URL has a native destination. The 117 hub-only URLs are dashboards
+Registry: **217 modules** across the core file and section files.
+Every URL has a native destination. The 125 hub-only URLs are dashboards
 with no mobile equivalent, analytics, calculators, import tools, config/provider
 setup forms and tables that need a tenant_id migration - deliberately not
 fake list desks. Full per-URL ledger: `docs/MOBILE_ADMIN_PARITY.md`.
