@@ -310,7 +310,11 @@ class BookingComplianceService
             $stmt->execute([$plotId, $this->tenantId()]);
             $plot = $stmt->fetch(\PDO::FETCH_ASSOC);
             if (!$plot) throw new \Exception('Plot not found');
-            if ($plot['status'] !== 'Available') throw new \Exception('Plot is not available');
+            // plots.status is a lowercase enum ('available', ...) - the old
+            // 'Available' comparison made every booking fail (probe-caught).
+            if (strtolower((string)$plot['status']) !== 'available') {
+                throw new \Exception('Plot is not available');
+            }
 
             $plcAmount = $this->calculatePLC($plot);
             $baseAmount = (float)$plot['total_price'];
@@ -329,11 +333,16 @@ class BookingComplianceService
 
             $tenantData = $this->tenantInsertData();
             $customerId = $data['customer_id'] ?? 0;
-            $propertyId = $data['property_id'] ?? $plotId;
+            // property_id FKs to properties(id) - never pass a plots.id there.
+            $propertyId = $data['property_id'] ?? null;
+            if ($propertyId === null) {
+                $prop = $this->db->fetchOne('SELECT id FROM properties WHERE plot_id = ? LIMIT 1', [$plotId]);
+                $propertyId = $prop['id'] ?? null;
+            }
             $columns = array_merge(['customer_id', 'associate_id', 'property_id', 'total_amount', 'amount', 'payment_status', 'status', 'booking_date', 'notes'], array_keys($tenantData));
-            $values = array_merge([$customerId, $agentId, $propertyId, $totalAmount, $initialPayment, $initialPayment > 0 ? 'partial' : 'pending', $bookingDate, json_encode(['plot_id' => $plotId, 'block' => $plot['block'], 'plot_no' => $plot['plot_number'], 'plc_charges' => $plcAmount, 'payment_mode' => $paymentMode, 'token_deadline' => $tokenDeadline])], array_values($tenantData));
+            $values = array_merge([$customerId, $agentId, $propertyId, $totalAmount, $initialPayment, $initialPayment > 0 ? 'partial' : 'pending', 'pending', $bookingDate, json_encode(['plot_id' => $plotId, 'block' => $plot['block'], 'plot_no' => $plot['plot_number'], 'plc_charges' => $plcAmount, 'payment_mode' => $paymentMode, 'token_deadline' => $tokenDeadline])], array_values($tenantData));
             $placeholders = implode(',', array_fill(0, count($values), '?'));
-            $sql = "INSERT INTO bookings ({$columns}) VALUES ({$placeholders})";
+            $sql = "INSERT INTO bookings (" . implode(', ', $columns) . ") VALUES ({$placeholders})";
             $stmt = $this->db->prepare($sql);
             $stmt->execute($values);
             $bookingId = $this->db->lastInsertId();
