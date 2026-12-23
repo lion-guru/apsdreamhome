@@ -40,6 +40,10 @@ Continuation of `emi_statement_ledger_2026-12-21.md`. Every change was gated
 - Free-first provider chain with **Ollama** (local `nomic-embed-text-v2-moe`,
   768-dim) plus a **vector-dimension guard**; `pinProvider()` for full re-embeds;
   `scripts/rag_switch_provider.php` for a deliberate dimension switch.
+  - **Decision 2026-12-23 (owner): keep Gemini as the active provider.** It is a
+    cloud service and works on any host; Ollama only exists on machines where it
+    is installed, so it is not the production default. The switch stays one
+    command away in both directions.
 - **Human-reviewed learning loop**: AI answers can be promoted
   (`ai_feedback`), approved (embedded into `ai_knowledge_chunks`) or rejected
   from `/admin/rag`. The index never learns from the model without review.
