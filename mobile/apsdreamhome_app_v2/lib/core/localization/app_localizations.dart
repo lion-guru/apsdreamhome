@@ -4087,6 +4087,159 @@ class AppLocalizations {
   String get next => _t('next');
   String get getStarted => _t('getStarted');
 
+  // Privacy policy page
+  String get privacyHeaderSubtitle => _t('privacyHeaderSubtitle');
+  String get privacyInfoCollectTitle => _t('privacyInfoCollectTitle');
+  String get privacyInfoCollectBody => _t('privacyInfoCollectBody');
+  String get privacyHowUseTitle => _t('privacyHowUseTitle');
+  String get privacyHowUseBody => _t('privacyHowUseBody');
+  String get privacySharingTitle => _t('privacySharingTitle');
+  String get privacySharingBody => _t('privacySharingBody');
+  String get privacySecurityTitle => _t('privacySecurityTitle');
+  String get privacySecurityBody => _t('privacySecurityBody');
+  String get privacyRightsTitle => _t('privacyRightsTitle');
+  String get privacyRightsBody => _t('privacyRightsBody');
+  String get privacyCookiesTitle => _t('privacyCookiesTitle');
+  String get privacyCookiesBody => _t('privacyCookiesBody');
+  String get privacyThirdPartyTitle => _t('privacyThirdPartyTitle');
+  String get privacyThirdPartyBody => _t('privacyThirdPartyBody');
+  String get privacyChildrenTitle => _t('privacyChildrenTitle');
+  String get privacyChildrenBody => _t('privacyChildrenBody');
+  String get privacyChangesTitle => _t('privacyChangesTitle');
+  String get privacyChangesBody => _t('privacyChangesBody');
+  String get privacyContactBody => _t('privacyContactBody');
+
+  // Terms & conditions page
+  String get termsHeaderSubtitle => _t('termsHeaderSubtitle');
+  String get termsAcceptanceTitle => _t('termsAcceptanceTitle');
+  String get termsAcceptanceBody => _t('termsAcceptanceBody');
+  String get termsServicesTitle => _t('termsServicesTitle');
+  String get termsServicesBody => _t('termsServicesBody');
+  String get termsAccountsTitle => _t('termsAccountsTitle');
+  String get termsAccountsBody => _t('termsAccountsBody');
+  String get termsListingsTitle => _t('termsListingsTitle');
+  String get termsListingsBody => _t('termsListingsBody');
+  String get termsPaymentsTitle => _t('termsPaymentsTitle');
+  String get termsPaymentsBody => _t('termsPaymentsBody');
+  String get termsIpTitle => _t('termsIpTitle');
+  String get termsIpBody => _t('termsIpBody');
+  String get termsConductTitle => _t('termsConductTitle');
+  String get termsConductBody => _t('termsConductBody');
+  String get termsPrivacyTitle => _t('termsPrivacyTitle');
+  String get termsPrivacyBody => _t('termsPrivacyBody');
+  String get termsWarrantyTitle => _t('termsWarrantyTitle');
+  String get termsWarrantyBody => _t('termsWarrantyBody');
+  String get termsLimitationTitle => _t('termsLimitationTitle');
+  String get termsLimitationBody => _t('termsLimitationBody');
+  String get termsIndemnificationTitle => _t('termsIndemnificationTitle');
+  String get termsIndemnificationBody => _t('termsIndemnificationBody');
+  String get termsGoverningTitle => _t('termsGoverningTitle');
+  String get termsGoverningBody => _t('termsGoverningBody');
+  String get termsChangesTitle => _t('termsChangesTitle');
+  String get termsChangesBody => _t('termsChangesBody');
+  String get termsContactTitle => _t('termsContactTitle');
+  String get termsContactBody => _t('termsContactBody');
+
+  // Disclaimer page
+  String get disclaimerTitle => _t('disclaimerTitle');
+  String get disclaimerHeaderSubtitle => _t('disclaimerHeaderSubtitle');
+  String get disclaimerGeneralTitle => _t('disclaimerGeneralTitle');
+  String get disclaimerGeneralBody => _t('disclaimerGeneralBody');
+  String get disclaimerPropertyTitle => _t('disclaimerPropertyTitle');
+  String get disclaimerPropertyBody => _t('disclaimerPropertyBody');
+  String get disclaimerCalculatorsTitle => _t('disclaimerCalculatorsTitle');
+  String get disclaimerCalculatorsBody => _t('disclaimerCalculatorsBody');
+  String get disclaimerLegalTitle => _t('disclaimerLegalTitle');
+  String get disclaimerLegalBody => _t('disclaimerLegalBody');
+  String get disclaimerThirdPartyTitle => _t('disclaimerThirdPartyTitle');
+  String get disclaimerThirdPartyBody => _t('disclaimerThirdPartyBody');
+  String get disclaimerNoAdviceTitle => _t('disclaimerNoAdviceTitle');
+  String get disclaimerNoAdviceBody => _t('disclaimerNoAdviceBody');
+  String get disclaimerLiabilityBody => _t('disclaimerLiabilityBody');
+  String get disclaimerChangesTitle => _t('disclaimerChangesTitle');
+  String get disclaimerChangesBody => _t('disclaimerChangesBody');
+  String get disclaimerContactBody => _t('disclaimerContactBody');
+
+  // Cancellation policy page
+  String get cancellationTitle => _t('cancellationTitle');
+  String get cancellationHeaderSubtitle => _t('cancellationHeaderSubtitle');
+  String get cancellationPolicyTitle => _t('cancellationPolicyTitle');
+  String get cancellationPolicyBody => _t('cancellationPolicyBody');
+  String get cancellationCustomerTitle => _t('cancellationCustomerTitle');
+  String get cancellationCustomerBody => _t('cancellationCustomerBody');
+  String get cancellationCompanyTitle => _t('cancellationCompanyTitle');
+  String get cancellationCompanyBody => _t('cancellationCompanyBody');
+  String get cancellationRefundTitle => _t('cancellationRefundTitle');
+  String get cancellationRefundBody => _t('cancellationRefundBody');
+  String get cancellationReraTitle => _t('cancellationReraTitle');
+  String get cancellationReraBody => _t('cancellationReraBody');
+  String get cancellationNonRefundableTitle => _t('cancellationNonRefundableTitle');
+  String get cancellationNonRefundableBody => _t('cancellationNonRefundableBody');
+  String get cancellationProcessTitle => _t('cancellationProcessTitle');
+  String get cancellationProcessBody => _t('cancellationProcessBody');
+  String get cancellationDisputeTitle => _t('cancellationDisputeTitle');
+  String get cancellationDisputeBody => _t('cancellationDisputeBody');
+  String get cancellationContactTitle => _t('cancellationContactTitle');
+  String get cancellationContactBody => _t('cancellationContactBody');
+
+  // Vastu page
+  String get vastuHeroTitle => _t('vastuHeroTitle');
+  String get vastuHeroSubtitle => _t('vastuHeroSubtitle');
+  String get vastuConsultExpert => _t('vastuConsultExpert');
+  String get vastuViewColonies => _t('vastuViewColonies');
+  String get vastuWhyMatters => _t('vastuWhyMatters');
+  String get vastuIntroBody => _t('vastuIntroBody');
+  String get vastuPositiveEnergyTitle => _t('vastuPositiveEnergyTitle');
+  String get vastuPositiveEnergyDesc => _t('vastuPositiveEnergyDesc');
+  String get vastuElementBalanceTitle => _t('vastuElementBalanceTitle');
+  String get vastuElementBalanceDesc => _t('vastuElementBalanceDesc');
+  String get vastuProsperityTitle => _t('vastuProsperityTitle');
+  String get vastuProsperityDesc => _t('vastuProsperityDesc');
+  String get vastuWellBeingTitle => _t('vastuWellBeingTitle');
+  String get vastuWellBeingDesc => _t('vastuWellBeingDesc');
+  String get vastuCorePrinciples => _t('vastuCorePrinciples');
+  String get vastuCorePrinciplesSubtitle => _t('vastuCorePrinciplesSubtitle');
+  String get vastuPrincipleDirectionTitle => _t('vastuPrincipleDirectionTitle');
+  String get vastuPrincipleDirectionDesc => _t('vastuPrincipleDirectionDesc');
+  String get vastuPrincipleShapeTitle => _t('vastuPrincipleShapeTitle');
+  String get vastuPrincipleShapeDesc => _t('vastuPrincipleShapeDesc');
+  String get vastuPrincipleElementsTitle => _t('vastuPrincipleElementsTitle');
+  String get vastuPrincipleElementsDesc => _t('vastuPrincipleElementsDesc');
+  String get vastuPrincipleKitchenTitle => _t('vastuPrincipleKitchenTitle');
+  String get vastuPrincipleKitchenDesc => _t('vastuPrincipleKitchenDesc');
+  String get vastuPrincipleBedroomTitle => _t('vastuPrincipleBedroomTitle');
+  String get vastuPrincipleBedroomDesc => _t('vastuPrincipleBedroomDesc');
+  String get vastuPrincipleWaterTitle => _t('vastuPrincipleWaterTitle');
+  String get vastuPrincipleWaterDesc => _t('vastuPrincipleWaterDesc');
+  String get vastuPrincipleToiletsTitle => _t('vastuPrincipleToiletsTitle');
+  String get vastuPrincipleToiletsDesc => _t('vastuPrincipleToiletsDesc');
+  String get vastuPrincipleOpenSpaceTitle => _t('vastuPrincipleOpenSpaceTitle');
+  String get vastuPrincipleOpenSpaceDesc => _t('vastuPrincipleOpenSpaceDesc');
+  String get vastuColoniesTitle => _t('vastuColoniesTitle');
+  String get vastuColoniesEmptyBody => _t('vastuColoniesEmptyBody');
+  String get vastuViewAllColonies => _t('vastuViewAllColonies');
+  String get vastuCompliantColonies => _t('vastuCompliantColonies');
+  String get vastuCompliantNote => _t('vastuCompliantNote');
+  String get vastuVerified => _t('vastuVerified');
+  String get vastuColonyFallback => _t('vastuColonyFallback');
+  String get vastuConsultationTitle => _t('vastuConsultationTitle');
+  String get vastuConsultationBody => _t('vastuConsultationBody');
+
+  /// Generic "Call Now" CTA - reuses the interior-design key (same text).
+  String get callNow => _t('interiorCallNow');
+  String get vastuFaqsTitle => _t('vastuFaqsTitle');
+  String get vastuFaqsSubtitle => _t('vastuFaqsSubtitle');
+  String get vastuFaqNecessaryQ => _t('vastuFaqNecessaryQ');
+  String get vastuFaqNecessaryA => _t('vastuFaqNecessaryA');
+  String get vastuFaqModifyQ => _t('vastuFaqModifyQ');
+  String get vastuFaqModifyA => _t('vastuFaqModifyA');
+  String get vastuFaqEntranceQ => _t('vastuFaqEntranceQ');
+  String get vastuFaqEntranceA => _t('vastuFaqEntranceA');
+  String get vastuFaqShapeQ => _t('vastuFaqShapeQ');
+  String get vastuFaqShapeA => _t('vastuFaqShapeA');
+  String get vastuFaqColoniesQ => _t('vastuFaqColoniesQ');
+  String get vastuFaqColoniesA => _t('vastuFaqColoniesA');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -7820,6 +7973,215 @@ class AppLocalizations {
       'skip': 'Skip',
       'next': 'Next',
       'getStarted': 'Get Started',
+      // Privacy policy page
+      'privacyHeaderSubtitle':
+          'Last updated: July 2026\nYour privacy matters to us.',
+      'privacyInfoCollectTitle': 'Information We Collect',
+      'privacyInfoCollectBody':
+          'We collect information you provide directly to us, such as when you create an account, submit a property inquiry, schedule a site visit, or contact us for support. This may include your name, email address, phone number, address, property preferences, and financial information for booking purposes.',
+      'privacyHowUseTitle': 'How We Use Your Information',
+      'privacyHowUseBody':
+          'We use your information to provide and improve our services, process property bookings and payments, send you updates about your inquiries and bookings, communicate about new properties and offers, and comply with legal obligations. We may also use aggregated data for analytics and service improvement.',
+      'privacySharingTitle': 'Information Sharing',
+      'privacySharingBody':
+          'We do not sell your personal information. We may share your information with: (1) our trusted partners and service providers who assist in delivering our services, (2) property sellers/agents when you inquire about their listings, (3) financial institutions for payment processing, (4) legal authorities when required by law, and (5) in connection with a business transfer or merger.',
+      'privacySecurityTitle': 'Data Security',
+      'privacySecurityBody':
+          'We implement appropriate technical and organizational security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction. This includes encryption, secure servers, access controls, and regular security assessments. However, no method of transmission over the Internet is 100% secure.',
+      'privacyRightsTitle': 'Your Rights',
+      'privacyRightsBody':
+          'You have the right to access, update, or delete your personal information. You can manage your preferences in your account settings or contact us to exercise your data protection rights. You may also opt-out of marketing communications at any time.',
+      'privacyCookiesTitle': 'Cookies & Tracking',
+      'privacyCookiesBody':
+          'Our website and app use cookies and similar technologies to enhance your experience, analyze usage, and provide personalized content. You can control cookies through your browser settings. Disabling cookies may affect some functionality.',
+      'privacyThirdPartyTitle': 'Third-Party Links',
+      'privacyThirdPartyBody':
+          'Our services may contain links to third-party websites. We are not responsible for the privacy practices or content of these external sites. We encourage you to review their privacy policies.',
+      'privacyChildrenTitle': 'Children\'s Privacy',
+      'privacyChildrenBody':
+          'Our services are not directed to children under 18. We do not knowingly collect personal information from children. If you believe we have collected information from a child, please contact us immediately.',
+      'privacyChangesTitle': 'Changes to This Policy',
+      'privacyChangesBody':
+          'We may update this Privacy Policy from time to time. We will notify you of any material changes by posting the new policy on this page and updating the effective date. Your continued use of our services constitutes acceptance of the updated policy.',
+      'privacyContactBody':
+          'If you have questions about this Privacy Policy or our data practices, please contact us at:\n\nEmail: privacy@apsdreamhome.com\nPhone: +91 92771 21112\nAddress: APS Dream Home, Gorakhpur, Uttar Pradesh',
+      // Terms & conditions page
+      'termsHeaderSubtitle':
+          'Last updated: July 2026\nPlease read carefully before using our services.',
+      'termsAcceptanceTitle': 'Acceptance of Terms',
+      'termsAcceptanceBody':
+          'By accessing and using APS Dream Home website, mobile application, and services ("Services"), you accept and agree to be bound by the terms and conditions of this agreement. If you do not agree to these terms, please do not use our Services.',
+      'termsServicesTitle': 'Description of Services',
+      'termsServicesBody':
+          'APS Dream Home provides a comprehensive real estate platform including property listings, plot bookings, colony information, financial calculators, legal document management, and associated services. We reserve the right to modify, suspend, or discontinue any part of the Services at any time without prior notice.',
+      'termsAccountsTitle': 'User Accounts & Registration',
+      'termsAccountsBody':
+          'To access certain features, you must register for an account. You agree to provide accurate, current, and complete information during registration and to update such information to keep it accurate. You are responsible for safeguarding your password and for all activities that occur under your account. You must notify us immediately of any unauthorized use of your account.',
+      'termsListingsTitle': 'Property Listings & Information',
+      'termsListingsBody':
+          'All property listings, prices, availability, and specifications are provided for informational purposes only. While we strive for accuracy, we do not warrant that all information is complete, accurate, or up-to-date. Property prices, availability, and terms are subject to change without notice. All bookings and purchases are subject to separate agreements.',
+      'termsPaymentsTitle': 'Bookings & Payments',
+      'termsPaymentsBody':
+          'Property bookings require payment of booking amounts as specified. Payment terms, cancellation policies, and refund procedures are governed by the specific booking agreement. All payments are processed through secure payment gateways. We are not responsible for payment failures due to technical issues beyond our control.',
+      'termsIpTitle': 'Intellectual Property',
+      'termsIpBody':
+          'All content on our Services, including text, graphics, logos, images, software, and trademarks, is the property of APS Dream Home or its licensors and is protected by Indian and international copyright laws. You may not reproduce, distribute, or create derivative works without our prior written consent.',
+      'termsConductTitle': 'User Conduct',
+      'termsConductBody':
+          'You agree not to: (1) use the Services for any unlawful purpose, (2) interfere with or disrupt the Services, (3) attempt to gain unauthorized access to any system or data, (3) transmit any viruses or malicious code, (4) scrape or extract data without permission, (5) post false or misleading information, or (6) harass other users.',
+      'termsPrivacyTitle': 'Privacy & Data Protection',
+      'termsPrivacyBody':
+          'Your use of our Services is also governed by our Privacy Policy, which is incorporated into these Terms by reference. We collect and process your personal information in accordance with applicable data protection laws. By using our Services, you consent to such collection and processing.',
+      'termsWarrantyTitle': 'Disclaimer of Warranties',
+      'termsWarrantyBody':
+          'THE SERVICES ARE PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. WE DO NOT WARRANT THAT THE SERVICES WILL BE UNINTERRUPTED, ERROR-FREE, OR SECURE.',
+      'termsLimitationTitle': 'Limitation of Liability',
+      'termsLimitationBody':
+          'TO THE MAXIMUM EXTENT PERMITTED BY LAW, APS DREAM HOME SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING LOSS OF PROFITS, DATA, OR GOODWILL, ARISING OUT OF OR RELATED TO YOUR USE OF THE SERVICES. OUR TOTAL LIABILITY SHALL NOT EXCEED THE AMOUNT PAID BY YOU IN THE 12 MONTHS PRECEDING THE CLAIM.',
+      'termsIndemnificationTitle': 'Indemnification',
+      'termsIndemnificationBody':
+          'You agree to indemnify, defend, and hold harmless APS Dream Home and its officers, directors, employees, and agents from any claims, damages, losses, and expenses (including reasonable attorney fees) arising out of your use of the Services, violation of these Terms, or infringement of any third-party rights.',
+      'termsGoverningTitle': 'Governing Law & Jurisdiction',
+      'termsGoverningBody':
+          'These Terms shall be governed by and construed in accordance with the laws of India. Any disputes arising out of or relating to these Terms shall be subject to the exclusive jurisdiction of the courts in Gorakhpur, Uttar Pradesh.',
+      'termsChangesTitle': 'Changes to Terms',
+      'termsChangesBody':
+          'We may modify these Terms at any time by posting the updated version on this page with a revised effective date. Your continued use of the Services after any changes constitutes acceptance of the new Terms. We encourage you to review these Terms periodically.',
+      'termsContactTitle': 'Contact Information',
+      'termsContactBody':
+          'For questions about these Terms, please contact us at:\n\nEmail: legal@apsdreamhome.com\nPhone: +91 92771 21112\nAddress: APS Dream Home, Gorakhpur, Uttar Pradesh',
+      // Disclaimer page
+      'disclaimerTitle': 'Disclaimer',
+      'disclaimerHeaderSubtitle': 'Please read before using our services.',
+      'disclaimerGeneralTitle': 'General Disclaimer',
+      'disclaimerGeneralBody':
+          'The information provided on APS Dream Home website, mobile application, and associated services ("Platform") is for general informational purposes only. While we endeavor to keep the information up-to-date and correct, we make no representations or warranties of any kind, express or implied, about the completeness, accuracy, reliability, suitability, or availability of the Platform or the information, products, services, or related graphics contained on the Platform for any purpose.',
+      'disclaimerPropertyTitle': 'Property Information',
+      'disclaimerPropertyBody':
+          'Property listings, prices, specifications, floor plans, amenities, and availability are provided by property owners, developers, and agents. APS Dream Home does not independently verify all information and disclaims any liability for inaccuracies, omissions, or changes. All property-related decisions should be based on independent verification and professional advice.',
+      'disclaimerCalculatorsTitle': 'Financial Calculators & Tools',
+      'disclaimerCalculatorsBody':
+          'The financial calculators (EMI, stamp duty, rental yield, etc.) provided on the Platform are for estimation purposes only. Results are based on standard formulas and assumptions and may not reflect actual costs, taxes, or returns. Actual figures may vary based on location, lender policies, government regulations, and individual circumstances. Consult a qualified financial advisor before making financial decisions.',
+      'disclaimerLegalTitle': 'Legal & Regulatory Information',
+      'disclaimerLegalBody':
+          'Legal content including RERA information, stamp duty rates, registration procedures, and compliance requirements is provided for general guidance only. Laws and regulations change frequently and vary by jurisdiction. This information does not constitute legal advice. You should consult a qualified legal professional for advice specific to your situation.',
+      'disclaimerThirdPartyTitle': 'Third-Party Links & Services',
+      'disclaimerThirdPartyBody':
+          'The Platform may contain links to third-party websites, services, and service providers (banks, legal firms, inspection agencies, etc.). We do not endorse, control, or assume responsibility for the content, privacy policies, or practices of any third-party websites or services. Your use of third-party services is at your own risk.',
+      'disclaimerNoAdviceTitle': 'No Professional Advice',
+      'disclaimerNoAdviceBody':
+          'Nothing on the Platform constitutes professional legal, financial, tax, engineering, or real estate advice. The Platform is not a substitute for consultation with qualified professionals. Any reliance you place on information from the Platform is strictly at your own risk.',
+      'disclaimerLiabilityBody':
+          'In no event shall APS Dream Home, its directors, employees, agents, or affiliates be liable for any direct, indirect, incidental, special, consequential, or punitive damages arising out of or in connection with your use of the Platform, including but not limited to loss of profits, data, goodwill, or business opportunities, even if advised of the possibility of such damages.',
+      'disclaimerChangesTitle': 'Changes to Platform',
+      'disclaimerChangesBody':
+          'We reserve the right to modify, suspend, or discontinue any aspect of the Platform at any time without prior notice. We shall not be liable for any modification, price change, suspension, or discontinuance of the Platform or any part thereof.',
+      'disclaimerContactBody':
+          'If you have any questions about this Disclaimer, please contact us at:\n\nEmail: legal@apsdreamhome.com\nPhone: +91 92771 21112\nAddress: APS Dream Home, Gorakhpur, Uttar Pradesh',
+      // Cancellation policy page
+      'cancellationTitle': 'Cancellation Policy',
+      'cancellationHeaderSubtitle':
+          'Understand your rights and refund eligibility.',
+      'cancellationPolicyTitle': 'Booking Cancellation Policy',
+      'cancellationPolicyBody':
+          'This Cancellation Policy applies to all property and plot bookings made through APS Dream Home platform. By making a booking, you agree to the terms outlined below. Specific booking agreements may contain additional or modified cancellation terms that take precedence over this general policy.',
+      'cancellationCustomerTitle': 'Cancellation by Customer',
+      'cancellationCustomerBody':
+          'You may cancel your booking at any time by submitting a written cancellation request through our platform or by contacting our customer support. The refund amount depends on the timing of cancellation relative to the booking date and the type of property:\n\n• Plot Bookings: Cancellations within 7 days of booking - 90% refund; 8-30 days - 75% refund; 31-60 days - 50% refund; After 60 days - 25% refund (subject to deduction of administrative charges).\n• Property Bookings: As per the specific booking agreement and RERA guidelines.\n• Service Bookings: Cancellable up to 24 hours before scheduled service for full refund.',
+      'cancellationCompanyTitle': 'Cancellation by APS Dream Home',
+      'cancellationCompanyBody':
+          'We reserve the right to cancel any booking under the following circumstances:\n\n• Failure to complete payment within the stipulated time.\n• Discovery of fraudulent information or misrepresentation.\n• Legal or regulatory restrictions preventing the transaction.\n• Force majeure events (natural disasters, government orders, etc.).\n• Project cancellation or regulatory non-compliance by developer.\n\nIn such cases, a full refund of all amounts paid will be processed within 30 business days.',
+      'cancellationRefundTitle': 'Refund Processing',
+      'cancellationRefundBody':
+          'Refunds will be processed to the original payment method within 15-30 business days from the date of cancellation approval. Bank processing times may add additional 5-10 business days. Refund amounts are subject to deduction of:\n\n• Payment gateway charges (as applicable).\n• Administrative charges (up to 2% of booking amount).\n• Any statutory charges already paid to government authorities.\n• TDS deducted at source (if applicable).',
+      'cancellationReraTitle': 'RERA Compliance',
+      'cancellationReraBody':
+          'For properties registered under RERA, cancellation and refund policies shall comply with the Real Estate (Regulation and Development) Act, 2016 and the respective state RERA rules. In case of any conflict between this policy and RERA provisions, RERA provisions shall prevail.',
+      'cancellationNonRefundableTitle': 'Non-Refundable Components',
+      'cancellationNonRefundableBody':
+          'The following components are generally non-refundable:\n\n• Stamp duty and registration charges already paid to government.\n• GST/taxes paid on booking amount.\n• Legal documentation charges incurred.\n• Site visit and inspection charges (if conducted).\n• Any customization or upgrade charges for under-construction properties.',
+      'cancellationProcessTitle': 'Cancellation Process',
+      'cancellationProcessBody':
+          'To initiate cancellation:\n\n1. Log in to your account and navigate to "My Bookings".\n2. Select the booking you wish to cancel and click "Request Cancellation".\n3. Fill in the cancellation reason and submit.\n4. Our team will review and process within 3-5 business days.\n5. You will receive confirmation via email and SMS.\n\nAlternatively, email cancellations@apsdreamhome.com with your booking reference number.',
+      'cancellationDisputeTitle': 'Dispute Resolution',
+      'cancellationDisputeBody':
+          'Any disputes arising out of cancellation or refund shall first be attempted to be resolved through mutual discussion. If unresolved, the matter shall be referred to arbitration under the Arbitration and Conciliation Act, 1996, with the seat of arbitration at Gorakhpur, Uttar Pradesh. The language of arbitration shall be English.',
+      'cancellationContactTitle': 'Contact for Cancellations',
+      'cancellationContactBody':
+          'For cancellation-related queries or assistance:\n\nEmail: cancellations@apsdreamhome.com\nPhone: +91 92771 21112\nWhatsApp: +91 92771 21112\nOffice Hours: Monday-Saturday, 10:00 AM - 6:00 PM',
+      // Vastu page
+      'vastuHeroTitle': 'Vastu Basics for Buyers',
+      'vastuHeroSubtitle':
+          'Harmony, prosperity & positive energy — ancient wisdom for modern living',
+      'vastuConsultExpert': 'Consult Expert',
+      'vastuViewColonies': 'View Colonies',
+      'vastuWhyMatters': 'Why Vastu Matters',
+      'vastuIntroBody':
+          'Vastu Shastra is the ancient Indian science of architecture that harmonizes buildings with natural forces. Buyers commonly look for:',
+      'vastuPositiveEnergyTitle': 'Positive Energy',
+      'vastuPositiveEnergyDesc': 'Optimal sunlight & airflow in every room',
+      'vastuElementBalanceTitle': 'Element Balance',
+      'vastuElementBalanceDesc':
+          'Five elements (earth, water, fire, air, space) in harmony',
+      'vastuProsperityTitle': 'Prosperity',
+      'vastuProsperityDesc': 'Wealth-attracting layouts & placements',
+      'vastuWellBeingTitle': 'Well-being',
+      'vastuWellBeingDesc': 'Health, happiness & peace of mind',
+      'vastuCorePrinciples': 'Core Vastu Principles',
+      'vastuCorePrinciplesSubtitle':
+          'Fundamental guidelines buyers commonly ask about',
+      'vastuPrincipleDirectionTitle': 'Direction & Orientation',
+      'vastuPrincipleDirectionDesc':
+          'Main entrance, rooms & kitchen aligned with cardinal directions',
+      'vastuPrincipleShapeTitle': 'Plot Shape & Slope',
+      'vastuPrincipleShapeDesc':
+          'Square/rectangular plots with NE-SW slope for prosperity',
+      'vastuPrincipleElementsTitle': 'Five Elements Balance',
+      'vastuPrincipleElementsDesc':
+          'Earth, Water, Fire, Air, Space in correct zones',
+      'vastuPrincipleKitchenTitle': 'Kitchen in SE (Agni)',
+      'vastuPrincipleKitchenDesc':
+          'Fire element placement for health & prosperity',
+      'vastuPrincipleBedroomTitle': 'Master Bedroom SW',
+      'vastuPrincipleBedroomDesc':
+          'Stability, restful sleep & authority for head of family',
+      'vastuPrincipleWaterTitle': 'Water in NE (Ishan)',
+      'vastuPrincipleWaterDesc':
+          'Underground tank, borewell & drainage in northeast',
+      'vastuPrincipleToiletsTitle': 'Toilets in NW/SE',
+      'vastuPrincipleToiletsDesc': 'Avoid NE & SW; proper ventilation & slope',
+      'vastuPrincipleOpenSpaceTitle': 'Open Space in NE',
+      'vastuPrincipleOpenSpaceDesc':
+          'Gardens, lawns & water bodies in northeast for positivity',
+      'vastuColoniesTitle': 'Vastu & Our Colonies',
+      'vastuColoniesEmptyBody':
+          'We don\'t publish a Vastu certification for our colonies. Ask our team about a specific colony or plot, or browse all colonies and check the facing shown on each plot.',
+      'vastuViewAllColonies': 'View All Colonies',
+      'vastuCompliantColonies': 'Vastu-Compliant Colonies',
+      'vastuCompliantNote':
+          'Marked Vastu-compliant by our team — please confirm details for a specific plot with us before booking.',
+      'vastuVerified': 'Vastu Verified',
+      'vastuColonyFallback': 'Colony',
+      'vastuConsultationTitle': 'Need Vastu Consultation?',
+      'vastuConsultationBody':
+          'Call or WhatsApp our team with your Vastu questions about a specific colony or plot.',
+      'vastuFaqsTitle': 'Vastu FAQs',
+      'vastuFaqsSubtitle': 'Common questions about Vastu compliance',
+      'vastuFaqNecessaryQ': 'Is Vastu necessary for property purchase?',
+      'vastuFaqNecessaryA':
+          'While not mandatory, Vastu compliance brings peace, prosperity, and positive energy to your home and life. Many buyers prefer Vastu-compliant properties for long-term well-being.',
+      'vastuFaqModifyQ': 'Can you modify an existing property for Vastu?',
+      'vastuFaqModifyA':
+          'Yes, simple remedies like adjusting furniture placement, colors, mirror positions, and element balance can correct Vastu issues without major structural changes.',
+      'vastuFaqEntranceQ': 'Which direction is best for main entrance?',
+      'vastuFaqEntranceA':
+          'North, East, or Northeast are considered most auspicious for main entrances as they welcome positive energy and sunlight.',
+      'vastuFaqShapeQ': 'What if my plot is not perfectly rectangular?',
+      'vastuFaqShapeA':
+          'Irregular plots can be corrected with Vastu remedies like pyramids, mirrors, plants, and color therapy. Our team can discuss options for a specific plot — call us to talk it through.',
+      'vastuFaqColoniesQ': 'Do all your colonies follow Vastu?',
+      'vastuFaqColoniesA':
+          'We do not publish a Vastu certification for our colonies, so we cannot claim every colony follows Vastu. Plot facing and layout details are shown for each plot — ask our team about a specific colony or plot before booking.',
     },
     'hi': {
       'navHome': 'होम',
@@ -11325,6 +11687,216 @@ class AppLocalizations {
       'skip': 'छोड़ें',
       'next': 'आगे',
       'getStarted': 'शुरू करें',
+      // Privacy policy page
+      'privacyHeaderSubtitle':
+          'अंतिम अपडेट: जुलाई 2026\nआपकी निजता हमारे लिए महत्वपूर्ण है।',
+      'privacyInfoCollectTitle': 'हम कौन-सी जानकारी एकत्र करते हैं',
+      'privacyInfoCollectBody':
+          'हम वह जानकारी एकत्र करते हैं जो आप सीधे हमें देते हैं, जैसे खाता बनाते समय, प्रॉपर्टी पूछताछ भेजते समय, साइट विज़िट तय करते समय या सहायता के लिए हमसे संपर्क करते समय। इसमें आपका नाम, ईमेल पता, फ़ोन नंबर, पता, प्रॉपर्टी संबंधी पसंद और बुकिंग के लिए वित्तीय जानकारी शामिल हो सकती है।',
+      'privacyHowUseTitle': 'हम आपकी जानकारी का उपयोग कैसे करते हैं',
+      'privacyHowUseBody':
+          'हम आपकी जानकारी अपनी सेवाएँ देने और सुधारने, प्रॉपर्टी बुकिंग और भुगतान संसाधित करने, आपकी पूछताछ और बुकिंग के अपडेट भेजने, नई प्रॉपर्टी और ऑफ़र के बारे में बताने और कानूनी दायित्वों का पालन करने के लिए उपयोग करते हैं। हम विश्लेषण और सेवा सुधार के लिए एकत्रित (aggregated) डेटा का भी उपयोग कर सकते हैं।',
+      'privacySharingTitle': 'जानकारी साझा करना',
+      'privacySharingBody':
+          'हम आपकी व्यक्तिगत जानकारी नहीं बेचते। हम आपकी जानकारी इनके साथ साझा कर सकते हैं: (1) हमारे भरोसेमंद साझेदार और सेवा प्रदाता जो सेवाएँ देने में सहायता करते हैं, (2) प्रॉपर्टी विक्रेता/एजेंट जब आप उनकी लिस्टिंग के बारे में पूछताछ करते हैं, (3) भुगतान प्रसंस्करण के लिए वित्तीय संस्थान, (4) कानून द्वारा अपेक्षित होने पर कानूनी अधिकारी, और (5) किसी व्यवसाय हस्तांतरण या विलय के संबंध में।',
+      'privacySecurityTitle': 'डेटा सुरक्षा',
+      'privacySecurityBody':
+          'हम आपकी व्यक्तिगत जानकारी को अनधिकृत पहुँच, बदलाव, प्रकटीकरण या नष्ट होने से बचाने के लिए उपयुक्त तकनीकी और संगठनात्मक सुरक्षा उपाय करते हैं। इसमें एन्क्रिप्शन, सुरक्षित सर्वर, एक्सेस नियंत्रण और नियमित सुरक्षा आकलन शामिल हैं। हालाँकि, इंटरनेट पर प्रसारण का कोई भी तरीका 100% सुरक्षित नहीं है।',
+      'privacyRightsTitle': 'आपके अधिकार',
+      'privacyRightsBody':
+          'आपको अपनी व्यक्तिगत जानकारी देखने, अपडेट करने या हटाने का अधिकार है। आप अपने खाते की सेटिंग में अपनी प्राथमिकताएँ प्रबंधित कर सकते हैं या अपने डेटा सुरक्षा अधिकारों का उपयोग करने के लिए हमसे संपर्क कर सकते हैं। आप किसी भी समय मार्केटिंग संदेश प्राप्त करना बंद कर सकते हैं।',
+      'privacyCookiesTitle': 'कुकीज़ और ट्रैकिंग',
+      'privacyCookiesBody':
+          'हमारी वेबसाइट और ऐप आपका अनुभव बेहतर बनाने, उपयोग का विश्लेषण करने और व्यक्तिगत सामग्री देने के लिए कुकीज़ और ऐसी ही तकनीकों का उपयोग करते हैं। आप अपने ब्राउज़र की सेटिंग से कुकीज़ नियंत्रित कर सकते हैं। कुकीज़ बंद करने से कुछ सुविधाएँ प्रभावित हो सकती हैं।',
+      'privacyThirdPartyTitle': 'तृतीय-पक्ष लिंक',
+      'privacyThirdPartyBody':
+          'हमारी सेवाओं में तृतीय-पक्ष वेबसाइटों के लिंक हो सकते हैं। हम इन बाहरी साइटों की निजता प्रथाओं या सामग्री के लिए ज़िम्मेदार नहीं हैं। हम आपको इनकी निजता नीतियाँ पढ़ने के लिए प्रोत्साहित करते हैं।',
+      'privacyChildrenTitle': 'बच्चों की निजता',
+      'privacyChildrenBody':
+          'हमारी सेवाएँ 18 वर्ष से कम उम्र के बच्चों के लिए नहीं हैं। हम जानबूझकर बच्चों से व्यक्तिगत जानकारी एकत्र नहीं करते। यदि आपको लगता है कि हमने किसी बच्चे से जानकारी एकत्र की है, तो कृपया तुरंत हमसे संपर्क करें।',
+      'privacyChangesTitle': 'इस नीति में बदलाव',
+      'privacyChangesBody':
+          'हम समय-समय पर यह प्राइवेसी पॉलिसी अपडेट कर सकते हैं। किसी भी महत्वपूर्ण बदलाव की सूचना हम इस पृष्ठ पर नई नीति पोस्ट करके और प्रभावी तिथि अपडेट करके देंगे। हमारी सेवाओं का आपका निरंतर उपयोग अपडेटेड नीति की स्वीकृति माना जाएगा।',
+      'privacyContactBody':
+          'इस प्राइवेसी पॉलिसी या हमारे डेटा उपयोग के बारे में आपके कोई प्रश्न हों तो हमसे संपर्क करें:\n\nEmail: privacy@apsdreamhome.com\nPhone: +91 92771 21112\nAddress: APS Dream Home, Gorakhpur, Uttar Pradesh',
+      // Terms & conditions page
+      'termsHeaderSubtitle':
+          'अंतिम अपडेट: जुलाई 2026\nहमारी सेवाएँ उपयोग करने से पहले कृपया ध्यान से पढ़ें।',
+      'termsAcceptanceTitle': 'शर्तों की स्वीकृति',
+      'termsAcceptanceBody':
+          'APS Dream Home वेबसाइट, मोबाइल ऐप और सेवाओं ("सेवाएँ") का उपयोग करके आप इस समझौते की शर्तों से बंधे होने के लिए सहमत होते हैं। यदि आप इन शर्तों से सहमत नहीं हैं, तो कृपया हमारी सेवाओं का उपयोग न करें।',
+      'termsServicesTitle': 'सेवाओं का विवरण',
+      'termsServicesBody':
+          'APS Dream Home एक व्यापक रियल एस्टेट प्लेटफ़ॉर्म प्रदान करता है जिसमें प्रॉपर्टी लिस्टिंग, प्लॉट बुकिंग, कॉलोनी जानकारी, वित्तीय कैलकुलेटर, कानूनी दस्तावेज़ प्रबंधन और संबंधित सेवाएँ शामिल हैं। हम बिना पूर्व सूचना के किसी भी समय सेवाओं के किसी भी हिस्से को बदलने, निलंबित करने या बंद करने का अधिकार सुरक्षित रखते हैं।',
+      'termsAccountsTitle': 'उपयोगकर्ता खाते और पंजीकरण',
+      'termsAccountsBody':
+          'कुछ सुविधाओं का उपयोग करने के लिए आपको खाता रजिस्टर करना होगा। आप रजिस्ट्रेशन के दौरान सटीक, वर्तमान और पूरी जानकारी देने और उसे अपडेट रखने के लिए सहमत होते हैं। अपना पासवर्ड सुरक्षित रखना और आपके खाते से होने वाली सभी गतिविधियाँ आपकी ज़िम्मेदारी है। अपने खाते के किसी भी अनधिकृत उपयोग की सूचना आपको तुरंत हमें देनी होगी।',
+      'termsListingsTitle': 'प्रॉपर्टी लिस्टिंग और जानकारी',
+      'termsListingsBody':
+          'सभी प्रॉपर्टी लिस्टिंग, कीमतें, उपलब्धता और विवरण केवल जानकारी के उद्देश्य से दिए गए हैं। सटीकता के लिए हम प्रयास करते हैं, पर हम यह वारंटी नहीं देते कि सभी जानकारी पूरी, सटीक या अद्यतन है। प्रॉपर्टी की कीमतें, उपलब्धता और शर्तें बिना सूचना के बदल सकती हैं। सभी बुकिंग और खरीद अलग समझौतों के अधीन हैं।',
+      'termsPaymentsTitle': 'बुकिंग और भुगतान',
+      'termsPaymentsBody':
+          'प्रॉपर्टी बुकिंग के लिए निर्दिष्ट बुकिंग राशि का भुगतान आवश्यक है। भुगतान शर्तें, रद्दीकरण नीतियाँ और रिफंड प्रक्रिया संबंधित बुकिंग समझौते द्वारा नियंत्रित होती हैं। सभी भुगतान सुरक्षित भुगतान गेटवे से संसाधित होते हैं। हमारे नियंत्रण से बाहर तकनीकी कारणों से भुगतान विफल होने के लिए हम ज़िम्मेदार नहीं हैं।',
+      'termsIpTitle': 'बौद्धिक संपदा',
+      'termsIpBody':
+          'हमारी सेवाओं पर मौजूद सभी सामग्री, जिसमें टेक्स्ट, ग्राफ़िक्स, लोगो, चित्र, सॉफ़्टवेयर और ट्रेडमार्क शामिल हैं, APS Dream Home या उसके लाइसेंसदाताओं की संपत्ति है और भारतीय व अंतरराष्ट्रीय कॉपीराइट कानूनों द्वारा संरक्षित है। आप हमारी पूर्व लिखित सहमति के बिना इसे दोबारा नहीं बना सकते, वितरित नहीं कर सकते या इससे व्युत्पन्न रचना नहीं बना सकते।',
+      'termsConductTitle': 'उपयोगकर्ता आचरण',
+      'termsConductBody':
+          'आप सहमत हैं कि आप: (1) सेवाओं का उपयोग किसी अवैध उद्देश्य के लिए नहीं करेंगे, (2) सेवाओं में बाधा या विघ्न नहीं डालेंगे, (3) किसी सिस्टम या डेटा तक अनधिकृत पहुँच का प्रयास नहीं करेंगे, (3) कोई वायरस या दुर्भावनापूर्ण कोड नहीं भेजेंगे, (4) बिना अनुमति के डेटा स्क्रैप या निकालेंगे नहीं, (5) झूठी या भ्रामक जानकारी पोस्ट नहीं करेंगे, और (6) अन्य उपयोगकर्ताओं को परेशान नहीं करेंगे।',
+      'termsPrivacyTitle': 'निजता और डेटा सुरक्षा',
+      'termsPrivacyBody':
+          'आपकी सेवाओं का उपयोग हमारी प्राइवेसी पॉलिसी द्वारा भी नियंत्रित होता है, जो संदर्भ द्वारा इन शर्तों का हिस्सा है। हम आपकी व्यक्तिगत जानकारी लागू डेटा सुरक्षा कानूनों के अनुसार एकत्र और संसाधित करते हैं। हमारी सेवाओं का उपयोग करके आप ऐसे संग्रह और प्रसंस्करण के लिए सहमति देते हैं।',
+      'termsWarrantyTitle': 'वारंटी का अस्वीकरण',
+      'termsWarrantyBody':
+          'सेवाएँ "जैसी हैं" और "जैसी उपलब्ध हैं" के आधार पर बिना किसी स्पष्ट या निहित वारंटी के दी जाती हैं, जिनमें व्यापारिकता, किसी विशेष उद्देश्य के लिए उपयुक्तता और अहनन (non-infringement) की निहित वारंटियाँ शामिल हैं पर इन्हीं तक सीमित नहीं। हम वारंटी नहीं देते कि सेवाएँ निर्बाध, त्रुटि-मुक्त या सुरक्षित रहेंगी।',
+      'termsLimitationTitle': 'देयता की सीमा',
+      'termsLimitationBody':
+          'कानून द्वारा अनुमत अधिकतम सीमा तक, APS DREAM HOME किसी भी अप्रत्यक्ष, आकस्मिक, विशेष, परिणामी या दंडात्मक क्षति के लिए उत्तरदायी नहीं होगा, जिसमें सेवाओं के आपके उपयोग से उत्पन्न या संबंधित लाभ, डेटा या सद्भावना की हानि शामिल है। हमारी कुल देयता दावे से पहले के 12 महीनों में आपके द्वारा भुगतान की गई राशि से अधिक नहीं होगी।',
+      'termsIndemnificationTitle': 'क्षतिपूर्ति',
+      'termsIndemnificationBody':
+          'आप APS Dream Home और उसके अधिकारियों, निदेशकों, कर्मचारियों और एजेंटों को सेवाओं के आपके उपयोग, इन शर्तों के उल्लंघन या किसी तृतीय-पक्ष अधिकारों के हनन से उत्पन्न किसी भी दावे, क्षति, हानि और व्यय (उचित वकील शुल्क सहित) से क्षतिपूर्ति, बचाव और सुरक्षा देने के लिए सहमत होते हैं।',
+      'termsGoverningTitle': 'लागू कानून और क्षेत्राधिकार',
+      'termsGoverningBody':
+          'ये शर्तें भारत के कानूनों के अनुसार नियंत्रित और व्याख्यायित होंगी। इन शर्तों से उत्पन्न या संबंधित कोई भी विवाद गोरखपुर, उत्तर प्रदेश की अदालतों के विशेष क्षेत्राधिकार के अधीन होगा।',
+      'termsChangesTitle': 'शर्तों में बदलाव',
+      'termsChangesBody':
+          'हम किसी भी समय इस पृष्ठ पर अपडेटेड संस्करण पोस्ट करके और प्रभावी तिथि संशोधित करके इन शर्तों में बदलाव कर सकते हैं। बदलाव के बाद सेवाओं का आपका निरंतर उपयोग नई शर्तों की स्वीकृति माना जाएगा। हम आपको इन शर्तों को समय-समय पर पढ़ने की सलाह देते हैं।',
+      'termsContactTitle': 'संपर्क जानकारी',
+      'termsContactBody':
+          'इन शर्तों के बारे में प्रश्नों के लिए हमसे संपर्क करें:\n\nEmail: legal@apsdreamhome.com\nPhone: +91 92771 21112\nAddress: APS Dream Home, Gorakhpur, Uttar Pradesh',
+      // Disclaimer page
+      'disclaimerTitle': 'अस्वीकरण',
+      'disclaimerHeaderSubtitle': 'हमारी सेवाएँ उपयोग करने से पहले कृपया पढ़ें।',
+      'disclaimerGeneralTitle': 'सामान्य अस्वीकरण',
+      'disclaimerGeneralBody':
+          'APS Dream Home वेबसाइट, मोबाइल ऐप और संबंधित सेवाओं ("प्लेटफ़ॉर्म") पर दी गई जानकारी केवल सामान्य जानकारी के उद्देश्य से है। हम जानकारी को अद्यतन और सही रखने का प्रयास करते हैं, पर प्लेटफ़ॉर्म या उस पर मौजूद जानकारी, उत्पाद, सेवाओं या संबंधित ग्राफ़िक्स की पूर्णता, सटीकता, विश्वसनीयता, उपयुक्तता या उपलब्धता के बारे में हम किसी भी प्रकार की स्पष्ट या निहित वारंटी या प्रतिनिधित्व नहीं देते।',
+      'disclaimerPropertyTitle': 'प्रॉपर्टी जानकारी',
+      'disclaimerPropertyBody':
+          'प्रॉपर्टी लिस्टिंग, कीमतें, विवरण, फ्लोर प्लान, सुविधाएँ और उपलब्धता प्रॉपर्टी मालिकों, डेवलपर्स और एजेंटों द्वारा दी जाती हैं। APS Dream Home स्वतंत्र रूप से सारी जानकारी की पुष्टि नहीं करता और अशुद्धियों, छूट या बदलावों के लिए कोई देयता नहीं लेता। प्रॉपर्टी से जुड़े सभी निर्णय स्वतंत्र सत्यापन और पेशेवर सलाह पर आधारित होने चाहिए।',
+      'disclaimerCalculatorsTitle': 'वित्तीय कैलकुलेटर और टूल्स',
+      'disclaimerCalculatorsBody':
+          'प्लेटफ़ॉर्म पर दिए गए वित्तीय कैलकुलेटर (EMI, स्टांप ड्यूटी, रेंटल यील्ड आदि) केवल अनुमान के उद्देश्य से हैं। परिणाम मानक फ़ॉर्मूलों और मान्यताओं पर आधारित हैं और वास्तविक लागत, कर या रिटर्न न दर्शाएँ। वास्तविक आँकड़े स्थान, ऋणदाता की नीतियों, सरकारी नियमों और व्यक्तिगत परिस्थितियों के अनुसार बदल सकते हैं। वित्तीय निर्णय लेने से पहले योग्य वित्तीय सलाहकार से परामर्श करें।',
+      'disclaimerLegalTitle': 'कानूनी और नियामक जानकारी',
+      'disclaimerLegalBody':
+          'RERA जानकारी, स्टांप ड्यूटी दरें, रजिस्ट्रेशन प्रक्रिया और अनुपालन आवश्यकताओं सहित कानूनी सामग्री केवल सामान्य मार्गदर्शन के लिए दी गई है। कानून और नियम अक्सर बदलते हैं और क्षेत्र के अनुसार अलग होते हैं। यह जानकारी कानूनी सलाह नहीं है। अपनी स्थिति के अनुसार सलाह के लिए योग्य कानूनी पेशेवर से परामर्श करें।',
+      'disclaimerThirdPartyTitle': 'तृतीय-पक्ष लिंक और सेवाएँ',
+      'disclaimerThirdPartyBody':
+          'प्लेटफ़ॉर्म पर तृतीय-पक्ष वेबसाइटों, सेवाओं और सेवा प्रदाताओं (बैंक, कानूनी फर्म, निरीक्षण एजेंसियाँ आदि) के लिंक हो सकते हैं। हम किसी भी तृतीय-पक्ष वेबसाइट या सेवा की सामग्री, निजता नीतियों या प्रथाओं का समर्थन, नियंत्रण या ज़िम्मेदारी नहीं लेते। तृतीय-पक्ष सेवाओं का उपयोग आपके अपने जोखिम पर है।',
+      'disclaimerNoAdviceTitle': 'कोई पेशेवर सलाह नहीं',
+      'disclaimerNoAdviceBody':
+          'प्लेटफ़ॉर्म पर कुछ भी पेशेवर कानूनी, वित्तीय, कर, इंजीनियरिंग या रियल एस्टेट सलाह नहीं है। प्लेटफ़ॉर्म योग्य पेशेवरों से परामर्श का विकल्प नहीं है। प्लेटफ़ॉर्म की जानकारी पर आपका कोई भी भरोसा पूरी तरह आपके अपने जोखिम पर है।',
+      'disclaimerLiabilityBody':
+          'किसी भी स्थिति में APS Dream Home, उसके निदेशक, कर्मचारी, एजेंट या सहयोगी प्लेटफ़ॉर्म के आपके उपयोग से उत्पन्न या उससे जुड़ी किसी भी प्रत्यक्ष, अप्रत्यक्ष, आकस्मिक, विशेष, परिणामी या दंडात्मक क्षति के लिए उत्तरदायी नहीं होंगे, जिसमें लाभ, डेटा, सद्भावना या व्यावसायिक अवसरों की हानि शामिल है पर इन्हीं तक सीमित नहीं, भले ही ऐसी क्षति की संभावना की सूचना दी गई हो।',
+      'disclaimerChangesTitle': 'प्लेटफ़ॉर्म में बदलाव',
+      'disclaimerChangesBody':
+          'हम बिना पूर्व सूचना के किसी भी समय प्लेटफ़ॉर्म के किसी भी पहलू को बदलने, निलंबित करने या बंद करने का अधिकार सुरक्षित रखते हैं। प्लेटफ़ॉर्म या उसके किसी भाग के बदलाव, कीमत परिवर्तन, निलंबन या बंद होने के लिए हम उत्तरदायी नहीं होंगे।',
+      'disclaimerContactBody':
+          'इस अस्वीकरण के बारे में आपके कोई प्रश्न हों तो हमसे संपर्क करें:\n\nEmail: legal@apsdreamhome.com\nPhone: +91 92771 21112\nAddress: APS Dream Home, Gorakhpur, Uttar Pradesh',
+      // Cancellation policy page
+      'cancellationTitle': 'रद्दीकरण नीति',
+      'cancellationHeaderSubtitle': 'अपने अधिकार और रिफंड की पात्रता समझें।',
+      'cancellationPolicyTitle': 'बुकिंग रद्दीकरण नीति',
+      'cancellationPolicyBody':
+          'यह रद्दीकरण नीति APS Dream Home प्लेटफ़ॉर्म से की गई सभी प्रॉपर्टी और प्लॉट बुकिंग पर लागू है। बुकिंग करके आप नीचे दी गई शर्तों से सहमत होते हैं। विशिष्ट बुकिंग समझौतों में अतिरिक्त या संशोधित रद्दीकरण शर्तें हो सकती हैं जो इस सामान्य नीति पर प्राथमिकता रखती हैं।',
+      'cancellationCustomerTitle': 'ग्राहक द्वारा रद्दीकरण',
+      'cancellationCustomerBody':
+          'आप कभी भी हमारे प्लेटफ़ॉर्म से लिखित रद्दीकरण अनुरोध भेजकर या हमारी कस्टमर सहायता से संपर्क करके अपनी बुकिंग रद्द कर सकते हैं। रिफंड राशि रद्दीकरण के समय, बुकिंग तिथि के सापेक्ष और प्रॉपर्टी के प्रकार पर निर्भर करती है:\n\n• प्लॉट बुकिंग: बुकिंग के 7 दिनों के भीतर रद्दीकरण - 90% रिफंड; 8-30 दिन - 75% रिफंड; 31-60 दिन - 50% रिफंड; 60 दिनों के बाद - 25% रिफंड (प्रशासनिक शुल्क कटौती के अधीन)।\n• प्रॉपर्टी बुकिंग: विशिष्ट बुकिंग समझौते और RERA दिशानिर्देशों के अनुसार।\n• सेवा बुकिंग: निर्धारित सेवा से 24 घंटे पहले तक रद्द करने पर पूरा रिफंड।',
+      'cancellationCompanyTitle': 'APS Dream Home द्वारा रद्दीकरण',
+      'cancellationCompanyBody':
+          'हम निम्नलिखित परिस्थितियों में कोई भी बुकिंग रद्द करने का अधिकार सुरक्षित रखते हैं:\n\n• निर्धारित समय में भुगतान पूरा न करना।\n• धोखाधड़ी वाली जानकारी या गलत प्रतिनिधित्व का पता चलना।\n• लेन-देन रोकने वाली कानूनी या नियामक बाधाएँ।\n• अपरिहार्य घटनाएँ (प्राकृतिक आपदा, सरकारी आदेश आदि)।\n• डेवलपर द्वारा प्रोजेक्ट रद्द होना या नियामक अनुपालन न होना।\n\nऐसे मामलों में, भुगतान की गई सभी राशि का पूरा रिफंड 30 कार्य दिनों के भीतर किया जाएगा।',
+      'cancellationRefundTitle': 'रिफंड प्रक्रिया',
+      'cancellationRefundBody':
+          'रद्दीकरण स्वीकृति की तारीख से 15-30 कार्य दिनों के भीतर मूल भुगतान विधि में रिफंड किया जाएगा। बैंक प्रक्रिया में 5-10 अतिरिक्त कार्य दिन लग सकते हैं। रिफंड राशि पर कटौती हो सकती है:\n\n• भुगतान गेटवे शुल्क (जैसा लागू हो)।\n• प्रशासनिक शुल्क (बुकिंग राशि का 2% तक)।\n• सरकारी अधिकारियों को पहले से भुगतान किए गए कोई भी वैधानिक शुल्क।\n• स्रोत पर काटा गया TDS (यदि लागू हो)।',
+      'cancellationReraTitle': 'RERA अनुपालन',
+      'cancellationReraBody':
+          'RERA के अंतर्गत पंजीकृत प्रॉपर्टी के लिए, रद्दीकरण और रिफंड नीतियाँ रियल एस्टेट (विनियमन और विकास) अधिनियम, 2016 और संबंधित राज्य के RERA नियमों का पालन करेंगी। इस नीति और RERA प्रावधानों में किसी भी अंतर की स्थिति में RERA प्रावधान प्रभावी होंगे।',
+      'cancellationNonRefundableTitle': 'गैर-वापसी योग्य घटक',
+      'cancellationNonRefundableBody':
+          'निम्नलिखित घटक आम तौर पर गैर-वापसी योग्य हैं:\n\n• सरकार को भुगतान किया गया स्टांप ड्यूटी और रजिस्ट्रेशन शुल्क।\n• बुकिंग राशि पर भुगतान किया गया GST/कर।\n• किए गए कानूनी दस्तावेज़ीकरण शुल्क।\n• साइट विज़िट और निरीक्षण शुल्क (यदि किया गया हो)।\n• निर्माणाधीन प्रॉपर्टी के लिए कस्टमाइज़ेशन या अपग्रेड शुल्क।',
+      'cancellationProcessTitle': 'रद्दीकरण प्रक्रिया',
+      'cancellationProcessBody':
+          'रद्दीकरण शुरू करने के लिए:\n\n1. अपने खाते में लॉग इन करें और "My Bookings" पर जाएँ।\n2. जिस बुकिंग को रद्द करना है उसे चुनें और "Request Cancellation" पर क्लिक करें।\n3. रद्दीकरण का कारण भरें और सबमिट करें।\n4. हमारी टीम 3-5 कार्य दिनों में समीक्षा करके प्रक्रिया करेगी।\n5. आपको ईमेल और SMS द्वारा पुष्टि मिलेगी।\n\nवैकल्पिक रूप से, अपने बुकिंग संदर्भ नंबर के साथ cancellations@apsdreamhome.com पर ईमेल करें।',
+      'cancellationDisputeTitle': 'विवाद समाधान',
+      'cancellationDisputeBody':
+          'रद्दीकरण या रिफंड से उत्पन्न कोई भी विवाद पहले आपसी चर्चा से हल करने का प्रयास किया जाएगा। हल न होने पर मामला मध्यस्थता और सुलह अधिनियम, 1996 के अंतर्गत मध्यस्थता को भेजा जाएगा, जिसकी मध्यस्थता का स्थान गोरखपुर, उत्तर प्रदेश होगा। मध्यस्थता की भाषा अंग्रेज़ी होगी।',
+      'cancellationContactTitle': 'रद्दीकरण के लिए संपर्क',
+      'cancellationContactBody':
+          'रद्दीकरण से जुड़ी पूछताछ या सहायता के लिए:\n\nEmail: cancellations@apsdreamhome.com\nPhone: +91 92771 21112\nWhatsApp: +91 92771 21112\nOffice Hours: सोमवार-शनिवार, सुबह 10:00 - शाम 6:00',
+      // Vastu page
+      'vastuHeroTitle': 'खरीदारों के लिए Vastu की बुनियादी बातें',
+      'vastuHeroSubtitle':
+          'सामंजस्य, समृद्धि और सकारात्मक ऊर्जा — आधुनिक जीवन के लिए प्राचीन ज्ञान',
+      'vastuConsultExpert': 'विशेषज्ञ से सलाह लें',
+      'vastuViewColonies': 'कॉलोनियाँ देखें',
+      'vastuWhyMatters': 'Vastu क्यों महत्वपूर्ण है',
+      'vastuIntroBody':
+          'Vastu Shastra वास्तुकला का प्राचीन भारतीय विज्ञान है जो इमारतों को प्राकृतिक शक्तियों के साथ सामंजस्य में लाता है। खरीदार आम तौर पर ये चीज़ें देखते हैं:',
+      'vastuPositiveEnergyTitle': 'सकारात्मक ऊर्जा',
+      'vastuPositiveEnergyDesc': 'हर कमरे में बेहतरीन धूप और हवा',
+      'vastuElementBalanceTitle': 'तत्वों का संतुलन',
+      'vastuElementBalanceDesc':
+          'पाँच तत्व (पृथ्वी, जल, अग्नि, वायु, आकाश) सामंजस्य में',
+      'vastuProsperityTitle': 'समृद्धि',
+      'vastuProsperityDesc': 'धन आकर्षित करने वाला लेआउट और स्थापना',
+      'vastuWellBeingTitle': 'कल्याण',
+      'vastuWellBeingDesc': 'स्वास्थ्य, खुशी और मन की शांति',
+      'vastuCorePrinciples': 'Vastu के मूल सिद्धांत',
+      'vastuCorePrinciplesSubtitle':
+          'वे बुनियादी दिशानिर्देश जिनके बारे में खरीदार अक्सर पूछते हैं',
+      'vastuPrincipleDirectionTitle': 'दिशा और अभिविन्यास',
+      'vastuPrincipleDirectionDesc':
+          'मुख्य प्रवेश द्वार, कमरे और रसोई दिशाओं के अनुरूप',
+      'vastuPrincipleShapeTitle': 'प्लॉट का आकार और ढलान',
+      'vastuPrincipleShapeDesc':
+          'समृद्धि के लिए वर्गाकार/आयताकार प्लॉट और उत्तर-पूर्व से दक्षिण-पश्चिम ढलान',
+      'vastuPrincipleElementsTitle': 'पाँच तत्वों का संतुलन',
+      'vastuPrincipleElementsDesc':
+          'पृथ्वी, जल, अग्नि, वायु, आकाश सही क्षेत्रों में',
+      'vastuPrincipleKitchenTitle': 'रसोई दक्षिण-पूर्व (अग्नि) में',
+      'vastuPrincipleKitchenDesc':
+          'स्वास्थ्य और समृद्धि के लिए अग्नि तत्व की स्थापना',
+      'vastuPrincipleBedroomTitle': 'मुख्य शयनकक्ष दक्षिण-पश्चिम में',
+      'vastuPrincipleBedroomDesc':
+          'स्थिरता, आरामदायक नींद और परिवार के मुखिया का अधिकार',
+      'vastuPrincipleWaterTitle': 'जल उत्तर-पूर्व (ईशान) में',
+      'vastuPrincipleWaterDesc':
+          'उत्तर-पूर्व में भूमिगत टंकी, बोरवेल और जल निकासी',
+      'vastuPrincipleToiletsTitle': 'शौचालय उत्तर-पश्चिम/दक्षिण-पूर्व में',
+      'vastuPrincipleToiletsDesc':
+          'उत्तर-पूर्व और दक्षिण-पश्चिम से बचें; उचित वेंटिलेशन और ढलान',
+      'vastuPrincipleOpenSpaceTitle': 'खुला स्थान उत्तर-पूर्व में',
+      'vastuPrincipleOpenSpaceDesc':
+          'सकारात्मकता के लिए उत्तर-पूर्व में बगीचे, लॉन और जलाशय',
+      'vastuColoniesTitle': 'Vastu और हमारी कॉलोनियाँ',
+      'vastuColoniesEmptyBody':
+          'हम अपनी कॉलोनियों के लिए Vastu प्रमाणपत्र प्रकाशित नहीं करते। किसी विशेष कॉलोनी या प्लॉट के बारे में हमारी टीम से पूछें, या सभी कॉलोनियाँ देखें और हर प्लॉट पर दिखाई गई दिशा जाँचें।',
+      'vastuViewAllColonies': 'सभी कॉलोनियाँ देखें',
+      'vastuCompliantColonies': 'Vastu-अनुरूप कॉलोनियाँ',
+      'vastuCompliantNote':
+          'हमारी टीम द्वारा Vastu-अनुरूप चिह्नित — बुकिंग से पहले किसी विशेष प्लॉट का विवरण हमसे पुष्टि कर लें।',
+      'vastuVerified': 'Vastu सत्यापित',
+      'vastuColonyFallback': 'कॉलोनी',
+      'vastuConsultationTitle': 'Vastu परामर्श चाहिए?',
+      'vastuConsultationBody':
+          'किसी विशेष कॉलोनी या प्लॉट के बारे में अपने Vastu प्रश्नों के साथ हमारी टीम को कॉल करें या WhatsApp करें।',
+      'vastuFaqsTitle': 'Vastu के सामान्य प्रश्न',
+      'vastuFaqsSubtitle': 'Vastu अनुपालन के बारे में सामान्य प्रश्न',
+      'vastuFaqNecessaryQ': 'क्या प्रॉपर्टी खरीदने के लिए Vastu ज़रूरी है?',
+      'vastuFaqNecessaryA':
+          'यह अनिवार्य नहीं है, पर Vastu अनुपालन आपके घर और जीवन में शांति, समृद्धि और सकारात्मक ऊर्जा लाता है। कई खरीदार दीर्घकालिक कल्याण के लिए Vastu-अनुरूप प्रॉपर्टी पसंद करते हैं।',
+      'vastuFaqModifyQ':
+          'क्या मौजूदा प्रॉपर्टी को Vastu के अनुसार बदला जा सकता है?',
+      'vastuFaqModifyA':
+          'हाँ, फर्नीचर की जगह, रंग, आईने की स्थिति और तत्व संतुलन जैसे सरल उपाय बड़े ढाँचागत बदलावों के बिना Vastu दोषों को ठीक कर सकते हैं।',
+      'vastuFaqEntranceQ': 'मुख्य प्रवेश द्वार के लिए कौन-सी दिशा सबसे अच्छी है?',
+      'vastuFaqEntranceA':
+          'उत्तर, पूर्व या उत्तर-पूर्व मुख्य प्रवेश द्वार के लिए सबसे शुभ माने जाते हैं क्योंकि ये सकारात्मक ऊर्जा और धूप का स्वागत करते हैं।',
+      'vastuFaqShapeQ': 'अगर मेरा प्लॉट पूरी तरह आयताकार नहीं है तो क्या?',
+      'vastuFaqShapeA':
+          'अनियमित प्लॉट को पिरामिड, आईने, पौधे और रंग-चिकित्सा जैसे Vastu उपायों से ठीक किया जा सकता है। हमारी टीम किसी विशेष प्लॉट के लिए विकल्पों पर चर्चा कर सकती है — बात करने के लिए हमें कॉल करें।',
+      'vastuFaqColoniesQ': 'क्या आपकी सभी कॉलोनियाँ Vastu का पालन करती हैं?',
+      'vastuFaqColoniesA':
+          'हम अपनी कॉलोनियों के लिए Vastu प्रमाणपत्र प्रकाशित नहीं करते, इसलिए हम यह दावा नहीं कर सकते कि हर कॉलोनी Vastu का पालन करती है। हर प्लॉट के लिए दिशा और लेआउट विवरण दिखाया जाता है — बुकिंग से पहले किसी विशेष कॉलोनी या प्लॉट के बारे में हमारी टीम से पूछें।',
     },
   };
 }

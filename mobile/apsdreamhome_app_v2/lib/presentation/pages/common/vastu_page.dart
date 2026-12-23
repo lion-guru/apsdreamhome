@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
@@ -87,6 +88,7 @@ class _VastuPageState extends State<VastuPage> {
   }
 
   Widget _buildHero() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 40, 20, 30),
       child: Column(
@@ -99,7 +101,7 @@ class _VastuPageState extends State<VastuPage> {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: IconButton(
-                tooltip: 'Back',
+                tooltip: l10n.back,
                 onPressed: () => context.pop(),
                 icon: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
               ),
@@ -128,7 +130,7 @@ class _VastuPageState extends State<VastuPage> {
               colors: [Colors.white, Color(0xFFE1BEE7)],
             ).createShader(bounds),
             child: Text(
-              'Vastu Basics for Buyers',
+              l10n.vastuHeroTitle,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -139,7 +141,7 @@ class _VastuPageState extends State<VastuPage> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Harmony, prosperity & positive energy — ancient wisdom for modern living',
+            l10n.vastuHeroSubtitle,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white70),
             textAlign: TextAlign.center,
           ),
@@ -147,9 +149,9 @@ class _VastuPageState extends State<VastuPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Expanded(child: _ctaButton('Consult Expert', Icons.phone_rounded, AppTheme.warningColor, () => _launchPhone())),
+              Expanded(child: _ctaButton(l10n.vastuConsultExpert, Icons.phone_rounded, AppTheme.warningColor, () => _launchPhone())),
               const SizedBox(width: 12),
-              Expanded(child: _ctaButton('View Colonies', Icons.apartment_rounded, Colors.white.withValues(alpha: 0.2), () => context.go('/colonies'))),
+              Expanded(child: _ctaButton(l10n.vastuViewColonies, Icons.apartment_rounded, Colors.white.withValues(alpha: 0.2), () => context.go('/colonies'))),
             ],
           ),
         ],
@@ -181,6 +183,7 @@ class _VastuPageState extends State<VastuPage> {
   }
 
   Widget _buildIntro() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
       child: GlassCard(
@@ -204,24 +207,23 @@ class _VastuPageState extends State<VastuPage> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    'Why Vastu Matters',
+                    l10n.vastuWhyMatters,
                     style: AppTheme.titleLarge.copyWith(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Vastu Shastra is the ancient Indian science of architecture that harmonizes buildings with natural forces. '
-              'Buyers commonly look for:',
-              style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 14, height: 1.6),
+            Text(
+              l10n.vastuIntroBody,
+              style: const TextStyle(color: AppTheme.textSecondaryLight, fontSize: 14, height: 1.6),
             ),
             const SizedBox(height: 16),
             ...[
-              {'icon': Icons.wb_sunny_rounded, 'title': 'Positive Energy', 'desc': 'Optimal sunlight & airflow in every room'},
-              {'icon': Icons.balance_rounded, 'title': 'Element Balance', 'desc': 'Five elements (earth, water, fire, air, space) in harmony'},
-              {'icon': Icons.trending_up_rounded, 'title': 'Prosperity', 'desc': 'Wealth-attracting layouts & placements'},
-              {'icon': Icons.psychology_rounded, 'title': 'Well-being', 'desc': 'Health, happiness & peace of mind'},
+              {'icon': Icons.wb_sunny_rounded, 'title': l10n.vastuPositiveEnergyTitle, 'desc': l10n.vastuPositiveEnergyDesc},
+              {'icon': Icons.balance_rounded, 'title': l10n.vastuElementBalanceTitle, 'desc': l10n.vastuElementBalanceDesc},
+              {'icon': Icons.trending_up_rounded, 'title': l10n.vastuProsperityTitle, 'desc': l10n.vastuProsperityDesc},
+              {'icon': Icons.psychology_rounded, 'title': l10n.vastuWellBeingTitle, 'desc': l10n.vastuWellBeingDesc},
             ].map((item) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Row(
@@ -262,14 +264,16 @@ class _VastuPageState extends State<VastuPage> {
   }
 
   Widget _buildPrinciples() {
+    final l10n = AppLocalizations.of(context);
+    final principles = _principles;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Core Vastu Principles', style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+          Text(l10n.vastuCorePrinciples, style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          const Text('Fundamental guidelines buyers commonly ask about', style: TextStyle(color: Colors.white70, fontSize: 14)),
+          Text(l10n.vastuCorePrinciplesSubtitle, style: const TextStyle(color: Colors.white70, fontSize: 14)),
           const SizedBox(height: 20),
           GridView.builder(
             shrinkWrap: true,
@@ -280,9 +284,9 @@ class _VastuPageState extends State<VastuPage> {
               crossAxisSpacing: 14,
               mainAxisSpacing: 14,
             ),
-            itemCount: _principles.length,
+            itemCount: principles.length,
             itemBuilder: (context, index) {
-              final p = _principles[index] as Map<String, dynamic>;
+              final p = principles[index];
               return GlassCard(
                 padding: const EdgeInsets.all(16),
                 opacity: 0.1,
@@ -322,6 +326,7 @@ class _VastuPageState extends State<VastuPage> {
   }
 
   Widget _buildColonies() {
+    final l10n = AppLocalizations.of(context);
     if (_colonies.isEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
@@ -333,17 +338,17 @@ class _VastuPageState extends State<VastuPage> {
             children: [
               const Icon(Icons.compass_calibration_rounded, size: 48, color: Color(0xFFBDBDBD)),
               const SizedBox(height: 12),
-              Text('Vastu & Our Colonies', style: AppTheme.titleLarge.copyWith(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700)),
+              Text(l10n.vastuColoniesTitle, style: AppTheme.titleLarge.copyWith(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
-              const Text(
-                'We don\'t publish a Vastu certification for our colonies. Ask our team about a specific colony or plot, or browse all colonies and check the facing shown on each plot.',
-                style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 13),
+              Text(
+                l10n.vastuColoniesEmptyBody,
+                style: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 13),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () => context.go('/colonies'),
-                child: const Text('View All Colonies', style: TextStyle(color: AppTheme.accentColor, fontWeight: FontWeight.w600)),
+                child: Text(l10n.vastuViewAllColonies, style: const TextStyle(color: AppTheme.accentColor, fontWeight: FontWeight.w600)),
               ),
             ],
           ),
@@ -359,15 +364,15 @@ class _VastuPageState extends State<VastuPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Vastu-Compliant Colonies', style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+              Text(l10n.vastuCompliantColonies, style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
               TextButton(
                 onPressed: () => context.go('/colonies'),
-                child: const Text('View All', style: TextStyle(color: AppTheme.accentColor, fontWeight: FontWeight.w600)),
+                child: Text(l10n.viewAll, style: const TextStyle(color: AppTheme.accentColor, fontWeight: FontWeight.w600)),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          const Text('Marked Vastu-compliant by our team — please confirm details for a specific plot with us before booking.', style: TextStyle(color: Colors.white70, fontSize: 14)),
+          Text(l10n.vastuCompliantNote, style: const TextStyle(color: Colors.white70, fontSize: 14)),
           const SizedBox(height: 20),
           GridView.builder(
             shrinkWrap: true,
@@ -408,14 +413,14 @@ class _VastuPageState extends State<VastuPage> {
                                 color: AppTheme.warningColor.withValues(alpha: 0.9),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.verified_rounded, size: 10, color: Colors.white),
-                                  SizedBox(width: 3),
+                                  const Icon(Icons.verified_rounded, size: 10, color: Colors.white),
+                                  const SizedBox(width: 3),
                                   Text(
-                                    'Vastu Verified',
-                                    style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w600),
+                                    l10n.vastuVerified,
+                                    style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w600),
                                   ),
                                 ],
                               ),
@@ -430,7 +435,7 @@ class _VastuPageState extends State<VastuPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            colony['name']?.toString() ?? 'Colony',
+                            colony['name']?.toString() ?? l10n.vastuColonyFallback,
                             style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -457,13 +462,13 @@ class _VastuPageState extends State<VastuPage> {
                               Text(
                                 colony['starting_price'] != null
                                     ? '₹${_formatPrice(colony['starting_price'])}'
-                                    : 'Contact Us',
+                                    : l10n.contactUsTitle,
                                 style: const TextStyle(color: AppTheme.accentColor, fontWeight: FontWeight.w700, fontSize: 13),
                               ),
                               InkWell(
                                 onTap: () => context.go('/colony-detail/${colony['id'] ?? colony['slug'] ?? index}'),
                                 child: Text(
-                                  'View Details',
+                                  l10n.viewDetails,
                                   style: TextStyle(color: AppTheme.accentColor.withValues(alpha: 0.8), fontSize: 11, fontWeight: FontWeight.w600),
                                 ),
                               ),
@@ -492,6 +497,7 @@ class _VastuPageState extends State<VastuPage> {
   }
 
   Widget _buildCTA() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
       child: GlassCard(
@@ -503,21 +509,21 @@ class _VastuPageState extends State<VastuPage> {
             const Icon(Icons.support_agent_rounded, size: 40, color: AppTheme.accentColor),
             const SizedBox(height: 12),
             Text(
-              'Need Vastu Consultation?',
+              l10n.vastuConsultationTitle,
               style: AppTheme.titleLarge.copyWith(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Call or WhatsApp our team with your Vastu questions about a specific colony or plot.',
-              style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 13),
+            Text(
+              l10n.vastuConsultationBody,
+              style: const TextStyle(color: AppTheme.textSecondaryLight, fontSize: 13),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
             Row(
               children: [
-                Expanded(child: _ctaButton('Call Now', Icons.phone_rounded, AppTheme.warningColor, () => _launchPhone())),
+                Expanded(child: _ctaButton(l10n.callNow, Icons.phone_rounded, AppTheme.warningColor, () => _launchPhone())),
                 const SizedBox(width: 12),
-                Expanded(child: _ctaButton('WhatsApp', Icons.chat_rounded, AppTheme.primaryColor, () => _launchWhatsApp(), fgColor: Colors.white)),
+                Expanded(child: _ctaButton(l10n.whatsappLabel, Icons.chat_rounded, AppTheme.primaryColor, () => _launchWhatsApp(), fgColor: Colors.white)),
               ],
             ),
           ],
@@ -527,14 +533,15 @@ class _VastuPageState extends State<VastuPage> {
   }
 
   Widget _buildFAQ() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Vastu FAQs', style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+          Text(l10n.vastuFaqsTitle, style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          const Text('Common questions about Vastu compliance', style: TextStyle(color: Colors.white70, fontSize: 14)),
+          Text(l10n.vastuFaqsSubtitle, style: const TextStyle(color: Colors.white70, fontSize: 14)),
           const SizedBox(height: 16),
           ..._faqs.asMap().entries.map((entry) {
             final faq = entry.value;
@@ -591,38 +598,44 @@ class _VastuPageState extends State<VastuPage> {
     return p.toString();
   }
 
-  static final _principles = [
-    {'icon': Icons.explore_rounded, 'color': const Color(0xFF6A1B9A), 'title': 'Direction & Orientation', 'desc': 'Main entrance, rooms & kitchen aligned with cardinal directions'},
-    {'icon': Icons.crop_free_rounded, 'color': const Color(0xFFE91E63), 'title': 'Plot Shape & Slope', 'desc': 'Square/rectangular plots with NE-SW slope for prosperity'},
-    {'icon': Icons.balance_rounded, 'color': const Color(0xFF4CAF50), 'title': 'Five Elements Balance', 'desc': 'Earth, Water, Fire, Air, Space in correct zones'},
-    {'icon': Icons.kitchen_rounded, 'color': const Color(0xFFFF6F00), 'title': 'Kitchen in SE (Agni)', 'desc': 'Fire element placement for health & prosperity'},
-    {'icon': Icons.bedroom_parent_rounded, 'color': const Color(0xFF2979FF), 'title': 'Master Bedroom SW', 'desc': 'Stability, restful sleep & authority for head of family'},
-    {'icon': Icons.water_drop_rounded, 'color': const Color(0xFF00BCD4), 'title': 'Water in NE (Ishan)', 'desc': 'Underground tank, borewell & drainage in northeast'},
-    {'icon': Icons.wc_rounded, 'color': const Color(0xFF795548), 'title': 'Toilets in NW/SE', 'desc': 'Avoid NE & SW; proper ventilation & slope'},
-    {'icon': Icons.park_rounded, 'color': const Color(0xFF8BC34A), 'title': 'Open Space in NE', 'desc': 'Gardens, lawns & water bodies in northeast for positivity'},
-  ];
+  List<Map<String, dynamic>> get _principles {
+    final l10n = AppLocalizations.of(context);
+    return [
+      {'icon': Icons.explore_rounded, 'color': const Color(0xFF6A1B9A), 'title': l10n.vastuPrincipleDirectionTitle, 'desc': l10n.vastuPrincipleDirectionDesc},
+      {'icon': Icons.crop_free_rounded, 'color': const Color(0xFFE91E63), 'title': l10n.vastuPrincipleShapeTitle, 'desc': l10n.vastuPrincipleShapeDesc},
+      {'icon': Icons.balance_rounded, 'color': const Color(0xFF4CAF50), 'title': l10n.vastuPrincipleElementsTitle, 'desc': l10n.vastuPrincipleElementsDesc},
+      {'icon': Icons.kitchen_rounded, 'color': const Color(0xFFFF6F00), 'title': l10n.vastuPrincipleKitchenTitle, 'desc': l10n.vastuPrincipleKitchenDesc},
+      {'icon': Icons.bedroom_parent_rounded, 'color': const Color(0xFF2979FF), 'title': l10n.vastuPrincipleBedroomTitle, 'desc': l10n.vastuPrincipleBedroomDesc},
+      {'icon': Icons.water_drop_rounded, 'color': const Color(0xFF00BCD4), 'title': l10n.vastuPrincipleWaterTitle, 'desc': l10n.vastuPrincipleWaterDesc},
+      {'icon': Icons.wc_rounded, 'color': const Color(0xFF795548), 'title': l10n.vastuPrincipleToiletsTitle, 'desc': l10n.vastuPrincipleToiletsDesc},
+      {'icon': Icons.park_rounded, 'color': const Color(0xFF8BC34A), 'title': l10n.vastuPrincipleOpenSpaceTitle, 'desc': l10n.vastuPrincipleOpenSpaceDesc},
+    ];
+  }
 
-  static const _faqs = [
-    {
-      'question': 'Is Vastu necessary for property purchase?',
-      'answer': 'While not mandatory, Vastu compliance brings peace, prosperity, and positive energy to your home and life. Many buyers prefer Vastu-compliant properties for long-term well-being.',
-    },
-    {
-      'question': 'Can you modify an existing property for Vastu?',
-      'answer': 'Yes, simple remedies like adjusting furniture placement, colors, mirror positions, and element balance can correct Vastu issues without major structural changes.',
-    },
-    {
-      'question': 'Which direction is best for main entrance?',
-      'answer': 'North, East, or Northeast are considered most auspicious for main entrances as they welcome positive energy and sunlight.',
-    },
-    {
-      'question': 'What if my plot is not perfectly rectangular?',
-      'answer': 'Irregular plots can be corrected with Vastu remedies like pyramids, mirrors, plants, and color therapy. Our team can discuss options for a specific plot — call us to talk it through.',
-    },
-    {
-      'question': 'Do all your colonies follow Vastu?',
-      'answer': 'We do not publish a Vastu certification for our colonies, so we cannot claim every colony follows Vastu. Plot facing and layout details are shown for each plot — ask our team about a specific colony or plot before booking.',
-    },
-  ];
+  List<Map<String, String>> get _faqs {
+    final l10n = AppLocalizations.of(context);
+    return [
+      {
+        'question': l10n.vastuFaqNecessaryQ,
+        'answer': l10n.vastuFaqNecessaryA,
+      },
+      {
+        'question': l10n.vastuFaqModifyQ,
+        'answer': l10n.vastuFaqModifyA,
+      },
+      {
+        'question': l10n.vastuFaqEntranceQ,
+        'answer': l10n.vastuFaqEntranceA,
+      },
+      {
+        'question': l10n.vastuFaqShapeQ,
+        'answer': l10n.vastuFaqShapeA,
+      },
+      {
+        'question': l10n.vastuFaqColoniesQ,
+        'answer': l10n.vastuFaqColoniesA,
+      },
+    ];
+  }
 
 }
