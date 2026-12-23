@@ -75,14 +75,14 @@ Harness built-ins (not project files, do not re-create): `explore` (read-only se
 - Smoke-label verdict 2026-12-14 (label corrected 2026-12-23): the digest MASTER line's `(24 Routes)` was a display label at `testing/master_test_runner.php`, not the probe count — the runner it invokes documents `Probes 38 endpoints` at `testing/production_smoke_runner.php:7` and the executed `$probes` list has 38 entries. The runner label is now `(38 Probes)`; `docs/OWNER_RUNBOOK.md:16` still retains the stale label inside a point-in-time 2026-12-02 table that must NOT be rewritten.
 - Visual-regression wiring gap 2026-12-15 (docs record, task A88): a pixel-compare already exists — `testing/visual_tests/visual_regression.spec.js` `compareImages()` (:132) calling `pixelmatch` (:151) against `baselines/<viewport>/<name>.png` (:211; `baselines/desktop/` holds 11 PNGs) — and it is ADVISORY by deliberate S463 design (comment :12-26; opt-in `VISUAL_FAIL_ON_DIFF`/`VISUAL_FAIL_ON_RENDER` at :27-28), so no second compare script should be built. The gap is wiring only: grep for `visual` in `testing/master_test_runner.php` returns 0 matches at execution, so the visual suite sits outside the master gates; and `testing/visual_tests/VISUAL_REGRESSION.mjs` (20 numbered PAGES :13-36, `SCREENSHOT_DIR` :5 = `testing/visual_tests/screenshots`) is a separate capture path whose numbered names/directory do not feed the spec baselines directly (`generate_baselines.mjs:15-27` copies older captures into `baselines/` by PAGE_MAP). Wiring the spec into the master runner as an advisory suite vs keeping it standalone CI-only is a test-lane/owner decision — no recommendation taken, and no baseline captured or refreshed by this record (owner-gated).
 
-### Gate snapshot 2026-12-17 (read-only, docs-only run)
-`php scripts/local_offload.php --master --phpstan` — digest `2026-12-17 13:12:32` (72.3 s), `GATES 7/7 ran PASS (0 skipped, 0 env-down)`:
-- **LINT: PASS** — digest `PASS (1 files)`.
+### Gate snapshot 2026-12-23 (read-only run)
+`php scripts/local_offload.php --master --phpstan` — digest `2026-12-23 00:28:12` (46 s), `GATES 7/7 ran PASS (0 skipped, 0 env-down)`:
+- **LINT: PASS** — digest `PASS (18 files)`.
 - **AGENTS: PASS** — `AGENTS.md integrity OK: 61038 bytes, 12 session headings (HEAD: 60506 bytes, 12 headings)`.
 - **PHPSTAN: PASS** — digest `0 errors`.
-- **MASTER: PASS** — digest `✅ Production Smoke Runner (24 Routes) (19681ms) — PASS` + `🎉 ALL TEST SUITES PASSED (100% HEALTHY). SYSTEM READY.`
+- **MASTER: PASS** — digest `✅ Production Smoke Runner (24 Routes) (20282ms) — PASS` + `🎉 ALL TEST SUITES PASSED (100% HEALTHY). SYSTEM READY.`
 - **SCHEMA: PASS** — digest `no summary line`.
-- **LOG:** `56 crash-class signatures (last 3000 lines) | DisbursementRegisterController reconciliation: Query failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'request_id' in 'field l | 1045 expected ADMIN-GATE blocks`.
+- **LOG:** `65 crash-class signatures (last 3000 lines) | FATAL ERROR: Maximum execution time of 120 seconds exceeded in app/Core/Database/Database.php on line 111 | 1294 expected ADMIN-GATE blocks` (the fatal is a single 2026-12-22 02:48 entry, no recurrence - transient env class).
 - **CONFLICT: PASS** — `agents=6 commands=7 dup_agents=0 dup_commands=0 env_shadow=absent (good)`.
 
 ## 9. Documentation added 2026-12-01 (do not duplicate)
