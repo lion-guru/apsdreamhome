@@ -11,6 +11,15 @@ class AgentOrchestrator
 
     private $db;
     private $pdo;
+
+    /**
+     * Dry-run mode: when true, every mutating call is recorded in
+     * $dryRunActions instead of being executed. Read/aggregate queries keep
+     * running so the preview numbers are real.
+     */
+    private bool $dryRun = false;
+    private array $dryRunActions = [];
+
     private $agents = [
         'lead_gen' => ['name' => 'Lead Generation Agent', 'enabled' => true],
         'sales' => ['name' => 'Sales Agent', 'enabled' => true],
@@ -28,8 +37,11 @@ class AgentOrchestrator
         $this->pdo = $this->db->getConnection();
     }
 
-    public function runAll(): array
+    public function runAll(bool $dryRun = false): array
     {
+        $this->dryRun = $dryRun;
+        $this->dryRunActions = [];
+
         $results = [];
         foreach ($this->agents as $type => $config) {
             try {
@@ -39,7 +51,36 @@ class AgentOrchestrator
                 $this->logTask($type, 'agent_run', ['error' => $e->getMessage()], 'failed');
             }
         }
+
+        if ($dryRun) {
+            $results['_dry_run'] = $this->summarizeDryRun();
+        }
+
+        // Never let a dry-run flag leak into a later real run on the same object.
+        $this->dryRun = false;
+        $this->dryRunActions = [];
+
         return $results;
+    }
+
+    /**
+     * Structured summary of everything a real run would have written.
+     */
+    private function summarizeDryRun(): array
+    {
+        $counts = ['assign' => 0, 'task_log' => 0, 'insight' => 0, 'escalation' => 0];
+        foreach ($this->dryRunActions as $action) {
+            $type = $action['type'] ?? '';
+            if (isset($counts[$type])) {
+                $counts[$type]++;
+            }
+        }
+        return ['dry_run' => true, 'counts' => $counts, 'actions' => $this->dryRunActions];
+    }
+
+    private function recordDryRunAction(array $action): void
+    {
+        $this->dryRunActions[] = $action;
     }
 
     public function runAgent(string $agentType): array
@@ -67,11 +108,28 @@ class AgentOrchestrator
         }
 
         if ($unassigned > 0) {
-            $assigner = new LeadAssignmentService($this->db);
-            $result = $assigner->autoAssignBatch(100);
-            if ($result['assigned'] > 0) {
-                $actions[] = $this->logTask('lead_gen', 'auto_assign',
-                    ['assigned' => $result['assigned'], 'failed' => $result['failed'] ?? 0], 'completed');
+            if ($this->dryRun) {
+                // Mirror autoAssignBatch()'s own candidate predicate (read-only)
+                // so the preview count is the real batch size, not a guess.
+                $candidates = (int) $this->pdo->query(
+                    "SELECT COUNT(*) FROM leads WHERE assigned_to IS NULL AND status NOT IN ('converted','dead','closed','lost'){$tenantSql}"
+                )->fetchColumn();
+                $batch = min($candidates, 100);
+                $this->recordDryRunAction([
+                    'type' => 'assign',
+                    'agent' => 'lead_gen',
+                    'would' => "auto-assign up to {$batch} unassigned leads (batch limit 100)",
+                    'unassigned_new' => (int) $unassigned,
+                    'assign_candidates' => $candidates,
+                    'assignable_now' => $batch,
+                ]);
+            } else {
+                $assigner = new LeadAssignmentService($this->db);
+                $result = $assigner->autoAssignBatch(100);
+                if ($result['assigned'] > 0) {
+                    $actions[] = $this->logTask('lead_gen', 'auto_assign',
+                        ['assigned' => $result['assigned'], 'failed' => $result['failed'] ?? 0], 'completed');
+                }
             }
         }
 
@@ -292,6 +350,18 @@ class AgentOrchestrator
 
     private function logTask(string $agentType, string $taskName, array $data, string $status = 'completed'): array
     {
+        if ($this->dryRun) {
+            $this->recordDryRunAction([
+                'type' => 'task_log',
+                'agent' => $agentType,
+                'would' => "write activity log '{$taskName}' ({$status})",
+                'task' => $taskName,
+                'status' => $status,
+                'data' => $data,
+            ]);
+            return ['task_id' => null, 'task' => $taskName, 'status' => 'dry_run', 'data' => $data];
+        }
+
         $tid = $this->tenantId();
         $insCols = ['agent_type', 'task_name', 'task_data', 'status', 'tenant_id', 'created_at', 'completed_at'];
         $insVals = [$agentType, $taskName, json_encode($data), $status, $tid, date('Y-m-d H:i:s'), date('Y-m-d H:i:s')];
@@ -303,6 +373,18 @@ class AgentOrchestrator
 
     private function createInsight(string $agentType, string $insightType, string $summary, array $data, string $priority = 'normal'): void
     {
+        if ($this->dryRun) {
+            $this->recordDryRunAction([
+                'type' => 'insight',
+                'agent' => $agentType,
+                'would' => "create insight '{$insightType}' ({$priority})",
+                'insight_type' => $insightType,
+                'summary' => $summary,
+                'priority' => $priority,
+            ]);
+            return;
+        }
+
         $tid = $this->tenantId();
         $insCols = ['agent_type', 'insight_type', 'title', 'summary', 'data', 'priority', 'tenant_id', 'created_at'];
         $insVals = [$agentType, $insightType, ucwords(str_replace('_', ' ', $insightType)), $summary, json_encode($data), $priority, $tid, date('Y-m-d H:i:s')];
@@ -322,6 +404,18 @@ class AgentOrchestrator
      */
     private function createEscalation(string $agentType, string $type, string $description, array $context, string $priority = 'normal'): void
     {
+        if ($this->dryRun) {
+            $this->recordDryRunAction([
+                'type' => 'escalation',
+                'agent' => $agentType,
+                'would' => "create escalation '{$type}' ({$priority})",
+                'escalation_type' => $type,
+                'description' => $description,
+                'priority' => $priority,
+            ]);
+            return;
+        }
+
         $tid = $this->tenantId();
         $context['priority'] = $priority;
         $status = 'pending';

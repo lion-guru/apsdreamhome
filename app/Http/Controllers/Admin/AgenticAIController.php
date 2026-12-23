@@ -346,16 +346,29 @@ class AgenticAIController extends AdminController
     }
 
     /**
-     * Run all agents — triggers the Agentic AI Orchestrator
+     * Run all agents — triggers the Agentic AI Orchestrator.
+     *
+     * POST/GET dry_run=1 (or true/yes/on) returns a preview: every agent still
+     * reads its real numbers, but no row is written and no lead is reassigned.
+     * The real-run response shape is unchanged.
      */
     public function runAll()
     {
         $this->requireAdmin();
         header('Content-Type: application/json');
 
+        $rawFlag = $_POST['dry_run'] ?? $_GET['dry_run'] ?? '';
+        $dryRun = in_array(strtolower(trim((string) $rawFlag)), ['1', 'true', 'yes', 'on'], true);
+
         try {
             $orchestrator = new \App\Services\AgenticAI\AgentOrchestrator();
-            $results = $orchestrator->runAll();
+            $results = $orchestrator->runAll($dryRun);
+
+            $dryRunSummary = null;
+            if ($dryRun) {
+                $dryRunSummary = $results['_dry_run'] ?? ['dry_run' => true, 'counts' => [], 'actions' => []];
+                unset($results['_dry_run']);
+            }
 
             $success = true;
             $summary = [];
@@ -368,11 +381,20 @@ class AgenticAIController extends AdminController
                 }
             }
 
-            echo json_encode([
+            $payload = [
                 'success' => $success,
                 'message' => implode(' | ', $summary),
-                'results' => $results
-            ]);
+                'results' => $results,
+            ];
+
+            if ($dryRun) {
+                $payload['dry_run'] = true;
+                $payload['actions'] = $dryRunSummary['actions'] ?? [];
+                $payload['counts'] = $dryRunSummary['counts'] ?? [];
+                $payload['message'] = 'DRY RUN (nothing written) | ' . $payload['message'];
+            }
+
+            echo json_encode($payload);
         } catch (\Throwable $e) {
             http_response_code(500);
             echo json_encode([

@@ -211,27 +211,79 @@ $_ag = $agents ?? [];
 </style>
 <script>
 const AA_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
+const AA_RUN_ALL_URL = '<?= BASE_URL ?>/admin/agentic-ai/run-all';
+
+// Step 1: always preview server-side first. Nothing is written by the preview.
 function runAllAgents(btn) {
-    if (!confirm('Run all 8 AI agents now? The Lead Generator agent can reassign real leads. Continue?')) { return; }
+    if (btn.disabled) { return; }
+    btn.disabled = true;
+    var orig = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Previewing...';
+    var old = document.getElementById('agentRunNotif');
+    if (old) { old.remove(); }
+    var notif = document.createElement('div');
+    notif.className = 'alert alert-info fade show mt-2';
+    notif.id = 'agentRunNotif';
+    notif.innerHTML = '<i class="fas fa-search me-2"></i> Building dry-run preview (no changes written)...';
+    btn.closest('.content-header').after(notif);
+
+    fetch(AA_RUN_ALL_URL, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': AA_CSRF, 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'dry_run=1'
+    })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            btn.disabled = false;
+            btn.innerHTML = orig;
+            if (!data || data.dry_run !== true) {
+                throw new Error((data && (data.error || data.message)) || 'Preview unavailable');
+            }
+            var counts = data.counts || {};
+            var leads = 0;
+            (data.actions || []).forEach(function(a) { if (a.assignable_now) { leads += a.assignable_now; } });
+            var summary = 'Preview: would assign up to ' + leads + ' leads, write ' + (counts.task_log || 0) +
+                ' activity logs, ' + (counts.insight || 0) + ' insights, ' + (counts.escalation || 0) + ' escalations.';
+            notif.className = 'alert alert-warning fade show mt-2';
+            notif.innerHTML = '<i class="fas fa-clipboard-check me-2"></i><strong>Dry run — nothing written.</strong> ' + summary +
+                ' <button type="button" class="btn btn-sm btn-danger ms-2" id="agentRunConfirmBtn">Run for real</button>' +
+                ' <button type="button" class="btn btn-sm btn-outline-secondary ms-1" id="agentRunCancelBtn">Cancel</button>';
+            document.getElementById('agentRunCancelBtn').onclick = function() { notif.remove(); };
+            document.getElementById('agentRunConfirmBtn').onclick = function() { executeRunAllAgents(btn, notif); };
+        })
+        .catch(function(err) {
+            btn.disabled = false;
+            btn.innerHTML = orig;
+            notif.className = 'alert alert-danger fade show mt-2';
+            notif.innerHTML = '<i class="fas fa-times-circle me-2"></i>Preview failed: ' + err.message +
+                ' <button type="button" class="btn btn-sm btn-outline-danger ms-2" id="agentRunFallbackBtn">Run anyway?</button>' +
+                ' <button type="button" class="btn btn-sm btn-outline-secondary ms-1" id="agentRunCancelBtn">Cancel</button>';
+            document.getElementById('agentRunCancelBtn').onclick = function() { notif.remove(); };
+            // Fallback only after a FAILED preview: explicit confirm, never auto-run.
+            document.getElementById('agentRunFallbackBtn').onclick = function() {
+                if (!confirm('Preview unavailable. Run all 8 AI agents anyway? The Lead Generator agent can reassign real leads.')) { return; }
+                executeRunAllAgents(btn, notif);
+            };
+        });
+}
+
+// Step 2: the real run, only after the admin confirms the preview.
+function executeRunAllAgents(btn, notif) {
     btn.disabled = true;
     var orig = btn.innerHTML;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Running...';
-    var notif = document.createElement('div');
-    notif.className = 'alert alert-info alert-dismissible fade show mt-2';
-    notif.id = 'agentRunNotif';
+    notif.className = 'alert alert-info fade show mt-2';
     notif.innerHTML = '<i class="fas fa-sync fa-spin me-2"></i> Running all 8 AI agents...';
-    btn.closest('.content-header').after(notif);
 
-    fetch('<?= BASE_URL ?>/admin/agentic-ai/run-all', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': AA_CSRF } })
+    fetch(AA_RUN_ALL_URL, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': AA_CSRF } })
         .then(function(r) { return r.json(); })
         .then(function(data) {
-            notif.className = data.success ? 'alert alert-success alert-dismissible fade show mt-2' : 'alert alert-warning alert-dismissible fade show mt-2';
-            notif.innerHTML = '<i class="fas fa-' + (data.success ? 'check-circle' : 'exclamation-triangle') + ' me-2"></i>' + (data.message || 'Completed') +
-                '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
+            notif.className = data.success ? 'alert alert-success fade show mt-2' : 'alert alert-warning fade show mt-2';
+            notif.innerHTML = '<i class="fas fa-' + (data.success ? 'check-circle' : 'exclamation-triangle') + ' me-2"></i>' + (data.message || 'Completed');
             setTimeout(function() { location.reload(); }, 2000);
         })
         .catch(function(err) {
-            notif.className = 'alert alert-danger alert-dismissible fade show mt-2';
+            notif.className = 'alert alert-danger fade show mt-2';
             notif.innerHTML = '<i class="fas fa-times-circle me-2"></i>Error: ' + err.message;
         })
         .finally(function() {
