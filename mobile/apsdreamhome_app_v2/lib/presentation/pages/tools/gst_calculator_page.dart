@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 class GstCalculatorPage extends StatefulWidget {
@@ -22,8 +23,8 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
     final value = double.tryParse(_valueController.text) ?? 0;
     if (value <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter property value'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).gstCalcEnterValue),
           backgroundColor: AppTheme.errorColor,
           behavior: SnackBarBehavior.floating,
         ),
@@ -47,12 +48,36 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
   }
 
   void _share() {
-    SharePlus.instance.share(ShareParams(text: 'GST on Property\n'
-      'Property Type: $_propertyType\n'
-      'GST Rate: $_gstRate%\n'
-      'GST Amount: ₹${_gstAmount.toStringAsFixed(0)}\n'
-      'Total: ₹${_totalWithGst.toStringAsFixed(0)}'));
+    final l10n = AppLocalizations.of(context);
+    SharePlus.instance.share(
+      ShareParams(
+        text: l10n.gstCalcShareText(
+          _typeLabel(l10n, _propertyType),
+          '$_gstRate',
+          _gstAmount.toStringAsFixed(0),
+          _totalWithGst.toStringAsFixed(0),
+        ),
+      ),
+    );
   }
+
+  String _typeLabel(AppLocalizations l10n, String type) {
+    switch (type) {
+      case 'Affordable':
+        return l10n.gstCalcAffordable;
+      case 'Under-construction':
+        return l10n.gstCalcUnderConstruction;
+      case 'Commercial':
+        return l10n.gstCalcCommercial;
+      case 'Ready-to-move':
+        return l10n.gstCalcReadyToMove;
+      default:
+        return type;
+    }
+  }
+
+  String _itcLabel(AppLocalizations l10n, String option) =>
+      option == 'With ITC' ? l10n.gstCalcWithItc : l10n.gstCalcWithoutItc;
 
   @override
   void dispose() {
@@ -64,7 +89,7 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('GST Calculator'),
+        title: Text(AppLocalizations.of(context).gstCalcTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
@@ -93,6 +118,7 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
   }
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -109,9 +135,9 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
         children: [
           const Icon(Icons.percent_rounded, size: 40, color: Colors.white),
           const SizedBox(height: 12),
-          const Text(
-            'GST Calculator',
-            style: TextStyle(
+          Text(
+            l10n.gstCalcTitle,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -119,7 +145,7 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Calculate GST on property transactions',
+            l10n.gstCalcHeaderSubtitle,
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -131,6 +157,7 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
   }
 
   Widget _buildInputFields() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -146,9 +173,9 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Property Value',
-            style: TextStyle(
+          Text(
+            l10n.gstCalcPropertyValue,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -158,10 +185,10 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
           TextField(
             controller: _valueController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Property Value (₹)',
-              prefixIcon: Icon(Icons.currency_rupee_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.gstCalcPropertyValueLabel,
+              prefixIcon: const Icon(Icons.currency_rupee_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
         ],
@@ -170,6 +197,7 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
   }
 
   Widget _buildOptions() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -185,9 +213,9 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Property Type',
-            style: TextStyle(
+          Text(
+            l10n.gstCalcPropertyType,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -220,7 +248,7 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        t,
+                        _typeLabel(l10n, t),
                         style: TextStyle(
                           color: sel ? Colors.white : Colors.black54,
                           fontWeight: FontWeight.w600,
@@ -233,9 +261,9 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
           ),
           if (_propertyType != 'Ready-to-move') ...[
             const SizedBox(height: 14),
-            const Text(
-              'ITC Option',
-              style: TextStyle(
+            Text(
+              l10n.gstCalcItcOption,
+              style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: Colors.black87,
@@ -258,7 +286,7 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        o,
+                        _itcLabel(l10n, o),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: sel ? Colors.white : Colors.black54,
@@ -291,12 +319,12 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
                 Expanded(
                   child: Text(
                     _propertyType == 'Affordable'
-                        ? 'Affordable housing: 1% GST (with or without ITC)'
+                        ? l10n.gstCalcAffordableInfo
                         : _propertyType == 'Under-construction'
-                        ? 'Under-construction: 1% with ITC, 5% without ITC'
+                        ? l10n.gstCalcUnderConstructionInfo
                         : _propertyType == 'Commercial'
-                        ? 'Commercial property: 12% GST'
-                        : 'Ready-to-move: 0% GST (no ITC applicable)',
+                        ? l10n.gstCalcCommercialInfo
+                        : l10n.gstCalcReadyToMoveInfo,
                     style: TextStyle(fontSize: 11, color: Colors.blue.shade800),
                   ),
                 ),
@@ -321,15 +349,16 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: const Text(
-          'Calculate GST',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        child: Text(
+          AppLocalizations.of(context).gstCalcCalculate,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
     );
   }
 
   Widget _buildResults() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -363,15 +392,19 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
           ),
           const SizedBox(height: 16),
           _resultRow(
-            'GST Amount',
+            l10n.gstCalcAmount,
             '₹${_gstAmount.toStringAsFixed(0)}',
             Colors.amberAccent,
           ),
           const SizedBox(height: 8),
-          _resultRow('Base Value', '₹${_valueController.text}', Colors.white70),
+          _resultRow(
+            l10n.gstCalcBaseValue,
+            '₹${_valueController.text}',
+            Colors.white70,
+          ),
           const SizedBox(height: 8),
           _resultRow(
-            'Total with GST',
+            l10n.gstCalcTotalWithGst,
             '₹${_totalWithGst.toStringAsFixed(0)}',
             Colors.white,
           ),

@@ -4590,6 +4590,192 @@ class AppLocalizations {
   String get settingsSaveNotifLocalOnly => _t('settingsSaveNotifLocalOnly');
   String get settingsBugReportSubject => _t('settingsBugReportSubject');
 
+  // Tools - shared
+  String get propertyDetailsLabel => _t('propertyDetailsLabel');
+
+  // Tools - Capital Gains calculator
+  String get cgTitle => _t('cgTitle');
+  String get cgHeaderTitle => _t('cgHeaderTitle');
+  String get cgHeaderSubtitle => _t('cgHeaderSubtitle');
+  String get cgEnterPrices => _t('cgEnterPrices');
+  String get cgHoldingPeriod => _t('cgHoldingPeriod');
+  String get cgShortTerm => _t('cgShortTerm');
+  String get cgLongTerm => _t('cgLongTerm');
+  String get cgShortTermHint => _t('cgShortTermHint');
+  String get cgLongTermHint => _t('cgLongTermHint');
+  String get cgIndexation => _t('cgIndexation');
+  String get cgWithIndexation => _t('cgWithIndexation');
+  String get cgWithoutIndexation => _t('cgWithoutIndexation');
+  String get cgWithShort => _t('cgWithShort');
+  String get cgWithoutShort => _t('cgWithoutShort');
+  String get cgIndexationHint => _t('cgIndexationHint');
+  String get cgSalePriceLabel => _t('cgSalePriceLabel');
+  String get cgPurchasePriceLabel => _t('cgPurchasePriceLabel');
+  String get cgImprovementCostLabel => _t('cgImprovementCostLabel');
+  String get cgPurchaseYear => _t('cgPurchaseYear');
+  String get cgSaleYear => _t('cgSaleYear');
+  String get cgCalculateTax => _t('cgCalculateTax');
+  String get cgTaxSummary => _t('cgTaxSummary');
+  String get cgCapitalGain => _t('cgCapitalGain');
+  String get cgTaxLiability => _t('cgTaxLiability');
+  String get cgEffectiveRate => _t('cgEffectiveRate');
+  String get cgNetProceeds => _t('cgNetProceeds');
+  String cgShareText(String holding, String gain, String tax, String net) =>
+      _t('cgShareText')
+          .replaceFirst('{hp}', holding)
+          .replaceFirst('{gain}', gain)
+          .replaceFirst('{tax}', tax)
+          .replaceFirst('{net}', net);
+
+  // Tools - EMI calculator
+  String get emiCalcTitle => _t('emiCalcTitle');
+  String get emiCalcHeaderTitle => _t('emiCalcHeaderTitle');
+  String get emiCalcHeaderSubtitle => _t('emiCalcHeaderSubtitle');
+  String get emiCalcSelectBank => _t('emiCalcSelectBank');
+  String get emiCalcCustom => _t('emiCalcCustom');
+  String get emiCalcRatesDisclaimer => _t('emiCalcRatesDisclaimer');
+  String emiCalcPlotPrice(String symbol) =>
+      _t('emiCalcPlotPrice').replaceFirst('{s}', symbol);
+  String emiCalcDownPayment(String symbol) =>
+      _t('emiCalcDownPayment').replaceFirst('{s}', symbol);
+  String get emiCalcMinDownPayment => _t('emiCalcMinDownPayment');
+  String get emiCalcInterestRate => _t('emiCalcInterestRate');
+  String get emiCalcLoanAmount => _t('emiCalcLoanAmount');
+  String get emiCalcLoanTenure => _t('emiCalcLoanTenure');
+  String emiCalcTenureYears(int n) =>
+      _t('emiCalcTenureYears').replaceFirst('{n}', '$n');
+  String get emiCalcMonthlyEmi => _t('emiCalcMonthlyEmi');
+  String get emiCalcPerMonth => _t('emiCalcPerMonth');
+  String get emiCalcPrincipal => _t('emiCalcPrincipal');
+  String get emiCalcInterest => _t('emiCalcInterest');
+  String get emiCalcTotalPayment => _t('emiCalcTotalPayment');
+  String get emiCalcViewAmortization => _t('emiCalcViewAmortization');
+  String get emiCalcCompareBanks => _t('emiCalcCompareBanks');
+  String emiCalcPerAnnum(String rate) =>
+      _t('emiCalcPerAnnum').replaceFirst('{r}', rate);
+  String emiCalcPerMonthAmount(String amount) =>
+      _t('emiCalcPerMonthAmount').replaceFirst('{amt}', amount);
+  String get emiCalcApplyHomeLoan => _t('emiCalcApplyHomeLoan');
+  String emiCalcBankLine(String bank) =>
+      _t('emiCalcBankLine').replaceFirst('{bank}', bank);
+  String emiCalcLoanAmountLine(String amount) =>
+      _t('emiCalcLoanAmountLine').replaceFirst('{amt}', amount);
+  String emiCalcEmiLine(String amount) =>
+      _t('emiCalcEmiLine').replaceFirst('{amt}', amount);
+  String emiCalcTenureLine(int n) =>
+      _t('emiCalcTenureLine').replaceFirst('{n}', '$n');
+  String get emiCalcDocumentsNeeded => _t('emiCalcDocumentsNeeded');
+  String get emiCalcSubmitApplication => _t('emiCalcSubmitApplication');
+  String get emiCalcApplicationSubmitted => _t('emiCalcApplicationSubmitted');
+  String get emiCalcAmortizationTitle => _t('emiCalcAmortizationTitle');
+  String get emiCalcMonth => _t('emiCalcMonth');
+  String get emiCalcEmi => _t('emiCalcEmi');
+  String get emiCalcBalance => _t('emiCalcBalance');
+
+  // Tools - GST calculator
+  String get gstCalcTitle => _t('gstCalcTitle');
+  String get gstCalcHeaderSubtitle => _t('gstCalcHeaderSubtitle');
+  String get gstCalcEnterValue => _t('gstCalcEnterValue');
+  String get gstCalcPropertyValue => _t('gstCalcPropertyValue');
+  String get gstCalcPropertyValueLabel => _t('gstCalcPropertyValueLabel');
+  String get gstCalcPropertyType => _t('gstCalcPropertyType');
+  String get gstCalcAffordable => _t('gstCalcAffordable');
+  String get gstCalcUnderConstruction => _t('gstCalcUnderConstruction');
+  String get gstCalcCommercial => _t('gstCalcCommercial');
+  String get gstCalcReadyToMove => _t('gstCalcReadyToMove');
+  String get gstCalcItcOption => _t('gstCalcItcOption');
+  String get gstCalcWithItc => _t('gstCalcWithItc');
+  String get gstCalcWithoutItc => _t('gstCalcWithoutItc');
+  String get gstCalcAffordableInfo => _t('gstCalcAffordableInfo');
+  String get gstCalcUnderConstructionInfo =>
+      _t('gstCalcUnderConstructionInfo');
+  String get gstCalcCommercialInfo => _t('gstCalcCommercialInfo');
+  String get gstCalcReadyToMoveInfo => _t('gstCalcReadyToMoveInfo');
+  String get gstCalcCalculate => _t('gstCalcCalculate');
+  String get gstCalcAmount => _t('gstCalcAmount');
+  String get gstCalcBaseValue => _t('gstCalcBaseValue');
+  String get gstCalcTotalWithGst => _t('gstCalcTotalWithGst');
+  String gstCalcShareText(
+    String type,
+    String rate,
+    String amount,
+    String total,
+  ) =>
+      _t('gstCalcShareText')
+          .replaceFirst('{type}', type)
+          .replaceFirst('{rate}', rate)
+          .replaceFirst('{amount}', amount)
+          .replaceFirst('{total}', total);
+
+  // Tools - Plot converter
+  String get plotConvTitle => _t('plotConvTitle');
+  String get plotConvSubtitle => _t('plotConvSubtitle');
+  String get plotConvFrom => _t('plotConvFrom');
+  String get plotConvTo => _t('plotConvTo');
+  String get plotConvSwap => _t('plotConvSwap');
+  String get plotConvEnterValue => _t('plotConvEnterValue');
+  String get plotConvRegion => _t('plotConvRegion');
+  String get plotConvRegionHint => _t('plotConvRegionHint');
+  String get plotConvQuickReference => _t('plotConvQuickReference');
+  String get plotUnitSquareFeet => _t('plotUnitSquareFeet');
+  String get plotUnitSquareMeter => _t('plotUnitSquareMeter');
+  String get plotUnitSquareYard => _t('plotUnitSquareYard');
+  String get plotUnitBigha => _t('plotUnitBigha');
+  String get plotUnitKatha => _t('plotUnitKatha');
+  String get plotUnitDhur => _t('plotUnitDhur');
+  String get plotUnitDecimal => _t('plotUnitDecimal');
+  String get plotUnitMarla => _t('plotUnitMarla');
+  String get plotUnitAcre => _t('plotUnitAcre');
+  String get plotUnitHectare => _t('plotUnitHectare');
+  String get plotRegionUp => _t('plotRegionUp');
+  String get plotRegionBihar => _t('plotRegionBihar');
+  String get plotRegionBengal => _t('plotRegionBengal');
+  String get plotRefBighaUpLabel => _t('plotRefBighaUpLabel');
+  String get plotRefBighaUpValue => _t('plotRefBighaUpValue');
+  String get plotRefKathaUpLabel => _t('plotRefKathaUpLabel');
+  String get plotRefKathaUpValue => _t('plotRefKathaUpValue');
+  String get plotRefDhurLabel => _t('plotRefDhurLabel');
+  String get plotRefDhurValue => _t('plotRefDhurValue');
+  String get plotRefDecimalLabel => _t('plotRefDecimalLabel');
+  String get plotRefDecimalValue => _t('plotRefDecimalValue');
+  String get plotRefGajLabel => _t('plotRefGajLabel');
+  String get plotRefGajValue => _t('plotRefGajValue');
+  String get plotRefBighaLabel => _t('plotRefBighaLabel');
+  String get plotRefBighaValue => _t('plotRefBighaValue');
+  String get plotRefAcreLabel => _t('plotRefAcreLabel');
+  String get plotRefAcreValue => _t('plotRefAcreValue');
+  String get plotRefHectareLabel => _t('plotRefHectareLabel');
+  String get plotRefHectareValue => _t('plotRefHectareValue');
+  String get plotRefMarlaLabel => _t('plotRefMarlaLabel');
+  String get plotRefMarlaValue => _t('plotRefMarlaValue');
+
+  // Tools - Rental yield calculator
+  String get rentalYieldTitle => _t('rentalYieldTitle');
+  String get rentalYieldHeader => _t('rentalYieldHeader');
+  String get rentalYieldSubtitle => _t('rentalYieldSubtitle');
+  String get rentalYieldEnterValues => _t('rentalYieldEnterValues');
+  String get rentalYieldPropertyValue => _t('rentalYieldPropertyValue');
+  String get rentalYieldMonthlyRent => _t('rentalYieldMonthlyRent');
+  String get rentalYieldExpenses => _t('rentalYieldExpenses');
+  String get rentalYieldAnnualMaintenance =>
+      _t('rentalYieldAnnualMaintenance');
+  String get rentalYieldCalculate => _t('rentalYieldCalculate');
+  String get rentalYieldAnalysis => _t('rentalYieldAnalysis');
+  String get rentalYieldAnnualRent => _t('rentalYieldAnnualRent');
+  String get rentalYieldAnnualExpenses => _t('rentalYieldAnnualExpenses');
+  String get rentalYieldNetIncome => _t('rentalYieldNetIncome');
+  String get rentalYieldGross => _t('rentalYieldGross');
+  String get rentalYieldNet => _t('rentalYieldNet');
+  String get rentalYieldRating => _t('rentalYieldRating');
+  String get rentalYieldExcellent => _t('rentalYieldExcellent');
+  String get rentalYieldGood => _t('rentalYieldGood');
+  String get rentalYieldBelowAverage => _t('rentalYieldBelowAverage');
+  String rentalYieldShareText(String value, String gross, String net) =>
+      _t('rentalYieldShareText')
+          .replaceFirst('{pv}', value)
+          .replaceFirst('{gross}', gross)
+          .replaceFirst('{net}', net);
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -8865,6 +9051,174 @@ class AppLocalizations {
       'settingsSaveNotifLocalOnly':
           'Notification preferences saved locally only (server unreachable)',
       'settingsBugReportSubject': 'Bug Report - APS Dream Home App',
+
+      // Tools - shared
+      'propertyDetailsLabel': 'Property Details',
+
+      // Tools - Capital Gains calculator
+      'cgTitle': 'Capital Gains Calculator',
+      'cgHeaderTitle': 'Capital Gains Tax',
+      'cgHeaderSubtitle': 'Estimate tax on property sale profits',
+      'cgEnterPrices': 'Enter sale & purchase prices',
+      'cgHoldingPeriod': 'Holding Period',
+      'cgShortTerm': 'Short-term',
+      'cgLongTerm': 'Long-term',
+      'cgShortTermHint': 'Held ≤ 24 months: taxed at slab rate (up to 30%)',
+      'cgLongTermHint':
+          'Held > 24 months: 20% with indexation or 12.5% without',
+      'cgIndexation': 'Indexation',
+      'cgWithIndexation': 'With Indexation',
+      'cgWithoutIndexation': 'Without Indexation',
+      'cgWithShort': 'With',
+      'cgWithoutShort': 'Without',
+      'cgIndexationHint': 'With indexation = 20% tax. Without = 12.5% flat.',
+      'cgSalePriceLabel': 'Sale Price (₹)',
+      'cgPurchasePriceLabel': 'Purchase Price (₹)',
+      'cgImprovementCostLabel': 'Improvement Cost (₹)',
+      'cgPurchaseYear': 'Purchase Year',
+      'cgSaleYear': 'Sale Year',
+      'cgCalculateTax': 'Calculate Tax',
+      'cgTaxSummary': 'Tax Summary',
+      'cgCapitalGain': 'Capital Gain',
+      'cgTaxLiability': 'Tax Liability',
+      'cgEffectiveRate': 'Effective Rate',
+      'cgNetProceeds': 'Net Proceeds',
+      'cgShareText':
+          'Capital Gains Tax Calculation\nHolding Period: {hp}\nCapital Gain: ₹{gain}\nTax Liability: ₹{tax}\nNet Proceeds: ₹{net}',
+
+      // Tools - EMI calculator
+      'emiCalcTitle': 'EMI Calculator',
+      'emiCalcHeaderTitle': 'Plot EMI Calculator',
+      'emiCalcHeaderSubtitle':
+          'Calculate your monthly EMI for plot purchase with top banks',
+      'emiCalcSelectBank': 'Select Bank',
+      'emiCalcCustom': 'Custom',
+      'emiCalcRatesDisclaimer':
+          'Indicative rates for estimation only — confirm the current rate with your bank before applying.',
+      'emiCalcPlotPrice': 'Plot Price ({s})',
+      'emiCalcDownPayment': 'Down Payment ({s})',
+      'emiCalcMinDownPayment': 'Min 20% recommended',
+      'emiCalcInterestRate': 'Interest Rate (%)',
+      'emiCalcLoanAmount': 'Loan Amount:',
+      'emiCalcLoanTenure': 'Loan Tenure',
+      'emiCalcTenureYears': '{n} Years',
+      'emiCalcMonthlyEmi': 'Monthly EMI',
+      'emiCalcPerMonth': 'per month',
+      'emiCalcPrincipal': 'Principal',
+      'emiCalcInterest': 'Interest',
+      'emiCalcTotalPayment': 'Total Payment',
+      'emiCalcViewAmortization': 'View Amortization Schedule',
+      'emiCalcCompareBanks': 'Compare Banks',
+      'emiCalcPerAnnum': '{r}% p.a.',
+      'emiCalcPerMonthAmount': '{amt}/mo',
+      'emiCalcApplyHomeLoan': 'Apply for Home Loan',
+      'emiCalcBankLine': 'Bank: {bank}',
+      'emiCalcLoanAmountLine': 'Loan Amount: {amt}',
+      'emiCalcEmiLine': 'EMI: {amt}/month',
+      'emiCalcTenureLine': 'Tenure: {n} years',
+      'emiCalcDocumentsNeeded':
+          'Documents needed: Aadhar, PAN, Income Proof, Bank Statements',
+      'emiCalcSubmitApplication': 'Submit Application',
+      'emiCalcApplicationSubmitted':
+          'Loan application submitted! We will contact you soon.',
+      'emiCalcAmortizationTitle': 'Amortization Schedule (First 12 Months)',
+      'emiCalcMonth': 'Month',
+      'emiCalcEmi': 'EMI',
+      'emiCalcBalance': 'Balance',
+
+      // Tools - GST calculator
+      'gstCalcTitle': 'GST Calculator',
+      'gstCalcHeaderSubtitle': 'Calculate GST on property transactions',
+      'gstCalcEnterValue': 'Enter property value',
+      'gstCalcPropertyValue': 'Property Value',
+      'gstCalcPropertyValueLabel': 'Property Value (₹)',
+      'gstCalcPropertyType': 'Property Type',
+      'gstCalcAffordable': 'Affordable',
+      'gstCalcUnderConstruction': 'Under-construction',
+      'gstCalcCommercial': 'Commercial',
+      'gstCalcReadyToMove': 'Ready-to-move',
+      'gstCalcItcOption': 'ITC Option',
+      'gstCalcWithItc': 'With ITC',
+      'gstCalcWithoutItc': 'Without ITC',
+      'gstCalcAffordableInfo':
+          'Affordable housing: 1% GST (with or without ITC)',
+      'gstCalcUnderConstructionInfo':
+          'Under-construction: 1% with ITC, 5% without ITC',
+      'gstCalcCommercialInfo': 'Commercial property: 12% GST',
+      'gstCalcReadyToMoveInfo':
+          'Ready-to-move: 0% GST (no ITC applicable)',
+      'gstCalcCalculate': 'Calculate GST',
+      'gstCalcAmount': 'GST Amount',
+      'gstCalcBaseValue': 'Base Value',
+      'gstCalcTotalWithGst': 'Total with GST',
+      'gstCalcShareText':
+          'GST on Property\nProperty Type: {type}\nGST Rate: {rate}%\nGST Amount: ₹{amount}\nTotal: ₹{total}',
+
+      // Tools - Plot converter
+      'plotConvTitle': 'Plot Converter',
+      'plotConvSubtitle':
+          'Convert between Indian and metric land measurement units',
+      'plotConvFrom': 'From',
+      'plotConvTo': 'To',
+      'plotConvSwap': 'Swap units',
+      'plotConvEnterValue': 'Enter value',
+      'plotConvRegion': 'Region',
+      'plotConvRegionHint': 'Katha and Marla values vary by region',
+      'plotConvQuickReference': 'Quick Reference',
+      'plotUnitSquareFeet': 'Square Feet',
+      'plotUnitSquareMeter': 'Square Meter',
+      'plotUnitSquareYard': 'Square Yard (Gaj)',
+      'plotUnitBigha': 'Bigha',
+      'plotUnitKatha': 'Katha',
+      'plotUnitDhur': 'Dhur',
+      'plotUnitDecimal': 'Decimal',
+      'plotUnitMarla': 'Marla',
+      'plotUnitAcre': 'Acre',
+      'plotUnitHectare': 'Hectare',
+      'plotRegionUp': 'UP',
+      'plotRegionBihar': 'Bihar',
+      'plotRegionBengal': 'Bengal',
+      'plotRefBighaUpLabel': '1 Bigha (UP/Bihar)',
+      'plotRefBighaUpValue': '27,225 sq ft',
+      'plotRefKathaUpLabel': '1 Katha (UP/Gorakhpur)',
+      'plotRefKathaUpValue': '1,361.25 sq ft',
+      'plotRefDhurLabel': '1 Dhur (Gorakhpur)',
+      'plotRefDhurValue': '68.06 sq ft',
+      'plotRefDecimalLabel': '1 Decimal',
+      'plotRefDecimalValue': '435.6 sq ft',
+      'plotRefGajLabel': '1 Gaj (Sq Yard)',
+      'plotRefGajValue': '9 sq ft',
+      'plotRefBighaLabel': '1 Bigha',
+      'plotRefBighaValue': '20 Katha = 400 Dhur',
+      'plotRefAcreLabel': '1 Acre',
+      'plotRefAcreValue': '43,560 sq ft (100 Decimals)',
+      'plotRefHectareLabel': '1 Hectare',
+      'plotRefHectareValue': '1,07,639 sq ft (2.47 Acre)',
+      'plotRefMarlaLabel': '1 Marla',
+      'plotRefMarlaValue': '272.25 sq ft',
+
+      // Tools - Rental yield calculator
+      'rentalYieldTitle': 'Rental Yield Calculator',
+      'rentalYieldHeader': 'Rental Yield',
+      'rentalYieldSubtitle': 'Calculate ROI on rental property',
+      'rentalYieldEnterValues': 'Enter property value and monthly rent',
+      'rentalYieldPropertyValue': 'Property Value (₹)',
+      'rentalYieldMonthlyRent': 'Monthly Rent (₹)',
+      'rentalYieldExpenses': 'Expenses (% of rent)',
+      'rentalYieldAnnualMaintenance': 'Annual Maintenance (₹)',
+      'rentalYieldCalculate': 'Calculate Yield',
+      'rentalYieldAnalysis': 'Yield Analysis',
+      'rentalYieldAnnualRent': 'Annual Rent',
+      'rentalYieldAnnualExpenses': 'Annual Expenses',
+      'rentalYieldNetIncome': 'Net Income',
+      'rentalYieldGross': 'Gross Yield',
+      'rentalYieldNet': 'Net Yield',
+      'rentalYieldRating': 'Yield Rating',
+      'rentalYieldExcellent': 'Excellent Yield',
+      'rentalYieldGood': 'Good Yield',
+      'rentalYieldBelowAverage': 'Below Average Yield',
+      'rentalYieldShareText':
+          'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
     'hi': {
       'navHome': 'होम',
@@ -12965,6 +13319,174 @@ class AppLocalizations {
       'settingsSaveNotifLocalOnly':
           'सूचना सेटिंग्स केवल इस डिवाइस पर सेव हुईं (सर्वर उपलब्ध नहीं)',
       'settingsBugReportSubject': 'बग रिपोर्ट - APS Dream Home ऐप',
+
+      // Tools - shared
+      'propertyDetailsLabel': 'प्रॉपर्टी विवरण',
+
+      // Tools - Capital Gains calculator
+      'cgTitle': 'कैपिटल गेन्स कैल्कुलेटर',
+      'cgHeaderTitle': 'कैपिटल गेन्स टैक्स',
+      'cgHeaderSubtitle': 'प्रॉपर्टी बेचने के मुनाफ़े पर टैक्स का अनुमान लगाएँ',
+      'cgEnterPrices': 'बिक्री और खरीद कीमत दर्ज करें',
+      'cgHoldingPeriod': 'होल्डिंग अवधि',
+      'cgShortTerm': 'शॉर्ट-टर्म',
+      'cgLongTerm': 'लॉन्ग-टर्म',
+      'cgShortTermHint': '24 महीने या कम रखा: स्लैब दर पर टैक्स (30% तक)',
+      'cgLongTermHint':
+          '24 महीने से ज़्यादा रखा: इंडेक्सेशन के साथ 20% या बिना 12.5%',
+      'cgIndexation': 'इंडेक्सेशन',
+      'cgWithIndexation': 'इंडेक्सेशन के साथ',
+      'cgWithoutIndexation': 'इंडेक्सेशन के बिना',
+      'cgWithShort': 'साथ',
+      'cgWithoutShort': 'बिना',
+      'cgIndexationHint':
+          'इंडेक्सेशन के साथ = 20% टैक्स। बिना = 12.5% फ्लैट।',
+      'cgSalePriceLabel': 'बिक्री कीमत (₹)',
+      'cgPurchasePriceLabel': 'खरीद कीमत (₹)',
+      'cgImprovementCostLabel': 'सुधार लागत (₹)',
+      'cgPurchaseYear': 'खरीद वर्ष',
+      'cgSaleYear': 'बिक्री वर्ष',
+      'cgCalculateTax': 'टैक्स की गणना करें',
+      'cgTaxSummary': 'टैक्स सारांश',
+      'cgCapitalGain': 'कैपिटल गेन',
+      'cgTaxLiability': 'टैक्स देयता',
+      'cgEffectiveRate': 'प्रभावी दर',
+      'cgNetProceeds': 'शुद्ध प्राप्ति',
+      'cgShareText':
+          'कैपिटल गेन्स टैक्स गणना\nहोल्डिंग अवधि: {hp}\nकैपिटल गेन: ₹{gain}\nटैक्स देयता: ₹{tax}\nशुद्ध प्राप्ति: ₹{net}',
+
+      // Tools - EMI calculator
+      'emiCalcTitle': 'EMI कैल्कुलेटर',
+      'emiCalcHeaderTitle': 'प्लॉट EMI कैल्कुलेटर',
+      'emiCalcHeaderSubtitle':
+          'टॉप बैंकों के साथ प्लॉट खरीद की मासिक EMI निकालें',
+      'emiCalcSelectBank': 'बैंक चुनें',
+      'emiCalcCustom': 'कस्टम',
+      'emiCalcRatesDisclaimer':
+          'दरें सिर्फ़ अनुमान के लिए हैं — आवेदन से पहले बैंक से मौजूदा दर की पुष्टि करें।',
+      'emiCalcPlotPrice': 'प्लॉट कीमत ({s})',
+      'emiCalcDownPayment': 'डाउन पेमेंट ({s})',
+      'emiCalcMinDownPayment': 'कम से कम 20% सुझाया जाता है',
+      'emiCalcInterestRate': 'ब्याज दर (%)',
+      'emiCalcLoanAmount': 'लोन राशि:',
+      'emiCalcLoanTenure': 'लोन अवधि',
+      'emiCalcTenureYears': '{n} वर्ष',
+      'emiCalcMonthlyEmi': 'मासिक EMI',
+      'emiCalcPerMonth': 'प्रति माह',
+      'emiCalcPrincipal': 'मूलधन',
+      'emiCalcInterest': 'ब्याज',
+      'emiCalcTotalPayment': 'कुल भुगतान',
+      'emiCalcViewAmortization': 'अमोर्टाइज़ेशन शेड्यूल देखें',
+      'emiCalcCompareBanks': 'बैंकों की तुलना करें',
+      'emiCalcPerAnnum': '{r}% प्रति वर्ष',
+      'emiCalcPerMonthAmount': '{amt}/माह',
+      'emiCalcApplyHomeLoan': 'होम लोन के लिए आवेदन करें',
+      'emiCalcBankLine': 'बैंक: {bank}',
+      'emiCalcLoanAmountLine': 'लोन राशि: {amt}',
+      'emiCalcEmiLine': 'EMI: {amt}/माह',
+      'emiCalcTenureLine': 'अवधि: {n} वर्ष',
+      'emiCalcDocumentsNeeded':
+          'ज़रूरी दस्तावेज़: आधार, PAN, आय प्रमाण, बैंक स्टेटमेंट',
+      'emiCalcSubmitApplication': 'आवेदन जमा करें',
+      'emiCalcApplicationSubmitted':
+          'लोन आवेदन जमा हो गया! हम जल्द संपर्क करेंगे।',
+      'emiCalcAmortizationTitle': 'अमोर्टाइज़ेशन शेड्यूल (पहले 12 महीने)',
+      'emiCalcMonth': 'महीना',
+      'emiCalcEmi': 'EMI',
+      'emiCalcBalance': 'बैलेंस',
+
+      // Tools - GST calculator
+      'gstCalcTitle': 'GST कैल्कुलेटर',
+      'gstCalcHeaderSubtitle': 'प्रॉपर्टी लेन-देन पर GST की गणना करें',
+      'gstCalcEnterValue': 'प्रॉपर्टी की कीमत दर्ज करें',
+      'gstCalcPropertyValue': 'प्रॉपर्टी कीमत',
+      'gstCalcPropertyValueLabel': 'प्रॉपर्टी कीमत (₹)',
+      'gstCalcPropertyType': 'प्रॉपर्टी प्रकार',
+      'gstCalcAffordable': 'किफ़ायती',
+      'gstCalcUnderConstruction': 'निर्माणाधीन',
+      'gstCalcCommercial': 'कमर्शियल',
+      'gstCalcReadyToMove': 'रहने के लिए तैयार',
+      'gstCalcItcOption': 'ITC विकल्प',
+      'gstCalcWithItc': 'ITC के साथ',
+      'gstCalcWithoutItc': 'ITC के बिना',
+      'gstCalcAffordableInfo':
+          'किफ़ायती आवास: 1% GST (ITC के साथ या बिना)',
+      'gstCalcUnderConstructionInfo':
+          'निर्माणाधीन: ITC के साथ 1%, ITC के बिना 5%',
+      'gstCalcCommercialInfo': 'कमर्शियल प्रॉपर्टी: 12% GST',
+      'gstCalcReadyToMoveInfo':
+          'रहने के लिए तैयार: 0% GST (ITC लागू नहीं)',
+      'gstCalcCalculate': 'GST की गणना करें',
+      'gstCalcAmount': 'GST राशि',
+      'gstCalcBaseValue': 'मूल कीमत',
+      'gstCalcTotalWithGst': 'GST सहित कुल',
+      'gstCalcShareText':
+          'प्रॉपर्टी पर GST\nप्रॉपर्टी प्रकार: {type}\nGST दर: {rate}%\nGST राशि: ₹{amount}\nकुल: ₹{total}',
+
+      // Tools - Plot converter
+      'plotConvTitle': 'प्लॉट कन्वर्टर',
+      'plotConvSubtitle': 'भारतीय और मीट्रिक भूमि माप इकाइयों में बदलें',
+      'plotConvFrom': 'से',
+      'plotConvTo': 'में',
+      'plotConvSwap': 'इकाइयाँ बदलें',
+      'plotConvEnterValue': 'मान दर्ज करें',
+      'plotConvRegion': 'क्षेत्र',
+      'plotConvRegionHint': 'कट्ठा और मरला के मान क्षेत्र के अनुसार बदलते हैं',
+      'plotConvQuickReference': 'क्विक रेफ़रेंस',
+      'plotUnitSquareFeet': 'वर्ग फुट',
+      'plotUnitSquareMeter': 'वर्ग मीटर',
+      'plotUnitSquareYard': 'वर्ग गज (गज)',
+      'plotUnitBigha': 'बीघा',
+      'plotUnitKatha': 'कट्ठा',
+      'plotUnitDhur': 'धुर',
+      'plotUnitDecimal': 'डेसिमल',
+      'plotUnitMarla': 'मरला',
+      'plotUnitAcre': 'एकड़',
+      'plotUnitHectare': 'हेक्टेयर',
+      'plotRegionUp': 'UP',
+      'plotRegionBihar': 'बिहार',
+      'plotRegionBengal': 'बंगाल',
+      'plotRefBighaUpLabel': '1 बीघा (UP/बिहार)',
+      'plotRefBighaUpValue': '27,225 वर्ग फुट',
+      'plotRefKathaUpLabel': '1 कट्ठा (UP/गोरखपुर)',
+      'plotRefKathaUpValue': '1,361.25 वर्ग फुट',
+      'plotRefDhurLabel': '1 धुर (गोरखपुर)',
+      'plotRefDhurValue': '68.06 वर्ग फुट',
+      'plotRefDecimalLabel': '1 डेसिमल',
+      'plotRefDecimalValue': '435.6 वर्ग फुट',
+      'plotRefGajLabel': '1 गज (वर्ग गज)',
+      'plotRefGajValue': '9 वर्ग फुट',
+      'plotRefBighaLabel': '1 बीघा',
+      'plotRefBighaValue': '20 कट्ठा = 400 धुर',
+      'plotRefAcreLabel': '1 एकड़',
+      'plotRefAcreValue': '43,560 वर्ग फुट (100 डेसिमल)',
+      'plotRefHectareLabel': '1 हेक्टेयर',
+      'plotRefHectareValue': '1,07,639 वर्ग फुट (2.47 एकड़)',
+      'plotRefMarlaLabel': '1 मरला',
+      'plotRefMarlaValue': '272.25 वर्ग फुट',
+
+      // Tools - Rental yield calculator
+      'rentalYieldTitle': 'रेंटल यील्ड कैल्कुलेटर',
+      'rentalYieldHeader': 'रेंटल यील्ड',
+      'rentalYieldSubtitle': 'किराए की प्रॉपर्टी पर ROI निकालें',
+      'rentalYieldEnterValues': 'प्रॉपर्टी कीमत और मासिक किराया दर्ज करें',
+      'rentalYieldPropertyValue': 'प्रॉपर्टी कीमत (₹)',
+      'rentalYieldMonthlyRent': 'मासिक किराया (₹)',
+      'rentalYieldExpenses': 'खर्च (किराए का %)',
+      'rentalYieldAnnualMaintenance': 'सालाना मेंटेनेंस (₹)',
+      'rentalYieldCalculate': 'यील्ड निकालें',
+      'rentalYieldAnalysis': 'यील्ड विश्लेषण',
+      'rentalYieldAnnualRent': 'सालाना किराया',
+      'rentalYieldAnnualExpenses': 'सालाना खर्च',
+      'rentalYieldNetIncome': 'शुद्ध आय',
+      'rentalYieldGross': 'ग्रॉस यील्ड',
+      'rentalYieldNet': 'नेट यील्ड',
+      'rentalYieldRating': 'यील्ड रेटिंग',
+      'rentalYieldExcellent': 'बेहतरीन यील्ड',
+      'rentalYieldGood': 'अच्छी यील्ड',
+      'rentalYieldBelowAverage': 'औसत से कम यील्ड',
+      'rentalYieldShareText':
+          'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },
   };
 }

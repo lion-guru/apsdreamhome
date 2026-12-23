@@ -43,6 +43,7 @@ class _ComparisonPageState extends State<ComparisonPage> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios),
+          tooltip: 'Back',
           onPressed: () {
             if (context.canPop()) {
               context.pop();

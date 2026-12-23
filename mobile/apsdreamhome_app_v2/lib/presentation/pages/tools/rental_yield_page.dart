@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 class RentalYieldPage extends StatefulWidget {
@@ -39,8 +40,8 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
 
     if (pv <= 0 || rent <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter property value and monthly rent'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).rentalYieldEnterValues),
           backgroundColor: AppTheme.errorColor,
           behavior: SnackBarBehavior.floating,
         ),
@@ -57,10 +58,16 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
   }
 
   void _share() {
-    SharePlus.instance.share(ShareParams(text: 'Rental Yield Calculation\n'
-      'Property Value: ₹${_format(_propertyValueController.text)}\n'
-      'Gross Yield: ${_grossYield.toStringAsFixed(2)}%\n'
-      'Net Yield: ${_netYield.toStringAsFixed(2)}%'));
+    final l10n = AppLocalizations.of(context);
+    SharePlus.instance.share(
+      ShareParams(
+        text: l10n.rentalYieldShareText(
+          _format(_propertyValueController.text),
+          _grossYield.toStringAsFixed(2),
+          _netYield.toStringAsFixed(2),
+        ),
+      ),
+    );
   }
 
   String _format(String raw) {
@@ -74,7 +81,7 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Rental Yield Calculator'),
+        title: Text(AppLocalizations.of(context).rentalYieldTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
@@ -106,6 +113,7 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
   }
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -122,9 +130,9 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
         children: [
           const Icon(Icons.trending_up_rounded, size: 40, color: Colors.white),
           const SizedBox(height: 12),
-          const Text(
-            'Rental Yield',
-            style: TextStyle(
+          Text(
+            l10n.rentalYieldHeader,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -132,7 +140,7 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Calculate ROI on rental property',
+            l10n.rentalYieldSubtitle,
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -144,6 +152,7 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
   }
 
   Widget _buildInputFields() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -159,9 +168,9 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Property Details',
-            style: TextStyle(
+          Text(
+            l10n.propertyDetailsLabel,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -171,30 +180,30 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
           TextField(
             controller: _propertyValueController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Property Value (₹)',
-              prefixIcon: Icon(Icons.home_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.rentalYieldPropertyValue,
+              prefixIcon: const Icon(Icons.home_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _monthlyRentController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Monthly Rent (₹)',
-              prefixIcon: Icon(Icons.currency_rupee_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.rentalYieldMonthlyRent,
+              prefixIcon: const Icon(Icons.currency_rupee_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _expensesController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Expenses (% of rent)',
-              prefixIcon: Icon(Icons.payments_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.rentalYieldExpenses,
+              prefixIcon: const Icon(Icons.payments_rounded),
+              border: const OutlineInputBorder(),
               suffixText: '%',
             ),
           ),
@@ -202,10 +211,10 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
           TextField(
             controller: _annualMaintenanceController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Annual Maintenance (₹)',
-              prefixIcon: Icon(Icons.build_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.rentalYieldAnnualMaintenance,
+              prefixIcon: const Icon(Icons.build_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
         ],
@@ -226,15 +235,16 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: const Text(
-          'Calculate Yield',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        child: Text(
+          AppLocalizations.of(context).rentalYieldCalculate,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
     );
   }
 
   Widget _buildResults() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -249,9 +259,9 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Yield Analysis',
-            style: TextStyle(
+          Text(
+            l10n.rentalYieldAnalysis,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -259,31 +269,31 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
           ),
           const Divider(color: Colors.white24, height: 24),
           _resultRow(
-            'Annual Rent',
+            l10n.rentalYieldAnnualRent,
             '₹${_annualRent.toStringAsFixed(0)}',
             Colors.white,
           ),
           const SizedBox(height: 8),
           _resultRow(
-            'Annual Expenses',
+            l10n.rentalYieldAnnualExpenses,
             '₹${_annualExpenses.toStringAsFixed(0)}',
             Colors.redAccent.shade200,
           ),
           const SizedBox(height: 8),
           _resultRow(
-            'Net Income',
+            l10n.rentalYieldNetIncome,
             '₹${_netIncome.toStringAsFixed(0)}',
             Colors.greenAccent,
           ),
           const Divider(color: Colors.white24, height: 20),
           _resultRow(
-            'Gross Yield',
+            l10n.rentalYieldGross,
             '${_grossYield.toStringAsFixed(2)}%',
             Colors.amberAccent,
           ),
           const SizedBox(height: 8),
           _resultRow(
-            'Net Yield',
+            l10n.rentalYieldNet,
             '${_netYield.toStringAsFixed(2)}%',
             Colors.lightBlueAccent,
           ),
@@ -293,6 +303,7 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
   }
 
   Widget _buildYieldMeter() {
+    final l10n = AppLocalizations.of(context);
     final pct = _netYield.clamp(0, 15);
     return Container(
       width: double.infinity,
@@ -311,7 +322,7 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Yield Rating',
+            l10n.rentalYieldRating,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -337,10 +348,10 @@ class _RentalYieldPageState extends State<RentalYieldPage> {
           const SizedBox(height: 8),
           Text(
             _netYield >= 8
-                ? 'Excellent Yield'
+                ? l10n.rentalYieldExcellent
                 : _netYield >= 4
-                ? 'Good Yield'
-                : 'Below Average Yield',
+                ? l10n.rentalYieldGood
+                : l10n.rentalYieldBelowAverage,
             style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
           ),
         ],

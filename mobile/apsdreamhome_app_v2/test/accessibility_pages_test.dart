@@ -122,6 +122,11 @@ import 'package:apsdreamhome_app_v2/presentation/pages/customer/plot_detail_page
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/colonies_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/plots_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/properties/property_list_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/properties/sell_property_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/properties/property_swipe_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/property/property_marketplace_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/property/property_gallery_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/property/comparison_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/inquiry_threads_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/home_loan_apply_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/investment_plans_page.dart';
@@ -738,6 +743,11 @@ void main() {
     ),
     ('WelcomeScreenPage', const WelcomeScreenPage()),
     ('BuyPage', const BuyPage()),
+    ('SellPropertyPage', const SellPropertyPage()),
+    ('PropertySwipePage', const PropertySwipePage()),
+    ('PropertyMarketplacePage', const PropertyMarketplacePage()),
+    ('PropertyGalleryPage', const PropertyGalleryPage(propertyId: '1')),
+    ('ComparisonPage', const ComparisonPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();

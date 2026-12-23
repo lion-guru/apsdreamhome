@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 class CapitalGainsPage extends StatefulWidget {
@@ -68,8 +69,8 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
 
     if (salePrice <= 0 || purchasePrice <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter sale & purchase prices'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).cgEnterPrices),
           backgroundColor: AppTheme.errorColor,
           behavior: SnackBarBehavior.floating,
         ),
@@ -106,11 +107,19 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
   }
 
   void _share() {
-    SharePlus.instance.share(ShareParams(text: 'Capital Gains Tax Calculation\n'
-      'Holding Period: $_holdingPeriod\n'
-      'Capital Gain: ₹${_format(_capitalGain)}\n'
-      'Tax Liability: ₹${_format(_taxLiability)}\n'
-      'Net Proceeds: ₹${_format(_netProceeds)}'));
+    final l10n = AppLocalizations.of(context);
+    final holding =
+        _holdingPeriod == 'Short-term' ? l10n.cgShortTerm : l10n.cgLongTerm;
+    SharePlus.instance.share(
+      ShareParams(
+        text: l10n.cgShareText(
+          holding,
+          _format(_capitalGain),
+          _format(_taxLiability),
+          _format(_netProceeds),
+        ),
+      ),
+    );
   }
 
   String _format(double n) {
@@ -123,7 +132,7 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Capital Gains Calculator'),
+        title: Text(AppLocalizations.of(context).cgTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
@@ -154,6 +163,7 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
   }
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -170,9 +180,9 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
         children: [
           const Icon(Icons.savings_rounded, size: 40, color: Colors.white),
           const SizedBox(height: 12),
-          const Text(
-            'Capital Gains Tax',
-            style: TextStyle(
+          Text(
+            l10n.cgHeaderTitle,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -180,7 +190,7 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Estimate tax on property sale profits',
+            l10n.cgHeaderSubtitle,
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -192,6 +202,7 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
   }
 
   Widget _buildTypeSelector() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -208,9 +219,9 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Holding Period',
-            style: TextStyle(
+          Text(
+            l10n.cgHoldingPeriod,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -232,7 +243,7 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      p,
+                      p == 'Short-term' ? l10n.cgShortTerm : l10n.cgLongTerm,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: sel ? Colors.white : Colors.black54,
@@ -248,8 +259,8 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
           const SizedBox(height: 6),
           Text(
             _holdingPeriod == 'Short-term'
-                ? 'Held ≤ 24 months: taxed at slab rate (up to 30%)'
-                : 'Held > 24 months: 20% with indexation or 12.5% without',
+                ? l10n.cgShortTermHint
+                : l10n.cgLongTermHint,
             style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
           ),
         ],
@@ -258,6 +269,7 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
   }
 
   Widget _buildInputFields() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -274,9 +286,9 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Property Details',
-            style: TextStyle(
+          Text(
+            l10n.propertyDetailsLabel,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -286,30 +298,30 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
           TextField(
             controller: _salePriceController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Sale Price (₹)',
-              prefixIcon: Icon(Icons.currency_rupee_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.cgSalePriceLabel,
+              prefixIcon: const Icon(Icons.currency_rupee_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _purchasePriceController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Purchase Price (₹)',
-              prefixIcon: Icon(Icons.shopping_cart_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.cgPurchasePriceLabel,
+              prefixIcon: const Icon(Icons.shopping_cart_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _improvementController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Improvement Cost (₹)',
-              prefixIcon: Icon(Icons.construction_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.cgImprovementCostLabel,
+              prefixIcon: const Icon(Icons.construction_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
           if (_holdingPeriod == 'Long-term') ...[
@@ -318,7 +330,7 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
               children: [
                 Expanded(
                   child: _buildYearDropdown(
-                    'Purchase Year',
+                    l10n.cgPurchaseYear,
                     _purchaseYear,
                     (v) => setState(() => _purchaseYear = v!),
                   ),
@@ -326,7 +338,7 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _buildYearDropdown(
-                    'Sale Year',
+                    l10n.cgSaleYear,
                     _saleYear,
                     (v) => setState(() => _saleYear = v!),
                   ),
@@ -358,6 +370,7 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
   }
 
   Widget _buildIndexationOptions() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -374,9 +387,9 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Indexation',
-            style: TextStyle(
+          Text(
+            l10n.cgIndexation,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -398,7 +411,9 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      o.replaceAll(' Indexation', ''),
+                      o == 'With Indexation'
+                          ? l10n.cgWithShort
+                          : l10n.cgWithoutShort,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: sel ? Colors.white : Colors.black54,
@@ -413,7 +428,7 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
           ),
           const SizedBox(height: 4),
           Text(
-            'With indexation = 20% tax. Without = 12.5% flat.',
+            l10n.cgIndexationHint,
             style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
           ),
         ],
@@ -434,15 +449,16 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: const Text(
-          'Calculate Tax',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        child: Text(
+          AppLocalizations.of(context).cgCalculateTax,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
     );
   }
 
   Widget _buildResults() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -457,9 +473,9 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Tax Summary',
-            style: TextStyle(
+          Text(
+            l10n.cgTaxSummary,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -467,25 +483,25 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
           ),
           const Divider(color: Colors.white24, height: 24),
           _resultRow(
-            'Capital Gain',
+            l10n.cgCapitalGain,
             '₹${_format(_capitalGain)}',
             Colors.greenAccent,
           ),
           const SizedBox(height: 8),
           _resultRow(
-            'Tax Liability',
+            l10n.cgTaxLiability,
             '₹${_format(_taxLiability)}',
             Colors.redAccent.shade200,
           ),
           const SizedBox(height: 8),
           _resultRow(
-            'Effective Rate',
+            l10n.cgEffectiveRate,
             '${_effectiveRate.toStringAsFixed(1)}%',
             Colors.amberAccent,
           ),
           const SizedBox(height: 8),
           _resultRow(
-            'Net Proceeds',
+            l10n.cgNetProceeds,
             '₹${_format(_netProceeds)}',
             Colors.lightBlueAccent,
           ),

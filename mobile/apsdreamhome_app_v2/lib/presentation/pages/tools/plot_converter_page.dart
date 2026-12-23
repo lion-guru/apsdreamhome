@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 class PlotConverterPage extends StatefulWidget {
@@ -66,17 +67,57 @@ class _PlotConverterPageState extends State<PlotConverterPage>
     },
   };
 
-  static const List<Map<String, String>> _quickRef = [
-    {'label': '1 Bigha (UP/Bihar)', 'value': '27,225 sq ft'},
-    {'label': '1 Katha (UP/Gorakhpur)', 'value': '1,361.25 sq ft'},
-    {'label': '1 Dhur (Gorakhpur)', 'value': '68.06 sq ft'},
-    {'label': '1 Decimal', 'value': '435.6 sq ft'},
-    {'label': '1 Gaj (Sq Yard)', 'value': '9 sq ft'},
-    {'label': '1 Bigha', 'value': '20 Katha = 400 Dhur'},
-    {'label': '1 Acre', 'value': '43,560 sq ft (100 Decimals)'},
-    {'label': '1 Hectare', 'value': '1,07,639 sq ft (2.47 Acre)'},
-    {'label': '1 Marla', 'value': '272.25 sq ft'},
+  List<Map<String, String>> _quickRefRows(AppLocalizations l10n) => [
+    {'label': l10n.plotRefBighaUpLabel, 'value': l10n.plotRefBighaUpValue},
+    {'label': l10n.plotRefKathaUpLabel, 'value': l10n.plotRefKathaUpValue},
+    {'label': l10n.plotRefDhurLabel, 'value': l10n.plotRefDhurValue},
+    {'label': l10n.plotRefDecimalLabel, 'value': l10n.plotRefDecimalValue},
+    {'label': l10n.plotRefGajLabel, 'value': l10n.plotRefGajValue},
+    {'label': l10n.plotRefBighaLabel, 'value': l10n.plotRefBighaValue},
+    {'label': l10n.plotRefAcreLabel, 'value': l10n.plotRefAcreValue},
+    {'label': l10n.plotRefHectareLabel, 'value': l10n.plotRefHectareValue},
+    {'label': l10n.plotRefMarlaLabel, 'value': l10n.plotRefMarlaValue},
   ];
+
+  String _unitLabel(AppLocalizations l10n, String unit) {
+    switch (unit) {
+      case 'Square Feet':
+        return l10n.plotUnitSquareFeet;
+      case 'Square Meter':
+        return l10n.plotUnitSquareMeter;
+      case 'Square Yard (Gaj)':
+        return l10n.plotUnitSquareYard;
+      case 'Bigha':
+        return l10n.plotUnitBigha;
+      case 'Katha':
+        return l10n.plotUnitKatha;
+      case 'Dhur':
+        return l10n.plotUnitDhur;
+      case 'Decimal':
+        return l10n.plotUnitDecimal;
+      case 'Marla':
+        return l10n.plotUnitMarla;
+      case 'Acre':
+        return l10n.plotUnitAcre;
+      case 'Hectare':
+        return l10n.plotUnitHectare;
+      default:
+        return unit;
+    }
+  }
+
+  String _regionLabel(AppLocalizations l10n, String region) {
+    switch (region) {
+      case 'UP':
+        return l10n.plotRegionUp;
+      case 'Bihar':
+        return l10n.plotRegionBihar;
+      case 'Bengal':
+        return l10n.plotRegionBengal;
+      default:
+        return region;
+    }
+  }
 
   @override
   void initState() {
@@ -144,7 +185,7 @@ class _PlotConverterPageState extends State<PlotConverterPage>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Plot Converter'),
+        title: Text(AppLocalizations.of(context).plotConvTitle),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -166,6 +207,7 @@ class _PlotConverterPageState extends State<PlotConverterPage>
   }
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -182,9 +224,9 @@ class _PlotConverterPageState extends State<PlotConverterPage>
         children: [
           const Icon(Icons.swap_horiz, size: 40, color: Colors.white),
           const SizedBox(height: 12),
-          const Text(
-            'Plot Converter',
-            style: TextStyle(
+          Text(
+            l10n.plotConvTitle,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -192,7 +234,7 @@ class _PlotConverterPageState extends State<PlotConverterPage>
           ),
           const SizedBox(height: 6),
           Text(
-            'Convert between Indian and metric land measurement units',
+            l10n.plotConvSubtitle,
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -204,6 +246,7 @@ class _PlotConverterPageState extends State<PlotConverterPage>
   }
 
   Widget _buildConverterCard(double inputValue, double result) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -212,7 +255,7 @@ class _PlotConverterPageState extends State<PlotConverterPage>
         child: Column(
           children: [
             _buildUnitDropdown(
-              label: 'From',
+              label: l10n.plotConvFrom,
               value: _fromUnit,
               excludeUnit: _toUnit,
               onChanged: (val) => setState(() => _fromUnit = val!),
@@ -228,7 +271,7 @@ class _PlotConverterPageState extends State<PlotConverterPage>
                   );
                 },
                 child: Semantics(
-                  label: 'Swap units',
+                  label: l10n.plotConvSwap,
                   button: true,
                   child: GestureDetector(
                     onTap: _swapUnits,
@@ -250,7 +293,7 @@ class _PlotConverterPageState extends State<PlotConverterPage>
             ),
             const SizedBox(height: 16),
             _buildUnitDropdown(
-              label: 'To',
+              label: l10n.plotConvTo,
               value: _toUnit,
               excludeUnit: _fromUnit,
               onChanged: (val) => setState(() => _toUnit = val!),
@@ -269,7 +312,7 @@ class _PlotConverterPageState extends State<PlotConverterPage>
                 fontWeight: FontWeight.w600,
               ),
               decoration: InputDecoration(
-                labelText: 'Enter value',
+                labelText: l10n.plotConvEnterValue,
                 prefixIcon: const Icon(Icons.numbers,
                     size: 20, color: AppTheme.primaryColor),
                 border: OutlineInputBorder(
@@ -305,7 +348,7 @@ class _PlotConverterPageState extends State<PlotConverterPage>
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    _toUnit,
+                    _unitLabel(l10n, _toUnit),
                     style: TextStyle(
                       fontSize: 14,
                       color: Colors.grey.shade600,
@@ -314,7 +357,8 @@ class _PlotConverterPageState extends State<PlotConverterPage>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '$inputValue $_fromUnit = ${_formatResult(result)} $_toUnit',
+                    '$inputValue ${_unitLabel(l10n, _fromUnit)} = '
+                    '${_formatResult(result)} ${_unitLabel(l10n, _toUnit)}',
                     style: TextStyle(
                       fontSize: 13,
                       color: Colors.grey.shade500,
@@ -338,6 +382,7 @@ class _PlotConverterPageState extends State<PlotConverterPage>
   }) {
     final filteredUnits =
         _units.where((u) => u != excludeUnit).toList();
+    final l10n = AppLocalizations.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,7 +412,10 @@ class _PlotConverterPageState extends State<PlotConverterPage>
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           ),
           items: filteredUnits.map((String unit) {
-            return DropdownMenuItem<String>(value: unit, child: Text(unit));
+            return DropdownMenuItem<String>(
+              value: unit,
+              child: Text(_unitLabel(l10n, unit)),
+            );
           }).toList(),
           onChanged: onChanged,
         ),
@@ -376,19 +424,21 @@ class _PlotConverterPageState extends State<PlotConverterPage>
   }
 
   Widget _buildRegionSelector() {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.map_outlined, size: 20, color: AppTheme.primaryColor),
-                SizedBox(width: 8),
+                const Icon(Icons.map_outlined,
+                    size: 20, color: AppTheme.primaryColor),
+                const SizedBox(width: 8),
                 Text(
-                  'Region',
-                  style: TextStyle(
+                  l10n.plotConvRegion,
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textPrimaryLight,
@@ -398,7 +448,7 @@ class _PlotConverterPageState extends State<PlotConverterPage>
             ),
             const SizedBox(height: 4),
             Text(
-              'Katha and Marla values vary by region',
+              l10n.plotConvRegionHint,
               style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
             ),
             const SizedBox(height: 12),
@@ -425,7 +475,7 @@ class _PlotConverterPageState extends State<PlotConverterPage>
                         ),
                         child: Center(
                           child: Text(
-                            region,
+                            _regionLabel(l10n, region),
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -448,20 +498,22 @@ class _PlotConverterPageState extends State<PlotConverterPage>
   }
 
   Widget _buildQuickReference() {
+    final l10n = AppLocalizations.of(context);
+    final rows = _quickRefRows(l10n);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.info_outline,
+                const Icon(Icons.info_outline,
                     size: 20, color: AppTheme.primaryColor),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Text(
-                  'Quick Reference',
-                  style: TextStyle(
+                  l10n.plotConvQuickReference,
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textPrimaryLight,
@@ -470,8 +522,8 @@ class _PlotConverterPageState extends State<PlotConverterPage>
               ],
             ),
             const SizedBox(height: 12),
-            ...List.generate(_quickRef.length, (index) {
-              final item = _quickRef[index];
+            ...List.generate(rows.length, (index) {
+              final item = rows[index];
               return Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

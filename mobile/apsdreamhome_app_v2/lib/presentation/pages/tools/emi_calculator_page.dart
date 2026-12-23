@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:math';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/utils/parse_helpers.dart';
 
@@ -121,7 +122,7 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('EMI Calculator'),
+        title: Text(AppLocalizations.of(context).emiCalcTitle),
         backgroundColor: Colors.blue.shade700,
         foregroundColor: Colors.white,
       ),
@@ -167,6 +168,7 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
   }
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -182,9 +184,9 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
         children: [
           const Icon(Icons.calculate, size: 48, color: Colors.white),
           const SizedBox(height: 12),
-          const Text(
-            'Plot EMI Calculator',
-            style: TextStyle(
+          Text(
+            l10n.emiCalcHeaderTitle,
+            style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -192,7 +194,7 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Calculate your monthly EMI for plot purchase with top banks',
+            l10n.emiCalcHeaderSubtitle,
             style: TextStyle(
               fontSize: 14,
               color: Colors.white.withValues(alpha: 0.9),
@@ -204,12 +206,13 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
   }
 
   Widget _buildBankSelection() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Select Bank',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        Text(
+          l10n.emiCalcSelectBank,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         Wrap(
@@ -219,7 +222,9 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
             final isSelected = _selectedBank == bank;
             final rate = _bankRates[bank];
             return ChoiceChip(
-              label: Text(bank == 'Custom' ? 'Custom' : '$bank $rate%'),
+              label: Text(
+                bank == 'Custom' ? l10n.emiCalcCustom : '$bank $rate%',
+              ),
               selected: isSelected,
               onSelected: (_) => _selectBank(bank),
               selectedColor: Colors.blue.shade100,
@@ -232,15 +237,16 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
           }).toList(),
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Indicative rates for estimation only — confirm the current rate with your bank before applying.',
-          style: TextStyle(fontSize: 11, color: Colors.grey),
+        Text(
+          l10n.emiCalcRatesDisclaimer,
+          style: const TextStyle(fontSize: 11, color: Colors.grey),
         ),
       ],
     );
   }
 
   Widget _buildInputFields() {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -251,7 +257,7 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
               controller: _plotPriceController,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: 'Plot Price (${AppConstants.currencySymbol})',
+                labelText: l10n.emiCalcPlotPrice(AppConstants.currencySymbol),
                 prefixIcon: const Icon(Icons.home),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -271,12 +277,14 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
               controller: _downPaymentController,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: 'Down Payment (${AppConstants.currencySymbol})',
+                labelText: l10n.emiCalcDownPayment(
+                  AppConstants.currencySymbol,
+                ),
                 prefixIcon: const Icon(Icons.account_balance_wallet),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                helperText: 'Min 20% recommended',
+                helperText: l10n.emiCalcMinDownPayment,
               ),
               onChanged: (value) {
                 setState(() {
@@ -293,7 +301,7 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
                 controller: _interestRateController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  labelText: 'Interest Rate (%)',
+                  labelText: l10n.emiCalcInterestRate,
                   prefixIcon: const Icon(Icons.percent),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -318,10 +326,10 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Loan Amount:',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                      l10n.emiCalcLoanAmount,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
                   Text(
@@ -342,6 +350,7 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
   }
 
   Widget _buildTenureSlider() {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -351,10 +360,10 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Loan Tenure',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                    l10n.emiCalcLoanTenure,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 Container(
@@ -367,7 +376,7 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    '$_tenureYears Years',
+                    l10n.emiCalcTenureYears(_tenureYears),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.blue.shade700,
@@ -382,7 +391,7 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
               min: 5,
               max: 20,
               divisions: 15,
-              label: '$_tenureYears Years',
+              label: l10n.emiCalcTenureYears(_tenureYears),
               onChanged: (value) {
                 setState(() {
                   _tenureYears = value.round();
@@ -390,9 +399,12 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
                 _calculateEMI();
               },
             ),
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [Text('5 Years'), Text('20 Years')],
+              children: [
+                Text(l10n.emiCalcTenureYears(5)),
+                Text(l10n.emiCalcTenureYears(20)),
+              ],
             ),
           ],
         ),
@@ -401,6 +413,7 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
   }
 
   Widget _buildResultsCard() {
+    final l10n = AppLocalizations.of(context);
     return Card(
       elevation: 4,
       child: Container(
@@ -424,9 +437,12 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
               ),
               child: Column(
                 children: [
-                  const Text(
-                    'Monthly EMI',
-                    style: TextStyle(fontSize: 14, color: Colors.green),
+                  Text(
+                    l10n.emiCalcMonthlyEmi,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Colors.green,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -437,7 +453,10 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
                       color: Colors.green,
                     ),
                   ),
-                  const Text('per month', style: TextStyle(color: Colors.grey)),
+                  Text(
+                    l10n.emiCalcPerMonth,
+                    style: const TextStyle(color: Colors.grey),
+                  ),
                 ],
               ),
             ),
@@ -448,14 +467,14 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
               children: [
                 Expanded(
                   child: _buildResultItem(
-                    'Principal',
+                    l10n.emiCalcPrincipal,
                     '${AppConstants.currencySymbol}${_formatNumber(_loanAmount)}',
                     Colors.blue,
                   ),
                 ),
                 Expanded(
                   child: _buildResultItem(
-                    'Interest',
+                    l10n.emiCalcInterest,
                     '${AppConstants.currencySymbol}${_formatNumber(_totalInterest)}',
                     Colors.orange,
                   ),
@@ -466,7 +485,7 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
             Divider(color: Colors.grey.shade300),
             const SizedBox(height: 16),
             _buildResultItem(
-              'Total Payment',
+              l10n.emiCalcTotalPayment,
               '${AppConstants.currencySymbol}${_formatNumber(_totalPayment)}',
               Colors.purple,
               isBold: true,
@@ -509,7 +528,7 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
         _showAmortizationSchedule();
       },
       icon: const Icon(Icons.table_chart),
-      label: const Text('View Amortization Schedule'),
+      label: Text(AppLocalizations.of(context).emiCalcViewAmortization),
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(double.infinity, 48),
       ),
@@ -517,15 +536,19 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
   }
 
   Widget _buildCompareBanks() {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Compare Banks',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            Text(
+              l10n.emiCalcCompareBanks,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 16),
             ..._bankRates.entries.where((e) => e.key != 'Custom').map((entry) {
@@ -564,7 +587,7 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         Text(
-                          '$rate% p.a.',
+                          l10n.emiCalcPerAnnum('$rate'),
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey.shade600,
@@ -573,7 +596,9 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
                       ],
                     ),
                     Text(
-                      '${AppConstants.currencySymbol}${_formatNumber(emi)}/mo',
+                      l10n.emiCalcPerMonthAmount(
+                        '${AppConstants.currencySymbol}${_formatNumber(emi)}',
+                      ),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: bank == _selectedBank
@@ -597,7 +622,7 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
         _showLoanApplicationDialog();
       },
       icon: const Icon(Icons.send),
-      label: const Text('Apply for Home Loan'),
+      label: Text(AppLocalizations.of(context).emiCalcApplyHomeLoan),
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.blue.shade700,
         foregroundColor: Colors.white,
@@ -637,12 +662,13 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
         maxChildSize: 0.9,
         expand: false,
         builder: (context, scrollController) {
+          final l10n = AppLocalizations.of(context);
           return Container(
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
                 Text(
-                  'Amortization Schedule (First 12 Months)',
+                  l10n.emiCalcAmortizationTitle,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 16),
@@ -650,12 +676,12 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
                   child: SingleChildScrollView(
                     controller: scrollController,
                     child: DataTable(
-                      columns: const [
-                        DataColumn(label: Text('Month')),
-                        DataColumn(label: Text('EMI')),
-                        DataColumn(label: Text('Principal')),
-                        DataColumn(label: Text('Interest')),
-                        DataColumn(label: Text('Balance')),
+                      columns: [
+                        DataColumn(label: Text(l10n.emiCalcMonth)),
+                        DataColumn(label: Text(l10n.emiCalcEmi)),
+                        DataColumn(label: Text(l10n.emiCalcPrincipal)),
+                        DataColumn(label: Text(l10n.emiCalcInterest)),
+                        DataColumn(label: Text(l10n.emiCalcBalance)),
                       ],
                       rows: schedule.map((row) {
                         final double emi = parseDouble(row['emi']);
@@ -688,73 +714,78 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
     final phoneCtl = TextEditingController(text: _phoneController.text);
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Apply for Home Loan'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: nameCtl,
-                decoration: const InputDecoration(
-                  labelText: 'Full Name',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: phoneCtl,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Phone Number',
-                  prefixText: '+91 ',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Bank: $_selectedBank',
-                style: const TextStyle(fontWeight: FontWeight.w500),
-              ),
-              Text(
-                'Loan Amount: ${AppConstants.currencySymbol}${_formatNumber(_loanAmount)}',
-              ),
-              Text(
-                'EMI: ${AppConstants.currencySymbol}${_formatNumber(_emiAmount)}/month',
-              ),
-              Text('Tenure: $_tenureYears years'),
-              const SizedBox(height: 12),
-              const Text(
-                'Documents needed: Aadhar, PAN, Income Proof, Bank Statements',
-                style: TextStyle(fontSize: 11, color: Colors.grey),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Loan application submitted! We will contact you soon.',
+      builder: (context) {
+        final l10n = AppLocalizations.of(context);
+        return AlertDialog(
+          title: Text(l10n.emiCalcApplyHomeLoan),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: nameCtl,
+                  decoration: InputDecoration(
+                    labelText: l10n.fieldFullName,
+                    border: const OutlineInputBorder(),
+                    isDense: true,
                   ),
-                  backgroundColor: Colors.green,
                 ),
-              );
-            },
-            child: const Text('Submit Application'),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: phoneCtl,
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(
+                    labelText: l10n.phoneNumberLabel,
+                    prefixText: '+91 ',
+                    border: const OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.emiCalcBankLine(_selectedBank),
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+                Text(
+                  l10n.emiCalcLoanAmountLine(
+                    '${AppConstants.currencySymbol}${_formatNumber(_loanAmount)}',
+                  ),
+                ),
+                Text(
+                  l10n.emiCalcEmiLine(
+                    '${AppConstants.currencySymbol}${_formatNumber(_emiAmount)}',
+                  ),
+                ),
+                Text(l10n.emiCalcTenureLine(_tenureYears)),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.emiCalcDocumentsNeeded,
+                  style: const TextStyle(fontSize: 11, color: Colors.grey),
+                ),
+              ],
+            ),
           ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.emiCalcApplicationSubmitted),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              },
+              child: Text(l10n.emiCalcSubmitApplication),
+            ),
+          ],
+        );
+      },
     );
   }
 
