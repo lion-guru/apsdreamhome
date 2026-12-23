@@ -1732,6 +1732,45 @@ class MobileFeatureEndpointsController extends BaseController
         }
     }
 
+    public function getAssociatePaymentHistory(): void
+    {
+        $userId = $this->requireUserId();
+        $tid = (int)$this->tenantId();
+        try {
+            // Mirrors the web Associate payment-history query (receipts for
+            // bookings where I am the associate), with explicit columns.
+            $tidSql = $tid > 1 ? ' AND r.tenant_id = ?' : '';
+            $params = [$userId];
+            if ($tid > 1) $params[] = $tid;
+            $stmt = $this->pdo->prepare(
+                "SELECT r.id, r.receipt_number, r.receipt_date, r.amount, r.payment_mode, r.status,
+                        pb.booking_number, u.name AS customer_name, pl.plot_number,
+                        CONCAT(COALESCE(col.name, 'APS Township'), ' - Plot #', COALESCE(pl.plot_number, pb.plot_id, 'N/A')) AS property_title
+                 FROM booking_payment_receipts r
+                 JOIN plot_bookings pb ON pb.id = r.booking_id
+                 LEFT JOIN users u ON u.id = pb.customer_id
+                 LEFT JOIN plots pl ON pl.id = pb.plot_id
+                 LEFT JOIN colonies col ON col.id = pl.colony_id
+                 WHERE pb.associate_id = ?{$tidSql}
+                 ORDER BY pb.created_at DESC
+                 LIMIT 100"
+            );
+            $stmt->execute($params);
+            $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            $total = 0.0;
+            foreach ($rows as $row) {
+                $total += (float)($row['amount'] ?? 0);
+            }
+            $this->jsonResponse(['success' => true, 'data' => [
+                'receipts' => $rows,
+                'total' => round($total, 2),
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('getAssociatePaymentHistory error: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Failed to load payment history'], 500);
+        }
+    }
+
     public function getAssociateDocuments(): void
     {
         $userId = $this->requireUserId();
