@@ -40,10 +40,17 @@ if (isset($_SESSION['admin_id']) || isset($_SESSION['admin_user_id']) || in_arra
 $widgetPage = null;
 try {
     $widgetAdminSubRole = $_SESSION['admin_role'] ?? null;
+    $widgetAdminValid = is_string($widgetAdminSubRole)
+        && in_array(strtolower(trim($widgetAdminSubRole)), \App\Http\Controllers\BaseController::ADMIN_ROLES, true);
+    // Mirror SmartAIController::getUserContext() so a partial/stale session
+    // never gets an admin chip/prompts that the API itself would reject.
+    $widgetPageRole = (isset($_SESSION['admin_user_id']) || (isset($_SESSION['admin_id']) && $widgetAdminValid))
+        ? 'admin'
+        : $userRole;
     $widgetPage = \App\Services\AI\AssistantPageContext::resolve(
         $_SERVER['REQUEST_URI'] ?? null,
-        $userRole,
-        is_string($widgetAdminSubRole) ? $widgetAdminSubRole : null
+        $widgetPageRole,
+        $widgetAdminValid ? strtolower(trim($widgetAdminSubRole)) : null
     );
 } catch (\Throwable $e) {
     $widgetPage = null;
@@ -127,6 +134,16 @@ try {
                 </div>
             </div>
         </div>
+
+        <!-- Page-aware quick prompts (canonical static tips only; no raw path) -->
+        <?php if (!empty($widgetPage['tips'])): ?>
+        <div class="chatbot-page-prompts">
+            <span class="chatbot-page-prompts-label"><i class="fas fa-bolt me-1"></i> <?= htmlspecialchars($widgetPage['label']) ?> par:</span>
+            <?php foreach (array_slice($widgetPage['tips'], 0, 2) as $pageTip): ?>
+                <button type="button" onclick="sendQuickMessage(<?= htmlspecialchars(json_encode($pageTip, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)"><?= htmlspecialchars($pageTip) ?></button>
+            <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
 
         <!-- Quick Suggestions (RBAC-aware) -->
         <div class="chatbot-suggestions">
@@ -394,6 +411,39 @@ try {
 
     .user-message .message-time {
         color: rgba(255, 255, 255, 0.8);
+    }
+
+    .chatbot-page-prompts {
+        padding: 8px 15px 2px;
+        background: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .chatbot-page-prompts-label {
+        width: 100%;
+        font-size: 11px;
+        font-weight: 600;
+        color: #0f766e;
+    }
+
+    .chatbot-page-prompts button {
+        background: #f0fdfa;
+        border: 1px solid #99f6e4;
+        padding: 5px 10px;
+        border-radius: 18px;
+        font-size: 11px;
+        cursor: pointer;
+        color: #0f766e;
+        transition: all 0.2s;
+    }
+
+    .chatbot-page-prompts button:hover {
+        background: #ccfbf1;
+        border-color: #5eead4;
     }
 
     .chatbot-suggestions {

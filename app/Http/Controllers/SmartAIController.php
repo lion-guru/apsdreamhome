@@ -229,81 +229,93 @@ class SmartAIController extends BaseController
                 exit;
             }
 
+        // Work Assist drafting/content/research/decision requests must not be
+        // hijacked by multi-turn action flows or KB/pattern layers: they need
+        // the WORK ASSIST MODE prompt in buildContextPrompt(). Computed before
+        // ConversationEngine; factual queries stay on the normal flows.
+        $staffAssistRole = in_array((string)($userContext['role'] ?? ''),
+            ['admin', 'associate', 'agent', 'employee', 'telecaller', 'backoffice_staff'], true)
+            || (!empty($userContext['admin_role']) && in_array((string)$userContext['admin_role'], self::ADMIN_ROLES, true));
+        $workAssistIntent = $staffAssistRole
+            && \App\Services\AI\AssistantPageContext::workAssistIntent((string)$message) !== null;
+
         // ��� CONVERSATION ENGINE - Multi-turn action flows ���
         $conversationState = null;
-        try {
-            $engine = new ConversationEngine($sessionId, $userContext['id'], $userContext['role'], $userContext['name'], $this->db);
-            $engineResult = $engine->processMessage($message);
+        if (!$workAssistIntent) {
+            try {
+                $engine = new ConversationEngine($sessionId, $userContext['id'], $userContext['role'], $userContext['name'], $this->db);
+                $engineResult = $engine->processMessage($message);
 
-            if ($engineResult['handled']) {
-                // Conversation engine handled this message (action flow)
-                $actionData = $engineResult['action_data'] ?? [];
-                $this->saveConversation($sessionId, $message, $engineResult['response'], $userContext);
+                if ($engineResult['handled']) {
+                    // Conversation engine handled this message (action flow)
+                    $actionData = $engineResult['action_data'] ?? [];
+                    $this->saveConversation($sessionId, $message, $engineResult['response'], $userContext);
 
-                // Surface clickable listing cards even inside the guided search flow
-                $flowListings = $actionData['action'] === 'search_property'
-                    ? $this->getPropertyListings($message)
-                    : [];
-
-                echo json_encode([
-                    'success' => true,
-                    'response' => $engineResult['response'],
-                    'message' => $engineResult['response'],
-                    'listings' => $flowListings,
-                    'session_id' => $sessionId,
-                    'user_context' => $userContext['role'],
-                    'language' => $language,
-                    'action_performed' => false,
-                    'model' => 'conversation_engine',
-                    'conversation_state' => [
-                        'action' => $actionData['action'] ?? null,
-                        'step' => $actionData['step'] ?? null,
-                        'step_count' => $actionData['step_count'] ?? 0,
-                        'suggestions' => $actionData['suggestions'] ?? [],
-                        'progress' => $actionData['progress'] ?? '',
-                        'collected' => $actionData['collected'] ?? null,
-                        'result' => $actionData['result'] ?? null,
-                    ]
-                ]);
-                exit;
-            }
-
-            // Check if there's an active confirmation state
-            $activeConv = $this->db->fetch(
-                "SELECT * FROM ai_chat_conversations WHERE session_id = ? AND status = 'confirm' ORDER BY id DESC LIMIT 1",
-                [$sessionId]
-            );
-            if ($activeConv && $activeConv['status'] === 'confirm') {
-                // User is in confirmation stage
-                $confirmResult = $engine->handleConfirmation($activeConv, $message);
-                if ($confirmResult['handled']) {
-                    $actionData = $confirmResult['action_data'] ?? [];
-                    $this->saveConversation($sessionId, $message, $confirmResult['response'], $userContext);
+                    // Surface clickable listing cards even inside the guided search flow
+                    $flowListings = $actionData['action'] === 'search_property'
+                        ? $this->getPropertyListings($message)
+                        : [];
 
                     echo json_encode([
                         'success' => true,
-                        'response' => $confirmResult['response'],
+                        'response' => $engineResult['response'],
+                        'message' => $engineResult['response'],
+                        'listings' => $flowListings,
                         'session_id' => $sessionId,
                         'user_context' => $userContext['role'],
                         'language' => $language,
-                        'action_performed' => true,
+                        'action_performed' => false,
                         'model' => 'conversation_engine',
                         'conversation_state' => [
                             'action' => $actionData['action'] ?? null,
                             'step' => $actionData['step'] ?? null,
-                            'step_count' => 0,
+                            'step_count' => $actionData['step_count'] ?? 0,
                             'suggestions' => $actionData['suggestions'] ?? [],
-                            'progress' => '',
+                            'progress' => $actionData['progress'] ?? '',
                             'collected' => $actionData['collected'] ?? null,
                             'result' => $actionData['result'] ?? null,
                         ]
                     ]);
                     exit;
                 }
+
+                // Check if there's an active confirmation state
+                $activeConv = $this->db->fetch(
+                    "SELECT * FROM ai_chat_conversations WHERE session_id = ? AND status = 'confirm' ORDER BY id DESC LIMIT 1",
+                    [$sessionId]
+                );
+                if ($activeConv && $activeConv['status'] === 'confirm') {
+                    // User is in confirmation stage
+                    $confirmResult = $engine->handleConfirmation($activeConv, $message);
+                    if ($confirmResult['handled']) {
+                        $actionData = $confirmResult['action_data'] ?? [];
+                        $this->saveConversation($sessionId, $message, $confirmResult['response'], $userContext);
+
+                        echo json_encode([
+                            'success' => true,
+                            'response' => $confirmResult['response'],
+                            'session_id' => $sessionId,
+                            'user_context' => $userContext['role'],
+                            'language' => $language,
+                            'action_performed' => true,
+                            'model' => 'conversation_engine',
+                            'conversation_state' => [
+                                'action' => $actionData['action'] ?? null,
+                                'step' => $actionData['step'] ?? null,
+                                'step_count' => 0,
+                                'suggestions' => $actionData['suggestions'] ?? [],
+                                'progress' => '',
+                                'collected' => $actionData['collected'] ?? null,
+                                'result' => $actionData['result'] ?? null,
+                            ]
+                        ]);
+                        exit;
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log("ConversationEngine error: " . $e->getMessage());
+                // Fall through to 7-layer AI on error
             }
-        } catch (\Throwable $e) {
-            error_log("ConversationEngine error: " . $e->getMessage());
-            // Fall through to 7-layer AI on error
         }
 
         // Write-path safety: auto lead/site-visit capture is for buyers and
@@ -335,15 +347,17 @@ class SmartAIController extends BaseController
         }
 
         // 1. Self-Learning AI Brain (local, learns from conversations, no API needed)
-        try {
-            $selfLearning = new SelfLearningAI($sessionId, $userContext['id'], $userContext['role']);
-            $aiResult = $selfLearning->processMessage($message);
-            if ($response === null && !empty($aiResult['success']) && $aiResult['confidence'] >= 0.75) {
-                $response = $aiResult['response'];
-                $modelUsed = 'self_learning';
+        if (!$workAssistIntent) {
+            try {
+                $selfLearning = new SelfLearningAI($sessionId, $userContext['id'], $userContext['role']);
+                $aiResult = $selfLearning->processMessage($message);
+                if ($response === null && !empty($aiResult['success']) && $aiResult['confidence'] >= 0.75) {
+                    $response = $aiResult['response'];
+                    $modelUsed = 'self_learning';
+                }
+            } catch (\Throwable $e) {
+                error_log("SelfLearningAI error: " . $e->getMessage());
             }
-        } catch (\Throwable $e) {
-            error_log("SelfLearningAI error: " . $e->getMessage());
         }
 
         // Associate pipeline questions must never enter the generic RAG/LLM chain:
@@ -351,7 +365,7 @@ class SmartAIController extends BaseController
         // caller's own lead stats) and answers such prompts with a confident-looking
         // flat refusal even though the data exists and is already in buildContextPrompt.
         // Route them to the pipeline-aware local responder, which knows the live numbers.
-        if ($response === null && ($userContext['role'] ?? '') === 'associate'
+        if ($response === null && !$workAssistIntent && ($userContext['role'] ?? '') === 'associate'
             && (stripos($message, 'lead') !== false || stripos($message, 'crm') !== false || stripos($message, 'pipeline') !== false || stripos($message, 'commission') !== false)) {
             $response = $this->getSmartLocalResponse($message, $userContext, $language);
             $modelUsed = 'associate_pipeline';
@@ -368,16 +382,9 @@ class SmartAIController extends BaseController
             : (in_array($userContext['role'] ?? 'guest', ['employee', 'telecaller', 'manager', 'hr_admin', 'backoffice_staff'], true)
                 ? 'staff'
                 : 'public');
-        // Work Assist drafting/content/research/decision requests need the
-        // WORK ASSIST MODE prompt in buildContextPrompt(); the KB-only RAG
-        // prose layer ignores that prompt and answers such tasks with a flat
-        // refusal. Skip RAG only for these staff-intent messages so the
-        // LLM chain handles them (factual plot/colony RAG queries stay intact).
-        $staffAssistRole = in_array((string)($userContext['role'] ?? ''),
-            ['admin', 'associate', 'agent', 'employee', 'telecaller', 'backoffice_staff'], true)
-            || (!empty($userContext['admin_role']) && in_array((string)$userContext['admin_role'], self::ADMIN_ROLES, true));
-        $workAssistIntent = $staffAssistRole
-            && \App\Services\AI\AssistantPageContext::workAssistIntent((string)$message) !== null;
+        // $workAssistIntent (computed above) skips the KB-only RAG prose layer
+        // for generative staff tasks so the LLM with WORK ASSIST MODE handles
+        // them; factual plot/colony RAG queries stay intact.
         if ($response === null && !$workAssistIntent) {
             try {
                 $rag = \App\Services\AI\RAGService::getInstance();
@@ -1203,7 +1210,7 @@ EOT;
             $prompt .= "- Screen purpose: " . $page['help'] . "\n";
             $prompt .= "- What you can help with here: " . implode('; ', $page['tips']) . "\n";
             $prompt .= "- When the user says 'this page', 'is page', 'yahan', 'here': answer for THIS screen only.\n";
-            $prompt .= "- If the requested action is not on this screen, give the verified URL from the lists above (admin) or say it is not mapped here; never invent buttons, menus, permissions, or features.\n";
+            $prompt .= "- If the requested action is not on this screen, give a verified URL only if it is in the lists above; otherwise say it is not mapped here. Never invent buttons, menus, permissions, or features.\n";
             $prompt .= "- NEVER treat the page path as permission; RBAC is enforced by the server, not by you.\n";
         }
 
@@ -1333,11 +1340,11 @@ EOT;
             if ($hasAdminSubRole) {
                 $prompt .= "Admin sub-role: " . $userContext['admin_role'] . "\n";
             }
-            $prompt .= "- WRITING: draft WhatsApp/SMS/email replies, follow-up scripts, objection responses, listing descriptions. Give copy-ready text. Keep SMS <=160 chars when asked. Match the user's language (Hinglish/English).\n";
+            $prompt .= "- WRITING: draft WhatsApp/SMS/email replies, follow-up scripts, objection responses, listing descriptions. Give copy-ready text. Keep SMS <=160 chars when asked. Match the user's language (Hinglish/English). If colony, tone or length is missing, ask at most 2 quick clarifying questions OR use clearly marked [placeholders] — never guess unverified figures.\n";
             $prompt .= "- CONTENT: social captions, campaign copy, short announcements. NEVER invent statistics, discounts, testimonials, unconfirmed price promises, or superlatives like 'best', or claims like 'RERA registered/approved', '100% legal', 'guaranteed', 'assured'. On legal/RERA topics point to up-rera.in or legal desk +91 70074 44842.\n";
             $prompt .= "- RESEARCH/SUMMARIZE: only from facts present in this conversation or the verified context above. Clearly say when you do not know or data is not available. Never claim you browsed the web or queried the database.\n";
             $prompt .= "- DECISION SUPPORT: pros/cons, checklists, plain-text comparison tables, prioritization, next 3 steps. Concise and actionable.\n";
-            $prompt .= "- GUARDRAILS: never output SQL, table/column names, secrets, API keys, passwords, other users' PII, or password-reset instructions. You only draft — the user reviews and sends. Never claim you performed an action or changed data, and never claim a message/payment/booking was submitted.\n";
+            $prompt .= "- GUARDRAILS: never output SQL, table/column names, secrets, API keys, passwords, other users' PII, or password-reset instructions. Do not repeat unverified productivity figures, rank promises or bonus amounts in drafted copy. You only draft — the user reviews and sends. Never claim you performed an action or changed data, and never claim a message/payment/booking was submitted.\n";
             $prompt .= "- If the question is about a page-specific task, connect it to the CURRENT PAGE context when present.\n";
         }
 

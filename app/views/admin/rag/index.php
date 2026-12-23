@@ -294,3 +294,71 @@ $stored = $health['stored_models'] ?? [];
     });
 })();
 </script>
+
+<!-- Feedback -> knowledge curation (human review, never automatic) -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0"><i class="fas fa-graduation-cap me-2 text-primary"></i>Teach the AI from vetted answers</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted small mb-3">
+            The index never learns from the model on its own: promote an AI answer, then approve or reject it.
+            Approved answers are embedded and become searchable knowledge.
+        </p>
+
+        <?php if (!empty($pending_feedback)): ?>
+            <h6 class="fw-bold">Review queue (<?= count($pending_feedback) ?>)</h6>
+            <div class="table-responsive mb-3">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th scope="col">#</th><th scope="col">Answer</th><th scope="col">Note</th><th scope="col">Action</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($pending_feedback as $fb): ?>
+                        <tr>
+                            <td><?= (int)$fb['id'] ?></td>
+                            <td class="small"><?= nl2br(htmlspecialchars(mb_substr((string)$fb['feedback_text'], 0, 220))) ?></td>
+                            <td class="small text-muted"><?= htmlspecialchars((string)($fb['feedback'] ?? '')) ?></td>
+                            <td class="text-nowrap">
+                                <form method="post" action="<?= BASE_URL ?>/admin/rag/feedback/<?= (int)$fb['id'] ?>/approve" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)($csrf ?? '')) ?>">
+                                    <button class="btn btn-sm btn-success"><i class="fas fa-check"></i> Approve</button>
+                                </form>
+                                <form method="post" action="<?= BASE_URL ?>/admin/rag/feedback/<?= (int)$fb['id'] ?>/reject" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)($csrf ?? '')) ?>">
+                                    <button class="btn btn-sm btn-outline-danger"><i class="fas fa-times"></i> Reject</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+
+        <h6 class="fw-bold">Recent AI answers</h6>
+        <?php if (empty($curatable_answers)): ?>
+            <p class="text-muted small mb-0">No AI answers recorded yet.</p>
+        <?php else: ?>
+            <div class="list-group">
+                <?php foreach ($curatable_answers as $ans): ?>
+                    <div class="list-group-item d-flex justify-content-between align-items-start gap-2">
+                        <div class="small">
+                            <div class="text-muted mb-1">
+                                #<?= (int)$ans['id'] ?> &middot; <?= htmlspecialchars((string)($ans['created_at'] ?? '')) ?><?= !empty($ans['intent']) ? ' &middot; ' . htmlspecialchars((string)$ans['intent']) : '' ?>
+                            </div>
+                            <?= htmlspecialchars(mb_substr((string)$ans['message'], 0, 240)) ?>
+                        </div>
+                        <?php if ((int)($ans['feedback_count'] ?? 0) === 0): ?>
+                            <form method="post" action="<?= BASE_URL ?>/admin/rag/feedback/capture" class="flex-shrink-0">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)($csrf ?? '')) ?>">
+                                <input type="hidden" name="message_id" value="<?= (int)$ans['id'] ?>">
+                                <button class="btn btn-sm btn-outline-primary"><i class="fas fa-plus me-1"></i>Promote</button>
+                            </form>
+                        <?php else: ?>
+                            <span class="badge bg-secondary">queued</span>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+</div>

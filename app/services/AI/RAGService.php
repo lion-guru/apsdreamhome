@@ -1190,11 +1190,16 @@ class RAGService
             return $this->indexDim;
         }
         try {
+            // Sample the newest rows: parsing every embedding (952 x large JSON)
+            // took ~20s per page load. A re-embed rewrites in id order, so the
+            // newest sample reflects the active provider.
             $row = $this->db->fetchOne(
-                "SELECT JSON_LENGTH(JSON_EXTRACT(embedding, '$.vector')) AS dim, COUNT(*) AS c
-                   FROM ai_knowledge_chunks
-                  WHERE embedding IS NOT NULL AND JSON_LENGTH(JSON_EXTRACT(embedding, '$.vector')) > 0
-               GROUP BY dim ORDER BY c DESC LIMIT 1"
+                "SELECT dim, COUNT(*) AS c FROM (
+                    SELECT JSON_LENGTH(JSON_EXTRACT(embedding, '$.vector')) AS dim
+                      FROM ai_knowledge_chunks
+                     WHERE embedding IS NOT NULL
+                  ORDER BY id DESC LIMIT 50
+                 ) x GROUP BY dim ORDER BY c DESC LIMIT 1"
             );
             $this->indexDim = (int)($row['dim'] ?? 0);
         } catch (\Throwable $e) {

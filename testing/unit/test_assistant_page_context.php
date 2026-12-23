@@ -77,8 +77,11 @@ assert_equals('writing', PageCtx::workAssistIntent('Draft a polite email reply')
 assert_equals('content', PageCtx::workAssistIntent('Write a social caption for this campaign'), 'social caption');
 assert_equals('research', PageCtx::workAssistIntent('Summarize the notes from this conversation'), 'summarize');
 assert_equals('decision', PageCtx::workAssistIntent('Give me pros and cons plus next steps'), 'decision support');
+assert_equals('writing', PageCtx::workAssistIntent('Draft a site visit confirmation SMS'), 'drafting around site-visit keyword is work-assist');
 assert_equals(null, PageCtx::workAssistIntent('What is the price of Plot RN-B-010?'), 'plain price fact query is not work-assist');
 assert_equals(null, PageCtx::workAssistIntent('Where is the payments page?'), 'navigation query is not work-assist');
+assert_equals(null, PageCtx::workAssistIntent('What is the WhatsApp number for legal desk?'), 'channel noun lookup is not drafting');
+assert_equals(null, PageCtx::workAssistIntent('Email ID for finance desk?'), 'email ID lookup is not drafting');
 
 echo "\n-- Write-path safety gate (staff cannot auto-create leads/site_visits) --\n";
 foreach (['customer', 'guest', 'CUSTOMER', ' guest '] as $allowed) {

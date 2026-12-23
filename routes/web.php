@@ -7209,6 +7209,9 @@ $router->post('/admin/rag/set-model', 'App\\Http\\Controllers\\Admin\\RAGAdminCo
 $router->post('/admin/rag/test-provider', 'App\\Http\\Controllers\\Admin\\RAGAdminController@testProvider');
 $router->post('/admin/rag/reembed', 'App\\Http\\Controllers\\Admin\\RAGAdminController@reembed');
 $router->post('/admin/rag/upload', 'App\\Http\\Controllers\\Admin\\RAGAdminController@upload');
+$router->post('/admin/rag/feedback/capture', 'App\\Http\\Controllers\\Admin\\RAGAdminController@captureFeedback');
+$router->post('/admin/rag/feedback/{id}/approve', 'App\\Http\\Controllers\\Admin\\RAGAdminController@approveFeedback');
+$router->post('/admin/rag/feedback/{id}/reject', 'App\\Http\\Controllers\\Admin\\RAGAdminController@rejectFeedback');
 $router->get('/admin/rag/documents/{id}/versions', 'App\\Http\\Controllers\\Admin\\RAGAdminController@versions');
 $router->post('/admin/rag/documents/{id}/snapshot', 'App\\Http\\Controllers\\Admin\\RAGAdminController@snapshot');
 $router->post('/admin/rag/documents/{id}/rollback', 'App\\Http\\Controllers\\Admin\\RAGAdminController@rollback');

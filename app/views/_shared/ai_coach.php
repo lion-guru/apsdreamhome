@@ -9,13 +9,25 @@ $role = $role ?? 'employee';
 $pack = AiCoachPacks::pack($role);
 $base = rtrim(BASE_URL, '/');
 $label = AiCoachPacks::roleLabel[$role] ?? 'Employee';
+
+// Canonical screen badge from the static allowlist; raw path never echoed.
+$coachPage = null;
+try {
+    $coachPageRole = $role === 'backoffice' ? 'backoffice_staff' : $role;
+    $coachPage = \App\Services\AI\AssistantPageContext::resolve(
+        $_SERVER['REQUEST_URI'] ?? null,
+        $coachPageRole
+    );
+} catch (\Throwable $e) {
+    $coachPage = null;
+}
 ?>
 
 <div class="container-fluid py-4">
 
     <div class="row align-items-center mb-4 g-3">
         <div class="col-md-8">
-            <h4 class="mb-1 fw-bold"><i class="fas fa-robot me-2 text-primary"></i>AI Coach — <?= htmlspecialchars($label) ?></h4>
+            <h4 class="mb-1 fw-bold"><i class="fas fa-robot me-2 text-primary"></i>AI Coach — <?= htmlspecialchars($label) ?><?php if (!empty($coachPage)): ?> <span class="badge bg-light text-primary border fw-normal ms-2" title="Current screen"><?= htmlspecialchars($coachPage['label']) ?></span><?php endif; ?></h4>
             <p class="text-muted mb-0 small">Aapki personal AI assistant — tap karein ya type karein.</p>
         </div>
         <div class="col-md-4 text-md-end">

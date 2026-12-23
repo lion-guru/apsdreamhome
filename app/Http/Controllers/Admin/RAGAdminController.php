@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\AI\RAGFeedbackService;
 use App\Services\AI\RAGService;
 
 /**
@@ -49,7 +50,50 @@ class RAGAdminController extends \App\Http\Controllers\Admin\AdminController
             'health' => $health,
             'documents' => $documents,
             'csrf' => $_SESSION['csrf_token'] ?? '',
+            'curatable_answers' => (new RAGFeedbackService())->recentAnswers(8),
+            'pending_feedback' => (new RAGFeedbackService())->pending(10),
         ]);
+    }
+
+    /** POST /admin/rag/feedback/capture - queue an AI answer for knowledge review. */
+    public function captureFeedback()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $res = (new RAGFeedbackService())->captureAnswer((int)($_POST['message_id'] ?? 0), (int)$this->getUserId());
+        $this->setFlash(
+            !empty($res['success']) ? 'success' : 'error',
+            !empty($res['success']) ? 'Answer queued for review.' : (string)($res['error'] ?? 'Could not queue')
+        );
+        return $this->redirect('/admin/rag');
+    }
+
+    /** POST /admin/rag/feedback/{id}/approve - embed and store the answer as knowledge. */
+    public function approveFeedback($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $res = (new RAGFeedbackService())->approve((int)$id, (int)$this->getUserId());
+        $this->setFlash(
+            !empty($res['success']) ? 'success' : 'error',
+            !empty($res['success'])
+                ? 'Knowledge added (chunk #' . (int)($res['chunk_id'] ?? 0) . ', ' . (string)($res['model'] ?? '') . ').'
+                : (string)($res['error'] ?? 'Could not ingest')
+        );
+        return $this->redirect('/admin/rag');
+    }
+
+    /** POST /admin/rag/feedback/{id}/reject */
+    public function rejectFeedback($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $res = (new RAGFeedbackService())->reject((int)$id, (int)$this->getUserId());
+        $this->setFlash(
+            !empty($res['success']) ? 'success' : 'error',
+            !empty($res['success']) ? 'Feedback rejected.' : 'Could not reject'
+        );
+        return $this->redirect('/admin/rag');
     }
 
     /**
