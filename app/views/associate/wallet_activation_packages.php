@@ -30,6 +30,18 @@ $page_title = $page_title ?? 'Wallet Activation Packages';
                 <span class="ms-2 text-muted">(Activated <?= date('d M Y', strtotime($userPurchase['activated_at'])) ?>)</span>
             </div>
         </div>
+        <?php if (!empty($userPurchase['features']) && is_array($userPurchase['features'])): ?>
+            <div class="mb-4">
+                <h6 class="small text-uppercase text-muted mb-2">Your plan features</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    <?php foreach ($userPurchase['features'] as $feature => $enabled): ?>
+                        <span class="badge <?= $enabled ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-light text-muted border' ?>">
+                            <i class="fas fa-<?= $enabled ? 'check' : 'times' ?> me-1"></i><?= htmlspecialchars(ucwords(str_replace('_', ' ', (string)$feature))) ?>
+                        </span>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
     <?php endif; ?>
 
     <div class="row g-4">
