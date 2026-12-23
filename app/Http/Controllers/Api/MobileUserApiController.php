@@ -6413,6 +6413,26 @@ class MobileUserApiController extends BaseController
     }
 
     // ============================================================
+    // Holiday calendar
+    // ============================================================
+    public function getHolidays() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        try {
+            $year = (int)($_GET['year'] ?? date('Y'));
+            if ($year < 2000 || $year > 2100) $year = (int)date('Y');
+            $service = new \App\Services\HolidayCalendarService();
+            $holidays = $service->getHolidays(['year' => $year, 'is_active' => 1]);
+            $this->jsonResponse(['success' => true, 'data' => [
+                'year' => $year,
+                'holidays' => $holidays,
+            ]]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Get Holidays');
+        }
+    }
+
+    // ============================================================
     // Announcements
     // ============================================================
     public function getAnnouncements() {

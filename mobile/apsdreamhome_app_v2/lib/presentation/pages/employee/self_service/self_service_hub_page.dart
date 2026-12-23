@@ -112,6 +112,12 @@ const List<SelfServiceGroup> selfServiceGroups = [
         icon: Icons.track_changes_outlined,
         route: '/employee/self-service/performance',
       ),
+      SelfServiceTile(
+        label: 'Holidays',
+        subtitle: 'Company holiday calendar',
+        icon: Icons.event_outlined,
+        route: '/employee/self-service/holidays',
+      ),
     ],
   ),
   SelfServiceGroup(

@@ -8,6 +8,7 @@ import 'package:apsdreamhome_app_v2/data/models/user_model.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/announcements_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/expenses_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/performance_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/holidays_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/self_service_common.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/self_service_hub_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/tax_regime_page.dart';
@@ -119,7 +120,7 @@ void main() {
           .expand((g) => g.tiles)
           .map((t) => t.route)
           .toList();
-      expect(routes.length, 15);
+      expect(routes.length, 16);
       expect(routes.toSet().length, routes.length);
       for (final route in routes) {
         expect(route, startsWith('/employee/self-service'));
@@ -545,6 +546,50 @@ void main() {
       await tester.pumpWidget(wrap(EmployeePerformancePage(api: fake)));
       await tester.pumpAndSettle();
       expect(find.text('Retry'), findsOneWidget);
+    });
+  });
+
+  group('holiday calendar', () {
+    testWidgets('renders holidays with date parts and half-day flag',
+        (tester) async {
+      final fake = FakeSelfServiceApi()
+        ..getResponses[AppConstants.holidaysEndpoint] = {
+          'success': true,
+          'data': {
+            'year': 2026,
+            'holidays': [
+              {
+                'id': 2,
+                'name': 'Republic Day',
+                'date': '2026-01-26',
+                'type': 'national',
+                'is_half_day': 0,
+              },
+              {
+                'id': 3,
+                'name': 'Diwali',
+                'date': '2026-11-08',
+                'type': 'festival',
+                'is_half_day': 1,
+              },
+            ],
+          },
+        };
+      await tester.pumpWidget(wrap(EmployeeHolidaysPage(api: fake)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Republic Day'), findsOneWidget);
+      expect(find.text('Diwali'), findsOneWidget);
+      expect(find.text('26'), findsOneWidget);
+      expect(find.text('Jan'), findsOneWidget);
+      expect(find.text('HALF DAY'), findsOneWidget);
+    });
+
+    testWidgets('empty year is honest', (tester) async {
+      final fake = FakeSelfServiceApi();
+      await tester.pumpWidget(wrap(EmployeeHolidaysPage(api: fake)));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('koi holiday calendar entry nahi'), findsOneWidget);
     });
   });
 }
