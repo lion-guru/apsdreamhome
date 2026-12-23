@@ -148,7 +148,19 @@ $isAssociate = ($customer['is_associate'] ?? 0) == 1;
                                     <td>�<?= number_format($b['total_plot_value'] ?? 0) ?></td>
                                     <td class="<?= $bookingPaid > 0 ? 'text-success' : 'text-danger' ?>">�<?= number_format($bookingPaid) ?></td>
                                     <td><span class="badge bg-<?= e($statusClass) ?>"><?= e(ucfirst(str_replace('_', ' ', $b['status'] ?? ''))) ?></span></td>
-                                    <td><?= date('d M Y', strtotime($b['created_at'] ?? '')) ?></td>
+                                    <td>
+                                        <?= date('d M Y', strtotime($b['created_at'] ?? '')) ?>
+                                        <div class="small text-muted mt-1">
+                                            <i class="fas fa-file-signature me-1"></i>E-sign: <?= e(ucfirst(str_replace('_', ' ', (string)($b['esign_status'] ?? 'pending')))) ?>
+                                            <?php if (!empty($b['esign_signed_at'])): ?>(<?= date('d M Y', strtotime((string)$b['esign_signed_at'])) ?>)<?php endif; ?>
+                                            <?php if (!empty($b['nominee_name'])): ?>
+                                                <br><i class="fas fa-user-shield me-1"></i>Nominee: <?= e((string)$b['nominee_name']) ?><?= !empty($b['nominee_relation']) ? ' (' . e((string)$b['nominee_relation']) . ')' : '' ?>
+                                            <?php endif; ?>
+                                            <?php if (!empty($b['agreement_pdf']) || !empty($b['allotment_pdf'])): ?>
+                                                <br><i class="fas fa-file-pdf me-1"></i>Agreement/allotment available in the documents desk
+                                            <?php endif; ?>
+                                        </div>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
