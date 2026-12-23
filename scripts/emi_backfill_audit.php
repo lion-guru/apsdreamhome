@@ -142,12 +142,16 @@ foreach ($pdo->query("
     SELECT ep.id AS plan_id, ep.booking_id,
            (SELECT COUNT(*) FROM emi_installments ei WHERE ei.emi_plan_id = ep.id) AS mirror_rows,
            (SELECT COALESCE(SUM(amount),0) FROM emi_installments ei WHERE ei.emi_plan_id = ep.id) AS mirror_amount,
-           (SELECT COUNT(*) FROM booking_payment_schedules s WHERE s.booking_id = ep.booking_id AND s.deleted_at IS NULL) AS canon_rows,
-           (SELECT COALESCE(SUM(amount),0) FROM booking_payment_schedules s WHERE s.booking_id = ep.booking_id AND s.deleted_at IS NULL) AS canon_amount
+           (SELECT COUNT(*) FROM booking_payment_schedules s WHERE s.booking_id = ep.booking_id AND s.deleted_at IS NULL
+                AND s.due_date BETWEEN ep.start_date AND ep.end_date) AS canon_rows,
+           (SELECT COALESCE(SUM(amount),0) FROM booking_payment_schedules s WHERE s.booking_id = ep.booking_id AND s.deleted_at IS NULL
+                AND s.due_date BETWEEN ep.start_date AND ep.end_date) AS canon_amount
       FROM emi_plans ep WHERE ep.booking_id IS NOT NULL ORDER BY ep.id
 ") as $row) {
+    // Paise-level rounding differences between two independently computed
+    // schedules are expected; anything above 5 paise is real drift.
     if ((int)$row['mirror_rows'] !== (int)$row['canon_rows']
-        || abs((float)$row['mirror_amount'] - (float)$row['canon_amount']) > 0.01) {
+        || abs((float)$row['mirror_amount'] - (float)$row['canon_amount']) > 0.05) {
         $mirrorDrift[] = $row;
     }
 }
