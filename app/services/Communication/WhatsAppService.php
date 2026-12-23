@@ -17,6 +17,7 @@ class WhatsAppService
     private $phoneNumberId;
     private $webhookVerifyToken;
     private $catalogId;
+    private $appSecret;
     private $apiVersion = 'v21.0';
     private $baseUrl = 'https://graph.facebook.com';
 
@@ -28,6 +29,7 @@ class WhatsAppService
             ?? $_ENV['WHATSAPP_WEBHOOK_VERIFY_TOKEN']
             ?? (getenv('WHATSAPP_WEBHOOK_VERIFY_TOKEN') ?: ($_ENV['WHATSAPP_VERIFY_TOKEN'] ?? (getenv('WHATSAPP_VERIFY_TOKEN') ?: '')));
         $this->catalogId = $config['catalog_id'] ?? $_ENV['WHATSAPP_CATALOG_ID'] ?? (getenv('WHATSAPP_CATALOG_ID') ?: '');
+        $this->appSecret = $config['app_secret'] ?? $_ENV['WHATSAPP_APP_SECRET'] ?? (getenv('WHATSAPP_APP_SECRET') ?: '');
         $requestedVersion = $config['api_version'] ?? $_ENV['WHATSAPP_API_VERSION'] ?? (getenv('WHATSAPP_API_VERSION') ?: 'v21.0');
         $this->apiVersion = preg_match('/^v\d+\.\d+$/', (string)$requestedVersion) ? (string)$requestedVersion : 'v21.0';
 
@@ -42,12 +44,13 @@ class WhatsAppService
         $cfgVerify = !empty($config['verify_token'] ?? null);
         $cfgCatalog = !empty($config['catalog_id'] ?? null);
         $cfgVersion = !empty($config['api_version'] ?? null);
-        if (!$cfgToken || !$cfgPhone || !$cfgVerify || !$cfgCatalog || !$cfgVersion) {
+        $cfgSecret = !empty($config['app_secret'] ?? null);
+        if (!$cfgToken || !$cfgPhone || !$cfgVerify || !$cfgCatalog || !$cfgVersion || !$cfgSecret) {
             static $cachedRows = null;
             if ($cachedRows === null) {
                 try {
                     $cachedRows = Database::getInstance()->fetchAll(
-                        "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('whatsapp_access_token', 'whatsapp_phone_number_id', 'whatsapp_webhook_verify_token', 'whatsapp_catalog_id', 'whatsapp_api_version')"
+                        "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('whatsapp_access_token', 'whatsapp_phone_number_id', 'whatsapp_webhook_verify_token', 'whatsapp_catalog_id', 'whatsapp_api_version', 'whatsapp_app_secret')"
                     ) ?: [];
                 } catch (\Throwable $e) {
                     $cachedRows = [];
@@ -68,6 +71,8 @@ class WhatsAppService
                     $this->catalogId = $val;
                 } elseif ($row['setting_key'] === 'whatsapp_api_version' && !$cfgVersion && preg_match('/^v\d+\.\d+$/', $val)) {
                     $this->apiVersion = $val;
+                } elseif ($row['setting_key'] === 'whatsapp_app_secret' && !$cfgSecret) {
+                    $this->appSecret = $val;
                 }
             }
         }
@@ -81,6 +86,26 @@ class WhatsAppService
     public function getCatalogId(): string
     {
         return $this->catalogId;
+    }
+
+    public function hasWebhookSecret(): bool
+    {
+        return trim($this->appSecret) !== '';
+    }
+
+    /**
+     * Verify Meta's X-Hub-Signature-256 header (HMAC-SHA256 of raw body).
+     * When no app secret is configured yet, allow through for legacy/test
+     * deployments so existing webhook wiring keeps working.
+     */
+    public function verifyWebhookSignature(string $rawBody, ?string $signatureHeader): bool
+    {
+        $secret = trim($this->appSecret);
+        if ($secret === '') {
+            return true;
+        }
+        $expected = 'sha256=' . hash_hmac('sha256', $rawBody, $secret);
+        return hash_equals($expected, trim((string)$signatureHeader));
     }
 
     /**
