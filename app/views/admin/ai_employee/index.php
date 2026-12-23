@@ -71,6 +71,12 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                             <button class="btn btn-sm btn-success" type="submit" <?= ($e['status'] ?? '') !== 'active' ? 'disabled' : '' ?><?= ($e['status'] ?? '') !== 'active' ? ' title="Employee is paused — activate to run tasks"' : '' ?>>Run next</button>
                         </form>
+                        <?php if (in_array($e['role'] ?? '', ['ceo_analyst', 'cto_analyst', 'cfo_analyst', 'coo_analyst'], true)): ?>
+                            <form method="POST" action="<?= $base ?>/admin/ai-employee/<?= (int)$e['id'] ?>/run-report">
+                                <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                                <button class="btn btn-sm btn-outline-info" type="submit" title="Queue a snapshot report" <?= ($e['status'] ?? '') !== 'active' ? 'disabled' : '' ?>>Report</button>
+                            </form>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

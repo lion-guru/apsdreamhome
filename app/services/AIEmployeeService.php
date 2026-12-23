@@ -670,22 +670,24 @@ class AIEmployeeService
     {
         $role = $emp['role'];
         $snapshot = [];
+        // fetchColumn, not (int)fetchOne(): casting a ROW ARRAY to int is always
+        // 1, so every count used to render as "1" (e.g. plots 1 of 610).
         if ($role === 'ceo_analyst') {
-            $snapshot['plots'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM plots") ?: 0);
-            $snapshot['leads_live'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM leads WHERE deleted_at IS NULL") ?: 0);
-            $snapshot['open_followups'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM followups WHERE status = 'pending'") ?: 0);
+            $snapshot['plots'] = (int) $this->db->fetchColumn("SELECT COUNT(*) FROM plots");
+            $snapshot['leads_live'] = (int) $this->db->fetchColumn("SELECT COUNT(*) FROM leads WHERE deleted_at IS NULL");
+            $snapshot['open_followups'] = (int) $this->db->fetchColumn("SELECT COUNT(*) FROM followups WHERE status = 'pending'");
         } elseif ($role === 'cfo_analyst') {
-            $snapshot['payments_30d'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM payments WHERE created_at > DATE_SUB(NOW(), INTERVAL 30 DAY)") ?: 0);
-            $snapshot['collected_30d'] = (float) ($this->db->fetchOne("SELECT COALESCE(SUM(amount),0) as s FROM payments WHERE created_at > DATE_SUB(NOW(), INTERVAL 30 DAY)")['s'] ?? 0);
-            $snapshot['wallet_credits_30d'] = (float) ($this->db->fetchOne("SELECT COALESCE(SUM(amount),0) as s FROM wallet_transactions WHERE created_at > DATE_SUB(NOW(), INTERVAL 30 DAY)")['s'] ?? 0);
+            $snapshot['payments_30d'] = (int) $this->db->fetchColumn("SELECT COUNT(*) FROM payments WHERE created_at > DATE_SUB(NOW(), INTERVAL 30 DAY)");
+            $snapshot['collected_30d'] = (float) $this->db->fetchColumn("SELECT COALESCE(SUM(amount),0) FROM payments WHERE created_at > DATE_SUB(NOW(), INTERVAL 30 DAY)");
+            $snapshot['wallet_credits_30d'] = (float) $this->db->fetchColumn("SELECT COALESCE(SUM(amount),0) FROM wallet_transactions WHERE created_at > DATE_SUB(NOW(), INTERVAL 30 DAY)");
         } elseif ($role === 'cto_analyst') {
-            $snapshot['tables'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()") ?: 0);
-            $snapshot['ai_employees'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM ai_employees WHERE 1=1" . $this->tenantWhere()[0], $this->tenantWhere()[1]) ?: 0);
-            [$taskTenantSql, $taskTenantParams] = $this->tenantWhere();
-            $snapshot['pending_tasks'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM ai_employee_tasks WHERE status = 'pending'{$taskTenantSql}", $taskTenantParams) ?: 0);
+            $snapshot['tables'] = (int) $this->db->fetchColumn("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()");
+            [$reportTenantSql, $reportTenantParams] = $this->tenantWhere();
+            $snapshot['ai_employees'] = (int) $this->db->fetchColumn("SELECT COUNT(*) FROM ai_employees WHERE 1=1{$reportTenantSql}", $reportTenantParams);
+            $snapshot['pending_tasks'] = (int) $this->db->fetchColumn("SELECT COUNT(*) FROM ai_employee_tasks WHERE status = 'pending'{$reportTenantSql}", $reportTenantParams);
         } elseif ($role === 'coo_analyst') {
-            $snapshot['stale_leads_30d'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM leads WHERE deleted_at IS NULL AND updated_at < DATE_SUB(NOW(), INTERVAL 30 DAY) AND status NOT IN ('closed_won','closed_lost')") ?: 0);
-            $snapshot['available_plots'] = (int) ($this->db->fetchOne("SELECT COUNT(*) as n FROM plots WHERE status = 'available'") ?: 0);
+            $snapshot['stale_leads_30d'] = (int) $this->db->fetchColumn("SELECT COUNT(*) FROM leads WHERE deleted_at IS NULL AND updated_at < DATE_SUB(NOW(), INTERVAL 30 DAY) AND status NOT IN ('closed_won','closed_lost')");
+            $snapshot['available_plots'] = (int) $this->db->fetchColumn("SELECT COUNT(*) FROM plots WHERE status = 'available'");
         }
         return ['report' => $type, 'snapshot' => $snapshot];
     }

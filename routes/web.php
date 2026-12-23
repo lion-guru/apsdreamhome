@@ -4665,6 +4665,11 @@ $router->post('/admin/listing-settings', 'App\\Http\\Controllers\\Admin\\Listing
 $router->post('/admin/listing-settings/package', 'App\\Http\\Controllers\\Admin\\ListingSettingsController@updatePackage');
 $router->get('/admin/listing-settings/inquiries', 'App\\Http\\Controllers\\Admin\\ListingSettingsController@inquiries');
 
+// Wallet activation packages (ID activation / paid tiers) - admin desk
+$router->get('/admin/activation-packages', 'Admin\\ActivationPackageController@index');
+$router->post('/admin/activation-packages/save', 'Admin\\ActivationPackageController@save');
+$router->post('/admin/activation-packages/toggle', 'Admin\\ActivationPackageController@toggle');
+
 // Jobs & Applicants
 $router->get('/admin/jobs', 'App\\Http\\Controllers\\Admin\\CareerController@index');
 $router->get('/admin/applicants', 'App\\Http\\Controllers\\Admin\\CareerController@applicants');
@@ -7500,6 +7505,7 @@ $router->get('/agent/tds', 'App\\Http\\Controllers\\Agent\\AgentTdsController@in
 $router->get('/admin/ai-employee', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@index');
 $router->post('/admin/ai-employee/{id}/status', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@setStatus');
 $router->post('/admin/ai-employee/{id}/run', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@runNow');
+$router->post('/admin/ai-employee/{id}/run-report', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@runReport');
 $router->post('/admin/ai-employee/{id}/task-types', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@updateTaskTypes');
 $router->post('/admin/ai-employee/enqueue-lead', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@enqueueLead');
 $router->post('/admin/ai-employee/task/{id}/approve', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@approveTask');

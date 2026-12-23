@@ -135,8 +135,36 @@ class AIEmployeeController extends AdminController
         exit;
     }
 
-    public function updateTaskTypes($id)
+    /**
+     * Queue a snapshot report for a C-suite analyst seat (read-only counts).
+     * Reports have no producer otherwise, so the seat would never run.
+     */
+    public function runReport($id)
     {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $emp = $this->service->getEmployee((int) $id);
+        $roleTypeMap = [
+            'ceo_analyst' => 'ceo_report',
+            'cto_analyst' => 'cto_report',
+            'cfo_analyst' => 'cfo_report',
+            'coo_analyst' => 'coo_report',
+        ];
+        $type = $emp ? ($roleTypeMap[$emp['role'] ?? ''] ?? '') : '';
+        if (!$emp || $type === '') {
+            $this->setFlash('error', 'This seat has no report task type.');
+        } else {
+            $taskId = $this->service->enqueue((int) $id, $type, null, [], false);
+            $this->setFlash($taskId > 0 ? 'success' : 'error', $taskId > 0
+                ? 'Report task queued - press Run next or wait for the worker'
+                : 'Could not queue the report task');
+        }
+        header('Location: ' . (defined('BASE_URL') ? rtrim(BASE_URL, '/') : '') . '/admin/ai-employee');
+        exit;
+    }
+
+    public function updateTaskTypes($id)    {
         $this->requireAdmin();
         $this->validateCsrfOrFail();
         $types = $_POST['task_types'] ?? [];
