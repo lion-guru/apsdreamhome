@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/crm_models.dart';
 import '../../../data/services/crm_service.dart';
@@ -130,8 +131,8 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
       await _loadData();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Task marked as complete'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).crmTaskMarkedComplete),
             backgroundColor: AppTheme.successColor,
           ),
         );
@@ -141,6 +142,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (_isLoading) {
       return _buildShimmerSkeleton();
     }
@@ -156,7 +158,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
             ElevatedButton.icon(
               onPressed: _loadData,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(l10n.retry),
             ),
           ],
         ),
@@ -184,6 +186,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
   // ─── Header ───────────────────────────────────────────────────────
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       child: Row(
@@ -200,22 +203,23 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
             child: const Icon(Icons.people_alt, color: Colors.white, size: 20),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Employee CRM',
+                Text(l10n.crmTitle,
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.bold)),
+                Text(l10n.crmSubtitle,
                     style:
-                        TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                Text('Your assigned leads & tasks',
-                    style: TextStyle(fontSize: 12, color: Colors.grey)),
+                        const TextStyle(fontSize: 12, color: Colors.grey)),
               ],
             ),
           ),
           IconButton(
             onPressed: _loadData,
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
           ),
         ],
       ),
@@ -225,6 +229,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
   // ─── Stat Cards ───────────────────────────────────────────────────
 
   Widget _buildStatCards() {
+    final l10n = AppLocalizations.of(context);
     final int inProgressCount = _stats.contactedLeads + _stats.qualifiedLeads;
     final int completedToday = _tasks
         .where((t) =>
@@ -235,12 +240,12 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
         .length;
 
     final cards = [
-      _StatCardData(
-          'Total Assigned', _stats.totalLeads.toString(), Icons.assignment, AppTheme.primaryColor),
-      _StatCardData(
-          'In Progress', inProgressCount.toString(), Icons.autorenew, Colors.orange),
-      _StatCardData(
-          'Completed Today', completedToday.toString(), Icons.check_circle, AppTheme.successColor),
+      _StatCardData(l10n.crmTotalAssigned, _stats.totalLeads.toString(),
+          Icons.assignment, AppTheme.primaryColor),
+      _StatCardData(l10n.statInProgress, inProgressCount.toString(),
+          Icons.autorenew, Colors.orange),
+      _StatCardData(l10n.crmCompletedToday, completedToday.toString(),
+          Icons.check_circle, AppTheme.successColor),
     ];
 
     return SizedBox(
@@ -295,6 +300,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
   // ─── Tab Bar ──────────────────────────────────────────────────────
 
   Widget _buildTabBar() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
@@ -314,8 +320,10 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
         unselectedLabelStyle: const TextStyle(fontSize: 13),
         dividerColor: Colors.transparent,
         tabs: [
-          Tab(text: 'Leads (${_leadsList.length})'),
-          Tab(text: 'Tasks (${_tasks.where((t) => t.status != 'completed').length})'),
+          Tab(text: l10n.crmLeadsTab(_leadsList.length)),
+          Tab(
+              text: l10n.crmTasksTab(
+                  _tasks.where((t) => t.status != 'completed').length)),
         ],
       ),
     );
@@ -324,6 +332,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
   // ─── Leads Tab ────────────────────────────────────────────────────
 
   Widget _buildLeadsTab() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         // Search + status filter
@@ -334,7 +343,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
               // Search field
               TextField(
                 decoration: InputDecoration(
-                  hintText: 'Search leads...',
+                  hintText: l10n.crmSearchLeadsHint,
                   hintStyle: TextStyle(color: Colors.grey.shade400),
                   prefixIcon:
                       const Icon(Icons.search, size: 20, color: Colors.grey),
@@ -371,11 +380,11 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: [
-                    _buildFilterChip('All', 'all'),
-                    _buildFilterChip('New', 'new'),
-                    _buildFilterChip('In Progress', 'in_progress'),
-                    _buildFilterChip('Follow-up', 'follow_up'),
-                    _buildFilterChip('Completed', 'completed'),
+                    _buildFilterChip(l10n.filterAll, 'all'),
+                    _buildFilterChip(l10n.assocLeadNew, 'new'),
+                    _buildFilterChip(l10n.statusInProgress, 'in_progress'),
+                    _buildFilterChip(l10n.agentCrmFollowUpAction, 'follow_up'),
+                    _buildFilterChip(l10n.statusCompleted, 'completed'),
                   ],
                 ),
               ),
@@ -451,6 +460,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
   }
 
   Widget _buildEmptyLeadsState() {
+    final l10n = AppLocalizations.of(context);
     return RefreshIndicator(
       onRefresh: () async {
         _currentPage = 1;
@@ -470,14 +480,14 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
                 size: 40, color: AppTheme.primaryColor.withValues(alpha: 0.4)),
           ),
           const SizedBox(height: 16),
-          const Center(
-            child: Text('No leads assigned',
-                style: TextStyle(color: Colors.grey, fontSize: 15)),
+          Center(
+            child: Text(l10n.noLeadsAssigned,
+                style: const TextStyle(color: Colors.grey, fontSize: 15)),
           ),
           const SizedBox(height: 8),
-          const Center(
-            child: Text('Leads assigned to you will appear here',
-                style: TextStyle(color: Colors.grey, fontSize: 12)),
+          Center(
+            child: Text(l10n.crmLeadsWillAppear,
+                style: const TextStyle(color: Colors.grey, fontSize: 12)),
           ),
         ],
       ),
@@ -650,7 +660,8 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
                                 : Colors.amber),
                     const SizedBox(width: 4),
                     Text(
-                      'Follow-up: ${_formatDate(lead.nextFollowupDate!)}',
+                      AppLocalizations.of(context)
+                          .crmFollowupDate(_formatDate(lead.nextFollowupDate!)),
                       style: TextStyle(
                         fontSize: 11,
                         color:
@@ -715,6 +726,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
   // ─── Tasks Tab ────────────────────────────────────────────────────
 
   Widget _buildTasksTab() {
+    final l10n = AppLocalizations.of(context);
     if (_tasks.isEmpty) {
       return RefreshIndicator(
         onRefresh: _loadData,
@@ -733,14 +745,14 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
                   color: AppTheme.primaryColor.withValues(alpha: 0.4)),
             ),
             const SizedBox(height: 16),
-            const Center(
-              child: Text('No tasks assigned',
-                  style: TextStyle(color: Colors.grey, fontSize: 15)),
+            Center(
+              child: Text(l10n.employeeTasksNoTasksAssigned,
+                  style: const TextStyle(color: Colors.grey, fontSize: 15)),
             ),
             const SizedBox(height: 8),
-            const Center(
-              child: Text('Create follow-ups from lead details',
-                  style: TextStyle(color: Colors.grey, fontSize: 12)),
+            Center(
+              child: Text(l10n.crmCreateFollowupsHint,
+                  style: const TextStyle(color: Colors.grey, fontSize: 12)),
             ),
           ],
         ),
@@ -771,20 +783,20 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
         children: [
           if (overdueTasks.isNotEmpty) ...[
             _buildTaskGroupHeader(
-                'Overdue', overdueTasks.length, Colors.red, Icons.warning),
+                l10n.overdueShort, overdueTasks.length, Colors.red, Icons.warning),
             const SizedBox(height: 8),
             ...overdueTasks.map((t) => _buildTaskCard(t)),
             const SizedBox(height: 16),
           ],
           if (todayTasks.isNotEmpty) ...[
             _buildTaskGroupHeader(
-                'Today', todayTasks.length, Colors.amber, Icons.today),
+                l10n.todayLabel, todayTasks.length, Colors.amber, Icons.today),
             const SizedBox(height: 8),
             ...todayTasks.map((t) => _buildTaskCard(t)),
             const SizedBox(height: 16),
           ],
           if (upcomingTasks.isNotEmpty) ...[
-            _buildTaskGroupHeader('Upcoming', upcomingTasks.length,
+            _buildTaskGroupHeader(l10n.assocEmiUpcoming, upcomingTasks.length,
                 Colors.blue, Icons.upcoming),
             const SizedBox(height: 8),
             ...upcomingTasks.map((t) => _buildTaskCard(t)),
@@ -792,11 +804,11 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
           if (overdueTasks.isEmpty &&
               todayTasks.isEmpty &&
               upcomingTasks.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(top: 40),
+            Padding(
+              padding: const EdgeInsets.only(top: 40),
               child: Center(
-                child: Text('All tasks completed!',
-                    style: TextStyle(color: Colors.grey, fontSize: 15)),
+                child: Text(l10n.crmTasksAllDone,
+                    style: const TextStyle(color: Colors.grey, fontSize: 15)),
               ),
             ),
         ],
@@ -855,12 +867,12 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
           color: AppTheme.successColor,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Row(
+        child: Row(
           children: [
-            Icon(Icons.check_circle, color: Colors.white),
-            SizedBox(width: 8),
-            Text('Mark Complete',
-                style: TextStyle(
+            const Icon(Icons.check_circle, color: Colors.white),
+            const SizedBox(width: 8),
+            Text(AppLocalizations.of(context).crmMarkComplete,
+                style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600)),
           ],
@@ -949,7 +961,9 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
                                 : task.priority == 'medium'
                                     ? Colors.amber
                                     : Colors.green),
-                        if (isOverdue) _tag('OVERDUE', Colors.red),
+                        if (isOverdue)
+                          _tag(AppLocalizations.of(context).crmOverdueTag,
+                              Colors.red),
                       ],
                     ),
                     if (task.dueDate != null) ...[
@@ -1129,6 +1143,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
   }
 
   void _showAddNoteSheet(CRMLead lead) {
+    final l10n = AppLocalizations.of(context);
     final bodyCtrl = TextEditingController();
     final subjectCtrl = TextEditingController();
 
@@ -1146,24 +1161,26 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Add Note',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                Text(l10n.crmAddNote,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
-                Text('Lead: ${lead.name}',
+                Text(l10n.leadLine(lead.name),
                     style: TextStyle(
                         fontSize: 13, color: Colors.grey.shade500)),
                 const SizedBox(height: 16),
                 TextField(
                   controller: subjectCtrl,
-                  decoration: const InputDecoration(
-                      labelText: 'Subject', border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                      labelText: l10n.subjectLabel,
+                      border: const OutlineInputBorder()),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: bodyCtrl,
-                  decoration: const InputDecoration(
-                      labelText: 'Notes', border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                      labelText: l10n.notesLabel,
+                      border: const OutlineInputBorder()),
                   maxLines: 3,
                 ),
                 const SizedBox(height: 16),
@@ -1173,8 +1190,8 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
                     onPressed: () async {
                       if (bodyCtrl.text.isEmpty && subjectCtrl.text.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('Please enter a note')),
+                          SnackBar(
+                              content: Text(l10n.crmPleaseEnterNote)),
                         );
                         return;
                       }
@@ -1192,8 +1209,8 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
                       _loadData();
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Note added'),
+                          SnackBar(
+                            content: Text(l10n.crmNoteAdded),
                             backgroundColor: AppTheme.successColor,
                           ),
                         );
@@ -1201,7 +1218,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
                     },
                     style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryColor),
-                    child: const Text('Save Note'),
+                    child: Text(l10n.crmSaveNote),
                   ),
                 ),
               ],
@@ -1213,6 +1230,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
   }
 
   void _showTaskDetail(CRMTask task) {
+    final l10n = AppLocalizations.of(context);
     final notesCtrl = TextEditingController();
 
     showModalBottomSheet(
@@ -1247,16 +1265,16 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
                 const SizedBox(height: 12),
 
                 // Task info
-                _taskInfoRow(Icons.category, 'Type', task.taskType),
-                _taskInfoRow(Icons.flag, 'Priority', task.priority),
+                _taskInfoRow(Icons.category, l10n.crmTypeLabel, task.taskType),
+                _taskInfoRow(Icons.flag, l10n.priorityLabel, task.priority),
                 if (task.dueDate != null)
-                  _taskInfoRow(Icons.schedule, 'Due',
+                  _taskInfoRow(Icons.schedule, l10n.crmDueLabel,
                       '${_formatDate(task.dueDate!)}${task.dueTime != null ? ' ${task.dueTime}' : ''}'),
                 if (task.description != null && task.description!.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: _taskInfoRow(
-                        Icons.description, 'Details', task.description!),
+                    child: _taskInfoRow(Icons.description,
+                        l10n.agentVisitDetails, task.description!),
                   ),
 
                 const SizedBox(height: 16),
@@ -1265,15 +1283,15 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
                 if (task.status != 'completed') ...[
                   const Divider(),
                   const SizedBox(height: 8),
-                  const Text('Completion Notes',
-                      style:
-                          TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                  Text(l10n.crmCompletionNotes,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w600, fontSize: 14)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: notesCtrl,
-                    decoration: const InputDecoration(
-                        hintText: 'Add notes (optional)',
-                        border: OutlineInputBorder()),
+                    decoration: InputDecoration(
+                        hintText: l10n.crmAddNotesOptional,
+                        border: const OutlineInputBorder()),
                     maxLines: 2,
                   ),
                   const SizedBox(height: 12),
@@ -1285,7 +1303,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
                         if (ctx.mounted) Navigator.pop(ctx);
                       },
                       icon: const Icon(Icons.check_circle, size: 18),
-                      label: const Text('Mark as Complete'),
+                      label: Text(l10n.crmMarkAsComplete),
                       style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.successColor),
                     ),
@@ -1297,13 +1315,13 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
                       color: AppTheme.successColor.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
-                        Icon(Icons.check_circle,
+                        const Icon(Icons.check_circle,
                             color: AppTheme.successColor, size: 20),
-                        SizedBox(width: 8),
-                        Text('Task completed',
-                            style: TextStyle(
+                        const SizedBox(width: 8),
+                        Text(l10n.crmTaskCompleted,
+                            style: const TextStyle(
                                 color: AppTheme.successColor,
                                 fontWeight: FontWeight.w600)),
                       ],
@@ -1363,9 +1381,9 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
     final diff = DateTime(dt.year, dt.month, dt.day)
         .difference(DateTime(now.year, now.month, now.day))
         .inDays;
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Tomorrow';
-    if (diff == -1) return 'Yesterday';
+    if (diff == 0) return AppLocalizations.current.todayLabel;
+    if (diff == 1) return AppLocalizations.current.crmTomorrow;
+    if (diff == -1) return AppLocalizations.current.yesterday;
     return DateFormat('dd MMM').format(dt);
   }
 }
@@ -1412,6 +1430,7 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final lead = widget.lead;
     return Container(
       padding: const EdgeInsets.all(20),
@@ -1503,17 +1522,17 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _actionBtn(Icons.call, 'Call', Colors.green, () {
+              _actionBtn(Icons.call, l10n.callLabel, Colors.green, () {
                 if (lead.phone != null) {
                   launchUrl(Uri(scheme: 'tel', path: lead.phone));
                 }
               }),
-              _actionBtn(Icons.sms, 'SMS', Colors.blue, () {
+              _actionBtn(Icons.sms, l10n.crmSmsAction, Colors.blue, () {
                 if (lead.phone != null) {
                   launchUrl(Uri(scheme: 'sms', path: lead.phone));
                 }
               }),
-              _actionBtn(Icons.chat, 'WhatsApp', Colors.teal, () {
+              _actionBtn(Icons.chat, l10n.whatsappLabel, Colors.teal, () {
                 if (lead.phone != null) {
                   final cleanPhone =
                       lead.phone!.replaceAll(RegExp(r'[^0-9]'), '');
@@ -1523,7 +1542,7 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
                   launchUrl(Uri.parse('https://wa.me/$phone'));
                 }
               }),
-              _actionBtn(Icons.note_add, 'Note', Colors.orange, () {
+              _actionBtn(Icons.note_add, l10n.crmNoteAction, Colors.orange, () {
                 Navigator.pop(context);
                 _showAddNoteFromDetail(lead);
               }),
@@ -1533,10 +1552,11 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
           const SizedBox(height: 16),
 
           // Interactions timeline
-          const Align(
+          Align(
             alignment: Alignment.centerLeft,
-            child: Text('Timeline',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+            child: Text(l10n.agentCrmTimeline,
+                style: const TextStyle(
+                    fontWeight: FontWeight.bold, fontSize: 14)),
           ),
           const SizedBox(height: 8),
 
@@ -1544,9 +1564,9 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
             child: _loadingInteractions
                 ? const Center(child: CircularProgressIndicator())
                 : _interactions.isEmpty
-                    ? const Center(
-                        child: Text('No interactions yet',
-                            style: TextStyle(color: Colors.grey)))
+                    ? Center(
+                        child: Text(l10n.crmNoInteractions,
+                            style: const TextStyle(color: Colors.grey)))
                     : ListView.separated(
                         itemCount: _interactions.length,
                         separatorBuilder: (_, _) =>
@@ -1561,6 +1581,7 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
   }
 
   void _showAddNoteFromDetail(CRMLead lead) {
+    final l10n = AppLocalizations.of(context);
     final bodyCtrl = TextEditingController();
     final subjectCtrl = TextEditingController();
 
@@ -1578,20 +1599,22 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Add Note',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                Text(l10n.crmAddNote,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 16),
                 TextField(
                   controller: subjectCtrl,
-                  decoration: const InputDecoration(
-                      labelText: 'Subject', border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                      labelText: l10n.subjectLabel,
+                      border: const OutlineInputBorder()),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: bodyCtrl,
-                  decoration: const InputDecoration(
-                      labelText: 'Notes', border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                      labelText: l10n.notesLabel,
+                      border: const OutlineInputBorder()),
                   maxLines: 3,
                 ),
                 const SizedBox(height: 16),
@@ -1614,8 +1637,8 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
                       _loadInteractions();
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Note added'),
+                          SnackBar(
+                            content: Text(l10n.crmNoteAdded),
                             backgroundColor: AppTheme.successColor,
                           ),
                         );
@@ -1623,7 +1646,7 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
                     },
                     style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryColor),
-                    child: const Text('Save'),
+                    child: Text(l10n.saveAction),
                   ),
                 ),
               ],
@@ -1753,10 +1776,11 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
   String _formatTime(DateTime dt) {
     final now = DateTime.now();
     final diff = now.difference(dt);
-    if (diff.inMinutes < 1) return 'Now';
-    if (diff.inHours < 1) return '${diff.inMinutes}m ago';
-    if (diff.inDays < 1) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
+    final l10n = AppLocalizations.current;
+    if (diff.inMinutes < 1) return l10n.agentCrmNow;
+    if (diff.inHours < 1) return l10n.crmMinutesAgo(diff.inMinutes);
+    if (diff.inDays < 1) return l10n.crmHoursAgo(diff.inHours);
+    return l10n.crmDaysAgo(diff.inDays);
   }
 
   String _statusLabel(String? status) =>

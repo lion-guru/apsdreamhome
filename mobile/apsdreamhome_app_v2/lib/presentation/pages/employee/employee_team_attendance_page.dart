@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -55,8 +56,7 @@ class _EmployeeTeamAttendancePageState
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error =
-              'Could not load team attendance. This view is available to HR and manager roles.';
+          _error = AppLocalizations.current.teamAttLoadError;
           _loading = false;
         });
       }
@@ -106,6 +106,7 @@ class _EmployeeTeamAttendancePageState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final present =
         _rows.where((r) => (r['check_in_at']?.toString() ?? '').isNotEmpty).length;
     return Column(
@@ -116,7 +117,7 @@ class _EmployeeTeamAttendancePageState
             children: [
               IconButton(
                 onPressed: () => _shiftDay(-1),
-                tooltip: 'Previous day',
+                tooltip: l10n.teamAttPreviousDay,
                 icon: const Icon(Icons.chevron_left,
                     color: AppTheme.primaryColor),
               ),
@@ -153,7 +154,7 @@ class _EmployeeTeamAttendancePageState
               IconButton(
                 onPressed:
                     _date.isBefore(DateTime.now()) ? () => _shiftDay(1) : null,
-                tooltip: 'Next day',
+                tooltip: l10n.teamAttNextDay,
                 icon: const Icon(Icons.chevron_right,
                     color: AppTheme.primaryColor),
               ),
@@ -165,12 +166,12 @@ class _EmployeeTeamAttendancePageState
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Row(
               children: [
-                _summaryChip('Present', present, AppTheme.successColor),
+                _summaryChip(l10n.teamAttPresent, present, AppTheme.successColor),
                 const SizedBox(width: 8),
                 _summaryChip(
-                    'Absent', _rows.length - present, const Color(0xFF9E9E9E)),
+                    l10n.teamAttAbsent, _rows.length - present, const Color(0xFF9E9E9E)),
                 const SizedBox(width: 8),
-                _summaryChip('Total', _rows.length, AppTheme.primaryColor),
+                _summaryChip(l10n.statTotal, _rows.length, AppTheme.primaryColor),
               ],
             ),
           ),
@@ -194,18 +195,18 @@ class _EmployeeTeamAttendancePageState
                             const SizedBox(height: 12),
                             ElevatedButton(
                                 onPressed: _load,
-                                child: const Text('Retry')),
+                                child: Text(l10n.retry)),
                           ],
                         ),
                       ),
                     )
                   : _rows.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Padding(
-                            padding: EdgeInsets.all(24),
+                            padding: const EdgeInsets.all(24),
                             child: Text(
-                              'No team members found.',
-                              style: TextStyle(
+                              l10n.teamAttNoMembers,
+                              style: const TextStyle(
                                   color: AppTheme.textSecondaryLight),
                             ),
                           ),
@@ -220,7 +221,8 @@ class _EmployeeTeamAttendancePageState
                             itemBuilder: (context, index) {
                               final r = _rows[index];
                               final name =
-                                  (r['employee_name'] ?? 'Employee').toString();
+                                  (r['employee_name'] ?? l10n.employeeLabel)
+                                      .toString();
                               final inAt = r['check_in_at']?.toString() ?? '';
                               final presentRow = inAt.isNotEmpty;
                               final status = r['status']?.toString() ?? '';
@@ -283,8 +285,11 @@ class _EmployeeTeamAttendancePageState
                                           const SizedBox(height: 2),
                                           Text(
                                             presentRow
-                                                ? 'In ${_time(inAt)} · Out ${_time(r['check_out_at']?.toString())}'
-                                                : 'Not checked in',
+                                                ? l10n.teamAttInOut(
+                                                    _time(inAt),
+                                                    _time(r['check_out_at']
+                                                        ?.toString()))
+                                                : l10n.teamAttNotCheckedIn,
                                             style: TextStyle(
                                               fontSize: 12,
                                               color: presentRow

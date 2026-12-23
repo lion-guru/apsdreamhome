@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Provider for telecaller dashboard data
 final telecallerDashboardProvider = FutureProvider<Map<String, dynamic>>((
@@ -60,25 +61,26 @@ class _TelecallerDashboardPageState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final dashboardAsync = ref.watch(telecallerDashboardProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Telecaller Dashboard'),
+        title: Text(l10n.teleDashboardTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.phone_in_talk),
-            tooltip: 'Auto-Dialer',
+            tooltip: l10n.teleAutoDialer,
             onPressed: () => context.push('/auto-dialer'),
           ),
           IconButton(
             icon: const Icon(Icons.notifications),
-            tooltip: 'Notifications',
+            tooltip: l10n.notifications,
             onPressed: () => context.push('/notifications'),
           ),
           IconButton(
             icon: const Icon(Icons.person),
-            tooltip: 'Profile',
+            tooltip: l10n.navProfile,
             onPressed: () => context.push('/profile'),
           ),
         ],
@@ -92,26 +94,26 @@ class _TelecallerDashboardPageState
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) =>
             setState(() => _selectedIndex = index),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: l10n.navHome,
           ),
           NavigationDestination(
-            icon: Icon(Icons.people_outlined),
-            selectedIcon: Icon(Icons.people),
-            label: 'My Leads',
+            icon: const Icon(Icons.people_outlined),
+            selectedIcon: const Icon(Icons.people),
+            label: l10n.assocLeadTitle,
           ),
           NavigationDestination(
-            icon: Icon(Icons.assessment_outlined),
-            selectedIcon: Icon(Icons.assessment),
-            label: 'Report',
+            icon: const Icon(Icons.assessment_outlined),
+            selectedIcon: const Icon(Icons.assessment),
+            label: l10n.teleNavReport,
           ),
           NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: Icon(Icons.account_balance_wallet),
-            label: 'Earnings',
+            icon: const Icon(Icons.account_balance_wallet_outlined),
+            selectedIcon: const Icon(Icons.account_balance_wallet),
+            label: l10n.agentDashEarnings,
           ),
         ],
       ),
@@ -145,6 +147,7 @@ class _TelecallerDashboardPageState
     Map<String, dynamic> stats,
     List<Map<String, dynamic>> leads,
   ) {
+    final l10n = AppLocalizations.of(context);
     final completedCalls = int.tryParse('${stats['completed_calls'] ?? ''}') ?? 0;
     final targetCalls = int.tryParse('${stats['target_calls'] ?? ''}') ?? 50;
     final connected = int.tryParse('${stats['connected'] ?? ''}') ?? 0;
@@ -171,27 +174,28 @@ class _TelecallerDashboardPageState
             Card(
               child: InkWell(
                 onTap: () => context.push('/telecaller/site-visits'),
-                child: const Padding(
-                  padding: EdgeInsets.all(16),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      Icon(Icons.location_on_outlined, color: Colors.teal),
-                      SizedBox(width: 12),
+                      const Icon(Icons.location_on_outlined,
+                          color: Colors.teal),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Site Visits Assigned to Me',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w700, fontSize: 15)),
-                            Text(
-                                'Aapko assign ki gayi visits dekhein, pin bhejein, outcome bharein',
-                                style:
-                                    TextStyle(fontSize: 12, color: Colors.grey)),
+                            Text(l10n.teleSiteVisitsTitle,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15)),
+                            Text(l10n.teleSiteVisitsSubtitle,
+                                style: const TextStyle(
+                                    fontSize: 12, color: Colors.grey)),
                           ],
                         ),
                       ),
-                      Icon(Icons.chevron_right),
+                      const Icon(Icons.chevron_right),
                     ],
                   ),
                 ),
@@ -210,6 +214,7 @@ class _TelecallerDashboardPageState
   }
 
   Widget _buildWelcomeCard() {
+    final l10n = AppLocalizations.of(context);
     return Card(
       color: Theme.of(context).colorScheme.primaryContainer,
       child: Padding(
@@ -222,13 +227,15 @@ class _TelecallerDashboardPageState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Welcome Back!',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                  Text(
+                    l10n.teleWelcomeBack,
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w500),
                   ),
-                  const Text(
-                    'Telecaller',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  Text(
+                    l10n.teleRoleLabel,
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   Text(
                     DateFormat('EEEE, d MMMM').format(DateTime.now()),
@@ -244,6 +251,7 @@ class _TelecallerDashboardPageState
   }
 
   Widget _buildProgressCard(int completed, int target) {
+    final l10n = AppLocalizations.of(context);
     final progress = target > 0 ? completed / target : 0.0;
 
     return Card(
@@ -255,9 +263,10 @@ class _TelecallerDashboardPageState
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  "Today's Progress",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  l10n.teleTodaysProgress,
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 Text(
                   '${(progress * 100).toInt()}%',
@@ -280,7 +289,7 @@ class _TelecallerDashboardPageState
             ),
             const SizedBox(height: 8),
             Text(
-              '$completed / $target calls completed',
+              l10n.teleCallsCompleted(completed, target),
               style: TextStyle(color: Colors.grey[600]),
             ),
           ],
@@ -290,23 +299,25 @@ class _TelecallerDashboardPageState
   }
 
   Widget _buildQuickStats(int connected, int validLeads) {
+    final l10n = AppLocalizations.of(context);
     return Row(
       children: [
         _buildStatCard(
-          'Connected',
+          l10n.teleConnected,
           '$connected',
           Icons.phone_in_talk,
           Colors.green,
         ),
         const SizedBox(width: 8),
         _buildStatCard(
-          'Valid Leads',
+          l10n.teleValidLeads,
           '$validLeads',
           Icons.verified_user,
           Colors.orange,
         ),
         const SizedBox(width: 8),
-        _buildStatCard('Bookings', '0', Icons.book_online, Colors.purple),
+        _buildStatCard(
+            l10n.statBookings, '0', Icons.book_online, Colors.purple),
       ],
     );
   }
@@ -344,28 +355,30 @@ class _TelecallerDashboardPageState
   }
 
   Widget _buildPriorityLeadsSection(List<Map<String, dynamic>> leads) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Priority Leads',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.telePriorityLeads,
+              style: const TextStyle(
+                  fontSize: 18, fontWeight: FontWeight.bold),
             ),
             TextButton(
               onPressed: () => setState(() => _selectedIndex = 1),
-              child: const Text('View All'),
+              child: Text(l10n.viewAll),
             ),
           ],
         ),
         const SizedBox(height: 8),
         if (leads.isEmpty)
-          const Card(
+          Card(
             child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('No priority leads assigned'),
+              padding: const EdgeInsets.all(16),
+              child: Text(l10n.teleNoPriorityLeads),
             ),
           )
         else
@@ -375,17 +388,18 @@ class _TelecallerDashboardPageState
   }
 
   Widget _buildPoolSection() {
+    final l10n = AppLocalizations.of(context);
     final poolAsync = ref.watch(telecallerPoolProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Claimable Pool',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        Text(
+          l10n.teleClaimablePool,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 4),
         Text(
-          'Unassigned leads — claim one to start calling it',
+          l10n.telePoolHint,
           style: TextStyle(color: Colors.grey[600], fontSize: 13),
         ),
         const SizedBox(height: 8),
@@ -397,7 +411,7 @@ class _TelecallerDashboardPageState
           error: (e, _) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
-              'Pool unavailable right now — pull to refresh.',
+              l10n.telePoolUnavailable,
               style: TextStyle(color: Colors.grey[600]),
             ),
           ),
@@ -405,7 +419,7 @@ class _TelecallerDashboardPageState
               ? Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(
-                    'No unassigned leads right now',
+                    l10n.teleNoUnassignedLeads,
                     style: TextStyle(color: Colors.grey[600]),
                   ),
                 )
@@ -418,6 +432,7 @@ class _TelecallerDashboardPageState
   }
 
   Widget _buildPoolCard(Map<String, dynamic> lead) {
+    final l10n = AppLocalizations.of(context);
     final id = lead['id']?.toString() ?? '';
     final busy = _actionLeadId == id;
     return Card(
@@ -426,7 +441,7 @@ class _TelecallerDashboardPageState
         leading: const CircleAvatar(
           child: Icon(Icons.person_add_alt_outlined, size: 18),
         ),
-        title: Text((lead['name'] ?? 'Unknown').toString()),
+        title: Text((lead['name'] ?? l10n.unknownLabel).toString()),
         subtitle: Text(
           [
             (lead['phone'] ?? '').toString(),
@@ -443,13 +458,14 @@ class _TelecallerDashboardPageState
                   height: 16,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('Claim'),
+              : Text(l10n.teleClaimAction),
         ),
       ),
     );
   }
 
   Future<void> _claimLead(Map<String, dynamic> lead) async {
+    final l10n = AppLocalizations.current;
     final id = lead['id']?.toString() ?? '';
     if (id.isEmpty || _actionLeadId != null) return;
     setState(() => _actionLeadId = id);
@@ -464,8 +480,8 @@ class _TelecallerDashboardPageState
         SnackBar(
           content: Text(
             ok
-                ? (res['message']?.toString() ?? 'Lead claimed')
-                : (res['error']?.toString() ?? 'Claim failed'),
+                ? (res['message']?.toString() ?? l10n.teleLeadClaimed)
+                : (res['error']?.toString() ?? l10n.teleClaimFailed),
           ),
           backgroundColor: ok ? Colors.green : Colors.red,
         ),
@@ -475,7 +491,9 @@ class _TelecallerDashboardPageState
       ref.invalidate(telecallerPoolProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Claim failed: $e'), backgroundColor: Colors.red),
+        SnackBar(
+            content: Text(l10n.teleClaimFailedWith('$e')),
+            backgroundColor: Colors.red),
       );
     } finally {
       if (mounted) setState(() => _actionLeadId = null);
@@ -483,23 +501,25 @@ class _TelecallerDashboardPageState
   }
 
   Future<void> _releaseLead(Map<String, dynamic> lead) async {
+    final l10n = AppLocalizations.current;
     final id = lead['id']?.toString() ?? '';
     if (id.isEmpty || _actionLeadId != null) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Release lead?'),
+        title: Text(l10n.teleReleaseLeadTitle),
         content: Text(
-          'Release ${(lead['name'] ?? 'this lead').toString()} back to the claimable pool?',
+          l10n.teleReleaseConfirm(
+              (lead['name'] ?? l10n.teleThisLead).toString()),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Release'),
+            child: Text(l10n.teleReleaseAction),
           ),
         ],
       ),
@@ -517,8 +537,8 @@ class _TelecallerDashboardPageState
         SnackBar(
           content: Text(
             ok
-                ? (res['message']?.toString() ?? 'Lead released')
-                : (res['error']?.toString() ?? 'Release failed'),
+                ? (res['message']?.toString() ?? l10n.teleLeadReleased)
+                : (res['error']?.toString() ?? l10n.teleReleaseFailed),
           ),
           backgroundColor: ok ? Colors.green : Colors.red,
         ),
@@ -526,7 +546,9 @@ class _TelecallerDashboardPageState
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Release failed: $e'), backgroundColor: Colors.red),
+        SnackBar(
+            content: Text(l10n.teleReleaseFailedWith('$e')),
+            backgroundColor: Colors.red),
       );
     } finally {
       if (mounted) setState(() => _actionLeadId = null);
@@ -534,6 +556,7 @@ class _TelecallerDashboardPageState
   }
 
   Widget _buildLeadCard(Map<String, dynamic> lead) {
+    final l10n = AppLocalizations.of(context);
     final priority = (lead['priority'] ?? 'medium') as String;
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -542,7 +565,7 @@ class _TelecallerDashboardPageState
           backgroundColor: _getPriorityColor(priority).withValues(alpha: 0.2),
           child: Icon(Icons.person, color: _getPriorityColor(priority)),
         ),
-        title: Text((lead['name'] ?? 'Unknown') as String),
+        title: Text((lead['name'] ?? l10n.unknownLabel) as String),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -560,7 +583,7 @@ class _TelecallerDashboardPageState
           children: [
             IconButton(
               icon: const Icon(Icons.call, color: Colors.green),
-              tooltip: 'Call lead',
+              tooltip: l10n.teleCallLeadTooltip,
               onPressed: () => _makeCall(lead),
             ),
             IconButton(
@@ -568,7 +591,7 @@ class _TelecallerDashboardPageState
                 FontAwesomeIcons.whatsapp,
                 color: Colors.green,
               ),
-              tooltip: 'WhatsApp',
+              tooltip: l10n.whatsappLabel,
               onPressed: () => _openWhatsApp(lead),
             ),
             IconButton(
@@ -576,7 +599,7 @@ class _TelecallerDashboardPageState
                 Icons.assignment_return_outlined,
                 color: Colors.orange,
               ),
-              tooltip: 'Release to pool',
+              tooltip: l10n.teleReleaseToPoolTooltip,
               onPressed: _actionLeadId != null
                   ? null
                   : () => _releaseLead(lead),
@@ -589,19 +612,22 @@ class _TelecallerDashboardPageState
   }
 
   Widget _buildQuickActions() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Quick Actions',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        Text(
+          l10n.assocDashQuickActions,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
               child: _buildActionButton(
-                _isCallingSessionActive ? 'Stop Calling' : 'Start Calling',
+                _isCallingSessionActive
+                    ? l10n.teleStopCalling
+                    : l10n.teleStartCalling,
                 _isCallingSessionActive ? Icons.stop : Icons.call,
                 _isCallingSessionActive ? Colors.red : Colors.green,
                 () => _startCallingSession(),
@@ -610,7 +636,7 @@ class _TelecallerDashboardPageState
             const SizedBox(width: 8),
             Expanded(
               child: _buildActionButton(
-                'Submit Report',
+                l10n.teleSubmitReport,
                 Icons.assessment,
                 Colors.blue,
                 () => _submitDailyReport(),
@@ -642,7 +668,7 @@ class _TelecallerDashboardPageState
 
   Widget _buildLeadsTab(List<Map<String, dynamic>> leads) {
     if (leads.isEmpty) {
-      return const Center(child: Text('No leads assigned'));
+      return Center(child: Text(AppLocalizations.of(context).noLeadsAssigned));
     }
     return RefreshIndicator(
       onRefresh: () async => ref.invalidate(telecallerDashboardProvider),
@@ -666,9 +692,10 @@ class _TelecallerDashboardPageState
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            const Text(
-              'Daily Report',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            Text(
+              AppLocalizations.of(context).teleDailyReport,
+              style: const TextStyle(
+                  fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             _buildReportForm(stats, performance),
@@ -682,37 +709,38 @@ class _TelecallerDashboardPageState
     Map<String, dynamic> stats,
     Map<String, dynamic> performance,
   ) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
             _buildReportField(
-              'Total Calls Made',
+              l10n.teleTotalCallsMade,
               '${stats['completed_calls'] ?? 0}',
               Icons.phone,
             ),
             const SizedBox(height: 12),
             _buildReportField(
-              'Connected Calls',
+              l10n.teleConnectedCalls,
               '${stats['connected'] ?? 0}',
               Icons.phone_in_talk,
             ),
             const SizedBox(height: 12),
             _buildReportField(
-              'Valid Leads Generated',
+              l10n.teleValidLeadsGenerated,
               '${stats['valid_leads'] ?? 0}',
               Icons.verified_user,
             ),
             const SizedBox(height: 12),
             _buildReportField(
-              'Site Visits Scheduled',
+              l10n.teleSiteVisitsScheduled,
               '${stats['callback'] ?? 0}',
               Icons.location_on,
             ),
             const SizedBox(height: 12),
             _buildReportField(
-              'Monthly Total Calls',
+              l10n.teleMonthlyTotalCalls,
               '${performance['total_calls'] ?? 0}',
               Icons.assessment,
             ),
@@ -737,16 +765,15 @@ class _TelecallerDashboardPageState
                     if (!mounted) return;
                     if (res['success'] == true) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Report submitted successfully'),
+                        SnackBar(
+                          content: Text(l10n.teleReportSubmitted),
                           backgroundColor: Colors.green,
                         ),
                       );
                     } else {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                              'Report was not saved by the server. Please try again.'),
+                        SnackBar(
+                          content: Text(l10n.teleReportNotSaved),
                           backgroundColor: Colors.red,
                         ),
                       );
@@ -755,14 +782,14 @@ class _TelecallerDashboardPageState
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Failed to submit report: $e'),
+                          content: Text(l10n.teleReportSubmitFailed('$e')),
                           backgroundColor: Colors.red,
                         ),
                       );
                     }
                   }
                 },
-                child: const Text('Submit Report'),
+                child: Text(l10n.teleSubmitReport),
               ),
             ),
           ],
@@ -817,13 +844,15 @@ class _TelecallerDashboardPageState
   }
 
   Widget _buildEarningsSummary(double total, double pending) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       color: Colors.green.shade50,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            const Text('This Month Earnings', style: TextStyle(fontSize: 16)),
+            Text(l10n.teleThisMonthEarnings,
+                style: const TextStyle(fontSize: 16)),
             const SizedBox(height: 8),
             Text(
               '₹${total.toStringAsFixed(0)}',
@@ -837,8 +866,11 @@ class _TelecallerDashboardPageState
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _buildEarningItem('Commission', '₹${total.toStringAsFixed(0)}'),
-                _buildEarningItem('Pending', '₹${pending.toStringAsFixed(0)}'),
+                _buildEarningItem(
+                    l10n.assocDashCommissionFallback,
+                    '₹${total.toStringAsFixed(0)}'),
+                _buildEarningItem(
+                    l10n.pendingStatus, '₹${pending.toStringAsFixed(0)}'),
               ],
             ),
           ],
@@ -860,24 +892,26 @@ class _TelecallerDashboardPageState
   }
 
   Widget _buildCommissionBreakdown(Map<String, dynamic> earnings) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Earnings Summary',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.teleEarningsSummary,
+              style: const TextStyle(
+                  fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             _buildCommissionRow(
-              'Total Earned',
+              l10n.teleTotalEarned,
               '₹${earnings['total_earnings'] ?? 0}',
             ),
             const Divider(),
             _buildCommissionRow(
-              'Pending Payout',
+              l10n.telePendingPayout,
               '₹${earnings['pending_earnings'] ?? 0}',
             ),
           ],
@@ -913,10 +947,11 @@ class _TelecallerDashboardPageState
   }
 
   void _makeCall(Map<String, dynamic> lead) async {
+    final l10n = AppLocalizations.current;
     final phone = (lead['phone'] ?? '') as String;
     if (phone.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No phone number available')),
+        SnackBar(content: Text(l10n.teleNoPhone)),
       );
       return;
     }
@@ -947,7 +982,7 @@ class _TelecallerDashboardPageState
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Cannot open phone dialer')),
+          SnackBar(content: Text(l10n.teleCannotOpenDialer)),
         );
       }
     }
@@ -971,10 +1006,11 @@ class _TelecallerDashboardPageState
   }
 
   void _openWhatsApp(Map<String, dynamic> lead) async {
+    final l10n = AppLocalizations.current;
     final phone = (lead['phone'] ?? '') as String;
     if (phone.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No phone number available')),
+        SnackBar(content: Text(l10n.teleNoPhone)),
       );
       return;
     }
@@ -992,10 +1028,10 @@ class _TelecallerDashboardPageState
     // Default greeting message
     final name = (lead['name'] ?? '') as String;
     final greeting = name.isNotEmpty
-        ? 'Hello $name, this is APS Dream Home. '
-        : 'Hello, this is APS Dream Home. ';
+        ? l10n.teleWhatsAppGreeting(name)
+        : l10n.teleWhatsAppGreetingNoName;
     final message = Uri.encodeComponent(
-      '${greeting}Thank you for your interest in our properties. How can we help you today?',
+      '$greeting${l10n.teleWhatsAppInterestMessage}',
     );
 
     // Try WhatsApp first, fallback to WhatsApp Business
@@ -1019,15 +1055,14 @@ class _TelecallerDashboardPageState
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('WhatsApp not installed. Please install WhatsApp.'),
-          ),
+          SnackBar(content: Text(l10n.teleWhatsAppNotInstalled)),
         );
       }
     }
   }
 
   void _showLeadDetails(Map<String, dynamic> lead) {
+    final l10n = AppLocalizations.current;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -1043,7 +1078,7 @@ class _TelecallerDashboardPageState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  (lead['name'] ?? 'Unknown') as String,
+                  (lead['name'] ?? l10n.unknownLabel) as String,
                   style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -1054,13 +1089,16 @@ class _TelecallerDashboardPageState
                   style: const TextStyle(fontSize: 18),
                 ),
                 const SizedBox(height: 16),
-                _buildDetailRow('Source', (lead['source'] ?? 'N/A') as String),
-                _buildDetailRow('Status', (lead['status'] ?? 'N/A') as String),
                 _buildDetailRow(
-                  'Priority',
+                    l10n.agentCrmSource, (lead['source'] ?? 'N/A') as String),
+                _buildDetailRow(
+                    l10n.statusLabel, (lead['status'] ?? 'N/A') as String),
+                _buildDetailRow(
+                  l10n.priorityLabel,
                   (lead['priority'] ?? 'N/A') as String,
                 ),
-                _buildDetailRow('Notes', (lead['notes'] ?? 'N/A') as String),
+                _buildDetailRow(
+                    l10n.notesLabel, (lead['notes'] ?? 'N/A') as String),
                 const Spacer(),
                 Row(
                   children: [
@@ -1071,7 +1109,7 @@ class _TelecallerDashboardPageState
                           _makeCall(lead);
                         },
                         icon: const Icon(Icons.call),
-                        label: const Text('Call'),
+                        label: Text(l10n.callLabel),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -1095,10 +1133,8 @@ class _TelecallerDashboardPageState
                             if (res['success'] == true) {
                               Navigator.pop(context);
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Lead transfer request sent to manager',
-                                  ),
+                                SnackBar(
+                                  content: Text(l10n.teleTransferSent),
                                   backgroundColor: Colors.green,
                                 ),
                               );
@@ -1108,7 +1144,7 @@ class _TelecallerDashboardPageState
                                 SnackBar(
                                   content: Text(
                                     res['message']?.toString() ??
-                                        'Transfer failed. Please try again.',
+                                        l10n.teleTransferFailed,
                                   ),
                                   backgroundColor: Colors.red,
                                 ),
@@ -1118,14 +1154,14 @@ class _TelecallerDashboardPageState
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Transfer failed: $e'),
+                                content: Text(l10n.teleTransferFailedWith('$e')),
                                 backgroundColor: Colors.red,
                               ),
                             );
                           }
                         },
                         icon: const Icon(Icons.transfer_within_a_station),
-                        label: const Text('Transfer'),
+                        label: Text(l10n.teleTransferAction),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.orange,
                         ),
@@ -1155,66 +1191,67 @@ class _TelecallerDashboardPageState
   }
 
   void _showCallOutcomeDialog(Map<String, dynamic> lead) {
+    final l10n = AppLocalizations.current;
     final notesController = TextEditingController();
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Call Outcome'),
+        title: Text(l10n.teleCallOutcomeTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Lead: ${lead['name'] ?? 'Unknown'}',
+                l10n.leadLine((lead['name'] ?? l10n.unknownLabel).toString()),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
               _buildOutcomeButton(
                 lead,
-                'Connected - Interested',
+                l10n.teleOutcomeInterested,
                 'interested',
                 Colors.green,
                 notesController,
               ),
               _buildOutcomeButton(
                 lead,
-                'Connected - Not Interested',
+                l10n.teleOutcomeNotInterested,
                 'not_interested',
                 Colors.red,
                 notesController,
               ),
               _buildOutcomeButton(
                 lead,
-                'Not Answered',
+                l10n.teleOutcomeNotAnswered,
                 'not_answered',
                 Colors.orange,
                 notesController,
               ),
               _buildOutcomeButton(
                 lead,
-                'Busy',
+                l10n.teleOutcomeBusy,
                 'busy',
                 Colors.orange,
                 notesController,
               ),
               _buildOutcomeButton(
                 lead,
-                'Call Later',
+                l10n.teleOutcomeCallLater,
                 'callback_requested',
                 Colors.blue,
                 notesController,
               ),
               _buildOutcomeButton(
                 lead,
-                'Wrong Number',
+                l10n.teleOutcomeWrongNumber,
                 'wrong_number',
                 Colors.grey,
                 notesController,
               ),
               _buildOutcomeButton(
                 lead,
-                'Switched Off',
+                l10n.teleOutcomeSwitchedOff,
                 'switched_off',
                 Colors.black,
                 notesController,
@@ -1222,9 +1259,9 @@ class _TelecallerDashboardPageState
               const SizedBox(height: 12),
               TextField(
                 controller: notesController,
-                decoration: const InputDecoration(
-                  labelText: 'Notes (optional)',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.notesOptional,
+                  border: const OutlineInputBorder(),
                   isDense: true,
                 ),
                 maxLines: 2,
@@ -1266,6 +1303,7 @@ class _TelecallerDashboardPageState
     String label,
     String notes,
   ) async {
+    final l10n = AppLocalizations.current;
     try {
       final api = ApiService();
       // Web-portal parity endpoint (ManualCallingDesk mapping): writes
@@ -1280,8 +1318,8 @@ class _TelecallerDashboardPageState
         SnackBar(
           content: Text(
             ok
-                ? 'Call logged: $label'
-                : (res['error']?.toString() ?? 'Failed to log call'),
+                ? l10n.teleCallLogged(label)
+                : (res['error']?.toString() ?? l10n.teleFailedToLogCall),
           ),
           backgroundColor: ok ? Colors.green : Colors.red,
         ),
@@ -1294,7 +1332,7 @@ class _TelecallerDashboardPageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to log call: $e'),
+            content: Text(l10n.teleFailedToLogCallWith('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -1306,13 +1344,14 @@ class _TelecallerDashboardPageState
   Timer? _callingSessionTimer;
 
   void _startCallingSession() {
+    final l10n = AppLocalizations.current;
     if (_isCallingSessionActive) {
       // Stop session
       _callingSessionTimer?.cancel();
       setState(() => _isCallingSessionActive = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Calling session ended'),
+        SnackBar(
+          content: Text(l10n.teleCallingSessionEnded),
           backgroundColor: Colors.orange,
         ),
       );
@@ -1330,7 +1369,7 @@ class _TelecallerDashboardPageState
 
     if (leads.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No leads available to call')),
+        SnackBar(content: Text(l10n.teleNoLeadsToCall)),
       );
       return;
     }
@@ -1339,7 +1378,7 @@ class _TelecallerDashboardPageState
     setState(() => _isCallingSessionActive = true);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Calling session started! ${leads.length} leads to call'),
+        content: Text(l10n.teleCallingSessionStarted(leads.length)),
         backgroundColor: Colors.green,
         duration: const Duration(seconds: 2),
       ),
@@ -1353,6 +1392,7 @@ class _TelecallerDashboardPageState
   }
 
   void _submitDailyReport() async {
+    final l10n = AppLocalizations.current;
     try {
       final api = ApiService();
       final res = await api.post(
@@ -1365,8 +1405,8 @@ class _TelecallerDashboardPageState
       if (!mounted) return;
       if (res['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Report submitted successfully'),
+          SnackBar(
+            content: Text(l10n.teleReportSubmitted),
             backgroundColor: Colors.green,
           ),
         );
@@ -1376,8 +1416,8 @@ class _TelecallerDashboardPageState
         // No fake offline success: nothing is queued, so claiming
         // submission here would lose the report silently.
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Report was not saved by the server. Please try again.'),
+          SnackBar(
+            content: Text(l10n.teleReportNotSaved),
             backgroundColor: Colors.red,
           ),
         );
@@ -1386,7 +1426,7 @@ class _TelecallerDashboardPageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to submit report: $e'),
+            content: Text(l10n.teleReportSubmitFailed('$e')),
             backgroundColor: Colors.red,
           ),
         );

@@ -149,6 +149,11 @@ import 'package:apsdreamhome_app_v2/presentation/pages/common/whatsapp_templates
 import 'package:apsdreamhome_app_v2/presentation/pages/common/colony_health_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/rent_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/resell_properties_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/interior_design_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/nach_mandate_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/document_esign_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/legal_documents_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/testimonials_page.dart';
 
 /// Accessibility baseline for representative customer pages.
 /// These guidelines catch unlabeled tap targets and targets smaller than
@@ -706,6 +711,11 @@ void main() {
     ('ColonyHealthPage', const ColonyHealthPage()),
     ('RentPage', const RentPage()),
     ('ResellPropertiesPage', const ResellPropertiesPage()),
+    ('InteriorDesignPage', const InteriorDesignPage()),
+    ('NACHMandatePage', const NACHMandatePage()),
+    ('DocumentEsignPage', const DocumentEsignPage()),
+    ('LegalDocumentsPage', const LegalDocumentsPage()),
+    ('TestimonialsPage', const TestimonialsPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();

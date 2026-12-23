@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
@@ -13,6 +14,7 @@ class EmployeeProfilePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final user = ref.watch(authProvider);
     // Post context (designation · department · employee code) from the
     // employee dashboard payload — the same server-driven RBAC source.
@@ -53,7 +55,7 @@ class EmployeeProfilePage extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            user?.name ?? 'Employee',
+            user?.name ?? l10n.employeeLabel,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
@@ -89,15 +91,15 @@ class EmployeeProfilePage extends ConsumerWidget {
           const SizedBox(height: 24),
 
           // Profile Options
-          _buildOption(Icons.person_outline, 'Edit Profile',
+          _buildOption(Icons.person_outline, l10n.empProfileEditProfile,
               () => context.push('/employee/edit-profile')),
-          _buildOption(Icons.lock_outline, 'Reset Password',
+          _buildOption(Icons.lock_outline, l10n.resetPasswordAction,
               () => context.push('/forgot-password')),
-          _buildOption(Icons.history, 'Attendance History',
+          _buildOption(Icons.history, l10n.empProfileAttendanceHistory,
               () => context.push('/employee/attendance-history')),
-          _buildOption(Icons.description_outlined, 'Payslips',
+          _buildOption(Icons.description_outlined, l10n.empProfilePayslips,
               () => context.push('/employee/payslips')),
-          _buildOption(Icons.help_outline, 'Help & Support',
+          _buildOption(Icons.help_outline, l10n.empProfileHelpSupport,
               () => context.push('/support-tickets')),
           const SizedBox(height: 16),
 
@@ -111,7 +113,7 @@ class EmployeeProfilePage extends ConsumerWidget {
                 if (context.mounted) context.go('/login');
               },
               icon: const Icon(Icons.logout, color: Colors.red),
-              label: const Text('Logout', style: TextStyle(color: Colors.red)),
+              label: Text(l10n.logout, style: const TextStyle(color: Colors.red)),
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: Colors.red),
                 padding: const EdgeInsets.symmetric(vertical: 12),

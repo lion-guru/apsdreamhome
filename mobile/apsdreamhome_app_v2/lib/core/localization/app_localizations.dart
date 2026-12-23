@@ -3281,6 +3281,149 @@ class AppLocalizations {
   String get employeeTasksNoneCompleted => _t('employeeTasksNoneCompleted');
   String get employeeTasksUntitled => _t('employeeTasksUntitled');
 
+  // Employee CRM page
+  String get crmTitle => _t('crmTitle');
+  String get crmSubtitle => _t('crmSubtitle');
+  String get crmTotalAssigned => _t('crmTotalAssigned');
+  String get crmCompletedToday => _t('crmCompletedToday');
+  String crmLeadsTab(int n) => _t('crmLeadsTab').replaceFirst('{n}', '$n');
+  String crmTasksTab(int n) => _t('crmTasksTab').replaceFirst('{n}', '$n');
+  String get crmSearchLeadsHint => _t('crmSearchLeadsHint');
+  String get noLeadsAssigned => _t('noLeadsAssigned');
+  String get crmLeadsWillAppear => _t('crmLeadsWillAppear');
+  String crmFollowupDate(String d) =>
+      _t('crmFollowupDate').replaceFirst('{d}', d);
+  String get crmTasksAllDone => _t('crmTasksAllDone');
+  String get crmCreateFollowupsHint => _t('crmCreateFollowupsHint');
+  String get crmMarkComplete => _t('crmMarkComplete');
+  String get crmOverdueTag => _t('crmOverdueTag');
+  String get crmTaskMarkedComplete => _t('crmTaskMarkedComplete');
+  String get crmAddNote => _t('crmAddNote');
+  String leadLine(String name) => _t('leadLine').replaceFirst('{name}', name);
+  String get crmPleaseEnterNote => _t('crmPleaseEnterNote');
+  String get crmNoteAdded => _t('crmNoteAdded');
+  String get crmSaveNote => _t('crmSaveNote');
+  String get crmTypeLabel => _t('crmTypeLabel');
+  String get crmDueLabel => _t('crmDueLabel');
+  String get crmCompletionNotes => _t('crmCompletionNotes');
+  String get crmAddNotesOptional => _t('crmAddNotesOptional');
+  String get crmMarkAsComplete => _t('crmMarkAsComplete');
+  String get crmTaskCompleted => _t('crmTaskCompleted');
+  String get crmNoInteractions => _t('crmNoInteractions');
+  String get crmTomorrow => _t('crmTomorrow');
+  String crmMinutesAgo(int n) => _t('crmMinutesAgo').replaceFirst('{n}', '$n');
+  String crmHoursAgo(int n) => _t('crmHoursAgo').replaceFirst('{n}', '$n');
+  String crmDaysAgo(int n) => _t('crmDaysAgo').replaceFirst('{n}', '$n');
+  String get crmSmsAction => _t('crmSmsAction');
+  String get crmNoteAction => _t('crmNoteAction');
+
+  // Employee profile page
+  String get empProfileEditProfile => _t('empProfileEditProfile');
+  String get empProfileAttendanceHistory => _t('empProfileAttendanceHistory');
+  String get empProfilePayslips => _t('empProfilePayslips');
+  String get empProfileHelpSupport => _t('empProfileHelpSupport');
+
+  // Team attendance page
+  String get teamAttLoadError => _t('teamAttLoadError');
+  String get teamAttPreviousDay => _t('teamAttPreviousDay');
+  String get teamAttNextDay => _t('teamAttNextDay');
+  String get teamAttPresent => _t('teamAttPresent');
+  String get teamAttAbsent => _t('teamAttAbsent');
+  String get teamAttNoMembers => _t('teamAttNoMembers');
+  String teamAttInOut(String inAt, String outAt) => _t('teamAttInOut')
+      .replaceFirst('{in}', inAt)
+      .replaceFirst('{out}', outAt);
+  String get teamAttNotCheckedIn => _t('teamAttNotCheckedIn');
+
+  // Telecaller dashboard page
+  String get teleDashboardTitle => _t('teleDashboardTitle');
+  String get teleAutoDialer => _t('teleAutoDialer');
+  String get teleNavReport => _t('teleNavReport');
+  String get teleSiteVisitsTitle => _t('teleSiteVisitsTitle');
+  String get teleSiteVisitsSubtitle => _t('teleSiteVisitsSubtitle');
+  String get teleWelcomeBack => _t('teleWelcomeBack');
+  String get teleRoleLabel => _t('teleRoleLabel');
+  String get teleTodaysProgress => _t('teleTodaysProgress');
+  String teleCallsCompleted(int done, int target) => _t('teleCallsCompleted')
+      .replaceFirst('{done}', '$done')
+      .replaceFirst('{target}', '$target');
+  String get teleConnected => _t('teleConnected');
+  String get teleValidLeads => _t('teleValidLeads');
+  String get telePriorityLeads => _t('telePriorityLeads');
+  String get teleNoPriorityLeads => _t('teleNoPriorityLeads');
+  String get teleClaimablePool => _t('teleClaimablePool');
+  String get telePoolHint => _t('telePoolHint');
+  String get telePoolUnavailable => _t('telePoolUnavailable');
+  String get teleNoUnassignedLeads => _t('teleNoUnassignedLeads');
+  String get teleClaimAction => _t('teleClaimAction');
+  String get teleLeadClaimed => _t('teleLeadClaimed');
+  String get teleClaimFailed => _t('teleClaimFailed');
+  String teleClaimFailedWith(String e) =>
+      _t('teleClaimFailedWith').replaceFirst('{e}', e);
+  String get teleReleaseLeadTitle => _t('teleReleaseLeadTitle');
+  String teleReleaseConfirm(String name) =>
+      _t('teleReleaseConfirm').replaceFirst('{name}', name);
+  String get teleThisLead => _t('teleThisLead');
+  String get teleReleaseAction => _t('teleReleaseAction');
+  String get teleLeadReleased => _t('teleLeadReleased');
+  String get teleReleaseFailed => _t('teleReleaseFailed');
+  String teleReleaseFailedWith(String e) =>
+      _t('teleReleaseFailedWith').replaceFirst('{e}', e);
+  String get teleCallLeadTooltip => _t('teleCallLeadTooltip');
+  String get teleReleaseToPoolTooltip => _t('teleReleaseToPoolTooltip');
+  String get teleStopCalling => _t('teleStopCalling');
+  String get teleStartCalling => _t('teleStartCalling');
+  String get teleSubmitReport => _t('teleSubmitReport');
+  String get teleDailyReport => _t('teleDailyReport');
+  String get teleTotalCallsMade => _t('teleTotalCallsMade');
+  String get teleConnectedCalls => _t('teleConnectedCalls');
+  String get teleValidLeadsGenerated => _t('teleValidLeadsGenerated');
+  String get teleSiteVisitsScheduled => _t('teleSiteVisitsScheduled');
+  String get teleMonthlyTotalCalls => _t('teleMonthlyTotalCalls');
+  String get teleReportSubmitted => _t('teleReportSubmitted');
+  String get teleReportNotSaved => _t('teleReportNotSaved');
+  String teleReportSubmitFailed(String e) =>
+      _t('teleReportSubmitFailed').replaceFirst('{e}', e);
+  String get teleThisMonthEarnings => _t('teleThisMonthEarnings');
+  String get teleEarningsSummary => _t('teleEarningsSummary');
+  String get teleTotalEarned => _t('teleTotalEarned');
+  String get telePendingPayout => _t('telePendingPayout');
+  String get teleNoPhone => _t('teleNoPhone');
+  String get teleCannotOpenDialer => _t('teleCannotOpenDialer');
+  String get teleWhatsAppNotInstalled => _t('teleWhatsAppNotInstalled');
+  String teleWhatsAppGreeting(String name) =>
+      _t('teleWhatsAppGreeting').replaceFirst('{name}', name);
+  String get teleWhatsAppGreetingNoName => _t('teleWhatsAppGreetingNoName');
+  String get teleWhatsAppInterestMessage => _t('teleWhatsAppInterestMessage');
+  String get teleCallOutcomeTitle => _t('teleCallOutcomeTitle');
+  String get teleOutcomeInterested => _t('teleOutcomeInterested');
+  String get teleOutcomeNotInterested => _t('teleOutcomeNotInterested');
+  String get teleOutcomeNotAnswered => _t('teleOutcomeNotAnswered');
+  String get teleOutcomeBusy => _t('teleOutcomeBusy');
+  String get teleOutcomeCallLater => _t('teleOutcomeCallLater');
+  String get teleOutcomeWrongNumber => _t('teleOutcomeWrongNumber');
+  String get teleOutcomeSwitchedOff => _t('teleOutcomeSwitchedOff');
+  String teleCallLogged(String label) =>
+      _t('teleCallLogged').replaceFirst('{label}', label);
+  String get teleFailedToLogCall => _t('teleFailedToLogCall');
+  String teleFailedToLogCallWith(String e) =>
+      _t('teleFailedToLogCallWith').replaceFirst('{e}', e);
+  String get teleTransferAction => _t('teleTransferAction');
+  String get teleTransferSent => _t('teleTransferSent');
+  String get teleTransferFailed => _t('teleTransferFailed');
+  String teleTransferFailedWith(String e) =>
+      _t('teleTransferFailedWith').replaceFirst('{e}', e);
+  String get teleCallingSessionEnded => _t('teleCallingSessionEnded');
+  String get teleNoLeadsToCall => _t('teleNoLeadsToCall');
+  String teleCallingSessionStarted(int n) =>
+      _t('teleCallingSessionStarted').replaceFirst('{n}', '$n');
+
+  // Voice call page
+  String get voiceTitle => _t('voiceTitle');
+  String get voiceReplay => _t('voiceReplay');
+  String get voiceStopListening => _t('voiceStopListening');
+  String get voiceStartVoiceInput => _t('voiceStartVoiceInput');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -6178,6 +6321,136 @@ class AppLocalizations {
       'employeeTasksNonePending': 'No pending tasks',
       'employeeTasksNoneCompleted': 'No completed tasks',
       'employeeTasksUntitled': 'Untitled Task',
+      // Employee CRM page
+      'crmTitle': 'Employee CRM',
+      'crmSubtitle': 'Your assigned leads & tasks',
+      'crmTotalAssigned': 'Total Assigned',
+      'crmCompletedToday': 'Completed Today',
+      'crmLeadsTab': 'Leads ({n})',
+      'crmTasksTab': 'Tasks ({n})',
+      'crmSearchLeadsHint': 'Search leads...',
+      'noLeadsAssigned': 'No leads assigned',
+      'crmLeadsWillAppear': 'Leads assigned to you will appear here',
+      'crmFollowupDate': 'Follow-up: {d}',
+      'crmTasksAllDone': 'All tasks completed!',
+      'crmCreateFollowupsHint': 'Create follow-ups from lead details',
+      'crmMarkComplete': 'Mark Complete',
+      'crmOverdueTag': 'OVERDUE',
+      'crmTaskMarkedComplete': 'Task marked as complete',
+      'crmAddNote': 'Add Note',
+      'leadLine': 'Lead: {name}',
+      'crmPleaseEnterNote': 'Please enter a note',
+      'crmNoteAdded': 'Note added',
+      'crmSaveNote': 'Save Note',
+      'crmTypeLabel': 'Type',
+      'crmDueLabel': 'Due',
+      'crmCompletionNotes': 'Completion Notes',
+      'crmAddNotesOptional': 'Add notes (optional)',
+      'crmMarkAsComplete': 'Mark as Complete',
+      'crmTaskCompleted': 'Task completed',
+      'crmNoInteractions': 'No interactions yet',
+      'crmTomorrow': 'Tomorrow',
+      'crmMinutesAgo': '{n}m ago',
+      'crmHoursAgo': '{n}h ago',
+      'crmDaysAgo': '{n}d ago',
+      'crmSmsAction': 'SMS',
+      'crmNoteAction': 'Note',
+      // Employee profile page
+      'empProfileEditProfile': 'Edit Profile',
+      'empProfileAttendanceHistory': 'Attendance History',
+      'empProfilePayslips': 'Payslips',
+      'empProfileHelpSupport': 'Help & Support',
+      // Team attendance page
+      'teamAttLoadError':
+          'Could not load team attendance. This view is available to HR and manager roles.',
+      'teamAttPreviousDay': 'Previous day',
+      'teamAttNextDay': 'Next day',
+      'teamAttPresent': 'Present',
+      'teamAttAbsent': 'Absent',
+      'teamAttNoMembers': 'No team members found.',
+      'teamAttInOut': 'In {in} · Out {out}',
+      'teamAttNotCheckedIn': 'Not checked in',
+      // Telecaller dashboard page
+      'teleDashboardTitle': 'Telecaller Dashboard',
+      'teleAutoDialer': 'Auto-Dialer',
+      'teleNavReport': 'Report',
+      'teleSiteVisitsTitle': 'Site Visits Assigned to Me',
+      'teleSiteVisitsSubtitle':
+          'Aapko assign ki gayi visits dekhein, pin bhejein, outcome bharein',
+      'teleWelcomeBack': 'Welcome Back!',
+      'teleRoleLabel': 'Telecaller',
+      'teleTodaysProgress': "Today's Progress",
+      'teleCallsCompleted': '{done} / {target} calls completed',
+      'teleConnected': 'Connected',
+      'teleValidLeads': 'Valid Leads',
+      'telePriorityLeads': 'Priority Leads',
+      'teleNoPriorityLeads': 'No priority leads assigned',
+      'teleClaimablePool': 'Claimable Pool',
+      'telePoolHint': 'Unassigned leads — claim one to start calling it',
+      'telePoolUnavailable': 'Pool unavailable right now — pull to refresh.',
+      'teleNoUnassignedLeads': 'No unassigned leads right now',
+      'teleClaimAction': 'Claim',
+      'teleLeadClaimed': 'Lead claimed',
+      'teleClaimFailed': 'Claim failed',
+      'teleClaimFailedWith': 'Claim failed: {e}',
+      'teleReleaseLeadTitle': 'Release lead?',
+      'teleReleaseConfirm': 'Release {name} back to the claimable pool?',
+      'teleThisLead': 'this lead',
+      'teleReleaseAction': 'Release',
+      'teleLeadReleased': 'Lead released',
+      'teleReleaseFailed': 'Release failed',
+      'teleReleaseFailedWith': 'Release failed: {e}',
+      'teleCallLeadTooltip': 'Call lead',
+      'teleReleaseToPoolTooltip': 'Release to pool',
+      'teleStopCalling': 'Stop Calling',
+      'teleStartCalling': 'Start Calling',
+      'teleSubmitReport': 'Submit Report',
+      'teleDailyReport': 'Daily Report',
+      'teleTotalCallsMade': 'Total Calls Made',
+      'teleConnectedCalls': 'Connected Calls',
+      'teleValidLeadsGenerated': 'Valid Leads Generated',
+      'teleSiteVisitsScheduled': 'Site Visits Scheduled',
+      'teleMonthlyTotalCalls': 'Monthly Total Calls',
+      'teleReportSubmitted': 'Report submitted successfully',
+      'teleReportNotSaved':
+          'Report was not saved by the server. Please try again.',
+      'teleReportSubmitFailed': 'Failed to submit report: {e}',
+      'teleThisMonthEarnings': 'This Month Earnings',
+      'teleEarningsSummary': 'Earnings Summary',
+      'teleTotalEarned': 'Total Earned',
+      'telePendingPayout': 'Pending Payout',
+      'teleNoPhone': 'No phone number available',
+      'teleCannotOpenDialer': 'Cannot open phone dialer',
+      'teleWhatsAppNotInstalled':
+          'WhatsApp not installed. Please install WhatsApp.',
+      'teleWhatsAppGreeting': 'Hello {name}, this is APS Dream Home. ',
+      'teleWhatsAppGreetingNoName': 'Hello, this is APS Dream Home. ',
+      'teleWhatsAppInterestMessage':
+          'Thank you for your interest in our properties. How can we help you today?',
+      'teleCallOutcomeTitle': 'Call Outcome',
+      'teleOutcomeInterested': 'Connected - Interested',
+      'teleOutcomeNotInterested': 'Connected - Not Interested',
+      'teleOutcomeNotAnswered': 'Not Answered',
+      'teleOutcomeBusy': 'Busy',
+      'teleOutcomeCallLater': 'Call Later',
+      'teleOutcomeWrongNumber': 'Wrong Number',
+      'teleOutcomeSwitchedOff': 'Switched Off',
+      'teleCallLogged': 'Call logged: {label}',
+      'teleFailedToLogCall': 'Failed to log call',
+      'teleFailedToLogCallWith': 'Failed to log call: {e}',
+      'teleTransferAction': 'Transfer',
+      'teleTransferSent': 'Lead transfer request sent to manager',
+      'teleTransferFailed': 'Transfer failed. Please try again.',
+      'teleTransferFailedWith': 'Transfer failed: {e}',
+      'teleCallingSessionEnded': 'Calling session ended',
+      'teleNoLeadsToCall': 'No leads available to call',
+      'teleCallingSessionStarted':
+          'Calling session started! {n} leads to call',
+      // Voice call page
+      'voiceTitle': 'AI Voice Agent',
+      'voiceReplay': 'Replay',
+      'voiceStopListening': 'Stop listening',
+      'voiceStartVoiceInput': 'Start voice input',
     },
     'hi': {
       'navHome': 'होम',
@@ -8931,6 +9204,137 @@ class AppLocalizations {
       'employeeTasksNonePending': 'कोई लंबित टास्क नहीं',
       'employeeTasksNoneCompleted': 'कोई पूर्ण टास्क नहीं',
       'employeeTasksUntitled': 'बिना नाम का टास्क',
+      // Employee CRM page
+      'crmTitle': 'कर्मचारी CRM',
+      'crmSubtitle': 'आपको सौंपी गई लीड्स और टास्क',
+      'crmTotalAssigned': 'कुल सौंपी गई',
+      'crmCompletedToday': 'आज पूरे हुए',
+      'crmLeadsTab': 'लीड्स ({n})',
+      'crmTasksTab': 'टास्क ({n})',
+      'crmSearchLeadsHint': 'लीड्स खोजें...',
+      'noLeadsAssigned': 'कोई लीड सौंपी नहीं गई',
+      'crmLeadsWillAppear': 'आपको सौंपी गई लीड्स यहाँ दिखेंगी',
+      'crmFollowupDate': 'फॉलो-अप: {d}',
+      'crmTasksAllDone': 'सारे टास्क पूरे हो गए!',
+      'crmCreateFollowupsHint': 'लीड की डिटेल से फॉलो-अप बनाएँ',
+      'crmMarkComplete': 'पूरा मार्क करें',
+      'crmOverdueTag': 'समय से ज़्यादा',
+      'crmTaskMarkedComplete': 'टास्क पूरा मार्क हो गया',
+      'crmAddNote': 'नोट जोड़ें',
+      'leadLine': 'लीड: {name}',
+      'crmPleaseEnterNote': 'कृपया नोट लिखें',
+      'crmNoteAdded': 'नोट जोड़ा गया',
+      'crmSaveNote': 'नोट सेव करें',
+      'crmTypeLabel': 'प्रकार',
+      'crmDueLabel': 'देय',
+      'crmCompletionNotes': 'पूरा होने के नोट्स',
+      'crmAddNotesOptional': 'नोट्स जोड़ें (वैकल्पिक)',
+      'crmMarkAsComplete': 'पूरा के रूप में मार्क करें',
+      'crmTaskCompleted': 'टास्क पूरा हुआ',
+      'crmNoInteractions': 'अभी कोई इंटरैक्शन नहीं',
+      'crmTomorrow': 'कल',
+      'crmMinutesAgo': '{n} मिनट पहले',
+      'crmHoursAgo': '{n} घंटे पहले',
+      'crmDaysAgo': '{n} दिन पहले',
+      'crmSmsAction': 'SMS',
+      'crmNoteAction': 'नोट',
+      // Employee profile page
+      'empProfileEditProfile': 'प्रोफ़ाइल एडिट करें',
+      'empProfileAttendanceHistory': 'उपस्थिति इतिहास',
+      'empProfilePayslips': 'पेस्लिप्स',
+      'empProfileHelpSupport': 'मदद और सहायता',
+      // Team attendance page
+      'teamAttLoadError':
+          'टीम अटेंडेंस लोड नहीं हो सकी। यह व्यू HR और मैनेजर भूमिकाओं के लिए उपलब्ध है।',
+      'teamAttPreviousDay': 'पिछला दिन',
+      'teamAttNextDay': 'अगला दिन',
+      'teamAttPresent': 'उपस्थित',
+      'teamAttAbsent': 'अनुपस्थित',
+      'teamAttNoMembers': 'कोई टीम सदस्य नहीं मिला।',
+      'teamAttInOut': 'इन {in} · आउट {out}',
+      'teamAttNotCheckedIn': 'चेक-इन नहीं किया',
+      // Telecaller dashboard page
+      'teleDashboardTitle': 'टेलीकॉलर डैशबोर्ड',
+      'teleAutoDialer': 'ऑटो-डायलर',
+      'teleNavReport': 'रिपोर्ट',
+      'teleSiteVisitsTitle': 'मुझे सौंपी गई साइट विज़िट',
+      'teleSiteVisitsSubtitle':
+          'आपको सौंपी गई विज़िट देखें, पिन भेजें, नतीजा भरें',
+      'teleWelcomeBack': 'फिर से स्वागत है!',
+      'teleRoleLabel': 'टेलीकॉलर',
+      'teleTodaysProgress': 'आज की प्रगति',
+      'teleCallsCompleted': '{done} / {target} कॉल पूरे हुए',
+      'teleConnected': 'कनेक्टेड',
+      'teleValidLeads': 'वैध लीड्स',
+      'telePriorityLeads': 'प्राथमिकता वाली लीड्स',
+      'teleNoPriorityLeads': 'कोई प्राथमिकता वाली लीड सौंपी नहीं गई',
+      'teleClaimablePool': 'लेने योग्य पूल',
+      'telePoolHint': 'बिना असाइन की गई लीड्स — एक लेकर कॉलिंग शुरू करें',
+      'telePoolUnavailable':
+          'पूल अभी उपलब्ध नहीं है — रीफ़्रेश के लिए नीचे खींचें।',
+      'teleNoUnassignedLeads': 'अभी कोई बिना असाइन की लीड नहीं',
+      'teleClaimAction': 'ले लें',
+      'teleLeadClaimed': 'लीड ले ली गई',
+      'teleClaimFailed': 'लीड नहीं ले सके',
+      'teleClaimFailedWith': 'लीड नहीं ले सके: {e}',
+      'teleReleaseLeadTitle': 'लीड छोड़ दें?',
+      'teleReleaseConfirm': '{name} को वापस क्लेम करने योग्य पूल में छोड़ दें?',
+      'teleThisLead': 'यह लीड',
+      'teleReleaseAction': 'छोड़ दें',
+      'teleLeadReleased': 'लीड छोड़ दी गई',
+      'teleReleaseFailed': 'लीड नहीं छोड़ सके',
+      'teleReleaseFailedWith': 'लीड नहीं छोड़ सके: {e}',
+      'teleCallLeadTooltip': 'लीड को कॉल करें',
+      'teleReleaseToPoolTooltip': 'पूल में छोड़ें',
+      'teleStopCalling': 'कॉलिंग रोकें',
+      'teleStartCalling': 'कॉलिंग शुरू करें',
+      'teleSubmitReport': 'रिपोर्ट सबमिट करें',
+      'teleDailyReport': 'दैनिक रिपोर्ट',
+      'teleTotalCallsMade': 'कुल किए गए कॉल',
+      'teleConnectedCalls': 'कनेक्ट हुए कॉल',
+      'teleValidLeadsGenerated': 'बनी वैध लीड्स',
+      'teleSiteVisitsScheduled': 'तय की गई साइट विज़िट',
+      'teleMonthlyTotalCalls': 'इस महीने के कुल कॉल',
+      'teleReportSubmitted': 'रिपोर्ट सबमिट हो गई',
+      'teleReportNotSaved':
+          'सर्वर ने रिपोर्ट सेव नहीं की। कृपया फिर कोशिश करें।',
+      'teleReportSubmitFailed': 'रिपोर्ट सबमिट नहीं हो सकी: {e}',
+      'teleThisMonthEarnings': 'इस महीने की कमाई',
+      'teleEarningsSummary': 'कमाई का सारांश',
+      'teleTotalEarned': 'कुल कमाई',
+      'telePendingPayout': 'बाकी पेआउट',
+      'teleNoPhone': 'कोई फ़ोन नंबर उपलब्ध नहीं',
+      'teleCannotOpenDialer': 'फ़ोन डायलर नहीं खुल सका',
+      'teleWhatsAppNotInstalled':
+          'WhatsApp इंस्टॉल नहीं है। कृपया WhatsApp इंस्टॉल करें।',
+      'teleWhatsAppGreeting': 'नमस्ते {name}, यह APS Dream Home है। ',
+      'teleWhatsAppGreetingNoName': 'नमस्ते, यह APS Dream Home है। ',
+      'teleWhatsAppInterestMessage':
+          'हमारी प्रॉपर्टीज़ में आपकी रुचि के लिए धन्यवाद। आज हम आपकी क्या मदद कर सकते हैं?',
+      'teleCallOutcomeTitle': 'कॉल का नतीजा',
+      'teleOutcomeInterested': 'कनेक्ट - रुचि है',
+      'teleOutcomeNotInterested': 'कनेक्ट - रुचि नहीं',
+      'teleOutcomeNotAnswered': 'कॉल नहीं उठा',
+      'teleOutcomeBusy': 'व्यस्त',
+      'teleOutcomeCallLater': 'बाद में कॉल करें',
+      'teleOutcomeWrongNumber': 'गलत नंबर',
+      'teleOutcomeSwitchedOff': 'स्विच ऑफ',
+      'teleCallLogged': 'कॉल दर्ज: {label}',
+      'teleFailedToLogCall': 'कॉल दर्ज नहीं हो सका',
+      'teleFailedToLogCallWith': 'कॉल दर्ज नहीं हो सका: {e}',
+      'teleTransferAction': 'ट्रांसफर',
+      'teleTransferSent': 'मैनेजर को लीड ट्रांसफर का अनुरोध भेज दिया',
+      'teleTransferFailed': 'ट्रांसफर नहीं हो सका। कृपया फिर कोशिश करें।',
+      'teleTransferFailedWith': 'ट्रांसफर नहीं हो सका: {e}',
+      'teleCallingSessionEnded': 'कॉलिंग सेशन खत्म',
+      'teleNoLeadsToCall': 'कॉल करने के लिए कोई लीड नहीं',
+      'teleCallingSessionStarted':
+          'कॉलिंग सेशन शुरू! {n} लीड्स को कॉल करना है',
+      // Voice call page
+      'voiceTitle': 'AI वॉइस एजेंट',
+      'voiceReplay': 'दोबारा सुनें',
+      'voiceStopListening': 'सुनना रोकें',
+      'voiceStartVoiceInput': 'बोलकर दें',
     },
   };
 }

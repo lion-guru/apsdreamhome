@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/auto_dialer_service.dart';
 
 class VoiceCallPage extends StatefulWidget {
@@ -155,14 +156,16 @@ class _VoiceCallPageState extends State<VoiceCallPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: const Color(0xFF0D1B2A),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0D1B2A),
         elevation: 0,
-        title: const Text(
-          'AI Voice Agent',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        title: Text(
+          l10n.voiceTitle,
+          style: const TextStyle(
+              color: Colors.white, fontWeight: FontWeight.bold),
         ),
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
@@ -172,7 +175,7 @@ class _VoiceCallPageState extends State<VoiceCallPage> {
               final last = _messages.where((m) => !m.isUser).toList();
               if (last.isNotEmpty) _tts.speak(last.last.text);
             },
-            tooltip: 'Replay',
+            tooltip: l10n.voiceReplay,
           ),
         ],
       ),
@@ -199,6 +202,7 @@ class _VoiceCallPageState extends State<VoiceCallPage> {
   }
 
   Widget _buildComposer() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       decoration: BoxDecoration(
@@ -228,7 +232,9 @@ class _VoiceCallPageState extends State<VoiceCallPage> {
           ),
           Semantics(
             button: true,
-            label: _isListening ? 'Stop listening' : 'Start voice input',
+            label: _isListening
+                ? l10n.voiceStopListening
+                : l10n.voiceStartVoiceInput,
             child: GestureDetector(
               onTap: _toggleListen,
               child: AnimatedContainer(

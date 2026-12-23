@@ -154,11 +154,12 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
       padding: const EdgeInsets.fromLTRB(20, 40, 20, 30),
       child: Column(
         children: [
-          GestureDetector(
-            onTap: () => context.pop(),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
+          Align(
+            alignment: Alignment.centerLeft,
+            child: IconButton(
+              tooltip: 'Back',
+              onPressed: () => context.pop(),
+              icon: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.12),
@@ -747,6 +748,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
   }) {
     return DropdownButtonFormField<String>(
       initialValue: value,
+      isExpanded: true,
       style: const TextStyle(color: AppTheme.textPrimaryLight),
       dropdownColor: const Color(0xFF1A1A2E),
       icon: Icon(Icons.arrow_drop_down_rounded, color: Colors.black.withValues(alpha: 0.5)),

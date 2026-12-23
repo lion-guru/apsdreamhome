@@ -331,11 +331,12 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
   Widget _buildHeader(BuildContext context) {
     return Column(
       children: [
-        GestureDetector(
-          onTap: () => context.pop(),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Container(
+        Align(
+          alignment: Alignment.centerLeft,
+          child: IconButton(
+            tooltip: 'Back',
+            onPressed: () => context.pop(),
+            icon: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.1),
@@ -602,7 +603,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
-                height: 42,
+                height: 48,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
