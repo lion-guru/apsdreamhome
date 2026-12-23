@@ -261,6 +261,23 @@ class AIEmployeeService
     }
 
     /**
+     * Move an open pending task to another seat (e.g. EMI work stuck on a
+     * telecaller back to the finance seat). Tenant-scoped, pending only.
+     */
+    public function reassignOpenTask(int $taskId, int $employeeId): bool
+    {
+        if ($taskId <= 0 || $employeeId <= 0) {
+            return false;
+        }
+        [$tSql, $tParams] = $this->tenantWhere();
+        $stmt = $this->db->execute(
+            "UPDATE ai_employee_tasks SET employee_id = ? WHERE id = ? AND status = 'pending'{$tSql}",
+            array_merge([$employeeId, $taskId], $tParams)
+        );
+        return $stmt->rowCount() === 1;
+    }
+
+    /**
      * Id of an already-open (pending/claimed) task that duplicates this one,
      * or null. Duplicate keys, in order: same followup_id, same schedule_id,
      * same lead_id for the same task type.

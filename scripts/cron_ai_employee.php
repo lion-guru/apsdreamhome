@@ -159,7 +159,12 @@ if (!$financeSeat) {
     foreach ($overdue as $od) {
         $dup = $svc->findOpenDuplicate('notify_stale', 0, ['schedule_id' => (int) $od['id']]);
         if ($dup !== null) {
-            echo "skip emi {$od['id']}: task #{$dup} already open for this schedule\n";
+            // If the open EMI task sits on a non-finance seat it can never run
+            // (role policy). Move it to the finance seat instead of leaving it
+            // pending forever.
+            $moved = $dryRun ? false : $svc->reassignOpenTask((int) $dup, (int) $financeSeat['id']);
+            echo "skip emi {$od['id']}: task #{$dup} already open for this schedule"
+                . ($moved ? " - reassigned to {$financeSeat['name']}" : '') . "\n";
             continue;
         }
         if ($dryRun) {
