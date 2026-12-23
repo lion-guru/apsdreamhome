@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../core/utils/parse_helpers.dart';
 
@@ -50,7 +51,7 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
         setState(() {
           _isLoading = false;
           _testimonials = [];
-          _error = 'Could not load testimonials right now. Please retry.';
+          _error = AppLocalizations.current.testimonialLoadError;
         });
       }
     }
@@ -60,7 +61,7 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Testimonials'),
+        title: Text(AppLocalizations.of(context).testimonialTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -90,7 +91,7 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _loadTestimonials,
-              child: const Text('Retry'),
+              child: Text(AppLocalizations.current.retry),
             ),
           ],
         ),
@@ -139,6 +140,7 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
   }
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.current;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -153,9 +155,9 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
         children: [
           const Icon(Icons.format_quote, size: 48, color: AppTheme.accentColor),
           const SizedBox(height: 12),
-          const Text(
-            'What Our Customers Say',
-            style: TextStyle(
+          Text(
+            l10n.testimonialHeaderTitle,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -163,7 +165,7 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            '${_testimonials.length} happy customers',
+            l10n.testimonialHappyCustomers(_testimonials.length),
             style: TextStyle(
               fontSize: 14,
               color: Colors.white.withValues(alpha: 0.8),
@@ -174,8 +176,8 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
             onPressed: _openReviewFlow,
             icon: const Icon(Icons.rate_review_outlined,
                 size: 18, color: Colors.white),
-            label: const Text('Post Review',
-                style: TextStyle(color: Colors.white)),
+            label: Text(l10n.testimonialPostReview,
+                style: const TextStyle(color: Colors.white)),
             style: OutlinedButton.styleFrom(
               side: BorderSide(color: Colors.white.withValues(alpha: 0.6)),
             ),
@@ -188,6 +190,7 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
   /// Buyer-gated review flow: eligibility (purchase evidence + active
   /// property choices) -> form -> pending-moderation submit.
   Future<void> _openReviewFlow() async {
+    final l10n = AppLocalizations.current;
     final api = ref.read(apiServiceProvider);
     Map<String, dynamic>? eligibility;
     try {
@@ -199,8 +202,8 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
     if (!mounted) return;
     if (eligibility == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Review data load nahi hua - login karke retry karein'),
+        SnackBar(
+          content: Text(l10n.testimonialDataLoadFailed),
           backgroundColor: Colors.red,
         ),
       );
@@ -221,13 +224,12 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Review sirf buyers ke liye'),
-          content: const Text(
-              'Aapke account par koi property booking nahi mili. Property buy karne ke baad hi review post kar sakte hain.'),
+          title: Text(l10n.testimonialBuyersOnlyTitle),
+          content: Text(l10n.testimonialBuyersOnlyBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('OK'),
+              child: Text(l10n.ok),
             ),
           ],
         ),
@@ -237,8 +239,8 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
     if (properties.isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Abhi koi active property listing nahi hai'),
+        SnackBar(
+          content: Text(l10n.testimonialNoActiveProperty),
           backgroundColor: Colors.red,
         ),
       );
@@ -254,7 +256,7 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Apna review likhein'),
+          title: Text(l10n.testimonialWriteTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -264,14 +266,17 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Text(
-                      'Aapke ${mine.length} review already submit hain (status: ${mine.map((m) => m['status']).join(', ')}).',
+                      l10n.testimonialAlreadySubmitted(
+                        mine.length,
+                        mine.map((m) => m['status']).join(', '),
+                      ),
                       style: const TextStyle(fontSize: 12),
                     ),
                   ),
                 DropdownButtonFormField<int>(
-                  decoration: const InputDecoration(
-                    labelText: 'Property / Colony *',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.testimonialPropertyLabel,
+                    border: const OutlineInputBorder(),
                   ),
                   items: properties
                       .map((p) => DropdownMenuItem<int>(
@@ -303,9 +308,9 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
                   minLines: 3,
                   maxLines: 6,
                   maxLength: 2000,
-                  decoration: const InputDecoration(
-                    labelText: 'Aapka review *',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.testimonialReviewLabel,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 Row(
@@ -323,8 +328,8 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
                       },
                       icon: const Icon(Icons.photo_outlined, size: 18),
                       label: Text(pickedPhoto == null
-                          ? 'Photo add karein'
-                          : 'Photo: ${pickedPhoto!.name}'),
+                          ? l10n.testimonialAddPhoto
+                          : l10n.testimonialPhotoName(pickedPhoto!.name)),
                     ),
                     if (pickedPhoto != null)
                       IconButton(
@@ -336,14 +341,14 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
                 ),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Anonymous post karein'),
+                  title: Text(l10n.testimonialAnonymous),
                   value: anonymous,
                   onChanged: (v) =>
                       setDialogState(() => anonymous = v ?? false),
                 ),
-                const Text(
-                  'Review admin moderation ke baad public hogi.',
-                  style: TextStyle(fontSize: 11, color: Colors.black54),
+                Text(
+                  l10n.testimonialModerationNote,
+                  style: const TextStyle(fontSize: 11, color: Colors.black54),
                 ),
               ],
             ),
@@ -351,14 +356,14 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             ElevatedButton(
               onPressed: () {
                 if (propertyId == null || contentController.text.trim().isEmpty) {
                   ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    const SnackBar(
-                      content: Text('Property aur review text zaroori hai'),
+                    SnackBar(
+                      content: Text(l10n.testimonialRequiredFields),
                       backgroundColor: Colors.red,
                     ),
                   );
@@ -366,7 +371,7 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
                 }
                 Navigator.of(dialogContext).pop(true);
               },
-              child: const Text('Submit for review'),
+              child: Text(l10n.testimonialSubmit),
             ),
           ],
         ),
@@ -400,7 +405,9 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(res['message']?.toString() ??
-              (res['success'] == true ? 'Submitted' : 'Submit nahi hua')),
+              (res['success'] == true
+                  ? l10n.testimonialSubmitted
+                  : l10n.testimonialSubmitFailed)),
           backgroundColor: res['success'] == true
               ? const Color(0xFF15803D)
               : Colors.red,
@@ -410,7 +417,7 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Submit nahi hua: $e'),
+            content: Text(l10n.testimonialSubmitFailedWith(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -421,19 +428,20 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
   }
 
   Widget _buildRatingFilter() {
+    final l10n = AppLocalizations.current;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _buildFilterChip('All', 0),
+            _buildFilterChip(l10n.filterAll, 0),
             const SizedBox(width: 8),
-            _buildFilterChip('5 Star', 5),
+            _buildFilterChip(l10n.testimonialStarFilter(5), 5),
             const SizedBox(width: 8),
-            _buildFilterChip('4 Star', 4),
+            _buildFilterChip(l10n.testimonialStarFilter(4), 4),
             const SizedBox(width: 8),
-            _buildFilterChip('3 Star', 3),
+            _buildFilterChip(l10n.testimonialStarFilter(3), 3),
           ],
         ),
       ),
@@ -464,6 +472,7 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
   }
 
   Widget _buildStatsRow() {
+    final l10n = AppLocalizations.current;
     final total = _testimonials.length;
     final avgRating = total > 0
         ? _testimonials.fold<double>(
@@ -475,10 +484,10 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          _buildStatCard('Total Reviews', '$total', Icons.reviews),
+          _buildStatCard(l10n.testimonialTotalReviews, '$total', Icons.reviews),
           const SizedBox(width: 12),
           _buildStatCard(
-              'Avg Rating', avgRating.toStringAsFixed(1), Icons.star),
+              l10n.testimonialAvgRating, avgRating.toStringAsFixed(1), Icons.star),
         ],
       ),
     );
@@ -519,15 +528,16 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.current;
     return Padding(
       padding: const EdgeInsets.all(48),
       child: Column(
         children: [
           Icon(Icons.rate_review_outlined, size: 64, color: Colors.grey.shade300),
           const SizedBox(height: 16),
-          const Text(
-            'No reviews found',
-            style: TextStyle(
+          Text(
+            l10n.testimonialEmptyTitle,
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: AppTheme.textPrimaryLight,
@@ -535,7 +545,7 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Try a different filter',
+            l10n.testimonialEmptyHint,
             style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
           ),
         ],
@@ -544,7 +554,8 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
   }
 
   Widget _buildTestimonialCard(Map<String, dynamic> testimonial) {
-    final name = testimonial['name']?.toString() ?? 'Anonymous';
+    final l10n = AppLocalizations.current;
+    final name = testimonial['name']?.toString() ?? l10n.testimonialAnonymousName;
     final location = testimonial['location']?.toString() ?? '';
     final text = testimonial['text']?.toString() ?? '';
     final rating = parseInt(testimonial['rating']);
@@ -637,11 +648,11 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
                 // Share sheet -> WhatsApp / Instagram / Facebook etc.
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  tooltip: 'Share',
+                  tooltip: l10n.share,
                   onPressed: () {
                     final shareText = [
                       if (project.isNotEmpty) project,
-                      '$rating/5 stars',
+                      l10n.testimonialShareStars(rating),
                       text,
                       '- APS Dream Home',
                     ].join(' · ');

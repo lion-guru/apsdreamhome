@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/parse_helpers.dart';
 
 class LegalDocument {
@@ -61,21 +62,22 @@ class LegalDocumentsPage extends ConsumerWidget {
   const LegalDocumentsPage({super.key});
 
   String _statusLabel(String? s) {
+    final l10n = AppLocalizations.current;
     switch (s) {
       case 'draft':
-        return 'Draft';
+        return l10n.docStatusDraft;
       case 'final':
-        return 'Final';
+        return l10n.docStatusFinal;
       case 'signed':
-        return 'Signed';
+        return l10n.docStatusSigned;
       case 'expired':
-        return 'Expired';
+        return l10n.docStatusExpired;
       case 'cancelled':
-        return 'Cancelled';
+        return l10n.statusCancelled;
       case 'archived':
-        return 'Archived';
+        return l10n.docStatusArchived;
       default:
-        return s ?? 'Unknown';
+        return s ?? l10n.unknownLabel;
     }
   }
 
@@ -119,10 +121,11 @@ class LegalDocumentsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final docsAsync = ref.watch(legalDocumentsProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Legal Documents'),
+        title: Text(l10n.legalDocsTitle),
         centerTitle: true,
         flexibleSpace: Container(
           decoration: const BoxDecoration(
@@ -145,7 +148,7 @@ class LegalDocumentsPage extends ConsumerWidget {
                 Icon(Icons.cloud_off, size: 64, color: Colors.grey[400]),
                 const SizedBox(height: 16),
                 Text(
-                  'Could not load documents',
+                  l10n.legalDocsLoadFailed,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
@@ -158,7 +161,7 @@ class LegalDocumentsPage extends ConsumerWidget {
                 ElevatedButton.icon(
                   onPressed: () => ref.invalidate(legalDocumentsProvider),
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
+                  label: Text(l10n.retry),
                 ),
               ],
             ),
@@ -177,12 +180,12 @@ class LegalDocumentsPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'No legal documents yet',
+                    l10n.legalDocsEmptyTitle,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Documents will appear here once generated',
+                    l10n.legalDocsEmptyHint,
                     style: TextStyle(color: Colors.grey[600]),
                   ),
                 ],
@@ -261,7 +264,10 @@ class LegalDocumentsPage extends ConsumerWidget {
                                         Colors.deepPurple,
                                       ),
                                     if (doc.isKycVerified)
-                                      _buildChip('KYC Verified', Colors.teal),
+                                      _buildChip(
+                                        l10n.legalDocsKycVerified,
+                                        Colors.teal,
+                                      ),
                                   ],
                                 ),
                                 if (doc.createdAt != null)

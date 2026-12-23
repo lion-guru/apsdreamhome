@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../data/repositories/messages_repository.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'chat_detail_page.dart';
 import '../../../core/utils/parse_helpers.dart';
 
@@ -56,13 +57,14 @@ class _InboxPageState extends ConsumerState<InboxPage> {
 
   String _timeAgo(String? dateStr) {
     if (dateStr == null) return '';
+    final l10n = AppLocalizations.current;
     try {
       final dt = DateTime.parse(dateStr);
       final diff = DateTime.now().difference(dt);
-      if (diff.inMinutes < 1) return 'now';
-      if (diff.inMinutes < 60) return '${diff.inMinutes}m';
-      if (diff.inHours < 24) return '${diff.inHours}h';
-      if (diff.inDays < 7) return '${diff.inDays}d';
+      if (diff.inMinutes < 1) return l10n.chatTimeNow;
+      if (diff.inMinutes < 60) return l10n.chatMinutesShort(diff.inMinutes);
+      if (diff.inHours < 24) return l10n.chatHoursShort(diff.inHours);
+      if (diff.inDays < 7) return l10n.chatDaysShort(diff.inDays);
       return DateFormat('MMM d').format(dt);
     } catch (_) {
       return '';
@@ -84,15 +86,16 @@ class _InboxPageState extends ConsumerState<InboxPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Messages'),
+        title: Text(l10n.messagesTitle),
         backgroundColor: AppConstants.primaryColor,
         foregroundColor: Colors.white,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh messages',
+            tooltip: l10n.chatInboxRefreshTooltip,
             onPressed: _fetchConversations,
           ),
         ],
@@ -111,13 +114,13 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Could not load messages',
+                        l10n.couldNotLoadMessages,
                         style: TextStyle(color: Colors.grey[600], fontSize: 16),
                       ),
                       const SizedBox(height: 24),
                       ElevatedButton(
                         onPressed: _fetchConversations,
-                        child: const Text('Retry'),
+                        child: Text(l10n.retry),
                       ),
                     ],
                   ),
@@ -134,12 +137,12 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                           ),
                           const SizedBox(height: 16),
                           Text(
-                            'No messages yet',
+                            l10n.noMessagesYet,
                             style: TextStyle(fontSize: 18, color: Colors.grey[600]),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Start a conversation with an agent or associate',
+                            l10n.chatInboxStartHint,
                             style: TextStyle(color: Colors.grey[500]),
                           ),
                         ],
@@ -180,7 +183,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    conv['other_user_name'] as String? ?? 'Unknown',
+                                    conv['other_user_name'] as String? ?? l10n.unknownLabel,
                                     style: TextStyle(
                                       fontWeight: (conv['unread_count'] == null ? 0 : parseInt(conv['unread_count'])) > 0
                                           ? FontWeight.bold
@@ -245,7 +248,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                                               ),
                                         otherUserName:
                                             conv['other_user_name'] as String? ??
-                                            'User',
+                                            l10n.chatUserFallback,
                                         otherUserRole:
                                             conv['other_user_role'] as String? ?? '',
                                     ),

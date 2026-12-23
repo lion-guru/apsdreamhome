@@ -3636,6 +3636,86 @@ class AppLocalizations {
   String get teamSendEmail => _t('teamSendEmail');
   String get teamExpertise => _t('teamExpertise');
 
+  // Inbox / chat
+  String get chatInboxRefreshTooltip => _t('chatInboxRefreshTooltip');
+  String get chatInboxStartHint => _t('chatInboxStartHint');
+  String get chatUserFallback => _t('chatUserFallback');
+  String get chatTimeNow => _t('chatTimeNow');
+  String chatMinutesShort(int n) =>
+      _t('chatMinutesShort').replaceFirst('{n}', '$n');
+  String chatHoursShort(int n) =>
+      _t('chatHoursShort').replaceFirst('{n}', '$n');
+  String chatDaysShort(int n) =>
+      _t('chatDaysShort').replaceFirst('{n}', '$n');
+  String get chatYouLabel => _t('chatYouLabel');
+  String chatSendFailed(String e) =>
+      _t('chatSendFailed').replaceFirst('{e}', e);
+  String get chatMessageHint => _t('chatMessageHint');
+  String get chatSendSemantics => _t('chatSendSemantics');
+
+  // Legal documents / e-sign
+  String get legalDocsTitle => _t('legalDocsTitle');
+  String get legalDocsLoadFailed => _t('legalDocsLoadFailed');
+  String get legalDocsEmptyTitle => _t('legalDocsEmptyTitle');
+  String get legalDocsEmptyHint => _t('legalDocsEmptyHint');
+  String get legalDocsKycVerified => _t('legalDocsKycVerified');
+  String get docStatusDraft => _t('docStatusDraft');
+  String get docStatusFinal => _t('docStatusFinal');
+  String get docStatusSigned => _t('docStatusSigned');
+  String get docStatusExpired => _t('docStatusExpired');
+  String get docStatusArchived => _t('docStatusArchived');
+  String get eSignLoadHint => _t('eSignLoadHint');
+  String get eSignUntitled => _t('eSignUntitled');
+  String eSignTypeLine(String type) =>
+      _t('eSignTypeLine').replaceFirst('{t}', type);
+  String eSignCreatedLine(String date) =>
+      _t('eSignCreatedLine').replaceFirst('{d}', date);
+  String get eSignNowAction => _t('eSignNowAction');
+  String get eSignDocumentFallback => _t('eSignDocumentFallback');
+  String get eSignEmptyTitle => _t('eSignEmptyTitle');
+  String get eSignEmptyHint => _t('eSignEmptyHint');
+  String get eSignSearchHint => _t('eSignSearchHint');
+
+  // Testimonials
+  String get testimonialTitle => _t('testimonialTitle');
+  String get testimonialLoadError => _t('testimonialLoadError');
+  String get testimonialHeaderTitle => _t('testimonialHeaderTitle');
+  String testimonialHappyCustomers(int n) =>
+      _t('testimonialHappyCustomers').replaceFirst('{n}', '$n');
+  String get testimonialPostReview => _t('testimonialPostReview');
+  String get testimonialDataLoadFailed => _t('testimonialDataLoadFailed');
+  String get testimonialBuyersOnlyTitle => _t('testimonialBuyersOnlyTitle');
+  String get testimonialBuyersOnlyBody => _t('testimonialBuyersOnlyBody');
+  String get testimonialNoActiveProperty =>
+      _t('testimonialNoActiveProperty');
+  String get testimonialWriteTitle => _t('testimonialWriteTitle');
+  String testimonialAlreadySubmitted(int n, String status) =>
+      _t('testimonialAlreadySubmitted')
+          .replaceFirst('{n}', '$n')
+          .replaceFirst('{s}', status);
+  String get testimonialPropertyLabel => _t('testimonialPropertyLabel');
+  String get testimonialReviewLabel => _t('testimonialReviewLabel');
+  String get testimonialAddPhoto => _t('testimonialAddPhoto');
+  String testimonialPhotoName(String name) =>
+      _t('testimonialPhotoName').replaceFirst('{name}', name);
+  String get testimonialAnonymous => _t('testimonialAnonymous');
+  String get testimonialModerationNote => _t('testimonialModerationNote');
+  String get testimonialRequiredFields => _t('testimonialRequiredFields');
+  String get testimonialSubmit => _t('testimonialSubmit');
+  String get testimonialSubmitted => _t('testimonialSubmitted');
+  String get testimonialSubmitFailed => _t('testimonialSubmitFailed');
+  String testimonialSubmitFailedWith(String e) =>
+      _t('testimonialSubmitFailedWith').replaceFirst('{e}', e);
+  String testimonialStarFilter(int n) =>
+      _t('testimonialStarFilter').replaceFirst('{n}', '$n');
+  String get testimonialTotalReviews => _t('testimonialTotalReviews');
+  String get testimonialAvgRating => _t('testimonialAvgRating');
+  String get testimonialEmptyTitle => _t('testimonialEmptyTitle');
+  String get testimonialEmptyHint => _t('testimonialEmptyHint');
+  String get testimonialAnonymousName => _t('testimonialAnonymousName');
+  String testimonialShareStars(int n) =>
+      _t('testimonialShareStars').replaceFirst('{n}', '$n');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -6851,6 +6931,74 @@ class AppLocalizations {
       'aboutSectionTitle': 'About',
       'teamSendEmail': 'Send Email',
       'teamExpertise': 'Areas of Expertise',
+      // Inbox / chat
+      'chatInboxRefreshTooltip': 'Refresh messages',
+      'chatInboxStartHint': 'Start a conversation with an agent or associate',
+      'chatUserFallback': 'User',
+      'chatTimeNow': 'now',
+      'chatMinutesShort': '{n}m',
+      'chatHoursShort': '{n}h',
+      'chatDaysShort': '{n}d',
+      'chatYouLabel': 'You',
+      'chatSendFailed': 'Failed to send: {e}',
+      'chatMessageHint': 'Type a message...',
+      'chatSendSemantics': 'Send message',
+      // Legal documents / e-sign
+      'legalDocsTitle': 'Legal Documents',
+      'legalDocsLoadFailed': 'Could not load documents',
+      'legalDocsEmptyTitle': 'No legal documents yet',
+      'legalDocsEmptyHint': 'Documents will appear here once generated',
+      'legalDocsKycVerified': 'KYC Verified',
+      'docStatusDraft': 'Draft',
+      'docStatusFinal': 'Final',
+      'docStatusSigned': 'Signed',
+      'docStatusExpired': 'Expired',
+      'docStatusArchived': 'Archived',
+      'eSignLoadHint':
+          'No documents loaded. You can sign documents from other pages.',
+      'eSignUntitled': 'Untitled',
+      'eSignTypeLine': 'Type: {t}',
+      'eSignCreatedLine': 'Created: {d}',
+      'eSignNowAction': 'E-Sign Now',
+      'eSignDocumentFallback': 'Document',
+      'eSignEmptyTitle': 'No documents found',
+      'eSignEmptyHint': 'Documents will appear here after creation',
+      'eSignSearchHint': 'Search documents...',
+      // Testimonials
+      'testimonialTitle': 'Testimonials',
+      'testimonialLoadError':
+          'Could not load testimonials right now. Please retry.',
+      'testimonialHeaderTitle': 'What Our Customers Say',
+      'testimonialHappyCustomers': '{n} happy customers',
+      'testimonialPostReview': 'Post Review',
+      'testimonialDataLoadFailed':
+          'Review data load nahi hua - login karke retry karein',
+      'testimonialBuyersOnlyTitle': 'Review sirf buyers ke liye',
+      'testimonialBuyersOnlyBody':
+          'Aapke account par koi property booking nahi mili. Property buy karne ke baad hi review post kar sakte hain.',
+      'testimonialNoActiveProperty': 'Abhi koi active property listing nahi hai',
+      'testimonialWriteTitle': 'Apna review likhein',
+      'testimonialAlreadySubmitted':
+          'Aapke {n} review already submit hain (status: {s}).',
+      'testimonialPropertyLabel': 'Property / Colony *',
+      'testimonialReviewLabel': 'Aapka review *',
+      'testimonialAddPhoto': 'Photo add karein',
+      'testimonialPhotoName': 'Photo: {name}',
+      'testimonialAnonymous': 'Anonymous post karein',
+      'testimonialModerationNote':
+          'Review admin moderation ke baad public hogi.',
+      'testimonialRequiredFields': 'Property aur review text zaroori hai',
+      'testimonialSubmit': 'Submit for review',
+      'testimonialSubmitted': 'Submitted',
+      'testimonialSubmitFailed': 'Submit nahi hua',
+      'testimonialSubmitFailedWith': 'Submit nahi hua: {e}',
+      'testimonialStarFilter': '{n} Star',
+      'testimonialTotalReviews': 'Total Reviews',
+      'testimonialAvgRating': 'Avg Rating',
+      'testimonialEmptyTitle': 'No reviews found',
+      'testimonialEmptyHint': 'Try a different filter',
+      'testimonialAnonymousName': 'Anonymous',
+      'testimonialShareStars': '{n}/5 stars',
     },
     'hi': {
       'navHome': 'होम',
@@ -9917,6 +10065,75 @@ class AppLocalizations {
       'aboutSectionTitle': 'परिचय',
       'teamSendEmail': 'ईमेल भेजें',
       'teamExpertise': 'विशेषज्ञता के क्षेत्र',
+      // Inbox / chat
+      'chatInboxRefreshTooltip': 'मैसेज रीफ़्रेश करें',
+      'chatInboxStartHint': 'एजेंट या एसोसिएट से बातचीत शुरू करें',
+      'chatUserFallback': 'उपयोगकर्ता',
+      'chatTimeNow': 'अभी',
+      'chatMinutesShort': '{n} मि',
+      'chatHoursShort': '{n} घं',
+      'chatDaysShort': '{n} दि',
+      'chatYouLabel': 'आप',
+      'chatSendFailed': 'भेज नहीं सके: {e}',
+      'chatMessageHint': 'मैसेज लिखें...',
+      'chatSendSemantics': 'मैसेज भेजें',
+      // Legal documents / e-sign
+      'legalDocsTitle': 'कानूनी दस्तावेज़',
+      'legalDocsLoadFailed': 'दस्तावेज़ लोड नहीं हो सके',
+      'legalDocsEmptyTitle': 'अभी कोई कानूनी दस्तावेज़ नहीं',
+      'legalDocsEmptyHint': 'दस्तावेज़ बनने के बाद यहाँ दिखेंगे',
+      'legalDocsKycVerified': 'KYC सत्यापित',
+      'docStatusDraft': 'ड्राफ़्ट',
+      'docStatusFinal': 'फ़ाइनल',
+      'docStatusSigned': 'हस्ताक्षरित',
+      'docStatusExpired': 'एक्सपायर्ड',
+      'docStatusArchived': 'संग्रहीत',
+      'eSignLoadHint':
+          'कोई दस्तावेज़ लोड नहीं हुआ। आप दूसरे पेजों से दस्तावेज़ साइन कर सकते हैं।',
+      'eSignUntitled': 'बिना शीर्षक',
+      'eSignTypeLine': 'प्रकार: {t}',
+      'eSignCreatedLine': 'बनाया गया: {d}',
+      'eSignNowAction': 'अभी ई-साइन करें',
+      'eSignDocumentFallback': 'दस्तावेज़',
+      'eSignEmptyTitle': 'कोई दस्तावेज़ नहीं मिला',
+      'eSignEmptyHint': 'दस्तावेज़ बनने के बाद यहाँ दिखेंगे',
+      'eSignSearchHint': 'दस्तावेज़ खोजें...',
+      // Testimonials
+      'testimonialTitle': 'ग्राहक राय',
+      'testimonialLoadError':
+          'अभी ग्राहक राय लोड नहीं हो सकीं। कृपया फिर कोशिश करें।',
+      'testimonialHeaderTitle': 'हमारे ग्राहक क्या कहते हैं',
+      'testimonialHappyCustomers': '{n} खुश ग्राहक',
+      'testimonialPostReview': 'राय लिखें',
+      'testimonialDataLoadFailed':
+          'राय का डेटा लोड नहीं हुआ - लॉगिन करके फिर कोशिश करें',
+      'testimonialBuyersOnlyTitle': 'राय सिर्फ़ खरीदारों के लिए',
+      'testimonialBuyersOnlyBody':
+          'आपके खाते पर कोई प्रॉपर्टी बुकिंग नहीं मिली। प्रॉपर्टी खरीदने के बाद ही राय पोस्ट कर सकते हैं।',
+      'testimonialNoActiveProperty':
+          'अभी कोई सक्रिय प्रॉपर्टी लिस्टिंग नहीं है',
+      'testimonialWriteTitle': 'अपनी राय लिखें',
+      'testimonialAlreadySubmitted':
+          'आपकी {n} राय पहले ही जमा हैं (स्थिति: {s}).',
+      'testimonialPropertyLabel': 'प्रॉपर्टी / कॉलोनी *',
+      'testimonialReviewLabel': 'आपकी राय *',
+      'testimonialAddPhoto': 'फ़ोटो जोड़ें',
+      'testimonialPhotoName': 'फ़ोटो: {name}',
+      'testimonialAnonymous': 'गुमनाम पोस्ट करें',
+      'testimonialModerationNote':
+          'राय एडमिन मॉडरेशन के बाद सार्वजनिक होगी।',
+      'testimonialRequiredFields': 'प्रॉपर्टी और राय का टेक्स्ट ज़रूरी है',
+      'testimonialSubmit': 'राय जमा करें',
+      'testimonialSubmitted': 'जमा हो गया',
+      'testimonialSubmitFailed': 'जमा नहीं हुआ',
+      'testimonialSubmitFailedWith': 'जमा नहीं हुआ: {e}',
+      'testimonialStarFilter': '{n} स्टार',
+      'testimonialTotalReviews': 'कुल राय',
+      'testimonialAvgRating': 'औसत रेटिंग',
+      'testimonialEmptyTitle': 'कोई राय नहीं मिली',
+      'testimonialEmptyHint': 'कोई दूसरा फ़िल्टर आज़माएँ',
+      'testimonialAnonymousName': 'गुमनाम',
+      'testimonialShareStars': '{n}/5 स्टार',
     },
   };
 }

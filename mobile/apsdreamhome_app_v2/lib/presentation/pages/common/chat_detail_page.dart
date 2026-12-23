@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../data/repositories/messages_repository.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 
 class ChatDetailPage extends ConsumerStatefulWidget {
   final int otherUserId;
@@ -133,7 +134,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
           'sender_id': _myId,
           'receiver_id': widget.otherUserId,
           'content': text,
-          'sender_name': 'You',
+          'sender_name': AppLocalizations.current.chatYouLabel,
           'created_at': DateTime.now().toIso8601String(),
           '_pending': result['pending'] == true,
         };
@@ -146,7 +147,11 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to send: $e')),
+          SnackBar(
+            content: Text(
+              AppLocalizations.current.chatSendFailed(e.toString()),
+            ),
+          ),
         );
       }
     }
@@ -179,17 +184,18 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
 
   String _formatDate(String? dateStr) {
     if (dateStr == null) return '';
+    final l10n = AppLocalizations.current;
     try {
       final dt = DateTime.parse(dateStr);
       final now = DateTime.now();
       if (dt.day == now.day && dt.month == now.month && dt.year == now.year) {
-        return 'Today';
+        return l10n.todayLabel;
       }
       final yesterday = now.subtract(const Duration(days: 1));
       if (dt.day == yesterday.day &&
           dt.month == yesterday.month &&
           dt.year == yesterday.year) {
-        return 'Yesterday';
+        return l10n.yesterday;
       }
       return DateFormat('MMM d, yyyy').format(dt);
     } catch (_) {
@@ -210,6 +216,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final myBubble = isDark
         ? const Color(0xFF4F46E5)
@@ -269,13 +276,13 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              'Could not load messages',
+                              l10n.couldNotLoadMessages,
                               style: TextStyle(color: Colors.grey[600]),
                             ),
                             const SizedBox(height: 16),
                             ElevatedButton(
                               onPressed: _fetchMessages,
-                              child: const Text('Retry'),
+                              child: Text(l10n.retry),
                             ),
                           ],
                         ),
@@ -421,7 +428,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
                   child: TextField(
                     controller: _messageController,
                     decoration: InputDecoration(
-                      hintText: 'Type a message...',
+                      hintText: l10n.chatMessageHint,
                       filled: true,
                       fillColor: isDark
                           ? const Color(0xFF1A1A2E)
@@ -447,7 +454,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
                   borderRadius: BorderRadius.circular(24),
                   child: Semantics(
                     button: true,
-                    label: 'Send message',
+                    label: l10n.chatSendSemantics,
                     child: InkWell(
                       borderRadius: BorderRadius.circular(24),
                       onTap: _isSending ? null : _sendMessage,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 
 class DocumentEsignPage extends StatefulWidget {
   const DocumentEsignPage({super.key});
@@ -57,7 +58,7 @@ class _DocumentEsignPageState extends State<DocumentEsignPage> {
       });
     } catch (e) {
       setState(() {
-        _errorMessage = 'No documents loaded. You can sign documents from other pages.';
+        _errorMessage = AppLocalizations.current.eSignLoadHint;
         _isLoading = false;
         _documents = [];
       });
@@ -65,6 +66,7 @@ class _DocumentEsignPageState extends State<DocumentEsignPage> {
   }
 
   Widget _buildDocumentList() {
+    final l10n = AppLocalizations.current;
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -104,7 +106,7 @@ class _DocumentEsignPageState extends State<DocumentEsignPage> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    isSigned ? 'Signed' : 'Pending',
+                    isSigned ? l10n.docStatusSigned : l10n.pendingStatus,
                     style: TextStyle(
                       color: isSigned ? Colors.green : Colors.orange,
                       fontSize: 12,
@@ -118,17 +120,17 @@ class _DocumentEsignPageState extends State<DocumentEsignPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        doc['title']?.toString() ?? 'Untitled',
+                        doc['title']?.toString() ?? l10n.eSignUntitled,
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Type: ${doc['document_type']?.toString() ?? 'N/A'}',
+                        l10n.eSignTypeLine(doc['document_type']?.toString() ?? 'N/A'),
                         style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Created: ${doc['created_at']?.toString() ?? 'N/A'}',
+                        l10n.eSignCreatedLine(doc['created_at']?.toString() ?? 'N/A'),
                         style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
                       ),
                     ],
@@ -138,7 +140,9 @@ class _DocumentEsignPageState extends State<DocumentEsignPage> {
                   onPressed: isSigned
                       ? null
                       : () => _navigateToDetail(doc as Map<String, dynamic>),
-                  child: isSigned ? const Text('Signed') : const Text('E-Sign Now'),
+                  child: isSigned
+                      ? Text(l10n.docStatusSigned)
+                      : Text(l10n.eSignNowAction),
                 ),
               ],
             ),
@@ -154,20 +158,22 @@ class _DocumentEsignPageState extends State<DocumentEsignPage> {
     final int docIdInt = int.tryParse(idStr) ?? 0;
 
     GoRouter.of(context).go('/document-esign/$docIdInt', extra: {
-      'title': doc['title']?.toString() ?? 'Document',
+      'title': doc['title']?.toString() ??
+          AppLocalizations.current.eSignDocumentFallback,
     });
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.current;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.description_outlined, size: 64, color: Colors.grey.shade300),
           const SizedBox(height: 16),
-          const Text('No documents found', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimaryLight)),
+          Text(l10n.eSignEmptyTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimaryLight)),
           const SizedBox(height: 8),
-          Text('Documents will appear here after creation', style: TextStyle(fontSize: 13, color: Colors.grey.shade500)),
+          Text(l10n.eSignEmptyHint, style: TextStyle(fontSize: 13, color: Colors.grey.shade500)),
           if (_errorMessage != null) ...[
             const SizedBox(height: 12),
             Text(_errorMessage!, style: const TextStyle(color: Colors.red, fontSize: 12)),
@@ -185,7 +191,7 @@ class _DocumentEsignPageState extends State<DocumentEsignPage> {
         onChanged: (value) => setState(() => _searchQuery = value),
         style: const TextStyle(fontSize: 14),
         decoration: InputDecoration(
-          hintText: 'Search documents...',
+          hintText: AppLocalizations.current.eSignSearchHint,
           prefixIcon: const Icon(Icons.search, size: 20, color: AppTheme.primaryColor),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
@@ -208,7 +214,9 @@ class _DocumentEsignPageState extends State<DocumentEsignPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Documents')),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context).documentsLabel),
+      ),
       body: Column(children: [_buildSearchBar(), Expanded(child: _buildDocumentList())]),
     );
   }
