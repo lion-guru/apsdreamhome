@@ -103,7 +103,7 @@ class WalletController extends BaseController
                 LEFT JOIN plots p ON pb.plot_id = p.id
                 LEFT JOIN colonies c ON pb.colony_id = c.id
                 WHERE (pb.customer_id = ? OR pb.user_id = ?)
-                  AND bps.status IN ('pending', 'overdue')
+                  AND bps.status IN ('pending', 'overdue', 'partial')
                 ORDER BY bps.due_date ASC
                 LIMIT 5
             ", [$userId, $userId]);

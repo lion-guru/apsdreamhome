@@ -223,10 +223,12 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('pd-price').innerText = data.price;
         
         const statusEl = document.getElementById('pd-status');
-        if(data.status === 'Available') {
+        // API sends the lowercase enum ('available', 'sold', ...).
+        const plotStatus = (data.status || '').toString().toLowerCase();
+        if(plotStatus === 'available') {
             statusEl.innerHTML = '<span class="text-success">Available</span>';
             document.getElementById('pd-book-btn').style.display = 'block';
-        } else if(data.status === 'Sold') {
+        } else if(plotStatus === 'sold') {
             statusEl.innerHTML = '<span class="text-danger">Sold</span>';
             document.getElementById('pd-book-btn').style.display = 'none';
         } else {
