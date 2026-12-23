@@ -413,6 +413,32 @@ return [
         'detail' => [
             'columns' => ['id', 'name', 'slug', 'description', 'icon', 'parent_id', 'sort_order', 'is_active', 'created_by', 'created_at', 'updated_at'],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'name' => ['label' => 'Name', 'type' => 'text', 'required' => true, 'max' => 100],
+                    'slug' => ['label' => 'Slug', 'type' => 'text', 'required' => true, 'max' => 100, 'help' => 'URL-friendly unique key, e.g. sale-deed'],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'icon' => ['label' => 'Icon class', 'type' => 'text', 'max' => 50, 'default' => 'fas fa-file-contract'],
+                    'parent_id' => ['label' => 'Parent category ID', 'type' => 'int', 'min' => 1, 'help' => 'Optional - leave empty for a top-level category'],
+                    'sort_order' => ['label' => 'Sort order', 'type' => 'int', 'min' => 0, 'max' => 100000, 'default' => 0],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+            // Edit: required flags omitted on purpose - an omitted field is
+            // left unchanged, so a partial edit never fails on NOT NULL columns.
+            'edit' => [
+                'fields' => [
+                    'name' => ['label' => 'Name', 'type' => 'text', 'max' => 100],
+                    'slug' => ['label' => 'Slug', 'type' => 'text', 'max' => 100],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'icon' => ['label' => 'Icon class', 'type' => 'text', 'max' => 50],
+                    'parent_id' => ['label' => 'Parent category ID', 'type' => 'int', 'min' => 1],
+                    'sort_order' => ['label' => 'Sort order', 'type' => 'int', 'min' => 0, 'max' => 100000],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive']],
+                ],
+            ],
+        ],
         'actions' => [],
         'read_only_reason' => 'Category taxonomy is owned by the legal desk.',
     ],
@@ -521,6 +547,32 @@ return [
         ],
         'detail' => [
             'columns' => ['id', 'name', 'description', 'prompt_template', 'document_category', 'model', 'temperature', 'created_by', 'is_active', 'created_at', 'updated_at'],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'name' => ['label' => 'Prompt name', 'type' => 'text', 'required' => true, 'max' => 200],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'prompt_template' => ['label' => 'Prompt template', 'type' => 'textarea', 'required' => true, 'max' => 20000],
+                    'document_category' => ['label' => 'Document category', 'type' => 'text', 'max' => 100],
+                    'model' => ['label' => 'Model', 'type' => 'text', 'max' => 50, 'default' => 'gemini'],
+                    'temperature' => ['label' => 'Temperature', 'type' => 'decimal', 'min' => 0, 'max' => 9.99, 'default' => 0.3],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+            // Edit: required flags omitted on purpose - an omitted field is
+            // left unchanged, so a partial edit never fails on NOT NULL columns.
+            'edit' => [
+                'fields' => [
+                    'name' => ['label' => 'Prompt name', 'type' => 'text', 'max' => 200],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'prompt_template' => ['label' => 'Prompt template', 'type' => 'textarea', 'max' => 20000],
+                    'document_category' => ['label' => 'Document category', 'type' => 'text', 'max' => 100],
+                    'model' => ['label' => 'Model', 'type' => 'text', 'max' => 50],
+                    'temperature' => ['label' => 'Temperature', 'type' => 'decimal', 'min' => 0, 'max' => 9.99],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive']],
+                ],
+            ],
         ],
         'actions' => [],
         'read_only_reason' => 'Prompt templates drive AI document generation; edits stay on the legal desk.',
@@ -1408,6 +1460,38 @@ return [
                 'id', 'listing_id', 'user_id', 'title', 'job_type', 'category', 'description',
                 'location', 'salary_range', 'contact_phone', 'contact_person', 'is_seeking',
                 'status', 'created_at', 'updated_at',
+            ],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'listing_id' => ['label' => 'Directory listing ID', 'type' => 'int', 'min' => 1, 'help' => 'Optional - links this job to a directory listing'],
+                    'title' => ['label' => 'Job title', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'job_type' => ['label' => 'Job type', 'type' => 'select', 'options' => ['full_time' => 'Full time', 'part_time' => 'Part time', 'contract' => 'Contract', 'gig' => 'Gig', 'internship' => 'Internship'], 'default' => 'gig'],
+                    'category' => ['label' => 'Category', 'type' => 'text', 'max' => 100],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'location' => ['label' => 'Location', 'type' => 'text', 'max' => 255],
+                    'contact_person' => ['label' => 'Contact person', 'type' => 'text', 'max' => 255],
+                    'contact_phone' => ['label' => 'Contact phone', 'type' => 'text', 'max' => 20],
+                    'is_seeking' => ['label' => 'Seeking workers', 'type' => 'select', 'options' => ['1' => 'Yes', '0' => 'No'], 'default' => '1'],
+                    'status' => ['label' => 'Status', 'type' => 'select', 'options' => ['active' => 'Active', 'filled' => 'Filled', 'expired' => 'Expired'], 'default' => 'active'],
+                ],
+            ],
+            // Edit: required flags omitted on purpose - an omitted field is
+            // left unchanged, so a partial edit never fails on NOT NULL columns.
+            'edit' => [
+                'fields' => [
+                    'listing_id' => ['label' => 'Directory listing ID', 'type' => 'int', 'min' => 1],
+                    'title' => ['label' => 'Job title', 'type' => 'text', 'max' => 255],
+                    'job_type' => ['label' => 'Job type', 'type' => 'select', 'options' => ['full_time' => 'Full time', 'part_time' => 'Part time', 'contract' => 'Contract', 'gig' => 'Gig', 'internship' => 'Internship']],
+                    'category' => ['label' => 'Category', 'type' => 'text', 'max' => 100],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'location' => ['label' => 'Location', 'type' => 'text', 'max' => 255],
+                    'contact_person' => ['label' => 'Contact person', 'type' => 'text', 'max' => 255],
+                    'contact_phone' => ['label' => 'Contact phone', 'type' => 'text', 'max' => 20],
+                    'is_seeking' => ['label' => 'Seeking workers', 'type' => 'select', 'options' => ['1' => 'Yes', '0' => 'No']],
+                    'status' => ['label' => 'Status', 'type' => 'select', 'options' => ['active' => 'Active', 'filled' => 'Filled', 'expired' => 'Expired']],
+                ],
             ],
         ],
         'actions' => [],
