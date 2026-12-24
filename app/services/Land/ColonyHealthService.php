@@ -64,7 +64,10 @@ class ColonyHealthService
     public function getColonyHealth(int $colonyId): array
     {
         try {
-            $colony = $this->db->fetchOne("SELECT * FROM colonies WHERE id = ?", [$colonyId]);
+            $colony = $this->db->fetchOne(
+                "SELECT * FROM colonies WHERE id = ?" . $this->tenantWhere(),
+                $this->tenantParams([$colonyId])
+            );
             if (!$colony) {
                 return ['success' => false, 'error' => 'Colony not found'];
             }
@@ -117,7 +120,8 @@ class ColonyHealthService
     {
         try {
             $colonies = $this->db->fetchAll(
-                "SELECT * FROM colonies WHERE is_active = 1 ORDER BY name"
+                "SELECT * FROM colonies WHERE is_active = 1" . $this->tenantWhere() . " ORDER BY name",
+                $this->tenantParams()
             );
 
             $results = [];
@@ -218,12 +222,12 @@ class ColonyHealthService
         switch ($stage) {
             case 'land_acquisition':
                 $deal = $this->db->fetchOne(
-                    "SELECT * FROM land_deals WHERE colony_id = ? ORDER BY id DESC LIMIT 1",
-                    [$colonyId]
+                    "SELECT * FROM land_deals WHERE colony_id = ?" . $this->tenantWhere() . " ORDER BY id DESC LIMIT 1",
+                    $this->tenantParams([$colonyId])
                 );
                 $leadCount = $this->db->fetchOne(
-                    "SELECT COUNT(*) as c FROM land_leads WHERE district = ?",
-                    [$colony['district'] ?? '']
+                    "SELECT COUNT(*) as c FROM land_leads WHERE district = ?" . $this->tenantWhere(),
+                    $this->tenantParams([$colony['district'] ?? ''])
                 );
 
                 $metrics['deal_status'] = $deal['status'] ?? 'none';
@@ -244,8 +248,8 @@ class ColonyHealthService
 
             case 'master_planning':
                 $layout = $this->db->fetchOne(
-                    "SELECT * FROM colony_layouts WHERE colony_id = ? AND is_current = 1",
-                    [$colonyId]
+                    "SELECT * FROM colony_layouts WHERE colony_id = ? AND is_current = 1" . $this->tenantWhere(),
+                    $this->tenantParams([$colonyId])
                 );
 
                 $metrics['has_layout'] = !empty($layout);
@@ -273,8 +277,8 @@ class ColonyHealthService
                     "SELECT COUNT(*) as total,
                             SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) as available,
                             SUM(CASE WHEN status = 'sold' THEN 1 ELSE 0 END) as sold
-                     FROM plots WHERE colony_id = ?",
-                    [$colonyId]
+                     FROM plots WHERE colony_id = ?" . $this->tenantWhere(),
+                    $this->tenantParams([$colonyId])
                 );
 
                 $metrics['total_plots'] = (int)($plotStats['total'] ?? 0);
@@ -296,8 +300,8 @@ class ColonyHealthService
                 $rera = null;
                 if (!empty($colony['rera_number'])) {
                     $rera = $this->db->fetchOne(
-                        "SELECT * FROM rera_projects WHERE rera_number = ? LIMIT 1",
-                        [$colony['rera_number']]
+                        "SELECT * FROM rera_projects WHERE rera_number = ?" . $this->tenantWhere() . " LIMIT 1",
+                        $this->tenantParams([$colony['rera_number']])
                     );
                 }
                 $milestoneCount = 0;
@@ -306,8 +310,8 @@ class ColonyHealthService
                     $milestones = $this->db->fetchOne(
                         "SELECT COUNT(*) as total,
                                 SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as done
-                         FROM rera_milestones WHERE project_id = ?",
-                        [$rera['id']]
+                         FROM rera_milestones WHERE project_id = ?" . $this->tenantWhere(),
+                        $this->tenantParams([$rera['id']])
                     );
                     $milestoneCount = (int)($milestones['total'] ?? 0);
                     $milestoneDone = (int)($milestones['done'] ?? 0);
@@ -332,8 +336,8 @@ class ColonyHealthService
                 $devCost = $this->db->fetchOne(
                     "SELECT COUNT(*) as count, COALESCE(SUM(amount),0) as total,
                             COALESCE(SUM(paid_amount),0) as paid
-                     FROM colony_development_costs WHERE colony_id = ?",
-                    [$colonyId]
+                     FROM colony_development_costs WHERE colony_id = ?" . $this->tenantWhere(),
+                    $this->tenantParams([$colonyId])
                 );
 
                 $metrics['cost_entries'] = (int)($devCost['count'] ?? 0);
@@ -354,8 +358,8 @@ class ColonyHealthService
                 $pricedPlots = $this->db->fetchOne(
                     "SELECT COUNT(*) as total,
                             SUM(CASE WHEN total_price > 0 THEN 1 ELSE 0 END) as priced
-                     FROM plots WHERE colony_id = ?",
-                    [$colonyId]
+                     FROM plots WHERE colony_id = ?" . $this->tenantWhere(),
+                    $this->tenantParams([$colonyId])
                 );
 
                 $metrics['total_plots'] = (int)($pricedPlots['total'] ?? 0);
@@ -417,16 +421,16 @@ class ColonyHealthService
 
         // Check each critical item
         $checks = [
-            ['Land deal registered', "SELECT COUNT(*) as c FROM land_deals WHERE colony_id = ? AND status = 'registered'"],
-            ['Master plan approved', "SELECT COUNT(*) as c FROM colony_layouts WHERE colony_id = ? AND status = 'approved'"],
-            ['Plots generated', "SELECT COUNT(*) as c FROM plots WHERE colony_id = ?"],
-            ['RERA registered', "SELECT COUNT(*) as c FROM colonies WHERE id = ? AND rera_number IS NOT NULL AND rera_number != ''"],
-            ['Development costs recorded', "SELECT COUNT(*) as c FROM colony_development_costs WHERE colony_id = ?"],
-            ['Pricing applied', "SELECT COUNT(*) as c FROM plots WHERE colony_id = ? AND total_price > 0"],
+            ['Land deal registered', "SELECT COUNT(*) as c FROM land_deals WHERE colony_id = ? AND status = 'registered'" . $this->tenantWhere()],
+            ['Master plan approved', "SELECT COUNT(*) as c FROM colony_layouts WHERE colony_id = ? AND status = 'approved'" . $this->tenantWhere()],
+            ['Plots generated', "SELECT COUNT(*) as c FROM plots WHERE colony_id = ?" . $this->tenantWhere()],
+            ['RERA registered', "SELECT COUNT(*) as c FROM colonies WHERE id = ? AND rera_number IS NOT NULL AND rera_number != ''" . $this->tenantWhere()],
+            ['Development costs recorded', "SELECT COUNT(*) as c FROM colony_development_costs WHERE colony_id = ?" . $this->tenantWhere()],
+            ['Pricing applied', "SELECT COUNT(*) as c FROM plots WHERE colony_id = ? AND total_price > 0" . $this->tenantWhere()],
         ];
 
         foreach ($checks as [$label, $sql]) {
-            $row = $this->db->fetchOne($sql, [$colonyId]);
+            $row = $this->db->fetchOne($sql, $this->tenantParams([$colonyId]));
             $items[] = [
                 'label' => $label,
                 'met'   => ($row['c'] ?? 0) > 0,
@@ -463,8 +467,8 @@ class ColonyHealthService
 
         // Check budget overrun
         $devCost = $this->db->fetchOne(
-            "SELECT COALESCE(SUM(amount),0) as total FROM colony_development_costs WHERE colony_id = ?",
-            [$colonyId]
+            "SELECT COALESCE(SUM(amount),0) as total FROM colony_development_costs WHERE colony_id = ?" . $this->tenantWhere(),
+            $this->tenantParams([$colonyId])
         );
         $estimated = floatval($colony['estimated_land_cost'] ?? 0);
         if ($estimated > 0 && ($devCost['total'] ?? 0) > $estimated * 0.5) {
@@ -478,13 +482,13 @@ class ColonyHealthService
         // Check RERA milestones delayed
         if (!empty($colony['rera_number'])) {
             $rera = $this->db->fetchOne(
-                "SELECT id FROM rera_projects WHERE rera_number = ? LIMIT 1",
-                [$colony['rera_number']]
+                "SELECT id FROM rera_projects WHERE rera_number = ?" . $this->tenantWhere() . " LIMIT 1",
+                $this->tenantParams([$colony['rera_number']])
             );
             if ($rera) {
                 $delayed = $this->db->fetchOne(
-                    "SELECT COUNT(*) as c FROM rera_milestones WHERE project_id = ? AND status = 'delayed'",
-                    [$rera['id']]
+                    "SELECT COUNT(*) as c FROM rera_milestones WHERE project_id = ? AND status = 'delayed'" . $this->tenantWhere(),
+                    $this->tenantParams([$rera['id']])
                 );
                 if (($delayed['c'] ?? 0) > 0) {
                     $risks[] = [
@@ -500,8 +504,8 @@ class ColonyHealthService
         $plots = $this->db->fetchOne(
             "SELECT COUNT(*) as total,
                     SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) as avail
-             FROM plots WHERE colony_id = ?",
-            [$colonyId]
+             FROM plots WHERE colony_id = ?" . $this->tenantWhere(),
+            $this->tenantParams([$colonyId])
         );
         if (($plots['total'] ?? 0) > 0 && ($plots['avail'] ?? 0) > 0) {
             $availPct = round(($plots['avail'] / $plots['total']) * 100);
