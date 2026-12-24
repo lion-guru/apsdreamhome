@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
@@ -249,7 +250,8 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
 
   @override
   Widget build(BuildContext context) {
-    final displayTitle = widget.colonyName ?? 'Neighborhood';
+    final l10n = AppLocalizations.of(context);
+    final displayTitle = widget.colonyName ?? l10n.nhDefaultTitle;
 
     return Scaffold(
       appBar: AppBar(
@@ -260,17 +262,17 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-          ? _buildErrorWidget()
+          ? _buildErrorWidget(l10n)
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(displayTitle),
+                  _buildHeader(l10n, displayTitle),
                   const SizedBox(height: 20),
-                  _buildScoreRow(),
+                  _buildScoreRow(l10n),
                   const SizedBox(height: 24),
-                  ..._buildLandmarkSections(),
+                  ..._buildLandmarkSections(l10n),
                   const SizedBox(height: 30),
                 ],
               ),
@@ -278,25 +280,25 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
     );
   }
 
-  Widget _buildErrorWidget() {
+  Widget _buildErrorWidget(AppLocalizations l10n) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.error_outline, size: 48, color: Colors.red),
           const SizedBox(height: 16),
-          Text(_error ?? 'Failed to load landmarks'),
+          Text(_error ?? l10n.nhFailedLoad),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: _fetchLandmarks,
-            child: const Text('Retry'),
+            child: Text(l10n.nhRetry),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildHeader(String title) {
+  Widget _buildHeader(AppLocalizations l10n, String title) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -313,9 +315,9 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
         children: [
           const Icon(Icons.explore_rounded, size: 40, color: Colors.white),
           const SizedBox(height: 12),
-          const Text(
-            'Neighborhood Analysis',
-            style: TextStyle(
+          Text(
+            l10n.nhHeader,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -323,7 +325,7 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Everything around $title',
+            l10n.nhAround(title),
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -334,20 +336,14 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
     );
   }
 
-  Widget _buildScoreRow() {
+  Widget _buildScoreRow(AppLocalizations l10n) {
     return Row(
       children: [
-        Expanded(
-          child: _buildScoreCard('Walk Score', _walkScore, Colors.green),
-        ),
+        Expanded(child: _buildScoreCard(l10n.nhWalkScore, _walkScore, Colors.green)),
         const SizedBox(width: 12),
-        Expanded(
-          child: _buildScoreCard('Transit Score', _transitScore, Colors.orange),
-        ),
+        Expanded(child: _buildScoreCard(l10n.nhTransitScore, _transitScore, Colors.orange)),
         const SizedBox(width: 12),
-        Expanded(
-          child: _buildScoreCard('Lifestyle', _lifestyleScore, Colors.blue),
-        ),
+        Expanded(child: _buildScoreCard(l10n.nhLifestyle, _lifestyleScore, Colors.blue)),
       ],
     );
   }
@@ -394,7 +390,31 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
     );
   }
 
-  List<Widget> _buildLandmarkSections() {
+  String _localizedSectionLabel(AppLocalizations l10n, String type) {
+    final label = (_typeConfig[type]?['label'] ?? type).toString();
+    switch (label) {
+      case 'Education':
+        return l10n.nhEducation;
+      case 'Healthcare':
+        return l10n.nhHealthcare;
+      case 'Shopping & Dining':
+        return l10n.nhShoppingDining;
+      case 'Transport':
+        return l10n.nhTransport;
+      case 'Banking & ATMs':
+        return l10n.nhBanking;
+      case 'Recreation':
+        return l10n.nhRecreation;
+      case 'Safety':
+        return l10n.nhSafety;
+      case 'Services':
+        return l10n.nhServices;
+      default:
+        return label;
+    }
+  }
+
+  List<Widget> _buildLandmarkSections(AppLocalizations l10n) {
     final sections = <Widget>[];
     final seenLabels = <String>{};
 
@@ -403,7 +423,7 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
       if (landmarks == null || landmarks.isEmpty) continue;
 
       final config = _typeConfig[type];
-      final label = (config?['label'] ?? type).toString();
+      final label = _localizedSectionLabel(l10n, type);
 
       // Skip duplicate section labels
       if (seenLabels.contains(label)) continue;
@@ -416,7 +436,7 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
         ),
       );
       sections.add(const SizedBox(height: 12));
-      sections.addAll(landmarks.map(_buildAmenityCard));
+      sections.addAll(landmarks.map((item) => _buildAmenityCard(l10n, item)));
       sections.add(const SizedBox(height: 20));
     }
 
@@ -426,7 +446,7 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
       if (entry.value.isEmpty) continue;
 
       final config = _typeConfig[entry.key];
-      final label = (config?['label'] ?? entry.key).toString();
+      final label = _localizedSectionLabel(l10n, entry.key);
 
       if (seenLabels.contains(label)) continue;
       seenLabels.add(label);
@@ -438,7 +458,7 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
         ),
       );
       sections.add(const SizedBox(height: 12));
-      sections.addAll(entry.value.map(_buildAmenityCard));
+      sections.addAll(entry.value.map((item) => _buildAmenityCard(l10n, item)));
       sections.add(const SizedBox(height: 20));
     }
 
@@ -458,7 +478,9 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
     );
   }
 
-  Widget _buildAmenityCard(_AmenityItem item) {
+  Widget _buildAmenityCard(AppLocalizations l10n, _AmenityItem item) {
+    final name = item.name == 'Unknown' ? l10n.nhUnknown : item.name;
+    final distance = item.distance == 'Nearby' ? l10n.nhNearby : item.distance;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: GlassCard(
@@ -480,7 +502,7 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.name,
+                    name,
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -488,7 +510,7 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    item.distance,
+                    distance,
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                   ),
                 ],

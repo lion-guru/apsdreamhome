@@ -5171,6 +5171,26 @@ class AppLocalizations {
           .replaceFirst('{status}', status)
           .replaceFirst('{builder}', builder);
 
+  // Tools - Neighborhood
+  String get nhDefaultTitle => _t('nhDefaultTitle');
+  String get nhHeader => _t('nhHeader');
+  String nhAround(String name) => _t('nhAround').replaceFirst('{name}', name);
+  String get nhWalkScore => _t('nhWalkScore');
+  String get nhTransitScore => _t('nhTransitScore');
+  String get nhLifestyle => _t('nhLifestyle');
+  String get nhFailedLoad => _t('nhFailedLoad');
+  String get nhRetry => _t('nhRetry');
+  String get nhNearby => _t('nhNearby');
+  String get nhUnknown => _t('nhUnknown');
+  String get nhEducation => _t('nhEducation');
+  String get nhHealthcare => _t('nhHealthcare');
+  String get nhShoppingDining => _t('nhShoppingDining');
+  String get nhTransport => _t('nhTransport');
+  String get nhBanking => _t('nhBanking');
+  String get nhRecreation => _t('nhRecreation');
+  String get nhSafety => _t('nhSafety');
+  String get nhServices => _t('nhServices');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -9952,6 +9972,24 @@ class AppLocalizations {
       'reraOurProjects': 'Our Registered Projects',
       'reraEnterPrompt': 'Enter a RERA number',
       'reraShareText': 'RERA Lookup Result\nProject: {project}\nRERA: {rera}\nStatus: {status}\nBuilder: {builder}',
+      'nhDefaultTitle': 'Neighborhood',
+      'nhHeader': 'Neighborhood Analysis',
+      'nhAround': 'Everything around {name}',
+      'nhWalkScore': 'Walk Score',
+      'nhTransitScore': 'Transit Score',
+      'nhLifestyle': 'Lifestyle',
+      'nhFailedLoad': 'Failed to load landmarks',
+      'nhRetry': 'Retry',
+      'nhNearby': 'Nearby',
+      'nhUnknown': 'Unknown',
+      'nhEducation': 'Education',
+      'nhHealthcare': 'Healthcare',
+      'nhShoppingDining': 'Shopping & Dining',
+      'nhTransport': 'Transport',
+      'nhBanking': 'Banking & ATMs',
+      'nhRecreation': 'Recreation',
+      'nhSafety': 'Safety',
+      'nhServices': 'Services',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -14560,6 +14598,24 @@ class AppLocalizations {
       'reraOurProjects': 'हमारे पंजीकृत प्रोजेक्ट',
       'reraEnterPrompt': 'RERA नंबर दर्ज करें',
       'reraShareText': 'RERA खोज परिणाम\nप्रोजेक्ट: {project}\nRERA: {rera}\nस्थिति: {status}\nबिल्डर: {builder}',
+      'nhDefaultTitle': 'आस-पास का क्षेत्र',
+      'nhHeader': 'नेबरहुड विश्लेषण',
+      'nhAround': '{name} के आस-पास सब कुछ',
+      'nhWalkScore': 'वॉक स्कोर',
+      'nhTransitScore': 'ट्रांज़िट स्कोर',
+      'nhLifestyle': 'लाइफस्टाइल',
+      'nhFailedLoad': 'लैंडमार्क लोड नहीं हो सके',
+      'nhRetry': 'फिर से प्रयास करें',
+      'nhNearby': 'पास में',
+      'nhUnknown': 'अज्ञात',
+      'nhEducation': 'शिक्षा',
+      'nhHealthcare': 'स्वास्थ्य सेवाएँ',
+      'nhShoppingDining': 'खरीदारी और भोजन',
+      'nhTransport': 'परिवहन',
+      'nhBanking': 'बैंकिंग और ATM',
+      'nhRecreation': 'मनोरंजन',
+      'nhSafety': 'सुरक्षा',
+      'nhServices': 'सेवाएँ',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },
