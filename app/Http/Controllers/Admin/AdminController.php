@@ -531,6 +531,27 @@ class AdminController extends BaseController
             ", $tidParams) ?: [];
         } catch (\Throwable $e) { $leaderboard = []; }
 
+        // Rental register (read-only): approved listings still missing this month's rent.
+        $rentalMonth = date('Y-m');
+        $stats['rental_current_month'] = $rentalMonth;
+        $stats['rental_due_this_month'] = 0;
+        $stats['rental_approved_listings'] = 0;
+        $stats['rental_collected_this_month'] = 0.0;
+        try {
+            $pdo = $this->db->getConnection();
+            if ($pdo instanceof \PDO) {
+                $stats['rental_due_this_month'] = count((new \App\Services\CRM\RentDueReminderService($pdo, $this->db))->dueListings((int) $effectiveTenantId, $rentalMonth));
+            }
+        } catch (\Throwable $e) {
+            error_log('AdminController::erpOverview rental due: ' . $e->getMessage());
+        }
+        try {
+            $stats['rental_approved_listings'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM rental_listings WHERE status = 'approved'{$tidSql}", $tidParams)['cnt'] ?? 0);
+        } catch (\Throwable $e) { $stats['rental_approved_listings'] = 0; }
+        try {
+            $stats['rental_collected_this_month'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM rental_payments WHERE (period_label LIKE ? OR paid_date LIKE ?){$tidSql}", array_merge([$rentalMonth . '%', $rentalMonth . '%'], $tidParams))['total'] ?? 0);
+        } catch (\Throwable $e) { $stats['rental_collected_this_month'] = 0.0; }
+
         return $this->render('admin/erp/overview', [
             'page_title' => 'ERP Overview — APS Dream Home',
             'stats' => $stats,

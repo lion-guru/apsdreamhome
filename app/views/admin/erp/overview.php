@@ -633,6 +633,11 @@ html.dark-mode .erp-board-row{border-bottom-color:#334155}
                 <div class="qa-text"><div class="qa-title">Backoffice Ops</div><div class="qa-desc">Attendance, leaves & payslips</div></div>
                 <i class="fas fa-chevron-right qa-arrow"></i>
             </a>
+            <a href="<?= BASE_URL ?>/admin/rental-listings/income" class="erp-quick-action<?= (($s['rental_due_this_month'] ?? 0) > 0) ? ' erp-quick-action--alert' : '' ?>">
+                <div class="qa-icon"><i class="fas fa-key"></i></div>
+                <div class="qa-text"><div class="qa-title">Rent Income</div><div class="qa-desc"><span data-stat="rental_due_this_month"><?= (int)($s['rental_due_this_month'] ?? 0) ?></span> approved listing(s) missing rent for <?= htmlspecialchars((string)($s['rental_current_month'] ?? date('Y-m')), ENT_QUOTES, 'UTF-8') ?> · <?= $fmt($s['rental_collected_this_month'] ?? 0) ?> collected</div></div>
+                <i class="fas fa-chevron-right qa-arrow"></i>
+            </a>
         </div>
     </div>
 
