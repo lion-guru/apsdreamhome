@@ -5249,6 +5249,59 @@ class AppLocalizations {
   String get mapUpcomingProjects => _t('mapUpcomingProjects');
   String get mapContactPrice => _t('mapContactPrice');
 
+  // Tools - Site Visit Scheduler
+  String get svTitle => _t('svTitle');
+  String get svMyVisits => _t('svMyVisits');
+  String get svConfirmingVisit => _t('svConfirmingVisit');
+  String get svFreeSiteVisit => _t('svFreeSiteVisit');
+  String get svExpertAgentSub => _t('svExpertAgentSub');
+  String get svFreePickup => _t('svFreePickup');
+  String get svExpertAgent => _t('svExpertAgent');
+  String get svFlexibleTiming => _t('svFlexibleTiming');
+  String get svYourDetails => _t('svYourDetails');
+  String get svFullName => _t('svFullName');
+  String get svPhoneNumber => _t('svPhoneNumber');
+  String get svEmailOptional => _t('svEmailOptional');
+  String get svNumGuests => _t('svNumGuests');
+  String get svDecreaseGuests => _t('svDecreaseGuests');
+  String get svIncreaseGuests => _t('svIncreaseGuests');
+  String get svSelectColony => _t('svSelectColony');
+  String get svNoColonies => _t('svNoColonies');
+  String get svSelectDateTime => _t('svSelectDateTime');
+  String get svVisitDate => _t('svVisitDate');
+  String get svSelectDate => _t('svSelectDate');
+  String get svAvailableSlots => _t('svAvailableSlots');
+  String get svNoSlots => _t('svNoSlots');
+  String svSlotsLeft(int n) => _t('svSlotsLeft').replaceFirst('{n}', '$n');
+  String get svNeedPickup => _t('svNeedPickup');
+  String get svFreePickupNote => _t('svFreePickupNote');
+  String get svPickupAddress => _t('svPickupAddress');
+  String get svAdditionalNotes => _t('svAdditionalNotes');
+  String get svNotesHint => _t('svNotesHint');
+  String get svVisitSummary => _t('svVisitSummary');
+  String get svColony => _t('svColony');
+  String get svDate => _t('svDate');
+  String get svTime => _t('svTime');
+  String get svGuests => _t('svGuests');
+  String svPersonCount(int n) => _t(n == 1 ? 'svPersonOne' : 'svPersonMany').replaceFirst('{n}', '$n');
+  String get svPickup => _t('svPickup');
+  String get svYes => _t('svYes');
+  String get svConfirmVisit => _t('svConfirmVisit');
+  String get svBookingConfirmed => _t('svBookingConfirmed');
+  String svBookingScheduled(String date, String time) => _t('svBookingScheduled').replaceFirst('{date}', date).replaceFirst('{time}', time);
+  String svVisitId(String id) => _t('svVisitId').replaceFirst('{id}', id);
+  String get svDone => _t('svDone');
+  String get svViewMyVisits => _t('svViewMyVisits');
+  String get svFailedLoadColonies => _t('svFailedLoadColonies');
+  String get svEnterName => _t('svEnterName');
+  String get svEnterValidPhone => _t('svEnterValidPhone');
+  String get svSelectColonyError => _t('svSelectColonyError');
+  String get svSelectDateError => _t('svSelectDateError');
+  String get svSelectTimeError => _t('svSelectTimeError');
+  String get svEnterPickupAddress => _t('svEnterPickupAddress');
+  String get svBookingFailed => _t('svBookingFailed');
+  String svBookingFailedWithError(String err) => _t('svBookingFailedWithError').replaceFirst('{err}', err);
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -10109,6 +10162,58 @@ class AppLocalizations {
       'mapActiveProjects': 'Active Projects',
       'mapUpcomingProjects': 'Upcoming Projects',
       'mapContactPrice': 'Contact',
+      'svTitle': 'Book Site Visit',
+      'svMyVisits': 'My Visits',
+      'svConfirmingVisit': 'Confirming your visit...',
+      'svFreeSiteVisit': 'Free Site Visit',
+      'svExpertAgentSub': 'Visit any colony with our expert agent',
+      'svFreePickup': 'Free Pickup',
+      'svExpertAgent': 'Expert Agent',
+      'svFlexibleTiming': 'Flexible Timing',
+      'svYourDetails': 'Your Details',
+      'svFullName': 'Full Name *',
+      'svPhoneNumber': 'Phone Number *',
+      'svEmailOptional': 'Email (optional)',
+      'svNumGuests': 'Number of Guests:',
+      'svDecreaseGuests': 'Decrease guests',
+      'svIncreaseGuests': 'Increase guests',
+      'svSelectColony': 'Select Colony to Visit *',
+      'svNoColonies': 'No colonies available',
+      'svSelectDateTime': 'Select Date & Time *',
+      'svVisitDate': 'Visit Date',
+      'svSelectDate': 'Select a date',
+      'svAvailableSlots': 'Available Time Slots',
+      'svNoSlots': 'No slots available for this date',
+      'svSlotsLeft': '{n} left',
+      'svNeedPickup': 'Need Pickup?',
+      'svFreePickupNote': 'We offer free pickup service within city limits',
+      'svPickupAddress': 'Pickup Address *',
+      'svAdditionalNotes': 'Additional Notes',
+      'svNotesHint': 'Any special requirements or questions...',
+      'svVisitSummary': 'Visit Summary',
+      'svColony': 'Colony',
+      'svDate': 'Date',
+      'svTime': 'Time',
+      'svGuests': 'Guests',
+      'svPersonOne': '{n} person',
+      'svPersonMany': '{n} people',
+      'svPickup': 'Pickup',
+      'svYes': 'Yes',
+      'svConfirmVisit': 'Confirm Site Visit',
+      'svBookingConfirmed': 'Booking Confirmed!',
+      'svBookingScheduled': 'Your site visit has been scheduled for {date} at {time}',
+      'svVisitId': 'Visit ID: #{id}',
+      'svDone': 'Done',
+      'svViewMyVisits': 'View My Visits',
+      'svFailedLoadColonies': 'Failed to load colonies: {err}',
+      'svEnterName': 'Please enter your name',
+      'svEnterValidPhone': 'Please enter valid 10-digit phone number',
+      'svSelectColonyError': 'Please select a colony to visit',
+      'svSelectDateError': 'Please select a date',
+      'svSelectTimeError': 'Please select a time slot',
+      'svEnterPickupAddress': 'Please enter pickup address',
+      'svBookingFailed': 'Booking failed',
+      'svBookingFailedWithError': 'Booking failed: {err}',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -14796,6 +14901,58 @@ class AppLocalizations {
       'mapActiveProjects': 'सक्रिय प्रोजेक्ट',
       'mapUpcomingProjects': 'आने वाले प्रोजेक्ट',
       'mapContactPrice': 'संपर्क करें',
+      'svTitle': 'साइट विज़िट बुक करें',
+      'svMyVisits': 'मेरी विज़िट',
+      'svConfirmingVisit': 'आपकी विज़िट कन्फर्म की जा रही है...',
+      'svFreeSiteVisit': 'मुफ़्त साइट विज़िट',
+      'svExpertAgentSub': 'हमारे विशेषज्ञ एजेंट के साथ किसी भी कॉलोनी का दौरा करें',
+      'svFreePickup': 'मुफ़्त पिकअप',
+      'svExpertAgent': 'विशेषज्ञ एजेंट',
+      'svFlexibleTiming': 'लचीला समय',
+      'svYourDetails': 'आपका विवरण',
+      'svFullName': 'पूरा नाम *',
+      'svPhoneNumber': 'फोन नंबर *',
+      'svEmailOptional': 'ईमेल (वैकल्पिक)',
+      'svNumGuests': 'मेहमानों की संख्या:',
+      'svDecreaseGuests': 'मेहमान घटाएँ',
+      'svIncreaseGuests': 'मेहमान बढ़ाएँ',
+      'svSelectColony': 'विज़िट के लिए कॉलोनी चुनें *',
+      'svNoColonies': 'कोई कॉलोनी उपलब्ध नहीं',
+      'svSelectDateTime': 'तिथि और समय चुनें *',
+      'svVisitDate': 'विज़िट तिथि',
+      'svSelectDate': 'तिथि चुनें',
+      'svAvailableSlots': 'उपलब्ध समय स्लॉट',
+      'svNoSlots': 'इस तिथि के लिए कोई स्लॉट उपलब्ध नहीं',
+      'svSlotsLeft': '{n} शेष',
+      'svNeedPickup': 'पिकअप चाहिए?',
+      'svFreePickupNote': 'हम शहर सीमा के भीतर मुफ़्त पिकअप सेवा देते हैं',
+      'svPickupAddress': 'पिकअप पता *',
+      'svAdditionalNotes': 'अतिरिक्त नोट्स',
+      'svNotesHint': 'कोई विशेष आवश्यकता या प्रश्न...',
+      'svVisitSummary': 'विज़िट सारांश',
+      'svColony': 'कॉलोनी',
+      'svDate': 'तिथि',
+      'svTime': 'समय',
+      'svGuests': 'मेहमान',
+      'svPersonOne': '{n} व्यक्ति',
+      'svPersonMany': '{n} लोग',
+      'svPickup': 'पिकअप',
+      'svYes': 'हाँ',
+      'svConfirmVisit': 'साइट विज़िट कन्फर्म करें',
+      'svBookingConfirmed': 'बुकिंग कन्फर्म हो गई!',
+      'svBookingScheduled': 'आपकी साइट विज़िट {date} को {time} पर निर्धारित है',
+      'svVisitId': 'विज़िट आईडी: #{id}',
+      'svDone': 'हो गया',
+      'svViewMyVisits': 'मेरी विज़िट देखें',
+      'svFailedLoadColonies': 'कॉलोनियाँ लोड नहीं हो सकीं: {err}',
+      'svEnterName': 'कृपया अपना नाम दर्ज करें',
+      'svEnterValidPhone': 'कृपया मान्य 10 अंकों का फोन नंबर दर्ज करें',
+      'svSelectColonyError': 'कृपया विज़िट के लिए कॉलोनी चुनें',
+      'svSelectDateError': 'कृपया तिथि चुनें',
+      'svSelectTimeError': 'कृपया समय स्लॉट चुनें',
+      'svEnterPickupAddress': 'कृपया पिकअप पता दर्ज करें',
+      'svBookingFailed': 'बुकिंग विफल रही',
+      'svBookingFailedWithError': 'बुकिंग विफल रही: {err}',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },

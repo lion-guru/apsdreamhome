@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
@@ -70,7 +71,7 @@ class _SiteVisitSchedulerPageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to load colonies: $e'),
+            content: Text(AppLocalizations.of(context).svFailedLoadColonies.replaceFirst('{err}', '$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -126,27 +127,27 @@ class _SiteVisitSchedulerPageState
 
   bool _validateForm() {
     if (_nameController.text.trim().isEmpty) {
-      _showError('Please enter your name');
+      _showError(AppLocalizations.of(context).svEnterName);
       return false;
     }
     if (_phoneController.text.length != 10) {
-      _showError('Please enter valid 10-digit phone number');
+      _showError(AppLocalizations.of(context).svEnterValidPhone);
       return false;
     }
     if (_selectedColony == null) {
-      _showError('Please select a colony to visit');
+      _showError(AppLocalizations.of(context).svSelectColonyError);
       return false;
     }
     if (_selectedDate == null) {
-      _showError('Please select a date');
+      _showError(AppLocalizations.of(context).svSelectDateError);
       return false;
     }
     if (_selectedTimeSlot == null) {
-      _showError('Please select a time slot');
+      _showError(AppLocalizations.of(context).svSelectTimeError);
       return false;
     }
     if (_needPickup && _pickupAddressController.text.trim().isEmpty) {
-      _showError('Please enter pickup address');
+      _showError(AppLocalizations.of(context).svEnterPickupAddress);
       return false;
     }
     return true;
@@ -154,6 +155,7 @@ class _SiteVisitSchedulerPageState
 
   Future<void> _submitBooking() async {
     if (!_validateForm()) return;
+    final l10n = AppLocalizations.of(context);
     setState(() => _isSubmitting = true);
 
     try {
@@ -177,12 +179,12 @@ class _SiteVisitSchedulerPageState
         _showBookingConfirmation(resData['data'] as Map<String, dynamic>);
       } else {
         setState(() => _isSubmitting = false);
-        _showError((resData['message'] as String?) ?? 'Booking failed');
+        _showError((resData['message'] as String?) ?? l10n.svBookingFailed);
       }
     } catch (e) {
       AppLogger.error('Error booking site visit', e);
       setState(() => _isSubmitting = false);
-      _showError('Booking failed: $e');
+      _showError(l10n.svBookingFailedWithError('$e'));
     }
   }
 
@@ -192,22 +194,26 @@ class _SiteVisitSchedulerPageState
       orElse: () => {'name': 'N/A'},
     );
     final String colonyName = (colonyMatch['name'] as String?) ?? 'N/A';
+    final dateStr = DateFormat('dd MMM yyyy').format(_selectedDate!);
+    final timeStr = (data['visit_time'] ?? _selectedTimeSlot ?? '').toString();
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: const Column(
+      builder: (context) {
+        final dl10n = AppLocalizations.of(context);
+        return AlertDialog(
+        title: Column(
           children: [
-            Icon(Icons.check_circle, color: Colors.green, size: 64),
-            SizedBox(height: 16),
-            Text('Booking Confirmed!'),
+            const Icon(Icons.check_circle, color: Colors.green, size: 64),
+            const SizedBox(height: 16),
+            Text(dl10n.svBookingConfirmed),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Your site visit has been scheduled for ${DateFormat('dd MMM yyyy').format(_selectedDate!)} at ${data['visit_time'] ?? _selectedTimeSlot}',
+              dl10n.svBookingScheduled(dateStr, timeStr),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
@@ -225,7 +231,7 @@ class _SiteVisitSchedulerPageState
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Visit ID: #${data['visit_id']}',
+                    dl10n.svVisitId('${data['visit_id']}'),
                     style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
                   ),
                 ],
@@ -239,7 +245,7 @@ class _SiteVisitSchedulerPageState
               Navigator.pop(context);
               Navigator.pop(context);
             },
-            child: const Text('Done'),
+            child: Text(dl10n.svDone),
           ),
           ElevatedButton.icon(
             onPressed: () {
@@ -247,36 +253,38 @@ class _SiteVisitSchedulerPageState
               context.push('/site-visits');
             },
             icon: const Icon(Icons.list),
-            label: const Text('View My Visits'),
+            label: Text(dl10n.svViewMyVisits),
           ),
         ],
-      ),
+      );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Book Site Visit'),
+        title: Text(l10n.svTitle),
         backgroundColor: Colors.blue.shade700,
         foregroundColor: Colors.white,
         actions: [
           IconButton(
             icon: const Icon(Icons.history),
-            tooltip: 'My Visits',
+            tooltip: l10n.svMyVisits,
             onPressed: () => context.push('/site-visits'),
           ),
         ],
       ),
       body: _isSubmitting
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Confirming your visit...'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(l10n.svConfirmingVisit),
                 ],
               ),
             )
@@ -285,21 +293,21 @@ class _SiteVisitSchedulerPageState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(),
+                  _buildHeader(l10n),
                   const SizedBox(height: 24),
-                  _buildPersonalDetails(),
+                  _buildPersonalDetails(l10n),
                   const SizedBox(height: 24),
-                  _buildColonySelection(),
+                  _buildColonySelection(l10n),
                   const SizedBox(height: 24),
-                  _buildDateTimeSelection(),
+                  _buildDateTimeSelection(l10n),
                   const SizedBox(height: 24),
-                  _buildPickupOption(),
+                  _buildPickupOption(l10n),
                   const SizedBox(height: 24),
-                  _buildNotesSection(),
+                  _buildNotesSection(l10n),
                   const SizedBox(height: 24),
-                  _buildVisitSummary(),
+                  _buildVisitSummary(l10n),
                   const SizedBox(height: 32),
-                  _buildSubmitButton(),
+                  _buildSubmitButton(l10n),
                   const SizedBox(height: 32),
                 ],
               ),
@@ -307,7 +315,7 @@ class _SiteVisitSchedulerPageState
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -334,22 +342,22 @@ class _SiteVisitSchedulerPageState
                 ),
               ),
               const SizedBox(width: 16),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Free Site Visit',
-                      style: TextStyle(
+                      l10n.svFreeSiteVisit,
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
-                      'Visit any colony with our expert agent',
-                      style: TextStyle(fontSize: 14, color: Colors.white70),
+                      l10n.svExpertAgentSub,
+                      style: const TextStyle(fontSize: 14, color: Colors.white70),
                     ),
                   ],
                 ),
@@ -360,9 +368,9 @@ class _SiteVisitSchedulerPageState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildFeatureItem(Icons.local_taxi, 'Free Pickup'),
-              _buildFeatureItem(Icons.person, 'Expert Agent'),
-              _buildFeatureItem(Icons.schedule, 'Flexible Timing'),
+              _buildFeatureItem(Icons.local_taxi, l10n.svFreePickup),
+              _buildFeatureItem(Icons.person, l10n.svExpertAgent),
+              _buildFeatureItem(Icons.schedule, l10n.svFlexibleTiming),
             ],
           ),
         ],
@@ -380,22 +388,22 @@ class _SiteVisitSchedulerPageState
     );
   }
 
-  Widget _buildPersonalDetails() {
+  Widget _buildPersonalDetails(AppLocalizations l10n) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Your Details',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.svYourDetails,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _nameController,
               decoration: InputDecoration(
-                labelText: 'Full Name *',
+                labelText: l10n.svFullName,
                 prefixIcon: const Icon(Icons.person),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -408,7 +416,7 @@ class _SiteVisitSchedulerPageState
               keyboardType: TextInputType.phone,
               maxLength: 10,
               decoration: InputDecoration(
-                labelText: 'Phone Number *',
+                labelText: l10n.svPhoneNumber,
                 prefixIcon: const Icon(Icons.phone),
                 prefixText: '+91 ',
                 border: OutlineInputBorder(
@@ -422,7 +430,7 @@ class _SiteVisitSchedulerPageState
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               decoration: InputDecoration(
-                labelText: 'Email (optional)',
+                labelText: l10n.svEmailOptional,
                 prefixIcon: const Icon(Icons.email),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -432,9 +440,9 @@ class _SiteVisitSchedulerPageState
             const SizedBox(height: 16),
             Row(
               children: [
-                const Text(
-                  'Number of Guests:',
-                  style: TextStyle(fontWeight: FontWeight.w500),
+                Text(
+                  l10n.svNumGuests,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(width: 16),
                 Container(
@@ -446,7 +454,7 @@ class _SiteVisitSchedulerPageState
                     children: [
                       IconButton(
                         icon: const Icon(Icons.remove),
-                        tooltip: 'Decrease guests',
+                        tooltip: l10n.svDecreaseGuests,
                         onPressed: _guestCount > 1
                             ? () => setState(() => _guestCount--)
                             : null,
@@ -460,7 +468,7 @@ class _SiteVisitSchedulerPageState
                       ),
                       IconButton(
                         icon: const Icon(Icons.add),
-                        tooltip: 'Increase guests',
+                        tooltip: l10n.svIncreaseGuests,
                         onPressed: _guestCount < 5
                             ? () => setState(() => _guestCount++)
                             : null,
@@ -476,24 +484,24 @@ class _SiteVisitSchedulerPageState
     );
   }
 
-  Widget _buildColonySelection() {
+  Widget _buildColonySelection(AppLocalizations l10n) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Select Colony to Visit *',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.svSelectColony,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             if (_isLoadingColonies)
               const Center(child: CircularProgressIndicator())
             else if (_colonies.isEmpty)
-              const Text(
-                'No colonies available',
-                style: TextStyle(color: Colors.grey),
+              Text(
+                l10n.svNoColonies,
+                style: const TextStyle(color: Colors.grey),
               )
             else
               ..._colonies.map((colony) {
@@ -590,16 +598,16 @@ class _SiteVisitSchedulerPageState
     );
   }
 
-  Widget _buildDateTimeSelection() {
+  Widget _buildDateTimeSelection(AppLocalizations l10n) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Select Date & Time *',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.svSelectDateTime,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             InkWell(
@@ -629,9 +637,9 @@ class _SiteVisitSchedulerPageState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Visit Date',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                          Text(
+                            l10n.svVisitDate,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -639,7 +647,7 @@ class _SiteVisitSchedulerPageState
                                 ? DateFormat(
                                     'EEEE, dd MMM yyyy',
                                   ).format(_selectedDate!)
-                                : 'Select a date',
+                                : l10n.svSelectDate,
                             style: TextStyle(
                               color: _selectedDate != null
                                   ? Colors.black
@@ -658,9 +666,9 @@ class _SiteVisitSchedulerPageState
             if (_selectedDate != null) ...[
               Row(
                 children: [
-                  const Text(
-                    'Available Time Slots',
-                    style: TextStyle(fontWeight: FontWeight.w500),
+                  Text(
+                    l10n.svAvailableSlots,
+                    style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
                   if (_isLoadingSlots) ...[
                     const SizedBox(width: 8),
@@ -674,9 +682,9 @@ class _SiteVisitSchedulerPageState
               ),
               const SizedBox(height: 12),
               if (_timeSlots.isEmpty && !_isLoadingSlots)
-                const Text(
-                  'No slots available for this date',
-                  style: TextStyle(color: Colors.grey),
+                Text(
+                  l10n.svNoSlots,
+                  style: const TextStyle(color: Colors.grey),
                 )
               else
                 Wrap(
@@ -709,7 +717,7 @@ class _SiteVisitSchedulerPageState
                           ),
                           if (remaining > 0)
                             Text(
-                              '$remaining left',
+                              l10n.svSlotsLeft(remaining),
                               style: TextStyle(
                                 fontSize: 10,
                                 color: Colors.grey.shade600,
@@ -737,7 +745,7 @@ class _SiteVisitSchedulerPageState
     );
   }
 
-  Widget _buildPickupOption() {
+  Widget _buildPickupOption(AppLocalizations l10n) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -748,9 +756,9 @@ class _SiteVisitSchedulerPageState
               children: [
                 const Icon(Icons.local_taxi),
                 const SizedBox(width: 8),
-                const Text(
-                  'Need Pickup?',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  l10n.svNeedPickup,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
                 Switch(
@@ -762,16 +770,16 @@ class _SiteVisitSchedulerPageState
             ),
             if (_needPickup) ...[
               const SizedBox(height: 16),
-              const Text(
-                'We offer free pickup service within city limits',
-                style: TextStyle(color: Colors.grey, fontSize: 13),
+              Text(
+                l10n.svFreePickupNote,
+                style: const TextStyle(color: Colors.grey, fontSize: 13),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _pickupAddressController,
                 maxLines: 2,
                 decoration: InputDecoration(
-                  labelText: 'Pickup Address *',
+                  labelText: l10n.svPickupAddress,
                   prefixIcon: const Icon(Icons.location_on),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -785,23 +793,23 @@ class _SiteVisitSchedulerPageState
     );
   }
 
-  Widget _buildNotesSection() {
+  Widget _buildNotesSection(AppLocalizations l10n) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Additional Notes',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.svAdditionalNotes,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _notesController,
               maxLines: 3,
               decoration: InputDecoration(
-                hintText: 'Any special requirements or questions...',
+                hintText: l10n.svNotesHint,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -813,7 +821,7 @@ class _SiteVisitSchedulerPageState
     );
   }
 
-  Widget _buildVisitSummary() {
+  Widget _buildVisitSummary(AppLocalizations l10n) {
     if (_selectedColony == null ||
         _selectedDate == null ||
         _selectedTimeSlot == null) {
@@ -839,31 +847,31 @@ class _SiteVisitSchedulerPageState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.summarize, color: Colors.blue),
-                SizedBox(width: 8),
+                const Icon(Icons.summarize, color: Colors.blue),
+                const SizedBox(width: 8),
                 Text(
-                  'Visit Summary',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  l10n.svVisitSummary,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
             const SizedBox(height: 16),
             _buildSummaryRow(
-              'Colony',
+              l10n.svColony,
               (selectedColony['name'] as String?) ?? '',
             ),
             _buildSummaryRow(
-              'Date',
+              l10n.svDate,
               DateFormat('dd MMM yyyy').format(_selectedDate!),
             ),
-            _buildSummaryRow('Time', displayTime),
+            _buildSummaryRow(l10n.svTime, displayTime),
             _buildSummaryRow(
-              'Guests',
-              '$_guestCount ${_guestCount == 1 ? 'person' : 'people'}',
+              l10n.svGuests,
+              l10n.svPersonCount(_guestCount),
             ),
-            if (_needPickup) _buildSummaryRow('Pickup', 'Yes'),
+            if (_needPickup) _buildSummaryRow(l10n.svPickup, l10n.svYes),
           ],
         ),
       ),
@@ -894,11 +902,11 @@ class _SiteVisitSchedulerPageState
     );
   }
 
-  Widget _buildSubmitButton() {
+  Widget _buildSubmitButton(AppLocalizations l10n) {
     return ElevatedButton.icon(
       onPressed: _submitBooking,
       icon: const Icon(Icons.check_circle),
-      label: const Text('Confirm Site Visit'),
+      label: Text(l10n.svConfirmVisit),
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.blue.shade700,
         foregroundColor: Colors.white,
