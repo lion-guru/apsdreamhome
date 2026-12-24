@@ -121,8 +121,12 @@ class RegistryController extends AdminController
     public function updateDocuments($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         try {
-            $status = $_POST['status'] ?? 'documents_pending';
+            // Whitelist: this step may only move to documents/stamp-duty
+            // stages - a crafted POST must not jump to 'registered'.
+            $status = in_array($_POST['status'] ?? '', ['documents_pending', 'stamp_duty_pending'], true)
+                ? $_POST['status'] : 'documents_pending';
             $notes = $_POST['notes'] ?? '';
 
             $tid = $this->tenantId();
@@ -149,6 +153,7 @@ class RegistryController extends AdminController
     public function updateStampDuty($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         try {
             $stampDuty = floatval($_POST['stamp_duty_amount'] ?? 0);
             $regFees = floatval($_POST['registration_fees'] ?? 0);
@@ -171,6 +176,7 @@ class RegistryController extends AdminController
     public function scheduleAppointment($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         try {
             $appointmentDate = $_POST['appointment_date'] ?? '';
             $office = $_POST['sub_registrar_office'] ?? '';
@@ -204,6 +210,7 @@ class RegistryController extends AdminController
     public function markRegistered($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         try {
             $registryNumber = $_POST['registry_number'] ?? '';
             $registryDate = $_POST['registry_date'] ?? date('Y-m-d');
@@ -214,9 +221,30 @@ class RegistryController extends AdminController
                 $this->redirect('/admin/registry/show/' . $id);
             }
 
+            // Payment gate (same rule as RegistryAppointmentService /
+            // NocRegistryService): registration cannot complete while unpaid
+            // unless an authorised exception is recorded for the linked
+            // canonical plot booking.
+            $bkStmt = $this->db->prepare("SELECT * FROM bookings WHERE id = ? AND tenant_id = ?");
+            $bkStmt->execute([(int)$id, $this->tenantId()]);
+            $booking = $bkStmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$booking) {
+                $this->setFlash('error', 'Booking not found');
+                $this->redirect('/admin/registry');
+            }
+            $gate = $this->registrationGate($booking);
+            if (empty($gate['allowed'])) {
+                $this->setFlash('error', (string)($gate['message'] ?? 'Registration blocked - payment is not complete.'));
+                $this->redirect('/admin/registry/show/' . $id);
+            }
+
             $stmt = $this->db->prepare("UPDATE bookings SET registry_number = ?, registry_date = ?, registry_status = 'registered', registry_notes = CONCAT(IFNULL(registry_notes,''), ?) WHERE id = ? AND tenant_id = ?");
             $note = "\n[" . date('Y-m-d H:i') . "] Registered: #$registryNumber on $registryDate. " . $notes;
             $stmt->execute([$registryNumber, $registryDate, $note, $id, $this->tenantId()]);
+
+            if (!empty($gate['linked_booking_id'])) {
+                (new \App\Services\Legal\RegistrationExceptionService())->consume((int)$gate['linked_booking_id'], $this->getUserId());
+            }
 
             $this->logRegistryActivity($id, 'registered', "Registry #$registryNumber, Date: $registryDate. $notes");
 
@@ -234,14 +262,81 @@ class RegistryController extends AdminController
         }
     }
 
+    /**
+     * Clearance for completing registration from this legacy bookings row.
+     * Links to the canonical plot booking by customer + plot (booking_number
+     * formats and ids differ between the two tables - verified live) and
+     * applies the same RegistrationExceptionService clearance used by the
+     * appointment/NOC paths. With no linked plot booking, the legacy row
+     * itself must be fully paid. Fail-closed.
+     * @return array{allowed: bool, linked_booking_id: int, message?: string}
+     */
+    private function registrationGate(array $booking): array
+    {
+        $linkedId = 0;
+        try {
+            $st = $this->db->prepare(
+                "SELECT id FROM plot_bookings WHERE customer_id = ? AND plot_id = ? AND tenant_id = ? ORDER BY id DESC LIMIT 1"
+            );
+            $st->execute([
+                (int)($booking['customer_id'] ?? 0),
+                (int)($booking['plot_id'] ?? 0),
+                $this->tenantId(),
+            ]);
+            $linkedId = (int)$st->fetchColumn();
+        } catch (\Throwable $e) {
+            error_log('RegistryController::registrationGate link query: ' . $e->getMessage());
+        }
+
+        if ($linkedId > 0) {
+            $clearance = (new \App\Services\Legal\RegistrationExceptionService())->clearance($linkedId);
+            if (!empty($clearance['allowed'])) {
+                return ['allowed' => true, 'linked_booking_id' => $linkedId];
+            }
+            return [
+                'allowed' => false,
+                'linked_booking_id' => $linkedId,
+                'message' => 'Registration blocked - payment is not complete and no approved exception exists ('
+                    . implode(', ', (array)($clearance['reasons'] ?? []))
+                    . '). Request an exception from the booking Registry / NOC Check page.',
+            ];
+        }
+
+        $total = (float)($booking['total_amount'] ?? 0);
+        $paid = (float)($booking['amount'] ?? 0);
+        if (($booking['payment_status'] ?? '') === 'paid' && $total > 0 && $paid >= $total) {
+            return ['allowed' => true, 'linked_booking_id' => 0];
+        }
+        return [
+            'allowed' => false,
+            'linked_booking_id' => 0,
+            'message' => 'Registration blocked - no linked plot booking found and this booking is not fully paid ('
+                . ($booking['payment_status'] ?? 'unknown') . ').',
+        ];
+    }
+
     public function updateMutation($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         try {
-            $mutationStatus = $_POST['mutation_status'] ?? 'pending';
+            $mutationStatus = in_array($_POST['mutation_status'] ?? '', ['pending', 'in_progress', 'completed'], true)
+                ? $_POST['mutation_status'] : 'pending';
             $mutationNumber = $_POST['mutation_number'] ?? '';
             $mutationDate = $_POST['mutation_date'] ?? null;
             $notes = $_POST['notes'] ?? '';
+
+            // Mutation cannot complete (which sets registry_status =
+            // 'completed') before the property is actually registered.
+            if ($mutationStatus === 'completed') {
+                $curStmt = $this->db->prepare("SELECT registry_status FROM bookings WHERE id = ? AND tenant_id = ?");
+                $curStmt->execute([(int)$id, $this->tenantId()]);
+                $curStatus = (string)($curStmt->fetchColumn() ?: '');
+                if (!in_array($curStatus, ['registered', 'mutation_pending', 'completed'], true)) {
+                    $this->setFlash('error', 'Mutation cannot be completed before registration is done (current status: ' . $curStatus . ').');
+                    $this->redirect('/admin/registry/show/' . $id);
+                }
+            }
 
             $updates = [];
             $params = [];
