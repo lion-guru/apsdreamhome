@@ -129,6 +129,35 @@ void main() {
           '/nominee-sheet');
     });
 
+    test('maps notification/support/account deep links', () {
+      expect(DeepLinkService.parseRoute('apsdreamhome://notifications'),
+          '/notifications');
+      expect(DeepLinkService.parseRoute('apsdreamhome://notifications-center'),
+          '/notifications-center');
+      expect(DeepLinkService.parseRoute('apsdreamhome://support-tickets'),
+          '/support-tickets');
+      expect(DeepLinkService.parseRoute('apsdreamhome://support'),
+          '/support-tickets');
+      expect(DeepLinkService.parseRoute('apsdreamhome://kyc-status'),
+          '/kyc-status');
+      expect(DeepLinkService.parseRoute('apsdreamhome://kyc'),
+          '/kyc-status');
+      expect(DeepLinkService.parseRoute('apsdreamhome://documents'),
+          '/documents');
+      expect(DeepLinkService.parseRoute('apsdreamhome://emi-schedule'),
+          '/emi-schedule');
+      expect(DeepLinkService.parseRoute('apsdreamhome://payment-history'),
+          '/payment-history');
+      expect(DeepLinkService.parseRoute('apsdreamhome://profile'),
+          '/profile');
+      expect(DeepLinkService.parseRoute('apsdreamhome://settings'),
+          '/settings');
+      expect(DeepLinkService.parseRoute('apsdreamhome://about'),
+          '/about');
+      expect(DeepLinkService.parseRoute('apsdreamhome://contact'),
+          '/contact');
+    });
+
     test('still rejects paths that are not screens', () {
       expect(DeepLinkService.parseRoute('apsdreamhome://not-a-screen'), isNull);
     });

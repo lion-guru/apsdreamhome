@@ -260,6 +260,30 @@ class DeepLinkService {
         return '/wallet';
       case 'become-associate':
         return '/become-associate';
+      case 'notifications':
+        return '/notifications';
+      case 'notifications-center':
+        return '/notifications-center';
+      case 'support-tickets':
+      case 'support':
+        return '/support-tickets';
+      case 'kyc-status':
+      case 'kyc':
+        return '/kyc-status';
+      case 'documents':
+        return '/documents';
+      case 'emi-schedule':
+        return '/emi-schedule';
+      case 'payment-history':
+        return '/payment-history';
+      case 'profile':
+        return '/profile';
+      case 'settings':
+        return '/settings';
+      case 'about':
+        return '/about';
+      case 'contact':
+        return '/contact';
       default:
         return null;
     }

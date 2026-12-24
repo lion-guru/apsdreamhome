@@ -5,22 +5,18 @@ import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hive/hive.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../utils/logger.dart';
+import '../router/app_router.dart';
 import 'api_service.dart';
 import 'deep_link_service.dart';
 import 'storage_service.dart';
 
-/// Global navigator key — set in main() via MaterialApp.router
-GlobalKey<NavigatorState>? _navigatorKey;
-
-/// Set the navigator key so notification taps can navigate
-void setNavigatorKey(GlobalKey<NavigatorState> key) {
-  _navigatorKey = key;
-}
+/// Legacy no-op: notification tap navigation now uses getRouter() directly.
+/// Kept for API compat; callers do not need to wire a navigator key.
+void setNavigatorKey(GlobalKey<NavigatorState> key) {}
 
 /// Background message handler — must be a top-level function.
 /// Runs in its own isolate, so it appends to a plain file instead of
@@ -456,16 +452,10 @@ class NotificationService {
     Map<String, dynamic> data,
   ) {
     try {
-      // Attempt to get the navigator key from the app
-      final GlobalKey<NavigatorState>? navigatorKey = _navigatorKey;
-      if (navigatorKey == null || navigatorKey.currentContext == null) {
-        AppLogger.warning(
-          'Navigator context unavailable for notification navigation',
-        );
-        return;
-      }
-      final context = navigatorKey.currentContext!;
-      final goRouter = GoRouter.of(context);
+      // Use the global router directly. The previous navigator-key path was
+      // never wired (setNavigatorKey() had no caller), so every notification
+      // tap silently failed with "Navigator context unavailable".
+      final goRouter = getRouter();
 
       // Extract additional route parameters from data payload
       final entityId = (data['id'] ?? data['entity_id'] ?? id).toString();

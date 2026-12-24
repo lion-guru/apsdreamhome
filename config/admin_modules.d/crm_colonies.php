@@ -74,6 +74,31 @@ return [
                 'redirect_url', 'is_active', 'submission_count', 'created_at',
             ],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'name' => ['label' => 'Form name', 'type' => 'text', 'required' => true, 'max' => 100],
+                    'form_code' => ['label' => 'Form code (unique)', 'type' => 'text', 'required' => true, 'max' => 50],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 2000],
+                    'source_tag' => ['label' => 'Source tag', 'type' => 'text', 'max' => 50],
+                    'thank_you_message' => ['label' => 'Thank you message', 'type' => 'textarea', 'max' => 500],
+                    'redirect_url' => ['label' => 'Redirect URL', 'type' => 'text', 'max' => 500],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+            // Edit: required omitted so a partial edit never fails on unchanged NOT NULL columns.
+            'edit' => [
+                'fields' => [
+                    'name' => ['label' => 'Form name', 'type' => 'text', 'max' => 100],
+                    'form_code' => ['label' => 'Form code (unique)', 'type' => 'text', 'max' => 50],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 2000],
+                    'source_tag' => ['label' => 'Source tag', 'type' => 'text', 'max' => 50],
+                    'thank_you_message' => ['label' => 'Thank you message', 'type' => 'textarea', 'max' => 500],
+                    'redirect_url' => ['label' => 'Redirect URL', 'type' => 'text', 'max' => 500],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive']],
+                ],
+            ],
+        ],
         'actions' => [
             'activate' => ['label' => 'Activate', 'type' => 'update', 'field' => 'is_active', 'options' => ['1' => 'Active']],
             'deactivate' => ['label' => 'Deactivate', 'type' => 'update', 'field' => 'is_active', 'options' => ['0' => 'Inactive'], 'confirm' => true],
