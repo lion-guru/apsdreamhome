@@ -74,6 +74,7 @@ import '../../presentation/pages/common/document_esign_detail_page.dart';
 import '../../presentation/pages/common/contact_page.dart';
 import '../../presentation/pages/common/team_page.dart';
 import '../../presentation/pages/common/privacy_policy_page.dart';
+import '../../presentation/pages/common/privacy_data_page.dart';
 import '../../presentation/pages/common/terms_conditions_page.dart';
 import '../../presentation/pages/common/legal_services_page.dart';
 import '../../presentation/pages/common/disclaimer_page.dart';
@@ -776,6 +777,10 @@ isDisclaimer ||
       GoRoute(
         path: '/privacy',
         builder: (context, state) => const PrivacyPolicyPage(),
+      ),
+      GoRoute(
+        path: '/privacy/data',
+        builder: (context, state) => const PrivacyDataPage(),
       ),
       GoRoute(
         path: '/terms',

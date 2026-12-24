@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 class SipVsRealestatePage extends StatefulWidget {
@@ -34,9 +35,10 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
     final lumpsum = double.tryParse(_lumpsumController.text) ?? 0;
 
     if (sipMonthly <= 0 && lumpsum <= 0) {
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter investment amount'),
+        SnackBar(
+          content: Text(l10n.sipReEnterAmount),
           backgroundColor: AppTheme.errorColor,
           behavior: SnackBarBehavior.floating,
         ),
@@ -79,14 +81,19 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('SIP vs Real Estate'),
+        title: Text(l10n.sipReTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
           _calculated
-              ? IconButton(icon: const Icon(Icons.share), onPressed: _share)
+              ? IconButton(
+                  icon: const Icon(Icons.share),
+                  tooltip: l10n.share,
+                  onPressed: _share,
+                )
               : const SizedBox(),
         ],
       ),
@@ -95,21 +102,21 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(),
+            _buildHeader(l10n),
             const SizedBox(height: 24),
-            _buildInputFields(),
+            _buildInputFields(l10n),
             const SizedBox(height: 16),
-            _buildSliders(),
+            _buildSliders(l10n),
             const SizedBox(height: 20),
-            _buildCalculateButton(),
-            if (_calculated) ...[const SizedBox(height: 24), _buildResults()],
+            _buildCalculateButton(l10n),
+            if (_calculated) ...[const SizedBox(height: 24), _buildResults(l10n)],
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -130,9 +137,9 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
             color: Colors.white,
           ),
           const SizedBox(height: 12),
-          const Text(
-            'SIP vs Real Estate',
-            style: TextStyle(
+          Text(
+            l10n.sipReHeader,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -140,7 +147,7 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Compare investment returns over time',
+            l10n.sipReSubtitle,
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -151,7 +158,7 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
     );
   }
 
-  Widget _buildInputFields() {
+  Widget _buildInputFields(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -167,9 +174,9 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Investment Details',
-            style: TextStyle(
+          Text(
+            l10n.sipReInvestmentDetails,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -179,20 +186,20 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
           TextField(
             controller: _investmentController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Monthly SIP Amount (₹)',
-              prefixIcon: Icon(Icons.trending_up_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.sipReMonthlySip,
+              prefixIcon: const Icon(Icons.trending_up_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _lumpsumController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Lumpsum for Property (₹)',
-              prefixIcon: Icon(Icons.home_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.sipReLumpsum,
+              prefixIcon: const Icon(Icons.home_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
         ],
@@ -200,7 +207,7 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
     );
   }
 
-  Widget _buildSliders() {
+  Widget _buildSliders(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -217,15 +224,16 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSlider(
-            'Tenure (years)',
+            l10n.sipReTenureYears,
             _tenure,
             1,
             30,
             (v) => setState(() => _tenure = v),
+            suffix: '',
           ),
           const SizedBox(height: 8),
           _buildSlider(
-            'SIP Return (% p.a.)',
+            l10n.sipReSipReturn,
             _sipReturn.round(),
             1,
             25,
@@ -233,7 +241,7 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
           ),
           const SizedBox(height: 8),
           _buildSlider(
-            'Property Appreciation (% p.a.)',
+            l10n.sipRePropertyAppreciation,
             _propertyAppreciation.round(),
             1,
             20,
@@ -249,8 +257,9 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
     int value,
     int min,
     int max,
-    ValueChanged<int> onChanged,
-  ) {
+    ValueChanged<int> onChanged, {
+    String suffix = '%',
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -262,7 +271,7 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
               style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
             ),
             Text(
-              '$value%',
+              '$value$suffix',
               style: const TextStyle(
                 fontWeight: FontWeight.w700,
                 color: AppTheme.primaryColor,
@@ -282,7 +291,7 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
     );
   }
 
-  Widget _buildCalculateButton() {
+  Widget _buildCalculateButton(AppLocalizations l10n) {
     return SizedBox(
       width: double.infinity,
       height: 50,
@@ -295,15 +304,15 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: const Text(
-          'Compare Returns',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        child: Text(
+          l10n.sipReCompareReturns,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
     );
   }
 
-  Widget _buildResults() {
+  Widget _buildResults(AppLocalizations l10n) {
     final sipWins = _sipFinalValue > _propertyFinalValue;
     return Column(
       children: [
@@ -327,7 +336,7 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
               ),
               const SizedBox(height: 8),
               Text(
-                sipWins ? 'SIP Wins!' : 'Real Estate Wins!',
+                sipWins ? l10n.sipReSipWins : l10n.sipReRealEstateWins,
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -337,8 +346,8 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
               const SizedBox(height: 4),
               Text(
                 sipWins
-                    ? 'Over $_tenure years, SIP returns more'
-                    : 'Over $_tenure years, property appreciates more',
+                    ? l10n.sipReSipWinsDesc(_tenure)
+                    : l10n.sipReRealEstateWinsDesc(_tenure),
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.8),
                   fontSize: 13,
@@ -363,44 +372,44 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
           ),
           child: Column(
             children: [
-              const Text(
-                'SIP Investment',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+              Text(
+                l10n.sipReSipInvestment,
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
               const SizedBox(height: 8),
               _resultRow(
-                'Total Invested',
+                l10n.sipReTotalInvested,
                 '₹${_format(_sipTotalInvested)}',
                 Colors.grey.shade700,
               ),
               _resultRow(
-                'Final Value',
+                l10n.sipReFinalValue,
                 '₹${_format(_sipFinalValue)}',
                 Colors.greenAccent.shade700,
               ),
               _resultRow(
-                'Total Gain',
+                l10n.sipReTotalGain,
                 '₹${_format(_sipGain)}',
                 Colors.blueAccent,
               ),
               const Divider(height: 20),
-              const Text(
-                'Real Estate Investment',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+              Text(
+                l10n.sipReRealEstateInvestment,
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
               const SizedBox(height: 8),
               _resultRow(
-                'Initial Investment',
+                l10n.sipReInitialInvestment,
                 '₹${_format(double.tryParse(_lumpsumController.text) ?? 0)}',
                 Colors.grey.shade700,
               ),
               _resultRow(
-                'Final Value',
+                l10n.sipReFinalValue,
                 '₹${_format(_propertyFinalValue)}',
                 Colors.orangeAccent,
               ),
               _resultRow(
-                'Total Gain',
+                l10n.sipReTotalGain,
                 '₹${_format(_propertyGain)}',
                 Colors.redAccent,
               ),
@@ -434,3 +443,4 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
     );
   }
 }
+

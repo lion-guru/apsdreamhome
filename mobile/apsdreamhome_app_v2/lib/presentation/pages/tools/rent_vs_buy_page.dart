@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 class RentVsBuyPage extends StatefulWidget {
@@ -46,9 +47,10 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
     final maint = double.tryParse(_maintenanceController.text) ?? 2000;
 
     if (price <= 0 || rent <= 0) {
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter property price and monthly rent'),
+        SnackBar(
+          content: Text(l10n.rvbEnterPriceRent),
           backgroundColor: AppTheme.errorColor,
           behavior: SnackBarBehavior.floating,
         ),
@@ -101,14 +103,19 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Rent vs Buy'),
+        title: Text(l10n.rvbTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
           _calculated
-              ? IconButton(icon: const Icon(Icons.share), onPressed: _share)
+              ? IconButton(
+                  icon: const Icon(Icons.share),
+                  tooltip: l10n.share,
+                  onPressed: _share,
+                )
               : const SizedBox(),
         ],
       ),
@@ -117,21 +124,21 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(),
+            _buildHeader(l10n),
             const SizedBox(height: 24),
-            _buildInputFields(),
+            _buildInputFields(l10n),
             const SizedBox(height: 16),
-            _buildSliders(),
+            _buildSliders(l10n),
             const SizedBox(height: 20),
-            _buildCalculateButton(),
-            if (_calculated) ...[const SizedBox(height: 24), _buildResults()],
+            _buildCalculateButton(l10n),
+            if (_calculated) ...[const SizedBox(height: 24), _buildResults(l10n)],
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -152,9 +159,9 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
             color: Colors.white,
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Rent vs Buy',
-            style: TextStyle(
+          Text(
+            l10n.rvbHeader,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -162,7 +169,7 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Which option is better for you?',
+            l10n.rvbSubtitle,
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -173,7 +180,7 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
     );
   }
 
-  Widget _buildInputFields() {
+  Widget _buildInputFields(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -189,9 +196,9 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Financial Details',
-            style: TextStyle(
+          Text(
+            l10n.rvbFinancialDetails,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -201,50 +208,50 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
           TextField(
             controller: _priceController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Property Price (₹)',
-              prefixIcon: Icon(Icons.home_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.rvbPropertyPrice,
+              prefixIcon: const Icon(Icons.home_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _monthlyRentController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Monthly Rent (₹)',
-              prefixIcon: Icon(Icons.currency_rupee_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.rvbMonthlyRent,
+              prefixIcon: const Icon(Icons.currency_rupee_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _downPaymentController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Down Payment (₹)',
-              prefixIcon: Icon(Icons.account_balance_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.rvbDownPayment,
+              prefixIcon: const Icon(Icons.account_balance_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _loanRateController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Loan Interest Rate (%)',
-              prefixIcon: Icon(Icons.percent_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.rvbLoanInterestRate,
+              prefixIcon: const Icon(Icons.percent_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _maintenanceController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Monthly Maintenance (₹)',
-              prefixIcon: Icon(Icons.build_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.rvbMonthlyMaintenance,
+              prefixIcon: const Icon(Icons.build_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
         ],
@@ -252,7 +259,7 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
     );
   }
 
-  Widget _buildSliders() {
+  Widget _buildSliders(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -269,7 +276,7 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSlider(
-            'Tenure (years)',
+            l10n.rvbTenureYears,
             _tenure,
             1,
             30,
@@ -277,7 +284,7 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
           ),
           const SizedBox(height: 8),
           _buildSlider(
-            'Rent Growth (% p.a.)',
+            l10n.rvbRentGrowth,
             _rentGrowth.round(),
             0,
             15,
@@ -285,7 +292,7 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
           ),
           const SizedBox(height: 8),
           _buildSlider(
-            'Property Appreciation (% p.a.)',
+            l10n.rvbPropertyAppreciation,
             _appreciation.round(),
             0,
             20,
@@ -334,7 +341,7 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
     );
   }
 
-  Widget _buildCalculateButton() {
+  Widget _buildCalculateButton(AppLocalizations l10n) {
     return SizedBox(
       width: double.infinity,
       height: 50,
@@ -347,15 +354,15 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: const Text(
-          'Compare',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        child: Text(
+          l10n.rvbCompare,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
     );
   }
 
-  Widget _buildResults() {
+  Widget _buildResults(AppLocalizations l10n) {
     final buyWins = _netWealthBuy > _netWealthRent;
     return Column(
       children: [
@@ -379,7 +386,7 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                buyWins ? 'Buying is Better' : 'Renting is Better',
+                buyWins ? l10n.rvbBuyingBetter : l10n.rvbRentingBetter,
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -389,8 +396,8 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
               const SizedBox(height: 4),
               Text(
                 buyWins
-                    ? 'Over $_tenure years, buying builds more wealth'
-                    : 'Over $_tenure years, renting costs less',
+                    ? l10n.rvbBuyingBetterDesc(_tenure)
+                    : l10n.rvbRentingBetterDesc(_tenure),
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.8),
                   fontSize: 13,
@@ -416,29 +423,29 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
           child: Column(
             children: [
               _resultRow(
-                'Total Rent Paid',
+                l10n.rvbTotalRentPaid,
                 '₹${_format(_totalRentPaid)}',
                 Colors.redAccent,
               ),
               const Divider(height: 20),
               _resultRow(
-                'Property Future Value',
+                l10n.rvbFuturePropertyValue,
                 '₹${_format(_futurePropertyValue)}',
                 Colors.greenAccent.shade700,
               ),
               _resultRow(
-                'Total Buying Cost',
+                l10n.rvbTotalBuyingCost,
                 '₹${_format(_totalBuyCost)}',
                 Colors.orangeAccent,
               ),
               const Divider(height: 20),
               _resultRow(
-                'Net Wealth (Rent)',
+                l10n.rvbNetWealthRent,
                 '₹${_format(_netWealthRent)}',
                 Colors.redAccent,
               ),
               _resultRow(
-                'Net Wealth (Buy)',
+                l10n.rvbNetWealthBuy,
                 '₹${_format(_netWealthBuy)}',
                 Colors.greenAccent.shade700,
               ),
@@ -472,3 +479,4 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
     );
   }
 }
+

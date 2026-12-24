@@ -564,27 +564,33 @@ class SupportTicketController extends AdminController
      */
     public function getStats()
     {
+        $this->requireAdmin();
         try {
             $stats = [];
 
+            // Tenant scope (tenant >1 bound; tenant 1 unscoped per convention)
+            $tid = (int) $this->tenantId();
+            $where = $tid > 1 ? " WHERE tenant_id = ?" : "";
+            $params = $tid > 1 ? [$tid] : [];
+
             // Total tickets
-            $sql = "SELECT COUNT(*) as total FROM support_tickets";
-            $result = $this->db->fetchOne($sql);
+            $sql = "SELECT COUNT(*) as total FROM support_tickets" . $where;
+            $result = $this->db->fetchOne($sql, $params);
             $stats['total_tickets'] = (int)($result['total'] ?? 0);
 
             // Tickets by status
-            $sql = "SELECT status, COUNT(*) as count FROM support_tickets GROUP BY status";
-            $result = $this->db->fetchAll($sql);
+            $sql = "SELECT status, COUNT(*) as count FROM support_tickets" . $where . " GROUP BY status";
+            $result = $this->db->fetchAll($sql, $params);
             $stats['by_status'] = $result ?: [];
 
             // Tickets by priority
-            $sql = "SELECT priority, COUNT(*) as count FROM support_tickets GROUP BY priority";
-            $result = $this->db->fetchAll($sql);
+            $sql = "SELECT priority, COUNT(*) as count FROM support_tickets" . $where . " GROUP BY priority";
+            $result = $this->db->fetchAll($sql, $params);
             $stats['by_priority'] = $result ?: [];
 
             // Recent tickets
-            $sql = "SELECT * FROM support_tickets ORDER BY created_at DESC LIMIT 10";
-            $result = $this->db->fetchAll($sql);
+            $sql = "SELECT * FROM support_tickets" . $where . " ORDER BY created_at DESC LIMIT 10";
+            $result = $this->db->fetchAll($sql, $params);
             $stats['recent_tickets'] = $result ?: [];
 
             return $this->jsonResponse([
@@ -605,9 +611,11 @@ class SupportTicketController extends AdminController
      */
     public function reply($id)
     {
+        $this->requireAdmin();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return $this->jsonError('Invalid request method', 400);
         }
+        $this->validateCsrfOrFail();
 
         try {
             $ticketId = intval($id);
@@ -620,9 +628,15 @@ class SupportTicketController extends AdminController
                 return $this->jsonError('Reply message is required', 400);
             }
 
+            $tid = (int) $this->tenantId();
             $sql = "SELECT id FROM support_tickets WHERE id = ?";
+            $ticketParams = [$ticketId];
+            if ($tid > 1) {
+                $sql .= " AND tenant_id = ?";
+                $ticketParams[] = $tid;
+            }
             $stmt = $this->db->prepare($sql);
-            $stmt->execute([$ticketId]);
+            $stmt->execute($ticketParams);
             if (!$stmt->fetch()) {
                 return $this->jsonError('Ticket not found', 404);
             }
@@ -638,7 +652,13 @@ class SupportTicketController extends AdminController
 
             // Send reply email to customer
             try {
-                $ticket = $this->db->fetchOne("SELECT st.user_id, st.ticket_number, st.subject FROM support_tickets st WHERE st.id = ?", [$ticketId]);
+                $emailSql = "SELECT st.user_id, st.ticket_number, st.subject FROM support_tickets st WHERE st.id = ?";
+                $emailParams = [$ticketId];
+                if ($tid > 1) {
+                    $emailSql .= " AND st.tenant_id = ?";
+                    $emailParams[] = $tid;
+                }
+                $ticket = $this->db->fetchOne($emailSql, $emailParams);
                 if (!empty($ticket['user_id'])) {
                     $emailSvc = new \App\Services\Communication\EmailService();
                     $emailSvc->sendSupportTicketReply($ticket['user_id'], [
@@ -668,9 +688,11 @@ class SupportTicketController extends AdminController
      */
     public function assign($id)
     {
+        $this->requireAdmin();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return $this->jsonError('Invalid request method', 400);
         }
+        $this->validateCsrfOrFail();
 
         try {
             $ticketId = intval($id);
@@ -704,9 +726,11 @@ class SupportTicketController extends AdminController
      */
     public function updateStatus($id)
     {
+        $this->requireAdmin();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return $this->jsonError('Invalid request method', 400);
         }
+        $this->validateCsrfOrFail();
 
         try {
             $ticketId = intval($id);

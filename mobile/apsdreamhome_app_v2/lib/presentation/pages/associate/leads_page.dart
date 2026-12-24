@@ -766,7 +766,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) => DraggableScrollableSheet(
+        builder: (modalContext, setModalState) => DraggableScrollableSheet(
           initialChildSize: 0.7,
           maxChildSize: 0.9,
           minChildSize: 0.5,
@@ -819,6 +819,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                                 label: Text(_statusLabel(status).toUpperCase()),
                                 selected: _selectedStatus == status,
                                 onSelected: (selected) {
+                                  if (!modalContext.mounted) return;
                                   setModalState(() {
                                     _selectedStatus = selected ? status : 'all';
                                   });
@@ -851,6 +852,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                                 label: Text(_sourceLabel(source).toUpperCase()),
                                 selected: _selectedSource == source,
                                 onSelected: (selected) {
+                                  if (!modalContext.mounted) return;
                                   setModalState(() {
                                     _selectedSource = selected ? source : 'all';
                                   });
@@ -883,6 +885,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                                 label: Text(_priorityLabel(priority).toUpperCase()),
                                 selected: _selectedPriority == priority,
                                 onSelected: (selected) {
+                                  if (!modalContext.mounted) return;
                                   setModalState(() {
                                     _selectedPriority = selected
                                         ? priority

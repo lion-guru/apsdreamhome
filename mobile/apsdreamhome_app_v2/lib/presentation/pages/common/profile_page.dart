@@ -2094,6 +2094,7 @@ class _RegistryPayoutSection extends StatelessWidget {
           const Row(children: [Icon(Icons.shield_outlined, size: 20, color: Color(0xFF7c3aed)), SizedBox(width: 8), Text('Security', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimaryLight))]),
           const Divider(height: 20),
           _ActionTile(icon: Icons.lock_outline, label: 'Two-Factor Authentication', subtitle: 'Authenticator app se extra security', color: const Color(0xFF7c3aed), onTap: () => GoRouter.of(context).push('/two-factor')),
+          _ActionTile(icon: Icons.privacy_tip_outlined, label: 'Privacy & Data', subtitle: 'Consent, export aur account deletion request', color: const Color(0xFF0f766e), onTap: () => GoRouter.of(context).push('/privacy/data'), showDivider: u?.isCustomer == true),
           if (u?.isCustomer == true)
             _ActionTile(icon: Icons.handshake_outlined, label: 'Become Associate Partner', subtitle: '₹500 welcome bonus + commissions', color: const Color(0xFF0d9488), onTap: () => GoRouter.of(context).push('/become-associate'), showDivider: false),
         ]),

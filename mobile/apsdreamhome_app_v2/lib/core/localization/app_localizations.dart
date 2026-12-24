@@ -4930,6 +4930,66 @@ class AppLocalizations {
   String get sdEnterValidValue => _t('sdEnterValidValue');
   String get sdCalcError => _t('sdCalcError');
 
+  // Tools - Rent vs Buy
+  String get rvbTitle => _t('rvbTitle');
+  String get rvbHeader => _t('rvbHeader');
+  String get rvbSubtitle => _t('rvbSubtitle');
+  String get rvbFinancialDetails => _t('rvbFinancialDetails');
+  String get rvbPropertyPrice => _t('rvbPropertyPrice');
+  String get rvbMonthlyRent => _t('rvbMonthlyRent');
+  String get rvbDownPayment => _t('rvbDownPayment');
+  String get rvbLoanInterestRate => _t('rvbLoanInterestRate');
+  String get rvbMonthlyMaintenance => _t('rvbMonthlyMaintenance');
+  String get rvbTenureYears => _t('rvbTenureYears');
+  String get rvbRentGrowth => _t('rvbRentGrowth');
+  String get rvbPropertyAppreciation => _t('rvbPropertyAppreciation');
+  String get rvbCompare => _t('rvbCompare');
+  String get rvbBuyingBetter => _t('rvbBuyingBetter');
+  String get rvbRentingBetter => _t('rvbRentingBetter');
+  String rvbBuyingBetterDesc(int n) => _t('rvbBuyingBetterDesc').replaceFirst('{n}', '$n');
+  String rvbRentingBetterDesc(int n) => _t('rvbRentingBetterDesc').replaceFirst('{n}', '$n');
+  String get rvbTotalRentPaid => _t('rvbTotalRentPaid');
+  String get rvbFuturePropertyValue => _t('rvbFuturePropertyValue');
+  String get rvbTotalBuyingCost => _t('rvbTotalBuyingCost');
+  String get rvbNetWealthRent => _t('rvbNetWealthRent');
+  String get rvbNetWealthBuy => _t('rvbNetWealthBuy');
+  String get rvbEnterPriceRent => _t('rvbEnterPriceRent');
+  String rvbShareText(int years, String rent, String future, String buy, String rentWealth) =>
+      _t('rvbShareText')
+          .replaceFirst('{years}', '$years')
+          .replaceFirst('{rent}', rent)
+          .replaceFirst('{future}', future)
+          .replaceFirst('{buy}', buy)
+          .replaceFirst('{rentWealth}', rentWealth);
+
+  // Tools - SIP vs Real Estate
+  String get sipReTitle => _t('sipReTitle');
+  String get sipReHeader => _t('sipReHeader');
+  String get sipReSubtitle => _t('sipReSubtitle');
+  String get sipReInvestmentDetails => _t('sipReInvestmentDetails');
+  String get sipReMonthlySip => _t('sipReMonthlySip');
+  String get sipReLumpsum => _t('sipReLumpsum');
+  String get sipReTenureYears => _t('sipReTenureYears');
+  String get sipReSipReturn => _t('sipReSipReturn');
+  String get sipRePropertyAppreciation => _t('sipRePropertyAppreciation');
+  String get sipReCompareReturns => _t('sipReCompareReturns');
+  String get sipReSipWins => _t('sipReSipWins');
+  String get sipReRealEstateWins => _t('sipReRealEstateWins');
+  String sipReSipWinsDesc(int n) => _t('sipReSipWinsDesc').replaceFirst('{n}', '$n');
+  String sipReRealEstateWinsDesc(int n) => _t('sipReRealEstateWinsDesc').replaceFirst('{n}', '$n');
+  String get sipReSipInvestment => _t('sipReSipInvestment');
+  String get sipReRealEstateInvestment => _t('sipReRealEstateInvestment');
+  String get sipReTotalInvested => _t('sipReTotalInvested');
+  String get sipReFinalValue => _t('sipReFinalValue');
+  String get sipReTotalGain => _t('sipReTotalGain');
+  String get sipReInitialInvestment => _t('sipReInitialInvestment');
+  String get sipReEnterAmount => _t('sipReEnterAmount');
+  String sipReShareText(int years, String sip, String property) =>
+      _t('sipReShareText')
+          .replaceFirst('{years}', '$years')
+          .replaceFirst('{sip}', sip)
+          .replaceFirst('{property}', property);
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -9499,6 +9559,52 @@ class AppLocalizations {
       'sdShare': 'Share',
       'sdEnterValidValue': 'Please enter a valid property value',
       'sdCalcError': 'Could not calculate right now. Please check your connection and try again.',
+      'rvbTitle': 'Rent vs Buy',
+      'rvbHeader': 'Rent vs Buy',
+      'rvbSubtitle': 'Which option is better for you?',
+      'rvbFinancialDetails': 'Financial Details',
+      'rvbPropertyPrice': 'Property Price (₹)',
+      'rvbMonthlyRent': 'Monthly Rent (₹)',
+      'rvbDownPayment': 'Down Payment (₹)',
+      'rvbLoanInterestRate': 'Loan Interest Rate (%)',
+      'rvbMonthlyMaintenance': 'Monthly Maintenance (₹)',
+      'rvbTenureYears': 'Tenure (years)',
+      'rvbRentGrowth': 'Rent Growth (% p.a.)',
+      'rvbPropertyAppreciation': 'Property Appreciation (% p.a.)',
+      'rvbCompare': 'Compare',
+      'rvbBuyingBetter': 'Buying is Better',
+      'rvbRentingBetter': 'Renting is Better',
+      'rvbBuyingBetterDesc': 'Over {n} years, buying builds more wealth',
+      'rvbRentingBetterDesc': 'Over {n} years, renting costs less',
+      'rvbTotalRentPaid': 'Total Rent Paid',
+      'rvbFuturePropertyValue': 'Property Future Value',
+      'rvbTotalBuyingCost': 'Total Buying Cost',
+      'rvbNetWealthRent': 'Net Wealth (Rent)',
+      'rvbNetWealthBuy': 'Net Wealth (Buy)',
+      'rvbEnterPriceRent': 'Enter property price and monthly rent',
+      'rvbShareText': 'Rent vs Buy Analysis\nTenure: {years} years\nRent Total: ₹{rent}\nFuture Value: ₹{future}\nBuy Net Wealth: ₹{buy}\nRent Net Wealth: ₹{rentWealth}',
+      'sipReTitle': 'SIP vs Real Estate',
+      'sipReHeader': 'SIP vs Real Estate',
+      'sipReSubtitle': 'Compare investment returns over time',
+      'sipReInvestmentDetails': 'Investment Details',
+      'sipReMonthlySip': 'Monthly SIP Amount (₹)',
+      'sipReLumpsum': 'Lumpsum for Property (₹)',
+      'sipReTenureYears': 'Tenure (years)',
+      'sipReSipReturn': 'SIP Return (% p.a.)',
+      'sipRePropertyAppreciation': 'Property Appreciation (% p.a.)',
+      'sipReCompareReturns': 'Compare Returns',
+      'sipReSipWins': 'SIP Wins!',
+      'sipReRealEstateWins': 'Real Estate Wins!',
+      'sipReSipWinsDesc': 'Over {n} years, SIP returns more',
+      'sipReRealEstateWinsDesc': 'Over {n} years, property appreciates more',
+      'sipReSipInvestment': 'SIP Investment',
+      'sipReRealEstateInvestment': 'Real Estate Investment',
+      'sipReTotalInvested': 'Total Invested',
+      'sipReFinalValue': 'Final Value',
+      'sipReTotalGain': 'Total Gain',
+      'sipReInitialInvestment': 'Initial Investment',
+      'sipReEnterAmount': 'Enter investment amount',
+      'sipReShareText': 'SIP vs Real Estate Comparison\nTenure: {years} years\nSIP Final: ₹{sip}\nProperty Final: ₹{property}',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -13895,6 +14001,52 @@ class AppLocalizations {
       'sdShare': 'शेयर करें',
       'sdEnterValidValue': 'कृपया एक वैध प्रॉपर्टी मूल्य दर्ज करें',
       'sdCalcError': 'अभी गणना नहीं हो सकी। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।',
+      'rvbTitle': 'रेंट बनाम खरीद',
+      'rvbHeader': 'रेंट बनाम खरीद',
+      'rvbSubtitle': 'आपके लिए कौन सा विकल्प बेहतर है?',
+      'rvbFinancialDetails': 'वित्तीय विवरण',
+      'rvbPropertyPrice': 'प्रॉपर्टी कीमत (₹)',
+      'rvbMonthlyRent': 'मासिक किराया (₹)',
+      'rvbDownPayment': 'डाउन पेमेंट (₹)',
+      'rvbLoanInterestRate': 'लोन ब्याज दर (%)',
+      'rvbMonthlyMaintenance': 'मासिक मेंटेनेंस (₹)',
+      'rvbTenureYears': 'अवधि (वर्ष)',
+      'rvbRentGrowth': 'किराया वृद्धि (% वार्षिक)',
+      'rvbPropertyAppreciation': 'प्रॉपर्टी मूल्य वृद्धि (% वार्षिक)',
+      'rvbCompare': 'तुलना करें',
+      'rvbBuyingBetter': 'खरीदना बेहतर है',
+      'rvbRentingBetter': 'किराए पर रहना बेहतर है',
+      'rvbBuyingBetterDesc': '{n} वर्षों में खरीदने से अधिक संपत्ति बनती है',
+      'rvbRentingBetterDesc': '{n} वर्षों में किराए पर रहना कम खर्चीला है',
+      'rvbTotalRentPaid': 'कुल किराया भुगतान',
+      'rvbFuturePropertyValue': 'प्रॉपर्टी का भविष्य मूल्य',
+      'rvbTotalBuyingCost': 'खरीद की कुल लागत',
+      'rvbNetWealthRent': 'शुद्ध संपत्ति (किराया)',
+      'rvbNetWealthBuy': 'शुद्ध संपत्ति (खरीद)',
+      'rvbEnterPriceRent': 'प्रॉपर्टी कीमत और मासिक किराया दर्ज करें',
+      'rvbShareText': 'रेंट बनाम खरीद विश्लेषण\nअवधि: {years} वर्ष\nकुल किराया: ₹{rent}\nभविष्य मूल्य: ₹{future}\nखरीद शुद्ध संपत्ति: ₹{buy}\nकिराया शुद्ध संपत्ति: ₹{rentWealth}',
+      'sipReTitle': 'SIP बनाम रियल एस्टेट',
+      'sipReHeader': 'SIP बनाम रियल एस्टेट',
+      'sipReSubtitle': 'समय के साथ निवेश रिटर्न की तुलना करें',
+      'sipReInvestmentDetails': 'निवेश विवरण',
+      'sipReMonthlySip': 'मासिक SIP राशि (₹)',
+      'sipReLumpsum': 'प्रॉपर्टी के लिए एकमुश्त राशि (₹)',
+      'sipReTenureYears': 'अवधि (वर्ष)',
+      'sipReSipReturn': 'SIP रिटर्न (% वार्षिक)',
+      'sipRePropertyAppreciation': 'प्रॉपर्टी मूल्य वृद्धि (% वार्षिक)',
+      'sipReCompareReturns': 'रिटर्न तुलना करें',
+      'sipReSipWins': 'SIP बेहतर है!',
+      'sipReRealEstateWins': 'रियल एस्टेट बेहतर है!',
+      'sipReSipWinsDesc': '{n} वर्षों में SIP अधिक रिटर्न देता है',
+      'sipReRealEstateWinsDesc': '{n} वर्षों में प्रॉपर्टी की कीमत अधिक बढ़ती है',
+      'sipReSipInvestment': 'SIP निवेश',
+      'sipReRealEstateInvestment': 'रियल एस्टेट निवेश',
+      'sipReTotalInvested': 'कुल निवेश',
+      'sipReFinalValue': 'अंतिम मूल्य',
+      'sipReTotalGain': 'कुल लाभ',
+      'sipReInitialInvestment': 'प्रारंभिक निवेश',
+      'sipReEnterAmount': 'निवेश राशि दर्ज करें',
+      'sipReShareText': 'SIP बनाम रियल एस्टेट तुलना\nअवधि: {years} वर्ष\nSIP अंतिम मूल्य: ₹{sip}\nप्रॉपर्टी अंतिम मूल्य: ₹{property}',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },

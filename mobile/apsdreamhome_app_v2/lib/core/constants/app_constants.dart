@@ -524,4 +524,11 @@ class AppConstants {
   static const String userInvestmentsEndpoint = '/user/investments';
   static const String investmentCreateEndpoint = '/user/invest';
   static const String investmentCancelEndpoint = '/user/investment/cancel';
+
+  // Privacy & data rights (DPDP)
+  static const String privacyEndpoint = '/api/v2/mobile/user/privacy';
+  static const String privacyMarketingEndpoint = '/api/v2/mobile/user/privacy/marketing';
+  static const String privacyExportEndpoint = '/api/v2/mobile/user/privacy/export';
+  static const String privacyDeleteRequestEndpoint = '/api/v2/mobile/user/privacy/delete-request';
+  static const String privacyDeleteCancelEndpoint = '/api/v2/mobile/user/privacy/delete-cancel';
 }
