@@ -38,7 +38,7 @@ $documents = [
                         </div>
                         <h5 class="fw-bold"><?= htmlspecialchars($doc['title'] ?? '') ?></h5>
                         <p class="text-muted small"><?= htmlspecialchars($doc['description'] ?? '') ?></p>
-                        <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i><?php echo __('verified', [], 'Verified'); ?></span>
+                        <span class="badge bg-light text-dark border"><i class="fas fa-file-circle-question me-1"></i><?php echo __('available_on_request', [], 'Available on request'); ?></span>
                     </div>
                 </div>
             </div>
