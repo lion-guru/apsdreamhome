@@ -65,7 +65,10 @@ class PipelineWorkflowService
     public function checkAdvanceReadiness(int $colonyId): array
     {
         try {
-            $colony = $this->db->fetchOne("SELECT * FROM colonies WHERE id = ?", [$colonyId]);
+            $colony = $this->db->fetchOne(
+                "SELECT * FROM colonies WHERE id = ?" . $this->tenantWhere(),
+                $this->tenantParams([$colonyId])
+            );
             if (!$colony) {
                 return ['success' => false, 'error' => 'Colony not found'];
             }
@@ -117,8 +120,8 @@ class PipelineWorkflowService
         switch ($targetStage) {
             case 'master_planning':
                 $acq = $this->db->fetchOne(
-                    "SELECT status FROM land_deals WHERE colony_id = ? ORDER BY id DESC LIMIT 1",
-                    [$colonyId]
+                    "SELECT status FROM land_deals WHERE colony_id = ?" . $this->tenantWhere() . " ORDER BY id DESC LIMIT 1",
+                    $this->tenantParams([$colonyId])
                 );
                 $reqs[] = [
                     'label' => 'Land acquisition registered',
@@ -129,8 +132,8 @@ class PipelineWorkflowService
 
             case 'plot_cutting':
                 $layout = $this->db->fetchOne(
-                    "SELECT status, road_area_pct, common_area_pct FROM colony_layouts WHERE colony_id = ? AND is_current = 1",
-                    [$colonyId]
+                    "SELECT status, road_area_pct, common_area_pct FROM colony_layouts WHERE colony_id = ? AND is_current = 1" . $this->tenantWhere(),
+                    $this->tenantParams([$colonyId])
                 );
                 $reqs[] = [
                     'label' => 'Master plan created',
@@ -147,8 +150,8 @@ class PipelineWorkflowService
 
             case 'rera_registration':
                 $plotCount = $this->db->fetchOne(
-                    "SELECT COUNT(*) as c FROM plots WHERE colony_id = ?",
-                    [$colonyId]
+                    "SELECT COUNT(*) as c FROM plots WHERE colony_id = ?" . $this->tenantWhere(),
+                    $this->tenantParams([$colonyId])
                 );
                 $reqs[] = [
                     'label' => 'Plots generated',
@@ -159,8 +162,8 @@ class PipelineWorkflowService
 
             case 'development':
                 $rera = $this->db->fetchOne(
-                    "SELECT status FROM rera_projects WHERE rera_number = (SELECT rera_number FROM colonies WHERE id = ?) LIMIT 1",
-                    [$colonyId]
+                    "SELECT status FROM rera_projects WHERE rera_number = (SELECT rera_number FROM colonies WHERE id = ?" . $this->tenantWhere() . ")" . $this->tenantWhere() . " LIMIT 1",
+                    $this->tenantParams($this->tenantParams([$colonyId]))
                 );
                 $reqs[] = [
                     'label' => 'RERA registered',
@@ -171,8 +174,8 @@ class PipelineWorkflowService
 
             case 'pricing':
                 $devCost = $this->db->fetchOne(
-                    "SELECT SUM(amount) as total FROM colony_development_costs WHERE colony_id = ?",
-                    [$colonyId]
+                    "SELECT SUM(amount) as total FROM colony_development_costs WHERE colony_id = ?" . $this->tenantWhere(),
+                    $this->tenantParams([$colonyId])
                 );
                 $reqs[] = [
                     'label' => 'Development costs recorded',
@@ -183,15 +186,18 @@ class PipelineWorkflowService
 
             case 'sales_ready':
                 $pricedPlots = $this->db->fetchOne(
-                    "SELECT COUNT(*) as c FROM plots WHERE colony_id = ? AND total_price > 0",
-                    [$colonyId]
+                    "SELECT COUNT(*) as c FROM plots WHERE colony_id = ? AND total_price > 0" . $this->tenantWhere(),
+                    $this->tenantParams([$colonyId])
                 );
                 $reqs[] = [
                     'label' => 'Pricing applied to plots',
                     'met'   => ($pricedPlots['c'] ?? 0) > 0,
                     'detail' => ($pricedPlots['c'] ?? 0) . ' priced plots',
                 ];
-                $colony = $this->db->fetchOne("SELECT starting_price FROM colonies WHERE id = ?", [$colonyId]);
+                $colony = $this->db->fetchOne(
+                    "SELECT starting_price FROM colonies WHERE id = ?" . $this->tenantWhere(),
+                    $this->tenantParams([$colonyId])
+                );
                 $reqs[] = [
                     'label' => 'Starting price set',
                     'met'   => ($colony['starting_price'] ?? 0) > 0,
@@ -209,7 +215,10 @@ class PipelineWorkflowService
     public function advanceStage(int $colonyId, string $reason = ''): array
     {
         try {
-            $colony = $this->db->fetchOne("SELECT * FROM colonies WHERE id = ?", [$colonyId]);
+            $colony = $this->db->fetchOne(
+                "SELECT * FROM colonies WHERE id = ?" . $this->tenantWhere(),
+                $this->tenantParams([$colonyId])
+            );
             if (!$colony) {
                 return ['success' => false, 'error' => 'Colony not found'];
             }
@@ -225,12 +234,12 @@ class PipelineWorkflowService
 
             // Update stage
             $this->db->execute(
-                "UPDATE colonies SET pipeline_stage = ?, updated_at = NOW() WHERE id = ?",
-                [$nextStage, $colonyId]
+                "UPDATE colonies SET pipeline_stage = ?, updated_at = NOW() WHERE id = ?" . $this->tenantWhere(),
+                $this->tenantParams([$nextStage, $colonyId])
             );
 
             // Log transition
-            $this->db->insert('user_activity_logs_unified', [
+            $logRow = [
                 'user_id'    => $_SESSION['admin_id'] ?? 0,
                 'action'     => 'pipeline_stage_advanced',
                 'context'    => json_encode([
@@ -243,7 +252,11 @@ class PipelineWorkflowService
                 'ip_address' => $_SERVER['REMOTE_ADDR'] ?? '',
                 'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? '',
                 'created_at' => date('Y-m-d H:i:s'),
-            ]);
+            ];
+            if ($this->tenantId() > 1) {
+                $logRow['tenant_id'] = $this->tenantId();
+            }
+            $this->db->insert('user_activity_logs_unified', $logRow);
 
             $this->db->commit();
 
@@ -266,7 +279,8 @@ class PipelineWorkflowService
     {
         try {
             $colonies = $this->db->fetchAll(
-                "SELECT id, name, pipeline_stage FROM colonies WHERE is_active = 1 ORDER BY id"
+                "SELECT id, name, pipeline_stage FROM colonies WHERE is_active = 1" . $this->tenantWhere() . " ORDER BY id",
+                $this->tenantParams()
             );
 
             $advanced = [];
@@ -335,9 +349,9 @@ class PipelineWorkflowService
             $logs = $this->db->fetchAll(
                 "SELECT * FROM user_activity_logs_unified
                  WHERE action = 'pipeline_stage_advanced'
-                 AND JSON_EXTRACT(context, '$.colony_id') = ?
+                 AND JSON_EXTRACT(context, '$.colony_id') = ?" . $this->tenantWhere() . "
                  ORDER BY created_at DESC",
-                [$colonyId]
+                $this->tenantParams([$colonyId])
             );
 
             $history = [];
