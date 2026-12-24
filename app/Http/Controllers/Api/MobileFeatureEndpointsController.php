@@ -1533,6 +1533,104 @@ class MobileFeatureEndpointsController extends BaseController
         }
     }
 
+    /**
+     * Associate's view of one referred customer: allow-listed profile fields
+     * plus the bookings this associate owns (e-sign / nominee / cleared paid sum).
+     * Mirrors the web Associate customer detail page, but with explicit columns.
+     * GET /api/v2/mobile/associate/customers/{id}
+     */
+    public function getAssociateCustomerDetail($customerId): void
+    {
+        $userId = $this->requireUserId();
+        $tid = (int)$this->tenantId();
+        $customerId = (int)$customerId;
+        if ($customerId <= 0) {
+            $this->jsonResponse(['success' => false, 'error' => 'Invalid customer'], 422);
+            return;
+        }
+        try {
+            $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $params = [$customerId];
+            if ($tid > 1) $params[] = $tid;
+            $stmt = $this->pdo->prepare(
+                "SELECT id, name, email, phone, city, status, created_at, referred_by
+                 FROM users WHERE id = ? AND role = 'customer'{$tidSql} LIMIT 1"
+            );
+            $stmt->execute($params);
+            $customer = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$customer) {
+                $this->jsonResponse(['success' => false, 'error' => 'Customer not found'], 404);
+                return;
+            }
+
+            // Ownership: referred by this associate, or a booking assigned to them.
+            $owns = (int)($customer['referred_by'] ?? 0) === $userId;
+            if (!$owns) {
+                $check = $this->pdo->prepare(
+                    'SELECT id FROM plot_bookings WHERE customer_id = ? AND associate_id = ?'
+                    . ($tid > 1 ? ' AND tenant_id = ?' : '') . ' LIMIT 1'
+                );
+                $checkParams = [$customerId, $userId];
+                if ($tid > 1) $checkParams[] = $tid;
+                $check->execute($checkParams);
+                $owns = (bool)$check->fetch(PDO::FETCH_ASSOC);
+            }
+            if (!$owns) {
+                $this->jsonResponse(['success' => false, 'error' => 'Customer not found'], 404);
+                return;
+            }
+            unset($customer['referred_by']);
+
+            $bTidSql = $tid > 1 ? ' AND pb.tenant_id = ?' : '';
+            $bParams = [$customerId, $userId];
+            if ($tid > 1) $bParams[] = $tid;
+            $bStmt = $this->pdo->prepare(
+                "SELECT pb.id, pb.booking_number, pb.total_plot_value, pb.status, pb.created_at,
+                        pb.esign_status, pb.esign_signed_at, pb.nominee_name, pb.nominee_relation,
+                        pb.agreement_pdf, pb.allotment_pdf,
+                        pl.plot_number, col.name AS colony_name
+                 FROM plot_bookings pb
+                 LEFT JOIN plots pl ON pl.id = pb.plot_id
+                 LEFT JOIN colonies col ON col.id = pl.colony_id
+                 WHERE pb.customer_id = ? AND pb.associate_id = ?{$bTidSql}
+                 ORDER BY pb.created_at DESC
+                 LIMIT 200"
+            );
+            $bStmt->execute($bParams);
+            $bookings = $bStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+            $paidByBooking = [];
+            $bookingIds = array_values(array_filter(array_map(
+                static fn($b) => (int)($b['id'] ?? 0),
+                $bookings
+            )));
+            if ($bookingIds !== []) {
+                $ph = implode(',', array_fill(0, count($bookingIds), '?'));
+                $rStmt = $this->pdo->prepare(
+                    "SELECT booking_id, COALESCE(SUM(amount), 0) AS paid_amount
+                     FROM booking_payment_receipts
+                     WHERE status = 'cleared' AND booking_id IN ({$ph})
+                     GROUP BY booking_id"
+                );
+                $rStmt->execute($bookingIds);
+                foreach ($rStmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
+                    $paidByBooking[(int)$row['booking_id']] = (float)$row['paid_amount'];
+                }
+            }
+            foreach ($bookings as &$b) {
+                $b['id'] = (int)$b['id'];
+                $b['paid_amount'] = $paidByBooking[(int)$b['id']] ?? 0.0;
+            }
+            unset($b);
+
+            $customer['bookings'] = $bookings;
+            $this->jsonResponse(['success' => true, 'data' => $customer]);
+        } catch (\Throwable $e) {
+            error_log('getAssociateCustomerDetail error: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Failed to load customer'], 500);
+        }
+    }
+
     public function getAssociateRewards(): void
     {
         $userId = $this->requireUserId();

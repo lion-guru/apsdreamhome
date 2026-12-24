@@ -2911,7 +2911,7 @@ class AppLocalizations {
     final rel = relation.trim();
     return _t('agentBookNominee')
         .replaceFirst('{name}', name)
-        .replaceFirst('{relation}', rel.isEmpty ? '' : ' ()');
+        .replaceFirst('{relation}', rel.isEmpty ? '' : ' ($rel)');
   }
 
   String get agentBookLoadFailed => _t('agentBookLoadFailed');
