@@ -5146,6 +5146,31 @@ class AppLocalizations {
   String get qsTplFollowUpBody => _t('qsTplFollowUpBody');
   String get qsTplPaymentBody => _t('qsTplPaymentBody');
 
+  // Tools - RERA lookup
+  String get reraTitle => _t('reraTitle');
+  String get reraHeader => _t('reraHeader');
+  String get reraSubtitle => _t('reraSubtitle');
+  String get reraEnterNumber => _t('reraEnterNumber');
+  String get reraHint => _t('reraHint');
+  String get reraSearchLabel => _t('reraSearchLabel');
+  String get reraNoRecord => _t('reraNoRecord');
+  String reraNoRecordFor(String q) => _t('reraNoRecordFor').replaceFirst('{q}', q);
+  String get reraStatus => _t('reraStatus');
+  String get reraBuilder => _t('reraBuilder');
+  String get reraApproved => _t('reraApproved');
+  String get reraValidTill => _t('reraValidTill');
+  String get reraTotalArea => _t('reraTotalArea');
+  String get reraTotalUnits => _t('reraTotalUnits');
+  String get reraAddress => _t('reraAddress');
+  String get reraOurProjects => _t('reraOurProjects');
+  String get reraEnterPrompt => _t('reraEnterPrompt');
+  String reraShareText(String project, String rera, String status, String builder) =>
+      _t('reraShareText')
+          .replaceFirst('{project}', project)
+          .replaceFirst('{rera}', rera)
+          .replaceFirst('{status}', status)
+          .replaceFirst('{builder}', builder);
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -9909,6 +9934,24 @@ class AppLocalizations {
       'qsTplSiteVisitBody': 'Namaste! A free site visit has been confirmed for you. We are available on Saturday/Sunday. What time works for you? - APS Dream Home',
       'qsTplFollowUpBody': 'Namaste! I wanted to follow up on your property inquiry. Can we talk today? - APS Dream Home',
       'qsTplPaymentBody': 'Thank you! Your payment has been received. The receipt is available in your passbook. - APS Dream Home',
+      'reraTitle': 'RERA Lookup',
+      'reraHeader': 'RERA Compliance Lookup',
+      'reraSubtitle': 'Verify RERA registration status',
+      'reraEnterNumber': 'Enter RERA Number',
+      'reraHint': 'e.g. UPRERAPRJ12345',
+      'reraSearchLabel': 'Search RERA number',
+      'reraNoRecord': 'No Record Found',
+      'reraNoRecordFor': 'No project found for "{q}". Verify the number and try again.',
+      'reraStatus': 'Status',
+      'reraBuilder': 'Builder',
+      'reraApproved': 'Approved',
+      'reraValidTill': 'Valid Till',
+      'reraTotalArea': 'Total Area',
+      'reraTotalUnits': 'Total Units',
+      'reraAddress': 'Address',
+      'reraOurProjects': 'Our Registered Projects',
+      'reraEnterPrompt': 'Enter a RERA number',
+      'reraShareText': 'RERA Lookup Result\nProject: {project}\nRERA: {rera}\nStatus: {status}\nBuilder: {builder}',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -14499,6 +14542,24 @@ class AppLocalizations {
       'qsTplSiteVisitBody': 'नमस्ते! आपके लिए फ्री साइट विज़िट कन्फर्म की गई है। हम शनिवार/रविवार उपलब्ध हैं। आपके लिए कौन सा समय सही रहेगा? - APS Dream Home',
       'qsTplFollowUpBody': 'नमस्ते! आपकी प्रॉपर्टी पूछताछ पर मैं फॉलो-अप करना चाहता/चाहती था। क्या आज बात हो सकती है? - APS Dream Home',
       'qsTplPaymentBody': 'धन्यवाद! आपका भुगतान प्राप्त हो गया है। रसीद आपकी पासबुक में उपलब्ध है। - APS Dream Home',
+      'reraTitle': 'RERA खोज',
+      'reraHeader': 'RERA अनुपालन खोज',
+      'reraSubtitle': 'RERA पंजीकरण स्थिति सत्यापित करें',
+      'reraEnterNumber': 'RERA नंबर दर्ज करें',
+      'reraHint': 'जैसे UPRERAPRJ12345',
+      'reraSearchLabel': 'RERA नंबर खोजें',
+      'reraNoRecord': 'कोई रिकॉर्ड नहीं मिला',
+      'reraNoRecordFor': '"{q}" के लिए कोई प्रोजेक्ट नहीं मिला। नंबर जांचें और फिर प्रयास करें।',
+      'reraStatus': 'स्थिति',
+      'reraBuilder': 'बिल्डर',
+      'reraApproved': 'स्वीकृत',
+      'reraValidTill': 'मान्य तक',
+      'reraTotalArea': 'कुल क्षेत्रफल',
+      'reraTotalUnits': 'कुल यूनिट',
+      'reraAddress': 'पता',
+      'reraOurProjects': 'हमारे पंजीकृत प्रोजेक्ट',
+      'reraEnterPrompt': 'RERA नंबर दर्ज करें',
+      'reraShareText': 'RERA खोज परिणाम\nप्रोजेक्ट: {project}\nRERA: {rera}\nस्थिति: {status}\nबिल्डर: {builder}',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },

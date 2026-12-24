@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 class ReraLookupPage extends StatefulWidget {
@@ -59,9 +60,10 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
   Future<void> _search() async {
     final query = _reraController.text.trim();
     if (query.isEmpty) {
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter a RERA number'),
+        SnackBar(
+          content: Text(l10n.reraEnterPrompt),
           backgroundColor: AppTheme.errorColor,
           behavior: SnackBarBehavior.floating,
         ),
@@ -123,23 +125,28 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
 
   void _share() {
     if (_result == null) return;
-    SharePlus.instance.share(ShareParams(text: 'RERA Lookup Result\n'
-      'Project: ${_result!['project']}\n'
-      'RERA: ${_result!['rera']}\n'
-      'Status: ${_result!['status']}\n'
-      'Builder: ${_result!['builder']}'));
+    final l10n = AppLocalizations.of(context);
+    SharePlus.instance.share(ShareParams(
+      text: l10n.reraShareText(
+        '${_result!['project']}',
+        '${_result!['rera']}',
+        '${_result!['status']}',
+        '${_result!['builder']}',
+      ),
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('RERA Lookup'),
+        title: Text(l10n.reraTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
           _result != null
-              ? IconButton(icon: const Icon(Icons.share), onPressed: _share)
+              ? IconButton(icon: const Icon(Icons.share), tooltip: l10n.share, onPressed: _share)
               : const SizedBox(),
         ],
       ),
@@ -148,22 +155,22 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(),
+            _buildHeader(l10n),
             const SizedBox(height: 24),
-            _buildSearchBox(),
+            _buildSearchBox(l10n),
             const SizedBox(height: 24),
             if (_searching)
               const Center(
                 child: CircularProgressIndicator(color: AppTheme.primaryColor),
               ),
-            if (_searched && !_searching && _result == null) _buildNotFound(),
-            if (_result != null && !_searching) _buildResult(),
+            if (_searched && !_searching && _result == null) _buildNotFound(l10n),
+            if (_result != null && !_searching) _buildResult(l10n),
             if (!_searched) ...[
               const SizedBox(height: 16),
               if (_loadingProjects)
                 const Center(child: CircularProgressIndicator())
               else
-                _buildQuickList(),
+                _buildQuickList(l10n),
             ],
           ],
         ),
@@ -171,7 +178,7 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -188,9 +195,9 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
         children: [
           const Icon(Icons.verified_rounded, size: 40, color: Colors.white),
           const SizedBox(height: 12),
-          const Text(
-            'RERA Compliance Lookup',
-            style: TextStyle(
+          Text(
+            l10n.reraHeader,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -198,7 +205,7 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Verify RERA registration status',
+            l10n.reraSubtitle,
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -209,7 +216,7 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
     );
   }
 
-  Widget _buildSearchBox() {
+  Widget _buildSearchBox(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -228,8 +235,8 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
             child: TextField(
               controller: _reraController,
               decoration: InputDecoration(
-                labelText: 'Enter RERA Number',
-                hintText: 'e.g. UPRERAPRJ12345',
+                labelText: l10n.reraEnterNumber,
+                hintText: l10n.reraHint,
                 prefixIcon: const Icon(Icons.search_rounded),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -245,7 +252,7 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
           ),
           const SizedBox(width: 12),
           Semantics(
-            label: 'Search RERA number',
+            label: l10n.reraSearchLabel,
             button: true,
             child: GestureDetector(
               onTap: _search,
@@ -265,7 +272,7 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
     );
   }
 
-  Widget _buildNotFound() {
+  Widget _buildNotFound(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -282,9 +289,9 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
             color: Colors.red.shade300,
           ),
           const SizedBox(height: 12),
-          const Text(
-            'No Record Found',
-            style: TextStyle(
+          Text(
+            l10n.reraNoRecord,
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: Colors.black87,
@@ -292,7 +299,7 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'No project found for "${_reraController.text.trim()}". Verify the number and try again.',
+            l10n.reraNoRecordFor(_reraController.text.trim()),
             style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
             textAlign: TextAlign.center,
           ),
@@ -301,7 +308,7 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
     );
   }
 
-  Widget _buildResult() {
+  Widget _buildResult(AppLocalizations l10n) {
     final p = _result!;
     return Container(
       width: double.infinity,
@@ -373,29 +380,13 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                _detailRow(
-                  'Status',
-                  p['status'].toString(),
-                  Colors.greenAccent.shade700,
-                ),
-                _detailRow('Builder', p['builder'].toString(), Colors.black87),
-                _detailRow(
-                  'Approved',
-                  p['approved'].toString(),
-                  Colors.black87,
-                ),
-                _detailRow(
-                  'Valid Till',
-                  p['validTill'].toString(),
-                  Colors.black87,
-                ),
-                _detailRow('Total Area', p['area'].toString(), Colors.black87),
-                _detailRow('Total Units', '${p['units']}', Colors.black87),
-                _detailRow(
-                  'Address',
-                  p['address'].toString(),
-                  Colors.grey.shade700,
-                ),
+                _detailRow(l10n.reraStatus, p['status'].toString(), Colors.greenAccent.shade700),
+                _detailRow(l10n.reraBuilder, p['builder'].toString(), Colors.black87),
+                _detailRow(l10n.reraApproved, p['approved'].toString(), Colors.black87),
+                _detailRow(l10n.reraValidTill, p['validTill'].toString(), Colors.black87),
+                _detailRow(l10n.reraTotalArea, p['area'].toString(), Colors.black87),
+                _detailRow(l10n.reraTotalUnits, '${p['units']}', Colors.black87),
+                _detailRow(l10n.reraAddress, p['address'].toString(), Colors.grey.shade700),
               ],
             ),
           ),
@@ -432,12 +423,12 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
     );
   }
 
-  Widget _buildQuickList() {
+  Widget _buildQuickList(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Our Registered Projects',
+          l10n.reraOurProjects,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
