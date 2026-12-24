@@ -62,10 +62,31 @@ $typeLabels = [
     <?php endif; ?>
 
     <?php foreach ($rows as $r): ?>
+    <?php
+        $listingDue = false;
+        $cm = (string) ($current_month ?? date('Y-m'));
+        if (($r['status'] ?? '') === 'approved') {
+            $hasCurrentMonth = false;
+            foreach (($r['payments'] ?? []) as $lp) {
+                $period = (string) ($lp['period_label'] ?? '');
+                $paid = (string) ($lp['paid_date'] ?? '');
+                if (($period !== '' && strpos($period, $cm) === 0) || ($paid !== '' && strpos($paid, $cm) === 0)) {
+                    $hasCurrentMonth = true;
+                    break;
+                }
+            }
+            $listingDue = !$hasCurrentMonth;
+        }
+    ?>
     <div class="card border-0 shadow-sm mb-3"><div class="card-body">
         <div class="d-flex justify-content-between flex-wrap gap-2">
-            <strong><?= $esc($r['title'] ?? '') ?> — <?= $esc($typeLabels[$r['property_type'] ?? ''] ?? ($r['property_type'] ?? '')) ?></strong>
-            <span class="badge bg-<?= $statusBadge[$r['status'] ?? ''] ?? 'secondary' ?>"><?= $esc(ucwords(str_replace('_', ' ', (string) ($r['status'] ?? '')))) ?></span>
+            <strong><?= $esc($r['title'] ?? '') ?> - <?= $esc($typeLabels[$r['property_type'] ?? ''] ?? ($r['property_type'] ?? '')) ?></strong>
+            <div class="d-flex gap-1 flex-wrap">
+                <?php if (($r['status'] ?? '') === 'approved'): ?>
+                    <span class="badge bg-<?= $listingDue ? 'warning text-dark' : 'success' ?>"><?= $listingDue ? 'Rent due for ' . $esc($cm) : 'Rent recorded for ' . $esc($cm) ?></span>
+                <?php endif; ?>
+                <span class="badge bg-<?= $statusBadge[$r['status'] ?? ''] ?? 'secondary' ?>"><?= $esc(ucwords(str_replace('_', ' ', (string) ($r['status'] ?? '')))) ?></span>
+            </div>
         </div>
         <p class="small mb-1 mt-1"><?= $esc($r['description'] ?? '—') ?></p>
         <small class="text-muted">
