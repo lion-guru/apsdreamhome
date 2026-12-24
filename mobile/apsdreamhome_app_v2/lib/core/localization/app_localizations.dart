@@ -4788,6 +4788,134 @@ class AppLocalizations {
           .replaceFirst('{gross}', gross)
           .replaceFirst('{net}', net);
 
+  // Tools - Home loan eligibility
+  String get hleAppBarTitle => _t('hleAppBarTitle');
+  String get hleTitle => _t('hleTitle');
+  String get hleSubtitle => _t('hleSubtitle');
+  String get hleCheckEligibility => _t('hleCheckEligibility');
+  String get hleSelectBank => _t('hleSelectBank');
+  String get hleCustom => _t('hleCustom');
+  String get hleMonthlyIncome => _t('hleMonthlyIncome');
+  String get hlePerMonth => _t('hlePerMonth');
+  String get hleExistingEmi => _t('hleExistingEmi');
+  String get hleInterestRate => _t('hleInterestRate');
+  String get hleLoanTenure => _t('hleLoanTenure');
+  String hleYearsShort(int n) => _t('hleYearsShort').replaceFirst('{n}', '$n');
+  String get hleMaxEligibility => _t('hleMaxEligibility');
+  String get hleMaxEmi => _t('hleMaxEmi');
+  String get hleRate => _t('hleRate');
+  String hleIncludesExistingEmi(String amt) =>
+      _t('hleIncludesExistingEmi').replaceFirst('{amt}', amt);
+  String get hleSuggestedLoan => _t('hleSuggestedLoan');
+  String hleSuggestedEmi(String amt) =>
+      _t('hleSuggestedEmi').replaceFirst('{amt}', amt);
+  String get hleAffordabilityTitle => _t('hleAffordabilityTitle');
+  String hleIncomeTowardEmi(String pct) =>
+      _t('hleIncomeTowardEmi').replaceFirst('{n}', pct);
+  String get hleAdviceHigh => _t('hleAdviceHigh');
+  String get hleAdviceModerate => _t('hleAdviceModerate');
+  String get hleAdviceHealthy => _t('hleAdviceHealthy');
+
+  // Tools - Investment calculator
+  String get invCalcTitle => _t('invCalcTitle');
+  String get invCalcHeader => _t('invCalcHeader');
+  String get invCalcSubtitle => _t('invCalcSubtitle');
+  String get invCalcPropertyPrice => _t('invCalcPropertyPrice');
+  String get invCalcDownPayment => _t('invCalcDownPayment');
+  String get invCalcLoanTerm => _t('invCalcLoanTerm');
+  String get invCalcYearsSuffix => _t('invCalcYearsSuffix');
+  String get invCalcInterestRate => _t('invCalcInterestRate');
+  String get invCalcPerAnnumSuffix => _t('invCalcPerAnnumSuffix');
+  String get invCalcExpectedRent => _t('invCalcExpectedRent');
+  String get invCalcAppreciationRate => _t('invCalcAppreciationRate');
+  String get invCalcSummary => _t('invCalcSummary');
+  String get invCalcMonthlyEmi => _t('invCalcMonthlyEmi');
+  String get invCalcDownPaymentLabel => _t('invCalcDownPaymentLabel');
+  String get invCalcLoanAmount => _t('invCalcLoanAmount');
+  String get invCalcTotalInterest => _t('invCalcTotalInterest');
+  String get invCalcTotalCost => _t('invCalcTotalCost');
+  String get invCalcRoiAnalysis => _t('invCalcRoiAnalysis');
+  String get invCalc5YearRoi => _t('invCalc5YearRoi');
+  String get invCalc10YearRoi => _t('invCalc10YearRoi');
+  String get invCalcGrossYield => _t('invCalcGrossYield');
+  String get invCalcNetYield => _t('invCalcNetYield');
+  String get invCalcPropertyValue10Yr => _t('invCalcPropertyValue10Yr');
+  String get invCalcAnnualRentIncome => _t('invCalcAnnualRentIncome');
+  String get invCalcBreakEven => _t('invCalcBreakEven');
+  String invCalcBreakEvenYears(int n) =>
+      _t('invCalcBreakEvenYears').replaceFirst('{n}', '$n');
+  String get invCalcBreakEvenHint => _t('invCalcBreakEvenHint');
+  String get invCalcAddRentHint => _t('invCalcAddRentHint');
+  String get invCalcNan => _t('invCalcNan');
+  String get invCalcMonthlyRent => _t('invCalcMonthlyRent');
+  String get invCalcAnnualRent => _t('invCalcAnnualRent');
+
+  // Tools - Property appreciation
+  String get propApprTitle => _t('propApprTitle');
+  String get propApprHeading => _t('propApprHeading');
+  String get propApprSubtitle => _t('propApprSubtitle');
+  String get propApprCurrentValue => _t('propApprCurrentValue');
+  String get propApprRate => _t('propApprRate');
+  String get propApprYears => _t('propApprYears');
+  String propApprYearsValue(int n) =>
+      _t('propApprYearsValue').replaceFirst('{n}', '$n');
+  String get propApprRentYield => _t('propApprRentYield');
+  String get propApprFutureValue => _t('propApprFutureValue');
+  String get propApprTotalGain => _t('propApprTotalGain');
+  String get propApprRentIncomeTotal => _t('propApprRentIncomeTotal');
+  String propApprRentSummary(String years, String rate) =>
+      _t('propApprRentSummary').replaceFirst('{years}', years).replaceFirst('{rate}', rate);
+  String get propApprDisclaimer => _t('propApprDisclaimer');
+
+  // Tools - Property tax
+  String get propTaxTitle => _t('propTaxTitle');
+  String get propTaxHeader => _t('propTaxHeader');
+  String get propTaxSubtitle => _t('propTaxSubtitle');
+  String get propTaxPropertyValue => _t('propTaxPropertyValue');
+  String get propTaxPropertyValueLabel => _t('propTaxPropertyValueLabel');
+  String get propTaxBuiltUpArea => _t('propTaxBuiltUpArea');
+  String get propTaxAreaLabel => _t('propTaxAreaLabel');
+  String get propTaxAreaHint => _t('propTaxAreaHint');
+  String get propTaxState => _t('propTaxState');
+  String get propTaxPropertyType => _t('propTaxPropertyType');
+  String get propTaxCity => _t('propTaxCity');
+  String get propTaxZone => _t('propTaxZone');
+  String get propTaxCalculateTax => _t('propTaxCalculateTax');
+  String get propTaxAnnualPropertyTax => _t('propTaxAnnualPropertyTax');
+  String propTaxRate(String rate) =>
+      _t('propTaxRate').replaceFirst('{rate}', rate);
+  String propTaxRebate(String amt) =>
+      _t('propTaxRebate').replaceFirst('{amt}', amt);
+  String propTaxPenalty(String amt) =>
+      _t('propTaxPenalty').replaceFirst('{amt}', amt);
+  String get propTaxEnterValue => _t('propTaxEnterValue');
+  String get propTaxEnterArea => _t('propTaxEnterArea');
+  String get propTaxCalcFailed => _t('propTaxCalcFailed');
+  String get propTaxConnectionError => _t('propTaxConnectionError');
+
+  // Tools - Stamp duty
+  String get sdTitle => _t('sdTitle');
+  String get sdHeader => _t('sdHeader');
+  String get sdSubtitle => _t('sdSubtitle');
+  String get sdPropertyValue => _t('sdPropertyValue');
+  String get sdState => _t('sdState');
+  String get sdPropertyType => _t('sdPropertyType');
+  String get sdBuyerType => _t('sdBuyerType');
+  String get sdCalculate => _t('sdCalculate');
+  String get sdBreakdown => _t('sdBreakdown');
+  String sdPropertyValueLine(String amt) =>
+      _t('sdPropertyValueLine').replaceFirst('{amt}', amt);
+  String sdStampDutyLine(String rate) =>
+      _t('sdStampDutyLine').replaceFirst('{rate}', rate);
+  String sdRegistrationFeeLine(String rate) =>
+      _t('sdRegistrationFeeLine').replaceFirst('{rate}', rate);
+  String get sdSurcharge => _t('sdSurcharge');
+  String get sdCess => _t('sdCess');
+  String get sdTotalCost => _t('sdTotalCost');
+  String get sdShare => _t('sdShare');
+  String get sdEnterValidValue => _t('sdEnterValidValue');
+  String get sdCalcError => _t('sdCalcError');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -9232,6 +9360,121 @@ class AppLocalizations {
       'rentalYieldExcellent': 'Excellent Yield',
       'rentalYieldGood': 'Good Yield',
       'rentalYieldBelowAverage': 'Below Average Yield',
+      // Tools - Home loan eligibility
+      'hleAppBarTitle': 'Home Loan Eligibility',
+      'hleTitle': 'Home Loan Eligibility Calculator',
+      'hleSubtitle': 'Know how much loan you qualify for based on your income',
+      'hleCheckEligibility': 'Check Eligibility',
+      'hleSelectBank': 'Select Bank',
+      'hleCustom': 'Custom',
+      'hleMonthlyIncome': 'Monthly Net Income',
+      'hlePerMonth': '/month',
+      'hleExistingEmi': 'Existing EMI (if any)',
+      'hleInterestRate': 'Interest Rate (% p.a.)',
+      'hleLoanTenure': 'Loan Tenure',
+      'hleYearsShort': '{n} yrs',
+      'hleMaxEligibility': 'Maximum Loan Eligibility',
+      'hleMaxEmi': 'Max EMI',
+      'hleRate': 'Rate',
+      'hleIncludesExistingEmi': 'Includes existing EMI of \u20b9{amt}',
+      'hleSuggestedLoan': 'Suggested Loan Amount',
+      'hleSuggestedEmi': 'EMI: \u20b9{amt}/mo',
+      'hleAffordabilityTitle': 'Affordability Analysis',
+      'hleIncomeTowardEmi': '{n}% of income goes toward EMI',
+      'hleAdviceHigh': '\u26a0\ufe0f Consider a lower loan amount or longer tenure',
+      'hleAdviceModerate': '\ud83d\udccb Moderate — within acceptable range',
+      'hleAdviceHealthy': '\u2705 Healthy — well within your repayment capacity',
+
+      // Tools - Investment calculator
+      'invCalcTitle': 'Investment Calculator',
+      'invCalcHeader': 'Investment Calculator',
+      'invCalcSubtitle': 'Calculate property investment returns including EMI, ROI, break-even analysis',
+      'invCalcPropertyPrice': 'Property Price (\u20b9)',
+      'invCalcDownPayment': 'Down Payment',
+      'invCalcLoanTerm': 'Loan Term',
+      'invCalcYearsSuffix': ' years',
+      'invCalcInterestRate': 'Interest Rate',
+      'invCalcPerAnnumSuffix': '% p.a.',
+      'invCalcExpectedRent': 'Expected Monthly Rent (\u20b9)',
+      'invCalcAppreciationRate': 'Appreciation Rate',
+      'invCalcSummary': 'Investment Summary',
+      'invCalcMonthlyEmi': 'Monthly EMI',
+      'invCalcDownPaymentLabel': 'Down Payment',
+      'invCalcLoanAmount': 'Loan Amount',
+      'invCalcTotalInterest': 'Total Interest',
+      'invCalcTotalCost': 'Total Cost',
+      'invCalcRoiAnalysis': 'ROI Analysis',
+      'invCalc5YearRoi': '5-Year ROI',
+      'invCalc10YearRoi': '10-Year ROI',
+      'invCalcGrossYield': 'Gross Yield',
+      'invCalcNetYield': 'Net Yield',
+      'invCalcPropertyValue10Yr': 'Property Value in 10 Years',
+      'invCalcAnnualRentIncome': 'Annual Rent Income',
+      'invCalcBreakEven': 'Break-Even Analysis',
+      'invCalcBreakEvenYears': '{n} Years',
+      'invCalcBreakEvenHint': 'Time to recover down payment via rent',
+      'invCalcAddRentHint': 'Add monthly rent to calculate break-even',
+      'invCalcNan': 'N/A',
+      'invCalcMonthlyRent': 'Monthly Rent',
+      'invCalcAnnualRent': 'Annual Rent',
+
+      // Tools - Property appreciation
+      'propApprTitle': 'Property Appreciation',
+      'propApprHeading': 'Property Appreciation Calculator',
+      'propApprSubtitle': 'Future me aapki property kitni banegi dekho',
+      'propApprCurrentValue': 'Current Value (\u20b9)',
+      'propApprRate': 'Appreciation Rate',
+      'propApprYears': 'Years',
+      'propApprYearsValue': '{n} yrs',
+      'propApprRentYield': 'Rent Yield % (optional)',
+      'propApprFutureValue': 'Future Value',
+      'propApprTotalGain': 'Total Gain',
+      'propApprRentIncomeTotal': 'Rent Income Total',
+      'propApprRentSummary': '{years} years @ {rate}%',
+      'propApprDisclaimer': 'Future = Current × (1+rate)^years. Illustration only — assumes a constant rate you set above; actual market movement varies and past trends do not guarantee future returns.',
+
+      // Tools - Property tax
+      'propTaxTitle': 'Property Tax Calculator',
+      'propTaxHeader': 'Property Tax',
+      'propTaxSubtitle': 'Calculate annual property tax based on area and location',
+      'propTaxPropertyValue': 'Property Value',
+      'propTaxPropertyValueLabel': 'Property Value (\u20b9)',
+      'propTaxBuiltUpArea': 'Built-up Area (sq ft)',
+      'propTaxAreaLabel': 'Area in sq ft',
+      'propTaxAreaHint': 'Built-up area',
+      'propTaxState': 'State',
+      'propTaxPropertyType': 'Property Type',
+      'propTaxCity': 'City',
+      'propTaxZone': 'Zone',
+      'propTaxCalculateTax': 'Calculate Tax',
+      'propTaxAnnualPropertyTax': 'Annual Property Tax',
+      'propTaxRate': 'Rate: \u20b9{rate}/sqft | Base: \u20b9{base}',
+      'propTaxRebate': 'Early payment rebate: -\u20b9{amt}',
+      'propTaxPenalty': 'Late payment penalty: +\u20b9{amt}',
+      'propTaxEnterValue': 'Enter property value',
+      'propTaxEnterArea': 'Enter the built-up area in sq ft',
+      'propTaxCalcFailed': 'Calculation failed. Please try again.',
+      'propTaxConnectionError': 'Could not calculate right now. Please check your connection and try again.',
+
+      // Tools - Stamp duty
+      'sdTitle': 'Stamp Duty Calculator',
+      'sdHeader': 'Stamp Duty Calculator',
+      'sdSubtitle': 'Calculate stamp duty, registration fee and total cost for your property',
+      'sdPropertyValue': 'Property Value',
+      'sdState': 'State',
+      'sdPropertyType': 'Property Type',
+      'sdBuyerType': 'Buyer Type',
+      'sdCalculate': 'Calculate',
+      'sdBreakdown': 'Breakdown',
+      'sdPropertyValueLine': 'Property Value: \u20b9{amt}',
+      'sdStampDutyLine': 'Stamp Duty ({rate}%)',
+      'sdRegistrationFeeLine': 'Registration Fee ({rate}%)',
+      'sdSurcharge': 'Surcharge',
+      'sdCess': 'Cess',
+      'sdTotalCost': 'Total Cost',
+      'sdShare': 'Share',
+      'sdEnterValidValue': 'Please enter a valid property value',
+      'sdCalcError': 'Could not calculate right now. Please check your connection and try again.',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -13503,6 +13746,121 @@ class AppLocalizations {
       'rentalYieldExcellent': 'बेहतरीन यील्ड',
       'rentalYieldGood': 'अच्छी यील्ड',
       'rentalYieldBelowAverage': 'औसत से कम यील्ड',
+      // Tools - Home loan eligibility
+      'hleAppBarTitle': 'होम लोन पात्रता',
+      'hleTitle': 'होम लोन पात्रता कैलकुलेटर',
+      'hleSubtitle': 'जानें आपकी आय के आधार पर आपको कितना लोन मिल सकता है',
+      'hleCheckEligibility': 'पात्रता जाँचें',
+      'hleSelectBank': 'बैंक चुनें',
+      'hleCustom': 'कस्टम',
+      'hleMonthlyIncome': 'मासिक शुद्ध आय',
+      'hlePerMonth': '/माह',
+      'hleExistingEmi': 'मौजूदा ईएमआई (यदि कोई हो)',
+      'hleInterestRate': 'ब्याज दर (% प्रतिवर्ष)',
+      'hleLoanTenure': 'लोन अवधि',
+      'hleYearsShort': '{n} साल',
+      'hleMaxEligibility': 'अधिकतम लोन पात्रता',
+      'hleMaxEmi': 'अधिकतम ईएमआई',
+      'hleRate': 'दर',
+      'hleIncludesExistingEmi': 'मौजूदा ईएमआई ₹{amt} शामिल है',
+      'hleSuggestedLoan': 'सुझाई गई लोन राशि',
+      'hleSuggestedEmi': 'ईएमआई: ₹{amt}/माह',
+      'hleAffordabilityTitle': 'वास्तविकता विश्लेषण',
+      'hleIncomeTowardEmi': 'आय का {n}% ईएमआई पर जाता है',
+      'hleAdviceHigh': '\u26a0\ufe0f कम लोन राशि या लंबी अवधि पर विचार करें',
+      'hleAdviceModerate': '\ud83d\udccb मध्यम — स्वीकार्य सीमा के भीतर',
+      'hleAdviceHealthy': '\u2705 स्वस्थ — आपकी चुकौती क्षमता के भीतर आराम से',
+
+      // Tools - Investment calculator
+      'invCalcTitle': 'निवेश कैलकुलेटर',
+      'invCalcHeader': 'निवेश कैलकुलेटर',
+      'invCalcSubtitle': 'प्रॉपर्टी निवेश रिटर्न की गणना करें जिसमें ईएमआई, आरओआई, ब्रेक-इवेन विश्लेषण शामिल है',
+      'invCalcPropertyPrice': 'प्रॉपर्टी कीमत (₹)',
+      'invCalcDownPayment': 'डाउन पेमेंट',
+      'invCalcLoanTerm': 'लोन अवधि',
+      'invCalcYearsSuffix': ' साल',
+      'invCalcInterestRate': 'ब्याज दर',
+      'invCalcPerAnnumSuffix': '% प्रतिवर्ष',
+      'invCalcExpectedRent': 'अपेक्षित मासिक किराया (₹)',
+      'invCalcAppreciationRate': 'ग्रोथ रेट',
+      'invCalcSummary': 'निवेश सारांश',
+      'invCalcMonthlyEmi': 'मासिक ईएमआई',
+      'invCalcDownPaymentLabel': 'डाउन पेमेंट',
+      'invCalcLoanAmount': 'लोन राशि',
+      'invCalcTotalInterest': 'कुल ब्याज',
+      'invCalcTotalCost': 'कुल लागत',
+      'invCalcRoiAnalysis': 'आरओआई विश्लेषण',
+      'invCalc5YearRoi': '5-वर्ष आरओआई',
+      'invCalc10YearRoi': '10-वर्ष आरओआई',
+      'invCalcGrossYield': 'कुल उपज',
+      'invCalcNetYield': 'शुद्ध उपज',
+      'invCalcPropertyValue10Yr': '10 वर्ष में प्रॉपर्टी मूल्य',
+      'invCalcAnnualRentIncome': 'वार्षिक किराया आय',
+      'invCalcBreakEven': 'ब्रेक-इवेन विश्लेषण',
+      'invCalcBreakEvenYears': '{n} वर्ष',
+      'invCalcBreakEvenHint': 'किराये से डाउन पेमेंट वसूल करने में समय',
+      'invCalcAddRentHint': 'ब्रेक-इवेन निकालने के लिए मासिक किराया जोड़ें',
+      'invCalcNan': 'लागू नहीं',
+      'invCalcMonthlyRent': 'मासिक किराया',
+      'invCalcAnnualRent': 'वार्षिक किराया',
+
+      // Tools - Property appreciation
+      'propApprTitle': 'प्रॉपर्टी वैल्यू ग्रोथ',
+      'propApprHeading': 'प्रॉपर्टी वैल्यू ग्रोथ कैलकुलेटर',
+      'propApprSubtitle': 'भविष्य में आपकी प्रॉपर्टी कितनी बनेगी देखें',
+      'propApprCurrentValue': 'वर्तमान मूल्य (₹)',
+      'propApprRate': 'ग्रोथ रेट',
+      'propApprYears': 'साल',
+      'propApprYearsValue': '{n} साल',
+      'propApprRentYield': 'किराया यील्ड % (वैकल्पिक)',
+      'propApprFutureValue': 'भविष्य का मूल्य',
+      'propApprTotalGain': 'कुल लाभ',
+      'propApprRentIncomeTotal': 'कुल किराया आय',
+      'propApprRentSummary': '{years} साल @ {rate}%',
+      'propApprDisclaimer': 'भविष्य = वर्तमान × (1+rate)^years। केवल उदाहरण — आपके द्वारा सेट किए गए स्थिर दर पर मानता है; वास्तविक बाज़ार उतार-चढ़ाव अलग हो सकता है और पिछले रुझान भविष्य की गारंटी नहीं देते।',
+
+      // Tools - Property tax
+      'propTaxTitle': 'प्रॉपर्टी टैक्स कैलकुलेटर',
+      'propTaxHeader': 'प्रॉपर्टी टैक्स',
+      'propTaxSubtitle': 'क्षेत्र और स्थान के आधार पर वार्षिक प्रॉपर्टी टैक्स की गणना करें',
+      'propTaxPropertyValue': 'प्रॉपर्टी मूल्य',
+      'propTaxPropertyValueLabel': 'प्रॉपर्टी मूल्य (₹)',
+      'propTaxBuiltUpArea': 'निर्मित क्षेत्र (वर्ग फुट)',
+      'propTaxAreaLabel': 'वर्ग फुट में क्षेत्रफल',
+      'propTaxAreaHint': 'निर्मित क्षेत्र',
+      'propTaxState': 'राज्य',
+      'propTaxPropertyType': 'प्रॉपर्टी का प्रकार',
+      'propTaxCity': 'शहर',
+      'propTaxZone': 'ज़ोन',
+      'propTaxCalculateTax': 'टैक्स गणना करें',
+      'propTaxAnnualPropertyTax': 'वार्षिक प्रॉपर्टी टैक्स',
+      'propTaxRate': 'दर: ₹{rate}/वर्ग फुट | आधार: ₹{base}',
+      'propTaxRebate': 'शीघ्र भुगतान छूट: -₹{amt}',
+      'propTaxPenalty': 'देर से भुगतान जुर्माना: +₹{amt}',
+      'propTaxEnterValue': 'प्रॉपर्टी मूल्य दर्ज करें',
+      'propTaxEnterArea': 'वर्ग फुट में निर्मित क्षेत्रफल दर्ज करें',
+      'propTaxCalcFailed': 'गणना असफल रही। कृपया पुनः प्रयास करें।',
+      'propTaxConnectionError': 'अभी गणना नहीं हो सकी। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।',
+
+      // Tools - Stamp duty
+      'sdTitle': 'स्टैम्प ड्यूटी कैलकुलेटर',
+      'sdHeader': 'स्टैम्प ड्यूटी कैलकुलेटर',
+      'sdSubtitle': 'अपनी प्रॉपर्टी के लिए स्टैम्प ड्यूटी, पंजीकरण शुल्क और कुल लागत की गणना करें',
+      'sdPropertyValue': 'प्रॉपर्टी मूल्य',
+      'sdState': 'राज्य',
+      'sdPropertyType': 'प्रॉपर्टी का प्रकार',
+      'sdBuyerType': 'क्रेता प्रकार',
+      'sdCalculate': 'गणना करें',
+      'sdBreakdown': 'विवरण',
+      'sdPropertyValueLine': 'प्रॉपर्टी मूल्य: ₹{amt}',
+      'sdStampDutyLine': 'स्टैम्प ड्यूटी ({rate}%)',
+      'sdRegistrationFeeLine': 'पंजीकरण शुल्क ({rate}%)',
+      'sdSurcharge': 'अधिभार',
+      'sdCess': 'उपकर',
+      'sdTotalCost': 'कुल लागत',
+      'sdShare': 'शेयर करें',
+      'sdEnterValidValue': 'कृपया एक वैध प्रॉपर्टी मूल्य दर्ज करें',
+      'sdCalcError': 'अभी गणना नहीं हो सकी। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },

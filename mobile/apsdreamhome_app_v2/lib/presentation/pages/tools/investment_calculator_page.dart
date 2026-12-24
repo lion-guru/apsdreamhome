@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
 import 'dart:math';
 
+import 'package:flutter/material.dart';
+
+import '../../../core/localization/app_localizations.dart';
 
 /// Investment Calculator Page
 /// Calculate property investment returns including EMI, ROI, break-even analysis
@@ -122,6 +124,7 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: const Color(0xFF0F0F23),
       appBar: AppBar(
@@ -136,9 +139,9 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
           shaderCallback: (bounds) => const LinearGradient(
             colors: [Color(0xFFFFD700), Color(0xFFFF8C00)],
           ).createShader(bounds),
-          child: const Text(
-            'Investment Calculator',
-            style: TextStyle(
+          child: Text(
+            l10n.invCalcTitle,
+            style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
               fontSize: 20,
@@ -154,7 +157,8 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
           children: [
             // Property Price
             _buildInputCard(
-              'Property Price (₹)',
+              l10n,
+              l10n.invCalcPropertyPrice,
               _priceController,
               Icons.home,
               onChange: (v) {
@@ -167,7 +171,8 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
 
             // Down Payment Slider
             _buildSliderCard(
-              'Down Payment',
+              l10n,
+              l10n.invCalcDownPayment,
               _downPaymentPct,
               10,
               50,
@@ -183,11 +188,12 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
 
             // Loan Term Slider
             _buildSliderCard(
-              'Loan Term',
+              l10n,
+              l10n.invCalcLoanTerm,
               _loanTermYears.toDouble(),
               5,
               30,
-              ' years',
+              l10n.invCalcYearsSuffix,
               const Color(0xFF81C784),
               (v) {
                 _loanTermYears = v.toInt();
@@ -199,11 +205,12 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
 
             // Interest Rate Slider
             _buildSliderCard(
-              'Interest Rate',
+              l10n,
+              l10n.invCalcInterestRate,
               _interestRate,
               5,
               15,
-              '% p.a.',
+              l10n.invCalcPerAnnumSuffix,
               const Color(0xFFFFB74D),
               (v) {
                 _interestRate = v;
@@ -216,7 +223,8 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
 
             // Monthly Rent
             _buildInputCard(
-              'Expected Monthly Rent (₹)',
+              l10n,
+              l10n.invCalcExpectedRent,
               _rentController,
               Icons.apartment,
               onChange: (v) {
@@ -229,11 +237,12 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
 
             // Appreciation Rate Slider
             _buildSliderCard(
-              'Appreciation Rate',
+              l10n,
+              l10n.invCalcAppreciationRate,
               _appreciationRate,
               0,
               20,
-              '% p.a.',
+              l10n.invCalcPerAnnumSuffix,
               const Color(0xFFCE93D8),
               (v) {
                 _appreciationRate = v;
@@ -245,17 +254,17 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
             const SizedBox(height: 24),
 
             // Results
-            _buildResultsSection(),
+            _buildResultsSection(l10n),
 
             const SizedBox(height: 16),
 
             // ROI Analysis
-            _buildROISection(),
+            _buildROISection(l10n),
 
             const SizedBox(height: 16),
 
             // Break-even
-            _buildBreakEvenSection(),
+            _buildBreakEvenSection(l10n),
 
             const SizedBox(height: 24),
           ],
@@ -265,6 +274,7 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
   }
 
   Widget _buildInputCard(
+    AppLocalizations l10n,
     String label,
     TextEditingController controller,
     IconData icon, {
@@ -300,6 +310,7 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
   }
 
   Widget _buildSliderCard(
+    AppLocalizations l10n,
     String label,
     double value,
     double min,
@@ -363,7 +374,7 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
     );
   }
 
-  Widget _buildResultsSection() {
+  Widget _buildResultsSection(AppLocalizations l10n) {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -381,9 +392,9 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Investment Summary',
-            style: TextStyle(
+          Text(
+            l10n.invCalcSummary,
+            style: const TextStyle(
               color: Color(0xFFFFD700),
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -391,28 +402,33 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
           ),
           const SizedBox(height: 16),
           _buildResultRow(
-            'Monthly EMI',
+            l10n,
+            l10n.invCalcMonthlyEmi,
             _formatINR(_monthlyPayment),
             const Color(0xFF4FC3F7),
           ),
           _buildResultRow(
-            'Down Payment',
+            l10n,
+            l10n.invCalcDownPaymentLabel,
             _formatINR(_downPaymentAmount),
             const Color(0xFF81C784),
           ),
           _buildResultRow(
-            'Loan Amount',
+            l10n,
+            l10n.invCalcLoanAmount,
             _formatINR(_loanAmount),
             const Color(0xFFFFB74D),
           ),
           _buildResultRow(
-            'Total Interest',
+            l10n,
+            l10n.invCalcTotalInterest,
             _formatINR(_totalInterest),
             const Color(0xFFE57373),
           ),
           const Divider(color: Colors.white24, height: 24),
           _buildResultRow(
-            'Total Cost (EMI + Down)',
+            l10n,
+            l10n.invCalcTotalCost,
             _formatINR(_downPaymentAmount + _totalPayment),
             Colors.white,
           ),
@@ -421,7 +437,7 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
     );
   }
 
-  Widget _buildROISection() {
+  Widget _buildROISection(AppLocalizations l10n) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.05),
@@ -432,9 +448,9 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'ROI Analysis',
-            style: TextStyle(
+          Text(
+            l10n.invCalcRoiAnalysis,
+            style: const TextStyle(
               color: Color(0xFF81C784),
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -445,7 +461,7 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
             children: [
               Expanded(
                 child: _buildROICard(
-                  '5-Year ROI',
+                  l10n.invCalc5YearRoi,
                   '${_fiveYearROI.toStringAsFixed(1)}%',
                   _fiveYearROI > 0
                       ? const Color(0xFF81C784)
@@ -455,7 +471,7 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildROICard(
-                  '10-Year ROI',
+                  l10n.invCalc10YearRoi,
                   '${_tenYearROI.toStringAsFixed(1)}%',
                   _tenYearROI > 0
                       ? const Color(0xFF4FC3F7)
@@ -469,7 +485,7 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
             children: [
               Expanded(
                 child: _buildROICard(
-                  'Gross Yield',
+                  l10n.invCalcGrossYield,
                   '${_grossRentalYield.toStringAsFixed(1)}%',
                   const Color(0xFFFFB74D),
                 ),
@@ -477,7 +493,7 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildROICard(
-                  'Net Yield',
+                  l10n.invCalcNetYield,
                   '${_netRentalYield.toStringAsFixed(1)}%',
                   const Color(0xFFCE93D8),
                 ),
@@ -486,12 +502,14 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
           ),
           const SizedBox(height: 12),
           _buildResultRow(
-            'Property Value in 10 Years',
+            l10n,
+            l10n.invCalcPropertyValue10Yr,
             _formatINR(_propertyValueIn10Yr),
             const Color(0xFF81C784),
           ),
           _buildResultRow(
-            'Annual Rent Income',
+            l10n,
+            l10n.invCalcAnnualRentIncome,
             _formatINR(_annualRentIncome),
             const Color(0xFF4FC3F7),
           ),
@@ -531,7 +549,7 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
     );
   }
 
-  Widget _buildBreakEvenSection() {
+  Widget _buildBreakEvenSection(AppLocalizations l10n) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.05),
@@ -542,9 +560,9 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Break-Even Analysis',
-            style: TextStyle(
+          Text(
+            l10n.invCalcBreakEven,
+            style: const TextStyle(
               color: Color(0xFFCE93D8),
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -556,8 +574,8 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
               children: [
                 Text(
                   _breakEvenYears < 999
-                      ? '${_breakEvenYears.toStringAsFixed(1)} Years'
-                      : 'N/A',
+                      ? l10n.invCalcBreakEvenYears(_breakEvenYears.round())
+                      : l10n.invCalcNan,
                   style: TextStyle(
                     color: _breakEvenYears < 30
                         ? const Color(0xFF81C784)
@@ -569,8 +587,8 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
                 const SizedBox(height: 8),
                 Text(
                   _breakEvenYears < 999
-                      ? 'Time to recover down payment via rent'
-                      : 'Add monthly rent to calculate break-even',
+                      ? l10n.invCalcBreakEvenHint
+                      : l10n.invCalcAddRentHint,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.5),
                     fontSize: 13,
@@ -582,17 +600,20 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
           ),
           const SizedBox(height: 16),
           _buildResultRow(
-            'Down Payment',
+            l10n,
+            l10n.invCalcDownPaymentLabel,
             _formatINR(_downPaymentAmount),
             Colors.white70,
           ),
           _buildResultRow(
-            'Monthly Rent',
+            l10n,
+            l10n.invCalcMonthlyRent,
             _formatINR(_monthlyRent),
             Colors.white70,
           ),
           _buildResultRow(
-            'Annual Rent',
+            l10n,
+            l10n.invCalcAnnualRent,
             _formatINR(_annualRentIncome),
             Colors.white70,
           ),
@@ -601,7 +622,12 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
     );
   }
 
-  Widget _buildResultRow(String label, String value, Color valueColor) {
+  Widget _buildResultRow(
+    AppLocalizations l10n,
+    String label,
+    String value,
+    Color valueColor,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(

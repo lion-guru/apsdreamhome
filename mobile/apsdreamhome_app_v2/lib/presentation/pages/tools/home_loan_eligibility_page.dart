@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:math';
+
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 class HomeLoanEligibilityPage extends StatefulWidget {
@@ -110,9 +112,10 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Home Loan Eligibility'),
+        title: Text(l10n.hleAppBarTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -121,13 +124,13 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(),
+            _buildHeader(l10n),
             const SizedBox(height: 24),
-            _buildBankSelection(),
+            _buildBankSelection(l10n),
             const SizedBox(height: 24),
-            _buildInputFields(),
+            _buildInputFields(l10n),
             const SizedBox(height: 24),
-            _buildTenureSlider(),
+            _buildTenureSlider(l10n),
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
@@ -142,19 +145,19 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
                   ),
                   elevation: 2,
                 ),
-                child: const Text(
-                  'Check Eligibility',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                child: Text(
+                  l10n.hleCheckEligibility,
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
             const SizedBox(height: 24),
             if (_calculated) ...[
-              _buildResultsCard(),
+              _buildResultsCard(l10n),
               const SizedBox(height: 16),
-              _buildSuggestedCard(),
+              _buildSuggestedCard(l10n),
               const SizedBox(height: 24),
-              _buildEligibilityMeter(),
+              _buildEligibilityMeter(l10n),
             ],
           ],
         ),
@@ -162,7 +165,7 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -182,9 +185,9 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
             color: Colors.white,
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Home Loan Eligibility Calculator',
-            style: TextStyle(
+          Text(
+            l10n.hleTitle,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -192,7 +195,7 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Know how much loan you qualify for based on your income',
+            l10n.hleSubtitle,
             style: TextStyle(
               fontSize: 14,
               color: Colors.white.withValues(alpha: 0.9),
@@ -203,13 +206,13 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
     );
   }
 
-  Widget _buildBankSelection() {
+  Widget _buildBankSelection(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Select Bank',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        Text(
+          l10n.hleSelectBank,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 10),
         SizedBox(
@@ -222,7 +225,7 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
                 padding: const EdgeInsets.only(right: 8),
                 child: ChoiceChip(
                   label: Text(
-                    bank,
+                    bank == 'Custom' ? l10n.hleCustom : bank,
                     style: TextStyle(
                       fontSize: 13,
                       color: selected ? Colors.white : Colors.black87,
@@ -240,26 +243,26 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
     );
   }
 
-  Widget _buildInputFields() {
+  Widget _buildInputFields(AppLocalizations l10n) {
     return Column(
       children: [
         _buildInputField(
           controller: _monthlyIncomeController,
-          label: 'Monthly Net Income',
+          label: l10n.hleMonthlyIncome,
           icon: Icons.currency_rupee,
-          suffix: '/month',
+          suffix: l10n.hlePerMonth,
         ),
         const SizedBox(height: 16),
         _buildInputField(
           controller: _existingEmiController,
-          label: 'Existing EMI (if any)',
+          label: l10n.hleExistingEmi,
           icon: Icons.payments,
-          suffix: '/month',
+          suffix: l10n.hlePerMonth,
         ),
         const SizedBox(height: 16),
         _buildInputField(
           controller: _interestRateController,
-          label: 'Interest Rate (% p.a.)',
+          label: l10n.hleInterestRate,
           icon: Icons.percent,
           suffix: '%',
         ),
@@ -287,19 +290,19 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
     );
   }
 
-  Widget _buildTenureSlider() {
+  Widget _buildTenureSlider(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Loan Tenure',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            Text(
+              l10n.hleLoanTenure,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
             Text(
-              '$_tenureYears years',
+              l10n.hleYearsShort(_tenureYears),
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
@@ -314,7 +317,7 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
           max: 30,
           divisions: 29,
           activeColor: AppTheme.primaryColor,
-          label: '$_tenureYears years',
+          label: l10n.hleYearsShort(_tenureYears),
           onChanged: (v) => setState(() => _tenureYears = v.round()),
         ),
         const Row(
@@ -328,7 +331,7 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
     );
   }
 
-  Widget _buildResultsCard() {
+  Widget _buildResultsCard(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -349,9 +352,9 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
       ),
       child: Column(
         children: [
-          const Text(
-            'Maximum Loan Eligibility',
-            style: TextStyle(fontSize: 14, color: Colors.white70),
+          Text(
+            l10n.hleMaxEligibility,
+            style: const TextStyle(fontSize: 14, color: Colors.white70),
           ),
           const SizedBox(height: 8),
           Text(
@@ -367,23 +370,23 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               _buildStatColumn(
-                'Max EMI',
+                l10n.hleMaxEmi,
                 '₹${_maxEmi.toStringAsFixed(0)}',
                 Icons.monetization_on,
               ),
               _buildStatColumn(
-                'Tenure',
+                l10n.hleLoanTenure,
                 '$_tenureYears yrs',
                 Icons.calendar_today,
               ),
-              _buildStatColumn('Rate', '$_interestRate%', Icons.percent),
+              _buildStatColumn(l10n.hleRate, '$_interestRate%', Icons.percent),
             ],
           ),
           if (_existingEmi > 0)
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Text(
-                'Includes existing EMI of ₹${_existingEmi.toStringAsFixed(0)}',
+                l10n.hleIncludesExistingEmi(_existingEmi.toStringAsFixed(0)),
                 style: const TextStyle(fontSize: 12, color: Colors.white60),
               ),
             ),
@@ -413,7 +416,7 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
     );
   }
 
-  Widget _buildSuggestedCard() {
+  Widget _buildSuggestedCard(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -430,9 +433,9 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Suggested Loan Amount',
-                  style: TextStyle(fontSize: 13, color: Colors.black54),
+                Text(
+                  l10n.hleSuggestedLoan,
+                  style: const TextStyle(fontSize: 13, color: Colors.black54),
                 ),
                 Text(
                   _formatAmount(_suggestedLoan),
@@ -443,7 +446,7 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
                   ),
                 ),
                 Text(
-                  'EMI: ₹${_emiForSuggested.toStringAsFixed(0)}/mo',
+                  l10n.hleSuggestedEmi(_emiForSuggested.toStringAsFixed(0)),
                   style: const TextStyle(fontSize: 13, color: Colors.black54),
                 ),
               ],
@@ -454,7 +457,7 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
     );
   }
 
-  Widget _buildEligibilityMeter() {
+  Widget _buildEligibilityMeter(AppLocalizations l10n) {
     final double affordabilityRatio = _monthlyIncome > 0
         ? ((_maxEmi + _existingEmi) / _monthlyIncome * 100).clamp(0, 100)
         : 0;
@@ -469,9 +472,9 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Affordability Analysis',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          Text(
+            l10n.hleAffordabilityTitle,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
           ClipRRect(
@@ -489,7 +492,7 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            '${affordabilityRatio.toStringAsFixed(0)}% of income goes toward EMI',
+            l10n.hleIncomeTowardEmi(affordabilityRatio.toStringAsFixed(0)),
             style: TextStyle(
               fontSize: 13,
               color: affordabilityRatio > 50 ? Colors.red : Colors.black87,
@@ -498,10 +501,10 @@ class _HomeLoanEligibilityPageState extends State<HomeLoanEligibilityPage> {
           const SizedBox(height: 8),
           Text(
             affordabilityRatio > 50
-                ? '⚠️ Consider a lower loan amount or longer tenure'
+                ? l10n.hleAdviceHigh
                 : affordabilityRatio > 35
-                ? '📊 Moderate — within acceptable range'
-                : '✅ Healthy — well within your repayment capacity',
+                ? l10n.hleAdviceModerate
+                : l10n.hleAdviceHealthy,
             style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
           ),
         ],

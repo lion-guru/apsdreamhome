@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 class PropertyTaxPage extends StatefulWidget {
@@ -162,11 +163,12 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
   /// official result whenever the API was unreachable or the requested
   /// city category did not exist in the rates table).
   Future<void> _calculate() async {
+    final l10n = AppLocalizations.of(context);
     final propertyValue = double.tryParse(_valueController.text) ?? 0;
     if (propertyValue <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter property value'),
+        SnackBar(
+          content: Text(l10n.propTaxEnterValue),
           backgroundColor: AppTheme.errorColor,
           behavior: SnackBarBehavior.floating,
         ),
@@ -177,8 +179,8 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
     final area = double.tryParse(_areaController.text) ?? 0;
     if (area <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter the built-up area in sq ft'),
+        SnackBar(
+          content: Text(l10n.propTaxEnterArea),
           backgroundColor: AppTheme.errorColor,
           behavior: SnackBarBehavior.floating,
         ),
@@ -238,9 +240,8 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-                'Could not calculate right now. Please check your connection and try again.'),
+          SnackBar(
+            content: Text(l10n.propTaxConnectionError),
             backgroundColor: AppTheme.errorColor,
             behavior: SnackBarBehavior.floating,
           ),
@@ -253,19 +254,20 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
 
   void _share() {
     SharePlus.instance.share(ShareParams(text: 'Property Tax Calculation\n'
-      'State: $_selectedState\n'
-      'Type: $_propertyType\n'
-      'City: $_selectedCity${_selectedZone.isNotEmpty ? ' ($_selectedZone)' : ''}\n'
-      'Annual Tax: ₹${_taxAmount.toStringAsFixed(0)}\n'
-      'Rate: ₹${_ratePerSqft.toStringAsFixed(2)}/sqft'
-      '\nEffective rate: ${_effectiveRate.toStringAsFixed(2)}%'));
+        'State: $_selectedState\n'
+        'Type: $_propertyType\n'
+        'City: $_selectedCity${_selectedZone.isNotEmpty ? ' ($_selectedZone)' : ''}\n'
+        'Annual Tax: ₹${_taxAmount.toStringAsFixed(0)}\n'
+        'Rate: ₹${_ratePerSqft.toStringAsFixed(2)}/sqft'
+        '\nEffective rate: ${_effectiveRate.toStringAsFixed(2)}%'));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Property Tax Calculator'),
+        title: Text(l10n.propTaxTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
@@ -279,13 +281,13 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(),
+            _buildHeader(l10n),
             const SizedBox(height: 24),
-            _buildInputFields(),
+            _buildInputFields(l10n),
             const SizedBox(height: 16),
-            _buildOptions(),
+            _buildOptions(l10n),
             const SizedBox(height: 20),
-            _buildCalculateButton(),
+            _buildCalculateButton(l10n),
             if (_calculated) ...[const SizedBox(height: 24), _buildResults()],
           ],
         ),
@@ -293,7 +295,7 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -310,9 +312,9 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
         children: [
           const Icon(Icons.receipt_long_rounded, size: 40, color: Colors.white),
           const SizedBox(height: 12),
-          const Text(
-            'Property Tax',
-            style: TextStyle(
+          Text(
+            l10n.propTaxHeader,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -320,7 +322,7 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Calculate annual property tax based on area and location',
+            l10n.propTaxSubtitle,
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -331,7 +333,7 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
     );
   }
 
-  Widget _buildInputFields() {
+  Widget _buildInputFields(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -347,9 +349,9 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Property Value',
-            style: TextStyle(
+          Text(
+            l10n.propTaxPropertyValue,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -367,9 +369,9 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Built-up Area (sq ft)',
-            style: TextStyle(
+          Text(
+            l10n.propTaxBuiltUpArea,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -381,10 +383,10 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(
-              labelText: 'Area in sq ft',
+              labelText: l10n.propTaxAreaLabel,
               prefixIcon: const Icon(Icons.square_foot),
               border: const OutlineInputBorder(),
-              hintText: 'Built-up area',
+              hintText: l10n.propTaxAreaHint,
               hintStyle: TextStyle(color: Colors.grey.shade400),
             ),
           ),
@@ -393,7 +395,7 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
     );
   }
 
-  Widget _buildOptions() {
+  Widget _buildOptions(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -410,9 +412,9 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // State selector
-          const Text(
-            'State',
-            style: TextStyle(
+          Text(
+            l10n.propTaxState,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -448,9 +450,9 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
           const SizedBox(height: 14),
 
           // Property type selector
-          const Text(
-            'Property Type',
-            style: TextStyle(
+          Text(
+            l10n.propTaxPropertyType,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -493,9 +495,9 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
           // (previously Metro/City/Town categories that exist nowhere in
           // the rates table, so every calculation fell back to invented
           // local rates).
-          const Text(
-            'City',
-            style: TextStyle(
+          Text(
+            l10n.propTaxCity,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -528,9 +530,9 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
           ),
           if (_zones.isNotEmpty) ...[
             const SizedBox(height: 14),
-            const Text(
-              'Zone',
-              style: TextStyle(
+            Text(
+              l10n.propTaxZone,
+              style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: Colors.black87,
@@ -560,7 +562,7 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
     );
   }
 
-  Widget _buildCalculateButton() {
+  Widget _buildCalculateButton(AppLocalizations l10n) {
     return SizedBox(
       width: double.infinity,
       height: 50,
@@ -582,9 +584,9 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
                   color: Colors.white,
                 ),
               )
-            : const Text(
-                'Calculate Tax',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            : Text(
+                l10n.propTaxCalculateTax,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
       ),
     );

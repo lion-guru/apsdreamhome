@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 class StampDutyCalculatorPage extends StatefulWidget {
@@ -112,11 +113,12 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
 
   /// Calculate stamp duty via API
   Future<void> _calculate() async {
+    final l10n = AppLocalizations.of(context);
     final value = double.tryParse(_valueController.text) ?? 0;
     if (value <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter a valid property value'),
+        SnackBar(
+          content: Text(l10n.sdEnterValidValue),
           backgroundColor: AppTheme.errorColor,
           behavior: SnackBarBehavior.floating,
         ),
@@ -159,9 +161,10 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
                 double.tryParse('${result['stamp_duty_rate'] ?? 0}') ?? 0;
             _registrationFee =
                 double.tryParse('${result['registration_fee_amount'] ?? 0}') ??
-                0;
+                    0;
             _registrationRate =
-                double.tryParse('${result['registration_fee_rate'] ?? 0}') ?? 0;
+                double.tryParse('${result['registration_fee_rate'] ?? 0}') ??
+                    0;
             _surcharge =
                 double.tryParse('${result['surcharge_amount'] ?? 0}') ?? 0;
             _cess = double.tryParse('${result['cess_amount'] ?? 0}') ?? 0;
@@ -177,21 +180,20 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
       // presented as the official calculation (the old fallback even
       // applied one gender-blind rate per state and UP's 7% to any
       // unknown state).
-      _showCalculateError();
+      _showCalculateError(l10n);
     } catch (e) {
-      _showCalculateError();
+      _showCalculateError(l10n);
     }
 
     if (!mounted) return;
     setState(() => _loading = false);
   }
 
-  void _showCalculateError() {
+  void _showCalculateError(AppLocalizations l10n) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-            'Could not calculate right now. Please check your connection and try again.'),
+      SnackBar(
+        content: Text(l10n.sdCalcError),
         backgroundColor: AppTheme.errorColor,
         behavior: SnackBarBehavior.floating,
       ),
@@ -247,25 +249,26 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Stamp Duty Calculator')),
+      appBar: AppBar(title: Text(l10n.sdTitle)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(),
+            _buildHeader(l10n),
             const SizedBox(height: 24),
-            _buildInputSection(),
+            _buildInputSection(l10n),
             const SizedBox(height: 24),
-            _buildDropdowns(),
+            _buildDropdowns(l10n),
             const SizedBox(height: 24),
-            _buildCalculateButton(),
+            _buildCalculateButton(l10n),
             if (_calculated) ...[
               const SizedBox(height: 24),
-              _buildResultCard(),
+              _buildResultCard(l10n),
               const SizedBox(height: 16),
-              _buildActionButtons(),
+              _buildActionButtons(l10n),
             ],
             const SizedBox(height: 32),
           ],
@@ -274,7 +277,7 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -291,9 +294,9 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
         children: [
           const Icon(Icons.receipt_long, size: 40, color: Colors.white),
           const SizedBox(height: 12),
-          const Text(
-            'Stamp Duty Calculator',
-            style: TextStyle(
+          Text(
+            l10n.sdHeader,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -301,7 +304,7 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Calculate stamp duty, registration fee and total cost for your property',
+            l10n.sdSubtitle,
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -312,16 +315,16 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
     );
   }
 
-  Widget _buildInputSection() {
+  Widget _buildInputSection(AppLocalizations l10n) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Property Value',
-              style: TextStyle(
+            Text(
+              l10n.sdPropertyValue,
+              style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimaryLight,
@@ -368,7 +371,7 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
     );
   }
 
-  Widget _buildDropdowns() {
+  Widget _buildDropdowns(AppLocalizations l10n) {
     final stateList = _states;
     // Ensure selected state is in the list
     if (!stateList.contains(_selectedState) && stateList.isNotEmpty) {
@@ -381,7 +384,8 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
         child: Column(
           children: [
             _buildDropdown(
-              label: 'State',
+              l10n,
+              label: l10n.sdState,
               value: _selectedState,
               items: stateList,
               icon: Icons.map_outlined,
@@ -392,7 +396,8 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
             ),
             const SizedBox(height: 16),
             _buildDropdown(
-              label: 'Property Type',
+              l10n,
+              label: l10n.sdPropertyType,
               value: _propertyType,
               items: _propertyTypes,
               icon: Icons.home_outlined,
@@ -403,7 +408,8 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
             ),
             const SizedBox(height: 16),
             _buildDropdown(
-              label: 'Buyer Type',
+              l10n,
+              label: l10n.sdBuyerType,
               value: _buyerType,
               items: _buyerTypes,
               icon: Icons.person_outline,
@@ -418,7 +424,8 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
     );
   }
 
-  Widget _buildDropdown({
+  Widget _buildDropdown(
+    AppLocalizations l10n, {
     required String label,
     required String value,
     required List<String> items,
@@ -464,7 +471,7 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
     );
   }
 
-  Widget _buildCalculateButton() {
+  Widget _buildCalculateButton(AppLocalizations l10n) {
     return SizedBox(
       width: double.infinity,
       height: 52,
@@ -487,15 +494,15 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
                   color: Colors.white,
                 ),
               )
-            : const Text(
-                'Calculate',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            : Text(
+                l10n.sdCalculate,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
       ),
     );
   }
 
-  Widget _buildResultCard() {
+  Widget _buildResultCard(AppLocalizations l10n) {
     return Card(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -516,17 +523,17 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.summarize_outlined,
                   size: 22,
                   color: AppTheme.primaryColor,
                 ),
-                SizedBox(width: 10),
+                const SizedBox(width: 10),
                 Text(
-                  'Breakdown',
-                  style: TextStyle(
+                  l10n.sdBreakdown,
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: AppTheme.textPrimaryLight,
@@ -536,7 +543,8 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Property Value: ₹${_formatIndian(_propertyValue)}',
+              l10n.sdPropertyValueLine(
+                  _formatIndian(_propertyValue)),
               style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
             ),
             const SizedBox(height: 4),
@@ -546,14 +554,17 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
             ),
             const SizedBox(height: 20),
             _buildBreakdownRow(
-              'Stamp Duty (${_stampDutyRate.toStringAsFixed(2)}%)',
+              l10n,
+              l10n.sdStampDutyLine(_stampDutyRate.toStringAsFixed(2)),
               '₹${_formatIndian(_stampDuty)}',
               AppTheme.primaryColor,
               Icons.receipt,
             ),
             const SizedBox(height: 14),
             _buildBreakdownRow(
-              'Registration Fee (${_registrationRate.toStringAsFixed(2)}%)',
+              l10n,
+              l10n.sdRegistrationFeeLine(
+                  _registrationRate.toStringAsFixed(2)),
               '₹${_formatIndian(_registrationFee)}',
               AppTheme.infoColor,
               Icons.app_registration,
@@ -561,7 +572,8 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
             if (_surcharge > 0) ...[
               const SizedBox(height: 14),
               _buildBreakdownRow(
-                'Surcharge',
+                l10n,
+                l10n.sdSurcharge,
                 '₹${_formatIndian(_surcharge)}',
                 AppTheme.warningColor,
                 Icons.receipt_long,
@@ -570,7 +582,8 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
             if (_cess > 0) ...[
               const SizedBox(height: 14),
               _buildBreakdownRow(
-                'Cess',
+                l10n,
+                l10n.sdCess,
                 '₹${_formatIndian(_cess)}',
                 AppTheme.warningColor,
                 Icons.receipt_long,
@@ -582,9 +595,9 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Total Cost',
-                  style: TextStyle(
+                Text(
+                  l10n.sdTotalCost,
+                  style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                     color: AppTheme.textPrimaryLight,
@@ -607,6 +620,7 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
   }
 
   Widget _buildBreakdownRow(
+    AppLocalizations l10n,
     String label,
     String value,
     Color color,
@@ -644,7 +658,7 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
     );
   }
 
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(AppLocalizations l10n) {
     // No Save button: there is no save endpoint/storage for calculations,
     // and a fake 'saved' confirmation was shown previously. Share is real.
     return Row(
@@ -653,7 +667,7 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
           child: OutlinedButton.icon(
             onPressed: _shareResult,
             icon: const Icon(Icons.share_outlined, size: 18),
-            label: const Text('Share'),
+            label: Text(l10n.sdShare),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppTheme.secondaryColor,
               side: const BorderSide(color: AppTheme.secondaryColor),
