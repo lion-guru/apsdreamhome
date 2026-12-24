@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/parse_helpers.dart';
 
 class MapViewPage extends StatefulWidget {
@@ -81,19 +82,20 @@ class _MapViewPageState extends State<MapViewPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final filteredColonies = _filter == 'all'
         ? _colonies
         : _colonies.where((c) => c['status'] == _filter).toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Colony Map'),
+        title: Text(l10n.mapTitle),
         backgroundColor: Colors.blue.shade700,
         foregroundColor: Colors.white,
         actions: [
           IconButton(
             icon: Icon(_showList ? Icons.map : Icons.list),
-            tooltip: _showList ? 'Show Map View' : 'Show List View',
+            tooltip: _showList ? l10n.mapShowMapView : l10n.mapShowListView,
             onPressed: () => setState(() => _showList = !_showList),
           ),
         ],
@@ -101,19 +103,19 @@ class _MapViewPageState extends State<MapViewPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _showList
-          ? _buildListView(filteredColonies)
-          : _buildMapView(filteredColonies),
+          ? _buildListView(filteredColonies, l10n)
+          : _buildMapView(filteredColonies, l10n),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showFilterSheet(),
+        onPressed: () => _showFilterSheet(l10n),
         icon: const Icon(Icons.filter_list),
-        label: const Text('Filter'),
+        label: Text(l10n.mapFilter),
         backgroundColor: Colors.blue.shade700,
         foregroundColor: Colors.white,
       ),
     );
   }
 
-  Widget _buildMapView(List<Map<String, dynamic>> colonies) {
+  Widget _buildMapView(List<Map<String, dynamic>> colonies, AppLocalizations l10n) {
     // Markers are positioned from each colony's real latitude/longitude
     // (scaled into the canvas). Colonies without recorded coordinates
     // are not plotted — they remain available in the list view.
@@ -134,7 +136,7 @@ class _MapViewPageState extends State<MapViewPage> {
                     Icon(Icons.map, size: 120, color: Colors.grey.shade400),
                     const SizedBox(height: 24),
                     Text(
-                      'Colony Locations',
+                      l10n.mapColonyLocations,
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
@@ -144,8 +146,8 @@ class _MapViewPageState extends State<MapViewPage> {
                     const SizedBox(height: 8),
                     Text(
                       withCoords.isEmpty
-                          ? 'No colony coordinates recorded yet\nTap list view for details'
-                          : '${withCoords.length} of ${colonies.length} colonies on map\nTap a pin for details',
+                          ? l10n.mapNoCoordinates
+                          : l10n.mapColoniesOnMap(withCoords.length, colonies.length),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.grey.shade500),
                     ),
@@ -153,7 +155,7 @@ class _MapViewPageState extends State<MapViewPage> {
                     ElevatedButton.icon(
                       onPressed: () => setState(() => _showList = true),
                       icon: const Icon(Icons.list),
-                      label: const Text('Show List View'),
+                      label: Text(l10n.mapShowListView),
                     ),
                   ],
                 ),
@@ -165,7 +167,7 @@ class _MapViewPageState extends State<MapViewPage> {
                 bottom: 80,
                 left: 16,
                 right: 16,
-                child: _buildSelectedColonyCard(colonies),
+                child: _buildSelectedColonyCard(colonies, l10n),
               ),
           ],
         );
@@ -249,7 +251,9 @@ class _MapViewPageState extends State<MapViewPage> {
     }).toList();
   }
 
-  Widget _buildSelectedColonyCard(List<Map<String, dynamic>> colonies) {
+  String _displayPrice(String raw, AppLocalizations l10n) => raw == 'Contact' ? l10n.mapContactPrice : raw;
+
+  Widget _buildSelectedColonyCard(List<Map<String, dynamic>> colonies, AppLocalizations l10n) {
     final colony = colonies.firstWhere(
       (c) => (c['id'] as String) == _selectedColonyId,
       orElse: () => colonies.first,
@@ -306,7 +310,7 @@ class _MapViewPageState extends State<MapViewPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        colony['price'] as String,
+                        _displayPrice((colony['price'] ?? '').toString(), l10n),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: Colors.green.shade700,
@@ -325,7 +329,7 @@ class _MapViewPageState extends State<MapViewPage> {
                     onPressed: () =>
                         context.push('/colony-detail/${colony['id']}'),
                     icon: const Icon(Icons.visibility, size: 18),
-                    label: const Text('View Details'),
+                    label: Text(l10n.mapViewDetails),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue.shade700,
                       foregroundColor: Colors.white,
@@ -354,7 +358,7 @@ class _MapViewPageState extends State<MapViewPage> {
                       }
                     },
                     icon: const Icon(Icons.directions, size: 18),
-                    label: const Text('Directions'),
+                    label: Text(l10n.mapDirections),
                   ),
                 ),
               ],
@@ -365,7 +369,7 @@ class _MapViewPageState extends State<MapViewPage> {
     );
   }
 
-  Widget _buildListView(List<Map<String, dynamic>> colonies) {
+  Widget _buildListView(List<Map<String, dynamic>> colonies, AppLocalizations l10n) {
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: colonies.length,
@@ -441,7 +445,7 @@ class _MapViewPageState extends State<MapViewPage> {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                colony['price'] as String,
+                                _displayPrice((colony['price'] ?? '').toString(), l10n),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
@@ -451,7 +455,7 @@ class _MapViewPageState extends State<MapViewPage> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              '${colony['plots'] ?? 0} plots',
+                              l10n.mapPlotsCount((colony['plots'] as num?)?.toInt() ?? 0),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Colors.grey.shade600,
@@ -472,7 +476,7 @@ class _MapViewPageState extends State<MapViewPage> {
     );
   }
 
-  void _showFilterSheet() {
+  void _showFilterSheet(AppLocalizations l10n) {
     showModalBottomSheet(
       context: context,
       builder: (context) => Padding(
@@ -481,14 +485,14 @@ class _MapViewPageState extends State<MapViewPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Filter Colonies',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            Text(
+              l10n.mapFilterColonies,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.all_inclusive),
-              title: const Text('All Colonies'),
+              title: Text(l10n.mapAllColonies),
               trailing: _filter == 'all' ? const Icon(Icons.check) : null,
               onTap: () {
                 setState(() => _filter = 'all');
@@ -497,7 +501,7 @@ class _MapViewPageState extends State<MapViewPage> {
             ),
             ListTile(
               leading: const Icon(Icons.check_circle, color: Colors.green),
-              title: const Text('Active Projects'),
+              title: Text(l10n.mapActiveProjects),
               trailing: _filter == 'active' ? const Icon(Icons.check) : null,
               onTap: () {
                 setState(() => _filter = 'active');
@@ -506,7 +510,7 @@ class _MapViewPageState extends State<MapViewPage> {
             ),
             ListTile(
               leading: const Icon(Icons.upcoming, color: Colors.orange),
-              title: const Text('Upcoming Projects'),
+              title: Text(l10n.mapUpcomingProjects),
               trailing: _filter == 'upcoming' ? const Icon(Icons.check) : null,
               onTap: () {
                 setState(() => _filter = 'upcoming');

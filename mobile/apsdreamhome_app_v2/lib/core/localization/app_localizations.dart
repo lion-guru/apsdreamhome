@@ -5232,6 +5232,23 @@ class AppLocalizations {
     return _t(keys[month - 1]);
   }
 
+  // Tools - Colony Map
+  String get mapTitle => _t('mapTitle');
+  String get mapShowMapView => _t('mapShowMapView');
+  String get mapShowListView => _t('mapShowListView');
+  String get mapFilter => _t('mapFilter');
+  String get mapColonyLocations => _t('mapColonyLocations');
+  String get mapNoCoordinates => _t('mapNoCoordinates');
+  String mapColoniesOnMap(int shown, int total) => _t('mapColoniesOnMap').replaceFirst('{shown}', '$shown').replaceFirst('{total}', '$total');
+  String get mapViewDetails => _t('mapViewDetails');
+  String get mapDirections => _t('mapDirections');
+  String mapPlotsCount(int count) => _t('mapPlotsCount').replaceFirst('{count}', '$count');
+  String get mapFilterColonies => _t('mapFilterColonies');
+  String get mapAllColonies => _t('mapAllColonies');
+  String get mapActiveProjects => _t('mapActiveProjects');
+  String get mapUpcomingProjects => _t('mapUpcomingProjects');
+  String get mapContactPrice => _t('mapContactPrice');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -10077,6 +10094,21 @@ class AppLocalizations {
       'newsMonthOct': 'Oct',
       'newsMonthNov': 'Nov',
       'newsMonthDec': 'Dec',
+      'mapTitle': 'Colony Map',
+      'mapShowMapView': 'Show Map View',
+      'mapShowListView': 'Show List View',
+      'mapFilter': 'Filter',
+      'mapColonyLocations': 'Colony Locations',
+      'mapNoCoordinates': 'No colony coordinates recorded yet\nTap list view for details',
+      'mapColoniesOnMap': '{shown} of {total} colonies on map\nTap a pin for details',
+      'mapViewDetails': 'View Details',
+      'mapDirections': 'Directions',
+      'mapPlotsCount': '{count} plots',
+      'mapFilterColonies': 'Filter Colonies',
+      'mapAllColonies': 'All Colonies',
+      'mapActiveProjects': 'Active Projects',
+      'mapUpcomingProjects': 'Upcoming Projects',
+      'mapContactPrice': 'Contact',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -14749,6 +14781,21 @@ class AppLocalizations {
       'newsMonthOct': 'अक्टू',
       'newsMonthNov': 'नवं',
       'newsMonthDec': 'दिसं',
+      'mapTitle': 'कॉलोनी मैप',
+      'mapShowMapView': 'मैप व्यू दिखाएँ',
+      'mapShowListView': 'लिस्ट व्यू दिखाएँ',
+      'mapFilter': 'फ़िल्टर',
+      'mapColonyLocations': 'कॉलोनी स्थान',
+      'mapNoCoordinates': 'अभी तक कॉलोनी के निर्देशांक दर्ज नहीं हैं\nविवरण के लिए लिस्ट व्यू पर टैप करें',
+      'mapColoniesOnMap': 'मैप पर {total} में से {shown} कॉलोनियाँ\nविवरण के लिए पिन पर टैप करें',
+      'mapViewDetails': 'विवरण देखें',
+      'mapDirections': 'दिशा-निर्देश',
+      'mapPlotsCount': '{count} प्लॉट',
+      'mapFilterColonies': 'कॉलोनियाँ फ़िल्टर करें',
+      'mapAllColonies': 'सभी कॉलोनियाँ',
+      'mapActiveProjects': 'सक्रिय प्रोजेक्ट',
+      'mapUpcomingProjects': 'आने वाले प्रोजेक्ट',
+      'mapContactPrice': 'संपर्क करें',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },
