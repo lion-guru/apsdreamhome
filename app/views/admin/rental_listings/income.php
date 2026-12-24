@@ -76,9 +76,9 @@ $byOwner = $summary['by_owner'] ?? [];
             <?php if (!empty($dueThisMonth)): ?>
                 <div class="small mt-2 text-muted">No rent recorded this month for:
                     <?php foreach ($dueThisMonth as $dueListing): ?>
-                        <span class="badge bg-light text-dark border me-1 mb-1">
+                        <a class="badge bg-light text-dark border me-1 mb-1 text-decoration-none" href="<?= $esc($base) ?>/admin/rental-listings/<?= (int) ($dueListing['id'] ?? 0) ?>/payments" title="Open payments for this listing">
                             <?= $esc($dueListing['title']) ?> · <?= $money($dueListing['expected_rent']) ?>/mo
-                        </span>
+                        </a>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
