@@ -124,7 +124,13 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                     <td><?= (int)$q['id'] ?></td>
                     <td data-label="Employee"><?= htmlspecialchars($empNames[(int)$q['employee_id']] ?? ('#' . (int)$q['employee_id'])) ?></td>
                     <td data-label="Type"><?= htmlspecialchars($q['type'] ?? '') ?></td>
-                    <td data-label="Lead"><?= $q['lead_id'] ? '#' . (int)$q['lead_id'] : '-' ?></td>
+                    <td data-label="Lead">
+                        <?php if (!empty($q['lead_id'])): ?>
+                            <a href="<?= $base ?>/admin/leads/<?= (int)$q['lead_id'] ?>">#<?= (int)$q['lead_id'] ?></a>
+                            <?php if (!empty($q['lead_name'])): ?><div class="small text-muted"><?= htmlspecialchars((string)$q['lead_name']) ?></div><?php endif; ?>
+                            <?php if (!empty($q['lead_phone'])): ?><div class="small text-muted"><?= htmlspecialchars((string)$q['lead_phone']) ?></div><?php endif; ?>
+                        <?php else: ?>-<?php endif; ?>
+                    </td>
                     <td data-label="Status"><span class="badge bg-<?= in_array($q['status'], ['done']) ? 'success' : ($q['status'] === 'failed' ? 'danger' : 'warning') ?>"><?= htmlspecialchars($q['status'] ?? '') ?></span></td>
                     <td data-label="Created"><?= htmlspecialchars($q['created_at'] ?? '') ?></td>
                     <td data-label="Approval">
@@ -194,6 +200,9 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                                     </div>
                                     <?php if ($waUrl !== ''): ?><small class="text-muted d-block mt-1">WhatsApp opens with the draft pre-filled — you review and send.</small><?php endif; ?>
                                 </div>
+                            <?php endif; ?>
+                            <?php if (empty($draftText) && !empty($q['lead_id'])): ?>
+                                <div class="mt-1"><a class="btn btn-outline-primary btn-sm" href="<?= $base ?>/admin/leads/<?= (int) $q['lead_id'] ?>">Open lead</a></div>
                             <?php endif; ?>
                             <details class="mt-1"><summary><small>Raw JSON</small></summary><small class="text-muted d-block mt-1" style="white-space:normal;word-break:break-word"><?= htmlspecialchars($rawResult) ?></small></details>
                         </details>

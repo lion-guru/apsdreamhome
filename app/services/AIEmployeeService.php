@@ -437,17 +437,20 @@ class AIEmployeeService
         $where = [];
         $params = [];
         if ($employeeId > 0) {
-            $where[] = 'employee_id = ?';
+            $where[] = 't.employee_id = ?';
             $params[] = $employeeId;
         }
         [$tSql, $tParams] = $this->tenantWhere();
         if ($tSql !== '') {
-            $where[] = 'tenant_id = ?';
+            $where[] = 't.tenant_id = ?';
             $params[] = (int)$tParams[0];
         }
         $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
         return $this->db->fetchAll(
-            "SELECT * FROM ai_employee_tasks $whereSql ORDER BY id DESC LIMIT ?",
+            "SELECT t.*, l.name AS lead_name, l.phone AS lead_phone
+             FROM ai_employee_tasks t
+             LEFT JOIN leads l ON l.id = t.lead_id AND l.deleted_at IS NULL
+             $whereSql ORDER BY t.id DESC LIMIT ?",
             array_merge($params, [$limit])
         ) ?: [];
     }
