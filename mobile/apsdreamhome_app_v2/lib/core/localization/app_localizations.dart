@@ -2902,6 +2902,18 @@ class AppLocalizations {
       _t('agentBookNextDue').replaceFirst('{d}', date);
   String get agentBookConfirm => _t('agentBookConfirm');
   String get agentBookConfirmNote => _t('agentBookConfirmNote');
+
+  String agentBookEsignStatus(String status) =>
+      _t('agentBookEsignStatus').replaceFirst('{status}', status);
+  String agentBookEsignSignedAt(String date) =>
+      _t('agentBookEsignSignedAt').replaceFirst('{date}', date);
+  String agentBookNominee(String name, String relation) {
+    final rel = relation.trim();
+    return _t('agentBookNominee')
+        .replaceFirst('{name}', name)
+        .replaceFirst('{relation}', rel.isEmpty ? '' : ' ()');
+  }
+
   String get agentBookLoadFailed => _t('agentBookLoadFailed');
 
   // Agent portal - documents page
@@ -7447,6 +7459,9 @@ class AppLocalizations {
       'agentBookOverdue': '{n} overdue',
       'agentBookNextDue': 'Next: {d}',
       'agentBookConfirm': 'Confirm',
+      'agentBookEsignStatus': 'E-sign: {status}',
+      'agentBookEsignSignedAt': 'Signed {date}',
+      'agentBookNominee': 'Nominee: {name}{relation}',
       'agentBookConfirmNote':
           'Approval happens after token-payment verification by the admin. The updated status will appear here automatically.',
       'agentBookLoadFailed': 'Could not load bookings',
@@ -11678,6 +11693,9 @@ class AppLocalizations {
       'agentBookOverdue': '{n} बकाया',
       'agentBookNextDue': 'अगली तारीख: {d}',
       'agentBookConfirm': 'पुष्टि करें',
+      'agentBookEsignStatus': 'ई-साइन: {status}',
+      'agentBookEsignSignedAt': 'साइन {date}',
+      'agentBookNominee': 'नॉमिनी: {name}{relation}',
       'agentBookConfirmNote':
           'एडमिन टोकन भुगतान जाँचने के बाद अप्रूवल देगा। अपडेटेड स्थिति यहाँ अपने आप दिखेगी।',
       'agentBookLoadFailed': 'बुकिंग लोड नहीं हो सकीं',

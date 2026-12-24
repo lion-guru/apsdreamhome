@@ -418,6 +418,58 @@ class AgentBookingsPage extends ConsumerWidget {
                             style:
                                 TextStyle(color: Colors.grey[600], fontSize: 12)),
                       ),
+                    if ((booking['esign_status']?.toString().trim().isNotEmpty ??
+                            false) ||
+                        (booking['nominee_name']?.toString().trim().isNotEmpty ??
+                            false))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (booking['esign_status']
+                                    ?.toString()
+                                    .trim()
+                                    .isNotEmpty ??
+                                false)
+                              Text(
+                                l10n.agentBookEsignStatus(
+                                      booking['esign_status'].toString(),
+                                    ) +
+                                    ((booking['esign_signed_at']
+                                                ?.toString()
+                                                .trim()
+                                                .isNotEmpty ??
+                                            false)
+                                        ? ' (${l10n.agentBookEsignSignedAt(booking['esign_signed_at'].toString())})'
+                                        : ''),
+                                style: TextStyle(
+                                  color: Colors.grey[700],
+                                  fontSize: 11,
+                                ),
+                              ),
+                            if (booking['nominee_name']
+                                    ?.toString()
+                                    .trim()
+                                    .isNotEmpty ??
+                                false)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text(
+                                  l10n.agentBookNominee(
+                                    booking['nominee_name'].toString(),
+                                    (booking['nominee_relation'] ?? '')
+                                        .toString(),
+                                  ),
+                                  style: TextStyle(
+                                    color: Colors.grey[700],
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     if (pendingAmount > 0 || overdueCount > 0)
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
