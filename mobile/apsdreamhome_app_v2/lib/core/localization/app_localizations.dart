@@ -5017,6 +5017,51 @@ class AppLocalizations {
   String ccFinishLabel(String key) => _t('ccFinish_$key');
   String ccLocationLabel(String key) => _t('ccLocation_$key');
 
+  // Tools - Title protection
+  String get tpTitle => _t('tpTitle');
+  String get tpHeader => _t('tpHeader');
+  String get tpSubtitle => _t('tpSubtitle');
+  String get tpWhatIs => _t('tpWhatIs');
+  String get tpWhatIsBody => _t('tpWhatIsBody');
+  String get tpNote => _t('tpNote');
+  String get tpCoversTitle => _t('tpCoversTitle');
+  String get tpCover1 => _t('tpCover1');
+  String get tpCover2 => _t('tpCover2');
+  String get tpCover3 => _t('tpCover3');
+  String get tpCover4 => _t('tpCover4');
+  String get tpCover5 => _t('tpCover5');
+  String get tpCover6 => _t('tpCover6');
+  String get tpNotCovered => _t('tpNotCovered');
+  String get tpNot1 => _t('tpNot1');
+  String get tpNot2 => _t('tpNot2');
+  String get tpNot3 => _t('tpNot3');
+  String get tpNot4 => _t('tpNot4');
+  String get tpPlansTitle => _t('tpPlansTitle');
+  String get tpPlansBody => _t('tpPlansBody');
+  String get tpPlanBasic => _t('tpPlanBasic');
+  String get tpPlanBasicSub => _t('tpPlanBasicSub');
+  String get tpPlanBasicF1 => _t('tpPlanBasicF1');
+  String get tpPlanBasicF2 => _t('tpPlanBasicF2');
+  String get tpPlanLegal => _t('tpPlanLegal');
+  String get tpPlanLegalSub => _t('tpPlanLegalSub');
+  String get tpPlanLegalF1 => _t('tpPlanLegalF1');
+  String get tpPlanLegalF2 => _t('tpPlanLegalF2');
+  String get tpPlanLegalF3 => _t('tpPlanLegalF3');
+  String get tpPlanFull => _t('tpPlanFull');
+  String get tpPlanFullSub => _t('tpPlanFullSub');
+  String get tpPlanFullF1 => _t('tpPlanFullF1');
+  String get tpPlanFullF2 => _t('tpPlanFullF2');
+  String get tpPlanFullF3 => _t('tpPlanFullF3');
+  String get tpFaqTitle => _t('tpFaqTitle');
+  String get tpFaq1Q => _t('tpFaq1Q');
+  String get tpFaq1A => _t('tpFaq1A');
+  String get tpFaq2Q => _t('tpFaq2Q');
+  String get tpFaq2A => _t('tpFaq2A');
+  String get tpFaq3Q => _t('tpFaq3Q');
+  String get tpFaq3A => _t('tpFaq3A');
+  String get tpFaq4Q => _t('tpFaq4Q');
+  String get tpFaq4A => _t('tpFaq4A');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -9657,6 +9702,49 @@ class AppLocalizations {
       'ccLocation_City': 'City',
       'ccLocation_Suburb': 'Suburb',
       'ccLocation_Rural': 'Rural',
+      'tpTitle': 'Title Protection',
+      'tpHeader': 'Title Protection',
+      'tpSubtitle': 'Protect your property from legal disputes and title defects',
+      'tpWhatIs': 'What is Title Protection?',
+      'tpWhatIsBody': 'Title Protection insurance safeguards property buyers and owners against financial loss due to defects in the property title. It covers legal costs to defend against title claims and compensates for loss of property value if the title is found invalid.',
+      'tpNote': 'All APS Dream Home properties come with documented title review by our legal desk. Optional title protection insurance offers additional peace of mind.',
+      'tpCoversTitle': 'What Title Insurance Typically Covers',
+      'tpCover1': 'Forgery or fraud in previous transactions',
+      'tpCover2': 'Undisclosed heirs claiming ownership',
+      'tpCover3': 'Errors in public records or surveys',
+      'tpCover4': 'Improperly recorded documents',
+      'tpCover5': 'Missing signatures on earlier deeds',
+      'tpCover6': 'Legal defense costs for covered claims',
+      'tpNotCovered': 'Not Covered',
+      'tpNot1': 'Title defects you created or knew about',
+      'tpNot2': 'Environmental protection laws',
+      'tpNot3': 'Eminent domain actions before policy date',
+      'tpNot4': 'Zoning or building code violations',
+      'tpPlansTitle': 'Before You Enrol: What to Confirm',
+      'tpPlansBody': 'Title protection is arranged through insurers and our legal desk. Coverage amount, duration, exclusions and premium vary by insurer and property - confirm all of them in writing before enrolment. Indicative tiers usually structured as:',
+      'tpPlanBasic': 'Basic checks',
+      'tpPlanBasicSub': 'Document-level review',
+      'tpPlanBasicF1': 'Title deed and chain-of-title review',
+      'tpPlanBasicF2': 'Encumbrance certificate check',
+      'tpPlanLegal': 'Legal review',
+      'tpPlanLegalSub': 'Deeper legal scrutiny',
+      'tpPlanLegalF1': 'Everything in Basic checks',
+      'tpPlanLegalF2': 'Litigation and dispute search',
+      'tpPlanLegalF3': 'Legal opinion before registry',
+      'tpPlanFull': 'Full assistance',
+      'tpPlanFullSub': 'End-to-end support',
+      'tpPlanFullF1': 'Everything in Legal review',
+      'tpPlanFullF2': 'Document custody and follow-up',
+      'tpPlanFullF3': 'Assistance through registry',
+      'tpFaqTitle': 'Frequently Asked Questions',
+      'tpFaq1Q': 'Is title protection mandatory?',
+      'tpFaq1A': 'No. RERA status is colony-wise - verify a specific colony at up-rera.in or ask our legal desk before booking.',
+      'tpFaq2Q': 'How long does coverage last?',
+      'tpFaq2A': 'Duration depends on the insurer and plan chosen. It is stated in your policy document - confirm it before enrolment.',
+      'tpFaq3Q': 'Can I transfer the policy?',
+      'tpFaq3A': "Transferability depends on the insurer's terms. Confirm with the insurer before enrolment.",
+      'tpFaq4Q': 'When should I buy?',
+      'tpFaq4A': 'Discuss options with our legal desk before registry. Premium and terms are confirmed in writing.',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -14124,6 +14212,49 @@ class AppLocalizations {
       'ccLocation_City': 'शहर',
       'ccLocation_Suburb': 'उपनगर',
       'ccLocation_Rural': 'ग्रामीण',
+      'tpTitle': 'टाइटल सुरक्षा',
+      'tpHeader': 'टाइटल सुरक्षा',
+      'tpSubtitle': 'कानूनी विवादों और टाइटल दोषों से अपनी प्रॉपर्टी सुरक्षित करें',
+      'tpWhatIs': 'टाइटल सुरक्षा क्या है?',
+      'tpWhatIsBody': 'टाइटल सुरक्षा बीमा प्रॉपर्टी खरीदारों और मालिकों को टाइटल दोषों से होने वाले आर्थिक नुकसान से बचाता है। इसमें टाइटल दावों के खिलाफ कानूनी रक्षा का खर्च और टाइटल अमान्य होने पर प्रॉपर्टी मूल्य के नुकसान की भरपाई शामिल हो सकती है।',
+      'tpNote': 'APS Dream Home की सभी प्रॉपर्टी हमारे लीगल डेस्क द्वारा दस्तावेज़ी टाइटल समीक्षा के साथ आती हैं। वैकल्पिक टाइटल सुरक्षा बीमा अतिरिक्त मानसिक शांति देता है।',
+      'tpCoversTitle': 'टाइटल बीमा आमतौर पर क्या कवर करता है',
+      'tpCover1': 'पिछले लेन-देन में जालसाज़ी या धोखाधड़ी',
+      'tpCover2': 'अघोषित उत्तराधिकारियों का मालिकाना दावा',
+      'tpCover3': 'सार्वजनिक रिकॉर्ड या सर्वे में त्रुटियाँ',
+      'tpCover4': 'गलत तरीके से दर्ज दस्तावेज़',
+      'tpCover5': 'पुराने दस्तावेज़ों में गायब हस्ताक्षर',
+      'tpCover6': 'कवर किए गए दावों की कानूनी रक्षा लागत',
+      'tpNotCovered': 'कवर नहीं होता',
+      'tpNot1': 'जो टाइटल दोष आपने खुद बनाए या पहले से जानते थे',
+      'tpNot2': 'पर्यावरण संरक्षण कानून',
+      'tpNot3': 'पॉलिसी तिथि से पहले की अधिग्रहण कार्रवाई',
+      'tpNot4': 'ज़ोनिंग या बिल्डिंग कोड उल्लंघन',
+      'tpPlansTitle': 'नामांकन से पहले क्या पुष्टि करें',
+      'tpPlansBody': 'टाइटल सुरक्षा बीमाकर्ताओं और हमारे लीगल डेस्क के माध्यम से व्यवस्थित होती है। कवरेज राशि, अवधि, अपवाद और प्रीमियम बीमाकर्ता व प्रॉपर्टी के अनुसार अलग होते हैं — नामांकन से पहले सब कुछ लिखित में पुष्टि करें। सामान्य रूप से स्तर इस प्रकार हो सकते हैं:',
+      'tpPlanBasic': 'बेसिक जाँच',
+      'tpPlanBasicSub': 'दस्तावेज़-स्तरीय समीक्षा',
+      'tpPlanBasicF1': 'टाइटल डीड और चेन-ऑफ-टाइटल समीक्षा',
+      'tpPlanBasicF2': 'एनकम्ब्रेंस सर्टिफिकेट जाँच',
+      'tpPlanLegal': 'कानूनी समीक्षा',
+      'tpPlanLegalSub': 'गहरी कानूनी जाँच',
+      'tpPlanLegalF1': 'बेसिक जाँच की सभी चीज़ें',
+      'tpPlanLegalF2': 'मुकदमे और विवाद खोज',
+      'tpPlanLegalF3': 'रजिस्ट्री से पहले कानूनी राय',
+      'tpPlanFull': 'पूर्ण सहायता',
+      'tpPlanFullSub': 'एंड-टू-एंड समर्थन',
+      'tpPlanFullF1': 'कानूनी समीक्षा की सभी चीज़ें',
+      'tpPlanFullF2': 'दस्तावेज़ कस्टडी और फॉलो-अप',
+      'tpPlanFullF3': 'रजिस्ट्री तक सहायता',
+      'tpFaqTitle': 'अक्सर पूछे जाने वाले प्रश्न',
+      'tpFaq1Q': 'क्या टाइटल सुरक्षा अनिवार्य है?',
+      'tpFaq1A': 'नहीं। RERA स्थिति कॉलोनी-वार होती है — बुकिंग से पहले up-rera.in पर संबंधित कॉलोनी सत्यापित करें या हमारे लीगल डेस्क से पूछें।',
+      'tpFaq2Q': 'कवरेज कितने समय तक रहता है?',
+      'tpFaq2A': 'अवधि बीमाकर्ता और चुनी गई योजना पर निर्भर करती है। यह आपकी पॉलिसी दस्तावेज़ में लिखी होती है — नामांकन से पहले पुष्टि करें।',
+      'tpFaq3Q': 'क्या मैं पॉलिसी ट्रांसफर कर सकता/सकती हूँ?',
+      'tpFaq3A': 'ट्रांसफर क्षमता बीमाकर्ता की शर्तों पर निर्भर करती है। नामांकन से पहले बीमाकर्ता से पुष्टि करें।',
+      'tpFaq4Q': 'मुझे कब खरीदना चाहिए?',
+      'tpFaq4A': 'रजिस्ट्री से पहले हमारे लीगल डेस्क से विकल्पों पर चर्चा करें। प्रीमियम और शर्तें लिखित में पुष्टि होती हैं।',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },

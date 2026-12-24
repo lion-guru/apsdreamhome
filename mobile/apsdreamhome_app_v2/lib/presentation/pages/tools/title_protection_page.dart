@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 class TitleProtectionPage extends StatelessWidget {
@@ -6,9 +7,10 @@ class TitleProtectionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Title Protection'),
+        title: Text(l10n.tpTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -17,22 +19,22 @@ class TitleProtectionPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(),
+            _buildHeader(l10n),
             const SizedBox(height: 24),
-            _buildDescription(),
+            _buildDescription(l10n),
             const SizedBox(height: 20),
-            _buildCoverageSection(),
+            _buildCoverageSection(l10n),
             const SizedBox(height: 20),
-            _buildPlans(),
+            _buildPlans(l10n),
             const SizedBox(height: 20),
-            _buildFAQ(),
+            _buildFAQ(l10n),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -49,9 +51,9 @@ class TitleProtectionPage extends StatelessWidget {
         children: [
           const Icon(Icons.security_rounded, size: 40, color: Colors.white),
           const SizedBox(height: 12),
-          const Text(
-            'Title Protection',
-            style: TextStyle(
+          Text(
+            l10n.tpHeader,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -59,7 +61,7 @@ class TitleProtectionPage extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Protect your property from legal disputes and title defects',
+            l10n.tpSubtitle,
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -70,7 +72,7 @@ class TitleProtectionPage extends StatelessWidget {
     );
   }
 
-  Widget _buildDescription() {
+  Widget _buildDescription(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -95,19 +97,17 @@ class TitleProtectionPage extends StatelessWidget {
                 size: 20,
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'What is Title Protection?',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  l10n.tpWhatIs,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
           Text(
-            'Title Protection insurance safeguards property buyers and owners against financial loss '
-            'due to defects in the property title. It covers legal costs to defend against title claims '
-            'and compensates for loss of property value if the title is found invalid.',
+            l10n.tpWhatIsBody,
             style: TextStyle(
               color: Colors.grey.shade700,
               fontSize: 14,
@@ -132,8 +132,7 @@ class TitleProtectionPage extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'All APS Dream Home properties come with documented title review by our legal desk. '
-                    'Optional title protection insurance offers additional peace of mind.',
+                    l10n.tpNote,
                     style: TextStyle(
                       color: Colors.orange.shade800,
                       fontSize: 12,
@@ -149,7 +148,7 @@ class TitleProtectionPage extends StatelessWidget {
     );
   }
 
-  Widget _buildCoverageSection() {
+  Widget _buildCoverageSection(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -166,73 +165,33 @@ class TitleProtectionPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'What Title Insurance Typically Covers',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          Text(
+            l10n.tpCoversTitle,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 16),
-          _coverageItem(
-            Icons.check_circle_rounded,
-            'Forgery or fraud in previous transactions',
-            Colors.green,
-          ),
-          _coverageItem(
-            Icons.check_circle_rounded,
-            'Undisclosed heirs claiming ownership',
-            Colors.green,
-          ),
-          _coverageItem(
-            Icons.check_circle_rounded,
-            'Errors in public records or surveys',
-            Colors.green,
-          ),
-          _coverageItem(
-            Icons.check_circle_rounded,
-            'Improperly recorded documents',
-            Colors.green,
-          ),
-          _coverageItem(
-            Icons.check_circle_rounded,
-            'Missing signatures on earlier deeds',
-            Colors.green,
-          ),
-          _coverageItem(
-            Icons.check_circle_rounded,
-            'Legal defense costs for covered claims',
-            Colors.green,
-          ),
+          _coverageItem(Icons.check_circle_rounded, l10n.tpCover1, Colors.green),
+          _coverageItem(Icons.check_circle_rounded, l10n.tpCover2, Colors.green),
+          _coverageItem(Icons.check_circle_rounded, l10n.tpCover3, Colors.green),
+          _coverageItem(Icons.check_circle_rounded, l10n.tpCover4, Colors.green),
+          _coverageItem(Icons.check_circle_rounded, l10n.tpCover5, Colors.green),
+          _coverageItem(Icons.check_circle_rounded, l10n.tpCover6, Colors.green),
           const SizedBox(height: 16),
           const Divider(),
           const SizedBox(height: 12),
-          const Text(
-            'Not Covered',
-            style: TextStyle(
+          Text(
+            l10n.tpNotCovered,
+            style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: Colors.redAccent,
             ),
           ),
           const SizedBox(height: 10),
-          _coverageItem(
-            Icons.cancel_rounded,
-            'Title defects you created or knew about',
-            Colors.red,
-          ),
-          _coverageItem(
-            Icons.cancel_rounded,
-            'Environmental protection laws',
-            Colors.red,
-          ),
-          _coverageItem(
-            Icons.cancel_rounded,
-            'Eminent domain actions before policy date',
-            Colors.red,
-          ),
-          _coverageItem(
-            Icons.cancel_rounded,
-            'Zoning or building code violations',
-            Colors.red,
-          ),
+          _coverageItem(Icons.cancel_rounded, l10n.tpNot1, Colors.red),
+          _coverageItem(Icons.cancel_rounded, l10n.tpNot2, Colors.red),
+          _coverageItem(Icons.cancel_rounded, l10n.tpNot3, Colors.red),
+          _coverageItem(Icons.cancel_rounded, l10n.tpNot4, Colors.red),
         ],
       ),
     );
@@ -257,7 +216,7 @@ class TitleProtectionPage extends StatelessWidget {
     );
   }
 
-  Widget _buildPlans() {
+  Widget _buildPlans(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -274,33 +233,31 @@ class TitleProtectionPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Before You Enrol: What to Confirm',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          Text(
+            l10n.tpPlansTitle,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Title protection is arranged through insurers and our legal desk. '
-            'Coverage amount, duration, exclusions and premium vary by insurer and property — '
-            'confirm all of them in writing before enrolment. Indicative tiers usually structured as:',
-            style: TextStyle(fontSize: 13, color: Colors.grey),
+          Text(
+            l10n.tpPlansBody,
+            style: const TextStyle(fontSize: 13, color: Colors.grey),
           ),
           const SizedBox(height: 16),
-          _planCard('Basic checks', '', 'Document-level review', [
-            'Title deed and chain-of-title review',
-            'Encumbrance certificate check',
+          _planCard(l10n.tpPlanBasic, '', l10n.tpPlanBasicSub, [
+            l10n.tpPlanBasicF1,
+            l10n.tpPlanBasicF2,
           ], Colors.blue),
           const SizedBox(height: 12),
-          _planCard('Legal review', '', 'Deeper legal scrutiny', [
-            'Everything in Basic checks',
-            'Litigation and dispute search',
-            'Legal opinion before registry',
+          _planCard(l10n.tpPlanLegal, '', l10n.tpPlanLegalSub, [
+            l10n.tpPlanLegalF1,
+            l10n.tpPlanLegalF2,
+            l10n.tpPlanLegalF3,
           ], Colors.orange),
           const SizedBox(height: 12),
-          _planCard('Full assistance', '', 'End-to-end support', [
-            'Everything in Legal review',
-            'Document custody and follow-up',
-            'Assistance through registry',
+          _planCard(l10n.tpPlanFull, '', l10n.tpPlanFullSub, [
+            l10n.tpPlanFullF1,
+            l10n.tpPlanFullF2,
+            l10n.tpPlanFullF3,
           ], Colors.green),
         ],
       ),
@@ -407,7 +364,7 @@ class TitleProtectionPage extends StatelessWidget {
     );
   }
 
-  Widget _buildFAQ() {
+  Widget _buildFAQ(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -424,30 +381,18 @@ class TitleProtectionPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Frequently Asked Questions',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          Text(
+            l10n.tpFaqTitle,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 16),
-          _faqItem(
-            'Is title protection mandatory?',
-            'No. RERA status is colony-wise — verify a specific colony at up-rera.in or ask our legal desk before booking.',
-          ),
+          _faqItem(l10n.tpFaq1Q, l10n.tpFaq1A),
           const SizedBox(height: 12),
-          _faqItem(
-            'How long does coverage last?',
-            'Duration depends on the insurer and plan chosen. It is stated in your policy document — confirm it before enrolment.',
-          ),
+          _faqItem(l10n.tpFaq2Q, l10n.tpFaq2A),
           const SizedBox(height: 12),
-          _faqItem(
-            'Can I transfer the policy?',
-            'Transferability depends on the insurer\'s terms. Confirm with the insurer before enrolment.',
-          ),
+          _faqItem(l10n.tpFaq3Q, l10n.tpFaq3A),
           const SizedBox(height: 12),
-          _faqItem(
-            'When should I buy?',
-            'Discuss options with our legal desk before registry. Premium and terms are confirmed in writing.',
-          ),
+          _faqItem(l10n.tpFaq4Q, l10n.tpFaq4A),
         ],
       ),
     );
