@@ -5302,6 +5302,33 @@ class AppLocalizations {
   String get svBookingFailed => _t('svBookingFailed');
   String svBookingFailedWithError(String err) => _t('svBookingFailedWithError').replaceFirst('{err}', err);
 
+  // Tools - Virtual Tour
+  String get vtTitle => _t('vtTitle');
+  String get vtLoading => _t('vtLoading');
+  String get vtWalkthroughs => _t('vtWalkthroughs');
+  String get vtHeaderHasTours => _t('vtHeaderHasTours');
+  String get vtHeaderNoTours => _t('vtHeaderNoTours');
+  String get vtAllTours => _t('vtAllTours');
+  String get vtNoWalkthroughs => _t('vtNoWalkthroughs');
+  String get vtFeaturedTour => _t('vtFeaturedTour');
+  String get vtFeaturedColony => _t('vtFeaturedColony');
+  String get vtWatchTour => _t('vtWatchTour');
+  String get vtPlanVisit => _t('vtPlanVisit');
+  String get vtViews => _t('vtViews');
+  String get vtPlots => _t('vtPlots');
+  String vtViewsCount(int n) => _t('vtViewsCount').replaceFirst('{n}', '$n');
+  String vtPlotsCount(int n) => _t('vtPlotsCount').replaceFirst('{n}', '$n');
+  String vtPlotsAvailable(int n) => _t('vtPlotsAvailable').replaceFirst('{n}', '$n');
+  String get vtCouldNotOpen => _t('vtCouldNotOpen');
+  String get vtOpenVirtualTour => _t('vtOpenVirtualTour');
+  String get vtOrBookVisit => _t('vtOrBookVisit');
+  String get vtBookVisit => _t('vtBookVisit');
+  String vtWalkthroughTitle(String name) => _t('vtWalkthroughTitle').replaceFirst('{name}', name);
+  String vtTourDesc(String name, String district) => _t('vtTourDesc').replaceFirst('{name}', name).replaceFirst('{district}', district);
+  String vtTourDescNoDistrict(String name) => _t('vtTourDescNoDistrict').replaceFirst('{name}', name);
+  String vtExploreDesc(String name, String district) => _t('vtExploreDesc').replaceFirst('{name}', name).replaceFirst('{district}', district);
+  String vtExploreDescNoDistrict(String name) => _t('vtExploreDescNoDistrict').replaceFirst('{name}', name);
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -10214,6 +10241,31 @@ class AppLocalizations {
       'svEnterPickupAddress': 'Please enter pickup address',
       'svBookingFailed': 'Booking failed',
       'svBookingFailedWithError': 'Booking failed: {err}',
+      'vtTitle': 'Virtual Tour',
+      'vtLoading': 'Loading virtual tours...',
+      'vtWalkthroughs': 'Colony Walkthroughs',
+      'vtHeaderHasTours': 'Watch a colony tour online, or book a free site visit to experience it in person.',
+      'vtHeaderNoTours': 'Video tours are coming soon. Meanwhile, book a free site visit to experience a colony in person.',
+      'vtAllTours': 'All Tours',
+      'vtNoWalkthroughs': 'No walkthroughs available right now. Please try again later.',
+      'vtFeaturedTour': 'Featured Tour',
+      'vtFeaturedColony': 'Featured Colony',
+      'vtWatchTour': 'Watch Tour',
+      'vtPlanVisit': 'Plan a Visit',
+      'vtViews': 'views',
+      'vtPlots': 'plots',
+      'vtViewsCount': '{n} views',
+      'vtPlotsCount': '{n} plots',
+      'vtPlotsAvailable': '{n} plots available',
+      'vtCouldNotOpen': 'Could not open the tour link. Please try again.',
+      'vtOpenVirtualTour': 'Open Virtual Tour',
+      'vtOrBookVisit': 'Or Book a Free Site Visit',
+      'vtBookVisit': 'Book a Free Site Visit',
+      'vtWalkthroughTitle': '{name} Walkthrough',
+      'vtTourDesc': 'Virtual tour of {name}, {district}',
+      'vtTourDescNoDistrict': 'Virtual tour of {name}',
+      'vtExploreDesc': 'Explore {name}, {district} - book a free site visit',
+      'vtExploreDescNoDistrict': 'Explore {name} - book a free site visit',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -14953,6 +15005,31 @@ class AppLocalizations {
       'svEnterPickupAddress': 'कृपया पिकअप पता दर्ज करें',
       'svBookingFailed': 'बुकिंग विफल रही',
       'svBookingFailedWithError': 'बुकिंग विफल रही: {err}',
+      'vtTitle': 'वर्चुअल टूर',
+      'vtLoading': 'वर्चुअल टूर लोड हो रहे हैं...',
+      'vtWalkthroughs': 'कॉलोनी वॉकथ्रू',
+      'vtHeaderHasTours': 'ऑनलाइन कॉलोनी टूर देखें, या इसे स्वयं अनुभव करने के लिए मुफ़्त साइट विज़िट बुक करें।',
+      'vtHeaderNoTours': 'वीडियो टूर जल्द आ रहे हैं। तब तक, कॉलोनी को स्वयं अनुभव करने के लिए मुफ़्त साइट विज़िट बुक करें।',
+      'vtAllTours': 'सभी टूर',
+      'vtNoWalkthroughs': 'अभी कोई वॉकथ्रू उपलब्ध नहीं है। कृपया बाद में फिर प्रयास करें।',
+      'vtFeaturedTour': 'फ़ीचर्ड टूर',
+      'vtFeaturedColony': 'फ़ीचर्ड कॉलोनी',
+      'vtWatchTour': 'टूर देखें',
+      'vtPlanVisit': 'विज़िट प्लान करें',
+      'vtViews': 'व्यू',
+      'vtPlots': 'प्लॉट',
+      'vtViewsCount': '{n} व्यू',
+      'vtPlotsCount': '{n} प्लॉट',
+      'vtPlotsAvailable': '{n} प्लॉट उपलब्ध',
+      'vtCouldNotOpen': 'टूर लिंक नहीं खुल सका। कृपया फिर प्रयास करें।',
+      'vtOpenVirtualTour': 'वर्चुअल टूर खोलें',
+      'vtOrBookVisit': 'या मुफ़्त साइट विज़िट बुक करें',
+      'vtBookVisit': 'मुफ़्त साइट विज़िट बुक करें',
+      'vtWalkthroughTitle': '{name} वॉकथ्रू',
+      'vtTourDesc': '{name}, {district} का वर्चुअल टूर',
+      'vtTourDescNoDistrict': '{name} का वर्चुअल टूर',
+      'vtExploreDesc': '{name}, {district} देखें - मुफ़्त साइट विज़िट बुक करें',
+      'vtExploreDescNoDistrict': '{name} देखें - मुफ़्त साइट विज़िट बुक करें',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },

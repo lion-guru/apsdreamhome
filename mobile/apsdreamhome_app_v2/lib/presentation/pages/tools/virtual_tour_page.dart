@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
@@ -109,20 +110,21 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Virtual Tour'),
+        title: Text(l10n.vtTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
       body: _isLoading
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Loading virtual tours...'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(l10n.vtLoading),
                 ],
               ),
             )
@@ -131,30 +133,30 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(),
+                  _buildHeader(l10n),
                   const SizedBox(height: 20),
                   if (_featuredTour != null)
-                    _buildFeaturedTour(context, _featuredTour!),
+                    _buildFeaturedTour(context, _featuredTour!, l10n),
                   const SizedBox(height: 24),
-                  const Text(
-                    'All Tours',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  Text(
+                    l10n.vtAllTours,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   if (_tours.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Center(
                         child: Text(
-                          'No walkthroughs available right now. Please try again later.',
-                          style: TextStyle(color: Colors.grey),
+                          l10n.vtNoWalkthroughs,
+                          style: const TextStyle(color: Colors.grey),
                         ),
                       ),
                     ),
                   ..._tours.map(
                     (t) => Padding(
                       padding: const EdgeInsets.only(bottom: 14),
-                      child: _buildTourCard(context, t),
+                      child: _buildTourCard(context, t, l10n),
                     ),
                   ),
                   const SizedBox(height: 30),
@@ -164,7 +166,21 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
     );
   }
 
-  Widget _buildHeader() {
+  String _tourTitle(_TourItem tour, AppLocalizations l10n) {
+    if (tour.hasTour) return l10n.vtWalkthroughTitle(tour.colonyName);
+    return tour.colonyName.isNotEmpty ? tour.colonyName : tour.title;
+  }
+
+  String _tourDescription(_TourItem tour, AppLocalizations l10n) {
+    final name = tour.colonyName.isNotEmpty ? tour.colonyName : tour.title;
+    final district = tour.district;
+    if (tour.hasTour) {
+      return district.isNotEmpty ? l10n.vtTourDesc(name, district) : l10n.vtTourDescNoDistrict(name);
+    }
+    return district.isNotEmpty ? l10n.vtExploreDesc(name, district) : l10n.vtExploreDescNoDistrict(name);
+  }
+
+  Widget _buildHeader(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -181,9 +197,9 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
         children: [
           const Icon(Icons.videocam_rounded, size: 36, color: Colors.white),
           const SizedBox(height: 12),
-          const Text(
-            'Colony Walkthroughs',
-            style: TextStyle(
+          Text(
+            l10n.vtWalkthroughs,
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -191,9 +207,7 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            _tours.any((t) => t.hasTour)
-                ? 'Watch a colony tour online, or book a free site visit to experience it in person.'
-                : 'Video tours are coming soon. Meanwhile, book a free site visit to experience a colony in person.',
+            _tours.any((t) => t.hasTour) ? l10n.vtHeaderHasTours : l10n.vtHeaderNoTours,
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -204,7 +218,7 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
     );
   }
 
-  Widget _buildFeaturedTour(BuildContext context, _TourItem tour) {
+  Widget _buildFeaturedTour(BuildContext context, _TourItem tour, AppLocalizations l10n) {
     return GestureDetector(
       onTap: () => _showTourPreview(context, tour),
       child: Container(
@@ -265,7 +279,7 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                         const Icon(Icons.star_rounded, size: 14, color: Colors.amber),
                         const SizedBox(width: 4),
                         Text(
-                          tour.hasTour ? 'Featured Tour' : 'Featured Colony',
+                          tour.hasTour ? l10n.vtFeaturedTour : l10n.vtFeaturedColony,
                           style: const TextStyle(
                             fontSize: 11,
                             color: Colors.amber,
@@ -277,7 +291,7 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                   ),
                   const Spacer(),
                   Text(
-                    tour.title,
+                    _tourTitle(tour, l10n),
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -318,7 +332,7 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          tour.hasTour ? 'Watch Tour' : 'Plan a Visit',
+                          tour.hasTour ? l10n.vtWatchTour : l10n.vtPlanVisit,
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
@@ -337,7 +351,7 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
     );
   }
 
-  Widget _buildTourCard(BuildContext context, _TourItem tour) {
+  Widget _buildTourCard(BuildContext context, _TourItem tour, AppLocalizations l10n) {
     final colors = <Color>[
       const Color(0xFF1565C0),
       const Color(0xFF2E7D32),
@@ -380,7 +394,7 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                     children: [
                       Expanded(
                         child: Text(
-                          tour.title,
+                          _tourTitle(tour, l10n),
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -410,7 +424,7 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    tour.description,
+                    _tourDescription(tour, l10n),
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -426,7 +440,7 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${tour.views} views',
+                          l10n.vtViewsCount(tour.views),
                           style: TextStyle(
                             fontSize: 11,
                             color: Colors.grey.shade500,
@@ -442,7 +456,7 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${tour.totalPlots} plots',
+                          l10n.vtPlotsCount(tour.totalPlots),
                           style: TextStyle(
                             fontSize: 11,
                             color: Colors.grey.shade500,
@@ -515,6 +529,7 @@ class _TourPreviewSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       height: MediaQuery.of(context).size.height * 0.6,
       decoration: const BoxDecoration(
@@ -559,7 +574,7 @@ class _TourPreviewSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    tour.title,
+                    tour.hasTour ? l10n.vtWalkthroughTitle(tour.colonyName.isNotEmpty ? tour.colonyName : tour.title) : (tour.colonyName.isNotEmpty ? tour.colonyName : tour.title),
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -569,7 +584,13 @@ class _TourPreviewSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    tour.description,
+                    tour.hasTour
+                        ? (tour.district.isNotEmpty
+                            ? l10n.vtTourDesc(tour.colonyName.isNotEmpty ? tour.colonyName : tour.title, tour.district)
+                            : l10n.vtTourDescNoDistrict(tour.colonyName.isNotEmpty ? tour.colonyName : tour.title))
+                        : (tour.district.isNotEmpty
+                            ? l10n.vtExploreDesc(tour.colonyName.isNotEmpty ? tour.colonyName : tour.title, tour.district)
+                            : l10n.vtExploreDescNoDistrict(tour.colonyName.isNotEmpty ? tour.colonyName : tour.title)),
                     style: TextStyle(
                       fontSize: 13,
                       color: Colors.white.withValues(alpha: 0.7),
@@ -579,7 +600,7 @@ class _TourPreviewSheet extends StatelessWidget {
                   const SizedBox(height: 12),
                   if (tour.totalPlots > 0)
                     Text(
-                      '${tour.totalPlots} plots available',
+                      l10n.vtPlotsAvailable(tour.totalPlots),
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.white.withValues(alpha: 0.5),
@@ -599,14 +620,14 @@ class _TourPreviewSheet extends StatelessWidget {
                           }
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Could not open the tour link. Please try again.'),
+                              SnackBar(
+                                content: Text(l10n.vtCouldNotOpen),
                               ),
                             );
                           }
                         },
                         icon: const Icon(Icons.play_arrow_rounded),
-                        label: const Text('Open Virtual Tour'),
+                        label: Text(l10n.vtOpenVirtualTour),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.accentColor,
                           foregroundColor: Colors.black,
@@ -632,9 +653,7 @@ class _TourPreviewSheet extends StatelessWidget {
                         context.push('/book-site-visit');
                       },
                       icon: const Icon(Icons.directions_car_rounded),
-                      label: Text(tour.hasTour
-                          ? 'Or Book a Free Site Visit'
-                          : 'Book a Free Site Visit'),
+                      label: Text(tour.hasTour ? l10n.vtOrBookVisit : l10n.vtBookVisit),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.accentColor,
                         foregroundColor: Colors.black,
