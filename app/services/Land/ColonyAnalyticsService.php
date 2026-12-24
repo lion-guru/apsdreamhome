@@ -31,7 +31,10 @@ class ColonyAnalyticsService
     public function getColonyAnalytics(int $colonyId): array
     {
         try {
-            $colony = $this->db->fetchOne("SELECT * FROM colonies WHERE id = ?", [$colonyId]);
+            $colony = $this->db->fetchOne(
+                "SELECT * FROM colonies WHERE id = ?" . $this->tenantWhere(),
+                $this->tenantParams([$colonyId])
+            );
             if (!$colony) {
                 return ['success' => false, 'error' => 'Colony not found'];
             }
@@ -50,8 +53,8 @@ class ColonyAnalyticsService
                     AVG(price_per_sqft) as avg_price_sqft,
                     MIN(total_price) as min_price,
                     MAX(total_price) as max_price
-                FROM plots WHERE colony_id = ?
-            ", [$colonyId]) ?: [];
+                FROM plots WHERE colony_id = ?" . $this->tenantWhere() . "
+            ", $this->tenantParams([$colonyId])) ?: [];
 
             // Development costs breakdown
             $devCosts = $this->db->fetchAll("
@@ -64,10 +67,10 @@ class ColonyAnalyticsService
                     SUM(paid_amount) as paid,
                     SUM(balance_amount) as balance
                 FROM colony_development_costs
-                WHERE colony_id = ?
+                WHERE colony_id = ?" . $this->tenantWhere() . "
                 GROUP BY cost_type
                 ORDER BY gross_amount DESC
-            ", [$colonyId]) ?: [];
+            ", $this->tenantParams([$colonyId])) ?: [];
 
             $devTotal = $this->db->fetchOne("
                 SELECT
@@ -76,16 +79,16 @@ class ColonyAnalyticsService
                     SUM(tds_amount) as tds,
                     SUM(paid_amount) as paid,
                     SUM(balance_amount) as balance
-                FROM colony_development_costs WHERE colony_id = ?
-            ", [$colonyId]) ?: [];
+                FROM colony_development_costs WHERE colony_id = ?" . $this->tenantWhere() . "
+            ", $this->tenantParams([$colonyId])) ?: [];
 
             // Land cost: Ground-truth from linked land_deals, fallback to estimated_land_cost
             $landDeal = $this->db->fetchOne("
                 SELECT 
                     COALESCE(SUM(total_consideration), 0) as total_consideration,
                     COALESCE(SUM(advance_paid), 0) as total_advance
-                FROM land_deals WHERE colony_id = ?
-            ", [$colonyId]);
+                FROM land_deals WHERE colony_id = ?" . $this->tenantWhere() . "
+            ", $this->tenantParams([$colonyId]));
 
             $contractedLandCost = floatval($landDeal['total_consideration'] ?? 0);
             $landCost = $contractedLandCost > 0 ? $contractedLandCost : floatval($colony['estimated_land_cost'] ?? 0);
@@ -95,20 +98,24 @@ class ColonyAnalyticsService
                 SELECT COALESCE(SUM(p.amount), 0) as total_paid
                 FROM land_deal_payments p
                 JOIN land_deals d ON d.id = p.land_deal_id
-                WHERE d.colony_id = ? AND p.status = 'cleared'
-            ", [$colonyId]);
+                WHERE d.colony_id = ? AND p.status = 'cleared'" . $this->tenantWhereForAlias('d') . $this->tenantWhereForAlias('p') . "
+            ", $this->tenantId() > 1
+                ? [$colonyId, $this->tenantId(), $this->tenantId()]
+                : [$colonyId]);
             $actualLandPaid = floatval($landPaid['total_paid'] ?? 0);
 
             // Actual Cash Inflow from plot bookings & down payments
             $cashInflow = $this->db->fetchOne("
                 SELECT COALESCE(SUM(amount), 0) as total_collected
                 FROM payments
-                WHERE status = 'completed'
+                WHERE status = 'completed'" . $this->tenantWhere() . "
                   AND (
-                    plot_booking_id IN (SELECT id FROM plot_bookings WHERE colony_id = ?)
-                    OR (property_type = 'plot' AND property_id IN (SELECT id FROM plots WHERE colony_id = ?))
+                    plot_booking_id IN (SELECT id FROM plot_bookings WHERE colony_id = ?" . $this->tenantWhere() . ")
+                    OR (property_type = 'plot' AND property_id IN (SELECT id FROM plots WHERE colony_id = ?" . $this->tenantWhere() . "))
                   )
-            ", [$colonyId, $colonyId]);
+            ", $this->tenantId() > 1
+                ? [$this->tenantId(), $colonyId, $this->tenantId(), $colonyId, $this->tenantId()]
+                : [$colonyId, $colonyId]);
             $actualCashCollected = floatval($cashInflow['total_collected'] ?? 0);
 
             // Commissions incurred on colony plots / bookings
@@ -117,15 +124,19 @@ class ColonyAnalyticsService
                     COALESCE(SUM(amount), 0) as total_commissions,
                     COALESCE(SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END), 0) as paid_commissions
                 FROM commissions
-                WHERE associate_id IN (SELECT associate_id FROM plot_bookings WHERE colony_id = ? AND associate_id IS NOT NULL)
-            ", [$colonyId]);
+                WHERE associate_id IN (
+                    SELECT associate_id FROM plot_bookings WHERE colony_id = ?" . $this->tenantWhere() . " AND associate_id IS NOT NULL
+                )" . $this->tenantWhere() . "
+            ", $this->tenantId() > 1
+                ? [$colonyId, $this->tenantId(), $this->tenantId()]
+                : [$colonyId]);
             $totalCommissions = floatval($commData['total_commissions'] ?? 0);
 
             // Unsold Plot Inventory Value
             $unsoldStock = $this->db->fetchOne("
                 SELECT COALESCE(SUM(total_price), 0) as unsold_val, COUNT(*) as unsold_count
-                FROM plots WHERE colony_id = ? AND status = 'available'
-            ", [$colonyId]);
+                FROM plots WHERE colony_id = ? AND status = 'available'" . $this->tenantWhere() . "
+            ", $this->tenantParams([$colonyId]));
             $unsoldInventoryValue = floatval($unsoldStock['unsold_val'] ?? 0);
 
             // Future EMI Receivables
@@ -134,8 +145,10 @@ class ColonyAnalyticsService
                 FROM booking_emi_installments i
                 JOIN booking_emi_agreements a ON a.id = i.agreement_id
                 JOIN plot_bookings pb ON pb.id = a.booking_id
-                WHERE pb.colony_id = ? AND i.status = 'pending'
-            ", [$colonyId]);
+                WHERE pb.colony_id = ? AND i.status = 'pending'" . $this->tenantWhereForAlias('i') . $this->tenantWhereForAlias('a') . $this->tenantWhereForAlias('pb') . "
+            ", $this->tenantId() > 1
+                ? [$colonyId, $this->tenantId(), $this->tenantId(), $this->tenantId()]
+                : [$colonyId]);
             $pendingReceivables = floatval($emiPending['pending_receivables'] ?? 0);
 
             // Revenue calculations
@@ -153,9 +166,9 @@ class ColonyAnalyticsService
                     SUM(area_sqft) as area,
                     SUM(total_price) as value,
                     AVG(price_per_sqft) as avg_price
-                FROM plots WHERE colony_id = ?
+                FROM plots WHERE colony_id = ?" . $this->tenantWhere() . "
                 GROUP BY plot_type
-            ", [$colonyId]) ?: [];
+            ", $this->tenantParams([$colonyId])) ?: [];
 
             // Block breakdown
             $blockBreakdown = $this->db->fetchAll("
@@ -166,18 +179,18 @@ class ColonyAnalyticsService
                     SUM(CASE WHEN status = 'sold' THEN 1 ELSE 0 END) as sold,
                     SUM(total_price) as value,
                     AVG(price_per_sqft) as avg_price
-                FROM plots WHERE colony_id = ?
+                FROM plots WHERE colony_id = ?" . $this->tenantWhere() . "
                 GROUP BY block
                 ORDER BY block
-            ", [$colonyId]) ?: [];
+            ", $this->tenantParams([$colonyId])) ?: [];
 
             // Sales velocity (bookings in last 30 days)
             $salesVelocity = $this->db->fetchOne("
                 SELECT COUNT(*) as booked_30d
                 FROM plots
                 WHERE colony_id = ? AND status IN ('booked', 'sold')
-                AND booking_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
-            ", [$colonyId]) ?: ['booked_30d' => 0];
+                AND booking_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)" . $this->tenantWhere() . "
+            ", $this->tenantParams([$colonyId])) ?: ['booked_30d' => 0];
 
             // RERA milestones progress
             $milestoneProgress = $this->db->fetchOne("
@@ -187,8 +200,10 @@ class ColonyAnalyticsService
                     COALESCE(SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END), 0) as `active`,
                     COALESCE(SUM(CASE WHEN status = 'delayed' THEN 1 ELSE 0 END), 0) as delayed_count
                 FROM rera_milestones
-                WHERE project_id = (SELECT rera_project_id FROM colonies WHERE id = ?)
-            ", [$colonyId]) ?: ['total' => 0, 'done' => 0, 'active' => 0, 'delayed' => 0];
+                WHERE project_id = (SELECT rera_project_id FROM colonies WHERE id = ?" . $this->tenantWhere() . ")" . $this->tenantWhere() . "
+            ", $this->tenantId() > 1
+                ? [$colonyId, $this->tenantId(), $this->tenantId()]
+                : [$colonyId]) ?: ['total' => 0, 'done' => 0, 'active' => 0, 'delayed' => 0];
 
             // Colony ROI projection
             $roiProjection = $this->calculateROIProjection($colonyId, $landCost, $totalDevCost, $totalRevenue);
@@ -235,6 +250,11 @@ class ColonyAnalyticsService
     public function getCrossColonyComparison(): array
     {
         try {
+            $tenant = $this->tenantId();
+            $tenantSql = $tenant > 1 ? " AND tenant_id = ?" : "";
+            $tenantSqlC = $tenant > 1 ? " AND c.tenant_id = ?" : "";
+            $params = $tenant > 1 ? [$tenant, $tenant, $tenant, $tenant, $tenant, $tenant] : [];
+
             $colonies = $this->db->fetchAll("
                 SELECT
                     c.id,
@@ -245,15 +265,15 @@ class ColonyAnalyticsService
                     c.starting_price,
                     c.total_plots,
                     c.available_plots,
-                    (SELECT COUNT(*) FROM plots WHERE colony_id = c.id AND status = 'sold') as sold_plots,
-                    (SELECT SUM(total_price) FROM plots WHERE colony_id = c.id) as total_revenue,
-                    (SELECT SUM(amount) FROM colony_development_costs WHERE colony_id = c.id) as dev_cost,
-                    (SELECT COUNT(*) FROM plots WHERE colony_id = c.id) as plot_count,
-                    (SELECT COUNT(*) FROM plots WHERE colony_id = c.id AND total_price > 0) as priced_count
+                    (SELECT COUNT(*) FROM plots WHERE colony_id = c.id AND status = 'sold'{$tenantSql}) as sold_plots,
+                    (SELECT SUM(total_price) FROM plots WHERE colony_id = c.id{$tenantSql}) as total_revenue,
+                    (SELECT SUM(amount) FROM colony_development_costs WHERE colony_id = c.id{$tenantSql}) as dev_cost,
+                    (SELECT COUNT(*) FROM plots WHERE colony_id = c.id{$tenantSql}) as plot_count,
+                    (SELECT COUNT(*) FROM plots WHERE colony_id = c.id AND total_price > 0{$tenantSql}) as priced_count
                 FROM colonies c
-                WHERE c.is_active = 1
+                WHERE c.is_active = 1{$tenantSqlC}
                 ORDER BY c.name
-            ") ?: [];
+            ", $params) ?: [];
 
             // Summary totals
             $totalRevenue = 0;
@@ -318,13 +338,13 @@ class ColonyAnalyticsService
 
             // Revenue realization
             $pricedPlots = $this->db->fetchOne(
-                "SELECT COUNT(*) as total, SUM(total_price) as value FROM plots WHERE colony_id = ? AND total_price > 0",
-                [$colonyId]
+                "SELECT COUNT(*) as total, SUM(total_price) as value FROM plots WHERE colony_id = ? AND total_price > 0" . $this->tenantWhere(),
+                $this->tenantParams([$colonyId])
             ) ?: ['total' => 0, 'value' => 0];
 
             $totalPlotCount = $this->db->fetchOne(
-                "SELECT COUNT(*) as c FROM plots WHERE colony_id = ?",
-                [$colonyId]
+                "SELECT COUNT(*) as c FROM plots WHERE colony_id = ?" . $this->tenantWhere(),
+                $this->tenantParams([$colonyId])
             ) ?: ['c' => 0];
 
             $potentialRevenue = floatval($pricedPlots['value'] ?? 0);
