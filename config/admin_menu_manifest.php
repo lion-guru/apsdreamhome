@@ -1,7 +1,7 @@
 <?php
 /**
  * Admin menu manifest — future-proof static snapshot of admin_menu_items.
- * Generated: 2026-11-14 18:52:04 | items: 396
+ * Generated: 2026-12-24 21:55:30 | items: 467
  *
  * Used for: (1) sidebar fallback when DB menu is unreachable/empty,
  * (2) self-heal re-seeding of missing menu rows + role permissions.
@@ -137,13 +137,6 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/properties' => 
@@ -261,231 +254,6 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/plots' => 
-  array (
-    'name' => 'Plots Inventory',
-    'icon' => 'fas fa-th-large',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 1,
-    'perm' => 'plots.view',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'sales_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'construction_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'project_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'sales_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'operations_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'sales_team_lead' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'senior_associate' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'associate_team_lead' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'senior_agent' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/land-inventory/acquisitions' => 
-  array (
-    'name' => 'Land Acquisitions',
-    'icon' => 'fas fa-handshake',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 1,
-    'perm' => 'land.acquisitions.view',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'construction_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'project_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/colonies' => 
-  array (
-    'name' => 'Colony Management',
-    'icon' => 'fas fa-building',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 1,
-    'perm' => 'colonies.view',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'construction_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'project_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'operations_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/mlm' => 
@@ -523,13 +291,6 @@ return array (
       array (
         'view' => 1,
         'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
         'edit' => 1,
         'delete' => 0,
       ),
@@ -622,13 +383,6 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'director' => 
       array (
         'view' => 1,
@@ -717,13 +471,6 @@ return array (
         'delete' => 0,
       ),
       'marketing_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -961,13 +708,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
       ),
     ),
   ),
@@ -1261,13 +1001,6 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'director' => 
       array (
         'view' => 1,
@@ -1363,13 +1096,6 @@ return array (
         'delete' => 0,
       ),
       'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -1638,13 +1364,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'director' => 
       array (
         'view' => 1,
@@ -1822,60 +1541,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
-      ),
-    ),
-  ),
-  '/admin/locations/states' => 
-  array (
-    'name' => 'States Management',
-    'icon' => 'fas fa-map-marked-alt',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 1,
-    'perm' => 'locations.states',
-    'roles' => 
-    array (
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'manager' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'construction_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'project_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
       ),
     ),
   ),
@@ -2217,6 +1882,109 @@ return array (
       ),
     ),
   ),
+  '/admin/agent-dashboard' => 
+  array (
+    'name' => 'Agent Dashboard',
+    'icon' => 'fa-user-tie',
+    'section' => 'main',
+    'parent_url' => '/admin/dashboard',
+    'order' => 1,
+    'perm' => 'dashboard.agent',
+    'roles' => 
+    array (
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecaller' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cmo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'chro' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/dashboard/agent' => 
   array (
     'name' => 'Agent Dashboard',
@@ -2428,220 +2196,16 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
-  '/admin/colony-pipeline' => 
+  '/admin/user-properties' => 
   array (
-    'name' => 'Colony Pipeline',
-    'icon' => 'fas fa-project-diagram',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 2,
-    'perm' => 'property.view',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'associate' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'agent' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'construction_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'project_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/plots/categories' => 
-  array (
-    'name' => 'Plot Categories',
-    'icon' => 'fas fa-tags',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 2,
-    'perm' => 'plots.view',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'sales_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'construction_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'project_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'senior_agent' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/land/records' => 
-  array (
-    'name' => 'Land Records',
-    'icon' => 'fas fa-file-contract',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 2,
-    'perm' => 'land.records.view',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'construction_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'project_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/resell-properties' => 
-  array (
-    'name' => 'Resell Properties',
-    'icon' => 'fas fa-exchange-alt',
+    'name' => 'User & Resale Properties',
+    'icon' => 'fas fa-user-check',
     'section' => 'properties',
     'parent_url' => NULL,
     'order' => 2,
-    'perm' => 'resell.view',
+    'perm' => 'user.properties.view',
     'roles' => 
     array (
       'admin' => 
@@ -2679,13 +2243,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'sales_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'property_manager' => 
       array (
         'view' => 1,
@@ -2693,18 +2250,11 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'senior_agent' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
+      'data_entry_operator' => 
       array (
         'view' => 1,
         'create' => 1,
-        'edit' => 1,
+        'edit' => 0,
         'delete' => 0,
       ),
     ),
@@ -2758,13 +2308,6 @@ return array (
       array (
         'view' => 1,
         'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
         'edit' => 1,
         'delete' => 0,
       ),
@@ -2841,13 +2384,6 @@ return array (
         'view' => 1,
         'create' => 1,
         'edit' => 0,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
         'delete' => 0,
       ),
     ),
@@ -2992,13 +2528,6 @@ return array (
         'delete' => 0,
       ),
       'marketing_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -3424,13 +2953,6 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/audit-log' => 
@@ -3519,13 +3041,6 @@ return array (
         'delete' => 0,
       ),
       'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -3794,13 +3309,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'director' => 
       array (
         'view' => 1,
@@ -3854,39 +3362,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
-      ),
-    ),
-  ),
-  '/admin/locations/districts' => 
-  array (
-    'name' => 'Districts Board',
-    'icon' => 'fas fa-map-marked-alt',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 2,
-    'perm' => 'locations.districts',
-    'roles' => 
-    array (
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'manager' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
       ),
     ),
   ),
@@ -4188,6 +3663,109 @@ return array (
       ),
     ),
   ),
+  '/admin/builder-dashboard' => 
+  array (
+    'name' => 'Builder Dashboard',
+    'icon' => 'fa-hard-hat',
+    'section' => 'main',
+    'parent_url' => '/admin/dashboard',
+    'order' => 2,
+    'perm' => 'dashboard.builder',
+    'roles' => 
+    array (
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecaller' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cmo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'chro' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/dashboard/builder' => 
   array (
     'name' => 'Builder Dashboard',
@@ -4357,264 +3935,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/colony-feasibility' => 
-  array (
-    'name' => 'Colony Feasibility',
-    'icon' => 'fas fa-chart-line',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 3,
-    'perm' => 'property.view',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'associate' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'agent' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'construction_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'project_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/land-inventory/leads' => 
-  array (
-    'name' => 'Land Leads',
-    'icon' => 'fas fa-user-plus',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 3,
-    'perm' => 'land.leads.view',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'construction_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'project_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/user-properties' => 
-  array (
-    'name' => 'User Properties',
-    'icon' => 'fas fa-user-check',
-    'section' => 'properties',
-    'parent_url' => NULL,
-    'order' => 3,
-    'perm' => 'user.properties.view',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'sales_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'construction_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'project_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'data_entry_operator' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/bulk/property-import' => 
-  array (
-    'name' => 'Bulk Property Import',
-    'icon' => 'fas fa-file-import',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 3,
-    'perm' => 'property.import',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'construction_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'project_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/mlm/associates' => 
@@ -4666,13 +3986,6 @@ return array (
       array (
         'view' => 1,
         'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
         'edit' => 1,
         'delete' => 0,
       ),
@@ -4756,13 +4069,6 @@ return array (
         'view' => 1,
         'create' => 1,
         'edit' => 0,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
         'delete' => 0,
       ),
       'director' => 
@@ -5252,13 +4558,6 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'director' => 
       array (
         'view' => 1,
@@ -5354,13 +4653,6 @@ return array (
         'delete' => 0,
       ),
       'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -5925,67 +5217,6 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/land-inventory/brokers' => 
-  array (
-    'name' => 'Land Brokers',
-    'icon' => 'fas fa-user-tie',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 4,
-    'perm' => 'land.brokers.view',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'construction_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'project_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/commission' => 
@@ -6079,13 +5310,6 @@ return array (
       array (
         'view' => 1,
         'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
         'edit' => 1,
         'delete' => 0,
       ),
@@ -6183,13 +5407,6 @@ return array (
         'view' => 1,
         'create' => 1,
         'edit' => 0,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
         'delete' => 0,
       ),
       'director' => 
@@ -6639,13 +5856,6 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'director' => 
       array (
         'view' => 1,
@@ -6741,13 +5951,6 @@ return array (
         'delete' => 0,
       ),
       'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -7079,32 +6282,6 @@ return array (
       ),
     ),
   ),
-  '/admin/legal-colony-pipeline' => 
-  array (
-    'name' => 'Legal Colony Pipeline',
-    'icon' => 'fas fa-balance-scale',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 4,
-    'perm' => 'admin',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-    ),
-  ),
   '/admin/listing-settings/inquiries' => 
   array (
     'name' => 'Property Inquiries',
@@ -7128,39 +6305,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
-      ),
-    ),
-  ),
-  '/admin/tools/landmarks' => 
-  array (
-    'name' => 'Landmarks & Distances',
-    'icon' => 'fas fa-map-marked-alt',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 4,
-    'perm' => 'tools.landmarks',
-    'roles' => 
-    array (
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'manager' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
       ),
     ),
   ),
@@ -7436,6 +6580,67 @@ return array (
       ),
     ),
   ),
+  '/admin/developers' => 
+  array (
+    'name' => 'Developers',
+    'icon' => 'fas fa-building',
+    'section' => 'projects',
+    'parent_url' => NULL,
+    'order' => 4,
+    'perm' => 'projects.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/site-visits' => 
   array (
     'name' => 'Site Visits',
@@ -7495,13 +6700,6 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/property-alerts' => 
@@ -7550,13 +6748,6 @@ return array (
         'delete' => 0,
       ),
       'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -7614,13 +6805,6 @@ return array (
       array (
         'view' => 1,
         'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
         'edit' => 1,
         'delete' => 0,
       ),
@@ -7700,13 +6884,6 @@ return array (
         'delete' => 0,
       ),
       'chartered_accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -7811,13 +6988,6 @@ return array (
       array (
         'view' => 1,
         'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
         'edit' => 1,
         'delete' => 0,
       ),
@@ -8003,13 +7173,6 @@ return array (
         'delete' => 0,
       ),
       'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -8236,123 +7399,6 @@ return array (
       ),
     ),
   ),
-  '/admin/legal-colony-pipeline/health' => 
-  array (
-    'name' => 'Colony Health',
-    'icon' => 'fas fa-heartbeat',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 5,
-    'perm' => NULL,
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'employee' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'associate' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'agent' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'ceo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'cfo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'coo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'cto' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'director' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'manager' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'customer' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'telecaller' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'cmo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'chro' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-    ),
-  ),
   '/admin/advanced-analytics' => 
   array (
     'name' => 'Advanced Analytics',
@@ -8472,32 +7518,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
-      ),
-    ),
-  ),
-  '/admin/land-plot-link' => 
-  array (
-    'name' => 'Plot-Gata-Kisan Link',
-    'icon' => 'fas fa-link',
-    'section' => 'colonies',
-    'parent_url' => '/admin/farmer-acquisitions',
-    'order' => 5,
-    'perm' => 'land.acquisitions',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
       ),
     ),
   ),
@@ -8799,7 +7819,7 @@ return array (
     'name' => 'CM Dashboard',
     'icon' => 'fa-user',
     'section' => 'main',
-    'parent_url' => NULL,
+    'parent_url' => '/admin/dashboard',
     'order' => 5,
     'perm' => 'dashboard.cm',
     'roles' => 
@@ -8897,6 +7917,67 @@ return array (
       ),
     ),
   ),
+  '/admin/builder-onboarding' => 
+  array (
+    'name' => 'Builder Onboarding',
+    'icon' => 'fas fa-hard-hat',
+    'section' => 'projects',
+    'parent_url' => NULL,
+    'order' => 5,
+    'perm' => 'projects.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/inquiries' => 
   array (
     'name' => 'Enquiries',
@@ -8984,13 +8065,6 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/mlm/clawbacks' => 
@@ -9046,13 +8120,6 @@ return array (
         'delete' => 0,
       ),
       'cfo' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -9142,13 +8209,6 @@ return array (
         'delete' => 0,
       ),
       'chartered_accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -9256,13 +8316,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/legal-pages' => 
@@ -9297,32 +8350,6 @@ return array (
         'delete' => 0,
       ),
       'marketing_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/legal-approval' => 
-  array (
-    'name' => 'Legal Approval',
-    'icon' => 'fas fa-gavel',
-    'section' => 'cms',
-    'parent_url' => NULL,
-    'order' => 10,
-    'perm' => 'pages.manage',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'super_admin' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -9410,13 +8437,6 @@ return array (
         'delete' => 0,
       ),
       'property_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -9647,123 +8667,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
-      ),
-    ),
-  ),
-  '/admin/legal-colony-pipeline/analytics-all' => 
-  array (
-    'name' => 'Colony Analytics',
-    'icon' => 'fas fa-chart-pie',
-    'section' => 'colonies',
-    'parent_url' => '/admin/legal-colony-pipeline',
-    'order' => 6,
-    'perm' => NULL,
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'employee' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'associate' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'agent' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'ceo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'cfo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'coo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'cto' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'director' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'manager' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'customer' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'telecaller' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'cmo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'chro' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
       ),
     ),
   ),
@@ -10051,7 +8954,7 @@ return array (
     'name' => 'COO Dashboard',
     'icon' => 'fa-cogs',
     'section' => 'main',
-    'parent_url' => NULL,
+    'parent_url' => '/admin/dashboard',
     'order' => 6,
     'perm' => 'dashboard.coo',
     'roles' => 
@@ -10149,6 +9052,105 @@ return array (
       ),
     ),
   ),
+  '/admin/bhulekh' => 
+  array (
+    'name' => 'Bhulekh Fetch Desk',
+    'icon' => 'fas fa-landmark',
+    'section' => 'colonies',
+    'parent_url' => '/admin/land-plot-link',
+    'order' => 6,
+    'perm' => 'land.acquisitions',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/builder-listings' => 
+  array (
+    'name' => 'Builder Listings',
+    'icon' => 'fas fa-building',
+    'section' => 'projects',
+    'parent_url' => NULL,
+    'order' => 6,
+    'perm' => 'projects.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/franchises' => 
+  array (
+    'name' => 'Franchises',
+    'icon' => 'fas fa-store',
+    'section' => 'projects',
+    'parent_url' => NULL,
+    'order' => 6,
+    'perm' => 'projects.view',
+    'roles' => 
+    array (
+    ),
+  ),
   '/admin/campaigns' => 
   array (
     'name' => 'Campaigns',
@@ -10201,13 +9203,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/mlm/associate-ranks' => 
@@ -10233,13 +9228,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
       ),
     ),
   ),
@@ -10330,13 +9318,6 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'director' => 
       array (
         'view' => 1,
@@ -10418,13 +9399,6 @@ return array (
         'delete' => 0,
       ),
       'marketing_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -10515,123 +9489,6 @@ return array (
       array (
         'view' => 1,
         'create' => 1,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/legal-colony-pipeline/milestones-list' => 
-  array (
-    'name' => 'RERA Milestone Tracker',
-    'icon' => 'fas fa-tasks',
-    'section' => 'colonies',
-    'parent_url' => '/admin/legal-colony-pipeline',
-    'order' => 7,
-    'perm' => NULL,
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'employee' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'associate' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'agent' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'ceo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'cfo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'coo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'cto' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'director' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'manager' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'customer' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'telecaller' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'cmo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'chro' => 
-      array (
-        'view' => 1,
-        'create' => 0,
         'edit' => 0,
         'delete' => 0,
       ),
@@ -10874,7 +9731,7 @@ return array (
     'name' => 'CTO Dashboard',
     'icon' => 'fa-laptop-code',
     'section' => 'main',
-    'parent_url' => NULL,
+    'parent_url' => '/admin/dashboard',
     'order' => 7,
     'perm' => 'dashboard.cto',
     'roles' => 
@@ -10972,6 +9829,98 @@ return array (
       ),
     ),
   ),
+  '/admin/media-bookings' => 
+  array (
+    'name' => 'Media Bookings',
+    'icon' => 'fas fa-camera',
+    'section' => 'services',
+    'parent_url' => NULL,
+    'order' => 7,
+    'perm' => 'services.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/franchise-applications' => 
+  array (
+    'name' => 'Franchise Applications',
+    'icon' => 'fas fa-file-signature',
+    'section' => 'projects',
+    'parent_url' => NULL,
+    'order' => 7,
+    'perm' => 'projects.view',
+    'roles' => 
+    array (
+    ),
+  ),
+  '/admin/whatsapp/hub' => 
+  array (
+    'name' => 'WhatsApp Catalog Hub',
+    'icon' => 'fab fa-whatsapp',
+    'section' => 'communication',
+    'parent_url' => NULL,
+    'order' => 7,
+    'perm' => 'communication.whatsapp',
+    'roles' => 
+    array (
+      'marketing_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'it_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+    ),
+  ),
   '/admin/support-tickets' => 
   array (
     'name' => 'Support Tickets',
@@ -11024,13 +9973,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/mlm/rank-benefits' => 
@@ -11056,13 +9998,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
       ),
     ),
   ),
@@ -11151,13 +10086,6 @@ return array (
         'view' => 1,
         'create' => 1,
         'edit' => 0,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
         'delete' => 0,
       ),
       'director' => 
@@ -11255,13 +10183,6 @@ return array (
         'delete' => 0,
       ),
       'marketing_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -11399,13 +10320,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/webhooks' => 
@@ -11492,6 +10406,380 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
+      ),
+    ),
+  ),
+  '/admin/erp' => 
+  array (
+    'name' => 'ERP Overview',
+    'icon' => 'fas fa-th-large',
+    'section' => 'dashboards',
+    'parent_url' => NULL,
+    'order' => 901,
+    'perm' => 'dashboard.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'telecaller' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cmo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chro' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'marketing_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'hr_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'department_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'hr_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'marketing_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'it_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'telecalling_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'sales_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'support_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_developer' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'legal_advisor' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'developer' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'content_writer' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'graphic_designer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'data_entry_operator' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'backoffice_staff' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecalling_executive' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'support_executive' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'employee' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/renovation' => 
+  array (
+    'name' => 'Renovation Enquiries',
+    'icon' => 'fas fa-tools',
+    'section' => 'services',
+    'parent_url' => NULL,
+    'order' => 8,
+    'perm' => 'services.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
       ),
     ),
   ),
@@ -11650,13 +10938,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/mlm/withdrawals' => 
@@ -11682,13 +10963,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
       ),
     ),
   ),
@@ -11745,13 +11019,6 @@ return array (
         'delete' => 0,
       ),
       'chartered_accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -11889,13 +11156,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/company/settings' => 
@@ -12027,13 +11287,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/ads' => 
@@ -12068,13 +11321,6 @@ return array (
         'delete' => 0,
       ),
       'marketing_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -12123,6 +11369,39 @@ return array (
       ),
     ),
   ),
+  '/admin/rental-enquiries' => 
+  array (
+    'name' => 'Rental Enquiries',
+    'icon' => 'fas fa-key',
+    'section' => 'services',
+    'parent_url' => NULL,
+    'order' => 9,
+    'perm' => 'services.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/referrals' => 
   array (
     'name' => 'Customer Referrals',
@@ -12161,7 +11440,54 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
+    ),
+  ),
+  '/admin/colonies' => 
+  array (
+    'name' => 'Colony Management',
+    'icon' => 'fas fa-building',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 10,
+    'perm' => 'colonies.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'operations_manager' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -12215,13 +11541,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/mlm/rewards' => 
@@ -12247,13 +11566,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
       ),
     ),
   ),
@@ -12310,13 +11622,6 @@ return array (
         'delete' => 0,
       ),
       'chartered_accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -12605,13 +11910,6 @@ return array (
         'delete' => 0,
       ),
       'marketing_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -12908,32 +12206,6 @@ return array (
       ),
     ),
   ),
-  '/admin/plots/development' => 
-  array (
-    'name' => 'Plot Development',
-    'icon' => 'fa-hard-hat',
-    'section' => 'colonies',
-    'parent_url' => '/admin/plots',
-    'order' => 10,
-    'perm' => 'plots.development',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-    ),
-  ),
   '/admin/commercial-leases' => 
   array (
     'name' => 'Commercial Leases',
@@ -13005,7 +12277,7 @@ return array (
     'name' => 'HR Dashboard',
     'icon' => 'fa-users-cog',
     'section' => 'main',
-    'parent_url' => NULL,
+    'parent_url' => '/admin/dashboard',
     'order' => 10,
     'perm' => 'dashboard.hr',
     'roles' => 
@@ -13103,6 +12375,65 @@ return array (
       ),
     ),
   ),
+  '/admin/cp-partners' => 
+  array (
+    'name' => 'Channel Partners (Portal)',
+    'icon' => 'fas fa-handshake',
+    'section' => 'services',
+    'parent_url' => NULL,
+    'order' => 10,
+    'perm' => 'services.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/legal-approval' => 
+  array (
+    'name' => 'Legal Approval',
+    'icon' => 'fas fa-gavel',
+    'section' => 'cms',
+    'parent_url' => NULL,
+    'order' => 10,
+    'perm' => 'pages.manage',
+    'roles' => 
+    array (
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/bookings' => 
   array (
     'name' => 'Bookings Manager',
@@ -13148,13 +12479,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/commission-plans' => 
@@ -13180,13 +12504,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
       ),
     ),
   ),
@@ -13490,32 +12807,6 @@ return array (
       ),
     ),
   ),
-  '/admin/plots/pricing-rules' => 
-  array (
-    'name' => 'PLC Pricing Rules',
-    'icon' => 'fas fa-tags',
-    'section' => 'colonies',
-    'parent_url' => '/admin/plots',
-    'order' => 11,
-    'perm' => 'plots.development',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-    ),
-  ),
   '/admin/township-lighting' => 
   array (
     'name' => 'Street Lighting & Poles',
@@ -13553,6 +12844,133 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
+      ),
+    ),
+  ),
+  '/admin/promotional-offers' => 
+  array (
+    'name' => 'Promotional Offers',
+    'icon' => 'fas fa-tags',
+    'section' => 'marketing',
+    'parent_url' => NULL,
+    'order' => 11,
+    'perm' => 'marketing.promotions',
+    'roles' => 
+    array (
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'marketing_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+    ),
+  ),
+  '/admin/campaign-optimizer' => 
+  array (
+    'name' => 'Campaign Optimizer',
+    'icon' => 'fas fa-chart-line',
+    'section' => 'marketing',
+    'parent_url' => NULL,
+    'order' => 11,
+    'perm' => 'marketing.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'marketing_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'marketing_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/legal-enquiries' => 
+  array (
+    'name' => 'Legal Enquiries',
+    'icon' => 'fas fa-scale-balanced',
+    'section' => 'services',
+    'parent_url' => NULL,
+    'order' => 11,
+    'perm' => 'services.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
       ),
     ),
   ),
@@ -13659,14 +13077,14 @@ return array (
       ),
     ),
   ),
-  '/admin/promotional-offers' => 
+  '/admin/emi' => 
   array (
-    'name' => 'Promotional Offers',
-    'icon' => 'fas fa-tags',
-    'section' => 'marketing',
+    'name' => 'EMI Plans',
+    'icon' => 'fas fa-file-invoice-dollar',
+    'section' => 'finance',
     'parent_url' => NULL,
     'order' => 11,
-    'perm' => 'marketing.promotions',
+    'perm' => NULL,
     'roles' => 
     array (
       'super_admin' => 
@@ -13683,19 +13101,75 @@ return array (
         'edit' => 1,
         'delete' => 1,
       ),
-      'sales_director' => 
+      'cfo' => 
       array (
         'view' => 1,
         'create' => 1,
         'edit' => 1,
-        'delete' => 1,
+        'delete' => 0,
       ),
-      'marketing_director' => 
+      'finance_director' => 
       array (
         'view' => 1,
         'create' => 1,
         'edit' => 1,
-        'delete' => 1,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
       ),
     ),
   ),
@@ -13744,13 +13218,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/mlm-settings/rules' => 
@@ -13776,13 +13243,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
       ),
     ),
   ),
@@ -13832,13 +13292,6 @@ return array (
         'delete' => 0,
       ),
       'chartered_accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -14164,32 +13617,6 @@ return array (
       ),
     ),
   ),
-  '/admin/dynamic-pricing' => 
-  array (
-    'name' => 'Dynamic Pricing AI',
-    'icon' => 'fas fa-chart-line',
-    'section' => 'colonies',
-    'parent_url' => '/admin/plots',
-    'order' => 12,
-    'perm' => 'plots.development',
-    'roles' => 
-    array (
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-    ),
-  ),
   '/admin/recurring' => 
   array (
     'name' => 'Recurring Transactions',
@@ -14278,6 +13705,310 @@ return array (
         'delete' => 0,
       ),
       'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/moving-requests' => 
+  array (
+    'name' => 'Moving Requests',
+    'icon' => 'fas fa-truck',
+    'section' => 'services',
+    'parent_url' => NULL,
+    'order' => 12,
+    'perm' => 'services.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/analytics-v2' => 
+  array (
+    'name' => 'Analytics',
+    'icon' => 'fas fa-chart-pie',
+    'section' => 'reports',
+    'parent_url' => NULL,
+    'order' => 12,
+    'perm' => 'analytics.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cmo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'marketing_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'hr_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'department_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'hr_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'marketing_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'it_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'telecalling_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'sales_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'support_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_developer' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'legal_advisor' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'developer' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'content_writer' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'graphic_designer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'backoffice_staff' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'support_executive' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_agent' => 
       array (
         'view' => 1,
         'create' => 0,
@@ -14387,6 +14118,27 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
+      'marketing_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'content_writer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'graphic_designer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
     ),
   ),
   '/admin/registry' => 
@@ -14434,13 +14186,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/associate-extensions' => 
@@ -14466,13 +14211,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
       ),
     ),
   ),
@@ -14522,13 +14260,6 @@ return array (
         'delete' => 0,
       ),
       'chartered_accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -14842,6 +14573,303 @@ return array (
       ),
     ),
   ),
+  '/admin/visits' => 
+  array (
+    'name' => 'Visits',
+    'icon' => 'fa-calendar',
+    'section' => 'main',
+    'parent_url' => NULL,
+    'order' => 13,
+    'perm' => 'visits.view',
+    'roles' => 
+    array (
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+    ),
+  ),
+  '/admin/marketing-roi' => 
+  array (
+    'name' => 'Marketing ROI',
+    'icon' => 'fas fa-coins',
+    'section' => 'reports',
+    'parent_url' => NULL,
+    'order' => 13,
+    'perm' => 'analytics.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cmo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'marketing_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'hr_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'department_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'hr_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'marketing_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'it_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'telecalling_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'sales_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'support_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_developer' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'legal_advisor' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'developer' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'content_writer' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'graphic_designer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'backoffice_staff' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'support_executive' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/dashboard/operations' => 
   array (
     'name' => 'Operations Dashboard',
@@ -14943,31 +14971,33 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-    ),
-  ),
-  '/admin/visits' => 
-  array (
-    'name' => 'Visits',
-    'icon' => 'fa-calendar',
-    'section' => 'main',
-    'parent_url' => NULL,
-    'order' => 13,
-    'perm' => 'visits.view',
-    'roles' => 
-    array (
-      'super_admin' => 
+      'operations_director' => 
       array (
         'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
       ),
-      'admin' => 
+      'operations_head' => 
       array (
         'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'support_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
       ),
     ),
   ),
@@ -15016,13 +15046,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/mlm-settings/evaluate' => 
@@ -15048,13 +15071,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
       ),
     ),
   ),
@@ -15104,13 +15120,6 @@ return array (
         'delete' => 0,
       ),
       'chartered_accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -15417,6 +15426,137 @@ return array (
       ),
     ),
   ),
+  '/admin/social-media/content' => 
+  array (
+    'name' => 'Social Content Queue',
+    'icon' => 'fas fa-robot',
+    'section' => 'marketing',
+    'parent_url' => NULL,
+    'order' => 14,
+    'perm' => '',
+    'roles' => 
+    array (
+      'marketing_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'marketing_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'employee' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'customer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecaller' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cmo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'chro' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/efiling/calendar' => 
   array (
     'name' => 'Filing Calendar',
@@ -15463,13 +15603,6 @@ return array (
         'delete' => 0,
       ),
       'chartered_accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -15563,13 +15696,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/sales/approvals' => 
@@ -15614,13 +15740,6 @@ return array (
       array (
         'view' => 1,
         'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
         'edit' => 1,
         'delete' => 0,
       ),
@@ -16022,6 +16141,39 @@ return array (
       ),
     ),
   ),
+  '/admin/insurance-claims' => 
+  array (
+    'name' => 'Insurance Claims',
+    'icon' => 'fas fa-file-contract',
+    'section' => 'services',
+    'parent_url' => NULL,
+    'order' => 15,
+    'perm' => 'services.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/dashboard/superadmin' => 
   array (
     'name' => 'Super Admin Dashboard',
@@ -16125,6 +16277,53 @@ return array (
       ),
     ),
   ),
+  '/admin/society/formation' => 
+  array (
+    'name' => 'Society Formation',
+    'icon' => 'fas fa-building',
+    'section' => 'township_ops',
+    'parent_url' => NULL,
+    'order' => 15,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'operations_head' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/plot-costs' => 
   array (
     'name' => 'Plot Costs',
@@ -16164,13 +16363,6 @@ return array (
         'delete' => 0,
       ),
       'chartered_accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -16332,6 +16524,39 @@ return array (
       ),
     ),
   ),
+  '/admin/smart-home-requests' => 
+  array (
+    'name' => 'Smart Home Requests',
+    'icon' => 'fas fa-microchip',
+    'section' => 'services',
+    'parent_url' => NULL,
+    'order' => 16,
+    'perm' => 'services.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/banking' => 
   array (
     'name' => 'Banking Transactions',
@@ -16406,13 +16631,6 @@ return array (
         'delete' => 0,
       ),
       'chartered_accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -16592,32 +16810,6 @@ return array (
       ),
     ),
   ),
-  '/admin/mlm-rewards/rewards' => 
-  array (
-    'name' => 'Rewards',
-    'icon' => 'fas fa-medal',
-    'section' => 'mlm',
-    'parent_url' => NULL,
-    'order' => 17,
-    'perm' => 'mlm_rewards_rewards',
-    'roles' => 
-    array (
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-    ),
-  ),
   '/admin/fnf/assets' => 
   array (
     'name' => 'Employee Assets',
@@ -16671,6 +16863,53 @@ return array (
         'delete' => 0,
       ),
       'hr_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/document-expiry' => 
+  array (
+    'name' => 'Document Expiry',
+    'icon' => 'fas fa-hourglass-half',
+    'section' => 'legal',
+    'parent_url' => NULL,
+    'order' => 17,
+    'perm' => 'legal.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'hr_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'legal_advisor' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -16753,13 +16992,6 @@ return array (
         'delete' => 0,
       ),
       'chartered_accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -16902,6 +17134,144 @@ return array (
       ),
     ),
   ),
+  '/admin/asset-assignments' => 
+  array (
+    'name' => 'Asset Assignments',
+    'icon' => 'fas fa-laptop',
+    'section' => 'hrm',
+    'parent_url' => NULL,
+    'order' => 18,
+    'perm' => '',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'employee' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'customer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecaller' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cmo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chro' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'hr_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'department_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'hr_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/finance/collections' => 
   array (
     'name' => 'Cash Collections',
@@ -16989,13 +17359,6 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'director' => 
       array (
         'view' => 1,
@@ -17035,32 +17398,6 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/mlm-rewards/withdrawals' => 
-  array (
-    'name' => 'Withdrawals',
-    'icon' => 'fas fa-money-bill-wave',
-    'section' => 'mlm',
-    'parent_url' => NULL,
-    'order' => 19,
-    'perm' => 'mlm_rewards_withdrawals',
-    'roles' => 
-    array (
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
       ),
     ),
   ),
@@ -17117,6 +17454,86 @@ return array (
         'delete' => 0,
       ),
       'hr_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/rental-listings' => 
+  array (
+    'name' => 'Rental Listings',
+    'icon' => 'fas fa-house-user',
+    'section' => 'services',
+    'parent_url' => NULL,
+    'order' => 19,
+    'perm' => 'services.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/land-inventory/acquisitions' => 
+  array (
+    'name' => 'Land Acquisitions',
+    'icon' => 'fas fa-handshake',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 20,
+    'perm' => 'land.acquisitions.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -17504,13 +17921,6 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/kyc' => 
@@ -17545,13 +17955,6 @@ return array (
         'delete' => 0,
       ),
       'sales_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -17690,13 +18093,6 @@ return array (
         'delete' => 0,
       ),
       'chartered_accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -17897,46 +18293,6 @@ return array (
       ),
     ),
   ),
-  '/admin/farmer-acquisitions' => 
-  array (
-    'name' => 'Land Acquisitions',
-    'icon' => 'fas fa-tractor',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 20,
-    'perm' => 'land.acquisitions',
-    'roles' => 
-    array (
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'construction_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-    ),
-  ),
   '/admin/associate-offers' => 
   array (
     'name' => 'Associate Festival Offers',
@@ -17974,6 +18330,39 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
+      ),
+    ),
+  ),
+  '/admin/code-review-schedule' => 
+  array (
+    'name' => 'Code Review Schedule',
+    'icon' => 'fas fa-code',
+    'section' => 'services',
+    'parent_url' => NULL,
+    'order' => 20,
+    'perm' => 'services.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
       ),
     ),
   ),
@@ -18160,6 +18549,93 @@ return array (
       ),
     ),
   ),
+  '/admin/executive-briefing' => 
+  array (
+    'name' => 'Executive Briefing',
+    'icon' => 'fas fa-briefcase',
+    'section' => 'services',
+    'parent_url' => NULL,
+    'order' => 21,
+    'perm' => 'services.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/sponsor-change-requests' => 
+  array (
+    'name' => 'Sponsor Change Requests',
+    'icon' => 'fas fa-exchange-alt',
+    'section' => 'mlm',
+    'parent_url' => NULL,
+    'order' => 21,
+    'perm' => 'mlm.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/employee/legal-dashboard' => 
   array (
     'name' => 'Legal Dashboard',
@@ -18284,6 +18760,39 @@ return array (
       ),
     ),
   ),
+  '/admin/voice-pipeline' => 
+  array (
+    'name' => 'Voice Pipeline',
+    'icon' => 'fas fa-microphone',
+    'section' => 'services',
+    'parent_url' => NULL,
+    'order' => 22,
+    'perm' => 'services.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/accounting' => 
   array (
     'name' => 'Accounting',
@@ -18341,6 +18850,39 @@ return array (
         'view' => 1,
         'create' => 0,
         'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/image-ai' => 
+  array (
+    'name' => 'Image AI Status',
+    'icon' => 'fas fa-image',
+    'section' => 'services',
+    'parent_url' => NULL,
+    'order' => 23,
+    'perm' => 'services.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
         'delete' => 0,
       ),
     ),
@@ -19502,6 +20044,81 @@ return array (
       ),
     ),
   ),
+  '/admin/hrm/check_in_monitor' => 
+  array (
+    'name' => 'GPS Check-In Monitor',
+    'icon' => 'fas fa-map-marker-alt',
+    'section' => 'hrm',
+    'parent_url' => NULL,
+    'order' => 29,
+    'perm' => 'hrm.view',
+    'roles' => 
+    array (
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'hr_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'hr_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/employee/attendance' => 
   array (
     'name' => 'Attendance',
@@ -19848,12 +20465,45 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
+    ),
+  ),
+  '/admin/farmer-acquisitions' => 
+  array (
+    'name' => 'Farmer Acquisitions',
+    'icon' => 'fas fa-tractor',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 30,
+    'perm' => 'land.acquisitions',
+    'roles' => 
+    array (
+      'super_admin' => 
       array (
         'view' => 1,
         'create' => 1,
         'edit' => 1,
-        'delete' => 0,
+        'delete' => 1,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
       ),
     ),
   ),
@@ -20126,6 +20776,81 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
+      ),
+    ),
+  ),
+  '/admin/hrm/work-zones' => 
+  array (
+    'name' => 'GPS Work Zones',
+    'icon' => 'fas fa-map-marked-alt',
+    'section' => 'hrm',
+    'parent_url' => NULL,
+    'order' => 30,
+    'perm' => 'hrm.view',
+    'roles' => 
+    array (
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'hr_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'hr_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
       ),
     ),
   ),
@@ -20663,6 +21388,53 @@ return array (
       ),
     ),
   ),
+  '/admin/land/records' => 
+  array (
+    'name' => 'Land Records',
+    'icon' => 'fas fa-file-contract',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 40,
+    'perm' => 'land.records.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/employee/leaves' => 
   array (
     'name' => 'Leaves',
@@ -21009,7 +21781,47 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'franchise_owner' => 
+    ),
+  ),
+  '/admin/land-inventory/leads' => 
+  array (
+    'name' => 'Land Leads',
+    'icon' => 'fas fa-user-plus',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 50,
+    'perm' => 'land.leads.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -21278,13 +22090,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/labour-law-compliance' => 
@@ -21536,13 +22341,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'director' => 
       array (
         'view' => 1,
@@ -21674,13 +22472,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'director' => 
       array (
         'view' => 1,
@@ -21806,13 +22597,6 @@ return array (
         'delete' => 0,
       ),
       'marketing_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -21971,13 +22755,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'director' => 
       array (
         'view' => 1,
@@ -22123,18 +22900,58 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/land-inventory/brokers' => 
+  array (
+    'name' => 'Land Brokers',
+    'icon' => 'fas fa-user-tie',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 60,
+    'perm' => 'land.brokers.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'construction_director' => 
       array (
         'view' => 1,
         'create' => 1,
         'edit' => 1,
         'delete' => 0,
       ),
-      'director' => 
+      'project_manager' => 
       array (
         'view' => 1,
-        'create' => 0,
-        'edit' => 0,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
         'delete' => 0,
       ),
     ),
@@ -22357,123 +23174,6 @@ return array (
         'view' => 1,
         'create' => 0,
         'edit' => 1,
-        'delete' => 0,
-      ),
-    ),
-  ),
-  '/admin/plots/import' => 
-  array (
-    'name' => 'Bulk Import/Export',
-    'icon' => 'fas fa-file-csv',
-    'section' => 'colonies',
-    'parent_url' => NULL,
-    'order' => 60,
-    'perm' => NULL,
-    'roles' => 
-    array (
-      'super_admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'admin' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'employee' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'associate' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'agent' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'ceo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'cfo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'coo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'cto' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'director' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'manager' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'customer' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'telecaller' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'cmo' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'chro' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
         'delete' => 0,
       ),
     ),
@@ -22711,6 +23411,100 @@ return array (
         'delete' => 0,
       ),
       'hr_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/land-plot-link' => 
+  array (
+    'name' => 'Plot-Gata-Kisan Link',
+    'icon' => 'fas fa-link',
+    'section' => 'colonies',
+    'parent_url' => '/admin/farmer-acquisitions',
+    'order' => 70,
+    'perm' => 'land.acquisitions',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/colony-pipeline' => 
+  array (
+    'name' => 'Colony Pipeline',
+    'icon' => 'fas fa-project-diagram',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 80,
+    'perm' => 'property.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -23156,6 +23950,32 @@ return array (
       ),
     ),
   ),
+  '/admin/legal-colony-pipeline' => 
+  array (
+    'name' => 'Legal Colony Pipeline',
+    'icon' => 'fas fa-balance-scale',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 90,
+    'perm' => 'admin',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+    ),
+  ),
   '/admin/tools/emi-calculator' => 
   array (
     'name' => 'EMI Calculator',
@@ -23254,13 +24074,6 @@ return array (
         'delete' => 0,
       ),
       'marketing_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -23381,13 +24194,6 @@ return array (
         'delete' => 0,
       ),
       'marketing_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -23572,13 +24378,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/custom-features/neighborhood' => 
@@ -23744,13 +24543,6 @@ return array (
         'delete' => 1,
       ),
       'marketing_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -24092,13 +24884,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/notification-dashboard' => 
@@ -24237,13 +25022,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'director' => 
       array (
         'view' => 1,
@@ -24264,13 +25042,6 @@ return array (
     'roles' => 
     array (
       'marketing_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -24710,6 +25481,74 @@ return array (
       ),
     ),
   ),
+  '/admin/colony-feasibility' => 
+  array (
+    'name' => 'Colony Feasibility',
+    'icon' => 'fas fa-chart-line',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 100,
+    'perm' => 'property.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/employee/logout' => 
   array (
     'name' => 'Logout',
@@ -25011,13 +25850,6 @@ return array (
         'delete' => 0,
       ),
       'marketing_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -25494,13 +26326,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'graphic_designer' => 
       array (
         'view' => 1,
@@ -25678,6 +26503,74 @@ return array (
       ),
     ),
   ),
+  '/admin/customers/health' => 
+  array (
+    'name' => 'Customer Health Scores',
+    'icon' => 'fas fa-heart-pulse',
+    'section' => 'reports',
+    'parent_url' => NULL,
+    'order' => 100,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/ai-system/market-report' => 
   array (
     'name' => 'Market Intelligence',
@@ -25801,6 +26694,170 @@ return array (
         'view' => 1,
         'create' => 1,
         'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/disbursement/queue' => 
+  array (
+    'name' => 'Disbursement Queue',
+    'icon' => 'fas fa-money-check-wave',
+    'section' => 'finance',
+    'parent_url' => NULL,
+    'order' => 101,
+    'perm' => 'financial.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/builder-health' => 
+  array (
+    'name' => 'Builder Health',
+    'icon' => 'fas fa-hard-hat',
+    'section' => 'reports',
+    'parent_url' => NULL,
+    'order' => 101,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
         'delete' => 0,
       ),
     ),
@@ -25935,13 +26992,6 @@ return array (
         'delete' => 0,
       ),
       'marketing_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -26227,6 +27277,102 @@ return array (
       ),
     ),
   ),
+  '/admin/disbursement' => 
+  array (
+    'name' => 'Disbursement Register',
+    'icon' => 'fas fa-list-ul',
+    'section' => 'finance',
+    'parent_url' => NULL,
+    'order' => 102,
+    'perm' => 'financial.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/crm/drip' => 
   array (
     'name' => 'Drip Campaigns',
@@ -26357,13 +27503,6 @@ return array (
         'delete' => 0,
       ),
       'marketing_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -26576,6 +27715,39 @@ return array (
       ),
     ),
   ),
+  '/admin/loan-applications' => 
+  array (
+    'name' => 'Loan Applications',
+    'icon' => 'fas fa-file-contract',
+    'section' => 'finance',
+    'parent_url' => NULL,
+    'order' => 103,
+    'perm' => 'financial.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/crm/email-tracking/stats' => 
   array (
     'name' => 'Email Tracking',
@@ -26712,13 +27884,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'director' => 
       array (
         'view' => 1,
@@ -26837,6 +28002,198 @@ return array (
         'delete' => 0,
       ),
       'chro' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/pricing-preview' => 
+  array (
+    'name' => 'Pricing Preview',
+    'icon' => 'fas fa-tags',
+    'section' => 'finance',
+    'parent_url' => NULL,
+    'order' => 104,
+    'perm' => 'financial.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/site-visit-calendar' => 
+  array (
+    'name' => 'Site Visit Calendar',
+    'icon' => 'fas fa-calendar-alt',
+    'section' => 'sales',
+    'parent_url' => NULL,
+    'order' => 104,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'sales_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
       array (
         'view' => 1,
         'create' => 0,
@@ -26988,11 +28345,100 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/lead-to-cash' => 
+  array (
+    'name' => 'Lead-to-Cash',
+    'icon' => 'fas fa-filter',
+    'section' => 'finance',
+    'parent_url' => NULL,
+    'order' => 105,
+    'perm' => 'financial.view',
+    'roles' => 
+    array (
+      'admin' => 
       array (
         'view' => 1,
         'create' => 1,
         'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
         'delete' => 0,
       ),
       'director' => 
@@ -27140,11 +28586,100 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/agent-heatmap' => 
+  array (
+    'name' => 'Agent Heatmap',
+    'icon' => 'fas fa-map-marked-alt',
+    'section' => 'finance',
+    'parent_url' => NULL,
+    'order' => 106,
+    'perm' => 'financial.view',
+    'roles' => 
+    array (
+      'admin' => 
       array (
         'view' => 1,
         'create' => 1,
         'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
         'delete' => 0,
       ),
       'director' => 
@@ -27306,14 +28841,543 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/sentiment' => 
+  array (
+    'name' => 'Sentiment Radar',
+    'icon' => 'fas fa-heart-pulse',
+    'section' => 'finance',
+    'parent_url' => NULL,
+    'order' => 107,
+    'perm' => 'financial.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
       array (
         'view' => 1,
         'create' => 1,
         'edit' => 1,
         'delete' => 0,
       ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
       'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/email-ab-testing' => 
+  array (
+    'name' => 'Email A/B Testing',
+    'icon' => 'fas fa-flask',
+    'section' => 'finance',
+    'parent_url' => NULL,
+    'order' => 108,
+    'perm' => 'financial.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/complaints' => 
+  array (
+    'name' => 'Complaints',
+    'icon' => 'fas fa-headset',
+    'section' => 'crm',
+    'parent_url' => NULL,
+    'order' => 108,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecalling_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecaller' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecalling_executive' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'backoffice_staff' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'data_entry_operator' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'support_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'support_executive' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/lead-fairness' => 
+  array (
+    'name' => 'Lead Fairness',
+    'icon' => 'fas fa-scale-balanced',
+    'section' => 'finance',
+    'parent_url' => NULL,
+    'order' => 109,
+    'perm' => 'financial.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/customer-journey' => 
+  array (
+    'name' => 'Customer Journey',
+    'icon' => 'fas fa-route',
+    'section' => 'crm',
+    'parent_url' => NULL,
+    'order' => 109,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecalling_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecaller' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecalling_executive' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'backoffice_staff' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'data_entry_operator' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'support_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'support_executive' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
       array (
         'view' => 1,
         'create' => 0,
@@ -27333,13 +29397,6 @@ return array (
     'roles' => 
     array (
       'marketing_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -27445,6 +29502,563 @@ return array (
         'delete' => 0,
       ),
       'chro' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/legal-colony-pipeline/health' => 
+  array (
+    'name' => 'Colony Health',
+    'icon' => 'fas fa-heartbeat',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 110,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'employee' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'customer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecaller' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cmo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'chro' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/commission-preview' => 
+  array (
+    'name' => 'Commission Preview',
+    'icon' => 'fas fa-eye',
+    'section' => 'finance',
+    'parent_url' => NULL,
+    'order' => 110,
+    'perm' => 'financial.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/lead-sla-tracker' => 
+  array (
+    'name' => 'Lead SLA Tracker',
+    'icon' => 'fas fa-stopwatch',
+    'section' => 'crm',
+    'parent_url' => NULL,
+    'order' => 110,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecalling_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecaller' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecalling_executive' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'backoffice_staff' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'data_entry_operator' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'support_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'support_executive' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/lead-source-attribution' => 
+  array (
+    'name' => 'Lead Source Attribution',
+    'icon' => 'fas fa-filter',
+    'section' => 'crm',
+    'parent_url' => NULL,
+    'order' => 111,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecalling_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecaller' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecalling_executive' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'backoffice_staff' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'data_entry_operator' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'support_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'support_executive' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/gst/invoices-list' => 
+  array (
+    'name' => 'GST Invoices',
+    'icon' => 'fas fa-file-invoice',
+    'section' => 'finance',
+    'parent_url' => NULL,
+    'order' => 111,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'finance_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'finance_head' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
       array (
         'view' => 1,
         'create' => 0,
@@ -27477,13 +30091,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'admin' => 
       array (
         'view' => 1,
@@ -27588,6 +30195,627 @@ return array (
         'create' => 0,
         'edit' => 0,
         'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/nurture-campaigns' => 
+  array (
+    'name' => 'Nurture Campaigns',
+    'icon' => 'fas fa-seedling',
+    'section' => 'marketing',
+    'parent_url' => NULL,
+    'order' => 116,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'marketing_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'marketing_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cmo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/whatsapp-campaign-manager' => 
+  array (
+    'name' => 'WhatsApp Campaign Manager',
+    'icon' => 'fab fa-whatsapp',
+    'section' => 'marketing',
+    'parent_url' => NULL,
+    'order' => 117,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'marketing_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'marketing_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cmo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/marketing-spend-ledger' => 
+  array (
+    'name' => 'Marketing Spend Ledger',
+    'icon' => 'fas fa-coins',
+    'section' => 'marketing',
+    'parent_url' => NULL,
+    'order' => 118,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'marketing_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'marketing_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cmo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/legal-colony-pipeline/analytics-all' => 
+  array (
+    'name' => 'Colony Analytics',
+    'icon' => 'fas fa-chart-pie',
+    'section' => 'colonies',
+    'parent_url' => '/admin/legal-colony-pipeline',
+    'order' => 120,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'employee' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'customer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecaller' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cmo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'chro' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/legal-colony-pipeline/milestones-list' => 
+  array (
+    'name' => 'RERA Milestone Tracker',
+    'icon' => 'fas fa-tasks',
+    'section' => 'colonies',
+    'parent_url' => '/admin/legal-colony-pipeline',
+    'order' => 130,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'employee' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'customer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'telecaller' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cmo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'chro' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/plots' => 
+  array (
+    'name' => 'Plots Inventory',
+    'icon' => 'fas fa-th-large',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 140,
+    'perm' => 'plots.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'sales_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'associate_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/plots/categories' => 
+  array (
+    'name' => 'Plot Categories',
+    'icon' => 'fas fa-tags',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 150,
+    'perm' => 'plots.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'senior_agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/plots/development' => 
+  array (
+    'name' => 'Plot Development',
+    'icon' => 'fa-hard-hat',
+    'section' => 'colonies',
+    'parent_url' => '/admin/plots',
+    'order' => 160,
+    'perm' => 'plots.development',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
       ),
     ),
   ),
@@ -27705,6 +30933,32 @@ return array (
         'create' => 0,
         'edit' => 0,
         'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/plots/pricing-rules' => 
+  array (
+    'name' => 'PLC Pricing Rules',
+    'icon' => 'fas fa-tags',
+    'section' => 'colonies',
+    'parent_url' => '/admin/plots',
+    'order' => 170,
+    'perm' => 'plots.development',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
       ),
     ),
   ),
@@ -27836,6 +31090,32 @@ return array (
         'create' => 0,
         'edit' => 0,
         'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/dynamic-pricing' => 
+  array (
+    'name' => 'Dynamic Pricing AI',
+    'icon' => 'fas fa-chart-line',
+    'section' => 'colonies',
+    'parent_url' => '/admin/plots',
+    'order' => 180,
+    'perm' => 'plots.development',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
       ),
     ),
   ),
@@ -28105,6 +31385,39 @@ return array (
         'view' => 1,
         'create' => 0,
         'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/tools/landmarks' => 
+  array (
+    'name' => 'Landmarks & Distances',
+    'icon' => 'fas fa-map-marked-alt',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 190,
+    'perm' => 'tools.landmarks',
+    'roles' => 
+    array (
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
         'delete' => 0,
       ),
     ),
@@ -28656,6 +31969,60 @@ return array (
       ),
     ),
   ),
+  '/admin/mutation-tracker' => 
+  array (
+    'name' => 'Mutation Tracker',
+    'icon' => 'fas fa-exchange-alt',
+    'section' => 'legal',
+    'parent_url' => NULL,
+    'order' => 197,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'legal_head' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'legal_advisor' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/ai-calling/call-analytics' => 
   array (
     'name' => 'Call Analytics',
@@ -28783,6 +32150,114 @@ return array (
         'view' => 1,
         'create' => 0,
         'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/legal/ec-tracker' => 
+  array (
+    'name' => 'EC & RERA Tracker',
+    'icon' => 'fas fa-certificate',
+    'section' => 'legal',
+    'parent_url' => NULL,
+    'order' => 198,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'legal_head' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'legal_advisor' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/locations/states' => 
+  array (
+    'name' => 'States Management',
+    'icon' => 'fas fa-map-marked-alt',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 200,
+    'perm' => 'locations.states',
+    'roles' => 
+    array (
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
         'delete' => 0,
       ),
     ),
@@ -29162,6 +32637,39 @@ return array (
       ),
     ),
   ),
+  '/admin/locations/districts' => 
+  array (
+    'name' => 'Districts Board',
+    'icon' => 'fas fa-map-marked-alt',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 210,
+    'perm' => 'locations.districts',
+    'roles' => 
+    array (
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/ai-management/chatbot-logs' => 
   array (
     'name' => 'AI Chatbot Logs',
@@ -29390,7 +32898,7 @@ return array (
   '/admin/ai-morning-brief' => 
   array (
     'name' => 'AI Morning Brief',
-    'icon' => 'fas fa-sun-rise',
+    'icon' => 'fas fa-sun',
     'section' => 'ai_tech',
     'parent_url' => NULL,
     'order' => 213,
@@ -29455,14 +32963,14 @@ return array (
       ),
     ),
   ),
-  '/admin/erp' => 
+  '/admin/bulk/property-import' => 
   array (
-    'name' => 'ERP Overview',
-    'icon' => 'fas fa-th-large',
-    'section' => 'dashboards',
+    'name' => 'Bulk Property Import',
+    'icon' => 'fas fa-file-import',
+    'section' => 'colonies',
     'parent_url' => NULL,
-    'order' => 901,
-    'perm' => 'dashboard.view',
+    'order' => 220,
+    'perm' => 'property.import',
     'roles' => 
     array (
       'admin' => 
@@ -29471,6 +32979,67 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'property_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/plots/import' => 
+  array (
+    'name' => 'Bulk Import/Export',
+    'icon' => 'fas fa-file-csv',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 230,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'employee' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
       ),
       'associate' => 
       array (
@@ -29486,18 +33055,53 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'super_admin' => 
+      'ceo' => 
       array (
         'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
       ),
       'manager' => 
       array (
         'view' => 1,
-        'create' => 1,
-        'edit' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'customer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
         'delete' => 0,
       ),
       'telecaller' => 
@@ -29507,259 +33111,89 @@ return array (
         'edit' => 0,
         'delete' => 0,
       ),
-      'ceo' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'cfo' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'coo' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'cto' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
       'cmo' => 
       array (
         'view' => 1,
-        'create' => 1,
-        'edit' => 1,
+        'create' => 0,
+        'edit' => 0,
         'delete' => 0,
       ),
       'chro' => 
       array (
         'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/plots/inventory-overview' => 
+  array (
+    'name' => 'Plot Inventory Overview',
+    'icon' => 'fas fa-layer-group',
+    'section' => 'colonies',
+    'parent_url' => NULL,
+    'order' => 231,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
         'create' => 1,
         'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
         'delete' => 0,
       ),
       'sales_director' => 
       array (
         'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'marketing_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'construction_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'finance_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'hr_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'department_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'project_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'sales_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'hr_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'marketing_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'finance_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
+        'create' => 0,
+        'edit' => 0,
         'delete' => 0,
       ),
       'property_manager' => 
       array (
         'view' => 1,
-        'create' => 1,
-        'edit' => 1,
+        'create' => 0,
+        'edit' => 0,
         'delete' => 0,
-      ),
-      'it_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
       ),
       'operations_manager' => 
       array (
         'view' => 1,
-        'create' => 1,
-        'edit' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'construction_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
         'delete' => 0,
       ),
       'team_lead' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'telecalling_lead' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'sales_team_lead' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'support_lead' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'senior_accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'senior_developer' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 1,
-      ),
-      'legal_advisor' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'chartered_accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'accountant' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'developer' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'content_writer' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'graphic_designer' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'data_entry_operator' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'backoffice_staff' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'telecalling_executive' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'support_executive' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'senior_associate' => 
       array (
         'view' => 1,
         'create' => 0,
@@ -29767,34 +33201,6 @@ return array (
         'delete' => 0,
       ),
       'associate_team_lead' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'senior_agent' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'employee' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'director' => 
       array (
         'view' => 1,
         'create' => 0,
@@ -29856,13 +33262,6 @@ return array (
         'delete' => 0,
       ),
       'operations_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -29959,13 +33358,6 @@ return array (
         'delete' => 0,
       ),
       'hr_director' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -30209,13 +33601,6 @@ return array (
         'edit' => 1,
         'delete' => 0,
       ),
-      'franchise_owner' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
     ),
   ),
   '/admin/roles' => 
@@ -30357,7 +33742,7 @@ return array (
       ),
     ),
   ),
-  '/admin/dashboard/ceo' => 
+  '/admin/ceo-dashboard' => 
   array (
     'name' => 'CEO Dashboard',
     'icon' => 'fas fa-user-tie',
@@ -30374,20 +33759,6 @@ return array (
         'edit' => 1,
         'delete' => 1,
       ),
-      'associate' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
-      'agent' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
       'super_admin' => 
       array (
         'view' => 1,
@@ -30395,67 +33766,11 @@ return array (
         'edit' => 1,
         'delete' => 1,
       ),
-      'manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'telecaller' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
-        'delete' => 0,
-      ),
       'ceo' => 
       array (
         'view' => 1,
         'create' => 1,
         'edit' => 1,
-        'delete' => 0,
-      ),
-      'cfo' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'coo' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'cto' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'cmo' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'chro' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'director' => 
-      array (
-        'view' => 1,
-        'create' => 0,
-        'edit' => 0,
         'delete' => 0,
       ),
     ),
@@ -30506,13 +33821,6 @@ return array (
         'delete' => 0,
       ),
       'operations_manager' => 
-      array (
-        'view' => 1,
-        'create' => 1,
-        'edit' => 1,
-        'delete' => 0,
-      ),
-      'franchise_owner' => 
       array (
         'view' => 1,
         'create' => 1,
@@ -30638,13 +33946,13 @@ return array (
       ),
     ),
   ),
-  '/admin/dashboard/cfo' => 
+  '/admin/dashboard/ceo' => 
   array (
-    'name' => 'CFO Dashboard',
-    'icon' => 'fas fa-wallet',
+    'name' => 'CEO Dashboard',
+    'icon' => 'fas fa-user-tie',
     'section' => 'dashboards',
     'parent_url' => NULL,
-    'order' => 904,
+    'order' => 903,
     'perm' => 'dashboard.view',
     'roles' => 
     array (
@@ -30737,6 +34045,39 @@ return array (
         'view' => 1,
         'create' => 0,
         'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/cfo-dashboard' => 
+  array (
+    'name' => 'CFO Dashboard',
+    'icon' => 'fas fa-wallet',
+    'section' => 'dashboards',
+    'parent_url' => NULL,
+    'order' => 904,
+    'perm' => 'dashboard.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
         'delete' => 0,
       ),
     ),
@@ -30954,6 +34295,252 @@ return array (
       ),
     ),
   ),
+  '/admin/dashboard/cfo' => 
+  array (
+    'name' => 'CFO Dashboard',
+    'icon' => 'fas fa-wallet',
+    'section' => 'dashboards',
+    'parent_url' => NULL,
+    'order' => 904,
+    'perm' => 'dashboard.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'associate' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'agent' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'telecaller' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cmo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'chro' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/rera-registrations' => 
+  array (
+    'name' => 'RERA Registration Desk',
+    'icon' => 'fas fa-landmark',
+    'section' => 'projects',
+    'parent_url' => NULL,
+    'order' => 904,
+    'perm' => 'projects.view',
+    'roles' => 
+    array (
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'legal_head' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'legal_advisor' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'finance_head' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'chartered_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/finance' => 
+  array (
+    'name' => 'Finance Dashboard',
+    'icon' => 'fas fa-piggy-bank',
+    'section' => 'dashboards',
+    'parent_url' => NULL,
+    'order' => 905,
+    'perm' => 'dashboard.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'finance_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'finance_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_accountant' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'accountant' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/dashboard/finance' => 
   array (
     'name' => 'Finance Dashboard',
@@ -31057,6 +34644,67 @@ return array (
       ),
     ),
   ),
+  '/admin/sales-dashboard' => 
+  array (
+    'name' => 'Sales Dashboard',
+    'icon' => 'fas fa-chart-line',
+    'section' => 'dashboards',
+    'parent_url' => NULL,
+    'order' => 906,
+    'perm' => 'dashboard.view',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'sales_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'sales_team_lead' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/dashboard/sales' => 
   array (
     'name' => 'Sales Dashboard',
@@ -31152,6 +34800,189 @@ return array (
         'delete' => 0,
       ),
       'director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/work-distribution' => 
+  array (
+    'name' => 'Work Distribution',
+    'icon' => 'fas fa-tasks',
+    'section' => 'hrm',
+    'parent_url' => NULL,
+    'order' => 916,
+    'perm' => 'work_distribution',
+    'roles' => 
+    array (
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'hr_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'hr_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'department_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/recruitment/jobs' => 
+  array (
+    'name' => 'Recruitment / ATS',
+    'icon' => 'fas fa-user-tie',
+    'section' => 'hrm',
+    'parent_url' => NULL,
+    'order' => 917,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'hr_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'hr_head' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'hr_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'chro' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/careers/dashboard' => 
+  array (
+    'name' => 'Careers Dashboard',
+    'icon' => 'fas fa-briefcase',
+    'section' => 'hrm',
+    'parent_url' => NULL,
+    'order' => 918,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'hr_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'hr_head' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'hr_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'chro' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'ceo' => 
       array (
         'view' => 1,
         'create' => 0,
@@ -31436,11 +35267,133 @@ return array (
       ),
     ),
   ),
+  '/admin/farmers/directory' => 
+  array (
+    'name' => 'Farmer Directory',
+    'icon' => 'fas fa-tractor',
+    'section' => 'operations',
+    'parent_url' => NULL,
+    'order' => 957,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'operations_head' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'operations_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'land_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/geo-fence-visits' => 
+  array (
+    'name' => 'GPS Check-In Monitor',
+    'icon' => 'fas fa-location-dot',
+    'section' => 'operations',
+    'parent_url' => NULL,
+    'order' => 958,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'operations_head' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'operations_director' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'land_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'project_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/rag' => 
   array (
     'name' => 'RAG Knowledge Base',
     'icon' => 'fas fa-brain',
-    'section' => 'ai',
+    'section' => 'ai_tech',
     'parent_url' => '/admin/plots',
     'order' => 960,
     'perm' => 'ai.rag',
@@ -31473,6 +35426,273 @@ return array (
         'create' => 0,
         'edit' => 1,
         'delete' => 1,
+      ),
+    ),
+  ),
+  '/admin/ai/insights' => 
+  array (
+    'name' => 'AI Insights',
+    'icon' => 'fas fa-robot',
+    'section' => 'ai_tech',
+    'parent_url' => NULL,
+    'order' => 961,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'it_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'developer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_developer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/ai-dynamic-pricing' => 
+  array (
+    'name' => 'AI Dynamic Pricing',
+    'icon' => 'fas fa-tags',
+    'section' => 'ai_tech',
+    'parent_url' => NULL,
+    'order' => 962,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'it_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'developer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_developer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/ai-nurture-optimizer' => 
+  array (
+    'name' => 'AI Nurture Optimizer',
+    'icon' => 'fas fa-bullseye',
+    'section' => 'ai_tech',
+    'parent_url' => NULL,
+    'order' => 963,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'ceo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cfo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'coo' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'it_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'developer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_developer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'sales_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
       ),
     ),
   ),
@@ -31605,7 +35825,7 @@ return array (
     'name' => 'Dead Letter Queue',
     'icon' => 'fas fa-envelope-open',
     'section' => 'system',
-    'parent_url' => '/admin/erp',
+    'parent_url' => '/admin/messenger',
     'order' => 999,
     'perm' => 'system.dead_letter',
     'roles' => 
@@ -31648,6 +35868,175 @@ return array (
         'view' => 1,
         'create' => 1,
         'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/security/fraud-alerts' => 
+  array (
+    'name' => 'Fraud Alerts',
+    'icon' => 'fas fa-shield-alt',
+    'section' => 'security',
+    'parent_url' => NULL,
+    'order' => 1000,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'it_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'developer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_developer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/workflow-scheduler' => 
+  array (
+    'name' => 'Agent Tasks & Workflows',
+    'icon' => 'fas fa-diagram-project',
+    'section' => 'system',
+    'parent_url' => NULL,
+    'order' => 1000,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'it_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'developer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_developer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/audit-log-viewer' => 
+  array (
+    'name' => 'Audit Logs',
+    'icon' => 'fas fa-clipboard-list',
+    'section' => 'security',
+    'parent_url' => NULL,
+    'order' => 1001,
+    'perm' => NULL,
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'cto' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'it_manager' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'developer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
+        'delete' => 0,
+      ),
+      'senior_developer' => 
+      array (
+        'view' => 1,
+        'create' => 0,
+        'edit' => 0,
         'delete' => 0,
       ),
     ),
