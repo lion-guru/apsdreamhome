@@ -74,12 +74,14 @@ class BusinessScorecardService
         $metrics = [];
         $score = 0.0;
         try {
-            $row = $this->db->query(
+            $st = $this->db->prepare(
                 "SELECT COALESCE(SUM(amount),0) AS scheduled,
                         COALESCE(SUM(paid_amount),0) AS paid,
                         COALESCE(SUM(CASE WHEN status <> 'paid' AND due_date < CURDATE() THEN GREATEST(amount - paid_amount, 0) ELSE 0 END),0) AS overdue
-                   FROM booking_payment_schedules WHERE deleted_at IS NULL"
-            )->fetch(\PDO::FETCH_ASSOC) ?: [];
+                   FROM booking_payment_schedules WHERE deleted_at IS NULL" . $this->tenantWhere()
+            );
+            $st->execute($this->tenantParams());
+            $row = $st->fetch(\PDO::FETCH_ASSOC) ?: [];
             $scheduled = (float)($row['scheduled'] ?? 0);
             $paid = (float)($row['paid'] ?? 0);
             $overdue = (float)($row['overdue'] ?? 0);
@@ -107,12 +109,16 @@ class BusinessScorecardService
         $metrics = [];
         $score = 0.0;
         try {
-            $plots = $this->db->query("SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) AS available FROM plots WHERE is_active = 1")->fetch(\PDO::FETCH_ASSOC) ?: [];
+            $pSt = $this->db->prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) AS available FROM plots WHERE is_active = 1" . $this->tenantWhere());
+            $pSt->execute($this->tenantParams());
+            $plots = $pSt->fetch(\PDO::FETCH_ASSOC) ?: [];
             $total = (int)($plots['total'] ?? 0);
             $available = (int)($plots['available'] ?? 0);
             $soldShare = $total > 0 ? max(0.0, min(1.0, ($total - $available) / $total)) : 0.0;
 
-            $recent = (int)$this->db->query("SELECT COUNT(*) FROM plot_bookings WHERE created_at >= DATE_SUB(NOW(), INTERVAL 90 DAY) AND deleted_at IS NULL")->fetchColumn();
+            $bSt = $this->db->prepare("SELECT COUNT(*) FROM plot_bookings WHERE created_at >= DATE_SUB(NOW(), INTERVAL 90 DAY) AND deleted_at IS NULL" . $this->tenantWhere());
+            $bSt->execute($this->tenantParams());
+            $recent = (int)$bSt->fetchColumn();
             $target = 10;
             $score = round(100 * (0.5 * $soldShare + 0.5 * min(1.0, $recent / $target)), 1);
 
@@ -135,12 +141,24 @@ class BusinessScorecardService
         $metrics = [];
         $score = 0.0;
         try {
-            $col = $this->db->query("SELECT COUNT(*) AS total, SUM(CASE WHEN rera_number IS NOT NULL AND rera_number <> '' THEN 1 ELSE 0 END) AS with_rera FROM colonies WHERE is_active = 1 AND deleted_at IS NULL")->fetch(\PDO::FETCH_ASSOC) ?: [];
+            $cSt = $this->db->prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN rera_number IS NOT NULL AND rera_number <> '' THEN 1 ELSE 0 END) AS with_rera FROM colonies WHERE is_active = 1 AND deleted_at IS NULL" . $this->tenantWhere());
+            $cSt->execute($this->tenantParams());
+            $col = $cSt->fetch(\PDO::FETCH_ASSOC) ?: [];
             $total = (int)($col['total'] ?? 0);
             $withRera = (int)($col['with_rera'] ?? 0);
             $reraShare = $total > 0 ? $withRera / $total : 0.0;
 
-            $mil = $this->db->query("SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS done FROM booking_registry_milestones")->fetch(\PDO::FETCH_ASSOC) ?: [];
+            // booking_registry_milestones has no tenant_id column; scope through
+            // its parent plot_bookings row for tenant > 1.
+            $milScope = $this->tenantId() > 1
+                ? " AND EXISTS (SELECT 1 FROM plot_bookings pb WHERE pb.id = m.booking_id AND pb.tenant_id = ?)"
+                : "";
+            $mSt = $this->db->prepare(
+                "SELECT COUNT(*) AS total, SUM(CASE WHEN m.status = 'completed' THEN 1 ELSE 0 END) AS done
+                   FROM booking_registry_milestones m WHERE 1=1" . $milScope
+            );
+            $mSt->execute($this->tenantId() > 1 ? [$this->tenantId()] : []);
+            $mil = $mSt->fetch(\PDO::FETCH_ASSOC) ?: [];
             $milTotal = (int)($mil['total'] ?? 0);
             $milDone = (int)($mil['done'] ?? 0);
             $regShare = $milTotal > 0 ? $milDone / $milTotal : 0.0;
@@ -165,7 +183,9 @@ class BusinessScorecardService
         $metrics = [];
         $score = 100.0;
         try {
-            $row = $this->db->query("SELECT COUNT(*) AS total, SUM(CASE WHEN status IN ('resolved','closed') THEN 1 ELSE 0 END) AS done FROM support_tickets")->fetch(\PDO::FETCH_ASSOC) ?: [];
+            $tSt = $this->db->prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status IN ('resolved','closed') THEN 1 ELSE 0 END) AS done FROM support_tickets WHERE 1=1" . $this->tenantWhere());
+            $tSt->execute($this->tenantParams());
+            $row = $tSt->fetch(\PDO::FETCH_ASSOC) ?: [];
             $total = (int)($row['total'] ?? 0);
             $done = (int)($row['done'] ?? 0);
             // No tickets = no open complaints -> full marks (stated in the metric).
@@ -189,11 +209,15 @@ class BusinessScorecardService
         $target = 30;
         $score = 0.0;
         try {
-            $leads = (int)$this->db->query("SELECT COUNT(*) FROM leads WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) AND deleted_at IS NULL")->fetchColumn();
+            $lSt = $this->db->prepare("SELECT COUNT(*) FROM leads WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) AND deleted_at IS NULL" . $this->tenantWhere());
+            $lSt->execute($this->tenantParams());
+            $leads = (int)$lSt->fetchColumn();
             $score = round(100 * min(1.0, $leads / $target), 1);
             $metrics[] = ['label' => 'New leads (30d)', 'value' => $leads . ' (target ' . $target . ')'];
 
-            $inq = (int)$this->db->query("SELECT COUNT(*) FROM inquiries WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)")->fetchColumn();
+            $iSt = $this->db->prepare("SELECT COUNT(*) FROM inquiries WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)" . $this->tenantWhere());
+            $iSt->execute($this->tenantParams());
+            $inq = (int)$iSt->fetchColumn();
             $metrics[] = ['label' => 'Inquiries (30d)', 'value' => (string)$inq];
         } catch (\Throwable $e) {
             error_log('Scorecard marketing: ' . $e->getMessage());
