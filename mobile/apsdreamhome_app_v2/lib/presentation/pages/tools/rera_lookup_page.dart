@@ -244,16 +244,20 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
             ),
           ),
           const SizedBox(width: 12),
-          GestureDetector(
-            onTap: _search,
-            child: Container(
-              width: 50,
-              height: 50,
-              decoration: BoxDecoration(
-                color: AppTheme.primaryColor,
-                borderRadius: BorderRadius.circular(12),
+          Semantics(
+            label: 'Search RERA number',
+            button: true,
+            child: GestureDetector(
+              onTap: _search,
+              child: Container(
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryColor,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.search_rounded, color: Colors.white),
               ),
-              child: const Icon(Icons.search_rounded, color: Colors.white),
             ),
           ),
         ],

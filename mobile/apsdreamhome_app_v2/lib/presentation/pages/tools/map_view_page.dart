@@ -93,6 +93,7 @@ class _MapViewPageState extends State<MapViewPage> {
         actions: [
           IconButton(
             icon: Icon(_showList ? Icons.map : Icons.list),
+            tooltip: _showList ? 'Show Map View' : 'Show List View',
             onPressed: () => setState(() => _showList = !_showList),
           ),
         ],

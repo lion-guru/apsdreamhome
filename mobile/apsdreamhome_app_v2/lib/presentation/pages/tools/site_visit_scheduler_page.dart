@@ -446,6 +446,7 @@ class _SiteVisitSchedulerPageState
                     children: [
                       IconButton(
                         icon: const Icon(Icons.remove),
+                        tooltip: 'Decrease guests',
                         onPressed: _guestCount > 1
                             ? () => setState(() => _guestCount--)
                             : null,
@@ -459,6 +460,7 @@ class _SiteVisitSchedulerPageState
                       ),
                       IconButton(
                         icon: const Icon(Icons.add),
+                        tooltip: 'Increase guests',
                         onPressed: _guestCount < 5
                             ? () => setState(() => _guestCount++)
                             : null,

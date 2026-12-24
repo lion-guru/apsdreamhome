@@ -167,6 +167,11 @@ import 'package:apsdreamhome_app_v2/presentation/pages/common/legal_document_det
 import 'package:apsdreamhome_app_v2/presentation/pages/common/legal_document_preview_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/welcome_screen_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/buy_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/map_view_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/rera_lookup_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/site_visit_scheduler_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/rent_vs_buy_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/sip_vs_realestate_page.dart';
 
 /// Accessibility baseline for representative customer pages.
 /// These guidelines catch unlabeled tap targets and targets smaller than
@@ -748,6 +753,11 @@ void main() {
     ('PropertyMarketplacePage', const PropertyMarketplacePage()),
     ('PropertyGalleryPage', const PropertyGalleryPage(propertyId: '1')),
     ('ComparisonPage', const ComparisonPage()),
+    ('MapViewPage', const MapViewPage()),
+    ('ReraLookupPage', const ReraLookupPage()),
+    ('SiteVisitSchedulerPage', const SiteVisitSchedulerPage()),
+    ('RentVsBuyPage', const RentVsBuyPage()),
+    ('SipVsRealestatePage', const SipVsRealestatePage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();

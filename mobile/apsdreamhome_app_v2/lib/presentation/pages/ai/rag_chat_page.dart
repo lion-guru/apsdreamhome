@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/locale_controller.dart';
 import '../../../core/services/api_service.dart';
 
 class RAGChatPage extends ConsumerStatefulWidget {
@@ -72,6 +73,7 @@ class _RAGChatPageState extends ConsumerState<RAGChatPage> {
           {'role': 'user', 'content': text},
         ],
         'use_rag': true,
+        'language': LocaleController.instance.value.languageCode,
       });
 
       if (mounted) {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/localization/locale_controller.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -80,6 +81,7 @@ class _AIChatbotWidgetState extends ConsumerState<AIChatbotWidget> {
         'temperature': 0.7,
         'max_tokens': 1000,
         'image_path': imagePath,
+        'language': LocaleController.instance.value.languageCode,
       };
       final response = await apiService.post('/api/ai/chat', data: requestData);
 
@@ -165,6 +167,7 @@ class _AIChatbotWidgetState extends ConsumerState<AIChatbotWidget> {
         'max_tokens': 1000,
         'image_base64': base64Image,
         'image_mime': mimeType,
+        'language': LocaleController.instance.value.languageCode,
       };
       final response = await apiService.post('/api/ai/chat', data: requestData);
 

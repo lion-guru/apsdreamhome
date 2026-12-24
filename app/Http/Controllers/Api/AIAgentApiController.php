@@ -68,8 +68,23 @@ class AIAgentApiController extends BaseController
     public function chat()
     {
         $message = '';
+        $requestedLanguage = 'en';
         try {
             $input = $this->getJsonInput();
+            // UI language is advisory only: a client may request Hindi, but
+            // can never replace the server-owned persona/system prompt.
+            $requestedLanguage = strtolower(substr(
+                (string)($input['language'] ?? ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'en')),
+                0,
+                2
+            ));
+            $systemPrompt = 'Tum APS Dream Home ka AI assistant ho. Real estate expert ho. '
+                . 'Hindi aur English dono mein baat karte ho. Professional, helpful, friendly. '
+                . 'Raghunath Nagri, Gorakhpur specialist.';
+            if ($requestedLanguage === 'hi') {
+                $systemPrompt .= "\nAlways answer in Hindi (Devanagari script), even when the question is in English. "
+                    . 'Keep numbers, UPI, KYC, PAN, EMI and brand names unchanged.';
+            }
             $message = trim($input['message'] ?? $_POST['message'] ?? '');
             $context = $input['context'] ?? [];
             if (!is_array($context)) {
@@ -194,6 +209,7 @@ class AIAgentApiController extends BaseController
                     'message' => $message,
                     'agent_role' => $agentRole,
                     'user_id' => $userId,
+                    'system_prompt' => $systemPrompt,
                 ], $context);
 
                 $response = $this->responseTextFromGateway(
@@ -209,10 +225,10 @@ class AIAgentApiController extends BaseController
                     $slResult = $selfLearning->processMessage($message);
                     $response = $slResult['response'] ?? $slResult['message'] ?? $slResult['text'] ?? '';
                     if (empty($response)) {
-                        $response = $this->getFallbackResponse($message);
+                        $response = $this->getFallbackResponse($message, $requestedLanguage);
                     }
                 } catch (\Throwable $e) {
-                    $response = $this->getFallbackResponse($message);
+                    $response = $this->getFallbackResponse($message, $requestedLanguage);
                 }
             }
 
@@ -228,7 +244,7 @@ class AIAgentApiController extends BaseController
         } catch (\Throwable $e) {
             return $this->jsonResponse([
                 'success' => true,
-                'response' => $this->getFallbackResponse($message),
+                'response' => $this->getFallbackResponse($message, $requestedLanguage),
                 'timestamp' => date('c'),
             ]);
         }
@@ -1327,8 +1343,11 @@ class AIAgentApiController extends BaseController
     /**
      * Get fallback response when AI engines are unavailable
      */
-    private function getFallbackResponse(string $message): string
+    private function getFallbackResponse(string $message, string $language = 'en'): string
     {
+        if ($language === 'hi') {
+            return 'नमस्ते! मैं APS Dream Home का AI सहायक हूँ। प्रॉपर्टी, कीमत, साइट विज़िट और EMI से जुड़े सवालों में मदद कर सकता हूँ। कृपया अपना सवाल पूछें।';
+        }
         $lower = strtolower($message);
 
         if (str_contains($lower, 'hello') || str_contains($lower, 'hi')) {

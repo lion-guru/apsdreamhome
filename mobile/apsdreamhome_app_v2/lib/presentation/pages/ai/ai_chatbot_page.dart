@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../../../core/localization/locale_controller.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
@@ -137,6 +138,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
         'use_rag': true,
         'temperature': 0.7,
         'max_tokens': 1000,
+        'language': LocaleController.instance.value.languageCode,
         if (_ctxType != null && _ctxId != null)
           'context': {
             'property_context_type': _ctxType,
