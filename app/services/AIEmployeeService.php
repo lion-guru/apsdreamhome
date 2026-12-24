@@ -721,7 +721,13 @@ class AIEmployeeService
         $draft = $this->aiSummary(
             "Write a short WhatsApp follow-up message for real-estate lead {$lead['name']} who viewed plots in Gorakhpur. Polite, 2 lines, Hindi-English mix, no price promise.$hint"
         );
-        return ['drafted' => true, 'message' => $draft, 'ai' => $this->lastAiMeta];
+        return [
+            'drafted' => true,
+            'message' => $draft,
+            'phone' => (string) ($lead['phone'] ?? ''),
+            'lead_name' => (string) ($lead['name'] ?? ''),
+            'ai' => $this->lastAiMeta,
+        ];
     }
 
     /**

@@ -17,9 +17,19 @@ $typeLabels = [
     <div class="mb-4">
         <h4 class="mb-1"><i class="fas fa-key me-2 text-primary"></i>Rental Listings</h4>
         <p class="text-muted mb-0">Owner-submitted listings for desk approval, with a manual rent-payment register. Record-keeping only — no lease or tenancy agreement is generated from here; agreements stay offline with legal review.</p>
-        <div class="mt-2">
+        <div class="mt-2 d-flex flex-wrap gap-2 align-items-center">
             <a class="btn btn-outline-primary btn-sm" href="<?= $esc($base) ?>/admin/rental-listings/income"><i class="fas fa-coins me-1"></i>Rent income</a>
             <a class="btn btn-outline-primary btn-sm" href="<?= $esc($base) ?>/admin/rental-listings/tenancies"><i class="fas fa-file-signature me-1"></i>Tenancies</a>
+            <?php $dueCount = (int) ($due_count ?? 0); $currentMonth = (string) ($current_month ?? date('Y-m')); ?>
+            <?php if ($dueCount > 0): ?>
+                <a class="badge bg-warning text-dark text-decoration-none border" href="<?= $esc($base) ?>/admin/rental-listings/income">
+                    <i class="fas fa-bell me-1"></i><?= $dueCount ?> approved listing<?= $dueCount === 1 ? '' : 's' ?> missing rent for <?= $esc($currentMonth) ?>
+                </a>
+            <?php else: ?>
+                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                    <i class="fas fa-check-circle me-1"></i>No approved listing missing rent for <?= $esc($currentMonth) ?>
+                </span>
+            <?php endif; ?>
         </div>
         <form method="GET" action="<?= $esc($base) ?>/admin/rental-listings" class="row g-2 mt-1 align-items-center">
             <div class="col-auto">

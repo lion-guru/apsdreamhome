@@ -61,11 +61,24 @@ class RentalListingController extends AdminController
             error_log('RentalListingController::index: ' . $e->getMessage());
         }
 
+        $dueCount = 0;
+        $currentMonth = date('Y-m');
+        try {
+            $pdo = $this->db->getConnection();
+            if ($pdo instanceof \PDO) {
+                $dueCount = count((new \App\Services\CRM\RentDueReminderService($pdo, $this->db))->dueListings($tid, $currentMonth));
+            }
+        } catch (\Throwable $e) {
+            error_log('RentalListingController::index due count: ' . $e->getMessage());
+        }
+
         return $this->render('admin/rental_listings/index', [
             'page_title' => 'Rental Listings',
             'rows' => $rows,
             'status' => $status,
             'q' => $q,
+            'due_count' => $dueCount,
+            'current_month' => $currentMonth,
         ]);
     }
 

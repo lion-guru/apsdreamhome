@@ -149,6 +149,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                         $res = json_decode($rawResult, true);
                         $draftText = '';
                         $draftLabel = '';
+                        $draftPhone = '';
                         if (is_array($res)) {
                             if (!empty($res['message'])) {
                                 $draftText = (string) $res['message'];
@@ -163,15 +164,35 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                                 $draftText = (string) $res['reason'];
                                 $draftLabel = 'Outcome';
                             }
+                            if (!empty($res['phone'])) {
+                                $draftPhone = preg_replace('/\D+/', '', (string) $res['phone']);
+                                if (strlen($draftPhone) === 10) {
+                                    $draftPhone = '91' . $draftPhone;
+                                }
+                            }
                         }
                         $summaryText = (string) preg_replace('/\s+/u', ' ', trim($draftText !== '' ? $draftText : $rawResult));
+                        $waUrl = ($draftText !== '' && $draftPhone !== '')
+                            ? 'https://wa.me/' . rawurlencode($draftPhone) . '?text=' . rawurlencode($draftText)
+                            : '';
+                        $copyId = 'ai-draft-' . (int) ($q['id'] ?? 0);
                     ?>
                         <details>
                             <summary><small><?= htmlspecialchars(mb_substr($summaryText, 0, 90)) ?></small></summary>
                             <?php if ($draftText !== ''): ?>
                                 <div class="mt-1 small">
                                     <span class="badge bg-info text-dark"><?= htmlspecialchars($draftLabel) ?></span>
-                                    <div class="p-2 mt-1 border rounded bg-light" style="white-space:pre-wrap;word-break:break-word;max-width:420px"><?= htmlspecialchars($draftText) ?></div>
+                                    <div id="<?= htmlspecialchars($copyId) ?>" class="p-2 mt-1 border rounded bg-light" style="white-space:pre-wrap;word-break:break-word;max-width:420px"><?= htmlspecialchars($draftText) ?></div>
+                                    <div class="d-flex gap-1 mt-1 flex-wrap">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" data-copy-target="<?= htmlspecialchars($copyId) ?>">Copy</button>
+                                        <?php if ($waUrl !== ''): ?>
+                                            <a class="btn btn-outline-success btn-sm" href="<?= htmlspecialchars($waUrl) ?>" target="_blank" rel="noopener">Open WhatsApp compose</a>
+                                        <?php endif; ?>
+                                        <?php if (!empty($q['lead_id'])): ?>
+                                            <a class="btn btn-outline-primary btn-sm" href="<?= $base ?>/admin/leads/<?= (int) $q['lead_id'] ?>">Open lead</a>
+                                        <?php endif; ?>
+                                    </div>
+                                    <?php if ($waUrl !== ''): ?><small class="text-muted d-block mt-1">WhatsApp opens with the draft pre-filled — you review and send.</small><?php endif; ?>
                                 </div>
                             <?php endif; ?>
                             <details class="mt-1"><summary><small>Raw JSON</small></summary><small class="text-muted d-block mt-1" style="white-space:normal;word-break:break-word"><?= htmlspecialchars($rawResult) ?></small></details>
@@ -186,3 +207,20 @@ $csrf = $_SESSION['csrf_token'] ?? '';
         </table></div>
     </div>
 </div>
+<script>
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.getAttribute('data-copy-target') || '');
+  if (!el) return;
+  var text = el.innerText || el.textContent || '';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = 'Copy'; }, 1200);
+    }).catch(function () { window.prompt('Copy draft:', text); });
+  } else {
+    window.prompt('Copy draft:', text);
+  }
+});
+</script>
