@@ -5191,6 +5191,47 @@ class AppLocalizations {
   String get nhSafety => _t('nhSafety');
   String get nhServices => _t('nhServices');
 
+  // Tools - News
+  String get newsTitle => _t('newsTitle');
+  String get newsSubmitTooltip => _t('newsSubmitTooltip');
+  String get newsPostFab => _t('newsPostFab');
+  String get newsSearchHint => _t('newsSearchHint');
+  String get newsClearSearch => _t('newsClearSearch');
+  String get newsNoSearchResults => _t('newsNoSearchResults');
+  String get newsNoNewsFound => _t('newsNoNewsFound');
+  String get newsReadMore => _t('newsReadMore');
+  String newsViewsCount(int count) => _t('newsViewsCount').replaceFirst('{count}', '$count');
+  String newsSourceLabel(String name) => _t('newsSourceLabel').replaceFirst('{name}', name);
+  String get newsOriginalArticle => _t('newsOriginalArticle');
+  String get newsSubmitTitle => _t('newsSubmitTitle');
+  String get newsSubmitIntro => _t('newsSubmitIntro');
+  String get newsTitleFieldLabel => _t('newsTitleFieldLabel');
+  String get newsCategoryFieldLabel => _t('newsCategoryFieldLabel');
+  String get newsSummaryFieldLabel => _t('newsSummaryFieldLabel');
+  String get newsContentFieldLabel => _t('newsContentFieldLabel');
+  String get newsCancel => _t('newsCancel');
+  String get newsSubmitForReview => _t('newsSubmitForReview');
+  String get newsTitleContentRequired => _t('newsTitleContentRequired');
+  String get newsSubmitted => _t('newsSubmitted');
+  String get newsSubmitFailed => _t('newsSubmitFailed');
+  String newsSubmitFailedWithError(String err) => _t('newsSubmitFailedWithError').replaceFirst('{err}', err);
+  String get newsTabNews => _t('newsTabNews');
+  String get newsTabCompany => _t('newsTabCompany');
+  String get newsTabRegulatory => _t('newsTabRegulatory');
+  String get newsDefaultCategory => _t('newsDefaultCategory');
+  String get newsCategoryMarketTrends => _t('newsCategoryMarketTrends');
+  String get newsCategoryCompany => _t('newsCategoryCompany');
+  String get newsCategoryRegulatory => _t('newsCategoryRegulatory');
+  String get newsCategoryBuyerGuide => _t('newsCategoryBuyerGuide');
+  String get newsCategoryLegal => _t('newsCategoryLegal');
+  String get newsCategoryProject => _t('newsCategoryProject');
+  String get newsCategoryPolicy => _t('newsCategoryPolicy');
+  String newsMonthShort(int month) {
+    const keys = ['newsMonthJan','newsMonthFeb','newsMonthMar','newsMonthApr','newsMonthMay','newsMonthJun','newsMonthJul','newsMonthAug','newsMonthSep','newsMonthOct','newsMonthNov','newsMonthDec'];
+    if (month < 1 || month > 12) return '';
+    return _t(keys[month - 1]);
+  }
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -9990,6 +10031,52 @@ class AppLocalizations {
       'nhRecreation': 'Recreation',
       'nhSafety': 'Safety',
       'nhServices': 'Services',
+      'newsTitle': 'News & Updates',
+      'newsSubmitTooltip': 'Submit news',
+      'newsPostFab': 'Post News',
+      'newsSearchHint': 'Search news & updates...',
+      'newsClearSearch': 'Clear search',
+      'newsNoSearchResults': 'No results for your search',
+      'newsNoNewsFound': 'No news found',
+      'newsReadMore': 'Read more',
+      'newsViewsCount': '{count} views',
+      'newsSourceLabel': 'Source: {name}',
+      'newsOriginalArticle': 'Read original article',
+      'newsSubmitTitle': 'Submit news',
+      'newsSubmitIntro': 'Your news will be published after admin review (it will go to draft for now).',
+      'newsTitleFieldLabel': 'Title *',
+      'newsCategoryFieldLabel': 'Category',
+      'newsSummaryFieldLabel': 'Short summary',
+      'newsContentFieldLabel': 'Full content *',
+      'newsCancel': 'Cancel',
+      'newsSubmitForReview': 'Submit for review',
+      'newsTitleContentRequired': 'Title and content are required',
+      'newsSubmitted': 'Submitted',
+      'newsSubmitFailed': 'Submission failed',
+      'newsSubmitFailedWithError': 'Submission failed: {err}',
+      'newsTabNews': 'News',
+      'newsTabCompany': 'Company',
+      'newsTabRegulatory': 'Regulatory',
+      'newsDefaultCategory': 'News',
+      'newsCategoryMarketTrends': 'Market Trends',
+      'newsCategoryCompany': 'Company',
+      'newsCategoryRegulatory': 'Regulatory',
+      'newsCategoryBuyerGuide': 'Buyer Guide',
+      'newsCategoryLegal': 'Legal',
+      'newsCategoryProject': 'Project',
+      'newsCategoryPolicy': 'Policy',
+      'newsMonthJan': 'Jan',
+      'newsMonthFeb': 'Feb',
+      'newsMonthMar': 'Mar',
+      'newsMonthApr': 'Apr',
+      'newsMonthMay': 'May',
+      'newsMonthJun': 'Jun',
+      'newsMonthJul': 'Jul',
+      'newsMonthAug': 'Aug',
+      'newsMonthSep': 'Sep',
+      'newsMonthOct': 'Oct',
+      'newsMonthNov': 'Nov',
+      'newsMonthDec': 'Dec',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -14616,6 +14703,52 @@ class AppLocalizations {
       'nhRecreation': 'मनोरंजन',
       'nhSafety': 'सुरक्षा',
       'nhServices': 'सेवाएँ',
+      'newsTitle': 'समाचार और अपडेट',
+      'newsSubmitTooltip': 'समाचार सबमिट करें',
+      'newsPostFab': 'समाचार पोस्ट करें',
+      'newsSearchHint': 'समाचार और अपडेट खोजें...',
+      'newsClearSearch': 'खोज साफ़ करें',
+      'newsNoSearchResults': 'आपकी खोज से कुछ नहीं मिला',
+      'newsNoNewsFound': 'कोई समाचार नहीं मिला',
+      'newsReadMore': 'और पढ़ें',
+      'newsViewsCount': '{count} बार देखा गया',
+      'newsSourceLabel': 'स्रोत: {name}',
+      'newsOriginalArticle': 'मूल लेख पढ़ें',
+      'newsSubmitTitle': 'समाचार सबमिट करें',
+      'newsSubmitIntro': 'आपका समाचार एडमिन समीक्षा के बाद प्रकाशित होगा (अभी यह ड्राफ्ट में जाएगा)।',
+      'newsTitleFieldLabel': 'शीर्षक *',
+      'newsCategoryFieldLabel': 'श्रेणी',
+      'newsSummaryFieldLabel': 'संक्षिप्त सारांश',
+      'newsContentFieldLabel': 'पूरा कंटेंट *',
+      'newsCancel': 'रद्द करें',
+      'newsSubmitForReview': 'समीक्षा के लिए सबमिट करें',
+      'newsTitleContentRequired': 'शीर्षक और कंटेंट ज़रूरी है',
+      'newsSubmitted': 'सबमिट हो गया',
+      'newsSubmitFailed': 'सबमिट नहीं हुआ',
+      'newsSubmitFailedWithError': 'सबमिट नहीं हुआ: {err}',
+      'newsTabNews': 'समाचार',
+      'newsTabCompany': 'कंपनी',
+      'newsTabRegulatory': 'नियामक',
+      'newsDefaultCategory': 'समाचार',
+      'newsCategoryMarketTrends': 'मार्केट ट्रेंड्स',
+      'newsCategoryCompany': 'कंपनी',
+      'newsCategoryRegulatory': 'नियामक',
+      'newsCategoryBuyerGuide': 'खरीदार गाइड',
+      'newsCategoryLegal': 'कानूनी',
+      'newsCategoryProject': 'प्रोजेक्ट',
+      'newsCategoryPolicy': 'नीति',
+      'newsMonthJan': 'जन',
+      'newsMonthFeb': 'फर',
+      'newsMonthMar': 'मार्च',
+      'newsMonthApr': 'अप्रै',
+      'newsMonthMay': 'मई',
+      'newsMonthJun': 'जून',
+      'newsMonthJul': 'जुला',
+      'newsMonthAug': 'अग',
+      'newsMonthSep': 'सितं',
+      'newsMonthOct': 'अक्टू',
+      'newsMonthNov': 'नवं',
+      'newsMonthDec': 'दिसं',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },

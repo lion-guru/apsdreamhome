@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -119,63 +120,66 @@ class _NewsPageState extends State<NewsPage> {
         minChildSize: 0.4,
         maxChildSize: 0.95,
         expand: false,
-        builder: (context, scrollController) => Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: ListView(
-            controller: scrollController,
-            padding: const EdgeInsets.all(20),
-            children: [
-              Text(
-                (item['title'] ?? '').toString(),
-                style: const TextStyle(
-                    fontSize: 20, fontWeight: FontWeight.w800, height: 1.3),
-              ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Text(
-                    '${item['category'] ?? 'News'} · ${_dateStr(item)}',
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                  ),
-                  const Spacer(),
-                  Icon(Icons.remove_red_eye_rounded,
-                      size: 14, color: Colors.grey.shade500),
-                  const SizedBox(width: 3),
-                  Text('$views views',
-                      style: TextStyle(
-                          fontSize: 12, color: Colors.grey.shade600)),
-                ],
-              ),
-              if ((item['source_name'] ?? '').toString().isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text('Source: ${item['source_name']}',
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade600,
-                        fontStyle: FontStyle.italic)),
-              ],
-              const Divider(height: 24),
-              Text(
-                (item['content'] ?? item['summary'] ?? '').toString(),
-                style: const TextStyle(fontSize: 14, height: 1.55),
-              ),
-              if ((item['source_url'] ?? '').toString().isNotEmpty) ...[
-                const SizedBox(height: 20),
-                OutlinedButton.icon(
-                  onPressed: () => launchUrl(
-                    Uri.parse(item['source_url'].toString()),
-                    mode: LaunchMode.externalApplication,
-                  ),
-                  icon: const Icon(Icons.open_in_new, size: 18),
-                  label: const Text('Original article padhein'),
+        builder: (context, scrollController) {
+          final sheetL10n = AppLocalizations.of(context);
+          return Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: ListView(
+              controller: scrollController,
+              padding: const EdgeInsets.all(20),
+              children: [
+                Text(
+                  (item['title'] ?? '').toString(),
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.w800, height: 1.3),
                 ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Text(
+                      '${_displayCategory(sheetL10n, (item['category'] ?? '').toString())} • ${_dateStr(item, sheetL10n)}',
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    ),
+                    const Spacer(),
+                    Icon(Icons.remove_red_eye_rounded,
+                        size: 14, color: Colors.grey.shade500),
+                    const SizedBox(width: 3),
+                    Text(sheetL10n.newsViewsCount(views),
+                        style: TextStyle(
+                            fontSize: 12, color: Colors.grey.shade600)),
+                  ],
+                ),
+                if ((item['source_name'] ?? '').toString().isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(sheetL10n.newsSourceLabel(item['source_name'].toString()),
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                          fontStyle: FontStyle.italic)),
+                ],
+                const Divider(height: 24),
+                Text(
+                  (item['content'] ?? item['summary'] ?? '').toString(),
+                  style: const TextStyle(fontSize: 14, height: 1.55),
+                ),
+                if ((item['source_url'] ?? '').toString().isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  OutlinedButton.icon(
+                    onPressed: () => launchUrl(
+                      Uri.parse(item['source_url'].toString()),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    icon: const Icon(Icons.open_in_new, size: 18),
+                    label: Text(sheetL10n.newsOriginalArticle),
+                  ),
+                ],
               ],
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
     if (mounted) setState(() {}); // views changed locally
@@ -186,35 +190,38 @@ class _NewsPageState extends State<NewsPage> {
     final summaryController = TextEditingController();
     final contentController = TextEditingController();
     String category = 'Market Trends';
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('News submit karein'),
+      builder: (dialogContext) {
+        final dl10n = AppLocalizations.of(dialogContext);
+        return AlertDialog(
+        title: Text(dl10n.newsSubmitTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                  'Aapki news admin review ke baad publish hogi (abhi draft me jayegi).',
-                  style: TextStyle(fontSize: 12)),
+              Text(
+                  dl10n.newsSubmitIntro,
+                  style: const TextStyle(fontSize: 12)),
               const SizedBox(height: 10),
               TextField(
                 controller: titleController,
                 maxLength: 255,
-                decoration: const InputDecoration(
-                  labelText: 'Title *',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: dl10n.newsTitleFieldLabel,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 initialValue: category,
-                decoration: const InputDecoration(
-                  labelText: 'Category',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: dl10n.newsCategoryFieldLabel,
+                  border: const OutlineInputBorder(),
                 ),
-                items: const [
+                items: [
                   'Market Trends',
                   'Company',
                   'Regulatory',
@@ -222,7 +229,7 @@ class _NewsPageState extends State<NewsPage> {
                   'Legal',
                 ]
                     .map((c) =>
-                        DropdownMenuItem<String>(value: c, child: Text(c)))
+                        DropdownMenuItem<String>(value: c, child: Text(_displayCategory(dl10n, c))))
                     .toList(),
                 onChanged: (v) {
                   if (v != null) category = v;
@@ -232,9 +239,9 @@ class _NewsPageState extends State<NewsPage> {
               TextField(
                 controller: summaryController,
                 maxLength: 1000,
-                decoration: const InputDecoration(
-                  labelText: 'Short summary',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: dl10n.newsSummaryFieldLabel,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
@@ -242,9 +249,9 @@ class _NewsPageState extends State<NewsPage> {
                 controller: contentController,
                 minLines: 4,
                 maxLines: 8,
-                decoration: const InputDecoration(
-                  labelText: 'Full content *',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: dl10n.newsContentFieldLabel,
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -253,15 +260,15 @@ class _NewsPageState extends State<NewsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(dl10n.newsCancel),
           ),
           ElevatedButton(
             onPressed: () {
               if (titleController.text.trim().isEmpty ||
                   contentController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Title aur content zaroori hai'),
+                  SnackBar(
+                    content: Text(dl10n.newsTitleContentRequired),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -269,10 +276,11 @@ class _NewsPageState extends State<NewsPage> {
               }
               Navigator.of(dialogContext).pop(true);
             },
-            child: const Text('Submit for review'),
+            child: Text(dl10n.newsSubmitForReview),
           ),
         ],
-      ),
+      );
+      },
     );
     if (confirmed != true || !mounted) {
       titleController.dispose();
@@ -292,7 +300,7 @@ class _NewsPageState extends State<NewsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(res['message']?.toString() ??
-              (res['success'] == true ? 'Submitted' : 'Submit nahi hui')),
+              (res['success'] == true ? l10n.newsSubmitted : l10n.newsSubmitFailed)),
           backgroundColor: res['success'] == true
               ? const Color(0xFF15803D)
               : Colors.red,
@@ -302,7 +310,7 @@ class _NewsPageState extends State<NewsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Submit nahi hui: $e'),
+            content: Text(l10n.newsSubmitFailedWithError('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -314,28 +322,48 @@ class _NewsPageState extends State<NewsPage> {
     }
   }
 
-  static String _dateStr(Map<String, dynamic> item) {
+  static String _dateStr(Map<String, dynamic> item, AppLocalizations l10n) {
     final raw = item['published_at'] ?? item['date'] ?? item['created_at'];
     if (raw == null || raw.toString().isEmpty) return '';
     try {
       final dt = DateTime.parse(raw.toString());
-      return '${dt.day} ${_monthName(dt.month)} ${dt.year}';
+      return '${dt.day} ${l10n.newsMonthShort(dt.month)} ${dt.year}';
     } catch (_) {
       return raw.toString();
     }
   }
 
-  static String _monthName(int m) => const [
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-      ][m - 1];
+  static String _displayCategory(AppLocalizations l10n, String category) {
+    switch (category) {
+      case 'Market Trends':
+        return l10n.newsCategoryMarketTrends;
+      case 'Company':
+        return l10n.newsCategoryCompany;
+      case 'Regulatory':
+        return l10n.newsCategoryRegulatory;
+      case 'Buyer Guide':
+        return l10n.newsCategoryBuyerGuide;
+      case 'Legal':
+        return l10n.newsCategoryLegal;
+      case 'Project':
+        return l10n.newsCategoryProject;
+      case 'Policy':
+        return l10n.newsCategoryPolicy;
+      case 'News':
+      case '':
+        return l10n.newsDefaultCategory;
+      default:
+        return category;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final items = _newsItems;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('News & Updates'),
+        title: Text(l10n.newsTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
@@ -343,7 +371,7 @@ class _NewsPageState extends State<NewsPage> {
             IconButton(
               onPressed: _submitDialog,
               icon: const Icon(Icons.add_circle_outline),
-              tooltip: 'News submit karein',
+              tooltip: l10n.newsSubmitTooltip,
             ),
         ],
       ),
@@ -353,13 +381,13 @@ class _NewsPageState extends State<NewsPage> {
               backgroundColor: AppTheme.primaryColor,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.edit_outlined),
-              label: const Text('Post News'),
+              label: Text(l10n.newsPostFab),
             )
           : null,
       body: Column(
         children: [
-          _buildSearchBar(),
-          _buildTabBar(),
+          _buildSearchBar(l10n),
+          _buildTabBar(l10n),
           Expanded(
             child: _loading
                 ? const Center(
@@ -380,8 +408,8 @@ class _NewsPageState extends State<NewsPage> {
                             const SizedBox(height: 16),
                             Text(
                               _query.isNotEmpty
-                                  ? 'Search se kuch nahi mila'
-                                  : 'No news found',
+                                  ? l10n.newsNoSearchResults
+                                  : l10n.newsNoNewsFound,
                               style: TextStyle(
                                 fontSize: 16,
                                 color: Colors.grey.shade600,
@@ -396,7 +424,7 @@ class _NewsPageState extends State<NewsPage> {
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
                           itemCount: items.length,
                           itemBuilder: (context, i) =>
-                              _buildNewsCard(items[i]),
+                              _buildNewsCard(items[i], l10n),
                         ),
                       ),
           ),
@@ -405,14 +433,14 @@ class _NewsPageState extends State<NewsPage> {
     );
   }
 
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: TextField(
         controller: _searchController,
         onChanged: (v) => setState(() => _query = v),
         decoration: InputDecoration(
-          hintText: 'Search news & updates...',
+          hintText: l10n.newsSearchHint,
           hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
           prefixIcon: Icon(
             Icons.search_rounded,
@@ -422,7 +450,7 @@ class _NewsPageState extends State<NewsPage> {
           suffixIcon: _query.isEmpty
               ? null
               : IconButton(
-                  tooltip: 'Clear search',
+                  tooltip: l10n.newsClearSearch,
                   icon: const Icon(Icons.clear, size: 18),
                   onPressed: () {
                     _searchController.clear();
@@ -441,7 +469,7 @@ class _NewsPageState extends State<NewsPage> {
     );
   }
 
-  Widget _buildTabBar() {
+  Widget _buildTabBar(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       // Scrollable so longer labels (Hindi) or narrow phones never overflow.
@@ -449,11 +477,11 @@ class _NewsPageState extends State<NewsPage> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _buildTab('News', 0),
+            _buildTab(l10n.newsTabNews, 0),
             const SizedBox(width: 8),
-            _buildTab('Company', 1),
+            _buildTab(l10n.newsTabCompany, 1),
             const SizedBox(width: 8),
-            _buildTab('Regulatory', 2),
+            _buildTab(l10n.newsTabRegulatory, 2),
           ],
         ),
       ),
@@ -490,7 +518,7 @@ class _NewsPageState extends State<NewsPage> {
     );
   }
 
-  Widget _buildNewsCard(Map<String, dynamic> item) {
+  Widget _buildNewsCard(Map<String, dynamic> item, AppLocalizations l10n) {
     final categoryColors = {
       'Company': const Color(0xFF1565C0),
       'Market Trends': const Color(0xFFE65100),
@@ -526,7 +554,7 @@ class _NewsPageState extends State<NewsPage> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      category.isNotEmpty ? category : 'News',
+                      _displayCategory(l10n, category),
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
@@ -537,7 +565,7 @@ class _NewsPageState extends State<NewsPage> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      _dateStr(item),
+                      _dateStr(item, l10n),
                       style: TextStyle(
                           fontSize: 11, color: Colors.grey.shade500),
                       overflow: TextOverflow.ellipsis,
@@ -586,14 +614,14 @@ class _NewsPageState extends State<NewsPage> {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    '${item['views'] ?? 0} views',
+                    l10n.newsViewsCount((item['views'] as num?)?.toInt() ?? 0),
                     style:
                         TextStyle(fontSize: 11, color: Colors.grey.shade500),
                   ),
                   const Spacer(),
-                  const Text(
-                    'Read more',
-                    style: TextStyle(
+                  Text(
+                    l10n.newsReadMore,
+                    style: const TextStyle(
                       fontSize: 12,
                       color: AppTheme.primaryColor,
                       fontWeight: FontWeight.w600,
