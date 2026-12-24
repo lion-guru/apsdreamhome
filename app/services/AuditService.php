@@ -84,10 +84,11 @@ class AuditService
     public function cleanup(int $daysToKeep = 90): int
     {
         try {
-            return (int)$this->db->query(
-                "DELETE FROM audit_logs WHERE created_at < DATE_SUB(NOW(), INTERVAL ? DAY)",
-                [$daysToKeep]
+            $stmt = $this->db->prepare(
+                "DELETE FROM audit_logs WHERE created_at < DATE_SUB(NOW(), INTERVAL ? DAY)" . $this->tenantWhere()
             );
+            $stmt->execute($this->tenantParams([$daysToKeep]));
+            return $stmt->rowCount();
         } catch (\Throwable $e) {
             return 0;
         }

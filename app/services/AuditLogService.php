@@ -44,7 +44,7 @@ class AuditLogService
         $data = array_merge($default, $data);
 
         try {
-            $this->db->insert('audit_logs', [
+            $row = [
                 'user_id' => (int)$data['user_id'],
                 'user_role' => $data['user_role'],
                 'action' => $data['action'],
@@ -62,7 +62,11 @@ class AuditLogService
                 'status' => $data['status'],
                 'error_message' => $data['error_message'],
                 'metadata' => $data['metadata'] ? json_encode($data['metadata']) : null,
-            ]);
+            ];
+            if ($this->tenantId() > 1) {
+                $row['tenant_id'] = $this->tenantId();
+            }
+            $this->db->insert('audit_logs', $row);
             return (int)$this->db->lastInsertId();
         } catch (\Throwable $e) {
             error_log("AuditLogService::log failed: " . $e->getMessage());
@@ -111,6 +115,11 @@ class AuditLogService
             $params[] = $filters['status'];
         }
 
+        if ($this->tenantId() > 1) {
+            $where[] = 'tenant_id = ?';
+            $params[] = $this->tenantId();
+        }
+
         $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
         
         // Total count
@@ -141,8 +150,8 @@ class AuditLogService
     public function getEntityTimeline(string $entityType, int $entityId, int $limit = 100): array
     {
         return $this->db->fetchAll(
-            "SELECT * FROM audit_logs WHERE entity_type = ? AND entity_id = ? ORDER BY created_at DESC LIMIT ?",
-            [$entityType, $entityId, $limit]
+            "SELECT * FROM audit_logs WHERE entity_type = ? AND entity_id = ?" . $this->tenantWhere() . " ORDER BY created_at DESC LIMIT ?",
+            $this->tenantParams([$entityType, $entityId, $limit])
         );
     }
 
@@ -152,8 +161,8 @@ class AuditLogService
     public function getUserTimeline(int $userId, int $limit = 100): array
     {
         return $this->db->fetchAll(
-            "SELECT * FROM audit_logs WHERE user_id = ? ORDER BY created_at DESC LIMIT ?",
-            [$userId, $limit]
+            "SELECT * FROM audit_logs WHERE user_id = ?" . $this->tenantWhere() . " ORDER BY created_at DESC LIMIT ?",
+            $this->tenantParams([$userId, $limit])
         );
     }
 
@@ -165,23 +174,23 @@ class AuditLogService
         $since = date('Y-m-d H:i:s', strtotime("-$days days"));
         
         $byAction = $this->db->fetchAll(
-            "SELECT action, COUNT(*) as cnt FROM audit_logs WHERE created_at >= ? GROUP BY action ORDER BY cnt DESC",
-            [$since]
+            "SELECT action, COUNT(*) as cnt FROM audit_logs WHERE created_at >= ?" . $this->tenantWhere() . " GROUP BY action ORDER BY cnt DESC",
+            $this->tenantParams([$since])
         );
         
         $byRole = $this->db->fetchAll(
-            "SELECT user_role, COUNT(*) as cnt FROM audit_logs WHERE created_at >= ? GROUP BY user_role ORDER BY cnt DESC",
-            [$since]
+            "SELECT user_role, COUNT(*) as cnt FROM audit_logs WHERE created_at >= ?" . $this->tenantWhere() . " GROUP BY user_role ORDER BY cnt DESC",
+            $this->tenantParams([$since])
         );
         
         $byStatus = $this->db->fetchAll(
-            "SELECT status, COUNT(*) as cnt FROM audit_logs WHERE created_at >= ? GROUP BY status",
-            [$since]
+            "SELECT status, COUNT(*) as cnt FROM audit_logs WHERE created_at >= ?" . $this->tenantWhere() . " GROUP BY status",
+            $this->tenantParams([$since])
         );
         
         $total = $this->db->fetchOne(
-            "SELECT COUNT(*) as cnt FROM audit_logs WHERE created_at >= ?",
-            [$since]
+            "SELECT COUNT(*) as cnt FROM audit_logs WHERE created_at >= ?" . $this->tenantWhere(),
+            $this->tenantParams([$since])
         )['cnt'] ?? 0;
 
         return [
