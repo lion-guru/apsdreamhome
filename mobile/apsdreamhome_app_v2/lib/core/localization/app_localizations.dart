@@ -2916,6 +2916,20 @@ class AppLocalizations {
 
   String get agentBookLoadFailed => _t('agentBookLoadFailed');
 
+  // Associate - My Customers page
+  String get assocCustomersTitle => _t('assocCustomersTitle');
+  String get assocCustomersSearchHint => _t('assocCustomersSearchHint');
+  String get assocCustomersEmpty => _t('assocCustomersEmpty');
+  String get assocCustomersNoMatch => _t('assocCustomersNoMatch');
+  String get assocCustomersLoadError => _t('assocCustomersLoadError');
+  String get assocCustomersDetailLoadError => _t('assocCustomersDetailLoadError');
+  String get assocCustomersNoBookings => _t('assocCustomersNoBookings');
+  String get assocCustomersViewBookings => _t('assocCustomersViewBookings');
+  String assocCustomersBookingsCount(int n) =>
+      _t('assocCustomersBookingsCount').replaceFirst('{n}', '$n');
+  String assocCustomersError(Object e) =>
+      _t('assocCustomersError').replaceFirst('{e}', '$e');
+
   // Agent portal - documents page
   String get agentDocsSubtitle => _t('agentDocsSubtitle');
   String get agentDocsUploadTooltip => _t('agentDocsUploadTooltip');
@@ -7590,6 +7604,16 @@ class AppLocalizations {
       'agentBookEsignStatus': 'E-sign: {status}',
       'agentBookEsignSignedAt': 'Signed {date}',
       'agentBookNominee': 'Nominee: {name}{relation}',
+      'assocCustomersTitle': 'My Customers',
+      'assocCustomersSearchHint': 'Name, phone or email...',
+      'assocCustomersEmpty': 'No customer is linked to your code yet.',
+      'assocCustomersNoMatch': 'No customer matched this search.',
+      'assocCustomersLoadError': 'Could not load customers. Please try again.',
+      'assocCustomersDetailLoadError': 'Could not load customer bookings. Check your connection and retry.',
+      'assocCustomersNoBookings': 'No booking for this customer is recorded under your name.',
+      'assocCustomersViewBookings': 'View bookings',
+      'assocCustomersBookingsCount': '{n} bookings',
+      'assocCustomersError': 'Error: {e}',
       'agentBookConfirmNote':
           'Approval happens after token-payment verification by the admin. The updated status will appear here automatically.',
       'agentBookLoadFailed': 'Could not load bookings',
@@ -11939,6 +11963,16 @@ class AppLocalizations {
       'agentBookEsignStatus': 'ई-साइन: {status}',
       'agentBookEsignSignedAt': 'साइन {date}',
       'agentBookNominee': 'नॉमिनी: {name}{relation}',
+      'assocCustomersTitle': 'मेरे ग्राहक',
+      'assocCustomersSearchHint': 'नाम, फोन या ईमेल...',
+      'assocCustomersEmpty': 'अभी कोई ग्राहक आपके कोड से नहीं जुड़ा है।',
+      'assocCustomersNoMatch': 'इस खोज से कोई ग्राहक नहीं मिला।',
+      'assocCustomersLoadError': 'ग्राहक लोड नहीं हो सके। कृपया फिर से प्रयास करें।',
+      'assocCustomersDetailLoadError': 'ग्राहक की बुकिंग लोड नहीं हो सकीं। कनेक्शन जांचें और फिर से प्रयास करें।',
+      'assocCustomersNoBookings': 'इस ग्राहक की कोई बुकिंग आपके नाम दर्ज नहीं है।',
+      'assocCustomersViewBookings': 'बुकिंग देखें',
+      'assocCustomersBookingsCount': '{n} बुकिंग',
+      'assocCustomersError': 'त्रुटि: {e}',
       'agentBookConfirmNote':
           'एडमिन टोकन भुगतान जाँचने के बाद अप्रूवल देगा। अपडेटेड स्थिति यहाँ अपने आप दिखेगी।',
       'agentBookLoadFailed': 'बुकिंग लोड नहीं हो सकीं',

@@ -76,7 +76,7 @@ void main() {
     await tester.tap(find.text('Ramesh Buyer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Bookings dekhein'), findsOneWidget);
+    expect(find.text('View bookings'), findsOneWidget);
     expect(find.text('9876510001'), findsWidgets);
   });
 
@@ -147,9 +147,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('9876510001'), findsWidgets);
-    expect(find.textContaining('Customer bookings load nahi hui'), findsOneWidget);
+    expect(find.textContaining('Could not load customer bookings'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
-    expect(find.text('Bookings dekhein'), findsOneWidget);
+    expect(find.text('View bookings'), findsOneWidget);
   });
 
   testWidgets('empty state is honest', (tester) async {
@@ -157,7 +157,7 @@ void main() {
     await tester.pumpWidget(
         MaterialApp(home: AssociateMyCustomersPage(api: fake)));
     await tester.pumpAndSettle();
-    expect(find.textContaining('koi customer aapke code se juda nahi'), findsOneWidget);
+    expect(find.textContaining('No customer is linked to your code yet'), findsOneWidget);
   });
 
   testWidgets('error state offers retry', (tester) async {

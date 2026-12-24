@@ -81,6 +81,7 @@ class _AssociateMyCustomersPageState extends State<AssociateMyCustomersPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final q = _query.trim().toLowerCase();
     final visible = q.isEmpty
         ? _customers
@@ -92,7 +93,7 @@ class _AssociateMyCustomersPageState extends State<AssociateMyCustomersPage> {
             .toList();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Customers'),
+        title: Text(l10n.assocCustomersTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -103,7 +104,7 @@ class _AssociateMyCustomersPageState extends State<AssociateMyCustomersPage> {
             child: TextField(
               onChanged: (v) => setState(() => _query = v),
               decoration: InputDecoration(
-                hintText: 'Naam, phone ya email...',
+                hintText: l10n.assocCustomersSearchHint,
                 prefixIcon: const Icon(Icons.search, size: 20),
                 isDense: true,
                 filled: true,
@@ -122,15 +123,16 @@ class _AssociateMyCustomersPageState extends State<AssociateMyCustomersPage> {
   }
 
   Widget _body(List<Map<String, dynamic>> visible) {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(l10n.assocCustomersError(_error!))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(onPressed: _load, child: Text(l10n.retry)),
           ),
         ],
       );
@@ -144,8 +146,8 @@ class _AssociateMyCustomersPageState extends State<AssociateMyCustomersPage> {
           Center(
             child: Text(
               _customers.isEmpty
-                  ? 'Abhi koi customer aapke code se juda nahi hai.'
-                  : 'Is search se koi customer nahi mila.',
+                  ? l10n.assocCustomersEmpty
+                  : l10n.assocCustomersNoMatch,
               style: const TextStyle(color: Colors.black54, fontSize: 12),
             ),
           ),
@@ -205,7 +207,7 @@ class _AssociateMyCustomersPageState extends State<AssociateMyCustomersPage> {
                   color: const Color(0xFFE0F2FE),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Text('$bookings bookings',
+                child: Text(l10n.assocCustomersBookingsCount(bookings),
                     style: const TextStyle(
                         fontSize: 9,
                         color: Color(0xFF075985),
@@ -259,8 +261,7 @@ class _CustomerDetailSheetState extends State<_CustomerDetailSheet> {
       final res = await widget.api.detail(id);
       if (!mounted) return;
       if (res['success'] != true) {
-        throw Exception(
-            res['error']?.toString() ?? 'Customer detail load nahi hua');
+        throw Exception(res['error']?.toString() ?? 'load_failed');
       }
       final raw = res['data'];
       setState(() {
@@ -451,21 +452,21 @@ class _CustomerDetailSheetState extends State<_CustomerDetailSheet> {
               else if (_error != null)
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Customer bookings load nahi hui. Network check karke retry karein.',
-                        style: TextStyle(fontSize: 11, color: Colors.black54),
+                        l10n.assocCustomersDetailLoadError,
+                        style: const TextStyle(fontSize: 11, color: Colors.black54),
                       ),
                     ),
-                    TextButton(onPressed: _load, child: const Text('Retry')),
+                    TextButton(onPressed: _load, child: Text(l10n.retry)),
                   ],
                 )
               else if (bookings.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 8),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    'Is customer ki koi booking aapke naam recorded nahi hai.',
-                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                    l10n.assocCustomersNoBookings,
+                    style: const TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                 )
               else
@@ -479,7 +480,7 @@ class _CustomerDetailSheetState extends State<_CustomerDetailSheet> {
                     context.push('/associate/bookings');
                   },
                   icon: const Icon(Icons.book_online_outlined, size: 18),
-                  label: const Text('Bookings dekhein'),
+                  label: Text(l10n.assocCustomersViewBookings),
                 ),
               ),
             ],
