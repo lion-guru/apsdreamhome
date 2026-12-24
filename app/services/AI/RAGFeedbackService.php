@@ -41,9 +41,10 @@ class RAGFeedbackService
                         (SELECT COUNT(*) FROM ai_feedback f WHERE CAST(f.message_id AS UNSIGNED) = m.id) AS feedback_count
                    FROM ai_chat_messages m
                   WHERE m.sender = 'bot' AND m.message IS NOT NULL AND m.message <> ''
+                    " . $this->tenantWhereForAlias('m') . "
                ORDER BY m.id DESC LIMIT {$limit}"
             );
-            $stmt->execute();
+            $stmt->execute($this->tenantParams());
             return $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) {
             error_log('RAGFeedbackService::recentAnswers ' . $e->getMessage());
@@ -58,14 +59,16 @@ class RAGFeedbackService
     public function captureAnswer(int $messageId, int $userId = 0, string $note = ''): array
     {
         try {
-            $stmt = $this->db->prepare("SELECT id, message FROM ai_chat_messages WHERE id = ? AND sender = 'bot' LIMIT 1");
-            $stmt->execute([$messageId]);
+            $stmt = $this->db->prepare(
+                "SELECT id, message FROM ai_chat_messages WHERE id = ? AND sender = 'bot'" . $this->tenantWhere() . " LIMIT 1"
+            );
+            $stmt->execute($this->tenantParams([$messageId]));
             $row = $stmt->fetch(\PDO::FETCH_ASSOC);
             if (!$row || trim((string)$row['message']) === '') {
                 return ['success' => false, 'error' => 'Answer not found'];
             }
-            $dupe = $this->db->prepare("SELECT id FROM ai_feedback WHERE message_id = ? LIMIT 1");
-            $dupe->execute([(string)$messageId]);
+            $dupe = $this->db->prepare("SELECT id FROM ai_feedback WHERE message_id = ?" . $this->tenantWhere() . " LIMIT 1");
+            $dupe->execute($this->tenantParams([(string)$messageId]));
             if ($dupe->fetchColumn()) {
                 return ['success' => false, 'error' => 'This answer is already in the review queue'];
             }
@@ -94,10 +97,10 @@ class RAGFeedbackService
         try {
             $stmt = $this->db->prepare(
                 "SELECT f.* FROM ai_feedback f
-                  WHERE f.status = 'pending'
+                  WHERE f.status = 'pending' " . $this->tenantWhereForAlias('f') . "
                ORDER BY f.id DESC LIMIT " . max(1, min(100, $limit))
             );
-            $stmt->execute();
+            $stmt->execute($this->tenantParams());
             return $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) {
             error_log('RAGFeedbackService::pending ' . $e->getMessage());
@@ -112,8 +115,10 @@ class RAGFeedbackService
     public function approve(int $feedbackId, int $reviewerId): array
     {
         try {
-            $stmt = $this->db->prepare("SELECT * FROM ai_feedback WHERE id = ? AND status = 'pending' LIMIT 1");
-            $stmt->execute([$feedbackId]);
+            $stmt = $this->db->prepare(
+                "SELECT * FROM ai_feedback WHERE id = ? AND status = 'pending'" . $this->tenantWhere() . " LIMIT 1"
+            );
+            $stmt->execute($this->tenantParams([$feedbackId]));
             $row = $stmt->fetch(\PDO::FETCH_ASSOC);
             if (!$row) {
                 return ['success' => false, 'error' => 'Pending feedback not found'];
@@ -149,8 +154,11 @@ class RAGFeedbackService
                 ]);
                 $chunkId = (int)$this->db->lastInsertId();
 
-                $upd = $this->db->prepare("UPDATE ai_feedback SET status = 'ingested', reviewed_by = ?, reviewed_at = NOW(), chunk_id = ? WHERE id = ? AND status = 'pending'");
-                $upd->execute([$reviewerId, $chunkId, $feedbackId]);
+                $upd = $this->db->prepare(
+                    "UPDATE ai_feedback SET status = 'ingested', reviewed_by = ?, reviewed_at = NOW(), chunk_id = ?
+                      WHERE id = ? AND status = 'pending'" . $this->tenantWhere()
+                );
+                $upd->execute($this->tenantParams([$reviewerId, $chunkId, $feedbackId]));
 
                 if ($ownsTxn) {
                     $this->db->commit();
@@ -172,8 +180,11 @@ class RAGFeedbackService
     public function reject(int $feedbackId, int $reviewerId): array
     {
         try {
-            $stmt = $this->db->prepare("UPDATE ai_feedback SET status = 'rejected', reviewed_by = ?, reviewed_at = NOW() WHERE id = ? AND status = 'pending'");
-            $stmt->execute([$reviewerId, $feedbackId]);
+            $stmt = $this->db->prepare(
+                "UPDATE ai_feedback SET status = 'rejected', reviewed_by = ?, reviewed_at = NOW()
+                  WHERE id = ? AND status = 'pending'" . $this->tenantWhere()
+            );
+            $stmt->execute($this->tenantParams([$reviewerId, $feedbackId]));
             return ['success' => $stmt->rowCount() === 1];
         } catch (\Throwable $e) {
             error_log('RAGFeedbackService::reject ' . $e->getMessage());
