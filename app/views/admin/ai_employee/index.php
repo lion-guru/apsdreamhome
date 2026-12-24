@@ -156,29 +156,41 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                         $draftText = '';
                         $draftLabel = '';
                         $draftPhone = '';
+                        $isMessageDraft = false;
                         if (is_array($res)) {
                             if (!empty($res['message'])) {
                                 $draftText = (string) $res['message'];
                                 $draftLabel = 'WhatsApp follow-up draft (not sent)';
+                                $isMessageDraft = true;
                             } elseif (!empty($res['note'])) {
                                 $draftText = (string) $res['note'];
                                 $draftLabel = 'Qualification note';
                             } elseif (!empty($res['draft'])) {
                                 $draftText = (string) $res['draft'];
                                 $draftLabel = 'Payment reminder draft (not sent)';
+                                $isMessageDraft = true;
                             } elseif (!empty($res['reason'])) {
                                 $draftText = (string) $res['reason'];
                                 $draftLabel = 'Outcome';
                             }
-                            if (!empty($res['phone'])) {
-                                $draftPhone = preg_replace('/\D+/', '', (string) $res['phone']);
+                            $phoneSource = !empty($res['phone']) ? (string) $res['phone'] : (string) ($q['lead_phone'] ?? '');
+                            if ($phoneSource !== '') {
+                                $draftPhone = preg_replace('/\D+/', '', $phoneSource);
+                                if (strlen($draftPhone) === 10) {
+                                    $draftPhone = '91' . $draftPhone;
+                                }
+                            }
+                        } else {
+                            $phoneSource = (string) ($q['lead_phone'] ?? '');
+                            if ($phoneSource !== '') {
+                                $draftPhone = preg_replace('/\D+/', '', $phoneSource);
                                 if (strlen($draftPhone) === 10) {
                                     $draftPhone = '91' . $draftPhone;
                                 }
                             }
                         }
                         $summaryText = (string) preg_replace('/\s+/u', ' ', trim($draftText !== '' ? $draftText : $rawResult));
-                        $waUrl = ($draftText !== '' && $draftPhone !== '')
+                        $waUrl = ($isMessageDraft && $draftText !== '' && $draftPhone !== '')
                             ? 'https://wa.me/' . rawurlencode($draftPhone) . '?text=' . rawurlencode($draftText)
                             : '';
                         $copyId = 'ai-draft-' . (int) ($q['id'] ?? 0);
