@@ -5122,6 +5122,30 @@ class AppLocalizations {
   String get pvFaq4Q => _t('pvFaq4Q');
   String get pvFaq4A => _t('pvFaq4A');
 
+  // Tools - Quick send
+  String get qsTitle => _t('qsTitle');
+  String get qsDisclaimer => _t('qsDisclaimer');
+  String get qsPhoneLabel => _t('qsPhoneLabel');
+  String get qsMessageLabel => _t('qsMessageLabel');
+  String get qsTemplates => _t('qsTemplates');
+  String get qsOpenSms => _t('qsOpenSms');
+  String get qsOpenWhatsApp => _t('qsOpenWhatsApp');
+  String get qsCopyMessage => _t('qsCopyMessage');
+  String get qsCopied => _t('qsCopied');
+  String get qsInvalidPhone => _t('qsInvalidPhone');
+  String get qsNoSmsApp => _t('qsNoSmsApp');
+  String get qsNoWhatsApp => _t('qsNoWhatsApp');
+  String qsSmsError(String e) => _t('qsSmsError').replaceFirst('{e}', e);
+  String qsWhatsAppError(String e) => _t('qsWhatsAppError').replaceFirst('{e}', e);
+  String get qsTemplateEmi => _t('qsTemplateEmi');
+  String get qsTemplateSiteVisit => _t('qsTemplateSiteVisit');
+  String get qsTemplateFollowUp => _t('qsTemplateFollowUp');
+  String get qsTemplatePayment => _t('qsTemplatePayment');
+  String get qsTplEmiBody => _t('qsTplEmiBody');
+  String get qsTplSiteVisitBody => _t('qsTplSiteVisitBody');
+  String get qsTplFollowUpBody => _t('qsTplFollowUpBody');
+  String get qsTplPaymentBody => _t('qsTplPaymentBody');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -9863,6 +9887,28 @@ class AppLocalizations {
       'pvFaq3A': 'No, but verified properties get priority listing, a verified badge, and higher buyer trust, leading to faster sales at better prices.',
       'pvFaq4Q': 'What if verification fails?',
       'pvFaq4A': 'We provide a detailed report of issues found. You can address them and re-apply. If the property has serious legal issues, we recommend consulting a lawyer.',
+      'qsTitle': 'Quick Send',
+      'qsDisclaimer': 'This app does not send the message by itself. The text opens in your phone\'s SMS/WhatsApp app — you press Send there. This keeps your own number and stays within carrier/Play limits.',
+      'qsPhoneLabel': 'Customer / Lead mobile',
+      'qsMessageLabel': 'Message',
+      'qsTemplates': 'Ready templates',
+      'qsOpenSms': 'Open SMS app',
+      'qsOpenWhatsApp': 'Open WhatsApp',
+      'qsCopyMessage': 'Copy message',
+      'qsCopied': 'Message copied',
+      'qsInvalidPhone': 'Enter a valid 10-digit mobile number first',
+      'qsNoSmsApp': 'No SMS app is available on this device',
+      'qsNoWhatsApp': 'WhatsApp is not available',
+      'qsSmsError': 'Could not open SMS app: {e}',
+      'qsWhatsAppError': 'Could not open WhatsApp: {e}',
+      'qsTemplateEmi': 'EMI reminder',
+      'qsTemplateSiteVisit': 'Site visit',
+      'qsTemplateFollowUp': 'Follow-up',
+      'qsTemplatePayment': 'Payment received',
+      'qsTplEmiBody': 'Namaste! Your EMI due date is approaching. Please check your passbook and pay on time. Thank you. - APS Dream Home',
+      'qsTplSiteVisitBody': 'Namaste! A free site visit has been confirmed for you. We are available on Saturday/Sunday. What time works for you? - APS Dream Home',
+      'qsTplFollowUpBody': 'Namaste! I wanted to follow up on your property inquiry. Can we talk today? - APS Dream Home',
+      'qsTplPaymentBody': 'Thank you! Your payment has been received. The receipt is available in your passbook. - APS Dream Home',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -14431,6 +14477,28 @@ class AppLocalizations {
       'pvFaq3A': 'नहीं, लेकिन सत्यापित प्रॉपर्टी को प्राथमिकता लिस्टिंग, सत्यापित बैज और अधिक खरीदार भरोसा मिलता है, जिससे बेहतर कीमत पर जल्दी बिक्री हो सकती है।',
       'pvFaq4Q': 'अगर सत्यापन असफल हो जाए तो?',
       'pvFaq4A': 'हम पाई गई समस्याओं की विस्तृत रिपोर्ट देते हैं। आप उन्हें ठीक करके दोबारा आवेदन कर सकते हैं। अगर गंभीर कानूनी समस्या हो, तो हम वकील से सलाह लेने की सलाह देते हैं।',
+      'qsTitle': 'क्विक सेंड',
+      'qsDisclaimer': 'यह ऐप खुद संदेश नहीं भेजता। टेक्स्ट आपके फोन के SMS/WhatsApp ऐप में तैयार होकर खुलेगा — भेजने के लिए आपको Send दबाना होगा। इससे आपका अपना नंबर उपयोग होता है और carrier/Play सीमाएँ सुरक्षित रहती हैं।',
+      'qsPhoneLabel': 'ग्राहक / लीड मोबाइल',
+      'qsMessageLabel': 'संदेश',
+      'qsTemplates': 'तैयार टेम्पलेट',
+      'qsOpenSms': 'SMS ऐप खोलें',
+      'qsOpenWhatsApp': 'WhatsApp खोलें',
+      'qsCopyMessage': 'संदेश कॉपी करें',
+      'qsCopied': 'संदेश कॉपी हो गया',
+      'qsInvalidPhone': 'पहले मान्य 10-अंकों का मोबाइल नंबर डालें',
+      'qsNoSmsApp': 'इस डिवाइस पर SMS ऐप उपलब्ध नहीं है',
+      'qsNoWhatsApp': 'WhatsApp उपलब्ध नहीं है',
+      'qsSmsError': 'SMS ऐप खोलने में समस्या: {e}',
+      'qsWhatsAppError': 'WhatsApp खोलने में समस्या: {e}',
+      'qsTemplateEmi': 'EMI रिमाइंडर',
+      'qsTemplateSiteVisit': 'साइट विज़िट',
+      'qsTemplateFollowUp': 'फॉलो-अप',
+      'qsTemplatePayment': 'भुगतान प्राप्त',
+      'qsTplEmiBody': 'नमस्ते! आपकी EMI की देय तिथि नज़दीक है। कृपया अपनी पासबुक देखकर समय पर भुगतान करें। धन्यवाद। - APS Dream Home',
+      'qsTplSiteVisitBody': 'नमस्ते! आपके लिए फ्री साइट विज़िट कन्फर्म की गई है। हम शनिवार/रविवार उपलब्ध हैं। आपके लिए कौन सा समय सही रहेगा? - APS Dream Home',
+      'qsTplFollowUpBody': 'नमस्ते! आपकी प्रॉपर्टी पूछताछ पर मैं फॉलो-अप करना चाहता/चाहती था। क्या आज बात हो सकती है? - APS Dream Home',
+      'qsTplPaymentBody': 'धन्यवाद! आपका भुगतान प्राप्त हो गया है। रसीद आपकी पासबुक में उपलब्ध है। - APS Dream Home',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },

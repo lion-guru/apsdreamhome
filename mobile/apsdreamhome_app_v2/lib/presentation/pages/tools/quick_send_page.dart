@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// QuickSendPage — user-confirmed, one-tap hand-off to the phone's own apps.
+import '../../../core/localization/app_localizations.dart';
+
+/// QuickSendPage - user-confirmed, one-tap hand-off to the phone's own apps.
 ///
 /// HONEST CONTRACT (do not change): this page NEVER sends anything itself.
 /// It opens the native SMS app or WhatsApp with the text already typed; the
@@ -21,17 +23,6 @@ class QuickSendPage extends StatefulWidget {
 class _QuickSendPageState extends State<QuickSendPage> {
   final _phoneCtrl = TextEditingController();
   final _msgCtrl = TextEditingController();
-
-  static const _templates = <MapEntry<String, String>>[
-    MapEntry('EMI reminder',
-        'Namaste! Aapki EMI ka due date nazdeek hai. Kripya apne passbook me dekh kar samay par bhugatan karein. Dhanyavaad. - APS Dream Home'),
-    MapEntry('Site visit',
-        'Namaste! Aapke liye free site visit confirm kar di gayi hai. Hum Saturday/Sunday available hain. Aapka convenience kya hai? - APS Dream Home'),
-    MapEntry('Follow-up',
-        'Namaste! Aapki property inquiry par maine follow-up karna tha. Kya aap aaj baat kar sakte hain? - APS Dream Home'),
-    MapEntry('Payment received',
-        'Dhanyavaad! Aapka bhugatan prapt ho gaya hai. Receipt aapke passbook me uplabdh hai. - APS Dream Home'),
-  ];
 
   @override
   void initState() {
@@ -55,9 +46,10 @@ class _QuickSendPageState extends State<QuickSendPage> {
   }
 
   Future<void> _openSms() async {
+    final l10n = AppLocalizations.of(context);
     final digits = _digits;
     if (digits.length < 10) {
-      _snack('Pehle valid 10-digit mobile number daalein');
+      _snack(l10n.qsInvalidPhone);
       return;
     }
     final uri = Uri(scheme: 'sms', path: digits, queryParameters: {'body': _msgCtrl.text});
@@ -65,17 +57,18 @@ class _QuickSendPageState extends State<QuickSendPage> {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
-        _snack('Is device par SMS app uplabdh nahi hai');
+        _snack(l10n.qsNoSmsApp);
       }
     } catch (e) {
-      _snack('SMS app kholne me samasya: $e');
+      _snack(l10n.qsSmsError('$e'));
     }
   }
 
   Future<void> _openWhatsApp() async {
+    final l10n = AppLocalizations.of(context);
     final digits = _digits;
     if (digits.length < 10) {
-      _snack('Pehle valid 10-digit mobile number daalein');
+      _snack(l10n.qsInvalidPhone);
       return;
     }
     final text = Uri.encodeComponent(_msgCtrl.text);
@@ -87,17 +80,24 @@ class _QuickSendPageState extends State<QuickSendPage> {
       } else if (await canLaunchUrl(web)) {
         await launchUrl(web, mode: LaunchMode.externalApplication);
       } else {
-        _snack('WhatsApp uplabdh nahi hai');
+        _snack(l10n.qsNoWhatsApp);
       }
     } catch (e) {
-      _snack('WhatsApp kholne me samasya: $e');
+      _snack(l10n.qsWhatsAppError('$e'));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final templates = <MapEntry<String, String>>[
+      MapEntry(l10n.qsTemplateEmi, l10n.qsTplEmiBody),
+      MapEntry(l10n.qsTemplateSiteVisit, l10n.qsTplSiteVisitBody),
+      MapEntry(l10n.qsTemplateFollowUp, l10n.qsTplFollowUpBody),
+      MapEntry(l10n.qsTemplatePayment, l10n.qsTplPaymentBody),
+    ];
     return Scaffold(
-      appBar: AppBar(title: const Text('Quick Send')),
+      appBar: AppBar(title: Text(l10n.qsTitle)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -109,9 +109,9 @@ class _QuickSendPageState extends State<QuickSendPage> {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: Colors.amber.shade300),
               ),
-              child: const Text(
-                'Ye app khud message nahi bhejta. Text phone ke SMS/WhatsApp app me taiyar ho kar khulega — aapko bas "Send" dabana hai. Isse aapka apna number use hota hai aur carrier/Play limits bhi safe rehti hain.',
-                style: TextStyle(fontSize: 12),
+              child: Text(
+                l10n.qsDisclaimer,
+                style: const TextStyle(fontSize: 12),
               ),
             ),
             const SizedBox(height: 16),
@@ -120,10 +120,10 @@ class _QuickSendPageState extends State<QuickSendPage> {
               keyboardType: TextInputType.phone,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               maxLength: 15,
-              decoration: const InputDecoration(
-                labelText: 'Customer / Lead mobile',
-                prefixIcon: Icon(Icons.phone),
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.qsPhoneLabel,
+                prefixIcon: const Icon(Icons.phone),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -131,17 +131,17 @@ class _QuickSendPageState extends State<QuickSendPage> {
               controller: _msgCtrl,
               maxLines: 5,
               maxLength: 500,
-              decoration: const InputDecoration(
-                labelText: 'Message',
+              decoration: InputDecoration(
+                labelText: l10n.qsMessageLabel,
                 alignLabelWithHint: true,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 8),
-            const Text('Ready templates', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(l10n.qsTemplates, style: const TextStyle(fontWeight: FontWeight.bold)),
             Wrap(
               spacing: 8,
-              children: _templates.map((t) => ActionChip(
+              children: templates.map((t) => ActionChip(
                 label: Text(t.key),
                 onPressed: () => setState(() => _msgCtrl.text = t.value),
               )).toList(),
@@ -153,7 +153,7 @@ class _QuickSendPageState extends State<QuickSendPage> {
                   child: ElevatedButton.icon(
                     onPressed: _openSms,
                     icon: const Icon(Icons.sms),
-                    label: const Text('Open SMS app'),
+                    label: Text(l10n.qsOpenSms),
                     style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                   ),
                 ),
@@ -162,7 +162,7 @@ class _QuickSendPageState extends State<QuickSendPage> {
                   child: ElevatedButton.icon(
                     onPressed: _openWhatsApp,
                     icon: const Icon(Icons.chat),
-                    label: const Text('Open WhatsApp'),
+                    label: Text(l10n.qsOpenWhatsApp),
                     style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                   ),
                 ),
@@ -172,10 +172,10 @@ class _QuickSendPageState extends State<QuickSendPage> {
             OutlinedButton.icon(
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: _msgCtrl.text));
-                _snack('Message copy ho gaya');
+                _snack(l10n.qsCopied);
               },
               icon: const Icon(Icons.copy),
-              label: const Text('Copy message'),
+              label: Text(l10n.qsCopyMessage),
             ),
           ],
         ),
