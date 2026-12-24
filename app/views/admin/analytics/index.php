@@ -10,7 +10,10 @@ $base = defined('BASE_URL') ? BASE_URL : ('/' . trim(dirname($_SERVER['SCRIPT_NA
                 <h2 class="mb-1"><i class="fas fa-chart-line me-2 text-primary"></i>Analytics Dashboard</h2>
                 <p class="text-muted mb-0">Real-time business insights and metrics</p>
             </div>
-            <a href="<?php echo e($base); ?>/admin/dashboard" class="btn btn-outline-secondary">Back to Dashboard</a>
+            <div class="d-flex gap-2">
+                <a href="<?php echo e($base); ?>/admin/scorecard" class="btn btn-primary"><i class="fas fa-chart-pie me-1"></i>Business Scorecard</a>
+                <a href="<?php echo e($base); ?>/admin/dashboard" class="btn btn-outline-secondary">Back to Dashboard</a>
+            </div>
         </div>
 
         <!-- KPI Cards -->

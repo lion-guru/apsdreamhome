@@ -485,7 +485,7 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['admin_name'] ?? '';
                 cwHideTyping();
                 document.getElementById('cwSendBtn').disabled = false;
                 var reply = cwOfflineAnswer(msg);
-                cwAddMsg(reply, 'bot');
+                cwAddMsg(reply, 'bot', 0);
                 if (cwVoiceMode) cwSpeak(reply);
             }, 600);
             return;
@@ -502,7 +502,7 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['admin_name'] ?? '';
             document.getElementById('cwSendBtn').disabled = false;
             var reply = (data.success && data.response) ? data.response : null;
             if (reply) {
-                cwAddMsg(reply, 'bot');
+                cwAddMsg(reply, 'bot', data.message_id || 0);
                 // Render conversation chips + progress from conversation_state
                 var cs = data.conversation_state;
                 if (cs) {
@@ -626,8 +626,9 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['admin_name'] ?? '';
     function cwFallback(userMsg){
         setTimeout(function(){
             cwHideTyping();
-            cwAddMsg(cwOfflineAnswer(userMsg), 'bot');
-            if (cwVoiceMode) cwSpeak(cwOfflineAnswer(userMsg));
+            var reply = cwOfflineAnswer(userMsg);
+            cwAddMsg(reply, 'bot', 0);
+            if (cwVoiceMode) cwSpeak(reply);
         }, 700);
     }
 
@@ -750,9 +751,11 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['admin_name'] ?? '';
         var fb = '';
         if (type === 'bot') {
             var uid = 'fb_' + Math.random().toString(36).substr(2,6);
-            fb = '<div class="cw-feedback" id="' + uid + '">'
-                + '<button class="cw-fb-btn" title="Helpful" data-cw-feedback="1"><i class="fas fa-thumbs-up"></i></button>'
-                + '<button class="cw-fb-btn cw-fb-down" title="Not helpful" data-cw-feedback="0"><i class="fas fa-thumbs-down"></i></button>'
+            var mid = (msgId && parseInt(msgId, 10) > 0) ? String(parseInt(msgId, 10)) : '';
+            fb = '<div class="cw-feedback" id="' + uid + '" data-msg-id="' + cwEscapeHtml(mid) + '">'
+                + '<button class="cw-fb-btn" title="Helpful" data-cw-feedback="1" aria-label="Helpful"><i class="fas fa-thumbs-up"></i></button>'
+                + '<button class="cw-fb-btn cw-fb-down" title="Not helpful" data-cw-feedback="0" aria-label="Not helpful"><i class="fas fa-thumbs-down"></i></button>'
+                + '<span class="cw-fb-note" style="display:none;margin-left:6px;font-size:11px;color:#64748b;">Thanks</span>'
                 + '</div>';
         }
         var body = (type === 'bot') ? cwSanitizeAiText(text) : cwEscapeHtml(text);
@@ -792,12 +795,20 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['admin_name'] ?? '';
         var buttons = container.querySelectorAll('.cw-fb-btn');
         buttons.forEach(function(b){ b.classList.remove('cw-fb-active'); });
         btn.classList.add('cw-fb-active');
-        // Send feedback
+        var note = container.querySelector('.cw-fb-note');
+        if (note) { note.style.display = 'inline'; note.textContent = 'Thanks for feedback'; }
+        var msgId = parseInt(container.getAttribute('data-msg-id') || '0', 10) || 0;
+        // Send feedback (message_id links to ai_conversations for admin review queue)
         try {
             fetch('<?= BASE_URL ?>/api/ai/feedback', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({session_id: cwSession, positive: positive === 1})
+                body: JSON.stringify({
+                    session_id: cwSession,
+                    message_id: msgId,
+                    positive: positive === 1,
+                    csrf_token: <?= json_encode((string)($_SESSION['csrf_token'] ?? '')) ?>
+                })
             }).catch(function(){});
         } catch (e) { console.error("Error:", e); }
     };

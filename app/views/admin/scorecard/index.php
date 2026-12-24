@@ -14,6 +14,7 @@ $barColor = static fn(float $s): string => $s >= 70 ? 'success' : ($s >= 40 ? 'w
                 Generated <?= htmlspecialchars((string)$card['generated_at']) ?>.
             </p>
         </div>
+        <a href="<?= htmlspecialchars((string)(defined('BASE_URL') ? BASE_URL : '')) ?>/admin/analytics" class="btn btn-outline-secondary btn-sm"><i class="fas fa-chart-line me-1"></i>Analytics Dashboard</a>
     </div>
 
     <div class="card border-0 shadow-sm mb-4">

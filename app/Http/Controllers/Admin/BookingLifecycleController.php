@@ -1725,8 +1725,42 @@ class BookingLifecycleController extends AdminController
     private function updateMilestone(int $bookingId, int $stage, array $data): array
     {
         try {
+            $status = (string)($data['status'] ?? 'pending');
+            $stageRow = $this->db->fetch(
+                "SELECT stage_key, stage_name FROM booking_registry_milestones WHERE booking_id = ? AND stage_number = ? LIMIT 1",
+                [$bookingId, $stage]
+            );
+            $stageKey = (string)($stageRow['stage_key'] ?? '');
+            $stageName = (string)($stageRow['stage_name'] ?? ('Stage ' . $stage));
+
+            // Stage 3 is a fact ("full payment cleared"), not a manual override.
+            // Do not allow marking it completed unless the booking is actually paid.
+            if ($status === 'completed' && $stageKey === 'full_payment_cleared') {
+                $elig = (new \App\Services\Accounting\RegistryNocService())->checkRegistryEligibility($bookingId);
+                $checks = is_array($elig['checks'] ?? null) ? $elig['checks'] : [];
+                $paymentComplete = !empty($checks['payment_complete']);
+                if (!$paymentComplete) {
+                    $pending = 0.0;
+                    $booking = is_array($elig['booking'] ?? null) ? $elig['booking'] : [];
+                    $agreement = (float)($booking['agreement_value'] ?? 0);
+                    // total_paid is not on plot_bookings; compute from credited schedule.
+                    try {
+                        $paidStmt = $this->db->prepare("SELECT COALESCE(SUM(paid_amount),0) FROM booking_payment_schedules WHERE booking_id = ? AND deleted_at IS NULL");
+                        $paidStmt->execute([$bookingId]);
+                        $paid = (float)$paidStmt->fetchColumn();
+                        $pending = max(0.0, $agreement - $paid);
+                    } catch (\Throwable $e) {
+                        $pending = max(0.0, $agreement);
+                    }
+                    return [
+                        'success' => false,
+                        'error' => 'Cannot mark "' . $stageName . '" as completed: payment is not fully cleared (pending Rs. ' . number_format($pending, 2) . ').',
+                    ];
+                }
+            }
+
             $fields = ['status = ?', 'notes = ?', 'document_path = ?', 'reference_no = ?', 'updated_by = ?', 'updated_at = NOW()'];
-            $params = [$data['status'], $data['notes'], $data['document_path'], $data['reference_no'], $data['updated_by']];
+            $params = [$status, $data['notes'], $data['document_path'], $data['reference_no'], $data['updated_by']];
 
             if (!empty($data['completed_date'])) {
                 $fields[] = 'completed_date = ?';

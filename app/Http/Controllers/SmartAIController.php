@@ -175,11 +175,12 @@ class SmartAIController extends BaseController
             if ((($userContext['role'] ?? 'guest') === 'guest' || ($userContext['role'] ?? '') === 'customer')
                 && (stripos($message, 'commission') !== false || stripos($message, 'payout') !== false)) {
                 $commText = 'Commission ki details sirf registered associates/agents ko unke dashboard par milti hain. Agar aap partner program join karna chahte hain to sales team se baat karein: +91 70074 44842.';
-                $this->saveConversation($sessionId, $message, $commText, $userContext);
+                $convId = $this->saveConversation($sessionId, $message, $commText, $userContext);
                 echo json_encode([
                     'success' => true,
                     'response' => $commText,
                     'message' => $commText,
+                    'message_id' => $convId,
                     'session_id' => $sessionId,
                     'user_context' => $userContext['role'],
                     'language' => $language,
@@ -206,11 +207,12 @@ class SmartAIController extends BaseController
             if (stripos($message, 'rera') !== false) {
                 $reraText = (new \App\Services\AI\LivePlotFacts($this->db))->reraAnswer($message)
                     ?? 'Colony-wise RERA status up-rera.in par verify karein ya legal desk (+91 70074 44842) se certificate maangein. RERA number hum guess nahi karte — verified number colony page par hi dikhta hai.';
-                $this->saveConversation($sessionId, $message, $reraText, $userContext);
+                $convId = $this->saveConversation($sessionId, $message, $reraText, $userContext);
                 echo json_encode([
                     'success' => true,
                     'response' => $reraText,
                     'message' => $reraText,
+                    'message_id' => $convId,
                     'session_id' => $sessionId,
                     'user_context' => $userContext['role'],
                     'language' => $language,
@@ -249,7 +251,7 @@ class SmartAIController extends BaseController
                 if ($engineResult['handled']) {
                     // Conversation engine handled this message (action flow)
                     $actionData = $engineResult['action_data'] ?? [];
-                    $this->saveConversation($sessionId, $message, $engineResult['response'], $userContext);
+                    $convId = $this->saveConversation($sessionId, $message, $engineResult['response'], $userContext);
 
                     // Surface clickable listing cards even inside the guided search flow
                     $flowListings = $actionData['action'] === 'search_property'
@@ -260,6 +262,7 @@ class SmartAIController extends BaseController
                         'success' => true,
                         'response' => $engineResult['response'],
                         'message' => $engineResult['response'],
+                        'message_id' => $convId,
                         'listings' => $flowListings,
                         'session_id' => $sessionId,
                         'user_context' => $userContext['role'],
@@ -289,11 +292,12 @@ class SmartAIController extends BaseController
                     $confirmResult = $engine->handleConfirmation($activeConv, $message);
                     if ($confirmResult['handled']) {
                         $actionData = $confirmResult['action_data'] ?? [];
-                        $this->saveConversation($sessionId, $message, $confirmResult['response'], $userContext);
+                        $convId = $this->saveConversation($sessionId, $message, $confirmResult['response'], $userContext);
 
                         echo json_encode([
                             'success' => true,
                             'response' => $confirmResult['response'],
+                            'message_id' => $convId,
                             'session_id' => $sessionId,
                             'user_context' => $userContext['role'],
                             'language' => $language,
@@ -454,12 +458,13 @@ class SmartAIController extends BaseController
         }
         
         // Save conversation for learning
-        $this->saveConversation($sessionId, $message, $response, $userContext);
+        $convId = $this->saveConversation($sessionId, $message, $response, $userContext);
         
         echo json_encode([
             'success' => true,
             'response' => $response,
             'message' => $response, // alias for JS consumers expecting data.message (ai-chatbot-widget.js)
+            'message_id' => $convId,
             'listings' => $listings,
             'session_id' => $sessionId,
             'user_context' => $userContext['role'],
@@ -1371,7 +1376,7 @@ EOT;
     /**
      * Save conversation for learning
      */
-    private function saveConversation($sessionId, $message, $response, $userContext)
+    private function saveConversation($sessionId, $message, $response, $userContext): int
     {
         try {
             // Bind the JS-generated conversation id to this PHP session so that
@@ -1398,8 +1403,11 @@ EOT;
                 "INSERT INTO ai_conversations (session_id, user_id, user_role, message, response, created_at) VALUES (?, ?, ?, ?, ?, NOW())",
                 [$sessionId, $userId, $userContext['role'], $message, $response]
             );
+            $id = (int)$this->db->lastInsertId();
+            return $id > 0 ? $id : 0;
         } catch (\Throwable $e) {
             error_log("Conversation save error: " . $e->getMessage());
+            return 0;
         }
     }
 
@@ -1465,9 +1473,17 @@ EOT;
 
         try {
             $input = json_decode(file_get_contents('php://input'), true) ?: [];
+            $csrf = (string)($_POST['csrf_token'] ?? $input['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+            $sessionToken = (string)($_SESSION['csrf_token'] ?? '');
+            if ($sessionToken !== '' && !hash_equals($sessionToken, $csrf)) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'error' => 'Invalid CSRF token']);
+                exit;
+            }
             $messageId = (int)($_POST['message_id'] ?? $input['message_id'] ?? 0);
             $positive = filter_var($_POST['positive'] ?? $input['positive'] ?? true, FILTER_VALIDATE_BOOLEAN);
-            $comment = $_POST['comment'] ?? $input['comment'] ?? null;
+            $comment = isset($_POST['comment']) ? (string)$_POST['comment'] : (isset($input['comment']) ? (string)$input['comment'] : '');
+            $comment = mb_substr(trim($comment), 0, 500);
             $sessionId = $_POST['session_id'] ?? $input['session_id'] ?? session_id();
             $userId = $_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? null;
 
@@ -1493,8 +1509,75 @@ EOT;
                     $selfLearning = new SelfLearningAI($sessionId, $userId);
                     $selfLearning->processFeedback($messageId, $positive, $comment);
                 } catch (\Throwable $e) {
-                // Graceful - message might not exist in ai_chat_messages
-                error_log($e->getMessage());
+                    // Graceful - message might not exist in ai_chat_messages
+                    error_log($e->getMessage());
+                }
+            }
+
+            // Queue into ai_feedback for the admin review/learning loop.
+            // Only real saved conversation answers (message_id > 0) are queued for
+            // review/promotion; offline fallback clicks still count in ai_learning_data.
+            if ($messageId > 0) {
+                try {
+                    $answerText = $comment;
+                    $questionText = '';
+                    $conv = $this->db->fetch("SELECT message, response FROM ai_conversations WHERE id = ? LIMIT 1", [$messageId]);
+                    if (is_array($conv)) {
+                        $questionText = trim((string)($conv['message'] ?? ''));
+                        $answerText = trim((string)($conv['response'] ?? ''));
+                    }
+                    if ($comment !== '') {
+                        $answerText = trim($answerText . "\n\n[User note] " . $comment);
+                    }
+                    $msgKey = (string)$messageId;
+                    $existingId = 0;
+                    $existingStatus = 'pending';
+                    try {
+                        $ex = $this->db->fetch("SELECT id, status FROM ai_feedback WHERE message_id = ? LIMIT 1", [$msgKey]);
+                        if (is_array($ex) && !empty($ex['id'])) {
+                            $existingId = (int)$ex['id'];
+                            $existingStatus = (string)($ex['status'] ?? 'pending');
+                        }
+                    } catch (\Throwable $e) {
+                        $existingId = 0;
+                        $existingStatus = 'pending';
+                    }
+
+                    if ($existingId > 0) {
+                        // Don't downgrade an already-reviewed row; refresh pending rows.
+                        if ($existingStatus === 'pending') {
+                            $this->db->query(
+                                "UPDATE ai_feedback SET rating = ?, is_helpful = ?, feedback_text = ?, feedback = ?, user_id = COALESCE(user_id, ?), session_id = COALESCE(session_id, ?) WHERE id = ?",
+                                [
+                                    $positive ? 5 : 1,
+                                    $positive ? 1 : 0,
+                                    $answerText !== '' ? $answerText : ($questionText !== '' ? $questionText : 'Chat feedback'),
+                                    $comment !== '' ? $comment : ($positive ? 'Helpful' : 'Not helpful'),
+                                    $userId ? (int)$userId : null,
+                                    (string)$sessionId,
+                                    $existingId,
+                                ]
+                            );
+                        }
+                    } else {
+                        $this->db->query(
+                            "INSERT INTO ai_feedback (user_id, session_id, message_id, rating, feedback_text, category, is_helpful, tenant_id, status, feedback, created_at)
+                             VALUES (?, ?, ?, ?, ?, 'quality', ?, ?, 'pending', ?, NOW())",
+                            [
+                                $userId ? (int)$userId : null,
+                                (string)$sessionId,
+                                $msgKey,
+                                $positive ? 5 : 1,
+                                $answerText !== '' ? $answerText : ($questionText !== '' ? $questionText : 'Chat feedback'),
+                                $positive ? 1 : 0,
+                                (int)$this->tenantId(),
+                                $comment !== '' ? $comment : ($positive ? 'Helpful' : 'Not helpful'),
+                            ]
+                        );
+                    }
+                } catch (\Throwable $e) {
+                    // Feedback capture must never break chat UX.
+                    error_log('AI chat feedback queue error: ' . $e->getMessage());
                 }
             }
 
