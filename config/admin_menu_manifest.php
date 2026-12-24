@@ -1,7 +1,7 @@
 <?php
 /**
  * Admin menu manifest — future-proof static snapshot of admin_menu_items.
- * Generated: 2026-12-24 22:02:35 | items: 468
+ * Generated: 2026-12-24 22:04:10 | items: 469
  *
  * Used for: (1) sidebar fallback when DB menu is unreachable/empty,
  * (2) self-heal re-seeding of missing menu rows + role permissions.
@@ -11446,6 +11446,53 @@ return array (
         'create' => 1,
         'edit' => 1,
         'delete' => 0,
+      ),
+    ),
+  ),
+  '/admin/whatsapp/message-logs' => 
+  array (
+    'name' => 'WhatsApp Catalog Logs',
+    'icon' => 'fas fa-receipt',
+    'section' => 'communication',
+    'parent_url' => NULL,
+    'order' => 9,
+    'perm' => 'communication.whatsapp',
+    'roles' => 
+    array (
+      'marketing_director' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'it_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'operations_manager' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 1,
       ),
     ),
   ),
