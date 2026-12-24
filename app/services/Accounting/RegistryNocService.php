@@ -48,8 +48,11 @@ class RegistryNocService
         // credited schedule total - the same figure the customer statement uses.
         $totalPaid = 0.0;
         try {
-            $paidStmt = $this->db->prepare("SELECT COALESCE(SUM(paid_amount),0) FROM booking_payment_schedules WHERE booking_id = ? AND deleted_at IS NULL");
-            $paidStmt->execute([$bookingId]);
+            $paidStmt = $this->db->prepare(
+                "SELECT COALESCE(SUM(paid_amount),0) FROM booking_payment_schedules WHERE booking_id = ? AND deleted_at IS NULL"
+                . ($tid > 1 ? " AND tenant_id = ?" : "")
+            );
+            $paidStmt->execute($tid > 1 ? [$bookingId, $tid] : [$bookingId]);
             $totalPaid = (float)$paidStmt->fetchColumn();
         } catch (\Throwable $e) {
             error_log('RegistryNocService::checkRegistryEligibility paid query: ' . $e->getMessage());

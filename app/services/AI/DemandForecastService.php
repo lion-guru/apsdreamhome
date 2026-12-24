@@ -45,8 +45,8 @@ class DemandForecastService
     public function forecastColony(int $colonyId): ?array
     {
         $colony = $this->db->fetchOne(
-            "SELECT id, name FROM colonies WHERE id = ? AND deleted_at IS NULL LIMIT 1",
-            [$colonyId]
+            "SELECT id, name FROM colonies WHERE id = ? AND deleted_at IS NULL" . $this->tenantWhere() . " LIMIT 1",
+            $this->tenantParams([$colonyId])
         );
         if (!$colony) {
             return null;
@@ -59,8 +59,8 @@ class DemandForecastService
                 COALESCE(SUM(status = 'available'), 0) AS available,
                 COALESCE(SUM(status IN ('booked','sold','registered')), 0) AS engaged
              FROM plots
-             WHERE colony_id = ? AND deleted_at IS NULL AND is_active = 1",
-            [$colonyId]
+             WHERE colony_id = ? AND deleted_at IS NULL AND is_active = 1" . $this->tenantWhere(),
+            $this->tenantParams([$colonyId])
         ) ?: [];
         $total = (int) ($inv['total'] ?? 0);
         $available = (int) ($inv['available'] ?? 0);
@@ -74,18 +74,22 @@ class DemandForecastService
             "SELECT COUNT(*) as cnt FROM leads
              WHERE deleted_at IS NULL
                AND created_at >= DATE_SUB(NOW(), INTERVAL 60 DAY)
-               AND (colony_id = ? OR location_preference LIKE ? OR JSON_CONTAINS(tags, ?) = 1)",
-            [$colonyId, '%' . $colony['name'] . '%', json_encode($colony['name'])]
+               AND (colony_id = ? OR location_preference LIKE ? OR JSON_CONTAINS(tags, ?) = 1)" . $this->tenantWhere(),
+            $this->tenantParams([$colonyId, '%' . $colony['name'] . '%', json_encode($colony['name'])])
         )['cnt'] ?? 0);
 
         $totalEngagedRow = $this->db->fetchOne(
             "SELECT COALESCE(SUM(status IN ('booked','sold','registered')), 0) AS eng
-             FROM plots WHERE is_active = 1 AND deleted_at IS NULL"
+             FROM plots WHERE is_active = 1 AND deleted_at IS NULL" . $this->tenantWhere(),
+            $this->tenantParams()
         );
         $totalEngaged = (int) ($totalEngagedRow['eng'] ?? 0);
         $allocation = $totalEngaged > 0
             ? max(0.02, $engaged / $totalEngaged)
-            : 1.0 / max(1, ((int)($this->db->fetchOne("SELECT COUNT(*) AS cnt FROM colonies WHERE is_active = 1 AND deleted_at IS NULL")['cnt'] ?? 1)));
+            : 1.0 / max(1, ((int)($this->db->fetchOne(
+                "SELECT COUNT(*) AS cnt FROM colonies WHERE is_active = 1 AND deleted_at IS NULL" . $this->tenantWhere(),
+                $this->tenantParams()
+            )['cnt'] ?? 1)));
 
         // 12-month lead velocity series (tenant-wide) — trend + seasonality source
         $velocity = $this->getMonthlyLeadVelocity();
@@ -195,8 +199,8 @@ class DemandForecastService
     public function forecastAll(int $limit = 20): array
     {
         $colonyIds = $this->db->fetchAll(
-            "SELECT id FROM colonies WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id LIMIT ?",
-            [max(1, min(100, $limit))]
+            "SELECT id FROM colonies WHERE is_active = 1 AND deleted_at IS NULL" . $this->tenantWhere() . " ORDER BY id LIMIT ?",
+            $this->tenantParams([max(1, min(100, $limit))])
         );
         $out = [];
         foreach ($colonyIds as $c) {
@@ -242,8 +246,9 @@ class DemandForecastService
             "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, COUNT(*) AS leads
              FROM leads
              WHERE deleted_at IS NULL
-               AND created_at >= DATE_SUB(DATE_FORMAT(NOW() , '%Y-%m-01'), INTERVAL 11 MONTH)
-             GROUP BY month ORDER BY month ASC"
+               AND created_at >= DATE_SUB(DATE_FORMAT(NOW() , '%Y-%m-01'), INTERVAL 11 MONTH)" . $this->tenantWhere() . "
+             GROUP BY month ORDER BY month ASC",
+            $this->tenantParams()
         ) ?: [];
 
         // Fill gaps with zero so the series is exactly 12 buckets
@@ -326,9 +331,9 @@ class DemandForecastService
         $rows = $this->db->fetchAll(
             "SELECT COALESCE(NULLIF(new_price_per_sqft,0), old_price_per_sqft) AS y, created_at
              FROM price_history
-             WHERE colony_id = ? AND COALESCE(NULLIF(new_price_per_sqft,0), old_price_per_sqft) > 0
+             WHERE colony_id = ? AND COALESCE(NULLIF(new_price_per_sqft,0), old_price_per_sqft) > 0" . $this->tenantWhere() . "
              ORDER BY created_at ASC",
-            [$colonyId]
+            $this->tenantParams([$colonyId])
         ) ?: [];
         if (count($rows) < 3) {
             return ['direction' => 'insufficient_data', 'n' => count($rows), 'slope_per_year_pct' => null];
