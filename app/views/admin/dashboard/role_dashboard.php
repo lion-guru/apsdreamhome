@@ -31,6 +31,7 @@ $statsCards = [
     ['key' => 'total_associates', 'label' => 'Associates', 'icon' => 'fas fa-users', 'color' => '#a855f7'],
     ['key' => 'total_employees', 'label' => 'Employees', 'icon' => 'fas fa-user-tie', 'color' => '#f97316'],
     ['key' => 'open_tickets', 'label' => 'Open Tickets', 'icon' => 'fas fa-headset', 'color' => '#ef4444'],
+    ['key' => 'rent_due_this_month', 'label' => 'Rent Due (Month)', 'icon' => 'fas fa-key', 'color' => '#ef4444'],
     ['key' => 'available_plots', 'label' => 'Available Plots', 'icon' => 'fas fa-map', 'color' => '#06b6d4'],
     ['key' => 'booked_plots', 'label' => 'Booked Plots', 'icon' => 'fas fa-check-circle', 'color' => '#10b981'],
     ['key' => 'conversion_rate', 'label' => 'Conversion Rate', 'icon' => 'fas fa-percentage', 'color' => '#ec4899'],
@@ -93,7 +94,11 @@ if ($role === 'associate') {
                         <div class="flex-grow-1">
                             <div class="text-muted small"><?= $card['label'] ?></div>
                             <div class="fw-bold fs-5">
-                                <?= is_numeric($value) ? number_format($value) : htmlspecialchars($value ?? '') ?>
+                                <?php if ($card['key'] === 'rent_due_this_month'): ?>
+                                    <a class="text-decoration-none text-danger" href="<?= $base ?>/admin/rental-listings/income"><?= is_numeric($value) ? number_format((float)$value) : htmlspecialchars((string)$value) ?></a>
+                                <?php else: ?>
+                                    <?= is_numeric($value) ? number_format((float)$value) : htmlspecialchars((string)$value) ?>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
@@ -137,7 +142,7 @@ if ($role === 'associate') {
                             ['icon' => 'fas fa-calculator', 'color' => '#3b82f6', 'label' => 'Accounting', 'url' => '/admin/accounting'],
                             ['icon' => 'fas fa-money-bill', 'color' => '#10b981', 'label' => 'Payments', 'url' => '/admin/payments'],
                             ['icon' => 'fas fa-file-invoice-dollar', 'color' => '#f59e0b', 'label' => 'Invoices', 'url' => '/admin/invoices'],
-                            ['icon' => 'fas fa-receipt', 'color' => '#8b5cf6', 'label' => 'Expenses', 'url' => '/admin/expenses'],
+                            ['icon' => 'fas fa-key', 'color' => '#ef4444', 'label' => 'Rent Income', 'url' => '/admin/rental-listings/income'],
                         ],
                         in_array($role, ['senior_developer', 'developer', 'it_manager']) => [
                             ['icon' => 'fas fa-laptop-code', 'color' => '#3b82f6', 'label' => 'IT Dashboard', 'url' => '/admin/dashboard/it'],
@@ -168,6 +173,7 @@ if ($role === 'associate') {
                             ['icon' => 'fas fa-users', 'color' => '#10b981', 'label' => 'Users', 'url' => '/admin/users'],
                             ['icon' => 'fas fa-home', 'color' => '#8b5cf6', 'label' => 'Properties', 'url' => '/admin/properties'],
                             ['icon' => 'fas fa-chart-bar', 'color' => '#f59e0b', 'label' => 'Reports', 'url' => '/admin/reports'],
+                            ['icon' => 'fas fa-key', 'color' => '#ef4444', 'label' => 'Rent Income', 'url' => '/admin/rental-listings/income'],
                         ],
                     };
                     foreach ($quickActions as $action): ?>

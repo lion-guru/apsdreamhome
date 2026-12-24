@@ -235,6 +235,14 @@ class RoleBasedDashboardController extends AdminController
             $stats['monthly_revenue'] = '₹' . number_format($safeSum("SELECT COALESCE(SUM(amount),0) as c FROM mlm_commission_ledger WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)") / 100000, 1) . 'L';
             $stats['total_associates'] = $safeQuery("SELECT COUNT(*) as c FROM users WHERE role='associate'");
             $stats['total_employees'] = $safeQuery("SELECT COUNT(*) as c FROM users WHERE role IN ('employee','telecaller','backoffice_staff')");
+            $stats['rent_due_this_month'] = 0;
+            $stats['rent_current_month'] = date('Y-m');
+            try {
+                $svc = new \App\Services\CRM\RentDueReminderService($db, \App\Core\Database::getInstance());
+                $stats['rent_due_this_month'] = count($svc->dueListings($tid, (string) $stats['rent_current_month']));
+            } catch (\Throwable $e) {
+                $stats['rent_due_this_month'] = 0;
+            }
             $stats['open_tickets'] = $safeQuery("SELECT COUNT(*) as c FROM support_tickets WHERE status != 'closed'");
             $stats['active_colonies'] = $safeQuery("SELECT COUNT(*) as c FROM colonies WHERE status='active'");
             $stats['available_plots'] = $safeQuery("SELECT COUNT(*) as c FROM plots WHERE status='available'");
