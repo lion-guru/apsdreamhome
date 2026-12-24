@@ -5062,6 +5062,66 @@ class AppLocalizations {
   String get tpFaq4Q => _t('tpFaq4Q');
   String get tpFaq4A => _t('tpFaq4A');
 
+  // Tools - Property verification
+  String get pvTitle => _t('pvTitle');
+  String get pvHeader => _t('pvHeader');
+  String get pvSubtitle => _t('pvSubtitle');
+  String get pvHowItWorks => _t('pvHowItWorks');
+  String get pvStep1Title => _t('pvStep1Title');
+  String get pvStep1Desc => _t('pvStep1Desc');
+  String get pvStep2Title => _t('pvStep2Title');
+  String get pvStep2Desc => _t('pvStep2Desc');
+  String get pvStep3Title => _t('pvStep3Title');
+  String get pvStep3Desc => _t('pvStep3Desc');
+  String get pvStep4Title => _t('pvStep4Title');
+  String get pvStep4Desc => _t('pvStep4Desc');
+  String get pvLevelsTitle => _t('pvLevelsTitle');
+  String get pvLevelsNote => _t('pvLevelsNote');
+  String get pvBasicTitle => _t('pvBasicTitle');
+  String get pvBasicSub => _t('pvBasicSub');
+  String get pvBasicF1 => _t('pvBasicF1');
+  String get pvBasicF2 => _t('pvBasicF2');
+  String get pvBasicF3 => _t('pvBasicF3');
+  String get pvBasicPrice => _t('pvBasicPrice');
+  String get pvPremiumTitle => _t('pvPremiumTitle');
+  String get pvPremiumSub => _t('pvPremiumSub');
+  String get pvPremiumF1 => _t('pvPremiumF1');
+  String get pvPremiumF2 => _t('pvPremiumF2');
+  String get pvPremiumF3 => _t('pvPremiumF3');
+  String get pvPremiumF4 => _t('pvPremiumF4');
+  String get pvGoldTitle => _t('pvGoldTitle');
+  String get pvGoldSub => _t('pvGoldSub');
+  String get pvGoldF1 => _t('pvGoldF1');
+  String get pvGoldF2 => _t('pvGoldF2');
+  String get pvGoldF3 => _t('pvGoldF3');
+  String get pvGoldF4 => _t('pvGoldF4');
+  String get pvGoldF5 => _t('pvGoldF5');
+  String get pvPlatinumTitle => _t('pvPlatinumTitle');
+  String get pvPlatinumSub => _t('pvPlatinumSub');
+  String get pvPlatinumF1 => _t('pvPlatinumF1');
+  String get pvPlatinumF2 => _t('pvPlatinumF2');
+  String get pvPlatinumF3 => _t('pvPlatinumF3');
+  String get pvPlatinumF4 => _t('pvPlatinumF4');
+  String get pvOnRequest => _t('pvOnRequest');
+  String get pvBenefitsTitle => _t('pvBenefitsTitle');
+  String get pvBenefit1Title => _t('pvBenefit1Title');
+  String get pvBenefit1Sub => _t('pvBenefit1Sub');
+  String get pvBenefit2Title => _t('pvBenefit2Title');
+  String get pvBenefit2Sub => _t('pvBenefit2Sub');
+  String get pvBenefit3Title => _t('pvBenefit3Title');
+  String get pvBenefit3Sub => _t('pvBenefit3Sub');
+  String get pvBenefit4Title => _t('pvBenefit4Title');
+  String get pvBenefit4Sub => _t('pvBenefit4Sub');
+  String get pvFaqTitle => _t('pvFaqTitle');
+  String get pvFaq1Q => _t('pvFaq1Q');
+  String get pvFaq1A => _t('pvFaq1A');
+  String get pvFaq2Q => _t('pvFaq2Q');
+  String get pvFaq2A => _t('pvFaq2A');
+  String get pvFaq3Q => _t('pvFaq3Q');
+  String get pvFaq3A => _t('pvFaq3A');
+  String get pvFaq4Q => _t('pvFaq4Q');
+  String get pvFaq4A => _t('pvFaq4A');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -9745,6 +9805,64 @@ class AppLocalizations {
       'tpFaq3A': "Transferability depends on the insurer's terms. Confirm with the insurer before enrolment.",
       'tpFaq4Q': 'When should I buy?',
       'tpFaq4A': 'Discuss options with our legal desk before registry. Premium and terms are confirmed in writing.',
+      'pvTitle': 'Property Verification',
+      'pvHeader': 'Property Verification',
+      'pvSubtitle': 'How our legal team checks a property before listing',
+      'pvHowItWorks': 'How It Works',
+      'pvStep1Title': 'Owner Submits Documents',
+      'pvStep1Desc': 'Title deed, tax receipts, encumbrance certificate, approved plan',
+      'pvStep2Title': 'Legal Team Verifies',
+      'pvStep2Desc': 'Our experts verify all documents against government records',
+      'pvStep3Title': 'On-Site Inspection',
+      'pvStep3Desc': 'Physical verification of property condition, boundaries, construction',
+      'pvStep4Title': 'Badge Awarded',
+      'pvStep4Desc': 'Verified properties are marked on their listing page',
+      'pvLevelsTitle': 'Verification Levels',
+      'pvLevelsNote': 'Scope grows with each level. Fees for deeper checks are confirmed by our team before work begins.',
+      'pvBasicTitle': 'Basic Verified',
+      'pvBasicSub': 'Document verification & ownership check',
+      'pvBasicF1': 'Title deed verified',
+      'pvBasicF2': 'Owner identity confirmed',
+      'pvBasicF3': 'No pending disputes',
+      'pvBasicPrice': 'Free',
+      'pvPremiumTitle': 'Premium Verified',
+      'pvPremiumSub': 'Full legal + physical verification',
+      'pvPremiumF1': 'All Basic features',
+      'pvPremiumF2': 'On-site inspection',
+      'pvPremiumF3': 'Measurement verification',
+      'pvPremiumF4': 'Encumbrance check',
+      'pvGoldTitle': 'Gold Verified',
+      'pvGoldSub': 'Comprehensive due diligence + report',
+      'pvGoldF1': 'All Premium features',
+      'pvGoldF2': 'Title search report',
+      'pvGoldF3': 'Approved plan check',
+      'pvGoldF4': 'Tax compliance audit',
+      'pvGoldF5': 'Neighborhood analysis',
+      'pvPlatinumTitle': 'Platinum Verified',
+      'pvPlatinumSub': 'Complete assurance + legal cover',
+      'pvPlatinumF1': 'All Gold features',
+      'pvPlatinumF2': 'Legal indemnity cover',
+      'pvPlatinumF3': 'RERA compliance check',
+      'pvPlatinumF4': 'Structural engineer report',
+      'pvOnRequest': 'On request',
+      'pvBenefitsTitle': 'Benefits',
+      'pvBenefit1Title': 'Document Checks',
+      'pvBenefit1Sub': 'Deed, identity and records verified before listing',
+      'pvBenefit2Title': 'Case-by-Case Timelines',
+      'pvBenefit2Sub': 'Turnaround depends on records and site checks',
+      'pvBenefit3Title': 'Legal Protection',
+      'pvBenefit3Sub': 'Indemnity cover available',
+      'pvBenefit4Title': 'Clearer Resale',
+      'pvBenefit4Sub': 'Verified documents make resale smoother',
+      'pvFaqTitle': 'Frequently Asked Questions',
+      'pvFaq1Q': 'What documents are needed?',
+      'pvFaq1A': 'Title deed, sale deed, tax receipts, encumbrance certificate, approved building plan, and identity proof.',
+      'pvFaq2Q': 'How long does verification take?',
+      'pvFaq2A': 'Basic verification is completed within 24 hours. Premium and Gold take 2-3 working days. Platinum takes up to 5 working days.',
+      'pvFaq3Q': 'Is verification mandatory?',
+      'pvFaq3A': 'No, but verified properties get priority listing, a verified badge, and higher buyer trust, leading to faster sales at better prices.',
+      'pvFaq4Q': 'What if verification fails?',
+      'pvFaq4A': 'We provide a detailed report of issues found. You can address them and re-apply. If the property has serious legal issues, we recommend consulting a lawyer.',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -14255,6 +14373,64 @@ class AppLocalizations {
       'tpFaq3A': 'ट्रांसफर क्षमता बीमाकर्ता की शर्तों पर निर्भर करती है। नामांकन से पहले बीमाकर्ता से पुष्टि करें।',
       'tpFaq4Q': 'मुझे कब खरीदना चाहिए?',
       'tpFaq4A': 'रजिस्ट्री से पहले हमारे लीगल डेस्क से विकल्पों पर चर्चा करें। प्रीमियम और शर्तें लिखित में पुष्टि होती हैं।',
+      'pvTitle': 'प्रॉपर्टी सत्यापन',
+      'pvHeader': 'प्रॉपर्टी सत्यापन',
+      'pvSubtitle': 'लिस्टिंग से पहले हमारी लीगल टीम प्रॉपर्टी कैसे जाँचती है',
+      'pvHowItWorks': 'यह कैसे काम करता है',
+      'pvStep1Title': 'मालिक दस्तावेज़ जमा करता है',
+      'pvStep1Desc': 'टाइटल डीड, टैक्स रसीदें, एनकम्ब्रेंस सर्टिफिकेट, स्वीकृत प्लान',
+      'pvStep2Title': 'लीगल टीम सत्यापन करती है',
+      'pvStep2Desc': 'हमारे विशेषज्ञ सभी दस्तावेज़ सरकारी रिकॉर्ड से मिलाते हैं',
+      'pvStep3Title': 'साइट निरीक्षण',
+      'pvStep3Desc': 'प्रॉपर्टी की स्थिति, सीमाएँ और निर्माण का भौतिक सत्यापन',
+      'pvStep4Title': 'बैज दिया जाता है',
+      'pvStep4Desc': 'सत्यापित प्रॉपर्टी उनके लिस्टिंग पेज पर चिन्हित होती हैं',
+      'pvLevelsTitle': 'सत्यापन स्तर',
+      'pvLevelsNote': 'हर स्तर के साथ जाँच का दायरा बढ़ता है। गहरी जाँच की फीस काम शुरू होने से पहले हमारी टीम पुष्टि करती है।',
+      'pvBasicTitle': 'बेसिक सत्यापित',
+      'pvBasicSub': 'दस्तावेज़ सत्यापन और स्वामित्व जाँच',
+      'pvBasicF1': 'टाइटल डीड सत्यापित',
+      'pvBasicF2': 'मालिक पहचान पुष्टि',
+      'pvBasicF3': 'कोई लंबित विवाद नहीं',
+      'pvBasicPrice': 'निःशुल्क',
+      'pvPremiumTitle': 'प्रीमियम सत्यापित',
+      'pvPremiumSub': 'पूर्ण कानूनी + भौतिक सत्यापन',
+      'pvPremiumF1': 'बेसिक की सभी सुविधाएँ',
+      'pvPremiumF2': 'साइट निरीक्षण',
+      'pvPremiumF3': 'माप सत्यापन',
+      'pvPremiumF4': 'एनकम्ब्रेंस जाँच',
+      'pvGoldTitle': 'गोल्ड सत्यापित',
+      'pvGoldSub': 'व्यापक ड्यू डिलिजेंस + रिपोर्ट',
+      'pvGoldF1': 'प्रीमियम की सभी सुविधाएँ',
+      'pvGoldF2': 'टाइटल सर्च रिपोर्ट',
+      'pvGoldF3': 'स्वीकृत प्लान जाँच',
+      'pvGoldF4': 'टैक्स अनुपालन ऑडिट',
+      'pvGoldF5': 'आस-पास का विश्लेषण',
+      'pvPlatinumTitle': 'प्लैटिनम सत्यापित',
+      'pvPlatinumSub': 'पूर्ण आश्वासन + कानूनी कवर',
+      'pvPlatinumF1': 'गोल्ड की सभी सुविधाएँ',
+      'pvPlatinumF2': 'कानूनी क्षतिपूर्ति कवर',
+      'pvPlatinumF3': 'RERA अनुपालन जाँच',
+      'pvPlatinumF4': 'स्ट्रक्चरल इंजीनियर रिपोर्ट',
+      'pvOnRequest': 'अनुरोध पर',
+      'pvBenefitsTitle': 'लाभ',
+      'pvBenefit1Title': 'दस्तावेज़ जाँच',
+      'pvBenefit1Sub': 'लिस्टिंग से पहले डीड, पहचान और रिकॉर्ड सत्यापित',
+      'pvBenefit2Title': 'केस-के-हिसाब से समय',
+      'pvBenefit2Sub': 'समय रिकॉर्ड और साइट जाँच पर निर्भर करता है',
+      'pvBenefit3Title': 'कानूनी सुरक्षा',
+      'pvBenefit3Sub': 'क्षतिपूर्ति कवर उपलब्ध',
+      'pvBenefit4Title': 'आसान रीसेल',
+      'pvBenefit4Sub': 'सत्यापित दस्तावेज़ रीसेल को आसान बनाते हैं',
+      'pvFaqTitle': 'अक्सर पूछे जाने वाले प्रश्न',
+      'pvFaq1Q': 'कौन से दस्तावेज़ चाहिए?',
+      'pvFaq1A': 'टाइटल डीड, सेल डीड, टैक्स रसीदें, एनकम्ब्रेंस सर्टिफिकेट, स्वीकृत बिल्डिंग प्लान और पहचान प्रमाण।',
+      'pvFaq2Q': 'सत्यापन में कितना समय लगता है?',
+      'pvFaq2A': 'बेसिक सत्यापन 24 घंटे में पूरा होता है। प्रीमियम और गोल्ड में 2-3 कार्य दिवस लगते हैं। प्लैटिनम में 5 कार्य दिवस तक लग सकते हैं।',
+      'pvFaq3Q': 'क्या सत्यापन अनिवार्य है?',
+      'pvFaq3A': 'नहीं, लेकिन सत्यापित प्रॉपर्टी को प्राथमिकता लिस्टिंग, सत्यापित बैज और अधिक खरीदार भरोसा मिलता है, जिससे बेहतर कीमत पर जल्दी बिक्री हो सकती है।',
+      'pvFaq4Q': 'अगर सत्यापन असफल हो जाए तो?',
+      'pvFaq4A': 'हम पाई गई समस्याओं की विस्तृत रिपोर्ट देते हैं। आप उन्हें ठीक करके दोबारा आवेदन कर सकते हैं। अगर गंभीर कानूनी समस्या हो, तो हम वकील से सलाह लेने की सलाह देते हैं।',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
@@ -7,9 +8,10 @@ class PropertyVerificationPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Property Verification'),
+        title: Text(l10n.pvTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -18,15 +20,15 @@ class PropertyVerificationPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(),
+            _buildHeader(l10n),
             const SizedBox(height: 20),
-            _buildHowItWorks(),
+            _buildHowItWorks(l10n),
             const SizedBox(height: 24),
-            _buildVerificationLevels(),
+            _buildVerificationLevels(l10n),
             const SizedBox(height: 24),
-            _buildBenefits(),
+            _buildBenefits(l10n),
             const SizedBox(height: 24),
-            _buildFAQ(),
+            _buildFAQ(l10n),
             const SizedBox(height: 30),
           ],
         ),
@@ -34,7 +36,7 @@ class PropertyVerificationPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -51,9 +53,9 @@ class PropertyVerificationPage extends StatelessWidget {
         children: [
           const Icon(Icons.verified_rounded, size: 40, color: Colors.white),
           const SizedBox(height: 12),
-          const Text(
-            'Property Verification',
-            style: TextStyle(
+          Text(
+            l10n.pvHeader,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -61,7 +63,7 @@ class PropertyVerificationPage extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'How our legal team checks a property before listing',
+            l10n.pvSubtitle,
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -72,46 +74,22 @@ class PropertyVerificationPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHowItWorks() {
+  Widget _buildHowItWorks(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'How It Works',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+        Text(
+          l10n.pvHowItWorks,
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
-        _buildStepCard(
-          '1',
-          'Owner Submits Documents',
-          'Title deed, tax receipts, encumbrance certificate, approved plan',
-          Icons.upload_file_rounded,
-          const Color(0xFF1565C0),
-        ),
+        _buildStepCard('1', l10n.pvStep1Title, l10n.pvStep1Desc, Icons.upload_file_rounded, const Color(0xFF1565C0)),
         const SizedBox(height: 8),
-        _buildStepCard(
-          '2',
-          'Legal Team Verifies',
-          'Our experts verify all documents against government records',
-          Icons.verified_user_rounded,
-          const Color(0xFF2E7D32),
-        ),
+        _buildStepCard('2', l10n.pvStep2Title, l10n.pvStep2Desc, Icons.verified_user_rounded, const Color(0xFF2E7D32)),
         const SizedBox(height: 8),
-        _buildStepCard(
-          '3',
-          'On-Site Inspection',
-          'Physical verification of property condition, boundaries, construction',
-          Icons.location_on_rounded,
-          const Color(0xFFE65100),
-        ),
+        _buildStepCard('3', l10n.pvStep3Title, l10n.pvStep3Desc, Icons.location_on_rounded, const Color(0xFFE65100)),
         const SizedBox(height: 8),
-        _buildStepCard(
-          '4',
-          'Badge Awarded',
-          'Verified properties are marked on their listing page',
-          Icons.verified_rounded,
-          const Color(0xFF6A1B9A),
-        ),
+        _buildStepCard('4', l10n.pvStep4Title, l10n.pvStep4Desc, Icons.verified_rounded, const Color(0xFF6A1B9A)),
       ],
     );
   }
@@ -175,75 +153,21 @@ class PropertyVerificationPage extends StatelessWidget {
     );
   }
 
-  Widget _buildVerificationLevels() {
+  Widget _buildVerificationLevels(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Verification Levels',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-        ),
+        Text(l10n.pvLevelsTitle, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
         const SizedBox(height: 4),
-        const Text(
-          'Scope grows with each level. Fees for deeper checks are confirmed by our team before work begins.',
-          style: TextStyle(fontSize: 12, color: Colors.grey),
-        ),
+        Text(l10n.pvLevelsNote, style: const TextStyle(fontSize: 12, color: Colors.grey)),
         const SizedBox(height: 12),
-        _buildLevelCard(
-          'Basic Verified',
-          'Document verification & ownership check',
-          [
-            'Title deed verified',
-            'Owner identity confirmed',
-            'No pending disputes',
-          ],
-          const Color(0xFF4CAF50),
-          Icons.check_circle_rounded,
-          'Free',
-        ),
+        _buildLevelCard(l10n.pvBasicTitle, l10n.pvBasicSub, [l10n.pvBasicF1, l10n.pvBasicF2, l10n.pvBasicF3], const Color(0xFF4CAF50), Icons.check_circle_rounded, l10n.pvBasicPrice),
         const SizedBox(height: 10),
-        _buildLevelCard(
-          'Premium Verified',
-          'Full legal + physical verification',
-          [
-            'All Basic features',
-            'On-site inspection',
-            'Measurement verification',
-            'Encumbrance check',
-          ],
-          const Color(0xFF1565C0),
-          Icons.shield_rounded,
-          'On request',
-        ),
+        _buildLevelCard(l10n.pvPremiumTitle, l10n.pvPremiumSub, [l10n.pvPremiumF1, l10n.pvPremiumF2, l10n.pvPremiumF3, l10n.pvPremiumF4], const Color(0xFF1565C0), Icons.shield_rounded, l10n.pvOnRequest),
         const SizedBox(height: 10),
-        _buildLevelCard(
-          'Gold Verified',
-          'Comprehensive due diligence + report',
-          [
-            'All Premium features',
-            'Title search report',
-            'Approved plan check',
-            'Tax compliance audit',
-            'Neighborhood analysis',
-          ],
-          const Color(0xFFF9A825),
-          Icons.verified_rounded,
-          'On request',
-        ),
+        _buildLevelCard(l10n.pvGoldTitle, l10n.pvGoldSub, [l10n.pvGoldF1, l10n.pvGoldF2, l10n.pvGoldF3, l10n.pvGoldF4, l10n.pvGoldF5], const Color(0xFFF9A825), Icons.verified_rounded, l10n.pvOnRequest),
         const SizedBox(height: 10),
-        _buildLevelCard(
-          'Platinum Verified',
-          'Complete assurance + legal cover',
-          [
-            'All Gold features',
-            'Legal indemnity cover',
-            'RERA compliance check',
-            'Structural engineer report',
-          ],
-          const Color(0xFF6A1B9A),
-          Icons.diamond_rounded,
-          'On request',
-        ),
+        _buildLevelCard(l10n.pvPlatinumTitle, l10n.pvPlatinumSub, [l10n.pvPlatinumF1, l10n.pvPlatinumF2, l10n.pvPlatinumF3, l10n.pvPlatinumF4], const Color(0xFF6A1B9A), Icons.diamond_rounded, l10n.pvOnRequest),
       ],
     );
   }
@@ -339,56 +263,25 @@ class PropertyVerificationPage extends StatelessWidget {
     );
   }
 
-  Widget _buildBenefits() {
+  Widget _buildBenefits(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Benefits',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-        ),
+        Text(l10n.pvBenefitsTitle, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         Row(
           children: [
-            Expanded(
-              child: _buildBenefitCard(
-                Icons.verified_user_rounded,
-                'Document Checks',
-                'Deed, identity and records verified before listing',
-                const Color(0xFF2E7D32),
-              ),
-            ),
+            Expanded(child: _buildBenefitCard(Icons.verified_user_rounded, l10n.pvBenefit1Title, l10n.pvBenefit1Sub, const Color(0xFF2E7D32))),
             const SizedBox(width: 10),
-            Expanded(
-              child: _buildBenefitCard(
-                Icons.timer_rounded,
-                'Case-by-Case Timelines',
-                'Turnaround depends on records and site checks',
-                const Color(0xFF1565C0),
-              ),
-            ),
+            Expanded(child: _buildBenefitCard(Icons.timer_rounded, l10n.pvBenefit2Title, l10n.pvBenefit2Sub, const Color(0xFF1565C0))),
           ],
         ),
         const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(
-              child: _buildBenefitCard(
-                Icons.gavel_rounded,
-                'Legal Protection',
-                'Indemnity cover available',
-                const Color(0xFF6A1B9A),
-              ),
-            ),
+            Expanded(child: _buildBenefitCard(Icons.gavel_rounded, l10n.pvBenefit3Title, l10n.pvBenefit3Sub, const Color(0xFF6A1B9A))),
             const SizedBox(width: 10),
-            Expanded(
-              child: _buildBenefitCard(
-                Icons.trending_up_rounded,
-                'Clearer Resale',
-                'Verified documents make resale smoother',
-                const Color(0xFFE65100),
-              ),
-            ),
+            Expanded(child: _buildBenefitCard(Icons.trending_up_rounded, l10n.pvBenefit4Title, l10n.pvBenefit4Sub, const Color(0xFFE65100))),
           ],
         ),
       ],
@@ -423,34 +316,19 @@ class PropertyVerificationPage extends StatelessWidget {
     );
   }
 
-  Widget _buildFAQ() {
+  Widget _buildFAQ(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Frequently Asked Questions',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-        ),
+        Text(l10n.pvFaqTitle, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
-        _buildFaqItem(
-          'What documents are needed?',
-          'Title deed, sale deed, tax receipts, encumbrance certificate, approved building plan, and identity proof.',
-        ),
+        _buildFaqItem(l10n.pvFaq1Q, l10n.pvFaq1A),
         const SizedBox(height: 8),
-        _buildFaqItem(
-          'How long does verification take?',
-          'Basic verification is completed within 24 hours. Premium and Gold take 2-3 working days. Platinum takes up to 5 working days.',
-        ),
+        _buildFaqItem(l10n.pvFaq2Q, l10n.pvFaq2A),
         const SizedBox(height: 8),
-        _buildFaqItem(
-          'Is verification mandatory?',
-          'No, but verified properties get priority listing, a verified badge, and higher buyer trust, leading to faster sales at better prices.',
-        ),
+        _buildFaqItem(l10n.pvFaq3Q, l10n.pvFaq3A),
         const SizedBox(height: 8),
-        _buildFaqItem(
-          'What if verification fails?',
-          'We provide a detailed report of issues found. You can address them and re-apply. If the property has serious legal issues, we recommend consulting a lawyer.',
-        ),
+        _buildFaqItem(l10n.pvFaq4Q, l10n.pvFaq4A),
       ],
     );
   }
