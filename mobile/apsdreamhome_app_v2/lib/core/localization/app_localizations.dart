@@ -4990,6 +4990,33 @@ class AppLocalizations {
           .replaceFirst('{sip}', sip)
           .replaceFirst('{property}', property);
 
+  // Tools - Construction cost
+  String get ccTitle => _t('ccTitle');
+  String get ccHeader => _t('ccHeader');
+  String get ccSubtitle => _t('ccSubtitle');
+  String get ccBuildingDetails => _t('ccBuildingDetails');
+  String get ccBuiltUpArea => _t('ccBuiltUpArea');
+  String get ccFloors => _t('ccFloors');
+  String get ccFinishLevel => _t('ccFinishLevel');
+  String get ccLocation => _t('ccLocation');
+  String get ccEstimateCost => _t('ccEstimateCost');
+  String get ccCostBreakdown => _t('ccCostBreakdown');
+  String get ccTotalCost => _t('ccTotalCost');
+  String get ccPerSqft => _t('ccPerSqft');
+  String get ccMaterial => _t('ccMaterial');
+  String get ccLabor => _t('ccLabor');
+  String get ccMisc => _t('ccMisc');
+  String get ccEnterValidArea => _t('ccEnterValidArea');
+  String get ccDisclaimer => _t('ccDisclaimer');
+  String ccShareText(String area, String finish, String total, String perSqft) =>
+      _t('ccShareText')
+          .replaceFirst('{area}', area)
+          .replaceFirst('{finish}', finish)
+          .replaceFirst('{total}', total)
+          .replaceFirst('{perSqft}', perSqft);
+  String ccFinishLabel(String key) => _t('ccFinish_$key');
+  String ccLocationLabel(String key) => _t('ccLocation_$key');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -9605,6 +9632,31 @@ class AppLocalizations {
       'sipReInitialInvestment': 'Initial Investment',
       'sipReEnterAmount': 'Enter investment amount',
       'sipReShareText': 'SIP vs Real Estate Comparison\nTenure: {years} years\nSIP Final: ₹{sip}\nProperty Final: ₹{property}',
+      'ccTitle': 'Construction Cost Estimator',
+      'ccHeader': 'Construction Cost',
+      'ccSubtitle': 'Estimate building costs for your plot',
+      'ccBuildingDetails': 'Building Details',
+      'ccBuiltUpArea': 'Built-up Area (sq ft)',
+      'ccFloors': 'Number of Floors',
+      'ccFinishLevel': 'Finish Level',
+      'ccLocation': 'Location',
+      'ccEstimateCost': 'Estimate Cost',
+      'ccCostBreakdown': 'Cost Breakdown',
+      'ccTotalCost': 'Total Cost',
+      'ccPerSqft': 'Per SqFt',
+      'ccMaterial': 'Material (50%)',
+      'ccLabor': 'Labor (40%)',
+      'ccMisc': 'Misc (10%)',
+      'ccEnterValidArea': 'Enter a valid area',
+      'ccDisclaimer': 'Indicative rates for planning only - actual contractor quotes vary by material, design and locality.',
+      'ccShareText': 'Construction Cost Estimate\nArea: {area} sqft\nFinish: {finish}\nTotal Cost: ₹{total}\nPer SqFt: ₹{perSqft}',
+      'ccFinish_Basic': 'Basic',
+      'ccFinish_Standard': 'Standard',
+      'ccFinish_Premium': 'Premium',
+      'ccFinish_Luxury': 'Luxury',
+      'ccLocation_City': 'City',
+      'ccLocation_Suburb': 'Suburb',
+      'ccLocation_Rural': 'Rural',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -14047,6 +14099,31 @@ class AppLocalizations {
       'sipReInitialInvestment': 'प्रारंभिक निवेश',
       'sipReEnterAmount': 'निवेश राशि दर्ज करें',
       'sipReShareText': 'SIP बनाम रियल एस्टेट तुलना\nअवधि: {years} वर्ष\nSIP अंतिम मूल्य: ₹{sip}\nप्रॉपर्टी अंतिम मूल्य: ₹{property}',
+      'ccTitle': 'निर्माण लागत अनुमानक',
+      'ccHeader': 'निर्माण लागत',
+      'ccSubtitle': 'अपने प्लॉट के लिए निर्माण लागत का अनुमान लगाएँ',
+      'ccBuildingDetails': 'निर्माण विवरण',
+      'ccBuiltUpArea': 'बिल्ट-अप क्षेत्र (वर्ग फुट)',
+      'ccFloors': 'मंज़िलों की संख्या',
+      'ccFinishLevel': 'फिनिश स्तर',
+      'ccLocation': 'स्थान',
+      'ccEstimateCost': 'लागत अनुमान करें',
+      'ccCostBreakdown': 'लागत विवरण',
+      'ccTotalCost': 'कुल लागत',
+      'ccPerSqft': 'प्रति वर्ग फुट',
+      'ccMaterial': 'सामग्री (50%)',
+      'ccLabor': 'मज़दूरी (40%)',
+      'ccMisc': 'विविध (10%)',
+      'ccEnterValidArea': 'मान्य क्षेत्रफल दर्ज करें',
+      'ccDisclaimer': 'यह दरें केवल योजना के लिए सांकेतिक हैं - वास्तविक ठेकेदार दरें सामग्री, डिज़ाइन और स्थान के अनुसार बदल सकती हैं।',
+      'ccShareText': 'निर्माण लागत अनुमान\nक्षेत्र: {area} वर्ग फुट\nफिनिश: {finish}\nकुल लागत: ₹{total}\nप्रति वर्ग फुट: ₹{perSqft}',
+      'ccFinish_Basic': 'बेसिक',
+      'ccFinish_Standard': 'स्टैंडर्ड',
+      'ccFinish_Premium': 'प्रीमियम',
+      'ccFinish_Luxury': 'लक्ज़री',
+      'ccLocation_City': 'शहर',
+      'ccLocation_Suburb': 'उपनगर',
+      'ccLocation_Rural': 'ग्रामीण',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },
