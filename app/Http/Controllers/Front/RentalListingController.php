@@ -88,6 +88,7 @@ class RentalListingController extends BaseController
         $this->render('user/calc/rental_listing', [
             'page_title' => 'Rental Listing',
             'my_listings' => $rows,
+            'month' => date('Y-m'),
         ]);
     }
 

@@ -143,7 +143,40 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                         <span class="text-muted">—</span>
                     <?php endif; ?>
                     </td>
-                    <td data-label="Result"><details><summary><small><?= htmlspecialchars(mb_substr((string)($q['result'] ?? ''), 0, 90)) ?></small></summary><small class="text-muted d-block mt-1" style="white-space:normal;word-break:break-word"><?= htmlspecialchars((string)($q['result'] ?? '')) ?></small></details></td>
+                    <td data-label="Result">
+                    <?php
+                        $rawResult = (string) ($q['result'] ?? '');
+                        $res = json_decode($rawResult, true);
+                        $draftText = '';
+                        $draftLabel = '';
+                        if (is_array($res)) {
+                            if (!empty($res['message'])) {
+                                $draftText = (string) $res['message'];
+                                $draftLabel = 'WhatsApp follow-up draft (not sent)';
+                            } elseif (!empty($res['note'])) {
+                                $draftText = (string) $res['note'];
+                                $draftLabel = 'Qualification note';
+                            } elseif (!empty($res['draft'])) {
+                                $draftText = (string) $res['draft'];
+                                $draftLabel = 'Payment reminder draft (not sent)';
+                            } elseif (!empty($res['reason'])) {
+                                $draftText = (string) $res['reason'];
+                                $draftLabel = 'Outcome';
+                            }
+                        }
+                        $summaryText = (string) preg_replace('/\s+/u', ' ', trim($draftText !== '' ? $draftText : $rawResult));
+                    ?>
+                        <details>
+                            <summary><small><?= htmlspecialchars(mb_substr($summaryText, 0, 90)) ?></small></summary>
+                            <?php if ($draftText !== ''): ?>
+                                <div class="mt-1 small">
+                                    <span class="badge bg-info text-dark"><?= htmlspecialchars($draftLabel) ?></span>
+                                    <div class="p-2 mt-1 border rounded bg-light" style="white-space:pre-wrap;word-break:break-word;max-width:420px"><?= htmlspecialchars($draftText) ?></div>
+                                </div>
+                            <?php endif; ?>
+                            <details class="mt-1"><summary><small>Raw JSON</small></summary><small class="text-muted d-block mt-1" style="white-space:normal;word-break:break-word"><?= htmlspecialchars($rawResult) ?></small></details>
+                        </details>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             <?php if (empty($queue)): ?>

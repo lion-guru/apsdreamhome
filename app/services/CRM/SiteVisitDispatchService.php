@@ -573,6 +573,7 @@ class SiteVisitDispatchService
                     continue;
                 }
 
+                $notifiedAdmins = 0;
                 try {
                     $stmt = $this->pdo->prepare(
                         "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
@@ -584,20 +585,24 @@ class SiteVisitDispatchService
                         . ' on ' . ($visit['visit_date'] ?? '-') . ' has waited ' . $visit['waiting_minutes']
                         . ' min without an executive. Assign one from the site-visit desk.';
                     $stmt->execute([$tid, $msg, $visitId, $tid]);
-                    $out['admins_notified'] += $stmt->rowCount();
+                    $notifiedAdmins = $stmt->rowCount();
+                    $out['admins_notified'] += $notifiedAdmins;
                 } catch (\Throwable $e) {
                     error_log('site-visit SLA notify failed: ' . $e->getMessage());
                 }
 
-                self::logEvent(
-                    $this->pdo,
-                    $tid,
-                    $visitId,
-                    'sla_escalated',
-                    'waiting_minutes=' . $visit['waiting_minutes'] . ' window_hours=' . self::SLA_RENOTIFY_HOURS,
-                    'system'
-                );
-                $out['escalated']++;
+                // Only suppress future escalations when an admin was actually notified.
+                if ($notifiedAdmins > 0) {
+                    self::logEvent(
+                        $this->pdo,
+                        $tid,
+                        $visitId,
+                        'sla_escalated',
+                        'waiting_minutes=' . $visit['waiting_minutes'] . ' window_hours=' . self::SLA_RENOTIFY_HOURS,
+                        'system'
+                    );
+                    $out['escalated']++;
+                }
             }
         } catch (\Throwable $e) {
             error_log('site-visit SLA escalation failed: ' . $e->getMessage());

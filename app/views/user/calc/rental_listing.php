@@ -78,7 +78,7 @@ $typeLabels = [
                     <td><span class="badge bg-<?= $statusBadge[$r['status'] ?? ''] ?? 'secondary' ?>"><?= htmlspecialchars(ucwords(str_replace('_', ' ', (string) ($r['status'] ?? '')))) ?></span></td>
                 </tr>
                 <?php if (($r['status'] ?? '') === 'approved'): ?>
-                <tr>
+                <tr id="rent-<?= (int) $r['id'] ?>-<?= htmlspecialchars((string) ($month ?? date('Y-m'))) ?>">
                     <td colspan="7" class="bg-light">
                         <strong class="small">Rent payments recorded for “<?= htmlspecialchars((string) ($r['title'] ?? '')) ?>”</strong>
                         <?php if (!empty($r['payments'])): ?>

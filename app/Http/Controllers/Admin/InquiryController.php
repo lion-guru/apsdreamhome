@@ -16,7 +16,7 @@ class InquiryController extends AdminController
 
     public function index()
     {
-        $page = (int)($_GET['page'] ?? 1);
+        $page = max(1, (int)($_GET['page'] ?? 1));
         $status = $_GET['status'] ?? '';
         $search = trim($_GET['search'] ?? '');
         $type = $_GET['type'] ?? '';
@@ -180,21 +180,30 @@ class InquiryController extends AdminController
                 $inquiry = $stmt->fetch(\PDO::FETCH_ASSOC);
 
                 if ($inquiry) {
+                    // Verify the target staff member is active and in this tenant before assigning.
+                    $staffTid = (int) $this->tenantId();
+                    $uStmt = $this->db->prepare("SELECT role, status, tenant_id FROM users WHERE id = ?");
+                    $uStmt->execute([$assignedTo]);
+                    $targetUser = $uStmt->fetch(\PDO::FETCH_ASSOC);
+                    if (!$targetUser || ($targetUser['status'] ?? '') !== 'active'
+                        || ($staffTid > 1 && (int) ($targetUser['tenant_id'] ?? 0) !== $staffTid)) {
+                        $this->setFlash('error', 'Selected staff member is not active in your organisation.');
+                        $this->redirect('/admin/inquiries/view/' . $id);
+                        return;
+                    }
+
                     $updateStmt = $this->db->prepare("UPDATE inquiries SET assigned_to = ?, status = 'in_progress', updated_at = NOW() WHERE id = ?" . $tSql);
                     $updateStmt->execute(array_merge([$assignedTo, $id], $tParams));
 
                     // Determine appropriate portal destination URL based on staff role
-                    $uStmt = $this->db->prepare("SELECT role FROM users WHERE id = ?");
-                    $uStmt->execute([$assignedTo]);
-                    $targetUser = $uStmt->fetch(\PDO::FETCH_ASSOC);
-                    $targetRole = $targetUser['role'] ?? 'employee';
+                    $targetRole = (string) ($targetUser['role'] ?? 'employee');
                     $actionUrl = in_array($targetRole, ['employee', 'telecaller'], true)
                         ? "/employee/inquiries/{$id}"
                         : "/admin/inquiries/view/{$id}";
 
                     // Send in-app notification to the assigned staff member
                     $notifService = new \App\Services\NotificationService($this->db);
-                    $notifService->notify(
+                    $notified = $notifService->notify(
                         'inquiry',
                         "You have been assigned inquiry #{$id} from {$inquiry['name']} ({$inquiry['phone']}).",
                         $assignedTo,
@@ -204,7 +213,12 @@ class InquiryController extends AdminController
 
                     \App\Core\Cache::delete('admin_notify_inquiries_pending');
                     \App\Core\Cache::delete('admin_notify_inquiries_today');
-                    $this->setFlash('success', 'Inquiry assigned successfully and notification sent to staff member.');
+                    $this->setFlash(
+                        'success',
+                        $notified
+                            ? 'Inquiry assigned successfully and notification sent to staff member.'
+                            : 'Inquiry assigned, but the staff notification could not be sent.'
+                    );
                 }
             } catch (\Throwable $e) {
                 $this->setFlash('error', 'Failed to assign inquiry: ' . $e->getMessage());

@@ -35,8 +35,8 @@ class RentDueReminderService
     {
         $tidSqlListing = $tid > 1 ? ' AND l.tenant_id = ?' : '';
         $tidSqlPayment = $tid > 1 ? ' AND p.tenant_id = ?' : '';
-        $params = [$month . '%', $month . '%'];
-        if ($tid > 1) { $params[] = $tid; $params[] = $tid; }
+        // Bind in SQL placeholder order: l.tenant_id, p.tenant_id, period_label, paid_date.
+        $params = $tid > 1 ? [$tid, $tid, $month . '%', $month . '%'] : [$month . '%', $month . '%'];
 
         try {
             $stmt = $this->pdo->prepare(
@@ -87,19 +87,20 @@ class RentDueReminderService
                 continue;
             }
             $actionUrl = '/user/rental-listing#rent-' . (int) $row['id'] . '-' . $month;
-            if ($this->notifiedRecently($actionUrl, $month)) {
+            if ($this->notifiedRecently($actionUrl, $month, $tid)) {
                 $result['already_recent']++;
                 continue;
             }
             try {
-                $notifications->notify(
+                if ($notifications->notify(
                     'rent_due',
                     'Rent for ' . $month . ' has not been recorded yet for your listing "' . (string) ($row['title'] ?? '') . '".',
                     $ownerId,
                     $actionUrl,
                     'Rent not recorded: ' . $month
-                );
-                $result['notified']++;
+                )) {
+                    $result['notified']++;
+                }
             } catch (\Throwable $e) {
                 error_log('RentDueReminderService::remind notify: ' . $e->getMessage());
             }
@@ -107,14 +108,17 @@ class RentDueReminderService
         return $result;
     }
 
-    /** Was this month's reminder for the listing already sent? */
-    private function notifiedRecently(string $actionUrl, string $month): bool
+    /** Was this month's reminder for the listing already sent in this tenant? */
+    private function notifiedRecently(string $actionUrl, string $month, int $tid): bool
     {
         try {
+            $tenantSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $params = [$actionUrl, $month . '-01 00:00:00'];
+            if ($tid > 1) { $params[] = $tid; }
             $stmt = $this->pdo->prepare(
-                "SELECT COUNT(*) FROM notifications WHERE action_url = ? AND created_at >= ?"
+                "SELECT COUNT(*) FROM notifications WHERE action_url = ? AND created_at >= ?{$tenantSql}"
             );
-            $stmt->execute([$actionUrl, $month . '-01 00:00:00']);
+            $stmt->execute($params);
             return (int) $stmt->fetchColumn() > 0;
         } catch (\Throwable $e) {
             // Fail closed: no suppression check means no spam.

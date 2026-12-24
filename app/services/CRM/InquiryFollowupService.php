@@ -88,20 +88,21 @@ class InquiryFollowupService
         $notifications = new NotificationService($this->db);
         foreach ($rows as $row) {
             $actionUrl = '/admin/inquiries/view/' . (int) $row['id'];
-            if ($this->notifiedRecently($actionUrl)) {
+            if ($this->notifiedRecently($actionUrl, $tid)) {
                 $result['already_recent']++;
                 continue;
             }
             try {
                 $subject = trim((string) ($row['subject'] ?? ''));
-                $notifications->notify(
+                if ($notifications->notify(
                     'inquiry',
                     'Inquiry #' . (int) $row['id'] . ' from ' . (string) ($row['name'] ?? '') . ' (' . (string) ($row['phone'] ?? '') . ') has had no follow-up for over ' . $hours . 'h.',
                     null,
                     $actionUrl,
                     'Inquiry SLA overdue: ' . ($subject !== '' ? $subject : (string) ($row['name'] ?? ''))
-                );
-                $result['escalated']++;
+                )) {
+                    $result['escalated']++;
+                }
             } catch (\Throwable $e) {
                 error_log('InquiryFollowupService::escalateStale notify: ' . $e->getMessage());
             }
@@ -109,14 +110,17 @@ class InquiryFollowupService
         return $result;
     }
 
-    /** Was a bell already sent for this inquiry inside the re-notify window? */
-    private function notifiedRecently(string $actionUrl): bool
+    /** Was a bell already sent for this inquiry inside this tenant's re-notify window? */
+    private function notifiedRecently(string $actionUrl, int $tid): bool
     {
         try {
+            $tenantSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $params = [$actionUrl, date('Y-m-d H:i:s', time() - self::RENOTIFY_HOURS * 3600)];
+            if ($tid > 1) { $params[] = $tid; }
             $stmt = $this->pdo->prepare(
-                "SELECT COUNT(*) FROM notifications WHERE action_url = ? AND created_at >= ?"
+                "SELECT COUNT(*) FROM notifications WHERE action_url = ? AND created_at >= ?{$tenantSql}"
             );
-            $stmt->execute([$actionUrl, date('Y-m-d H:i:s', time() - self::RENOTIFY_HOURS * 3600)]);
+            $stmt->execute($params);
             return (int) $stmt->fetchColumn() > 0;
         } catch (\Throwable $e) {
             // Fail closed: if suppression cannot be checked, do not spam.
