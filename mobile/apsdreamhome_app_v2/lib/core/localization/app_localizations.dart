@@ -5329,6 +5329,57 @@ class AppLocalizations {
   String vtExploreDesc(String name, String district) => _t('vtExploreDesc').replaceFirst('{name}', name).replaceFirst('{district}', district);
   String vtExploreDescNoDistrict(String name) => _t('vtExploreDescNoDistrict').replaceFirst('{name}', name);
 
+  // Tools - Property Valuation AI
+  String get pvaTitle => _t('pvaTitle');
+  String get pvaAnalyzing => _t('pvaAnalyzing');
+  String pvaComparingSales(int n) => _t('pvaComparingSales').replaceFirst('{n}', '$n');
+  String get pvaAiValuation => _t('pvaAiValuation');
+  String get pvaAiSubtitle => _t('pvaAiSubtitle');
+  String get pvaAccuracy => _t('pvaAccuracy');
+  String get pvaRealTime => _t('pvaRealTime');
+  String get pvaData => _t('pvaData');
+  String get pvaLocal => _t('pvaLocal');
+  String get pvaMarket => _t('pvaMarket');
+  String get pvaPropertyDetails => _t('pvaPropertyDetails');
+  String get pvaLoadingRates => _t('pvaLoadingRates');
+  String get pvaCity => _t('pvaCity');
+  String get pvaPropertyType => _t('pvaPropertyType');
+  String get pvaPlotArea => _t('pvaPlotArea');
+  String get pvaAreaHint => _t('pvaAreaHint');
+  String get pvaLocationType => _t('pvaLocationType');
+  String get pvaFrontRoadWidth => _t('pvaFrontRoadWidth');
+  String pvaFeet(int n) => _t('pvaFeet').replaceFirst('{n}', '$n');
+  String get pvaAddressLabel => _t('pvaAddressLabel');
+  String get pvaAddressHint => _t('pvaAddressHint');
+  String get pvaPlotFeatures => _t('pvaPlotFeatures');
+  String get pvaCornerPlot => _t('pvaCornerPlot');
+  String get pvaCornerValue => _t('pvaCornerValue');
+  String get pvaParkFacing => _t('pvaParkFacing');
+  String get pvaParkValue => _t('pvaParkValue');
+  String get pvaCalculate => _t('pvaCalculate');
+  String get pvaEstimatedValue => _t('pvaEstimatedValue');
+  String pvaConfidence(int pct) => _t('pvaConfidence').replaceFirst('{pct}', '$pct');
+  String get pvaEstimatedMarketValue => _t('pvaEstimatedMarketValue');
+  String pvaExpectedRange(String min, String max) => _t('pvaExpectedRange').replaceFirst('{min}', min).replaceFirst('{max}', max);
+  String get pvaPricePerSqft => _t('pvaPricePerSqft');
+  String get pvaArea => _t('pvaArea');
+  String get pvaTrend => _t('pvaTrend');
+  String pvaTrendUp(String pct) => _t('pvaTrendUp').replaceFirst('{pct}', pct);
+  String pvaTrendDown(String pct) => _t('pvaTrendDown').replaceFirst('{pct}', pct);
+  String get pvaRecentSalesNearby => _t('pvaRecentSalesNearby');
+  String get pvaViewAll => _t('pvaViewAll');
+  String get pvaViewAllWeb => _t('pvaViewAllWeb');
+  String get pvaValuationTips => _t('pvaValuationTips');
+  String get pvaEnterArea => _t('pvaEnterArea');
+  String get pvaTypePlot => _t('pvaTypePlot');
+  String get pvaTypeHouse => _t('pvaTypeHouse');
+  String get pvaTypeFlat => _t('pvaTypeFlat');
+  String get pvaTypeShop => _t('pvaTypeShop');
+  String get pvaTypeFarmhouse => _t('pvaTypeFarmhouse');
+  String get pvaLocUrban => _t('pvaLocUrban');
+  String get pvaLocSemiUrban => _t('pvaLocSemiUrban');
+  String get pvaLocRural => _t('pvaLocRural');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -10266,6 +10317,55 @@ class AppLocalizations {
       'vtTourDescNoDistrict': 'Virtual tour of {name}',
       'vtExploreDesc': 'Explore {name}, {district} - book a free site visit',
       'vtExploreDescNoDistrict': 'Explore {name} - book a free site visit',
+      'pvaTitle': 'Property Valuation AI',
+      'pvaAnalyzing': 'AI Analyzing Market Data...',
+      'pvaComparingSales': 'Comparing {n} recent sales\nFetching market trends...',
+      'pvaAiValuation': 'AI Property Valuation',
+      'pvaAiSubtitle': 'Get accurate price estimates using AI & market data',
+      'pvaAccuracy': 'Accuracy',
+      'pvaRealTime': 'Real-time',
+      'pvaData': 'Data',
+      'pvaLocal': 'Local',
+      'pvaMarket': 'Market',
+      'pvaPropertyDetails': 'Property Details',
+      'pvaLoadingRates': 'Loading rates...',
+      'pvaCity': 'City',
+      'pvaPropertyType': 'Property Type',
+      'pvaPlotArea': 'Plot Area (sqft) *',
+      'pvaAreaHint': 'e.g., 1000',
+      'pvaLocationType': 'Location Type',
+      'pvaFrontRoadWidth': 'Front Road Width (ft)',
+      'pvaFeet': '{n} feet',
+      'pvaAddressLabel': 'Address / Nearby Landmark',
+      'pvaAddressHint': 'e.g., Near Railway Station, Gorakhpur',
+      'pvaPlotFeatures': 'Plot Features',
+      'pvaCornerPlot': 'Corner Plot',
+      'pvaCornerValue': '+10% value',
+      'pvaParkFacing': 'Park Facing',
+      'pvaParkValue': '+5% value',
+      'pvaCalculate': 'Calculate Valuation',
+      'pvaEstimatedValue': 'Estimated Value',
+      'pvaConfidence': '{pct}% Confidence',
+      'pvaEstimatedMarketValue': 'Estimated Market Value',
+      'pvaExpectedRange': 'Expected Range: {min} - {max}',
+      'pvaPricePerSqft': 'Price/sqft',
+      'pvaArea': 'Area',
+      'pvaTrend': 'Trend',
+      'pvaTrendUp': 'Market trending UP by {pct}% in the last 6 months',
+      'pvaTrendDown': 'Market trending DOWN by {pct}% in the last 6 months',
+      'pvaRecentSalesNearby': 'Recent Sales Nearby',
+      'pvaViewAll': 'View All',
+      'pvaViewAllWeb': 'View all recent sales on the web portal',
+      'pvaValuationTips': 'Valuation Tips',
+      'pvaEnterArea': 'Please enter plot area',
+      'pvaTypePlot': 'Plot',
+      'pvaTypeHouse': 'House',
+      'pvaTypeFlat': 'Flat',
+      'pvaTypeShop': 'Shop',
+      'pvaTypeFarmhouse': 'Farmhouse',
+      'pvaLocUrban': 'Urban',
+      'pvaLocSemiUrban': 'Semi-Urban',
+      'pvaLocRural': 'Rural',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -15030,6 +15130,55 @@ class AppLocalizations {
       'vtTourDescNoDistrict': '{name} का वर्चुअल टूर',
       'vtExploreDesc': '{name}, {district} देखें - मुफ़्त साइट विज़िट बुक करें',
       'vtExploreDescNoDistrict': '{name} देखें - मुफ़्त साइट विज़िट बुक करें',
+      'pvaTitle': 'प्रॉपर्टी वैल्यूएशन AI',
+      'pvaAnalyzing': 'AI मार्केट डेटा का विश्लेषण कर रहा है...',
+      'pvaComparingSales': '{n} हाल की बिक्री की तुलना\nमार्केट ट्रेंड लाए जा रहे हैं...',
+      'pvaAiValuation': 'AI प्रॉपर्टी वैल्यूएशन',
+      'pvaAiSubtitle': 'AI और मार्केट डेटा से सटीक कीमत अनुमान पाएं',
+      'pvaAccuracy': 'सटीकता',
+      'pvaRealTime': 'रियल-टाइम',
+      'pvaData': 'डेटा',
+      'pvaLocal': 'स्थानीय',
+      'pvaMarket': 'मार्केट',
+      'pvaPropertyDetails': 'प्रॉपर्टी विवरण',
+      'pvaLoadingRates': 'रेट लोड हो रहे हैं...',
+      'pvaCity': 'शहर',
+      'pvaPropertyType': 'प्रॉपर्टी प्रकार',
+      'pvaPlotArea': 'प्लॉट क्षेत्रफल (sqft) *',
+      'pvaAreaHint': 'जैसे, 1000',
+      'pvaLocationType': 'लोकेशन प्रकार',
+      'pvaFrontRoadWidth': 'सामने की सड़क चौड़ाई (ft)',
+      'pvaFeet': '{n} फीट',
+      'pvaAddressLabel': 'पता / नज़दीकी लैंडमार्क',
+      'pvaAddressHint': 'जैसे, रेलवे स्टेशन के पास, गोरखपुर',
+      'pvaPlotFeatures': 'प्लॉट विशेषताएँ',
+      'pvaCornerPlot': 'कॉर्नर प्लॉट',
+      'pvaCornerValue': '+10% मूल्य',
+      'pvaParkFacing': 'पार्क फेसिंग',
+      'pvaParkValue': '+5% मूल्य',
+      'pvaCalculate': 'वैल्यूएशन निकालें',
+      'pvaEstimatedValue': 'अनुमानित मूल्य',
+      'pvaConfidence': '{pct}% भरोसा',
+      'pvaEstimatedMarketValue': 'अनुमानित मार्केट वैल्यू',
+      'pvaExpectedRange': 'अपेक्षित रेंज: {min} - {max}',
+      'pvaPricePerSqft': 'कीमत/sqft',
+      'pvaArea': 'क्षेत्रफल',
+      'pvaTrend': 'ट्रेंड',
+      'pvaTrendUp': 'पिछले 6 महीनों में मार्केट {pct}% ऊपर गया',
+      'pvaTrendDown': 'पिछले 6 महीनों में मार्केट {pct}% नीचे गया',
+      'pvaRecentSalesNearby': 'पास की हाल की बिक्री',
+      'pvaViewAll': 'सभी देखें',
+      'pvaViewAllWeb': 'वेब पोर्टल पर हाल की सभी बिक्री देखें',
+      'pvaValuationTips': 'वैल्यूएशन टिप्स',
+      'pvaEnterArea': 'कृपया प्लॉट क्षेत्रफल दर्ज करें',
+      'pvaTypePlot': 'प्लॉट',
+      'pvaTypeHouse': 'मकान',
+      'pvaTypeFlat': 'फ्लैट',
+      'pvaTypeShop': 'दुकान',
+      'pvaTypeFarmhouse': 'फार्महाउस',
+      'pvaLocUrban': 'शहरी',
+      'pvaLocSemiUrban': 'अर्ध-शहरी',
+      'pvaLocRural': 'ग्रामीण',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },

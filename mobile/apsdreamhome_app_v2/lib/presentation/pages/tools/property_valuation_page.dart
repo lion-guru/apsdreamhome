@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/parse_helpers.dart';
 
 /// Property Valuation AI Page
@@ -115,7 +116,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
 
   Future<void> _calculateValuation() async {
     if (_areaController.text.isEmpty) {
-      _showError('Please enter plot area');
+      _showError(AppLocalizations.of(context).pvaEnterArea);
       return;
     }
 
@@ -195,37 +196,38 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Property Valuation AI'),
+        title: Text(l10n.pvaTitle),
         backgroundColor: Colors.blue.shade700,
         foregroundColor: Colors.white,
       ),
       body: _isCalculating
-          ? _buildCalculatingView()
+          ? _buildCalculatingView(l10n)
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildAIHeader(),
+                  _buildAIHeader(l10n),
                   const SizedBox(height: 24),
-                  _buildInputForm(),
+                  _buildInputForm(l10n),
                   const SizedBox(height: 24),
-                  _buildCalculateButton(),
+                  _buildCalculateButton(l10n),
                   const SizedBox(height: 32),
-                  if (_valuationResult != null) _buildResultCard(),
+                  if (_valuationResult != null) _buildResultCard(l10n),
                   if (_valuationResult != null) const SizedBox(height: 24),
-                  if (_valuationResult != null) _buildRecentSalesCard(),
+                  if (_valuationResult != null) _buildRecentSalesCard(l10n),
                   if (_valuationResult != null) const SizedBox(height: 24),
-                  _buildTipsCard(),
+                  _buildTipsCard(l10n),
                 ],
               ),
             ),
     );
   }
 
-  Widget _buildCalculatingView() {
+  Widget _buildCalculatingView(AppLocalizations l10n) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -239,13 +241,13 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
             ),
           ),
           const SizedBox(height: 32),
-          const Text(
-            'AI Analyzing Market Data...',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Text(
+            l10n.pvaAnalyzing,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           Text(
-            'Comparing ${_recentSales.length} recent sales\nFetching market trends...',
+            l10n.pvaComparingSales(_recentSales.length),
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey.shade600),
           ),
@@ -254,7 +256,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
     );
   }
 
-  Widget _buildAIHeader() {
+  Widget _buildAIHeader(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -282,22 +284,22 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
                 ),
               ),
               const SizedBox(width: 16),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'AI Property Valuation',
-                      style: TextStyle(
+                      l10n.pvaAiValuation,
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
-                      'Get accurate price estimates using AI & market data',
-                      style: TextStyle(fontSize: 14, color: Colors.white70),
+                      l10n.pvaAiSubtitle,
+                      style: const TextStyle(fontSize: 14, color: Colors.white70),
                     ),
                   ],
                 ),
@@ -310,9 +312,9 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
             spacing: 12,
             runSpacing: 8,
             children: [
-              _buildAIFeature(Icons.trending_up, '87%', 'Accuracy'),
-              _buildAIFeature(Icons.update, 'Real-time', 'Data'),
-              _buildAIFeature(Icons.location_on, 'Local', 'Market'),
+              _buildAIFeature(Icons.trending_up, '87%', l10n.pvaAccuracy),
+              _buildAIFeature(Icons.update, l10n.pvaRealTime, l10n.pvaData),
+              _buildAIFeature(Icons.location_on, l10n.pvaLocal, l10n.pvaMarket),
             ],
           ),
         ],
@@ -341,16 +343,36 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
     );
   }
 
-  Widget _buildInputForm() {
+  String _typeLabel(AppLocalizations l10n, String type) {
+    switch (type) {
+      case 'Plot': return l10n.pvaTypePlot;
+      case 'House': return l10n.pvaTypeHouse;
+      case 'Flat': return l10n.pvaTypeFlat;
+      case 'Shop': return l10n.pvaTypeShop;
+      case 'Farmhouse': return l10n.pvaTypeFarmhouse;
+      default: return type;
+    }
+  }
+
+  String _locLabel(AppLocalizations l10n, String loc) {
+    switch (loc) {
+      case 'Urban': return l10n.pvaLocUrban;
+      case 'Semi-Urban': return l10n.pvaLocSemiUrban;
+      case 'Rural': return l10n.pvaLocRural;
+      default: return loc;
+    }
+  }
+
+  Widget _buildInputForm(AppLocalizations l10n) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Property Details',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.pvaPropertyDetails,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
 
@@ -359,7 +381,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
               isExpanded: true,
               initialValue: _selectedCity,
               decoration: InputDecoration(
-                labelText: _loadingRates ? 'Loading rates...' : 'City',
+                labelText: _loadingRates ? l10n.pvaLoadingRates : l10n.pvaCity,
                 prefixIcon: const Icon(Icons.location_city),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -385,14 +407,14 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
             DropdownButtonFormField<String>(
               initialValue: _selectedType,
               decoration: InputDecoration(
-                labelText: 'Property Type',
+                labelText: l10n.pvaPropertyType,
                 prefixIcon: const Icon(Icons.home),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
               items: ['Plot', 'House', 'Flat', 'Shop', 'Farmhouse'].map((type) {
-                return DropdownMenuItem(value: type, child: Text(type));
+                return DropdownMenuItem(value: type, child: Text(_typeLabel(l10n, type)));
               }).toList(),
               onChanged: (value) {
                 setState(() {
@@ -407,9 +429,9 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
               controller: _areaController,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: 'Plot Area (sqft) *',
+                labelText: l10n.pvaPlotArea,
                 prefixIcon: const Icon(Icons.square_foot),
-                hintText: 'e.g., 1000',
+                hintText: l10n.pvaAreaHint,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -422,7 +444,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
               isExpanded: true,
               initialValue: _selectedLocation,
               decoration: InputDecoration(
-                labelText: 'Location Type',
+                labelText: l10n.pvaLocationType,
                 prefixIcon: const Icon(Icons.place),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -432,7 +454,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
                 final multiplier = _locationMultipliers[loc]!;
                 return DropdownMenuItem(
                   value: loc,
-                  child: Text('$loc (${multiplier}x)'),
+                  child: Text('${_locLabel(l10n, loc)} (${multiplier}x)'),
                 );
               }).toList(),
               onChanged: (value) {
@@ -447,7 +469,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Front Road Width (ft)'),
+                Text(l10n.pvaFrontRoadWidth),
                 Slider(
                   value: _frontRoad,
                   min: 10,
@@ -461,7 +483,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
                   },
                 ),
                 Text(
-                  '${_frontRoad.round()} feet',
+                  l10n.pvaFeet(_frontRoad.round()),
                   style: TextStyle(color: Colors.grey.shade600),
                 ),
               ],
@@ -473,9 +495,9 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
               controller: _addressController,
               maxLines: 2,
               decoration: InputDecoration(
-                labelText: 'Address / Nearby Landmark',
+                labelText: l10n.pvaAddressLabel,
                 prefixIcon: const Icon(Icons.location_on),
-                hintText: 'e.g., Near Railway Station, Gorakhpur',
+                hintText: l10n.pvaAddressHint,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -484,17 +506,17 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
             const SizedBox(height: 16),
 
             // Features
-            const Text(
-              'Plot Features',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              l10n.pvaPlotFeatures,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
                   child: CheckboxListTile(
-                    title: const Text('Corner Plot'),
-                    subtitle: const Text('+10% value'),
+                    title: Text(l10n.pvaCornerPlot),
+                    subtitle: Text(l10n.pvaCornerValue),
                     value: _isCorner,
                     onChanged: (value) {
                       setState(() {
@@ -505,8 +527,8 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
                 ),
                 Expanded(
                   child: CheckboxListTile(
-                    title: const Text('Park Facing'),
-                    subtitle: const Text('+5% value'),
+                    title: Text(l10n.pvaParkFacing),
+                    subtitle: Text(l10n.pvaParkValue),
                     value: _isParkFacing,
                     onChanged: (value) {
                       setState(() {
@@ -523,11 +545,11 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
     );
   }
 
-  Widget _buildCalculateButton() {
+  Widget _buildCalculateButton(AppLocalizations l10n) {
     return ElevatedButton.icon(
       onPressed: _calculateValuation,
       icon: const Icon(Icons.calculate),
-      label: const Text('Calculate Valuation'),
+      label: Text(l10n.pvaCalculate),
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.purple.shade700,
         foregroundColor: Colors.white,
@@ -537,7 +559,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
     );
   }
 
-  Widget _buildResultCard() {
+  Widget _buildResultCard(AppLocalizations l10n) {
     final result = _valuationResult!;
     final isTrendUp = result['marketTrend'] == 'upward';
     final double confidence = parseDouble(result['confidence']);
@@ -566,9 +588,9 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Estimated Value',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                Text(
+                  l10n.pvaEstimatedValue,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -580,7 +602,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    '${(confidence * 100).toInt()}% Confidence',
+                    l10n.pvaConfidence((confidence * 100).toInt()),
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.green.shade700,
@@ -609,9 +631,9 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
                       color: Colors.green,
                     ),
                   ),
-                  const Text(
-                    'Estimated Market Value',
-                    style: TextStyle(color: Colors.grey),
+                  Text(
+                    l10n.pvaEstimatedMarketValue,
+                    style: const TextStyle(color: Colors.grey),
                   ),
                 ],
               ),
@@ -620,7 +642,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
 
             // Price Range
             Text(
-              'Expected Range: ${AppConstants.currencySymbol}${_formatNumber(minPrice)} - ${AppConstants.currencySymbol}${_formatNumber(maxPrice)}',
+              l10n.pvaExpectedRange('${AppConstants.currencySymbol}${_formatNumber(minPrice)}', '${AppConstants.currencySymbol}${_formatNumber(maxPrice)}'),
               style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
             ),
             const SizedBox(height: 20),
@@ -637,7 +659,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
                 ),
                 Expanded(
                   child: _buildResultDetail(
-                    'Area',
+                    l10n.pvaArea,
                     '${area.toStringAsFixed(0)} sqft',
                     Colors.orange,
                   ),
@@ -669,13 +691,9 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      isTrendUp
-                          ? 'Market trending UP by $trendPercentage% in the last 6 months'
-                          : 'Market trending DOWN by $trendPercentage% in the last 6 months',
+                      isTrendUp ? l10n.pvaTrendUp('$trendPercentage') : l10n.pvaTrendDown('$trendPercentage'),
                       style: TextStyle(
-                        color: isTrendUp
-                            ? Colors.green.shade700
-                            : Colors.red.shade700,
+                        color: isTrendUp ? Colors.green.shade700 : Colors.red.shade700,
                       ),
                     ),
                   ),
@@ -708,7 +726,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
     );
   }
 
-  Widget _buildRecentSalesCard() {
+  Widget _buildRecentSalesCard(AppLocalizations l10n) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -718,21 +736,19 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Recent Sales Nearby',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                Text(
+                  l10n.pvaRecentSalesNearby,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 TextButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'View all recent sales on the web portal',
-                        ),
+                      SnackBar(
+                        content: Text(l10n.pvaViewAllWeb),
                       ),
                     );
                   },
-                  child: const Text('View All'),
+                  child: Text(l10n.pvaViewAll),
                 ),
               ],
             ),
@@ -794,7 +810,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
     );
   }
 
-  Widget _buildTipsCard() {
+  Widget _buildTipsCard(AppLocalizations l10n) {
     return Card(
       color: Colors.amber.shade50,
       child: Padding(
