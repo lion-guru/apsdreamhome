@@ -32,6 +32,8 @@ class CustomerFeedbackPipelineService
             $params[] = '%' . $filters['search'] . '%';
             $params[] = '%' . $filters['search'] . '%';
         }
+        $sql .= $this->tenantWhereForAlias('af');
+        $params = $this->tenantParams($params);
         $sql .= " ORDER BY af.created_at DESC, af.id DESC";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
@@ -40,8 +42,8 @@ class CustomerFeedbackPipelineService
 
     public function getById(int $id): ?array
     {
-        $stmt = $this->pdo->prepare("SELECT * FROM app_feedback WHERE id = ? AND source_type IS NOT NULL");
-        $stmt->execute([$id]);
+        $stmt = $this->pdo->prepare("SELECT * FROM app_feedback WHERE id = ? AND source_type IS NOT NULL" . $this->tenantWhere());
+        $stmt->execute($this->tenantParams([$id]));
         $row = $stmt->fetch(\PDO::FETCH_ASSOC);
         return $row ?: null;
     }
@@ -57,9 +59,13 @@ class CustomerFeedbackPipelineService
     public function dispatchSurvey(array $data): int
     {
         $token = bin2hex(random_bytes(16));
+        $tenantId = isset($data['tenant_id']) ? (int)$data['tenant_id'] : $this->tenantId();
+        if ($tenantId <= 0) {
+            $tenantId = 1;
+        }
         $stmt = $this->pdo->prepare("INSERT INTO app_feedback (tenant_id, user_id, user_name, user_email, feedback_type, platform, rating, title, description, status, admin_response, source_type, source_id, survey_token, channel, sent_at, created_at, updated_at) VALUES (?, ?, ?, ?, 'survey', ?, NULL, ?, ?, 'sent', NULL, ?, ?, ?, ?, NOW(), NOW(), NOW())");
         $stmt->execute([
-            $data['tenant_id'] ?? 1,
+            $tenantId,
             $data['user_id'] ?: null,
             $data['user_name'] ?? null,
             $data['user_email'] ?? null,
@@ -88,13 +94,16 @@ class CustomerFeedbackPipelineService
 
     public function updateStatus(int $id, string $status, string $response = ''): bool
     {
-        $stmt = $this->pdo->prepare("UPDATE app_feedback SET status = ?, admin_response = ?, responded_by = ?, responded_at = NOW(), updated_at = NOW() WHERE id = ? AND source_type IS NOT NULL");
-        return $stmt->execute([$status, $response, (int)($_SESSION['admin_id'] ?? 0), $id]);
+        $stmt = $this->pdo->prepare("UPDATE app_feedback SET status = ?, admin_response = ?, responded_by = ?, responded_at = NOW(), updated_at = NOW() WHERE id = ? AND source_type IS NOT NULL" . $this->tenantWhere());
+        return $stmt->execute($this->tenantParams([$status, $response, (int)($_SESSION['admin_id'] ?? 0), $id]));
     }
 
     public function getStats(): array
     {
-        $row = $this->pdo->query("SELECT COUNT(*) AS total, SUM(status='sent') AS sent, SUM(status='responded') AS responded, SUM(status='closed') AS closed, AVG(rating) AS avg_rating FROM app_feedback WHERE source_type IS NOT NULL")->fetch(\PDO::FETCH_ASSOC);
+        $sql = "SELECT COUNT(*) AS total, SUM(status='sent') AS sent, SUM(status='responded') AS responded, SUM(status='closed') AS closed, AVG(rating) AS avg_rating FROM app_feedback WHERE source_type IS NOT NULL" . $this->tenantWhere();
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($this->tenantParams());
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC) ?: [];
         return [
             'total' => (int)($row['total'] ?? 0),
             'sent' => (int)($row['sent'] ?? 0),
