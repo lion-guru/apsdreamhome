@@ -352,7 +352,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
           final color = _catColor(index);
 
           return GlassCard(
-            width: 260,
+            width: (MediaQuery.of(context).size.width * 0.82).clamp(260.0, 340.0),
             padding: const EdgeInsets.all(16),
             opacity: 0.1,
             blur: 8,
@@ -368,7 +368,12 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                         color: color.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.store_rounded, color: color, size: 22),
+                      child: Icon(
+                        _catIcon(
+                            '${listing['icon'] ?? listing['category_icon'] ?? listing['category_name'] ?? ''}'),
+                        color: color,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -405,10 +410,12 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  l10n.svcReviewCount(
-                    '${listing['rating'] ?? 0}',
-                    '${listing['review_count'] ?? 0}',
-                  ),
+                  (int.tryParse('${listing['review_count'] ?? 0}') ?? 0) == 0
+                      ? l10n.svcNoReviewsYet
+                      : l10n.svcReviewCount(
+                          '${listing['rating'] ?? 0}',
+                          '${listing['review_count'] ?? 0}',
+                        ),
                   style: const TextStyle(
                     color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w700,
@@ -484,7 +491,6 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
-            height: 40,
             child: OutlinedButton(
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -496,6 +502,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
               },
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppTheme.primaryColor,
+                padding: const EdgeInsets.symmetric(vertical: 14),
                 side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.3)),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -652,7 +659,25 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
   }
 
   IconData _catIcon(String iconName) {
-    if (iconName.contains('people')) return Icons.people_alt_rounded;
+    final name = iconName.toLowerCase();
+    // DB category icons are FontAwesome class strings (fa-hard-hat,
+    // fa-wrench, fa-bolt...) — map those first, then keyword fallbacks.
+    if (name.contains('hard-hat') || name.contains('helmet')) {
+      return Icons.construction_rounded;
+    }
+    if (name.contains('wrench') || name.contains('screwdriver')) {
+      return Icons.handyman_rounded;
+    }
+    if (name.contains('bolt') || name.contains('plug')) return Icons.bolt_rounded;
+    if (name.contains('paint')) return Icons.format_paint_rounded;
+    if (name.contains('drafting') || name.contains('pencil-ruler')) {
+      return Icons.architecture_rounded;
+    }
+    if (name.contains('sofa') || name.contains('couch') || name.contains('chair')) {
+      return Icons.weekend_rounded;
+    }
+    if (name.contains('briefcase')) return Icons.work_rounded;
+    if (name.contains('people')) return Icons.people_alt_rounded;
     if (iconName.contains('account')) return Icons.account_balance_rounded;
     if (iconName.contains('gavel') || iconName.contains('legal')) {
       return Icons.gavel_rounded;

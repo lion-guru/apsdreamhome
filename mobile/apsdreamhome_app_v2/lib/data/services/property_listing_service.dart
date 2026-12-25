@@ -300,7 +300,15 @@ class PropertyListing {
       area: json['area'] != null
           ? _parseDouble(json['area'])
           : (json['area_sqft'] != null ? _parseDouble(json['area_sqft']) : null),
-      location: _parseString(json['location'] ?? json['address']),
+      location: _parseString(
+        json['location'] ??
+            json['address'] ??
+            json['colony_name'] ??
+            json['city_name'] ??
+            json['city'] ??
+            json['district_name'] ??
+            json['district'],
+      ),
       city: json['city']?.toString(),
       state: json['state']?.toString(),
       status: _parseString(json['status'], fallback: 'available'),

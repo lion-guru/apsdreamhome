@@ -1991,6 +1991,14 @@ class _HomePageState extends ConsumerState<HomePage>
   }
 
   Widget _buildPropertyCard(BuildContext context, PropertyListing listing) {
+    // DB-generated titles carry raw block keys (RN-CORNER_C-010) and a
+    // lowercase type prefix; prettify for display only.
+    final prettyTitle = listing.title.isEmpty
+        ? listing.title
+        : listing.title
+            .replaceAll('_', ' ')
+            .replaceFirstMapped(
+                RegExp(r'^.'), (m) => m.group(0)!.toUpperCase());
     return GestureDetector(
       onTap: () => context.push('/property-detail/${listing.id}'),
       child: Container(
@@ -2034,7 +2042,7 @@ class _HomePageState extends ConsumerState<HomePage>
                       children: [
                         Expanded(
                           child: Text(
-                            listing.title,
+                            prettyTitle,
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
@@ -2142,7 +2150,8 @@ class _HomePageState extends ConsumerState<HomePage>
       _StatData(fmt('active_colonies'), 'Active Colonies', Icons.location_city_rounded, AppTheme.emeraldDeep),
       _StatData(fmt('plots_booked'), 'Plots Booked', Icons.grid_on_rounded, AppTheme.lightBlue),
       _StatData(fmt('happy_families'), 'Happy Families', Icons.people_rounded, AppTheme.orangeMaterial),
-      const _StatData('24/7', 'Site Visits', Icons.directions_car_rounded, AppTheme.purple),
+      // Removed the fabricated "24/7 Site Visits" tile; only live API counts
+      // (or an em-dash placeholder while loading) are shown.
     ];
 
     return Container(

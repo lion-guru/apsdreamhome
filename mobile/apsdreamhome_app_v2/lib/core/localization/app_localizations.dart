@@ -4446,8 +4446,10 @@ class AppLocalizations {
   String get svcFeaturedProviders => _t('svcFeaturedProviders');
   String get svcJobsTitle => _t('svcJobsTitle');
   String get svcNoCategories => _t('svcNoCategories');
-  String svcProvidersCount(String count) =>
-      _t('svcProvidersCount').replaceFirst('{n}', count);
+  String svcProvidersCount(String count) => count == '1'
+      ? _t('svcProviderSingular')
+      : _t('svcProvidersCount').replaceFirst('{n}', count);
+  String get svcNoReviewsYet => _t('svcNoReviewsYet');
   String get svcNoFeatured => _t('svcNoFeatured');
   String svcReviewCount(String rating, String count) => _t('svcReviewCount')
       .replaceFirst('{r}', rating)
@@ -9518,6 +9520,8 @@ class AppLocalizations {
       'svcJobsTitle': 'Jobs in Real Estate',
       'svcNoCategories': 'No categories available',
       'svcProvidersCount': '{n} providers',
+      'svcProviderSingular': '1 provider',
+      'svcNoReviewsYet': 'No reviews yet',
       'svcNoFeatured': 'No featured providers yet',
       'svcReviewCount': '⭐ {r} ({n} reviews)',
       'svcNoJobs': 'No jobs available yet',
@@ -14309,6 +14313,8 @@ class AppLocalizations {
       'svcJobsTitle': 'रियल एस्टेट में नौकरियाँ',
       'svcNoCategories': 'अभी कोई श्रेणी उपलब्ध नहीं',
       'svcProvidersCount': '{n} प्रोवाइडर',
+      'svcProviderSingular': '1 प्रोवाइडर',
+      'svcNoReviewsYet': 'अभी कोई समीक्षा नहीं',
       'svcNoFeatured': 'अभी कोई फ़ीचर्ड प्रोवाइडर नहीं',
       'svcReviewCount': '⭐ {r} ({n} रिव्यू)',
       'svcNoJobs': 'अभी कोई नौकरी उपलब्ध नहीं',
