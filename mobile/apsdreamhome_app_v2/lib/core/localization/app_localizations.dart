@@ -5406,6 +5406,16 @@ class AppLocalizations {
   String get lcTypeMessage => _t('lcTypeMessage');
   String get lcChatEndedHint => _t('lcChatEndedHint');
 
+  // Common - Wallet Hub
+  String get whTitle => _t('whTitle');
+  String get whRecentTransactions => _t('whRecentTransactions');
+  String get whNoTransactions => _t('whNoTransactions');
+  String whError(String err) => _t('whError').replaceFirst('{err}', err);
+  String get whRetry => _t('whRetry');
+  String get whAvailableBalance => _t('whAvailableBalance');
+  String get whTransaction => _t('whTransaction');
+  String get whLoadFailed => _t('whLoadFailed');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -10416,6 +10426,14 @@ class AppLocalizations {
       'lcAttachNotSupported': 'Attachments are not supported in live chat yet. Please raise a support ticket from Help for document-related queries.',
       'lcTypeMessage': 'Type a message',
       'lcChatEndedHint': 'Chat ended. Start a new chat for further assistance.',
+      'whTitle': 'My Wallet',
+      'whRecentTransactions': 'Recent Transactions',
+      'whNoTransactions': 'No wallet transactions yet.',
+      'whError': 'Error: {err}',
+      'whRetry': 'Retry',
+      'whAvailableBalance': 'Available Balance',
+      'whTransaction': 'Transaction',
+      'whLoadFailed': 'Wallet could not be loaded',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -15253,6 +15271,14 @@ class AppLocalizations {
       'lcAttachNotSupported': 'लाइव चैट में अभी अटैचमेंट समर्थित नहीं हैं। दस्तावेज़ संबंधी सवाल के लिए Help से सपोर्ट टिकट बनाएं।',
       'lcTypeMessage': 'संदेश लिखें',
       'lcChatEndedHint': 'चैट समाप्त हुई। आगे मदद के लिए नई चैट शुरू करें।',
+      'whTitle': 'मेरा वॉलेट',
+      'whRecentTransactions': 'हाल के लेनदेन',
+      'whNoTransactions': 'अभी कोई वॉलेट लेनदेन नहीं है।',
+      'whError': 'त्रुटि: {err}',
+      'whRetry': 'फिर से प्रयास करें',
+      'whAvailableBalance': 'उपलब्ध बैलेंस',
+      'whTransaction': 'लेनदेन',
+      'whLoadFailed': 'वॉलेट लोड नहीं हो सका',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },

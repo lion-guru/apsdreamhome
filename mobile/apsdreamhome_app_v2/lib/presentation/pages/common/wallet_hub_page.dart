@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
@@ -30,7 +31,7 @@ final walletSnapshotProvider = FutureProvider<WalletSnapshot>((ref) async {
         recent: recent,
       );
     }
-    throw Exception(res['error']?.toString() ?? 'Wallet load nahi hua');
+    throw Exception(res['error']?.toString() ?? 'Wallet could not be loaded');
   } catch (e) {
     AppLogger.error('Error fetching wallet', e);
     rethrow;
@@ -49,12 +50,12 @@ class WalletShortcut {
 /// and shortcuts into the role's existing screens. The backend
 /// `/wallet/balance` endpoint is role-agnostic (verified for both roles).
 class WalletHubPage extends ConsumerWidget {
-  final String title;
+  final String? title;
   final List<WalletShortcut> shortcuts;
 
   const WalletHubPage({
     super.key,
-    this.title = 'My Wallet',
+    this.title,
     this.shortcuts = const [],
   });
 
@@ -81,10 +82,11 @@ class WalletHubPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final async = ref.watch(walletSnapshotProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: Text(title ?? l10n.whTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -95,7 +97,7 @@ class WalletHubPage extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
-              _balanceCard(snap),
+              _balanceCard(snap, l10n),
               if (shortcuts.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 SizedBox(
@@ -110,19 +112,19 @@ class WalletHubPage extends ConsumerWidget {
                 ),
               ],
               const SizedBox(height: 20),
-              const Text('Recent Transactions',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              Text(l10n.whRecentTransactions,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               if (snap.recent.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Center(
-                    child: Text('Abhi koi wallet transaction nahi hai.',
-                        style: TextStyle(color: Colors.black54, fontSize: 12)),
+                    child: Text(l10n.whNoTransactions,
+                        style: const TextStyle(color: Colors.black54, fontSize: 12)),
                   ),
                 )
               else
-                for (final txn in snap.recent) _txnTile(context, txn),
+                for (final txn in snap.recent) _txnTile(context, txn, l10n),
             ],
           ),
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -130,12 +132,12 @@ class WalletHubPage extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
               const SizedBox(height: 100),
-              Center(child: Text('Error: $e')),
+              Center(child: Text(l10n.whError('$e'))),
               const SizedBox(height: 12),
               Center(
                 child: ElevatedButton(
                   onPressed: () => ref.invalidate(walletSnapshotProvider),
-                  child: const Text('Retry'),
+                  child: Text(l10n.whRetry),
                 ),
               ),
             ],
@@ -145,7 +147,7 @@ class WalletHubPage extends ConsumerWidget {
     );
   }
 
-  Widget _balanceCard(WalletSnapshot snap) {
+  Widget _balanceCard(WalletSnapshot snap, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -157,7 +159,7 @@ class WalletHubPage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Available Balance',
+          Text(l10n.whAvailableBalance,
               style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.8), fontSize: 12)),
           const SizedBox(height: 8),
@@ -197,7 +199,7 @@ class WalletHubPage extends ConsumerWidget {
     );
   }
 
-  Widget _txnTile(BuildContext context, Map<String, dynamic> txn) {
+  Widget _txnTile(BuildContext context, Map<String, dynamic> txn, AppLocalizations l10n) {
     final amount = (txn['amount'] as num?)?.toDouble() ?? 0;
     final credit = amount >= 0;
     final created = txn['created_at']?.toString() ?? '';
@@ -228,7 +230,7 @@ class WalletHubPage extends ConsumerWidget {
                 Text(
                   (txn['description']?.toString().isNotEmpty ?? false)
                       ? txn['description'].toString()
-                      : (txn['category']?.toString() ?? 'Transaction'),
+                      : (txn['category']?.toString() ?? l10n.whTransaction),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
