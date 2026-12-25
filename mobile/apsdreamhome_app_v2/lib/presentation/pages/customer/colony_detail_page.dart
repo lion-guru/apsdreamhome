@@ -239,7 +239,7 @@ class ColonyDetailPage extends ConsumerWidget {
                             return Chip(
                               label: Text(
                                 l10n.blockPriceLine(
-                                    e.key, e.value.toStringAsFixed(0)),
+                                    prettyBlockLabel(e.key), e.value.toStringAsFixed(0)),
                                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                               ),
                               backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.08),

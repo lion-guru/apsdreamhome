@@ -80,7 +80,10 @@ class AIAgentApiController extends BaseController
             ));
             $systemPrompt = 'Tum APS Dream Home ka AI assistant ho. Real estate expert ho. '
                 . 'Hindi aur English dono mein baat karte ho. Professional, helpful, friendly. '
-                . 'Raghunath Nagri, Gorakhpur specialist.';
+                . 'Company ki colonies: Raghunath Nagri, Suryoday Colony, Braj Radha Nagri, Budh Bihar Colony, Lakeview Residency (Gorakhpur/Purvanchal). '
+                . 'Agar context me koi colony/plot diya hai to jawab SIRF usi par do uske live summary se; '
+                . 'kabhi dusri colony invent mat karo aur kabhi "main sirf Raghunath Nagri specialist hoon" kehkar jawab rok mat do. '
+                . 'Jo jaankari summary me nahi hai use guess mat karo - saaf kaho ki exact detail team de degi (+91 92771 21112).';
             if ($requestedLanguage === 'hi') {
                 $systemPrompt .= "\nAlways answer in Hindi (Devanagari script), even when the question is in English. "
                     . 'Keep numbers, UPI, KYC, PAN, EMI and brand names unchanged.';
@@ -151,6 +154,22 @@ class AIAgentApiController extends BaseController
             try {
                 $pType = (string)($context['property_context_type'] ?? '');
                 $pId = (int)($context['property_context_id'] ?? 0);
+                // Label-only pins (older links / chips): resolve the colony
+                // by name/slug server-side instead of dropping the context.
+                if ($pId <= 0) {
+                    $label = trim((string)($input['context_label'] ?? ($context['label'] ?? '')));
+                    if ($label !== '') {
+                        $slug = strtolower(preg_replace('/[^a-z0-9]+/', '-', $label));
+                        $tid0 = !empty($chatUser['tenant_id']) ? (int) $chatUser['tenant_id'] : 1;
+                        $look = $this->db->prepare("SELECT id FROM colonies WHERE tenant_id = ? AND status <> 'inactive' AND (name = ? OR slug = ?) LIMIT 1");
+                        $look->execute([$tid0, $label, trim($slug, '-')]);
+                        $foundId = $look->fetchColumn();
+                        if ($foundId) {
+                            $pType = 'colony';
+                            $pId = (int) $foundId;
+                        }
+                    }
+                }
                 if ($pId > 0 && in_array($pType, ['plot', 'colony', 'property', 'listing'], true)) {
                     $tid = !empty($chatUser['tenant_id']) ? (int) $chatUser['tenant_id'] : 1;
                     $propertyCtx = $this->buildPropertyChatContext($pType, $pId, $tid, $userId);
@@ -179,6 +198,11 @@ class AIAgentApiController extends BaseController
                 } elseif ($propertyCtx !== null
                     && ($prop = $this->propertyDeterministicAnswer(mb_strtolower($message), $propertyCtx)) !== null) {
                     $detText = $prop;
+                } elseif ($this->isColonyListIntent($message) && ($listText = $this->colonyListAnswer($chatUser['tenant_id'] ?? null)) !== null) {
+                    // "Company ki colonies kaun si hain?" — answered from
+                    // the DB below, never from LLM knowledge (it invented
+                    // Railway/NTPC/IFFCO colonies previously).
+                    $detText = $listText;
                 } else {
                     $liveFacts = new \App\Services\AI\LivePlotFacts($this->db);
                     $detText = $liveFacts->reraAnswer($message);
@@ -424,6 +448,45 @@ class AIAgentApiController extends BaseController
      * null when the id/type does not resolve to a visible row — chat then
      * behaves exactly as without context.
      */
+    private function isColonyListIntent(string $message): bool
+    {
+        $lower = mb_strtolower($message);
+        $asksList = preg_match('/kaun|kon si|konsi|which|all |sabhi|list|sari|saari/', $lower) === 1;
+        $aboutColonies = preg_match('/colon(y|ies)|township|project/', $lower) === 1;
+        return $asksList && $aboutColonies;
+    }
+
+    private function colonyListAnswer($tenantId): ?string
+    {
+        try {
+            $tid = !empty($tenantId) ? (int) $tenantId : 1;
+            $stmt = $this->db->prepare(
+                "SELECT c.name, c.location,
+                        (SELECT COUNT(*) FROM plots p WHERE p.colony_id = c.id AND p.tenant_id = c.tenant_id AND p.status = 'available') AS available_count
+                 FROM colonies c
+                 WHERE c.tenant_id = ? AND c.is_active = 1 AND c.status <> 'inactive'
+                 ORDER BY c.name"
+            );
+            $stmt->execute([$tid]);
+            $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            if (!$rows) {
+                return null;
+            }
+            $lines = ['APS Dream Home ki colonies ye hain:'];
+            foreach ($rows as $i => $r) {
+                $where = trim((string) ($r['location'] ?? ''));
+                $lines[] = ($i + 1) . '. ' . $r['name']
+                    . ($where !== '' ? ' (' . $where . ')' : '')
+                    . ' — ' . (int) ($r['available_count'] ?? 0) . ' plots available';
+            }
+            $lines[] = 'Kisi colony ka rate ya plots dekhne ke liye uska naam batayein, ya app me Colonies page kholein.';
+            return implode("\n", $lines);
+        } catch (\Throwable $e) {
+            error_log('AI chat colony list failed: ' . $e->getMessage());
+            return null;
+        }
+    }
+
     private function buildPropertyChatContext(string $type, int $id, int $tenantId, ?int $userId = null): ?array
     {
         $tid = $tenantId > 0 ? $tenantId : 1;
@@ -596,7 +659,7 @@ class AIAgentApiController extends BaseController
                 $extra = (string) $row['status'] === 'available' ? ' Aap app se booking ya site visit book kar sakte hain.' : '';
                 return $displayName . " ka abhi status '" . (string) $row['status'] . "' hai." . $extra;
             }
-            if ($has(['location', 'kahan', 'where', 'address'])) {
+            if ($has(['location', 'kahan', 'kaha par', 'kaha hai', 'kidhar', 'kis jagah', 'where', 'address'])) {
                 return $displayName . " " . (string) $row['colony_name'] . " me hai" . (!empty($row['colony_location']) ? " — " . (string) $row['colony_location'] : '') . ".";
             }
             return null;
@@ -612,7 +675,7 @@ class AIAgentApiController extends BaseController
                 }
                 return $displayName . " me available plots ka rate " . $money($row['min_rate']) . " se " . $money($row['max_rate']) . " per sqft hai (live plots se). Exact plot ki keemat uske area par depend karti hai.";
             }
-            if ($has(['location', 'kahan', 'where', 'address'])) {
+            if ($has(['location', 'kahan', 'kaha par', 'kaha hai', 'kidhar', 'kis jagah', 'where', 'address'])) {
                 return $displayName . " " . (string) ($row['location'] ?? '') . " me hai.";
             }
             return null;

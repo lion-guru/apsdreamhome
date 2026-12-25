@@ -952,8 +952,15 @@ class UserController extends BaseController
             exit;
         }
 
-        if (!in_array($priority, ['low', 'medium', 'high'])) {
+        if (!in_array($priority, ['low', 'medium', 'high', 'urgent'], true)) {
             $priority = 'medium';
+        }
+
+        // Mobile sends its category key; persist it (was hardcoded
+        // 'general', so every ticket landed in the wrong bucket).
+        $category = strtolower(trim((string)($_POST['category'] ?? 'general')));
+        if (!in_array($category, ['general', 'payment', 'booking', 'legal', 'technical', 'complaint', 'other', 'property', 'feedback'], true)) {
+            $category = 'general';
         }
 
         // Booking link must belong to the caller (prevents attaching
@@ -976,8 +983,8 @@ class UserController extends BaseController
 
         try {
             $tid = (int)$this->tenantId();
-            $stmt = $this->db->prepare("INSERT INTO support_tickets (user_id, subject, message, priority, booking_id, status, category, tenant_id, sla_deadline, created_at) VALUES (?, ?, ?, ?, ?, 'open', 'general', ?, ?, NOW())");
-            $stmt->execute([$user['id'], $subject, $message, $priority, $bookingId, $tid, \App\Services\SupportTicketService::slaDeadlineFor($priority)]);
+            $stmt = $this->db->prepare("INSERT INTO support_tickets (user_id, subject, message, priority, booking_id, status, category, tenant_id, sla_deadline, created_at) VALUES (?, ?, ?, ?, ?, 'open', ?, ?, ?, NOW())");
+            $stmt->execute([$user['id'], $subject, $message, $priority, $bookingId, $category, $tid, \App\Services\SupportTicketService::slaDeadlineFor($priority)]);
             $ticketId = $this->db->lastInsertId();
 
             // Add initial message as reply

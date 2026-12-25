@@ -22,6 +22,16 @@ class AgentRankProgressPage extends ConsumerWidget {
     this.endpointPath = '/agent/rank-progress',
   });
 
+  static const List<Map<String, dynamic>> _rankLadder = [
+    {'name': 'Associate', 'target': 1000000.0, 'rate': 5.0},
+    {'name': 'Sr. Associate', 'target': 3500000.0, 'rate': 7.0},
+    {'name': 'BDM', 'target': 7000000.0, 'rate': 10.0},
+    {'name': 'Sr. BDM', 'target': 15000000.0, 'rate': 12.0},
+    {'name': 'Vice President', 'target': 30000000.0, 'rate': 15.0},
+    {'name': 'President', 'target': 50000000.0, 'rate': 18.0},
+    {'name': 'Site Manager', 'target': 100000000.0, 'rate': 20.0},
+  ];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userAsync = ref.watch(currentUserDataProvider);
@@ -149,8 +159,10 @@ class AgentRankProgressPage extends ConsumerWidget {
         progress['current_rank']?.toString() ?? 'Associate';
     final currentGbv = _toDouble(progress['current_gbv']);
 
-    // Find the next target from the static ladder
-    final double target = _nextTargetFor(currentGbv);
+    // Next-rank target comes from the ladder position of the CURRENT
+    // rank (server-provided), not from GBV brackets: a Sr. Associate
+    // with 0 GBV was shown the Associate threshold as "next rank".
+    final double target = _nextTargetForRank(currentRank);
     final pct = target > 0 ? (currentGbv / target).clamp(0.0, 1.0) : 0.0;
 
     final remaining = (target - currentGbv).clamp(0.0, double.infinity);
@@ -279,8 +291,8 @@ class AgentRankProgressPage extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: SizedBox(
-                  height: 44,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
                   child: OutlinedButton.icon(
                     onPressed: () => context.push('/associate/team'),
                     icon: const Icon(Icons.groups_rounded, size: 18),
@@ -296,8 +308,8 @@ class AgentRankProgressPage extends ConsumerWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: SizedBox(
-                  height: 44,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
@@ -330,15 +342,7 @@ class AgentRankProgressPage extends ConsumerWidget {
   }
 
   Widget _buildRankLadder(BuildContext context) {
-    final ranks = <Map<String, dynamic>>[
-      {'name': 'Associate', 'target': 1000000.0, 'rate': 5.0},
-      {'name': 'Sr. Associate', 'target': 3500000.0, 'rate': 7.0},
-      {'name': 'BDM', 'target': 7000000.0, 'rate': 10.0},
-      {'name': 'Sr. BDM', 'target': 15000000.0, 'rate': 12.0},
-      {'name': 'Vice President', 'target': 30000000.0, 'rate': 15.0},
-      {'name': 'President', 'target': 50000000.0, 'rate': 18.0},
-      {'name': 'Site Manager', 'target': 100000000.0, 'rate': 20.0},
-    ];
+    const ranks = _rankLadder;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -444,15 +448,10 @@ class AgentRankProgressPage extends ConsumerWidget {
     return value.toStringAsFixed(0);
   }
 
-  double _nextTargetFor(double gbv) {
-    if (gbv < 1000000) return 1000000;
-    if (gbv < 3500000) return 3500000;
-    if (gbv < 7000000) return 7000000;
-    if (gbv < 15000000) return 15000000;
-    if (gbv < 30000000) return 30000000;
-    if (gbv < 50000000) return 50000000;
-    if (gbv < 100000000) return 100000000;
-    return 0; // max rank reached
+  double _nextTargetForRank(String currentRank) {
+    final idx = _rankLadder.indexWhere((r) => r['name'] == currentRank);
+    if (idx < 0 || idx >= _rankLadder.length - 1) return 0;
+    return (_rankLadder[idx + 1]['target'] as num).toDouble();
   }
 }
 

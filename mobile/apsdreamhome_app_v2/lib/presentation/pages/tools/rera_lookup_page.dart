@@ -90,17 +90,18 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
           final project = data['data'] as Map<String, dynamic>;
           setState(() {
             _searching = false;
+            final reraNo = _safeText(project['rera_number'], '').trim();
+            final addr = '${project['address'] ?? ''} ${project['city'] ?? ''}'.trim();
             _result = {
-              'rera': project['rera_number'] ?? query,
-              'project': project['project_name'] ?? 'Unknown',
-              'builder': project['builder_name'] ?? '',
-              'status': project['status'] ?? 'Unknown',
-              'approved': project['registration_date'] ?? '',
-              'validTill': project['valid_upto'] ?? '',
-              'area': project['total_area'] ?? '',
-              'units': project['total_units'] ?? 0,
-              'address': '${project['address'] ?? ''} ${project['city'] ?? ''}'
-                  .trim(),
+              'rera': reraNo.isNotEmpty ? reraNo : 'Not published yet',
+              'project': _safeText(project['project_name'], 'Project name pending'),
+              'builder': _safeText(project['builder_name'], 'APS Dream Homes'),
+              'status': _safeText(project['status'], 'Not published yet'),
+              'approved': _safeText(project['registration_date'], 'Not published yet'),
+              'validTill': _safeText(project['valid_upto'] ?? project['validity_date'], 'Not published yet'),
+              'area': _safeText(project['total_area'] ?? project['area_sqm'], 'Not published yet'),
+              'units': _safeText(project['total_units'], 'Not published yet'),
+              'address': addr.isNotEmpty ? addr : 'Not published yet',
             };
           });
           return;
@@ -112,8 +113,9 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
     await Future.delayed(const Duration(milliseconds: 500));
     final match = _projects
         .where(
-          (p) =>
-              (p['rera'] as String).toLowerCase().contains(query.toLowerCase()),
+          (p) => _safeText(p['rera_number'] ?? p['rera'], '')
+              .toLowerCase()
+              .contains(query.toLowerCase()),
         )
         .toList();
 
@@ -123,15 +125,23 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
     });
   }
 
+  /// Never render a literal "null" from API rows with NULL columns.
+  String _safeText(dynamic value, [String fallback = 'Not published']) {
+    if (value == null) return fallback;
+    final text = value.toString().trim();
+    if (text.isEmpty || text.toLowerCase() == 'null') return fallback;
+    return text;
+  }
+
   void _share() {
     if (_result == null) return;
     final l10n = AppLocalizations.of(context);
     SharePlus.instance.share(ShareParams(
       text: l10n.reraShareText(
-        '${_result!['project']}',
-        '${_result!['rera']}',
-        '${_result!['status']}',
-        '${_result!['builder']}',
+        _safeText(_result!['project'], 'Project name pending'),
+        _safeText(_result!['rera'], 'RERA number not published yet'),
+        _safeText(_result!['status'], 'Status not published'),
+        _safeText(_result!['builder'], ''),
       ),
     ));
   }
@@ -355,7 +365,7 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        p['project'].toString(),
+                        _safeText(p['project'], 'Project name pending'),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -364,7 +374,7 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        p['rera'].toString(),
+                        _safeText(p['rera'], 'RERA number not published yet'),
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.white.withValues(alpha: 0.8),
@@ -380,13 +390,13 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                _detailRow(l10n.reraStatus, p['status'].toString(), Colors.greenAccent.shade700),
-                _detailRow(l10n.reraBuilder, p['builder'].toString(), Colors.black87),
-                _detailRow(l10n.reraApproved, p['approved'].toString(), Colors.black87),
-                _detailRow(l10n.reraValidTill, p['validTill'].toString(), Colors.black87),
-                _detailRow(l10n.reraTotalArea, p['area'].toString(), Colors.black87),
-                _detailRow(l10n.reraTotalUnits, '${p['units']}', Colors.black87),
-                _detailRow(l10n.reraAddress, p['address'].toString(), Colors.grey.shade700),
+                _detailRow(l10n.reraStatus, _safeText(p['status'], 'Not published'), Colors.greenAccent.shade700),
+                _detailRow(l10n.reraBuilder, _safeText(p['builder'], ''), Colors.black87),
+                _detailRow(l10n.reraApproved, _safeText(p['approved'], ''), Colors.black87),
+                _detailRow(l10n.reraValidTill, _safeText(p['validTill'], ''), Colors.black87),
+                _detailRow(l10n.reraTotalArea, _safeText(p['area'], ''), Colors.black87),
+                _detailRow(l10n.reraTotalUnits, _safeText(p['units'], ''), Colors.black87),
+                _detailRow(l10n.reraAddress, _safeText(p['address'], ''), Colors.grey.shade700),
               ],
             ),
           ),
@@ -437,7 +447,13 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
         ),
         const SizedBox(height: 12),
         ..._projects.map(
-          (p) => Container(
+          (p) {
+            // API rows use project_name/rera_number; older payloads used
+            // project/rera. A missing RERA number must never render a
+            // green "Registered" pill (honesty: status unpublished).
+            final reraNo = _safeText(p['rera_number'] ?? p['rera'], '');
+            final hasRera = reraNo.isNotEmpty && reraNo != 'Not published yet';
+            return Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -456,7 +472,7 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
                   width: 6,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: Colors.greenAccent.shade700,
+                    color: hasRera ? Colors.greenAccent.shade700 : Colors.amber.shade700,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -466,14 +482,14 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        p['project'].toString(),
+                        _safeText(p['project_name'] ?? p['project'], 'Project name pending'),
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
                         ),
                       ),
                       Text(
-                        p['rera'].toString(),
+                        reraNo.isNotEmpty ? reraNo : 'RERA number not published yet',
                         style: TextStyle(
                           color: Colors.grey.shade600,
                           fontSize: 12,
@@ -488,14 +504,17 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.green.shade50,
+                    color: hasRera ? Colors.green.shade50 : Colors.amber.shade50,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.green.shade200),
+                    border: Border.all(
+                        color: hasRera ? Colors.green.shade200 : Colors.amber.shade300),
                   ),
                   child: Text(
-                    p['status'].toString(),
+                    hasRera
+                        ? _safeText(p['status'], 'Status not published')
+                        : 'Not published yet',
                     style: TextStyle(
-                      color: Colors.green.shade700,
+                      color: hasRera ? Colors.green.shade700 : Colors.amber.shade800,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                     ),
@@ -503,7 +522,8 @@ class _ReraLookupPageState extends State<ReraLookupPage> {
                 ),
               ],
             ),
-          ),
+            );
+          },
         ),
       ],
     );

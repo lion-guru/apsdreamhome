@@ -141,7 +141,12 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
                 }
 
                 return ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(
+                    16,
+                    16,
+                    16,
+                    kBottomNavigationBarHeight + 32,
+                  ),
                   itemCount: filteredColonies.length,
                   itemBuilder: (context, index) {
                     final colony = filteredColonies[index];
@@ -278,6 +283,7 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
           ),
           const SizedBox(height: 16),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
@@ -286,6 +292,8 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
                     Text(
                       colony.name,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
                     Row(
@@ -318,36 +326,46 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(l10n.startingFrom, style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
-                  const SizedBox(height: 4),
-                  AppWidgets.priceTag(
-                    amount: colony.pricePerSqft,
-                    prefix: '₹',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.primaryColor),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(l10n.perSqftLabel, style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
-                  // Block-wise starting rates (from actual plot rows):
-                  // the headline number is only the cheapest block.
-                  if (colony.blockWisePricing != null &&
-                      colony.blockWisePricing!.length > 1) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      colony.blockWisePricing!.entries
-                          .map((e) => '${e.key} ₹${e.value.toStringAsFixed(0)}')
-                          .join(' · '),
-                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.grey.shade700),
-                      textAlign: TextAlign.end,
+              const SizedBox(width: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 120),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(l10n.startingFrom, style: TextStyle(fontSize: 11, color: Colors.grey.shade500), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: 4),
+                    AppWidgets.priceTag(
+                      amount: colony.pricePerSqft,
+                      prefix: '₹',
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.primaryColor),
                     ),
-                    Text(l10n.perBlockSqftLabel, style: TextStyle(fontSize: 9, color: Colors.grey.shade500)),
+                    const SizedBox(height: 4),
+                    Text(l10n.perSqftLabel, style: TextStyle(fontSize: 11, color: Colors.grey.shade500), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ],
-                ],
+                ),
               ),
             ],
           ),
+          // Block-wise starting rates (from actual plot rows) on their own
+          // full-width wrapping row so long rate lists never overflow.
+          if (colony.blockWisePricing != null &&
+              colony.blockWisePricing!.length > 1) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ...colony.blockWisePricing!.entries.map(
+                  (e) => Text(
+                    '${prettyBlockLabel(e.key)} ₹${e.value.toStringAsFixed(0)}',
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.grey.shade700),
+                  ),
+                ),
+                Text(l10n.perBlockSqftLabel, style: TextStyle(fontSize: 9, color: Colors.grey.shade500)),
+              ],
+            ),
+          ],
           const SizedBox(height: 16),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -195,6 +195,18 @@ abstract class ColonyModel with _$ColonyModel {
   }
 }
 
+/// Humanise a raw plots.block key for display: COMMERCIAL_CORNER ->
+/// "Commercial Corner", CORNER_C -> "Corner C", A -> "A". Display-only;
+/// the underlying DB key is unchanged.
+String prettyBlockLabel(String raw) {
+  final s = raw.replaceAll('_', ' ').trim();
+  if (s.isEmpty) return raw;
+  return s.split(RegExp(r'\s+')).map((w) {
+    if (w.length == 1) return w.toUpperCase();
+    return w[0].toUpperCase() + w.substring(1).toLowerCase();
+  }).join(' ');
+}
+
 /// Preprocess raw API JSON before [ColonyModel] deserialization.
 /// API detail endpoint returns different types than list endpoint:
 /// - starting_price: string "17050000.00" vs number 1400
@@ -244,6 +256,16 @@ Map<String, dynamic> _preprocessColonyJson(Map<String, dynamic> raw) {
     }
     json['blockWisePricing'] = m.isEmpty ? null : m;
   }
+
+  // Plot status counters: API sends snake_case hold/booked/sold_plots,
+  // generated fields read camelCase. Without this mapping the detail
+  // availability cards always showed 0/0/0.
+  int? asInt(dynamic v) => v is num ? v.toInt() : int.tryParse(v?.toString() ?? '');
+  if (asInt(json['hold_plots']) != null) json['holdPlots'] = asInt(json['hold_plots']);
+  if (asInt(json['booked_plots']) != null) {
+    json['bookedPlots'] = asInt(json['booked_plots']);
+  }
+  if (asInt(json['sold_plots']) != null) json['soldPlots'] = asInt(json['sold_plots']);
 
   // amenities: stringified JSON array -> actual list
   if (json['amenities'] is String) {

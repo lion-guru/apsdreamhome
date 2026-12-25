@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
+import 'chat_markdown_text.dart';
 
 /// Floating AI Chatbot Widget
 class AIChatbotWidget extends ConsumerStatefulWidget {
@@ -14,6 +15,9 @@ class AIChatbotWidget extends ConsumerStatefulWidget {
   final String? initialMessage;
   final bool showPhotoButton;
   final bool showVoiceButton;
+  /// Hide the floating launcher (e.g. while a dialog/bottom sheet or the
+  /// soft keyboard is open) without discarding an open chat panel's state.
+  final bool hideFloatingButton;
 
   const AIChatbotWidget({
     super.key,
@@ -21,6 +25,7 @@ class AIChatbotWidget extends ConsumerStatefulWidget {
     this.initialMessage,
     this.showPhotoButton = true,
     this.showVoiceButton = true,
+    this.hideFloatingButton = false,
   });
 
   @override
@@ -203,6 +208,9 @@ class _AIChatbotWidgetState extends ConsumerState<AIChatbotWidget> {
   Widget build(BuildContext context) {
     if (_isOpen) {
       return _buildChatPanel();
+    }
+    if (widget.hideFloatingButton) {
+      return const SizedBox.shrink();
     }
 
     return _buildFloatingButton();
@@ -399,13 +407,15 @@ class _AIChatbotWidgetState extends ConsumerState<AIChatbotWidget> {
                 borderRadius: BorderRadius.circular(12),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Text(
-                message.content,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: isUser ? Colors.white : Colors.black87,
-                ),
-              ),
+              child: isUser
+                  ? Text(
+                      message.content,
+                      style: const TextStyle(fontSize: 13, color: Colors.white),
+                    )
+                  : ChatMarkdownText(
+                      message.content,
+                      color: Colors.black87,
+                    ),
             ),
           ),
           if (isUser) const SizedBox(width: 8),

@@ -255,6 +255,9 @@ class _RegistryAppointmentsPageState
                       onPressed: _booking ? null : _bookAppointment,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryColor,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: AppTheme.primaryColor,
+                        disabledForegroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -274,7 +277,7 @@ class _RegistryAppointmentsPageState
                               l10n.regApptSubmit,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
-                                color: AppTheme.textPrimaryLight,
+                                color: Colors.white,
                               ),
                             ),
                     ),

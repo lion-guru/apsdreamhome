@@ -366,6 +366,9 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
                     onPressed: _calculate,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryColor,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: AppTheme.primaryColor,
+                      disabledForegroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -375,7 +378,7 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
                       l10n.calculateSavings,
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimaryLight,
+                        color: Colors.white,
                       ),
                     ),
                   ),

@@ -25,6 +25,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
   TicketStatus _statusFilter = TicketStatus.all;
   bool _isCreating = false;
   bool _isDetailLoading = false;
+  StateSetter? _detailSheetSetState;
 
   final _formKey = GlobalKey<FormState>();
   final _subjectController = TextEditingController();
@@ -204,6 +205,11 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
         _isDetailLoading = false;
       });
     }
+    // The detail sheet is a separate route: page setState alone does not
+    // rebuild it, which left the loading spinner running forever.
+    try {
+      _detailSheetSetState?.call(() {});
+    } catch (_) {}
   }
 
   Future<void> _sendReply(int ticketId) async {
@@ -605,8 +611,13 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => _buildTicketDetailSheet(ctx, ticket),
-    );
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          _detailSheetSetState = setSheetState;
+          return _buildTicketDetailSheet(ctx, ticket);
+        },
+      ),
+    ).whenComplete(() => _detailSheetSetState = null);
   }
 
   Widget _buildTicketDetailSheet(

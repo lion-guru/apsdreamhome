@@ -828,7 +828,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                 children: [
                   TextField(
                     controller: _inquiryNameController,
-                    style: const TextStyle(color: Colors.white),
+                    style: const TextStyle(color: Color(0xFF1F2937)),
                     textCapitalization: TextCapitalization.words,
                     decoration: InputDecoration(
                       hintText: 'Your Name *',
@@ -844,7 +844,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _inquiryPhoneController,
-                    style: const TextStyle(color: Colors.white),
+                    style: const TextStyle(color: Color(0xFF1F2937)),
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
                       hintText: 'Phone Number *',
@@ -860,7 +860,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _inquiryMessageController,
-                    style: const TextStyle(color: Colors.white),
+                    style: const TextStyle(color: Color(0xFF1F2937)),
                     maxLines: 3,
                     decoration: InputDecoration(
                       hintText: 'Message (optional)',

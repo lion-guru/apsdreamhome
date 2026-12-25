@@ -180,6 +180,9 @@ class AuthRepository {
       // Auto login after registration
       return await login(email, password);
     } catch (e) {
+      // ApiService Failures already carry user-friendly messages (incl.
+      // server validation text); don't bury them under a generic prefix.
+      if (e is Failure) rethrow;
       throw Exception('Registration failed: $e');
     }
   }

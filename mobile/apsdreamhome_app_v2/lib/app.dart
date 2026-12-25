@@ -39,6 +39,11 @@ class _APSDreamHomeAppState extends ConsumerState<APSDreamHomeApp> {
   }
 
   @override
+  void dispose() {
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Locale>(
       valueListenable: LocaleController.instance,
@@ -107,11 +112,38 @@ class _APSDreamHomeAppState extends ConsumerState<APSDreamHomeApp> {
                   children: [
                     child ?? const SizedBox.shrink(),
                     // Floating AI Chatbot Widget (needs an Overlay ancestor
-                    // so its tooltips don't crash with RawTooltip errors)
-                    const Positioned(
-                      right: 16,
-                      bottom: 148,
-                      child: Material(type: MaterialType.transparency, child: AIChatbotWidget(isMini: true)),
+                    // so its tooltips don't crash with RawTooltip errors).
+                    // Hidden when a dialog/bottom sheet, the keyboard, or a
+                    // route with its own support FAB (/home) is active.
+                    ValueListenableBuilder<int>(
+                      valueListenable: fabRouteTick,
+                      builder: (context, _, child) {
+                        final media = MediaQuery.of(context);
+                        final routePath =
+                            getRouter().routerDelegate.currentConfiguration.uri.path;
+                        final hideButton = fabRouteObserver.popupCount > 0 ||
+                            media.viewInsets.bottom > 0 ||
+                            routePath == '/home' ||
+                            routePath == '/ai-chat' ||
+                            routePath == '/ai-chatbot' ||
+                            routePath == '/live-chat' ||
+                            routePath.contains('support') ||
+                            routePath.endsWith('/messages');
+                        return Positioned(
+                          right: 16 + media.padding.right,
+                          bottom: kBottomNavigationBarHeight +
+                              16 +
+                              media.padding.bottom +
+                              36,
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: AIChatbotWidget(
+                              isMini: true,
+                              hideFloatingButton: hideButton,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ],
                   ),
@@ -125,3 +157,4 @@ class _APSDreamHomeAppState extends ConsumerState<APSDreamHomeApp> {
     );
   }
 }
+

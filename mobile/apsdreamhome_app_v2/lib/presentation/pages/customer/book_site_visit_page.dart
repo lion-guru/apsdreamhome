@@ -26,7 +26,7 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
   int _selectedColonyId = 0;
   DateTime _selectedDate = DateTime.now().add(const Duration(days: 1));
   String _selectedSlot = '10:00 AM';
-  bool _pickupRequired = true;
+  bool _pickupRequired = false;
   String _selectedPickupPoint = 'Gorakhpur Railway Station';
   bool _isSubmitting = false;
 

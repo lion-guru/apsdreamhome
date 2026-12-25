@@ -349,25 +349,25 @@ class _ConstructionCostPageState extends State<ConstructionCostPage> {
           _resultRow(
             l10n.ccPerSqft,
             '₹${_perSqftCost.toStringAsFixed(0)}',
-            Colors.amberAccent,
+            Colors.white,
           ),
           const SizedBox(height: 8),
           _resultRow(
             l10n.ccMaterial,
             '₹${_format(_materialCost)}',
-            Colors.lightBlueAccent,
+            Colors.white,
           ),
           const SizedBox(height: 8),
           _resultRow(
             l10n.ccLabor,
             '₹${_format(_laborCost)}',
-            Colors.greenAccent,
+            Colors.white,
           ),
           const SizedBox(height: 8),
           _resultRow(
             l10n.ccMisc,
             '₹${_format(_miscCost)}',
-            Colors.orangeAccent,
+            Colors.white,
           ),
           const SizedBox(height: 12),
           Text(

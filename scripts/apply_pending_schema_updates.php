@@ -288,6 +288,41 @@ foreach ($columnAdds as $table => $columns) {
     }
 }
 
+// Enum extensions (column exists, value set grows). Guarded by checking
+// the current COLUMN_TYPE for the new value, so re-runs are no-ops.
+// support_tickets: mobile offers Urgent priority + Property/Feedback
+// categories that the live enums rejected/coerced.
+$columnModifies = [
+    'support_tickets.priority' => ['support_tickets', 'priority', "`priority` enum('low','medium','high','urgent') NULL DEFAULT 'medium'", "'urgent'"],
+    'support_tickets.category' => ['support_tickets', 'category', "`category` enum('general','payment','booking','legal','technical','complaint','other','property','feedback') NULL DEFAULT 'general'", "'property'"],
+];
+
+foreach ($columnModifies as [$table, $column, $definition, $guard]) {
+    if (!$tableExists($pdo, $table)) {
+        continue;
+    }
+    $stmt = $pdo->prepare("SELECT COLUMN_TYPE FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?");
+    $stmt->execute([$table, $column]);
+    $type = (string)$stmt->fetchColumn();
+    if ($type === '' || str_contains($type, $guard)) {
+        $skipped++;
+        continue;
+    }
+    if (!$execute) {
+        $pending++;
+        echo "PENDING  {$table}.{$column} MODIFY ({$guard} missing)\n";
+        continue;
+    }
+    try {
+        $pdo->exec("ALTER TABLE `{$table}` MODIFY COLUMN {$definition}");
+        $applied++;
+        echo "APPLIED  {$table}.{$column} MODIFY\n";
+    } catch (Throwable $e) {
+        $failures[] = "{$table}.{$column} modify: " . $e->getMessage();
+        echo "FAIL     {$table}.{$column} MODIFY: " . $e->getMessage() . "\n";
+    }
+}
+
 foreach ($uniqueKeys as $keyName => [$table, $keyColumns]) {
     if (!$tableExists($pdo, $table)) {
         continue;

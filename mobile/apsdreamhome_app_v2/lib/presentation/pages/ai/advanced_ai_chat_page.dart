@@ -7,6 +7,7 @@ import '../../../core/services/ai_employee_agent.dart';
 import '../../../presentation/providers/ai_provider.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/utils/parse_helpers.dart';
+import '../../widgets/ai/chat_markdown_text.dart';
 
 /// Advanced AI Chat Page
 /// Features: Multi-role AI, Employee Mode, Decision Making
@@ -450,14 +451,20 @@ class _AdvancedAIChatPageState extends ConsumerState<AdvancedAIChatPage> {
                   ),
                   const SizedBox(height: 6),
                 ],
-                Text(
-                  message['message'] as String,
-                  style: TextStyle(
-                    color: isUser ? Colors.white : const Color(0xFF0B194C),
-                    fontSize: 14.5,
-                    height: 1.45,
+                if (isUser)
+                  Text(
+                    message['message'] as String,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14.5,
+                      height: 1.45,
+                    ),
+                  )
+                else
+                  ChatMarkdownText(
+                    message['message'] as String,
+                    color: const Color(0xFF0B194C),
                   ),
-                ),
                 const SizedBox(height: 6),
                 Text(
                   _formatTime(message['timestamp'] as String?),

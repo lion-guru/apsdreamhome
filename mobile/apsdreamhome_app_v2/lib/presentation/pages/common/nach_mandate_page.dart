@@ -136,7 +136,8 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
             onPressed: () =>
                 launchUrl(Uri.parse('tel:+91${AppConstants.supportPhone}')),
           ),
-          duration: const Duration(seconds: 6),
+          duration: const Duration(seconds: 3),
+          behavior: SnackBarBehavior.floating,
         ),
       );
       return;

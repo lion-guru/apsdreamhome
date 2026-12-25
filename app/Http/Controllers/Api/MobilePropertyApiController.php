@@ -1420,6 +1420,7 @@ class MobilePropertyApiController extends BaseController
                 SELECT c.id, c.name, c.slug, c.description,
                        (SELECT COUNT(*) FROM plots p WHERE p.colony_id = c.id) AS total_plots,
                        (SELECT COUNT(*) FROM plots p WHERE p.colony_id = c.id AND p.status = 'available') AS available_plots,
+                       (SELECT COUNT(*) FROM plots p WHERE p.colony_id = c.id AND p.status = 'sold') AS sold_plots,
                        c.starting_price, c.image_path, c.layout_image, c.is_featured, c.is_active,
                        c.latitude, c.longitude, c.map_link,
                        c.youtube_video_url, c.virtual_tour_url,
@@ -1713,11 +1714,14 @@ class MobilePropertyApiController extends BaseController
             // Live counters from plot rows — the stored colonies columns
             // are manually entered and go stale whenever plots are
             // added/removed (extensions, imports, status changes).
-            $cntStmt = $pdo->prepare("SELECT COUNT(*) AS t, SUM(status = 'available') AS a FROM plots WHERE colony_id = ?");
+            $cntStmt = $pdo->prepare("SELECT COUNT(*) AS t, SUM(status = 'available') AS a, SUM(status = 'hold') AS h, SUM(status = 'booked') AS b, SUM(status = 'sold') AS s FROM plots WHERE colony_id = ?");
             $cntStmt->execute([(int)$id]);
             $counts = $cntStmt->fetch(PDO::FETCH_ASSOC) ?: [];
             $colony['total_plots'] = (int)($counts['t'] ?? 0);
             $colony['available_plots'] = (int)($counts['a'] ?? 0);
+            $colony['hold_plots'] = (int)($counts['h'] ?? 0);
+            $colony['booked_plots'] = (int)($counts['b'] ?? 0);
+            $colony['sold_plots'] = (int)($counts['s'] ?? 0);
             // Honest "starting from" = cheapest AVAILABLE plot price.
             // colonies.starting_price is a per-sqft rate, so the app
             // showing it under "Starting from" read as a ₹999 plot.
@@ -1749,13 +1753,24 @@ class MobilePropertyApiController extends BaseController
             $booked->execute([(int)$id]);
             $bookedPlots = (int)$booked->fetchColumn();
 
+            $hold = $pdo->prepare("SELECT COUNT(*) FROM plots WHERE colony_id = ? AND status = 'hold'");
+            $hold->execute([(int)$id]);
+            $holdPlots = (int)$hold->fetchColumn();
+
+            $sold = $pdo->prepare("SELECT COUNT(*) FROM plots WHERE colony_id = ? AND status = 'sold'");
+            $sold->execute([(int)$id]);
+            $soldPlots = (int)$sold->fetchColumn();
+
             echo json_encode([
                 'success' => true,
                 'data' => [
                     'total_plots' => $totalPlots,
                     'available_plots' => $availablePlots,
+                    'hold_plots' => $holdPlots,
                     'booked_plots' => $bookedPlots,
-                    'sold_plots' => $totalPlots - $availablePlots - $bookedPlots,
+                    // Was total-available-booked, which silently counted
+                    // held plots as sold.
+                    'sold_plots' => $soldPlots,
                 ],
             ]);
         } catch (\Throwable $e) {

@@ -414,6 +414,42 @@ String? associateEquivalentFor(String uri) {
 /// Global router instance — NOT a Riverpod Provider to avoid InheritedModel assertion
 GoRouter? _globalRouter;
 
+/// Tracks PopupRoute (dialog / bottom sheet / menu) pushes so global floating
+/// overlays never paint above an open modal. Registered directly in the
+/// GoRouter constructor below — post-hoc `router.observers.add()` did not
+/// take effect, which is why the AI FAB kept painting over dialogs.
+final ValueNotifier<int> fabRouteTick = ValueNotifier<int>(0);
+final FabRouteObserver fabRouteObserver = FabRouteObserver();
+
+class FabRouteObserver extends NavigatorObserver {
+  int popupCount = 0;
+
+  void _track(Route<dynamic>? route, {required bool pushed}) {
+    if (route is PopupRoute<dynamic>) {
+      popupCount = (popupCount + (pushed ? 1 : -1)).clamp(0, 100);
+    }
+    fabRouteTick.value++;
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _track(route, pushed: true);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _track(route, pushed: false);
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _track(route, pushed: false);
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    _track(oldRoute, pushed: false);
+    _track(newRoute, pushed: true);
+  }
+}
+
 GoRouter getRouter() {
   _globalRouter ??= createRouter();
   return _globalRouter!;
@@ -2819,6 +2855,7 @@ isDisclaimer ||
         ],
       ),
     ],
+    observers: [fabRouteObserver],
     errorBuilder: (context, state) => ErrorPage(error: state.error),
   );
 
