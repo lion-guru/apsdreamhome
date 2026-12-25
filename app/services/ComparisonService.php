@@ -72,7 +72,7 @@ class ComparisonService
         if (empty($list)) return [];
 
         $placeholders = implode(',', array_fill(0, count($list), '?'));
-        $stmt = $this->db->prepare("
+        $sql = "
             SELECT p.*, c.name as colony_name, c.slug as colony_slug,
                    c.district_id,
                    d.name as district_name, s.name as state_name
@@ -80,9 +80,15 @@ class ComparisonService
             JOIN colonies c ON p.colony_id = c.id
             LEFT JOIN districts d ON c.district_id = d.id
             LEFT JOIN states s ON d.state_id = s.id
-            WHERE p.id IN ($placeholders)" . $this->tenantSql() . "
-        ");
-        $stmt->execute($list);
+            WHERE p.id IN ($placeholders)" . $this->tenantWhereForAlias('p') . $this->tenantWhereForAlias('c') . "
+        ";
+        $params = array_values($list);
+        if ($this->tenantId() > 1) {
+            $params[] = $this->tenantId();
+            $params[] = $this->tenantId();
+        }
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
