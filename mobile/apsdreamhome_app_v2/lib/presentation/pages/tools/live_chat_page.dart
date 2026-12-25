@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../data/services/chat_service.dart';
 
 /// Live Chat Page with real backend API (no mock fallback).
@@ -88,7 +89,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
           _pollMessages();
         } else {
           setState(() {
-            _error = 'Could not start chat. Please try again.';
+            _error = AppLocalizations.of(context).lcCouldNotStart;
             _isLoading = false;
           });
         }
@@ -118,7 +119,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
             id: DateTime.now().millisecondsSinceEpoch + _messages.length,
             text: msg['message']?.toString() ?? '',
             senderType: role,
-            senderName: role == 'user' ? 'You' : 'APS Bot',
+            senderName: role == 'user' ? AppLocalizations.of(context).lcYou : AppLocalizations.of(context).lcBotName,
             isMe: role == 'user',
             createdAt: DateTime.tryParse(createdAtRaw) ?? DateTime.now(),
           ));
@@ -190,7 +191,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
           id: DateTime.now().millisecondsSinceEpoch,
           text: text,
           senderType: 'visitor',
-          senderName: 'You',
+          senderName: AppLocalizations.of(context).lcYou,
           isMe: true,
           createdAt: DateTime.now(),
         ),
@@ -236,9 +237,10 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
   }
 
   PreferredSizeWidget _buildAppBar() {
+    final l10n = AppLocalizations.of(context);
     if (_view == 'start') {
       return AppBar(
-        title: const Text('Live Chat'),
+        title: Text(l10n.lcTitle),
         backgroundColor: const Color(0xFF075E54),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -277,7 +279,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _session?.agentName ?? 'APS Support Team',
+                  _session?.agentName ?? l10n.lcSupportTeam,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -297,10 +299,10 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
                     const SizedBox(width: 4),
                     Text(
                       isClosed
-                          ? 'Offline'
+                          ? l10n.lcOffline
                           : _isTyping
-                          ? 'typing...'
-                          : 'online',
+                          ? l10n.lcTyping
+                          : l10n.lcOnline,
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.white.withValues(alpha: 0.8),
@@ -321,7 +323,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
                   _pollTimer?.cancel();
                   ScaffoldMessenger.of(
                     context,
-                  ).showSnackBar(const SnackBar(content: Text('Chat ended')));
+                  ).showSnackBar(SnackBar(content: Text(l10n.lcChatEnded)));
                   setState(() {
                     _session = _session!.copyWith(status: 'closed');
                     _view = 'start';
@@ -381,9 +383,9 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
             ),
           ),
           const SizedBox(height: 24),
-          const Text(
-            'Chat with APS Support',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).lcChatWithSupport,
+            style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: Color(0xFF1A237E),
@@ -391,7 +393,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Our team typically replies within 5 minutes.\nAvailable 10 AM - 7 PM, Mon - Sat',
+            AppLocalizations.of(context).lcAvailability,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
@@ -411,9 +413,9 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
             child: ElevatedButton.icon(
               onPressed: () => _startChat(),
               icon: const Icon(Icons.chat_rounded),
-              label: const Text(
-                'Start New Chat',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              label: Text(
+                AppLocalizations.of(context).lcStartNewChat,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF25D366),
@@ -434,7 +436,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
               Expanded(
                 child: _quickActionCard(
                   icon: Icons.phone_rounded,
-                  label: 'Call Instead',
+                  label: AppLocalizations.of(context).lcCallInstead,
                   color: const Color(0xFF007AFF),
                   onTap: () async {
                     final uri = Uri.parse('tel:9277121112');
@@ -446,7 +448,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
               Expanded(
                 child: _quickActionCard(
                   icon: Icons.chat_rounded,
-                  label: 'WhatsApp',
+                  label: AppLocalizations.of(context).lcWhatsApp,
                   color: const Color(0xFF25D366),
                   onTap: () async {
                     final uri = Uri.parse(
@@ -496,11 +498,11 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
             ),
             child: Column(
               children: [
-                _featureRow(Icons.bolt_rounded, 'Instant replies from our team'),
+                _featureRow(Icons.bolt_rounded, AppLocalizations.of(context).lcFeatureInstant),
                 const SizedBox(height: 10),
-                _featureRow(Icons.lock_rounded, 'Your conversation is private'),
+                _featureRow(Icons.lock_rounded, AppLocalizations.of(context).lcFeaturePrivate),
                 const SizedBox(height: 10),
-                _featureRow(Icons.headphones_rounded, 'Expert help with plots, pricing & bookings'),
+                _featureRow(Icons.headphones_rounded, AppLocalizations.of(context).lcFeatureExpert),
               ],
             ),
           ),
@@ -599,7 +601,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Continue previous chat',
+                    AppLocalizations.of(context).lcContinuePrevious,
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       color: Colors.blue.shade800,
@@ -682,7 +684,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
           Icon(Icons.chat_bubble_outline, size: 64, color: Colors.grey[300]),
           const SizedBox(height: 16),
           Text(
-            'Start the conversation',
+            AppLocalizations.of(context).lcStartConversation,
             style: TextStyle(
               fontSize: 16,
               color: Colors.grey[500],
@@ -691,7 +693,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Type a message below to get started',
+            AppLocalizations.of(context).lcTypeToStart,
             style: TextStyle(fontSize: 13, color: Colors.grey[400]),
           ),
         ],
@@ -816,10 +818,10 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
                   color: Colors.grey.shade200,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
-                    'Chat ended. Start a new chat for further assistance.',
-                    style: TextStyle(color: Colors.grey, fontSize: 13),
+                    AppLocalizations.of(context).lcChatEndedHint,
+                    style: const TextStyle(color: Colors.grey, fontSize: 13),
                   ),
                 ),
               )
@@ -829,7 +831,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
                     child: TextField(
                       controller: _messageController,
                       decoration: InputDecoration(
-                        hintText: 'Type a message',
+                        hintText: AppLocalizations.of(context).lcTypeMessage,
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(
@@ -844,7 +846,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
                           icon: Icon(Icons.attach_file, color: Colors.grey.shade500),
                           // Chat backend is text-only today; point users at
                           // the working path instead of a dead promise.
-                          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Attachments are not supported in live chat yet. Please raise a support ticket from Help for document-related queries.'))),
+                          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).lcAttachNotSupported))),
                         ),
                       ),
                       textInputAction: TextInputAction.send,

@@ -5380,6 +5380,32 @@ class AppLocalizations {
   String get pvaLocSemiUrban => _t('pvaLocSemiUrban');
   String get pvaLocRural => _t('pvaLocRural');
 
+  // Tools - Live Chat
+  String get lcTitle => _t('lcTitle');
+  String get lcSupportTeam => _t('lcSupportTeam');
+  String get lcOffline => _t('lcOffline');
+  String get lcTyping => _t('lcTyping');
+  String get lcOnline => _t('lcOnline');
+  String get lcChatEnded => _t('lcChatEnded');
+  String get lcCouldNotStart => _t('lcCouldNotStart');
+  String get lcConnectionFailed => _t('lcConnectionFailed');
+  String get lcStartConversation => _t('lcStartConversation');
+  String get lcTypeToStart => _t('lcTypeToStart');
+  String get lcContinuePrevious => _t('lcContinuePrevious');
+  String get lcChatWithSupport => _t('lcChatWithSupport');
+  String get lcAvailability => _t('lcAvailability');
+  String get lcStartNewChat => _t('lcStartNewChat');
+  String get lcCallInstead => _t('lcCallInstead');
+  String get lcWhatsApp => _t('lcWhatsApp');
+  String get lcFeatureInstant => _t('lcFeatureInstant');
+  String get lcFeaturePrivate => _t('lcFeaturePrivate');
+  String get lcFeatureExpert => _t('lcFeatureExpert');
+  String get lcYou => _t('lcYou');
+  String get lcBotName => _t('lcBotName');
+  String get lcAttachNotSupported => _t('lcAttachNotSupported');
+  String get lcTypeMessage => _t('lcTypeMessage');
+  String get lcChatEndedHint => _t('lcChatEndedHint');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -10366,6 +10392,30 @@ class AppLocalizations {
       'pvaLocUrban': 'Urban',
       'pvaLocSemiUrban': 'Semi-Urban',
       'pvaLocRural': 'Rural',
+      'lcTitle': 'Live Chat',
+      'lcSupportTeam': 'APS Support Team',
+      'lcOffline': 'Offline',
+      'lcTyping': 'typing...',
+      'lcOnline': 'online',
+      'lcChatEnded': 'Chat ended',
+      'lcCouldNotStart': 'Could not start chat. Please try again.',
+      'lcConnectionFailed': 'Connection failed. Please try again.',
+      'lcStartConversation': 'Start the conversation',
+      'lcTypeToStart': 'Type a message below to get started',
+      'lcContinuePrevious': 'Continue previous chat',
+      'lcChatWithSupport': 'Chat with APS Support',
+      'lcAvailability': 'Our team typically replies within 5 minutes.\nAvailable 10 AM - 7 PM, Mon - Sat',
+      'lcStartNewChat': 'Start New Chat',
+      'lcCallInstead': 'Call Instead',
+      'lcWhatsApp': 'WhatsApp',
+      'lcFeatureInstant': 'Instant replies from our team',
+      'lcFeaturePrivate': 'Your conversation is private',
+      'lcFeatureExpert': 'Expert help with plots, pricing & bookings',
+      'lcYou': 'You',
+      'lcBotName': 'APS Bot',
+      'lcAttachNotSupported': 'Attachments are not supported in live chat yet. Please raise a support ticket from Help for document-related queries.',
+      'lcTypeMessage': 'Type a message',
+      'lcChatEndedHint': 'Chat ended. Start a new chat for further assistance.',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -15179,6 +15229,30 @@ class AppLocalizations {
       'pvaLocUrban': 'शहरी',
       'pvaLocSemiUrban': 'अर्ध-शहरी',
       'pvaLocRural': 'ग्रामीण',
+      'lcTitle': 'लाइव चैट',
+      'lcSupportTeam': 'APS सपोर्ट टीम',
+      'lcOffline': 'ऑफ़लाइन',
+      'lcTyping': 'टाइप कर रहे हैं...',
+      'lcOnline': 'ऑनलाइन',
+      'lcChatEnded': 'चैट समाप्त हुई',
+      'lcCouldNotStart': 'चैट शुरू नहीं हो सकी। कृपया फिर प्रयास करें।',
+      'lcConnectionFailed': 'कनेक्शन विफल रहा। कृपया फिर प्रयास करें।',
+      'lcStartConversation': 'बातचीत शुरू करें',
+      'lcTypeToStart': 'शुरू करने के लिए नीचे संदेश लिखें',
+      'lcContinuePrevious': 'पिछली चैट जारी रखें',
+      'lcChatWithSupport': 'APS सपोर्ट से चैट करें',
+      'lcAvailability': 'हमारी टीम आमतौर पर 5 मिनट में जवाब देती है।\nउपलब्ध: सुबह 10 - शाम 7, सोम - शनि',
+      'lcStartNewChat': 'नई चैट शुरू करें',
+      'lcCallInstead': 'कॉल करें',
+      'lcWhatsApp': 'WhatsApp',
+      'lcFeatureInstant': 'हमारी टीम से तुरंत जवाब',
+      'lcFeaturePrivate': 'आपकी बातचीत निजी है',
+      'lcFeatureExpert': 'प्लॉट, कीमत और बुकिंग में विशेषज्ञ मदद',
+      'lcYou': 'आप',
+      'lcBotName': 'APS बॉट',
+      'lcAttachNotSupported': 'लाइव चैट में अभी अटैचमेंट समर्थित नहीं हैं। दस्तावेज़ संबंधी सवाल के लिए Help से सपोर्ट टिकट बनाएं।',
+      'lcTypeMessage': 'संदेश लिखें',
+      'lcChatEndedHint': 'चैट समाप्त हुई। आगे मदद के लिए नई चैट शुरू करें।',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },
