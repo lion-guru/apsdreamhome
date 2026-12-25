@@ -288,7 +288,10 @@ class EmailTemplateService
     {
         if ($userId <= 0) return ['email' => '', 'name' => ''];
         try {
-            $row = $this->db->fetchOne("SELECT id, name, email, phone FROM users WHERE id = ?", [$userId]);
+            $row = $this->db->fetchOne(
+                "SELECT id, name, email, phone FROM users WHERE id = ?" . $this->tenantWhere(),
+                $this->tenantParams([$userId])
+            );
             return $row ?: ['email' => '', 'name' => ''];
         } catch (\Throwable $e) {
             error_log("[EmailTemplateService] getUser() failed: " . $e->getMessage());
@@ -300,7 +303,7 @@ class EmailTemplateService
     {
         if ($userId <= 0) return;
         try {
-            $this->db->insert('customer_communication_log', [
+            $data = [
                 'user_id' => $userId,
                 'channel' => $channel,
                 'direction' => 'outbound',
@@ -309,7 +312,12 @@ class EmailTemplateService
                 'status' => $success ? 'sent' : 'failed',
                 'sent_at' => $success ? date('Y-m-d H:i:s') : null,
                 'created_at' => date('Y-m-d H:i:s'),
-            ]);
+            ];
+            $tenantId = $this->tenantId();
+            if ($tenantId > 1) {
+                $data['tenant_id'] = $tenantId;
+            }
+            $this->db->insert('customer_communication_log', $data);
         } catch (\Throwable $e) {
             error_log("[EmailTemplateService] log() failed: " . $e->getMessage());
         }
