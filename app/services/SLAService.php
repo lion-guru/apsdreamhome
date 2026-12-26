@@ -52,8 +52,8 @@ class SLAService
     public function updateRule($id, $data) {
         try {
             $this->db->query(
-                "UPDATE crm_sla_rules SET name = ?, rule_type = ?, target_minutes = ?, applies_to_roles = ?, applies_to_stages = ?, is_active = ?" . $this->tenantSql() . " AND id = ?",
-                array_merge([$data['name'], $data['rule_type'], $data['target_minutes'], $data['applies_to_roles'] ?? 'all', $data['applies_to_stages'] ?? 'all', $data['is_active'] ?? 1, $id], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                "UPDATE crm_sla_rules SET name = ?, rule_type = ?, target_minutes = ?, applies_to_roles = ?, applies_to_stages = ?, is_active = ? WHERE id = ?" . $this->tenantSql(),
+                [$data['name'], $data['rule_type'], $data['target_minutes'], $data['applies_to_roles'] ?? 'all', $data['applies_to_stages'] ?? 'all', $data['is_active'] ?? 1, $id]
             );
             return ['success' => true];
         } catch (\Throwable $e) { return ['success' => false, 'error' => $e->getMessage()]; }
@@ -61,15 +61,15 @@ class SLAService
 
     public function deleteRule($id) {
         try {
-            $this->db->query("DELETE FROM crm_sla_logs WHERE sla_rule_id = ?" . $this->tenantSql(), array_merge([$id], $this->tenantId() > 1 ? [$this->tenantId()] : []));
-            $this->db->query("DELETE FROM crm_sla_rules WHERE id = ?" . $this->tenantSql(), array_merge([$id], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+            $this->db->query("DELETE FROM crm_sla_logs WHERE sla_rule_id = ?" . $this->tenantSql(), [$id]);
+            $this->db->query("DELETE FROM crm_sla_rules WHERE id = ?" . $this->tenantSql(), [$id]);
             return ['success' => true];
         } catch (\Throwable $e) { return ['success' => false, 'error' => $e->getMessage()]; }
     }
 
     public function startSLA($leadId, $ruleId) {
         try {
-            $existing = $this->db->fetch("SELECT id FROM crm_sla_logs WHERE lead_id = ? AND sla_rule_id = ? AND status = 'pending'" . $this->tenantSql(), array_merge([$leadId, $ruleId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+            $existing = $this->db->fetch("SELECT id FROM crm_sla_logs WHERE lead_id = ? AND sla_rule_id = ? AND status = 'pending'" . $this->tenantSql(), [$leadId, $ruleId]);
             if ($existing) return ['success' => true, 'log_id' => $existing['id']];
 
             $insertCols = array_merge(['lead_id', 'sla_rule_id', 'started_at', 'status'], array_keys($this->tenantInsertData()));
@@ -92,7 +92,7 @@ class SLAService
             $responseTime = time() - $started;
 
             $this->db->query(
-                "UPDATE crm_sla_logs SET ended_at = NOW(), status = ?, response_time_seconds = ?, notes = ?" . $this->tenantSql() . " AND id = ?",
+                "UPDATE crm_sla_logs SET ended_at = NOW(), status = ?, response_time_seconds = ?, notes = ? WHERE id = ?" . $this->tenantSql(),
                 [$status, $responseTime, $notes, $logId]
             );
             return ['success' => true, 'response_time' => $responseTime];
@@ -109,7 +109,7 @@ class SLAService
                     SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
                     AVG(CASE WHEN status IN ('met','missed') THEN response_time_seconds END) as avg_response
                  FROM crm_sla_logs WHERE created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)" . $this->tenantSql(),
-                array_merge([$days], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                [$days]
             );
             $stats['compliance_rate'] = ($stats['met'] + $stats['missed']) > 0
                 ? round(($stats['met'] / ($stats['met'] + $stats['missed'])) * 100, 1) : 0;
