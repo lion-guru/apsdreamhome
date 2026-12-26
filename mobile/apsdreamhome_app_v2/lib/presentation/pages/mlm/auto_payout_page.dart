@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -35,7 +36,7 @@ class _AutoPayoutPageState extends ConsumerState<AutoPayoutPage> {
       backgroundColor: const Color(0xFF0A1628),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0A1628),
-        title: const Text('Auto Payout Center', style: TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(context).autoPayoutCenter, style: const TextStyle(color: Colors.white)),
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
           IconButton(
@@ -86,7 +87,7 @@ class _AutoPayoutPageState extends ConsumerState<AutoPayoutPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Total Pending Payout', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                    Text(AppLocalizations.of(context).totalPendingPayout, style: const TextStyle(color: Colors.white70, fontSize: 13)),
                     const SizedBox(height: 4),
                     Text(
                       '₹${_formatAmount(totalAmount)}',
@@ -129,17 +130,17 @@ class _AutoPayoutPageState extends ConsumerState<AutoPayoutPage> {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             child: _isProcessing
-                ? const Column(
+                ? Column(
                     children: [
-                      CircularProgressIndicator(color: Colors.green),
-                      SizedBox(height: 12),
-                      Text('Processing payouts...', style: TextStyle(color: Colors.white70)),
+                      const CircularProgressIndicator(color: Colors.green),
+                      const SizedBox(height: 12),
+                      Text(AppLocalizations.of(context).processingPayouts, style: const TextStyle(color: Colors.white70)),
                     ],
                   )
                 : ElevatedButton.icon(
                     onPressed: () => _processPayouts(totalAmount, payouts.length),
                     icon: const Icon(Icons.send_rounded, size: 24),
-                    label: const Text('Process All Payouts Now', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    label: Text(AppLocalizations.of(context).processAllPayoutsNow, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green.shade700,
                       foregroundColor: Colors.white,
@@ -243,7 +244,7 @@ class _AutoPayoutPageState extends ConsumerState<AutoPayoutPage> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
               ),
-              child: const Text('Done'),
+              child: Text(AppLocalizations.of(context).doneLabel),
             ),
           ],
         ),
@@ -270,13 +271,13 @@ class _AutoPayoutPageState extends ConsumerState<AutoPayoutPage> {
         });
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to process payouts: ${response['message'] ?? 'Unknown error'}')),
+          SnackBar(content: Text(AppLocalizations.of(context).failedToProcessPayouts('${response['message'] ?? AppLocalizations.current.unknownError}'))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
         );
       }
     } finally {

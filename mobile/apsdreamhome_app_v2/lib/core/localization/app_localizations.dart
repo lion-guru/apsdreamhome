@@ -201,6 +201,11 @@ class AppLocalizations {
   String upgradeFailed(String err) => _t('upgradeFailed').replaceFirst('{error}', err);
   String paymentFailedWithError(String err) => _t('paymentFailedWithError').replaceFirst('{error}', err);
   String get paymentCancelled => _t('paymentCancelled');
+  String get autoPayoutCenter => _t('autoPayoutCenter');
+  String get totalPendingPayout => _t('totalPendingPayout');
+  String get processingPayouts => _t('processingPayouts');
+  String get processAllPayoutsNow => _t('processAllPayoutsNow');
+  String failedToProcessPayouts(String err) => _t('failedToProcessPayouts').replaceFirst('{error}', err);
   String get messageTemplates => _t('messageTemplates');
   String get performanceRewards => _t('performanceRewards');
   String targetValue(String v) => _t('targetValue').replaceFirst('{value}', v);
@@ -6032,6 +6037,11 @@ class AppLocalizations {
       'upgradeFailed': 'Upgrade failed: {error}',
       'paymentFailedWithError': 'Payment failed: {error}',
       'paymentCancelled': 'Payment cancelled',
+      'autoPayoutCenter': 'Auto Payout Center',
+      'totalPendingPayout': 'Total Pending Payout',
+      'processingPayouts': 'Processing payouts...',
+      'processAllPayoutsNow': 'Process All Payouts Now',
+      'failedToProcessPayouts': 'Failed to process payouts: {error}',
       'messageTemplates': 'Message Templates',
       'performanceRewards': 'Performance Rewards',
       'targetValue': 'Target: {value}',
@@ -11095,6 +11105,11 @@ class AppLocalizations {
       'upgradeFailed': 'अपग्रेड विफल: {error}',
       'paymentFailedWithError': 'भुगतान विफल: {error}',
       'paymentCancelled': 'भुगतान रद्द हुआ',
+      'autoPayoutCenter': 'ऑटो पेआउट सेंटर',
+      'totalPendingPayout': 'कुल लंबित पेआउट',
+      'processingPayouts': 'पेआउट प्रोसेस हो रहे हैं...',
+      'processAllPayoutsNow': 'अभी सभी पेआउट प्रोसेस करें',
+      'failedToProcessPayouts': 'पेआउट प्रोसेस करने में विफल: {error}',
       'messageTemplates': 'संदेश टेम्पलेट',
       'performanceRewards': 'परफॉर्मेंस रिवॉर्ड्स',
       'targetValue': 'लक्ष्य: {value}',
