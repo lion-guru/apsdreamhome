@@ -228,6 +228,10 @@ class AppLocalizations {
   String get apsDreamHomeAssociatePartner => _t('apsDreamHomeAssociatePartner');
   String get youAreNowAssociatePartner => _t('youAreNowAssociatePartner');
   String get upgradeCustomerToAssociateBody => _t('upgradeCustomerToAssociateBody');
+  String get emiCollectionTitle => _t('emiCollectionTitle');
+  String get lateFeesLabel => _t('lateFeesLabel');
+  String get startNavigation => _t('startNavigation');
+  String get noLocationDataForCustomer => _t('noLocationDataForCustomer');
   String get messageTemplates => _t('messageTemplates');
   String get performanceRewards => _t('performanceRewards');
   String targetValue(String v) => _t('targetValue').replaceFirst('{value}', v);
@@ -6086,6 +6090,10 @@ class AppLocalizations {
       'apsDreamHomeAssociatePartner': 'APS Dream Home Associate Partner',
       'youAreNowAssociatePartner': 'You are now an Associate Partner.',
       'upgradeCustomerToAssociateBody': 'Upgrade your customer account to an associate partner - one account, full network.',
+      'emiCollectionTitle': 'EMI Collection',
+      'lateFeesLabel': 'Late Fees',
+      'startNavigation': 'Start Navigation',
+      'noLocationDataForCustomer': 'No location data available for this customer',
       'messageTemplates': 'Message Templates',
       'performanceRewards': 'Performance Rewards',
       'targetValue': 'Target: {value}',
@@ -11176,6 +11184,10 @@ class AppLocalizations {
       'apsDreamHomeAssociatePartner': 'APS Dream Home एसोसिएट पार्टनर',
       'youAreNowAssociatePartner': 'अब आप एसोसिएट पार्टनर हैं।',
       'upgradeCustomerToAssociateBody': 'अपने कस्टमर अकाउंट को एसोसिएट पार्टनर में अपग्रेड करें - एक ही अकाउंट, पूरा नेटवर्क।',
+      'emiCollectionTitle': 'EMI संग्रह',
+      'lateFeesLabel': 'लेट फीस',
+      'startNavigation': 'नेविगेशन शुरू करें',
+      'noLocationDataForCustomer': 'इस ग्राहक के लिए लोकेशन डेटा उपलब्ध नहीं है',
       'messageTemplates': 'संदेश टेम्पलेट',
       'performanceRewards': 'परफॉर्मेंस रिवॉर्ड्स',
       'targetValue': 'लक्ष्य: {value}',

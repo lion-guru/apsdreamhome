@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// EMI Collection Page - For Field Agents
 /// Door-to-door EMI collection with GPS tracking
@@ -70,7 +71,7 @@ class _EMICollectionPageState extends ConsumerState<EMICollectionPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('EMI Collection'),
+        title: Text(AppLocalizations.of(context).emiCollectionTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -289,7 +290,7 @@ class _EMICollectionPageState extends ConsumerState<EMICollectionPage> {
                   ),
                   child: Column(
                     children: [
-                      const Text('Late Fees', style: TextStyle(fontSize: 12)),
+                      Text(AppLocalizations.of(context).lateFeesLabel, style: const TextStyle(fontSize: 12)),
                       Text(
                         '₹${NumberFormat('#,##0').format(double.tryParse((_earnings['total_late_fees'] ?? 0).toString()) ?? 0)}',
                         style: const TextStyle(
