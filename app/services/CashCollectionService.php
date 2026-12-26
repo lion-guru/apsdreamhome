@@ -121,7 +121,7 @@ class CashCollectionService
                 LEFT JOIN users u ON u.id = c.collector_id
                 LEFT JOIN plot_bookings bv ON bv.id = c.booking_id
                 LEFT JOIN users vu ON vu.id = c.verified_by
-                WHERE c.id = ?");
+                WHERE c.id = ?" . $this->tenantSqlForAlias('c'));
             $stmt->execute([$id]);
             $row = $stmt->fetch();
             return $row ?: null;

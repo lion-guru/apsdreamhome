@@ -148,7 +148,7 @@ class DesignationService
             'by_level'   => $this->fetchAll("SELECT level, COUNT(*) as cnt FROM designations" . $tfilter . " GROUP BY level ORDER BY level", $tParam),
             'by_dept'    => $this->fetchAll(
                 "SELECT d.code, d.name, COUNT(des.id) as cnt
-                 FROM departments d LEFT JOIN designations des ON des.department_id = d.id" . $tfilterNamed . "
+                 FROM departments d LEFT JOIN designations des ON des.department_id = d.id" . $this->tenantSqlForAlias('d') . "
                  GROUP BY d.id ORDER BY d.code"
             ),
         ];

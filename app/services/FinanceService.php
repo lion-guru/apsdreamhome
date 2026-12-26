@@ -37,7 +37,7 @@ class FinanceService
     public function listBudgets(int $departmentId = 0, int $fiscalYear = 0): array
     {
         try {
-            $sql = "SELECT b.*, d.name as department_name, b.budget_name AS period FROM budgets b LEFT JOIN departments d ON b.department_id = d.id WHERE 1=1" . $this->tenantSql('b');
+            $sql = "SELECT b.*, d.name as department_name, b.budget_name AS period FROM budgets b LEFT JOIN departments d ON b.department_id = d.id WHERE 1=1" . $this->tenantSqlForAlias('b');
             $params = [];
             if ($departmentId) { $sql .= " AND b.department_id = :d"; $params[':d'] = $departmentId; }
             if ($fiscalYear) { $sql .= " AND b.fiscal_year = :y"; $params[':y'] = $fiscalYear; }
@@ -77,7 +77,7 @@ class FinanceService
     public function listExpenses(int $budgetId = 0, string $status = ''): array
     {
         try {
-            $sql = "SELECT e.*, b.category, d.name as department_name FROM budget_expenses e LEFT JOIN budgets b ON e.budget_id = b.id LEFT JOIN departments d ON b.department_id = d.id WHERE 1=1" . $this->tenantSql('e');
+            $sql = "SELECT e.*, b.category, d.name as department_name FROM budget_expenses e LEFT JOIN budgets b ON e.budget_id = b.id LEFT JOIN departments d ON b.department_id = d.id WHERE 1=1" . $this->tenantSqlForAlias('e');
             $params = [];
             if ($budgetId) { $sql .= " AND e.budget_id = :b"; $params[':b'] = $budgetId; }
             if ($status) { $sql .= " AND e.status = :s"; $params[':s'] = $status; }

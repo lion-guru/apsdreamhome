@@ -391,7 +391,7 @@ class FinancialService
                 LEFT JOIN transactions t ON p.id = t.property_id AND t.type = 'commission'
                 WHERE s.associate_id = ?";
             
-            $params = [$associateId];
+            $params = array_merge($this->tVal(), [$associateId]);
             
             if ($startDate) {
                 $sql .= " AND s.sale_date >= ?";

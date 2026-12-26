@@ -49,7 +49,7 @@ class StatutoryComplianceService
             LEFT JOIN salary_structures ss ON sp.salary_structure_id = ss.id{$this->tenantSqlForAlias('ss')}
             WHERE (sp.employee_id = ? OR sp.user_id = ?) AND sp.payment_date BETWEEN ? AND ? AND sp.payment_status = 'paid'
             ORDER BY sp.payment_date
-        ", array_merge([$employeeId, $employeeId, $fyStart, $fyEnd], $this->tVal()));
+        ", [$employeeId, $employeeId, $fyStart, $fyEnd]);
 
         // Calculate totals
         $totals = [
@@ -154,7 +154,7 @@ class StatutoryComplianceService
             LEFT JOIN users u ON u.id = ep.user_id{$this->tJoin('u')}
             LEFT JOIN salary_structures ss ON (ss.employee_id = ep.legacy_id OR ss.employee_id = ep.user_id OR ss.employee_id = ep.id) AND ss.status='active'{$this->tenantSqlForAlias('ss')}
             WHERE ep.status = 'active' AND ep.tenant_id = ?
-        ", [$this->tenantId()]);
+        ", array_merge($this->tVal(), [$this->tenantId()]));
 
         $lines = [];
         // Header (optional, some portals need it)
@@ -232,7 +232,7 @@ class StatutoryComplianceService
             LEFT JOIN salary_payments sp ON (sp.employee_id = ep.legacy_id OR sp.user_id = ep.user_id OR sp.employee_id = ep.user_id OR sp.employee_id = ep.id)
                 AND sp.payment_month = ? AND sp.payment_year = ? AND sp.payment_status = 'paid'
             WHERE ep.status = 'active' AND ep.tenant_id = ?
-        ", [$month, $year, $this->tenantId()]);
+        ", array_merge($this->tVal(), [$month, $year, $this->tenantId()]));
 
         $lines = [];
         $lines[] = "ESI ECR for " . date('F Y', strtotime($fyStart));
@@ -282,7 +282,7 @@ class StatutoryComplianceService
             LEFT JOIN salary_payments sp ON (sp.employee_id = ep.legacy_id OR sp.user_id = ep.user_id OR sp.employee_id = ep.user_id OR sp.employee_id = ep.id)
                 AND sp.payment_month = ? AND sp.payment_year = ? AND sp.payment_status = 'paid'
             WHERE ep.status = 'active' AND ep.tenant_id = ?
-        ", [$month, $year, $this->tenantId()]);
+        ", array_merge($this->tVal(), [$month, $year, $this->tenantId()]));
 
         $totalPt = 0;
         $details = [];
