@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/utils/parse_helpers.dart';
 import '../customer/inquiry_threads_page.dart';
@@ -180,8 +181,8 @@ class _PropertySwipePageState extends ConsumerState<PropertySwipePage>
     if (user == null || phone.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Please login with your mobile number to chat with the seller.'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).loginWithMobileToChatSeller),
           ),
         );
       }
@@ -209,8 +210,8 @@ class _PropertySwipePageState extends ConsumerState<PropertySwipePage>
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Could not reach the seller right now.'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).couldNotReachSellerNow),
           backgroundColor: Colors.red,
         ));
       }
@@ -232,9 +233,9 @@ class _PropertySwipePageState extends ConsumerState<PropertySwipePage>
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Seller notified. Tap Chat on the listing to continue the conversation.'),
-          duration: Duration(seconds: 3),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).sellerNotifiedTapChat),
+          duration: const Duration(seconds: 3),
         ),
       );
     }
@@ -355,7 +356,7 @@ class _PropertySwipePageState extends ConsumerState<PropertySwipePage>
                       });
                       _loadColonies();
                     },
-                    child: const Text('Retry'),
+                    child: Text(AppLocalizations.of(context).retry),
                   ),
                 ],
               ),
@@ -608,7 +609,7 @@ class _PropertySwipePageState extends ConsumerState<PropertySwipePage>
               children: [
                 const Icon(Icons.person_outline, color: Colors.white70, size: 16),
                 const SizedBox(width: 4),
-                Text('Seller: $sellerName',
+                Text(AppLocalizations.of(context).sellerLabel(sellerName),
                     style: const TextStyle(color: Colors.white70, fontSize: 13)),
               ],
             ),
@@ -771,7 +772,7 @@ class _PropertySwipePageState extends ConsumerState<PropertySwipePage>
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: const Text('Restart Discovery'),
+            child: Text(AppLocalizations.of(context).restartDiscovery),
           ),
         ],
       ),

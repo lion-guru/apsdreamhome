@@ -184,6 +184,15 @@ class AppLocalizations {
   String get messageTemplates => _t('messageTemplates');
   String get performanceRewards => _t('performanceRewards');
   String targetValue(String v) => _t('targetValue').replaceFirst('{value}', v);
+  String get markAsAvailable => _t('markAsAvailable');
+  String get markAsSold => _t('markAsSold');
+  String get putOnHold => _t('putOnHold');
+  String get markAsPending => _t('markAsPending');
+  String get loginWithMobileToChatSeller => _t('loginWithMobileToChatSeller');
+  String get couldNotReachSellerNow => _t('couldNotReachSellerNow');
+  String get sellerNotifiedTapChat => _t('sellerNotifiedTapChat');
+  String sellerLabel(String name) => _t('sellerLabel').replaceFirst('{name}', name);
+  String get restartDiscovery => _t('restartDiscovery');
   String get noUnreadNotifications => _t('noUnreadNotifications');
   String get noReadNotifications => _t('noReadNotifications');
   String get readWillAppearHere => _t('readWillAppearHere');
@@ -5979,6 +5988,15 @@ class AppLocalizations {
       'messageTemplates': 'Message Templates',
       'performanceRewards': 'Performance Rewards',
       'targetValue': 'Target: {value}',
+      'markAsAvailable': 'Mark as Available',
+      'markAsSold': 'Mark as Sold',
+      'putOnHold': 'Put on Hold',
+      'markAsPending': 'Mark as Pending',
+      'loginWithMobileToChatSeller': 'Please login with your mobile number to chat with the seller.',
+      'couldNotReachSellerNow': 'Could not reach the seller right now.',
+      'sellerNotifiedTapChat': 'Seller notified. Tap Chat on the listing to continue the conversation.',
+      'sellerLabel': 'Seller: {name}',
+      'restartDiscovery': 'Restart Discovery',
       'noUnreadNotifications': 'No unread notifications',
       'noReadNotifications': 'No read notifications',
       'readWillAppearHere': 'Notifications you have read will appear here',
@@ -11006,6 +11024,15 @@ class AppLocalizations {
       'messageTemplates': 'संदेश टेम्पलेट',
       'performanceRewards': 'परफॉर्मेंस रिवॉर्ड्स',
       'targetValue': 'लक्ष्य: {value}',
+      'markAsAvailable': 'उपलब्ध मार्क करें',
+      'markAsSold': 'बिक गया मार्क करें',
+      'putOnHold': 'होल्ड पर रखें',
+      'markAsPending': 'पेंडिंग मार्क करें',
+      'loginWithMobileToChatSeller': 'विक्रेता से चैट करने के लिए कृपया अपने मोबाइल नंबर से लॉगिन करें।',
+      'couldNotReachSellerNow': 'अभी विक्रेता तक नहीं पहुँच सके।',
+      'sellerNotifiedTapChat': 'विक्रेता को सूचना भेज दी गई है। बातचीत जारी रखने के लिए लिस्टिंग पर चैट टैप करें।',
+      'sellerLabel': 'विक्रेता: {name}',
+      'restartDiscovery': 'डिस्कवरी फिर से शुरू करें',
       'noUnreadNotifications': 'कोई अनपढ़ी सूचना नहीं',
       'noReadNotifications': 'कोई पढ़ी हुई सूचना नहीं',
       'readWillAppearHere': 'पढ़ी हुई सूचनाएँ यहाँ दिखेंगी',

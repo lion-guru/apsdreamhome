@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../data/models/property_model.dart';
 import '../../widgets/status_badge.dart';
 
@@ -214,21 +215,21 @@ class PropertyCard extends StatelessWidget {
                           // POST /properties/{id}/status (Booked is not a
                           // listing status and was removed).
                           itemBuilder: (context) => [
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'active',
-                              child: Text('Mark as Available'),
+                              child: Text(AppLocalizations.current.markAsAvailable),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'sold',
-                              child: Text('Mark as Sold'),
+                              child: Text(AppLocalizations.current.markAsSold),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'inactive',
-                              child: Text('Put on Hold'),
+                              child: Text(AppLocalizations.current.putOnHold),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'pending',
-                              child: Text('Mark as Pending'),
+                              child: Text(AppLocalizations.current.markAsPending),
                             ),
                           ],
                         ),
