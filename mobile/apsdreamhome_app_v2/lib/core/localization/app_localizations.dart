@@ -110,6 +110,22 @@ class AppLocalizations {
   String get myGoals => _t('myGoals');
   String get updateLabel => _t('updateLabel');
   String get saveProgress => _t('saveProgress');
+
+  // Self-service requests
+  String get advanceRequestSubmitted => _t('advanceRequestSubmitted');
+  String get salaryAdvance => _t('salaryAdvance');
+  String get loanEmi => _t('loanEmi');
+  String get submitRequest => _t('submitRequest');
+  String get applyForAdvanceLoan => _t('applyForAdvanceLoan');
+  String get encashmentRequestSubmitted => _t('encashmentRequestSubmitted');
+  String get submitEncashment => _t('submitEncashment');
+  String get encashLeave => _t('encashLeave');
+  String get overtimeRequestSubmitted => _t('overtimeRequestSubmitted');
+  String get requestOvertime => _t('requestOvertime');
+  String couldNotEnroll(String err) => _t('couldNotEnroll').replaceFirst('{error}', err);
+  String couldNotMarkModuleComplete(String err) => _t('couldNotMarkModuleComplete').replaceFirst('{error}', err);
+  String get enrollInThisCourse => _t('enrollInThisCourse');
+  String get completeAction => _t('completeAction');
   String get noUnreadNotifications => _t('noUnreadNotifications');
   String get noReadNotifications => _t('noReadNotifications');
   String get readWillAppearHere => _t('readWillAppearHere');
@@ -5839,6 +5855,20 @@ class AppLocalizations {
       'myGoals': 'My Goals',
       'updateLabel': 'Update',
       'saveProgress': 'Save progress',
+      'advanceRequestSubmitted': 'Advance request submitted',
+      'salaryAdvance': 'Salary advance',
+      'loanEmi': 'Loan (EMI)',
+      'submitRequest': 'Submit Request',
+      'applyForAdvanceLoan': 'Apply for Advance / Loan',
+      'encashmentRequestSubmitted': 'Encashment request submitted',
+      'submitEncashment': 'Submit Encashment',
+      'encashLeave': 'Encash Leave',
+      'overtimeRequestSubmitted': 'Overtime request submitted',
+      'requestOvertime': 'Request Overtime',
+      'couldNotEnroll': 'Could not enroll. {error}',
+      'couldNotMarkModuleComplete': 'Could not mark module complete. {error}',
+      'enrollInThisCourse': 'Enroll in this course',
+      'completeAction': 'Complete',
       'noUnreadNotifications': 'No unread notifications',
       'noReadNotifications': 'No read notifications',
       'readWillAppearHere': 'Notifications you have read will appear here',
@@ -10800,6 +10830,20 @@ class AppLocalizations {
       'myGoals': 'मेरे लक्ष्य',
       'updateLabel': 'अपडेट करें',
       'saveProgress': 'प्रगति सहेजें',
+      'advanceRequestSubmitted': 'एडवांस अनुरोध जमा हो गया',
+      'salaryAdvance': 'सैलरी एडवांस',
+      'loanEmi': 'लोन (EMI)',
+      'submitRequest': 'अनुरोध जमा करें',
+      'applyForAdvanceLoan': 'एडवांस / लोन के लिए आवेदन करें',
+      'encashmentRequestSubmitted': 'एन्कैशमेंट अनुरोध जमा हो गया',
+      'submitEncashment': 'एन्कैशमेंट जमा करें',
+      'encashLeave': 'छुट्टी एन्कैश करें',
+      'overtimeRequestSubmitted': 'ओवरटाइम अनुरोध जमा हो गया',
+      'requestOvertime': 'ओवरटाइम का अनुरोध करें',
+      'couldNotEnroll': 'नामांकन नहीं हो सका। {error}',
+      'couldNotMarkModuleComplete': 'मॉड्यूल पूरा मार्क नहीं हो सका। {error}',
+      'enrollInThisCourse': 'इस कोर्स में नामांकन करें',
+      'completeAction': 'पूरा करें',
       'noUnreadNotifications': 'कोई अनपढ़ी सूचना नहीं',
       'noReadNotifications': 'कोई पढ़ी हुई सूचना नहीं',
       'readWillAppearHere': 'पढ़ी हुई सूचनाएँ यहाँ दिखेंगी',

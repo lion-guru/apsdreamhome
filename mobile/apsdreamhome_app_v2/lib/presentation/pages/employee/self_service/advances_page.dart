@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Salary advances and loans.
 /// APIs: GET /self-service/advances, GET /self-service/advances/{id},
@@ -189,9 +190,9 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
                 DropdownButtonFormField<String>(
                   initialValue: type,
                   decoration: selfServiceFieldDecoration('Type'),
-                  items: const [
-                    DropdownMenuItem(value: 'advance', child: Text('Salary advance')),
-                    DropdownMenuItem(value: 'loan', child: Text('Loan (EMI)')),
+                  items: [
+                    DropdownMenuItem(value: 'advance', child: Text(AppLocalizations.current.salaryAdvance)),
+                    DropdownMenuItem(value: 'loan', child: Text(AppLocalizations.current.loanEmi)),
                   ],
                   onChanged: (v) => setSheetState(() => type = v ?? 'advance'),
                 ),
@@ -252,7 +253,7 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white),
                           )
-                        : const Text('Submit Request'),
+                        : Text(AppLocalizations.current.submitRequest),
                   ),
                 ),
               ],
@@ -284,7 +285,7 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
             child: ElevatedButton.icon(
               onPressed: _openApplySheet,
               icon: const Icon(Icons.add_circle_outline, size: 18),
-              label: const Text('Apply for Advance / Loan'),
+              label: Text(AppLocalizations.current.applyForAdvanceLoan),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,

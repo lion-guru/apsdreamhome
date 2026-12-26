@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Leave encashment policy and requests.
 /// APIs: GET /self-service/encashment, POST /self-service/encashment/apply.
@@ -175,7 +176,7 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white),
                           )
-                        : const Text('Submit Encashment'),
+                        : Text(AppLocalizations.current.submitEncashment),
                   ),
                 ),
               ],
@@ -250,7 +251,7 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
             child: ElevatedButton.icon(
               onPressed: _eligible && balances.isNotEmpty ? _openApplySheet : null,
               icon: const Icon(Icons.paid_outlined, size: 18),
-              label: const Text('Encash Leave'),
+              label: Text(AppLocalizations.current.encashLeave),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,

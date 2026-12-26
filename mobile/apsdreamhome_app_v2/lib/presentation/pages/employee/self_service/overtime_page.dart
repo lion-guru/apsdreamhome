@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Overtime requests for the signed-in employee.
 /// APIs: GET /self-service/overtime (requests + policy),
@@ -230,7 +231,7 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white),
                           )
-                        : const Text('Submit Request'),
+                        : Text(AppLocalizations.current.submitRequest),
                   ),
                 ),
               ],
@@ -287,7 +288,7 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
             child: ElevatedButton.icon(
               onPressed: _openApplySheet,
               icon: const Icon(Icons.add_circle_outline, size: 18),
-              label: const Text('Request Overtime'),
+              label: Text(AppLocalizations.current.requestOvertime),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,

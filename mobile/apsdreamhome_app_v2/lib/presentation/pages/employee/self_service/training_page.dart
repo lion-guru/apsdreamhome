@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Training: course catalogue, detail, enrollment, progress and module
 /// completion.
@@ -238,7 +239,7 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
                               ? null
                               : () => completeModule(
                                   int.tryParse('${item['id'] ?? ''}') ?? 0),
-                          child: const Text('Complete'),
+                          child: Text(AppLocalizations.current.completeAction),
                         ),
                       ],
                     ),
