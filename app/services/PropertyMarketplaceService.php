@@ -34,7 +34,11 @@ class PropertyMarketplaceService
     public function listMaintenance(int $propertyId = 0, string $status = ''): array
     {
         try {
-            $sql = "SELECT m.*, p.plot_number as property_title, u.name as assignee_name FROM property_maintenance m LEFT JOIN plots p ON m.property_id = p.id LEFT JOIN users u ON m.assigned_to = u.id WHERE 1=1" . $this->tenantSql();
+            $sql = "SELECT m.*, p.plot_number as property_title, u.name as assignee_name
+                FROM property_maintenance m
+                LEFT JOIN plots p ON m.property_id = p.id" . $this->tenantSqlForAlias('p') . "
+                LEFT JOIN users u ON m.assigned_to = u.id" . $this->tenantSqlForAlias('u') . "
+                WHERE 1=1" . $this->tenantSqlForAlias('m');
             $params = [];
             if ($propertyId) { $sql .= " AND m.property_id = :p"; $params[':p'] = $propertyId; }
             if ($status) { $sql .= " AND m.status = :s"; $params[':s'] = $status; }
