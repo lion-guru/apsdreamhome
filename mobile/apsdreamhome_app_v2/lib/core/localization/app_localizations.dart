@@ -206,6 +206,11 @@ class AppLocalizations {
   String get processingPayouts => _t('processingPayouts');
   String get processAllPayoutsNow => _t('processAllPayoutsNow');
   String failedToProcessPayouts(String err) => _t('failedToProcessPayouts').replaceFirst('{error}', err);
+  String get pleaseFillNameAndPhone => _t('pleaseFillNameAndPhone');
+  String couldNotCreateLead(String err) => _t('couldNotCreateLead').replaceFirst('{error}', err);
+  String get leadCreatedSuccessfully => _t('leadCreatedSuccessfully');
+  String get voiceToLeadTitle => _t('voiceToLeadTitle');
+  String get createLeadAction => _t('createLeadAction');
   String get messageTemplates => _t('messageTemplates');
   String get performanceRewards => _t('performanceRewards');
   String targetValue(String v) => _t('targetValue').replaceFirst('{value}', v);
@@ -6042,6 +6047,11 @@ class AppLocalizations {
       'processingPayouts': 'Processing payouts...',
       'processAllPayoutsNow': 'Process All Payouts Now',
       'failedToProcessPayouts': 'Failed to process payouts: {error}',
+      'pleaseFillNameAndPhone': 'Please fill in name and phone number',
+      'couldNotCreateLead': 'Could not create lead: {error}',
+      'leadCreatedSuccessfully': 'Lead created successfully!',
+      'voiceToLeadTitle': 'Voice to Lead',
+      'createLeadAction': 'Create Lead',
       'messageTemplates': 'Message Templates',
       'performanceRewards': 'Performance Rewards',
       'targetValue': 'Target: {value}',
@@ -11110,6 +11120,11 @@ class AppLocalizations {
       'processingPayouts': 'पेआउट प्रोसेस हो रहे हैं...',
       'processAllPayoutsNow': 'अभी सभी पेआउट प्रोसेस करें',
       'failedToProcessPayouts': 'पेआउट प्रोसेस करने में विफल: {error}',
+      'pleaseFillNameAndPhone': 'कृपया नाम और फोन नंबर भरें',
+      'couldNotCreateLead': 'लीड नहीं बन सकी: {error}',
+      'leadCreatedSuccessfully': 'लीड सफलतापूर्वक बनाई गई!',
+      'voiceToLeadTitle': 'वॉइस से लीड',
+      'createLeadAction': 'लीड बनाएं',
       'messageTemplates': 'संदेश टेम्पलेट',
       'performanceRewards': 'परफॉर्मेंस रिवॉर्ड्स',
       'targetValue': 'लक्ष्य: {value}',

@@ -5,6 +5,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../data/models/lead_model.dart';
 import '../../providers/lead_provider.dart';
 import '../../widgets/glass_card.dart';
@@ -240,7 +241,7 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
     if (_nameController.text.trim().isEmpty ||
         _phoneController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill in name and phone number')),
+        SnackBar(content: Text(AppLocalizations.of(context).pleaseFillNameAndPhone)),
       );
       return;
     }
@@ -274,7 +275,7 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
     final state = ref.read(leadsProvider);
     if (state.hasError) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not create lead: ${state.error}')),
+        SnackBar(content: Text(AppLocalizations.of(context).couldNotCreateLead('${state.error}'))),
       );
       return;
     }
@@ -300,7 +301,7 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Voice to Lead'),
+        title: Text(AppLocalizations.of(context).voiceToLeadTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -513,7 +514,7 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: _clearForm,
-                          child: const Text('Clear'),
+                          child: Text(AppLocalizations.of(context).clearAction),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -524,7 +525,7 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
                             backgroundColor: AppTheme.primaryColor,
                             foregroundColor: Colors.white,
                           ),
-                          child: const Text('Create Lead'),
+                          child: Text(AppLocalizations.of(context).createLeadAction),
                         ),
                       ),
                     ],
