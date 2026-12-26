@@ -311,10 +311,15 @@ class PortalMenuService
                         WHERE mi.section = 'employee'
                           AND mi.is_active = 1
                           AND rp.role = ?
-                          AND rp.can_view = 1
+                          AND rp.can_view = 1" . $this->tenantWhereForAlias('mi') . $this->tenantWhereForAlias('rp') . "
                         ORDER BY mi.order_index ASC
                     ");
-                    $stmt->execute([$subRole]);
+                    $params = [$subRole];
+                    if ($this->tenantId() > 1) {
+                        $params[] = $this->tenantId();
+                        $params[] = $this->tenantId();
+                    }
+                    $stmt->execute($params);
                     $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
                     
                     if (!empty($rows)) {
