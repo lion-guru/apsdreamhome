@@ -58,7 +58,7 @@ class PropertySubmissionService
     public function getUserSubmissions($userId)
     {
         $sql = "SELECT * FROM property_submissions WHERE submitter_id = ?" . $this->tenantSql();
-        return $this->db->fetchAll($sql, array_merge([$userId], $this->tenantId() > 1 ? [$this->tenantId()] : [])) ?? [];
+        return $this->db->fetchAll($sql, [$userId]) ?? [];
     }
 
     /**
@@ -67,7 +67,7 @@ class PropertySubmissionService
     public function approveSubmission($submissionId)
     {
         try {
-            $submission = $this->db->fetchOne("SELECT * FROM property_submissions WHERE id = ?" . $this->tenantSql(), array_merge([$submissionId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+            $submission = $this->db->fetchOne("SELECT * FROM property_submissions WHERE id = ?" . $this->tenantSql(), [$submissionId]);
         } catch (\Throwable $e) {
         // Gracefully handle dropped table ref
         error_log($e->getMessage());
@@ -83,7 +83,7 @@ class PropertySubmissionService
             $propertyId = $this->db->lastInsertId();
 
             // 2. Mark submission as approved
-            $this->db->query("UPDATE property_submissions SET status = 'approved' WHERE id = ?" . $this->tenantSql(), array_merge([$submissionId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+            $this->db->query("UPDATE property_submissions SET status = 'approved' WHERE id = ?" . $this->tenantSql(), [$submissionId]);
 
             return ['success' => true, 'message' => 'Property approved and live!', 'property_id' => $propertyId];
         } catch (\Throwable $e) {
