@@ -453,6 +453,19 @@ class AppLocalizations {
   String exportFailedWithError(String error) => _t('exportFailedWithError').replaceFirst('{error}', error);
   String get systemHealth => _t('systemHealth');
   String get gotItLabel => _t('gotItLabel');
+  String get addChecklistItem => _t('addChecklistItem');
+  String get itemNameRequired => _t('itemNameRequired');
+  String get addLabel => _t('addLabel');
+  String get reportDefect => _t('reportDefect');
+  String get defectTypeExample => _t('defectTypeExample');
+  String get descriptionRequired => _t('descriptionRequired');
+  String get reportLabel => _t('reportLabel');
+  String get assignVendor => _t('assignVendor');
+  String get resolveDefect => _t('resolveDefect');
+  String get resolutionNotesRequired => _t('resolutionNotesRequired');
+  String get resolveLabel => _t('resolveLabel');
+  String get noChecklistItems => _t('noChecklistItems');
+  String get noDefectsReported => _t('noDefectsReported');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6748,6 +6761,19 @@ class AppLocalizations {
       'exportFailedWithError': 'Export failed: {error}',
       'systemHealth': 'System Health',
       'gotItLabel': 'Got it',
+      'addChecklistItem': 'Add checklist item',
+      'itemNameRequired': 'Item name *',
+      'addLabel': 'Add',
+      'reportDefect': 'Report defect',
+      'defectTypeExample': 'Defect type (e.g. plumbing)',
+      'descriptionRequired': 'Description *',
+      'reportLabel': 'Report',
+      'assignVendor': 'Assign vendor',
+      'resolveDefect': 'Resolve defect',
+      'resolutionNotesRequired': 'Resolution notes *',
+      'resolveLabel': 'Resolve',
+      'noChecklistItems': 'No checklist items',
+      'noDefectsReported': 'No defects reported',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12267,6 +12293,19 @@ class AppLocalizations {
       'exportFailedWithError': 'एक्सपोर्ट विफल: {error}',
       'systemHealth': 'सिस्टम हेल्थ',
       'gotItLabel': 'समझ गया',
+      'addChecklistItem': 'चेकलिस्ट आइटम जोड़ें',
+      'itemNameRequired': 'आइटम नाम *',
+      'addLabel': 'जोड़ें',
+      'reportDefect': 'डिफेक्ट रिपोर्ट करें',
+      'defectTypeExample': 'डिफेक्ट प्रकार (जैसे प्लंबिंग)',
+      'descriptionRequired': 'विवरण *',
+      'reportLabel': 'रिपोर्ट करें',
+      'assignVendor': 'वेंडर असाइन करें',
+      'resolveDefect': 'डिफेक्ट हल करें',
+      'resolutionNotesRequired': 'समाधान नोट्स *',
+      'resolveLabel': 'हल करें',
+      'noChecklistItems': 'कोई चेकलिस्ट आइटम नहीं',
+      'noDefectsReported': 'कोई डिफेक्ट रिपोर्ट नहीं किया गया',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',

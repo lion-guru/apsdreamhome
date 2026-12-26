@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -336,26 +337,26 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Checklist item add karein'),
+        title: Text(AppLocalizations.of(context).addChecklistItem),
         content: TextField(
           controller: controller,
           maxLength: 255,
-          decoration: const InputDecoration(
-            labelText: 'Item name *',
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).itemNameRequired,
             border: OutlineInputBorder(),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (controller.text.trim().isEmpty) return;
               Navigator.of(dialogContext).pop(true);
             },
-            child: const Text('Add'),
+            child: Text(AppLocalizations.of(context).addLabel),
           ),
         ],
       ),
@@ -374,7 +375,7 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Defect report karein'),
+        title: Text(AppLocalizations.of(context).reportDefect),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -383,8 +384,8 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
               TextField(
                 controller: typeController,
                 maxLength: 100,
-                decoration: const InputDecoration(
-                  labelText: 'Defect type (e.g. plumbing)',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).defectTypeExample,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -393,16 +394,16 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
                 controller: descController,
                 minLines: 2,
                 maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'Description *',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).descriptionRequired,
                   border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 initialValue: priority,
-                decoration: const InputDecoration(
-                  labelText: 'Priority',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).priorityLabel,
                   border: OutlineInputBorder(),
                 ),
                 items: const ['low', 'medium', 'high', 'critical']
@@ -419,14 +420,14 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (descController.text.trim().isEmpty) return;
               Navigator.of(dialogContext).pop(true);
             },
-            child: const Text('Report'),
+            child: Text(AppLocalizations.of(context).reportLabel),
           ),
         ],
       ),
@@ -446,7 +447,7 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
     final picked = await showDialog<int>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        title: const Text('Vendor assign karein'),
+        title: Text(AppLocalizations.of(context).assignVendor),
         children: [
           for (final v in vendors)
             SimpleDialogOption(
@@ -469,27 +470,27 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Defect resolve karein'),
+        title: Text(AppLocalizations.of(context).resolveDefect),
         content: TextField(
           controller: controller,
           minLines: 2,
           maxLines: 4,
-          decoration: const InputDecoration(
-            labelText: 'Resolution notes *',
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).resolutionNotesRequired,
             border: OutlineInputBorder(),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (controller.text.trim().isEmpty) return;
               Navigator.of(dialogContext).pop(true);
             },
-            child: const Text('Resolve'),
+            child: Text(AppLocalizations.of(context).resolveLabel),
           ),
         ],
       ),
@@ -568,12 +569,12 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
                       TextButton.icon(
                         onPressed: _busy ? null : _addChecklistItem,
                         icon: const Icon(Icons.add, size: 16),
-                        label: const Text('Add'),
+                        label: Text(AppLocalizations.of(context).addLabel),
                       ),
                     ],
                   ),
                   if (checklist.isEmpty)
-                    const Text('No checklist items',
+                    Text(AppLocalizations.of(context).noChecklistItems,
                         style: TextStyle(color: Colors.black54))
                   else
                     for (final item in checklist)
@@ -606,12 +607,12 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
                       TextButton.icon(
                         onPressed: _busy ? null : _reportDefect,
                         icon: const Icon(Icons.bug_report_outlined, size: 16),
-                        label: const Text('Report'),
+                        label: Text(AppLocalizations.of(context).reportLabel),
                       ),
                     ],
                   ),
                   if (defects.isEmpty)
-                    const Text('No defects reported',
+                    Text(AppLocalizations.of(context).noDefectsReported,
                         style: TextStyle(color: Colors.black54))
                   else
                     for (final def in defects)
@@ -666,14 +667,14 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
                                         : () => _assignDefect(
                                             (def['id'] as num?)?.toInt() ?? 0,
                                             vendors),
-                                    child: const Text('Assign vendor'),
+                                    child: Text(AppLocalizations.of(context).assignVendor),
                                   ),
                                   TextButton(
                                     onPressed: _busy
                                         ? null
                                         : () => _resolveDefect(
                                             (def['id'] as num?)?.toInt() ?? 0),
-                                    child: const Text('Resolve'),
+                                    child: Text(AppLocalizations.of(context).resolveLabel),
                                   ),
                                 ],
                               ),
