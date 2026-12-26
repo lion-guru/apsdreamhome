@@ -324,6 +324,37 @@ class AppLocalizations {
   String get walkInLabel => _t('walkInLabel');
   String get referenceLabel => _t('referenceLabel');
   String get nameRequiredShort => _t('nameRequiredShort');
+  String get candidateSearchHint => _t('candidateSearchHint');
+  String get jobApplicationsDetailHint => _t('jobApplicationsDetailHint');
+  String get scheduleInterview => _t('scheduleInterview');
+  String get roundNumber => _t('roundNumber');
+  String get roundType => _t('roundType');
+  String get interviewerLabel => _t('interviewerLabel');
+  String get interviewType => _t('interviewType');
+  String get scheduledAtLabel => _t('scheduledAtLabel');
+  String get durationMinutes => _t('durationMinutes');
+  String get meetingLinkLabel => _t('meetingLinkLabel');
+  String get interviewerRequired => _t('interviewerRequired');
+  String get scheduledAtRequired => _t('scheduledAtRequired');
+  String get interviewFeedback => _t('interviewFeedback');
+  String get ratingLabel => _t('ratingLabel');
+  String get strongHire => _t('strongHire');
+  String get hireLabel => _t('hireLabel');
+  String get noHire => _t('noHire');
+  String get submitFeedback => _t('submitFeedback');
+  String get createOfferDraft => _t('createOfferDraft');
+  String get createDraftOffer => _t('createDraftOffer');
+  String get requiredFieldsFill => _t('requiredFieldsFill');
+  String get noInterviewsScheduled => _t('noInterviewsScheduled');
+  String get coverLetterLabel => _t('coverLetterLabel');
+  String get interviewsLabel => _t('interviewsLabel');
+  String get scheduleLabel => _t('scheduleLabel');
+  String get sendOffer => _t('sendOffer');
+  String get acceptOffer => _t('acceptOffer');
+  String get offerAccepted => _t('offerAccepted');
+  String get createOffer => _t('createOffer');
+  String get offerLetterLabel => _t('offerLetterLabel');
+  String get updateStatus => _t('updateStatus');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6490,6 +6521,37 @@ class AppLocalizations {
       'walkInLabel': 'Walk-in',
       'referenceLabel': 'Reference',
       'nameRequiredShort': 'Name is required',
+      'candidateSearchHint': 'Search candidate name, email or application no.',
+      'jobApplicationsDetailHint': 'Tap to view details, interviews and offers',
+      'scheduleInterview': 'Schedule Interview',
+      'roundNumber': 'Round Number *',
+      'roundType': 'Round Type *',
+      'interviewerLabel': 'Interviewer *',
+      'interviewType': 'Interview Type *',
+      'scheduledAtLabel': 'Scheduled At *',
+      'durationMinutes': 'Duration (minutes)',
+      'meetingLinkLabel': 'Meeting Link',
+      'interviewerRequired': 'Interviewer is required',
+      'scheduledAtRequired': 'Scheduled At is required',
+      'interviewFeedback': 'Interview Feedback',
+      'ratingLabel': 'Rating',
+      'strongHire': 'Strong Hire',
+      'hireLabel': 'Hire',
+      'noHire': 'No Hire',
+      'submitFeedback': 'Submit Feedback',
+      'createOfferDraft': 'Create Offer (Draft)',
+      'createDraftOffer': 'Create Draft Offer',
+      'requiredFieldsFill': 'Please fill required fields',
+      'noInterviewsScheduled': 'No interviews scheduled',
+      'coverLetterLabel': 'Cover Letter',
+      'interviewsLabel': 'Interviews',
+      'scheduleLabel': 'Schedule',
+      'sendOffer': 'Send Offer',
+      'acceptOffer': 'Accept Offer',
+      'offerAccepted': 'Offer Accepted',
+      'createOffer': 'Create Offer',
+      'offerLetterLabel': 'Offer Letter',
+      'updateStatus': 'Update Status',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -11880,6 +11942,37 @@ class AppLocalizations {
       'walkInLabel': 'वॉक-इन',
       'referenceLabel': 'रेफरेंस',
       'nameRequiredShort': 'नाम आवश्यक है',
+      'candidateSearchHint': 'उम्मीदवार का नाम, ईमेल या आवेदन नंबर खोजें',
+      'jobApplicationsDetailHint': 'विवरण, इंटरव्यू और ऑफर देखने के लिए टैप करें',
+      'scheduleInterview': 'इंटरव्यू शेड्यूल करें',
+      'roundNumber': 'राउंड नंबर *',
+      'roundType': 'राउंड प्रकार *',
+      'interviewerLabel': 'इंटरव्यूअर *',
+      'interviewType': 'इंटरव्यू प्रकार *',
+      'scheduledAtLabel': 'शेड्यूल समय *',
+      'durationMinutes': 'अवधि (मिनट)',
+      'meetingLinkLabel': 'मीटिंग लिंक',
+      'interviewerRequired': 'इंटरव्यूअर आवश्यक है',
+      'scheduledAtRequired': 'शेड्यूल समय आवश्यक है',
+      'interviewFeedback': 'इंटरव्यू फीडबैक',
+      'ratingLabel': 'रेटिंग',
+      'strongHire': 'स्ट्रॉन्ग हायर',
+      'hireLabel': 'हायर',
+      'noHire': 'नो हायर',
+      'submitFeedback': 'फीडबैक सबमिट करें',
+      'createOfferDraft': 'ऑफर बनाएं (ड्राफ्ट)',
+      'createDraftOffer': 'ड्राफ्ट ऑफर बनाएं',
+      'requiredFieldsFill': 'कृपया आवश्यक फ़ील्ड भरें',
+      'noInterviewsScheduled': 'कोई इंटरव्यू शेड्यूल नहीं है',
+      'coverLetterLabel': 'कवर लेटर',
+      'interviewsLabel': 'इंटरव्यू',
+      'scheduleLabel': 'शेड्यूल',
+      'sendOffer': 'ऑफर भेजें',
+      'acceptOffer': 'ऑफर स्वीकार करें',
+      'offerAccepted': 'ऑफर स्वीकार किया गया',
+      'createOffer': 'ऑफर बनाएं',
+      'offerLetterLabel': 'ऑफर लेटर',
+      'updateStatus': 'स्टेटस अपडेट करें',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',

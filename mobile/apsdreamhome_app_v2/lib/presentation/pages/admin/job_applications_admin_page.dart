@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/localization/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -218,7 +219,7 @@ class _JobApplicationsAdminPageState
                 ],
               ),
               const SizedBox(height: 6),
-              const Text('Tap karke detail, interviews aur offer dekhein',
+              Text(AppLocalizations.of(context).jobApplicationsDetailHint,
                   style: TextStyle(fontSize: 11, color: Color(0xFF0B194C))),
             ],
           ),
@@ -306,8 +307,8 @@ class _JobApplicationsAdminPageState
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                       child: TextField(
                         controller: _searchController,
-                        decoration: const InputDecoration(
-                          hintText: 'Candidate naam, email ya application no. search karein',
+                        decoration: InputDecoration(
+                          hintText: AppLocalizations.of(context).candidateSearchHint,
                           prefixIcon: Icon(Icons.search),
                           border: OutlineInputBorder(),
                           isDense: true,
@@ -385,7 +386,7 @@ class _JobApplicationsAdminPageState
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(jobApplicationsProvider(_key)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
@@ -495,7 +496,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Schedule Interview'),
+        title: Text(AppLocalizations.of(context).scheduleInterview),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -504,19 +505,19 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
               TextField(
                 controller: roundController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Round Number *',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).roundNumber,
                   border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 initialValue: roundType,
-                decoration: const InputDecoration(
-                  labelText: 'Round Type *',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).roundType,
                   border: OutlineInputBorder(),
                 ),
-                items: const ['technical', 'hr', 'managerial', 'other']
+                items: ['technical', 'hr', 'managerial', 'other']
                     .map((v) => DropdownMenuItem<String>(
                         value: v,
                         child: Text(v[0].toUpperCase() + v.substring(1))))
@@ -527,8 +528,8 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<int>(
-                decoration: const InputDecoration(
-                  labelText: 'Interviewer *',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).interviewerLabel,
                   border: OutlineInputBorder(),
                 ),
                 items: interviewers
@@ -543,11 +544,11 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 initialValue: interviewType,
-                decoration: const InputDecoration(
-                  labelText: 'Interview Type *',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).interviewType,
                   border: OutlineInputBorder(),
                 ),
-                items: const ['phone', 'video', 'in-person', 'panel']
+                items: ['phone', 'video', 'in-person', 'panel']
                     .map((v) => DropdownMenuItem<String>(
                         value: v,
                         child: Text(v[0].toUpperCase() + v.substring(1))))
@@ -559,8 +560,8 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
               const SizedBox(height: 10),
               TextField(
                 controller: atController,
-                decoration: const InputDecoration(
-                  labelText: 'Scheduled At *',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).scheduledAtLabel,
                   hintText: 'YYYY-MM-DD HH:MM',
                   border: OutlineInputBorder(),
                 ),
@@ -569,24 +570,24 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
               TextField(
                 controller: durationController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Duration (minutes)',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).durationMinutes,
                   border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: linkController,
-                decoration: const InputDecoration(
-                  labelText: 'Meeting Link',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).meetingLinkLabel,
                   border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: locationController,
-                decoration: const InputDecoration(
-                  labelText: 'Location',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).locationLabel,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -596,14 +597,14 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (interviewerId == null || interviewerId == 0) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Interviewer zaroori hai'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).interviewerRequired),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -611,8 +612,8 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
               }
               if (atController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Scheduled At zaroori hai'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).scheduledAtRequired),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -620,7 +621,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
               }
               Navigator.of(dialogContext).pop(true);
             },
-            child: const Text('Schedule'),
+            child: Text(AppLocalizations.of(context).scheduleLabel),
           ),
         ],
       ),
@@ -678,15 +679,15 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Interview Feedback'),
+        title: Text(AppLocalizations.of(context).interviewFeedback),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               DropdownButtonFormField<int?>(
-                decoration: const InputDecoration(
-                  labelText: 'Rating',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).ratingLabel,
                   border: OutlineInputBorder(),
                 ),
                 items: [
@@ -700,17 +701,17 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 initialValue: '',
-                decoration: const InputDecoration(
-                  labelText: 'Recommendation',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).recommendationLabel,
                   border: OutlineInputBorder(),
                 ),
-                items: const [
+                items: [
                   DropdownMenuItem<String>(value: '', child: Text('—')),
                   DropdownMenuItem<String>(
-                      value: 'strong_hire', child: Text('Strong Hire')),
-                  DropdownMenuItem<String>(value: 'hire', child: Text('Hire')),
+                      value: 'strong_hire', child: Text(AppLocalizations.of(context).strongHire)),
+                  DropdownMenuItem<String>(value: 'hire', child: Text(AppLocalizations.of(context).hireLabel)),
                   DropdownMenuItem<String>(
-                      value: 'no_hire', child: Text('No Hire')),
+                      value: 'no_hire', child: Text(AppLocalizations.of(context).noHire)),
                 ],
                 onChanged: (v) => recommendation = v ?? '',
               ),
@@ -719,8 +720,8 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                 controller: feedbackController,
                 minLines: 3,
                 maxLines: 6,
-                decoration: const InputDecoration(
-                  labelText: 'Feedback',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).feedbackLabel,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -730,11 +731,11 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Submit Feedback'),
+            child: Text(AppLocalizations.of(context).submitFeedback),
           ),
         ],
       ),
@@ -813,7 +814,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Create Offer (Draft)'),
+        title: Text(AppLocalizations.of(context).createOfferDraft),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -839,7 +840,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -849,8 +850,8 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                   annualController.text.trim().isEmpty ||
                   monthlyController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Zaroori fields bharein'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).requiredFieldsFill),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -858,7 +859,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
               }
               Navigator.of(dialogContext).pop(true);
             },
-            child: const Text('Create Draft Offer'),
+            child: Text(AppLocalizations.of(context).createDraftOffer),
           ),
         ],
       ),
@@ -908,7 +909,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -1052,7 +1053,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                       _shortDate(application['applied_at'] ?? application['created_at'])),
                   if ((application['message']?.toString() ?? '').isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    const Text('Message',
+                    Text(AppLocalizations.of(context).messageLabel,
                         style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -1064,7 +1065,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                   if ((application['cover_letter']?.toString() ?? '')
                       .isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    const Text('Cover Letter',
+                    Text(AppLocalizations.of(context).coverLetterLabel,
                         style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -1074,7 +1075,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                         style: const TextStyle(fontSize: 14)),
                   ],
                   const SizedBox(height: 16),
-                  const Text('Update Status',
+                  Text(AppLocalizations.of(context).updateStatus,
                       style: TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
@@ -1110,15 +1111,15 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white),
                             )
-                          : const Text('Update Status'),
+                          : Text(AppLocalizations.of(context).updateStatus),
                     ),
                   ),
                   const SizedBox(height: 20),
                   Row(
                     children: [
-                      const Expanded(
-                        child: Text('Interviews',
-                            style: TextStyle(
+                      Expanded(
+                        child: Text(AppLocalizations.of(context).interviewsLabel,
+                            style: const TextStyle(
                                 fontSize: 15, fontWeight: FontWeight.w800)),
                       ),
                       if (canSchedule)
@@ -1129,17 +1130,17 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                                   interviewers, interviews.length + 1),
                           icon: const Icon(Icons.calendar_month_outlined,
                               size: 18),
-                          label: const Text('Schedule'),
+                          label: Text(AppLocalizations.of(context).scheduleLabel),
                         ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   if (interviews.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Center(
-                        child: Text('No interviews scheduled',
-                            style: TextStyle(color: Colors.black54)),
+                        child: Text(AppLocalizations.of(context).noInterviewsScheduled,
+                            style: const TextStyle(color: Colors.black54)),
                       ),
                     )
                   else
@@ -1198,14 +1199,14 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                                       _busy ? null : () => _feedbackDialog(iv),
                                   icon: const Icon(Icons.comment_outlined,
                                       size: 16),
-                                  label: const Text('Feedback'),
+                                  label: Text(AppLocalizations.of(context).feedbackLabel),
                                 ),
                               ),
                           ],
                         ),
                       ),
                   const SizedBox(height: 12),
-                  const Text('Offer Letter',
+                  Text(AppLocalizations.of(context).offerLetterLabel,
                       style: TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
@@ -1239,7 +1240,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                                             (offer['id'] as num?)?.toInt() ?? 0,
                                             'send'),
                                     icon: const Icon(Icons.send, size: 18),
-                                    label: const Text('Send Offer'),
+                                    label: Text(AppLocalizations.of(context).sendOffer),
                                   ),
                                 ),
                               if (offerStatus == 'sent') ...[
@@ -1251,7 +1252,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                                             (offer['id'] as num?)?.toInt() ?? 0,
                                             'accept'),
                                     icon: const Icon(Icons.check, size: 18),
-                                    label: const Text('Accept Offer'),
+                                    label: Text(AppLocalizations.of(context).acceptOffer),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor:
                                           const Color(0xFF15803D),
@@ -1260,7 +1261,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                                 ),
                               ],
                               if (offerStatus == 'accepted')
-                                const Text('Offer Accepted',
+                                Text(AppLocalizations.of(context).offerAccepted,
                                     style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
@@ -1277,7 +1278,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                         onPressed:
                             _busy ? null : () => _offerDialog(application, job),
                         icon: const Icon(Icons.description_outlined, size: 18),
-                        label: const Text('Create Offer'),
+                        label: Text(AppLocalizations.of(context).createOffer),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF15803D),
                         ),
