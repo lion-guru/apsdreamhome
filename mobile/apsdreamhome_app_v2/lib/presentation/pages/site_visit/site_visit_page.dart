@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/services/api_service.dart';
@@ -194,7 +195,7 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
   Future<void> _confirmWithPhotos() async {
     if (_visitId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No active visit to confirm')),
+        SnackBar(content: Text(AppLocalizations.of(context).noActiveVisitToConfirm)),
       );
       return;
     }
@@ -224,24 +225,24 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('Confirm Visit'),
+            title: Text(AppLocalizations.of(context).confirmVisitTitle),
             content: TextField(
               controller: feedbackController,
               maxLines: 3,
-              decoration: const InputDecoration(
-                labelText: 'Feedback',
-                hintText: 'Observations from the visit...',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).feedbackLabel,
+                hintText: AppLocalizations.of(context).observationsFromVisitHint,
+                border: const OutlineInputBorder(),
               ),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel'),
+                child: Text(AppLocalizations.of(context).cancel),
               ),
               ElevatedButton(
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('Submit with Photos'),
+                child: Text(AppLocalizations.of(context).submitWithPhotos),
               ),
             ],
           ),
@@ -267,7 +268,7 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
         final count = (data['photos_uploaded'] ?? 0).toString();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Visit confirmed with $count photo(s)'),
+            content: Text(AppLocalizations.of(context).visitConfirmedWithPhotosCount(count)),
             backgroundColor: Colors.green,
           ),
         );
@@ -280,7 +281,7 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
         final err = response['error'] as String?;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(err ?? 'Visit confirmation failed'),
+            content: Text(err ?? AppLocalizations.of(context).visitConfirmationFailed),
             backgroundColor: Colors.red,
           ),
         );
@@ -288,7 +289,7 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).errorWithValue('$e')), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -302,7 +303,7 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
       backgroundColor: const Color(0xFF0A1628),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0A1628),
-        title: const Text('GPS Site Tracking', style: TextStyle(color: Colors.white)),
+        title: Text(AppLocalizations.of(context).gpsSiteTracking, style: const TextStyle(color: Colors.white)),
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
           if (_trackingActive)
@@ -314,11 +315,11 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Colors.green),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.circle, color: Colors.green, size: 8),
-                  SizedBox(width: 4),
-                  Text('LIVE', style: TextStyle(color: Colors.green, fontSize: 12, fontWeight: FontWeight.bold)),
+                  const Icon(Icons.circle, color: Colors.green, size: 8),
+                  const SizedBox(width: 4),
+                  Text(AppLocalizations.of(context).liveLabel, style: const TextStyle(color: Colors.green, fontSize: 12, fontWeight: FontWeight.bold)),
                 ],
               ),
             ),
@@ -353,7 +354,7 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
                 child: ElevatedButton.icon(
                   onPressed: _startTracking,
                   icon: const Icon(Icons.play_arrow),
-                  label: const Text('Start Tracking'),
+                  label: Text(AppLocalizations.of(context).startTracking),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green,
                     foregroundColor: Colors.white,
@@ -370,7 +371,7 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
                 child: ElevatedButton.icon(
                   onPressed: _stopTracking,
                   icon: const Icon(Icons.stop),
-                  label: const Text('Complete Visit'),
+                  label: Text(AppLocalizations.of(context).completeVisit),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
                     foregroundColor: Colors.white,
@@ -385,9 +386,9 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
                 child: OutlinedButton.icon(
                   onPressed: _isLoading ? null : _confirmWithPhotos,
                   icon: const Icon(Icons.camera_alt, color: Colors.purple),
-                  label: const Text(
-                    'Confirm with AI Photos',
-                    style: TextStyle(color: Colors.purple),
+                  label: Text(
+                    AppLocalizations.of(context).confirmWithAiPhotos,
+                    style: const TextStyle(color: Colors.purple),
                   ),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: Colors.purple),
@@ -452,7 +453,8 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('📍 Current Location', style: TextStyle(color: Colors.blueAccent, fontWeight: FontWeight.bold)),
+          Text(AppLocalizations.of(context).currentLocation,
+              style: const TextStyle(color: Colors.blueAccent, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Text('Lat: ${_currentPosition!.latitude.toStringAsFixed(6)}',
               style: const TextStyle(color: Colors.white70, fontFamily: 'monospace')),
@@ -481,7 +483,7 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Distance to Site', style: TextStyle(color: Colors.orange, fontSize: 13)),
+              Text(AppLocalizations.of(context).distanceToSite, style: const TextStyle(color: Colors.orange, fontSize: 13)),
               Text(
                 km < 1 ? '${_distanceToSite!.toStringAsFixed(0)} m' : '${km.toStringAsFixed(2)} km',
                 style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),

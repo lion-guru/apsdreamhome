@@ -236,6 +236,20 @@ class AppLocalizations {
   String get markAsInterested => _t('markAsInterested');
   String get markAsNotInterested => _t('markAsNotInterested');
   String get markAsConverted => _t('markAsConverted');
+  String get noActiveVisitToConfirm => _t('noActiveVisitToConfirm');
+  String get confirmVisitTitle => _t('confirmVisitTitle');
+  String get feedbackLabel => _t('feedbackLabel');
+  String get observationsFromVisitHint => _t('observationsFromVisitHint');
+  String get submitWithPhotos => _t('submitWithPhotos');
+  String visitConfirmedWithPhotosCount(String count) => _t('visitConfirmedWithPhotosCount').replaceFirst('{count}', count);
+  String get visitCompletedWithPhotos => _t('visitCompletedWithPhotos');
+  String get visitConfirmationFailed => _t('visitConfirmationFailed');
+  String get gpsSiteTracking => _t('gpsSiteTracking');
+  String get liveLabel => _t('liveLabel');
+  String get startTracking => _t('startTracking');
+  String get confirmWithAiPhotos => _t('confirmWithAiPhotos');
+  String get currentLocation => _t('currentLocation');
+  String get distanceToSite => _t('distanceToSite');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6314,6 +6328,20 @@ class AppLocalizations {
       'markAsInterested': 'Mark as Interested',
       'markAsNotInterested': 'Mark as Not Interested',
       'markAsConverted': 'Mark as Converted',
+      'noActiveVisitToConfirm': 'No active visit to confirm',
+      'confirmVisitTitle': 'Confirm Visit',
+      'feedbackLabel': 'Feedback',
+      'observationsFromVisitHint': 'Observations from the visit...',
+      'submitWithPhotos': 'Submit with Photos',
+      'visitConfirmedWithPhotosCount': 'Visit confirmed with {count} photo(s)',
+      'visitCompletedWithPhotos': 'Visit completed with photos',
+      'visitConfirmationFailed': 'Visit confirmation failed',
+      'gpsSiteTracking': 'GPS Site Tracking',
+      'liveLabel': 'LIVE',
+      'startTracking': 'Start Tracking',
+      'confirmWithAiPhotos': 'Confirm with AI Photos',
+      'currentLocation': 'Current Location',
+      'distanceToSite': 'Distance to Site',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -11616,6 +11644,20 @@ class AppLocalizations {
       'markAsInterested': 'रुचि है मार्क करें',
       'markAsNotInterested': 'रुचि नहीं मार्क करें',
       'markAsConverted': 'कन्वर्टेड मार्क करें',
+      'noActiveVisitToConfirm': 'पुष्टि करने के लिए कोई सक्रिय विज़िट नहीं है',
+      'confirmVisitTitle': 'विज़िट की पुष्टि करें',
+      'feedbackLabel': 'फीडबैक',
+      'observationsFromVisitHint': 'विज़िट से जुड़े अवलोकन...',
+      'submitWithPhotos': 'फोटो के साथ सबमिट करें',
+      'visitConfirmedWithPhotosCount': '{count} फोटो के साथ विज़िट की पुष्टि हुई',
+      'visitCompletedWithPhotos': 'फोटो के साथ विज़िट पूरी हुई',
+      'visitConfirmationFailed': 'विज़िट पुष्टि विफल रही',
+      'gpsSiteTracking': 'GPS साइट ट्रैकिंग',
+      'liveLabel': 'LIVE',
+      'startTracking': 'ट्रैकिंग शुरू करें',
+      'confirmWithAiPhotos': 'AI फोटो से पुष्टि करें',
+      'currentLocation': 'वर्तमान लोकेशन',
+      'distanceToSite': 'साइट से दूरी',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
