@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/auth_repository.dart';
 
@@ -59,15 +60,15 @@ class _BecomeAssociatePageState extends ConsumerState<BecomeAssociatePage> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Congratulations!'),
+          title: Text(AppLocalizations.of(context).congratulationsTitle),
           content: Text(
               res['message']?.toString() ??
-                  'Aap ab Associate Partner hain.',
+                  AppLocalizations.of(context).youAreNowAssociatePartner,
               style: const TextStyle(fontSize: 13)),
           actions: [
             ElevatedButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Associate dashboard kholein'),
+              child: Text(AppLocalizations.of(context).openAssociateDashboard),
             ),
           ],
         ),
@@ -96,7 +97,7 @@ class _BecomeAssociatePageState extends ConsumerState<BecomeAssociatePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Become Associate Partner'),
+        title: Text(AppLocalizations.of(context).becomeAssociatePartnerTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -111,18 +112,18 @@ class _BecomeAssociatePageState extends ConsumerState<BecomeAssociatePage> {
               ),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('APS Dream Home Associate Partner',
-                    style: TextStyle(
+                Text(AppLocalizations.of(context).apsDreamHomeAssociatePartner,
+                    style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.bold)),
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
                 Text(
-                  'Apne customer account ko associate partner me upgrade karein - ek hi account, poora network.',
-                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                  AppLocalizations.of(context).upgradeCustomerToAssociateBody,
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
               ],
             ),
@@ -184,7 +185,7 @@ class _BecomeAssociatePageState extends ConsumerState<BecomeAssociatePage> {
                           strokeWidth: 2, color: Colors.white),
                     )
                   : const Icon(Icons.rocket_launch_outlined, size: 18),
-              label: const Text('Become Associate Partner'),
+              label: Text(AppLocalizations.of(context).becomeAssociatePartnerTitle),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,

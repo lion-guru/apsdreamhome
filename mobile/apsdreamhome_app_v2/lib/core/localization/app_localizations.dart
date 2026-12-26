@@ -222,6 +222,12 @@ class AppLocalizations {
   String get aiVoiceCallTitle => _t('aiVoiceCallTitle');
   String get startCall => _t('startCall');
   String get endCallAction => _t('endCallAction');
+  String get congratulationsTitle => _t('congratulationsTitle');
+  String get openAssociateDashboard => _t('openAssociateDashboard');
+  String get becomeAssociatePartnerTitle => _t('becomeAssociatePartnerTitle');
+  String get apsDreamHomeAssociatePartner => _t('apsDreamHomeAssociatePartner');
+  String get youAreNowAssociatePartner => _t('youAreNowAssociatePartner');
+  String get upgradeCustomerToAssociateBody => _t('upgradeCustomerToAssociateBody');
   String get messageTemplates => _t('messageTemplates');
   String get performanceRewards => _t('performanceRewards');
   String targetValue(String v) => _t('targetValue').replaceFirst('{value}', v);
@@ -6074,6 +6080,12 @@ class AppLocalizations {
       'aiVoiceCallTitle': 'AI Voice Call',
       'startCall': 'Start Call',
       'endCallAction': 'End',
+      'congratulationsTitle': 'Congratulations!',
+      'openAssociateDashboard': 'Open associate dashboard',
+      'becomeAssociatePartnerTitle': 'Become Associate Partner',
+      'apsDreamHomeAssociatePartner': 'APS Dream Home Associate Partner',
+      'youAreNowAssociatePartner': 'You are now an Associate Partner.',
+      'upgradeCustomerToAssociateBody': 'Upgrade your customer account to an associate partner - one account, full network.',
       'messageTemplates': 'Message Templates',
       'performanceRewards': 'Performance Rewards',
       'targetValue': 'Target: {value}',
@@ -11158,6 +11170,12 @@ class AppLocalizations {
       'aiVoiceCallTitle': 'AI वॉइस कॉल',
       'startCall': 'कॉल शुरू करें',
       'endCallAction': 'समाप्त करें',
+      'congratulationsTitle': 'बधाई हो!',
+      'openAssociateDashboard': 'एसोसिएट डैशबोर्ड खोलें',
+      'becomeAssociatePartnerTitle': 'एसोसिएट पार्टनर बनें',
+      'apsDreamHomeAssociatePartner': 'APS Dream Home एसोसिएट पार्टनर',
+      'youAreNowAssociatePartner': 'अब आप एसोसिएट पार्टनर हैं।',
+      'upgradeCustomerToAssociateBody': 'अपने कस्टमर अकाउंट को एसोसिएट पार्टनर में अपग्रेड करें - एक ही अकाउंट, पूरा नेटवर्क।',
       'messageTemplates': 'संदेश टेम्पलेट',
       'performanceRewards': 'परफॉर्मेंस रिवॉर्ड्स',
       'targetValue': 'लक्ष्य: {value}',
