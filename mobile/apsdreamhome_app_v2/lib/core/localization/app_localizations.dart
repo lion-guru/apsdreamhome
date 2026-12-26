@@ -5448,6 +5448,48 @@ class AppLocalizations {
   String get invViewPlans => _t('invViewPlans');
   String get invTalkAdvisor => _t('invTalkAdvisor');
 
+  // Common - Privacy & Data
+  String get pdTitle => _t('pdTitle');
+  String get pdRetry => _t('pdRetry');
+  String get pdMarketingConsent => _t('pdMarketingConsent');
+  String get pdNotSetYet => _t('pdNotSetYet');
+  String get pdGranted => _t('pdGranted');
+  String get pdWithdrawn => _t('pdWithdrawn');
+  String get pdMarketingSaved => _t('pdMarketingSaved');
+  String get pdMarketingWithdrawn => _t('pdMarketingWithdrawn');
+  String get pdCouldNotSave => _t('pdCouldNotSave');
+  String pdFailed(String err) => _t('pdFailed').replaceFirst('{err}', err);
+  String get pdExportTitle => _t('pdExportTitle');
+  String get pdCopy => _t('pdCopy');
+  String get pdShare => _t('pdShare');
+  String get pdExportCopied => _t('pdExportCopied');
+  String get pdExportShareSubject => _t('pdExportShareSubject');
+  String pdExportFailed(String err) => _t('pdExportFailed').replaceFirst('{err}', err);
+  String get pdExportMyData => _t('pdExportMyData');
+  String get pdExportSubtitle => _t('pdExportSubtitle');
+  String get pdDeleteTitle => _t('pdDeleteTitle');
+  String get pdDeleteRequestTitle => _t('pdDeleteRequestTitle');
+  String get pdDeleteRequestBody => _t('pdDeleteRequestBody');
+  String get pdNotNow => _t('pdNotNow');
+  String get pdRequestDeletion => _t('pdRequestDeletion');
+  String get pdRequestRecorded => _t('pdRequestRecorded');
+  String get pdRequestFailed => _t('pdRequestFailed');
+  String get pdCancelDeletionTitle => _t('pdCancelDeletionTitle');
+  String get pdCancelDeletionBody => _t('pdCancelDeletionBody');
+  String get pdKeepRequest => _t('pdKeepRequest');
+  String get pdCancelRequest => _t('pdCancelRequest');
+  String get pdDeletionCancelled => _t('pdDeletionCancelled');
+  String get pdAccountDeletion => _t('pdAccountDeletion');
+  String pdDeletionActive(String scheduled) => _t('pdDeletionActive').replaceFirst('{scheduled}', scheduled);
+  String get pdDeletionActiveNoDate => _t('pdDeletionActiveNoDate');
+  String get pdDeletionInfo => _t('pdDeletionInfo');
+  String get pdCancelDeletionRequest => _t('pdCancelDeletionRequest');
+  String get pdRequestAccountDeletion => _t('pdRequestAccountDeletion');
+  String get pdConsentHistory => _t('pdConsentHistory');
+  String pdConsentRecords(int n) => _t('pdConsentRecords').replaceFirst('{n}', '$n');
+  String get pdNoConsentHistory => _t('pdNoConsentHistory');
+  String get pdOpenPrivacyPolicy => _t('pdOpenPrivacyPolicy');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -10496,6 +10538,45 @@ class AppLocalizations {
       'invBullet6': 'Investment advisor assistance on request',
       'invViewPlans': 'View Investment Plans',
       'invTalkAdvisor': 'Talk to Investment Advisor',
+      'pdTitle': 'Privacy & Data',
+      'pdRetry': 'Retry',
+      'pdMarketingConsent': 'Marketing consent',
+      'pdNotSetYet': 'Not set yet',
+      'pdGranted': 'Granted',
+      'pdWithdrawn': 'Withdrawn',
+      'pdMarketingSaved': 'Marketing consent saved',
+      'pdMarketingWithdrawn': 'Marketing consent withdrawn',
+      'pdCouldNotSave': 'Could not save',
+      'pdFailed': 'Failed: {err}',
+      'pdExportTitle': 'Your data export',
+      'pdCopy': 'Copy',
+      'pdShare': 'Share',
+      'pdExportCopied': 'Export copied',
+      'pdExportShareSubject': 'APS Dream Home - My data export',
+      'pdExportFailed': 'Export failed: {err}',
+      'pdExportMyData': 'Export my data',
+      'pdExportSubtitle': 'View/copy/share the data held about your account',
+      'pdDeleteTitle': 'Request account deletion?',
+      'pdDeleteRequestBody': 'This records a deletion request. For customer accounts there is a 30-day grace period before anonymization. Staff requests are reviewed by admin. You can cancel during the grace period.',
+      'pdNotNow': 'Not now',
+      'pdRequestDeletion': 'Request deletion',
+      'pdRequestRecorded': 'Request recorded',
+      'pdRequestFailed': 'Failed',
+      'pdCancelDeletionTitle': 'Cancel deletion request?',
+      'pdCancelDeletionBody': 'Your account deletion request will be cancelled.',
+      'pdKeepRequest': 'Keep request',
+      'pdCancelRequest': 'Cancel request',
+      'pdDeletionCancelled': 'Deletion request cancelled',
+      'pdAccountDeletion': 'Account deletion',
+      'pdDeletionActive': 'Deletion request is active (scheduled: {scheduled}).',
+      'pdDeletionActiveNoDate': 'Deletion request is active.',
+      'pdDeletionInfo': 'You can request account deletion. This is a serious action.',
+      'pdCancelDeletionRequest': 'Cancel deletion request',
+      'pdRequestAccountDeletion': 'Request account deletion',
+      'pdConsentHistory': 'Consent history',
+      'pdConsentRecords': '{n} record(s)',
+      'pdNoConsentHistory': 'No consent history yet',
+      'pdOpenPrivacyPolicy': 'Open Privacy Policy',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -15371,6 +15452,45 @@ class AppLocalizations {
       'invBullet6': 'अनुरोध पर निवेश सलाहकार सहायता',
       'invViewPlans': 'निवेश योजनाएँ देखें',
       'invTalkAdvisor': 'निवेश सलाहकार से बात करें',
+      'pdTitle': 'गोपनीयता और डेटा',
+      'pdRetry': 'फिर से प्रयास करें',
+      'pdMarketingConsent': 'मार्केटिंग सहमति',
+      'pdNotSetYet': 'अभी सेट नहीं',
+      'pdGranted': 'दी गई',
+      'pdWithdrawn': 'वापस ली गई',
+      'pdMarketingSaved': 'मार्केटिंग सहमति सहेजी गई',
+      'pdMarketingWithdrawn': 'मार्केटिंग सहमति वापस ली गई',
+      'pdCouldNotSave': 'सहेजा नहीं जा सका',
+      'pdFailed': 'विफल: {err}',
+      'pdExportTitle': 'आपका डेटा एक्सपोर्ट',
+      'pdCopy': 'कॉपी करें',
+      'pdShare': 'शेयर करें',
+      'pdExportCopied': 'एक्सपोर्ट कॉपी हो गया',
+      'pdExportShareSubject': 'APS Dream Home - मेरा डेटा एक्सपोर्ट',
+      'pdExportFailed': 'एक्सपोर्ट विफल: {err}',
+      'pdExportMyData': 'मेरा डेटा एक्सपोर्ट करें',
+      'pdExportSubtitle': 'आपके खाते से जुड़ा डेटा देखें/कॉपी करें/शेयर करें',
+      'pdDeleteTitle': 'खाता हटाने का अनुरोध करें?',
+      'pdDeleteRequestBody': 'यह हटाने का अनुरोध दर्ज करेगा। ग्राहक खातों के लिए अनामीकरण से पहले 30 दिन की ग्रेस अवधि होती है। स्टाफ अनुरोधों की समीक्षा एडमिन करता है। आप ग्रेस अवधि में रद्द कर सकते हैं।',
+      'pdNotNow': 'अभी नहीं',
+      'pdRequestDeletion': 'हटाने का अनुरोध करें',
+      'pdRequestRecorded': 'अनुरोध दर्ज हो गया',
+      'pdRequestFailed': 'विफल',
+      'pdCancelDeletionTitle': 'हटाने का अनुरोध रद्द करें?',
+      'pdCancelDeletionBody': 'आपका खाता हटाने का अनुरोध रद्द कर दिया जाएगा।',
+      'pdKeepRequest': 'अनुरोध रखें',
+      'pdCancelRequest': 'अनुरोध रद्द करें',
+      'pdDeletionCancelled': 'हटाने का अनुरोध रद्द हुआ',
+      'pdAccountDeletion': 'खाता हटाना',
+      'pdDeletionActive': 'हटाने का अनुरोध सक्रिय है (निर्धारित: {scheduled})।',
+      'pdDeletionActiveNoDate': 'हटाने का अनुरोध सक्रिय है।',
+      'pdDeletionInfo': 'आप खाता हटाने का अनुरोध कर सकते हैं। यह एक गंभीर कार्रवाई है।',
+      'pdCancelDeletionRequest': 'हटाने का अनुरोध रद्द करें',
+      'pdRequestAccountDeletion': 'खाता हटाने का अनुरोध करें',
+      'pdConsentHistory': 'सहमति इतिहास',
+      'pdConsentRecords': '{n} रिकॉर्ड',
+      'pdNoConsentHistory': 'अभी कोई सहमति इतिहास नहीं',
+      'pdOpenPrivacyPolicy': 'गोपनीयता नीति खोलें',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },

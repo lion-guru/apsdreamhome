@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 
 abstract class PrivacyDataApi {
@@ -85,13 +86,14 @@ class _PrivacyDataPageState extends State<PrivacyDataPage> {
       final res = await _api.post(AppConstants.privacyMarketingEndpoint, data: {'consent': value ? 1 : 0});
       final ok = res['success'] == true;
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(ok ? (value ? 'Marketing consent saved' : 'Marketing consent withdrawn') : (res['error']?.toString() ?? 'Could not save')),
+        content: Text(ok ? (value ? l10n.pdMarketingSaved : l10n.pdMarketingWithdrawn) : (res['error']?.toString() ?? l10n.pdCouldNotSave)),
       ));
       await _load();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).pdFailed('$e'))));
     } finally {
       if (mounted) setState(() => _savingConsent = false);
     }
@@ -104,10 +106,13 @@ class _PrivacyDataPageState extends State<PrivacyDataPage> {
       final payload = const JsonEncoder.withIndent('  ').convert(res['data'] ?? res);
       if (!mounted) return;
       setState(() => _exporting = false);
+      final l10n = AppLocalizations.of(context);
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        builder: (ctx) => SafeArea(
+        builder: (ctx) {
+          final sl10n = AppLocalizations.of(ctx);
+          return SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -115,23 +120,23 @@ class _PrivacyDataPageState extends State<PrivacyDataPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  const Expanded(child: Text('Your data export', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+                  Expanded(child: Text(sl10n.pdExportTitle, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
                   IconButton(
                     icon: const Icon(Icons.copy),
-                    tooltip: 'Copy',
+                    tooltip: sl10n.pdCopy,
                     onPressed: () async {
                       await Clipboard.setData(ClipboardData(text: payload));
                       if (ctx.mounted) Navigator.pop(ctx);
                       if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Export copied')));
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.pdExportCopied)));
                       }
                     },
                   ),
                   IconButton(
                     icon: const Icon(Icons.share),
-                    tooltip: 'Share',
+                    tooltip: sl10n.pdShare,
                     onPressed: () async {
-                      await SharePlus.instance.share(ShareParams(text: payload, subject: 'APS Dream Home - My data export'));
+                      await SharePlus.instance.share(ShareParams(text: payload, subject: sl10n.pdExportShareSubject));
                     },
                   ),
                 ]),
@@ -145,28 +150,27 @@ class _PrivacyDataPageState extends State<PrivacyDataPage> {
               ],
             ),
           ),
-        ),
+        );
+        },
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Export failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).pdExportFailed('$e'))));
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
   }
 
   Future<void> _requestDeletion() async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Request account deletion?'),
-        content: const Text(
-          'This records a deletion request. For customer accounts there is a 30-day grace period before anonymization. '
-          'Staff requests are reviewed by admin. You can cancel during the grace period.',
-        ),
+        title: Text(l10n.pdDeleteTitle),
+        content: Text(l10n.pdDeleteRequestBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Not now')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Request deletion')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.pdNotNow)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.pdRequestDeletion)),
         ],
       ),
     );
@@ -175,26 +179,28 @@ class _PrivacyDataPageState extends State<PrivacyDataPage> {
     try {
       final res = await _api.post(AppConstants.privacyDeleteRequestEndpoint, data: {});
       if (!mounted) return;
-      final msg = res['message']?.toString() ?? (res['success'] == true ? 'Request recorded' : (res['error']?.toString() ?? 'Failed'));
+      final l10n = AppLocalizations.of(context);
+      final msg = res['message']?.toString() ?? (res['success'] == true ? l10n.pdRequestRecorded : (res['error']?.toString() ?? l10n.pdRequestFailed));
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       await _load();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).pdFailed('$e'))));
     } finally {
       if (mounted) setState(() => _deleting = false);
     }
   }
 
   Future<void> _cancelDeletion() async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cancel deletion request?'),
-        content: const Text('Your account deletion request will be cancelled.'),
+        title: Text(l10n.pdCancelDeletionTitle),
+        content: Text(l10n.pdCancelDeletionBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep request')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Cancel request')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.pdKeepRequest)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.pdCancelRequest)),
         ],
       ),
     );
@@ -203,12 +209,13 @@ class _PrivacyDataPageState extends State<PrivacyDataPage> {
     try {
       final res = await _api.post(AppConstants.privacyDeleteCancelEndpoint, data: {});
       if (!mounted) return;
-      final msg = res['message']?.toString() ?? (res['success'] == true ? 'Deletion request cancelled' : (res['error']?.toString() ?? 'Failed'));
+      final l10n = AppLocalizations.of(context);
+      final msg = res['message']?.toString() ?? (res['success'] == true ? l10n.pdDeletionCancelled : (res['error']?.toString() ?? l10n.pdRequestFailed));
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       await _load();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).pdFailed('$e'))));
     } finally {
       if (mounted) setState(() => _deleting = false);
     }
@@ -216,9 +223,10 @@ class _PrivacyDataPageState extends State<PrivacyDataPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final pendingDeletion = _deletionRequest != null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Privacy & Data')),
+      appBar: AppBar(title: Text(l10n.pdTitle)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -230,7 +238,7 @@ class _PrivacyDataPageState extends State<PrivacyDataPage> {
                       children: [
                         Text(_error!, textAlign: TextAlign.center),
                         const SizedBox(height: 12),
-                        FilledButton(onPressed: _load, child: const Text('Retry')),
+                        FilledButton(onPressed: _load, child: Text(l10n.pdRetry)),
                       ],
                     ),
                   ),
@@ -242,10 +250,10 @@ class _PrivacyDataPageState extends State<PrivacyDataPage> {
                     children: [
                       Card(
                         child: SwitchListTile(
-                          title: const Text('Marketing consent'),
+                          title: Text(l10n.pdMarketingConsent),
                           subtitle: Text(_marketingConsent == null
-                              ? 'Not set yet'
-                              : (_marketingConsent! ? 'Granted' : 'Withdrawn')),
+                              ? l10n.pdNotSetYet
+                              : (_marketingConsent! ? l10n.pdGranted : l10n.pdWithdrawn)),
                           value: _marketingConsent == true,
                           onChanged: _savingConsent ? null : _toggleMarketing,
                         ),
@@ -254,8 +262,8 @@ class _PrivacyDataPageState extends State<PrivacyDataPage> {
                       Card(
                         child: ListTile(
                           leading: const Icon(Icons.download_outlined),
-                          title: const Text('Export my data'),
-                          subtitle: const Text('View/copy/share the data held about your account'),
+                          title: Text(l10n.pdExportMyData),
+                          subtitle: Text(l10n.pdExportSubtitle),
                           trailing: _exporting
                               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                               : const Icon(Icons.chevron_right),
@@ -269,23 +277,25 @@ class _PrivacyDataPageState extends State<PrivacyDataPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Account deletion', style: TextStyle(fontWeight: FontWeight.w700)),
+                              Text(l10n.pdAccountDeletion, style: const TextStyle(fontWeight: FontWeight.w700)),
                               const SizedBox(height: 8),
                               Text(pendingDeletion
-                                  ? 'Deletion request is active${_deletionRequest?['scheduled_for'] != null ? ' (scheduled: ${_deletionRequest!['scheduled_for']})' : ''}.'
-                                  : 'You can request account deletion. This is a serious action.'),
+                                  ? (_deletionRequest?['scheduled_for'] != null
+                                      ? l10n.pdDeletionActive('${_deletionRequest!['scheduled_for']}')
+                                      : l10n.pdDeletionActiveNoDate)
+                                  : l10n.pdDeletionInfo),
                               const SizedBox(height: 12),
                               if (pendingDeletion)
                                 OutlinedButton.icon(
                                   onPressed: _deleting ? null : _cancelDeletion,
                                   icon: const Icon(Icons.undo),
-                                  label: const Text('Cancel deletion request'),
+                                  label: Text(l10n.pdCancelDeletionRequest),
                                 )
                               else
                                 OutlinedButton.icon(
                                   onPressed: _deleting ? null : _requestDeletion,
                                   icon: const Icon(Icons.delete_outline),
-                                  label: const Text('Request account deletion'),
+                                  label: Text(l10n.pdRequestAccountDeletion),
                                 ),
                             ],
                           ),
@@ -310,7 +320,7 @@ class _PrivacyDataPageState extends State<PrivacyDataPage> {
                       TextButton.icon(
                         onPressed: () => context.push('/privacy'),
                         icon: const Icon(Icons.policy_outlined),
-                        label: const Text('Open Privacy Policy'),
+                        label: Text(l10n.pdOpenPrivacyPolicy),
                       ),
                     ],
                   ),
