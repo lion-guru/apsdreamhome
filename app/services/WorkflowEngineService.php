@@ -332,7 +332,6 @@ class WorkflowEngineService
         // Get next step
         $nextStep = $this->getNextStep($instance['workflow_id'], $instance['current_step']);
 
-        $tid = $this->tenantId();
         $tsql = $this->tenantSql();
 
         if ($nextStep) {
@@ -340,7 +339,6 @@ class WorkflowEngineService
                     SET current_step = current_step + 1, status = 'in_progress'
                     WHERE id = ?" . $tsql;
             $params = [$instance['id']];
-            if ($tid > 1) $params[] = $tid;
             $stmt = $this->database->prepare($sql);
             $stmt->execute($params);
 
@@ -355,7 +353,6 @@ class WorkflowEngineService
                     SET status = 'approved', completed_at = NOW()
                     WHERE id = ?" . $tsql;
             $params = [$instance['id']];
-            if ($tid > 1) $params[] = $tid;
             $stmt = $this->database->prepare($sql);
             $stmt->execute($params);
 
@@ -378,13 +375,11 @@ class WorkflowEngineService
      */
     private function processRejection(array $instance, string $comments): array
     {
-        $tid = $this->tenantId();
         $tsql = $this->tenantSql();
         $sql = "UPDATE workflow_instances
                 SET status = 'rejected', completed_at = NOW()
                 WHERE id = ?" . $tsql;
         $params = [$instance['id']];
-        if ($tid > 1) $params[] = $tid;
         $stmt = $this->database->prepare($sql);
         $stmt->execute($params);
 
@@ -400,14 +395,12 @@ class WorkflowEngineService
      */
     private function processSendBack(array $instance, string $comments): array
     {
-        $tid = $this->tenantId();
         $tsql = $this->tenantSql();
         if ($instance['current_step'] > 1) {
             $sql = "UPDATE workflow_instances
                     SET current_step = current_step - 1
                     WHERE id = ?" . $tsql;
             $params = [$instance['id']];
-            if ($tid > 1) $params[] = $tid;
             $stmt = $this->database->prepare($sql);
             $stmt->execute($params);
 
@@ -444,7 +437,6 @@ class WorkflowEngineService
      */
     public function getWorkflowSteps(int $workflowId): array
     {
-        $tid = $this->tenantId();
         $tsql = $this->tenantSql();
         $sql = "SELECT * FROM workflow_steps
                 WHERE definition_id = ? AND is_active = 1" . $tsql . "
@@ -452,7 +444,6 @@ class WorkflowEngineService
 
         $stmt = $this->database->prepare($sql);
         $params = [$workflowId];
-        if ($tid > 1) $params[] = $tid;
         $stmt->execute($params);
 
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -570,7 +561,6 @@ class WorkflowEngineService
      */
     public function getActiveWorkflowInstance(string $entityType, int $entityId): ?array
     {
-        $tid = $this->tenantId();
         $tsql = $this->tenantSql();
         $sql = "SELECT * FROM workflow_instances
                 WHERE entity_type = ? AND entity_id = ?" . $tsql . "
@@ -578,7 +568,6 @@ class WorkflowEngineService
 
         $stmt = $this->database->prepare($sql);
         $params = [$entityType, $entityId];
-        if ($tid > 1) $params[] = $tid;
         $stmt->execute($params);
 
         return $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
@@ -589,12 +578,10 @@ class WorkflowEngineService
      */
     public function getInstance(int $instanceId): ?array
     {
-        $tid = $this->tenantId();
         $tsql = $this->tenantSql();
         $sql = "SELECT * FROM workflow_instances WHERE id = ?" . $tsql;
         $stmt = $this->database->prepare($sql);
         $params = [$instanceId];
-        if ($tid > 1) $params[] = $tid;
         $stmt->execute($params);
 
         return $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
@@ -605,14 +592,12 @@ class WorkflowEngineService
      */
     public function getCurrentStep(int $workflowId, int $stepOrder): ?array
     {
-        $tid = $this->tenantId();
         $tsql = $this->tenantSql();
         $sql = "SELECT * FROM workflow_steps
                 WHERE definition_id = ? AND step_order = ? AND is_active = 1" . $tsql;
 
         $stmt = $this->database->prepare($sql);
         $params = [$workflowId, $stepOrder];
-        if ($tid > 1) $params[] = $tid;
         $stmt->execute($params);
 
         return $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
@@ -623,7 +608,6 @@ class WorkflowEngineService
      */
     public function getNextStep(int $workflowId, int $currentOrder): ?array
     {
-        $tid = $this->tenantId();
         $tsql = $this->tenantSql();
         $sql = "SELECT * FROM workflow_steps
                 WHERE definition_id = ? AND step_order > ? AND is_active = 1" . $tsql . "
@@ -631,7 +615,6 @@ class WorkflowEngineService
 
         $stmt = $this->database->prepare($sql);
         $params = [$workflowId, $currentOrder];
-        if ($tid > 1) $params[] = $tid;
         $stmt->execute($params);
 
         return $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
@@ -643,12 +626,10 @@ class WorkflowEngineService
     public function getAllWorkflows(): array
     {
         try {
-            $tid = $this->tenantId();
             $tsql = $this->tenantSql();
             $sql = "SELECT * FROM workflow_definitions WHERE is_active = 1" . $tsql;
             $stmt = $this->database->prepare($sql);
-            $params = $tid > 1 ? [$tid] : [];
-            $stmt->execute($params);
+            $stmt->execute();
             return $stmt->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
             error_log($e->getMessage());
@@ -661,8 +642,7 @@ class WorkflowEngineService
      */
     public function getPendingForUser(int $userId, string $userRole): array
     {
-        $tid = $this->tenantId();
-        $tsql = $this->tenantSql();
+        $tsql = $this->tenantSqlForAlias('wi');
         $sql = "SELECT wi.*, wd.workflow_name, ws.step_name, ws.approver_role
                 FROM workflow_instances wi
                 JOIN workflow_definitions wd ON wi.workflow_id = wd.id
@@ -673,7 +653,6 @@ class WorkflowEngineService
 
         $stmt = $this->database->prepare($sql);
         $params = [$userId, $userRole];
-        if ($tid > 1) $params[] = $tid;
         $stmt->execute($params);
 
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);

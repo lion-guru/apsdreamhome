@@ -182,7 +182,6 @@ class AgentAssignmentService
     {
         $stmt = $this->db->prepare("SELECT * FROM users WHERE id = :customer_id AND role = 'customer'" . $this->tenantSql() . " LIMIT 1");
         $params = ['customer_id' => $customerId];
-        if ($this->tenantId() > 1) $params[':stid'] = $this->tenantId();
         $stmt->execute($params);
         return $stmt->fetch() ?: null;
     }

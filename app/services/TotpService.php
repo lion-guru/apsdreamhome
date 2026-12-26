@@ -96,7 +96,6 @@ class TotpService
         try {
             $st = $this->db->prepare("UPDATE users SET two_factor_secret = :s, two_factor_enabled = 1 WHERE id = :id" . $this->tenantSql());
             $params = [':s' => $secret, ':id' => $userId];
-            if ($this->tenantId() > 1) $params[':stid'] = $this->tenantId();
             $st->execute($params);
             return $st->rowCount() > 0;
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return false; }
@@ -107,7 +106,6 @@ class TotpService
         try {
             $st = $this->db->prepare("UPDATE users SET two_factor_secret = NULL, two_factor_enabled = 0 WHERE id = :id" . $this->tenantSql());
             $params = [':id' => $userId];
-            if ($this->tenantId() > 1) $params[':stid'] = $this->tenantId();
             $st->execute($params);
             return $st->rowCount() > 0;
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return false; }
@@ -118,7 +116,6 @@ class TotpService
         try {
             $st = $this->db->prepare("SELECT two_factor_enabled FROM users WHERE id = :id" . $this->tenantSql());
             $params = [':id' => $userId];
-            if ($this->tenantId() > 1) $params[':stid'] = $this->tenantId();
             $st->execute($params);
             $r = $st->fetch(PDO::FETCH_ASSOC);
             return !empty($r['two_factor_enabled']);
@@ -130,7 +127,6 @@ class TotpService
         try {
             $st = $this->db->prepare("SELECT two_factor_secret FROM users WHERE id = :id" . $this->tenantSql());
             $params = [':id' => $userId];
-            if ($this->tenantId() > 1) $params[':stid'] = $this->tenantId();
             $st->execute($params);
             $r = $st->fetch(PDO::FETCH_ASSOC);
             return $r['two_factor_secret'] ?? null;
@@ -156,7 +152,6 @@ class TotpService
         try {
             $st = $this->db->prepare("SELECT two_factor_backup_codes FROM users WHERE id = :id" . $this->tenantSql());
             $params = [':id' => $userId];
-            if ($this->tenantId() > 1) $params[':stid'] = $this->tenantId();
             $st->execute($params);
             $r = $st->fetch(PDO::FETCH_ASSOC);
             $json = $r['two_factor_backup_codes'] ?? null;
@@ -171,7 +166,6 @@ class TotpService
         try {
             $st = $this->db->prepare("UPDATE users SET two_factor_backup_codes = :c WHERE id = :id" . $this->tenantSql());
             $params = [':c' => json_encode(array_values($codes)), ':id' => $userId];
-            if ($this->tenantId() > 1) $params[':stid'] = $this->tenantId();
             $st->execute($params);
             return true;
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return false; }
