@@ -1,45 +1,27 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../widgets/glass_card.dart';
 
 class InvestPage extends StatelessWidget {
   const InvestPage({super.key});
 
-  // No return percentages: they were invented marketing figures with
-  // no source, period, or disclaimer. Options describe the product
-  // type only; returns depend on market conditions.
-  static const _options = [
-    _InvestOption(
-      'Plot Investment',
-      'Buy land in developing colonies — appreciation depends on market conditions',
-      Icons.map,
-      Colors.green,
-    ),
-    _InvestOption(
-      'Under-Construction',
-      'Book early in under-construction projects',
-      Icons.construction,
-      Colors.orange,
-    ),
-    _InvestOption(
-      'Rental Income',
-      'Earn rental income from ready properties, subject to occupancy',
-      Icons.currency_rupee,
-      Colors.blue,
-    ),
-    _InvestOption(
-      'Commercial',
-      'Invest in commercial spaces in developing areas',
-      Icons.business,
-      Colors.purple,
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    // No return percentages: they were invented marketing figures with
+    // no source, period, or disclaimer. Options describe the product
+    // type only; returns depend on market conditions.
+    final options = [
+      _InvestOption(l10n.invOptPlotTitle, l10n.invOptPlotDesc, Icons.map, Colors.green),
+      _InvestOption(l10n.invOptConstructionTitle, l10n.invOptConstructionDesc, Icons.construction, Colors.orange),
+      _InvestOption(l10n.invOptRentalTitle, l10n.invOptRentalDesc, Icons.currency_rupee, Colors.blue),
+      _InvestOption(l10n.invOptCommercialTitle, l10n.invOptCommercialDesc, Icons.business, Colors.purple),
+    ];
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Invest in Real Estate'),
+        title: Text(l10n.invTitle),
         centerTitle: true,
         flexibleSpace: Container(
           decoration: const BoxDecoration(
@@ -62,9 +44,9 @@ class InvestPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Grow Your Wealth',
-                      style: TextStyle(
+                    Text(
+                      l10n.invGrowTitle,
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
@@ -77,11 +59,11 @@ class InvestPage extends StatelessWidget {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        _buildStat('EMI', 'Flexible Plans'),
+                        _buildStat(l10n.invStatEmi, l10n.invStatEmiLabel),
                         const SizedBox(width: 24),
-                        _buildStat('Title', 'Review Before Sale'),
+                        _buildStat(l10n.invStatTitle, l10n.invStatTitleLabel),
                         const SizedBox(width: 24),
-                        _buildStat('Transparent', 'Pricing'),
+                        _buildStat(l10n.invStatTransparent, l10n.invStatTransparentLabel),
                       ],
                     ),
                   ],
@@ -89,12 +71,12 @@ class InvestPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Investment Options',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.invOptionsTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            ..._options.map(
+            ...options.map(
               (o) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: GlassCard(
@@ -141,13 +123,13 @@ class InvestPage extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Returns are not guaranteed and depend on market conditions, location and holding period. Please review colony documents and speak with our team before investing.',
+              l10n.invDisclaimer,
               style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Why Invest With Us',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.invWhyTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             GlassCard(
@@ -156,18 +138,12 @@ class InvestPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildBullet(
-                      'Property registration assistance from booking to deed',
-                    ),
-                    _buildBullet('Pricing shown upfront on every listing'),
-                    _buildBullet(
-                      'Legal desk review support before purchase',
-                    ),
-                    _buildBullet('Flexible payment plans and easy financing'),
-                    _buildBullet('Resale assistance through our associate network'),
-                    _buildBullet(
-                      'Investment advisor assistance on request',
-                    ),
+                    _buildBullet(l10n.invBullet1),
+                    _buildBullet(l10n.invBullet2),
+                    _buildBullet(l10n.invBullet3),
+                    _buildBullet(l10n.invBullet4),
+                    _buildBullet(l10n.invBullet5),
+                    _buildBullet(l10n.invBullet6),
                   ],
                 ),
               ),
@@ -178,7 +154,7 @@ class InvestPage extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () => context.push('/investment-plans'),
                 icon: const Icon(Icons.trending_up_rounded),
-                label: const Text('View Investment Plans'),
+                label: Text(l10n.invViewPlans),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
@@ -195,7 +171,7 @@ class InvestPage extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => context.push('/contact'),
                 icon: const Icon(Icons.arrow_forward),
-                label: const Text('Talk to Investment Advisor'),
+                label: Text(l10n.invTalkAdvisor),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(

@@ -5418,6 +5418,36 @@ class AppLocalizations {
   String get whTransaction => _t('whTransaction');
   String get whLoadFailed => _t('whLoadFailed');
 
+  // Common - Invest
+  String get invTitle => _t('invTitle');
+  String get invGrowTitle => _t('invGrowTitle');
+  String get invGrowDesc => _t('invGrowDesc');
+  String get invStatEmi => _t('invStatEmi');
+  String get invStatEmiLabel => _t('invStatEmiLabel');
+  String get invStatTitle => _t('invStatTitle');
+  String get invStatTitleLabel => _t('invStatTitleLabel');
+  String get invStatTransparent => _t('invStatTransparent');
+  String get invStatTransparentLabel => _t('invStatTransparentLabel');
+  String get invOptionsTitle => _t('invOptionsTitle');
+  String get invOptPlotTitle => _t('invOptPlotTitle');
+  String get invOptPlotDesc => _t('invOptPlotDesc');
+  String get invOptConstructionTitle => _t('invOptConstructionTitle');
+  String get invOptConstructionDesc => _t('invOptConstructionDesc');
+  String get invOptRentalTitle => _t('invOptRentalTitle');
+  String get invOptRentalDesc => _t('invOptRentalDesc');
+  String get invOptCommercialTitle => _t('invOptCommercialTitle');
+  String get invOptCommercialDesc => _t('invOptCommercialDesc');
+  String get invDisclaimer => _t('invDisclaimer');
+  String get invWhyTitle => _t('invWhyTitle');
+  String get invBullet1 => _t('invBullet1');
+  String get invBullet2 => _t('invBullet2');
+  String get invBullet3 => _t('invBullet3');
+  String get invBullet4 => _t('invBullet4');
+  String get invBullet5 => _t('invBullet5');
+  String get invBullet6 => _t('invBullet6');
+  String get invViewPlans => _t('invViewPlans');
+  String get invTalkAdvisor => _t('invTalkAdvisor');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -10438,6 +10468,34 @@ class AppLocalizations {
       'whAvailableBalance': 'Available Balance',
       'whTransaction': 'Transaction',
       'whLoadFailed': 'Wallet could not be loaded',
+      'invTitle': 'Invest in Real Estate',
+      'invGrowTitle': 'Grow Your Wealth',
+      'invGrowDesc': 'Invest in documented real estate with clear title review and transparent pricing - registration details shared for the specific colony you choose.',
+      'invStatEmi': 'EMI',
+      'invStatEmiLabel': 'Flexible Plans',
+      'invStatTitle': 'Title',
+      'invStatTitleLabel': 'Review Before Sale',
+      'invStatTransparent': 'Transparent',
+      'invStatTransparentLabel': 'Pricing',
+      'invOptionsTitle': 'Investment Options',
+      'invOptPlotTitle': 'Plot Investment',
+      'invOptPlotDesc': 'Buy land in developing colonies - appreciation depends on market conditions',
+      'invOptConstructionTitle': 'Under-Construction',
+      'invOptConstructionDesc': 'Book early in under-construction projects',
+      'invOptRentalTitle': 'Rental Income',
+      'invOptRentalDesc': 'Earn rental income from ready properties, subject to occupancy',
+      'invOptCommercialTitle': 'Commercial',
+      'invOptCommercialDesc': 'Invest in commercial spaces in developing areas',
+      'invDisclaimer': 'Returns are not guaranteed and depend on market conditions, location and holding period. Please review colony documents and speak with our team before investing.',
+      'invWhyTitle': 'Why Invest With Us',
+      'invBullet1': 'Property registration assistance from booking to deed',
+      'invBullet2': 'Pricing shown upfront on every listing',
+      'invBullet3': 'Legal desk review support before purchase',
+      'invBullet4': 'Flexible payment plans and easy financing',
+      'invBullet5': 'Resale assistance through our associate network',
+      'invBullet6': 'Investment advisor assistance on request',
+      'invViewPlans': 'View Investment Plans',
+      'invTalkAdvisor': 'Talk to Investment Advisor',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -15285,6 +15343,34 @@ class AppLocalizations {
       'whAvailableBalance': 'उपलब्ध बैलेंस',
       'whTransaction': 'लेनदेन',
       'whLoadFailed': 'वॉलेट लोड नहीं हो सका',
+      'invTitle': 'रियल एस्टेट में निवेश करें',
+      'invGrowTitle': 'अपनी संपत्ति बढ़ाएँ',
+      'invGrowDesc': 'स्पष्ट टाइटल समीक्षा और पारदर्शी मूल्य निर्धारण के साथ दस्तावेज़ी रियल एस्टेट में निवेश करें - आपके चुने हुए कॉलोनी के पंजीकरण विवरण साझा किए जाते हैं।',
+      'invStatEmi': 'EMI',
+      'invStatEmiLabel': 'लचीली योजनाएँ',
+      'invStatTitle': 'टाइटल',
+      'invStatTitleLabel': 'बिक्री से पहले समीक्षा',
+      'invStatTransparent': 'पारदर्शी',
+      'invStatTransparentLabel': 'मूल्य निर्धारण',
+      'invOptionsTitle': 'निवेश विकल्प',
+      'invOptPlotTitle': 'प्लॉट निवेश',
+      'invOptPlotDesc': 'विकासशील कॉलोनियों में जमीन खरीदें - मूल्य वृद्धि बाजार स्थितियों पर निर्भर करती है',
+      'invOptConstructionTitle': 'निर्माणाधीन',
+      'invOptConstructionDesc': 'निर्माणाधीन प्रोजेक्ट्स में जल्दी बुकिंग करें',
+      'invOptRentalTitle': 'किराये की आय',
+      'invOptRentalDesc': 'तैयार संपत्तियों से किराये की आय कमाएँ, ऑक्यूपेंसी पर निर्भर',
+      'invOptCommercialTitle': 'कमर्शियल',
+      'invOptCommercialDesc': 'विकासशील क्षेत्रों में कमर्शियल स्पेस में निवेश करें',
+      'invDisclaimer': 'रिटर्न की गारंटी नहीं है और यह बाजार स्थितियों, लोकेशन और होल्डिंग अवधि पर निर्भर करता है। निवेश से पहले कॉलोनी दस्तावेज़ देखें और हमारी टीम से बात करें।',
+      'invWhyTitle': 'हमारे साथ निवेश क्यों करें',
+      'invBullet1': 'बुकिंग से डीड तक संपत्ति पंजीकरण सहायता',
+      'invBullet2': 'हर लिस्टिंग पर कीमत पहले से साफ़',
+      'invBullet3': 'खरीद से पहले कानूनी डेस्क समीक्षा सहायता',
+      'invBullet4': 'लचीली भुगतान योजनाएँ और आसान फाइनेंसिंग',
+      'invBullet5': 'हमारे एसोसिएट नेटवर्क के माध्यम से रीसेल सहायता',
+      'invBullet6': 'अनुरोध पर निवेश सलाहकार सहायता',
+      'invViewPlans': 'निवेश योजनाएँ देखें',
+      'invTalkAdvisor': 'निवेश सलाहकार से बात करें',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },
