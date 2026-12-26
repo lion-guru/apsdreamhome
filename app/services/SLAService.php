@@ -32,7 +32,7 @@ class SLAService
 
     public function getRuleById($id) {
         try {
-            return $this->db->fetch("SELECT * FROM crm_sla_rules WHERE id = ?" . $this->tenantSql(), array_merge([$id], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+            return $this->db->fetch("SELECT * FROM crm_sla_rules WHERE id = ?" . $this->tenantSql(), [$id]);
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return null; }
     }
 
@@ -191,7 +191,7 @@ class SLAService
         try {
             $this->db->query(
                 "DELETE FROM crm_sla_escalations WHERE id = ?" . $this->tenantSql(),
-                array_merge([$id], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                [$id]
             );
             return ['success' => true];
         } catch (\Throwable $e) { return ['success' => false, 'error' => $e->getMessage()]; }
