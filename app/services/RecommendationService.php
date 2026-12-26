@@ -81,7 +81,7 @@ class RecommendationService
             ORDER BY pv.viewed_at DESC
             LIMIT 100
         ");
-        $stmt->execute($this->tenantId() > 1 ? [$userId, $this->tenantId()] : [$userId]);
+        $stmt->execute([$userId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 

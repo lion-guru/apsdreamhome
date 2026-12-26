@@ -456,7 +456,7 @@ class DocumentService
     public function getDocuments(array $filters = [], int $limit = 100, int $offset = 0): array
     {
         $where = ['1=1' . $this->tenantSql()];
-        $params = $this->tenantId() > 1 ? [$this->tenantId()] : [];
+        $params = [];
         if (!empty($filters['status'])) { $where[] = "verification_status = ?"; $params[] = $filters['status']; }
         if (!empty($filters['document_type'])) { $where[] = "document_type = ?"; $params[] = $filters['document_type']; }
         if (!empty($filters['category'])) { $where[] = "type = ?"; $params[] = $filters['category']; }
