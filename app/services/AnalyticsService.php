@@ -106,7 +106,6 @@ class AnalyticsService
         $cutoff = date('Y-m-d', strtotime('-' . max(1, (int)$days) . ' days'));
         $st = $this->db->prepare("SELECT metric_date, value FROM daily_metrics_summary WHERE metric_name = ? AND metric_date > ?" . $this->tenantSql() . " ORDER BY metric_date DESC");
         $st->execute([$name, $cutoff]);
-        if ($this->tenantId() > 1) $st->bindValue(':stid', $this->tenantId(), PDO::PARAM_INT);
         return $st->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -170,9 +169,8 @@ class AnalyticsService
     public function listForecasts(int $limit = 20): array
     {
         try {
-            $st = $this->db->prepare("SELECT * FROM forecast_results" . $this->tenantSql() . " ORDER BY created_at DESC LIMIT :lim");
+            $st = $this->db->prepare("SELECT * FROM forecast_results WHERE 1=1" . $this->tenantSql() . " ORDER BY created_at DESC LIMIT :lim");
             $st->bindValue(':lim', $limit, PDO::PARAM_INT);
-            if ($this->tenantId() > 1) $st->bindValue(':stid', $this->tenantId(), PDO::PARAM_INT);
             $st->execute();
             return $st->fetchAll(PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {

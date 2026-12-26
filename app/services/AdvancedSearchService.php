@@ -264,7 +264,6 @@ $query = "SELECT p.*, u.name as user_name, u.phone as user_phone,
             
             $stmt = $this->db->prepare($typeQuery);
             $typeParams = ['query' => '%' . $query . '%'];
-            if ($this->tenantId() > 1) $typeParams[':stid'] = $this->tenantId();
             $stmt->execute($typeParams);
             $suggestions = array_merge($suggestions, $stmt->fetchAll(PDO::FETCH_ASSOC));
             
@@ -278,7 +277,6 @@ $query = "SELECT p.*, u.name as user_name, u.phone as user_phone,
             try {
                 $stmt = $this->db->prepare($recentQuery);
                 $recentParams = ['query' => '%' . $query . '%'];
-                if ($this->tenantId() > 1) $recentParams[':stid'] = $this->tenantId();
                 $stmt->execute($recentParams);
                 $suggestions = array_merge($suggestions, $stmt->fetchAll(PDO::FETCH_ASSOC));
             } catch (\Throwable $e) {
