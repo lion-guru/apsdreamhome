@@ -266,7 +266,7 @@ class EMIAutoPaymentService
                 // Update local DB status
                 $this->db->prepare(
                     "UPDATE customer_mandates SET status = 'cancelled', updated_at = NOW() WHERE subscription_id = ?" . $this->tenantSql()
-                )->execute($this->tenantId() > 1 ? [$subscriptionId, $this->tenantId()] : [$subscriptionId]);
+                )->execute([$subscriptionId]);
 
                 $this->logPaymentAttempt(null, 'mandate_cancelled', [
                     'subscription_id' => $subscriptionId,
@@ -301,7 +301,7 @@ class EMIAutoPaymentService
             $stmt = $this->db->prepare(
                 "SELECT * FROM customer_mandates WHERE subscription_id = ?" . $this->tenantSql() . " LIMIT 1"
             );
-            $stmt->execute($this->tenantId() > 1 ? [$subscriptionId, $this->tenantId()] : [$subscriptionId]);
+            $stmt->execute([$subscriptionId]);
             $mandate = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (!$mandate) {
@@ -570,7 +570,7 @@ class EMIAutoPaymentService
             // Mark installment as paid
             $this->db->prepare(
                 "UPDATE booking_payment_schedules SET status = 'paid', paid_amount = amount, paid_date = CURDATE(), updated_at = NOW() WHERE id = ?" . $this->tenantSql()
-            )->execute($this->tenantId() > 1 ? [(int)$installment['id'], $this->tenantId()] : [(int)$installment['id']]);
+            )->execute([(int)$installment['id']]);
 
             $this->logPaymentAttempt((int)$installment['id'], 'processed', array_merge($base, [
                 'payment_id' => $captureResult['payment_id'],
@@ -626,7 +626,7 @@ class EMIAutoPaymentService
 
             // Fetch user details
             $stmt = $this->db->prepare("SELECT name, email, phone FROM users WHERE id = ?" . $this->tenantSql());
-            $stmt->execute($this->tenantId() > 1 ? [$userId, $this->tenantId()] : [$userId]);
+            $stmt->execute([$userId]);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!$user) {
                 return ['success' => false, 'customer_id' => null, 'error' => 'User not found'];
@@ -706,7 +706,7 @@ class EMIAutoPaymentService
             // Increment reminder count
             $this->db->prepare(
                 "UPDATE booking_payment_schedules SET reminder_count = reminder_count + 1, last_reminder_at = NOW() WHERE id = ?" . $this->tenantSql()
-            )->execute($this->tenantId() > 1 ? [$installmentId, $this->tenantId()] : [$installmentId]);
+            )->execute([$installmentId]);
         } catch (\Throwable $e) {
             error_log("EMIAutoPaymentService::sendEmiReminder: " . $e->getMessage());
         }

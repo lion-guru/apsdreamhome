@@ -958,7 +958,7 @@ class LandAcquisitionService
         $tenantWhere = $this->tenantSql();
         $sql = "UPDATE {$table} SET " . implode(',', $sets) . " WHERE {$where}{$tenantWhere}";
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute(array_merge($params, $whereParams, $this->tenantId() > 1 ? [$this->tenantId()] : []));
+        $stmt->execute(array_merge($params, $whereParams));
         return $stmt->rowCount();
     }
 
