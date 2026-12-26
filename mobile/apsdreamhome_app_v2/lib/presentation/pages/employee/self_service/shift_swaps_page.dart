@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Shift swap requests: list, request, and respond as the target employee.
 /// APIs: GET /self-service/shift-swaps, GET /self-service/shift-swaps/{id},
@@ -118,7 +119,7 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
                       foregroundColor: AppTheme.errorColor,
                       side: const BorderSide(color: AppTheme.errorColor),
                     ),
-                    child: const Text('Reject'),
+                    child: Text(AppLocalizations.current.rejectAction),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -129,7 +130,7 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
                       backgroundColor: AppTheme.successColor,
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text('Accept'),
+                    child: Text(AppLocalizations.current.acceptAction),
                   ),
                 ),
               ],
@@ -152,11 +153,11 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
     final navigator = Navigator.of(sheetCtx);
     final ok = await confirmSelfServiceAction(
       context,
-      title: action == 'accept' ? 'Accept swap?' : 'Reject swap?',
+      title: action == 'accept' ? AppLocalizations.current.acceptSwapTitle : AppLocalizations.current.rejectSwapTitle,
       message: action == 'accept'
-          ? 'Your shift will be swapped with the requester.'
-          : 'The requester will be told you declined.',
-      confirmLabel: action == 'accept' ? 'Accept' : 'Reject',
+          ? AppLocalizations.current.acceptSwapMessage
+          : AppLocalizations.current.rejectSwapMessage,
+      confirmLabel: action == 'accept' ? AppLocalizations.current.acceptAction : AppLocalizations.current.rejectAction,
     );
     if (!ok || !mounted) return;
     try {
@@ -169,7 +170,7 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
         navigator.pop();
         messenger.showSnackBar(
           SnackBar(
-            content: Text('${res['message'] ?? 'Response recorded'}'),
+            content: Text('${res['message'] ?? AppLocalizations.current.responseRecorded}'),
             backgroundColor: AppTheme.successColor,
           ),
         );
@@ -177,7 +178,7 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
       } else {
         messenger.showSnackBar(
           SnackBar(
-            content: Text('${res['message'] ?? res['error'] ?? 'Could not respond.'}'),
+            content: Text('${res['message'] ?? res['error'] ?? AppLocalizations.current.couldNotRespond('')}'),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -186,7 +187,7 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
       if (!mounted) return;
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Could not respond. $e'),
+          content: Text(AppLocalizations.current.couldNotRespond('$e')),
           backgroundColor: AppTheme.errorColor,
         ),
       );
@@ -202,7 +203,7 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
 
     await showSelfServiceSheet(
       context,
-      title: 'Request Shift Swap',
+      title: AppLocalizations.current.requestShiftSwap,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
           Future<void> pickDate() async {
@@ -233,8 +234,8 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
               if (res['success'] == true) {
                 navigator.pop();
                 messenger.showSnackBar(
-                  const SnackBar(
-                    content: Text('Shift swap requested'),
+                  SnackBar(
+                    content: Text(AppLocalizations.current.shiftSwapRequested),
                     backgroundColor: AppTheme.successColor,
                   ),
                 );
@@ -244,7 +245,7 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
-                      '${res['message'] ?? res['error'] ?? 'Could not request swap.'}',
+                      '${res['message'] ?? res['error'] ?? AppLocalizations.current.couldNotRequestSwapFallback}',
                     ),
                     backgroundColor: AppTheme.errorColor,
                   ),
@@ -255,7 +256,7 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
               setSheetState(() => submitting = false);
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Could not request swap. $e'),
+                  content: Text(AppLocalizations.current.couldNotRequestSwap('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ),
               );
@@ -271,25 +272,25 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
                   controller: targetCtrl,
                   keyboardType: TextInputType.number,
                   decoration: selfServiceFieldDecoration(
-                      'Colleague employee ID *'),
+                      AppLocalizations.current.colleagueEmployeeIdLabel),
                   validator: (v) {
                     final n = int.tryParse(v ?? '');
                     return (n == null || n <= 0)
-                        ? 'Enter a valid employee ID'
+                        ? AppLocalizations.current.enterValidEmployeeId
                         : null;
                   },
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  'Ask your colleague for their employee ID. They will get the request to accept or reject.',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.current.shiftSwapHint,
+                  style: const TextStyle(
                       fontSize: 11, color: AppTheme.textSecondaryLight),
                 ),
                 const SizedBox(height: 12),
                 InkWell(
                   onTap: pickDate,
                   child: InputDecorator(
-                    decoration: selfServiceFieldDecoration('Swap date'),
+                    decoration: selfServiceFieldDecoration(AppLocalizations.current.swapDateLabel),
                     child: Text(DateFormat('d MMM yyyy').format(swapDate)),
                   ),
                 ),
@@ -297,7 +298,7 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
                 TextFormField(
                   controller: reasonCtrl,
                   maxLines: 3,
-                  decoration: selfServiceFieldDecoration('Reason'),
+                  decoration: selfServiceFieldDecoration(AppLocalizations.current.reasonLabel),
                 ),
                 const SizedBox(height: 16),
                 SizedBox(
@@ -316,7 +317,7 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white),
                           )
-                        : const Text('Send Request'),
+                        : Text(AppLocalizations.current.sendRequestLabel),
                   ),
                 ),
               ],
@@ -348,7 +349,7 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
             child: ElevatedButton.icon(
               onPressed: _openRequestSheet,
               icon: const Icon(Icons.swap_horiz, size: 18),
-              label: const Text('Request Shift Swap'),
+              label: Text(AppLocalizations.current.requestShiftSwap),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,

@@ -153,8 +153,8 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
               if (res['success'] == true) {
                 navigator.pop();
                 messenger.showSnackBar(
-                  const SnackBar(
-                    content: Text('Advance request submitted'),
+                  SnackBar(
+                    content: Text(AppLocalizations.current.advanceRequestSubmitted),
                     backgroundColor: AppTheme.successColor,
                   ),
                 );
@@ -164,7 +164,7 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
-                      '${res['message'] ?? res['error'] ?? 'Could not submit request.'}',
+                      '${res['message'] ?? res['error'] ?? AppLocalizations.current.couldNotSubmitRequest}',
                     ),
                     backgroundColor: AppTheme.errorColor,
                   ),
@@ -175,7 +175,7 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
               setSheetState(() => submitting = false);
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Could not submit request. $e'),
+                  content: Text(AppLocalizations.current.couldNotSubmit('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ),
               );

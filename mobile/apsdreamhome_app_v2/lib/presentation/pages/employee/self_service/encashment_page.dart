@@ -93,8 +93,8 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
               if (res['success'] == true) {
                 navigator.pop();
                 messenger.showSnackBar(
-                  const SnackBar(
-                    content: Text('Encashment request submitted'),
+                  SnackBar(
+                    content: Text(AppLocalizations.current.encashmentRequestSubmitted),
                     backgroundColor: AppTheme.successColor,
                   ),
                 );
@@ -104,7 +104,7 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
-                      '${res['message'] ?? res['error'] ?? 'Could not submit request.'}',
+                      '${res['message'] ?? res['error'] ?? AppLocalizations.current.couldNotSubmitRequest}',
                     ),
                     backgroundColor: AppTheme.errorColor,
                   ),
@@ -115,7 +115,7 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
               setSheetState(() => submitting = false);
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Could not submit request. $e'),
+                  content: Text(AppLocalizations.current.couldNotSubmit('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ),
               );

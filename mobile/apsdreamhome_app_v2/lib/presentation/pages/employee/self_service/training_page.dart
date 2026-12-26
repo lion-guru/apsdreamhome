@@ -119,7 +119,7 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
               setSheetState(() => busy = false);
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Could not enroll. $e'),
+                  content: Text(AppLocalizations.current.couldNotEnroll('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ),
               );
@@ -150,7 +150,7 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
               setSheetState(() => busy = false);
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Could not mark module complete. $e'),
+                  content: Text(AppLocalizations.current.couldNotMarkModuleComplete('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ),
               );

@@ -138,6 +138,26 @@ class AppLocalizations {
   String get form16DownloadLinkLabel => _t('form16DownloadLinkLabel');
   String get form16LinkPortalNote => _t('form16LinkPortalNote');
   String form16Title(String y) => _t('form16Title').replaceFirst('{year}', y);
+
+  // Shift swaps
+  String get rejectAction => _t('rejectAction');
+  String get acceptAction => _t('acceptAction');
+  String get acceptSwapTitle => _t('acceptSwapTitle');
+  String get rejectSwapTitle => _t('rejectSwapTitle');
+  String get acceptSwapMessage => _t('acceptSwapMessage');
+  String get rejectSwapMessage => _t('rejectSwapMessage');
+  String get responseRecorded => _t('responseRecorded');
+  String couldNotRespond(String err) => _t('couldNotRespond').replaceFirst('{error}', err);
+  String get shiftSwapRequested => _t('shiftSwapRequested');
+  String couldNotRequestSwap(String err) => _t('couldNotRequestSwap').replaceFirst('{error}', err);
+  String get couldNotRequestSwapFallback => _t('couldNotRequestSwapFallback');
+  String get requestShiftSwap => _t('requestShiftSwap');
+  String get colleagueEmployeeIdLabel => _t('colleagueEmployeeIdLabel');
+  String get enterValidEmployeeId => _t('enterValidEmployeeId');
+  String get shiftSwapHint => _t('shiftSwapHint');
+  String get swapDateLabel => _t('swapDateLabel');
+  String get reasonLabel => _t('reasonLabel');
+  String get sendRequestLabel => _t('sendRequestLabel');
   String get noUnreadNotifications => _t('noUnreadNotifications');
   String get noReadNotifications => _t('noReadNotifications');
   String get readWillAppearHere => _t('readWillAppearHere');
@@ -5891,6 +5911,24 @@ class AppLocalizations {
       'form16DownloadLinkLabel': 'Your Form 16 download link:',
       'form16LinkPortalNote': 'The link opens the company web portal and may ask you to sign in there.',
       'form16Title': 'Form 16 - {year}',
+      'rejectAction': 'Reject',
+      'acceptAction': 'Accept',
+      'acceptSwapTitle': 'Accept swap?',
+      'rejectSwapTitle': 'Reject swap?',
+      'acceptSwapMessage': 'Your shift will be swapped with the requester.',
+      'rejectSwapMessage': 'The requester will be told you declined.',
+      'responseRecorded': 'Response recorded',
+      'couldNotRespond': 'Could not respond. {error}',
+      'shiftSwapRequested': 'Shift swap requested',
+      'couldNotRequestSwap': 'Could not request swap. {error}',
+      'couldNotRequestSwapFallback': 'Could not request swap.',
+      'requestShiftSwap': 'Request Shift Swap',
+      'colleagueEmployeeIdLabel': 'Colleague employee ID *',
+      'enterValidEmployeeId': 'Enter a valid employee ID',
+      'shiftSwapHint': 'Ask your colleague for their employee ID. They will get the request to accept or reject.',
+      'swapDateLabel': 'Swap date',
+      'reasonLabel': 'Reason',
+      'sendRequestLabel': 'Send Request',
       'noUnreadNotifications': 'No unread notifications',
       'noReadNotifications': 'No read notifications',
       'readWillAppearHere': 'Notifications you have read will appear here',
@@ -10876,6 +10914,24 @@ class AppLocalizations {
       'form16DownloadLinkLabel': 'आपका Form 16 डाउनलोड लिंक:',
       'form16LinkPortalNote': 'लिंक कंपनी वेब पोर्टल खोलता है और वहाँ साइन-इन मांग सकता है।',
       'form16Title': 'Form 16 - {year}',
+      'rejectAction': 'अस्वीकार करें',
+      'acceptAction': 'स्वीकार करें',
+      'acceptSwapTitle': 'स्वैप स्वीकार करें?',
+      'rejectSwapTitle': 'स्वैप अस्वीकार करें?',
+      'acceptSwapMessage': 'आपकी शिफ्ट अनुरोधकर्ता के साथ स्वैप हो जाएगी।',
+      'rejectSwapMessage': 'अनुरोधकर्ता को बताया जाएगा कि आपने मना किया।',
+      'responseRecorded': 'प्रतिक्रिया दर्ज हो गई',
+      'couldNotRespond': 'प्रतिक्रिया नहीं दे सके। {error}',
+      'shiftSwapRequested': 'शिफ्ट स्वैप का अनुरोध किया गया',
+      'couldNotRequestSwap': 'स्वैप का अनुरोध नहीं हो सका। {error}',
+      'couldNotRequestSwapFallback': 'स्वैप का अनुरोध नहीं हो सका।',
+      'requestShiftSwap': 'शिफ्ट स्वैप का अनुरोध करें',
+      'colleagueEmployeeIdLabel': 'सहकर्मी कर्मचारी ID *',
+      'enterValidEmployeeId': 'मान्य कर्मचारी ID दर्ज करें',
+      'shiftSwapHint': 'अपने सहकर्मी से उनकी कर्मचारी ID पूछें। उन्हें स्वीकार/अस्वीकार का अनुरोध मिलेगा।',
+      'swapDateLabel': 'स्वैप तारीख',
+      'reasonLabel': 'कारण',
+      'sendRequestLabel': 'अनुरोध भेजें',
       'noUnreadNotifications': 'कोई अनपढ़ी सूचना नहीं',
       'noReadNotifications': 'कोई पढ़ी हुई सूचना नहीं',
       'readWillAppearHere': 'पढ़ी हुई सूचनाएँ यहाँ दिखेंगी',

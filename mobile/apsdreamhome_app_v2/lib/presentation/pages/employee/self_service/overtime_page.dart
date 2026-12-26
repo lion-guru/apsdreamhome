@@ -150,8 +150,8 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
               if (res['success'] == true) {
                 navigator.pop();
                 messenger.showSnackBar(
-                  const SnackBar(
-                    content: Text('Overtime request submitted'),
+                  SnackBar(
+                    content: Text(AppLocalizations.current.overtimeRequestSubmitted),
                     backgroundColor: AppTheme.successColor,
                   ),
                 );
@@ -161,7 +161,7 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
-                      '${res['message'] ?? res['error'] ?? 'Could not submit request.'}',
+                      '${res['message'] ?? res['error'] ?? AppLocalizations.current.couldNotSubmitRequest}',
                     ),
                     backgroundColor: AppTheme.errorColor,
                   ),
@@ -172,7 +172,7 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
               setSheetState(() => submitting = false);
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Could not submit request. $e'),
+                  content: Text(AppLocalizations.current.couldNotSubmit('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ),
               );
