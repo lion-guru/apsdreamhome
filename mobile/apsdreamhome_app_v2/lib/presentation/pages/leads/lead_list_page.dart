@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -37,12 +38,12 @@ class _LeadListPageState extends ConsumerState<LeadListPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Leads'),
+        title: Text(AppLocalizations.of(context).leadsTitle),
         actions: [
           IconButton(
             onPressed: () => _showVoiceAssistant(),
             icon: const Icon(Icons.mic, color: Colors.blue),
-            tooltip: 'Voice-to-Lead',
+            tooltip: AppLocalizations.of(context).voiceToLeadTooltip,
           ),
           IconButton(
             onPressed: isOnline ? _addLead : null,
@@ -58,7 +59,7 @@ class _LeadListPageState extends ConsumerState<LeadListPage> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search leads...',
+                hintText: AppLocalizations.of(context).searchLeadsHint,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
@@ -130,10 +131,10 @@ class _LeadListPageState extends ConsumerState<LeadListPage> {
                 final filteredLeads = _filterLeads(leads);
 
                 if (filteredLeads.isEmpty) {
-                  return const EmptyStateWidget(
-                    title: 'No Leads Found',
-                    subtitle: 'Try adjusting your filters or search terms',
-                    action: Text('Add your first lead to get started'),
+                  return EmptyStateWidget(
+                    title: AppLocalizations.of(context).noLeadsFound,
+                    subtitle: AppLocalizations.of(context).tryAdjustingFiltersOrSearch,
+                    action: Text(AppLocalizations.of(context).addYourFirstLeadToGetStarted),
                   );
                 }
 
@@ -169,12 +170,12 @@ class _LeadListPageState extends ConsumerState<LeadListPage> {
                 ),
               ),
               error: (error, stack) => EmptyStateWidget(
-                title: 'Error Loading Leads',
+                title: AppLocalizations.of(context).errorLoadingLeads,
                 subtitle: error.toString(),
                 action: ElevatedButton(
                   onPressed: () =>
                       ref.read(leadsProvider.notifier).refreshLeads(),
-                  child: const Text('Retry'),
+                  child: Text(AppLocalizations.of(context).retry),
                 ),
               ),
             ),
@@ -237,13 +238,13 @@ class _LeadListPageState extends ConsumerState<LeadListPage> {
       await ref.read(leadsProvider.notifier).updateLeadStatus(lead, newStatus);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Lead status updated')),
+          SnackBar(content: Text(AppLocalizations.of(context).leadStatusUpdated)),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${e.toString()}')),
+          SnackBar(content: Text(AppLocalizations.of(context).errorWithValue(e.toString()))),
         );
       }
     }
@@ -274,7 +275,7 @@ class _LeadListPageState extends ConsumerState<LeadListPage> {
 
   void _processVoiceResult(String text) async {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Processing lead data...')),
+      SnackBar(content: Text(AppLocalizations.of(context).processingLeadData)),
     );
 
     try {
@@ -286,7 +287,7 @@ class _LeadListPageState extends ConsumerState<LeadListPage> {
       // Typically we'd pass the parsed data to the sheet
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: ${e.toString()}')),
+        SnackBar(content: Text(AppLocalizations.of(context).errorWithValue(e.toString()))),
       );
     }
   }
@@ -439,25 +440,25 @@ class LeadCard extends StatelessWidget {
                         onStatusUpdate!(newStatus);
                       },
                       itemBuilder: (context) => [
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'New',
-                          child: Text('Mark as New'),
+                          child: Text(AppLocalizations.of(context).markAsNew),
                         ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'Contacted',
-                          child: Text('Mark as Contacted'),
+                          child: Text(AppLocalizations.of(context).markAsContacted),
                         ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'Interested',
-                          child: Text('Mark as Interested'),
+                          child: Text(AppLocalizations.of(context).markAsInterested),
                         ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'Not Interested',
-                          child: Text('Mark as Not Interested'),
+                          child: Text(AppLocalizations.of(context).markAsNotInterested),
                         ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'Converted',
-                          child: Text('Mark as Converted'),
+                          child: Text(AppLocalizations.of(context).markAsConverted),
                         ),
                       ],
                     ),

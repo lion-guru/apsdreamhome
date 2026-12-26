@@ -222,6 +222,20 @@ class AppLocalizations {
   String get aiAgentsTitle => _t('aiAgentsTitle');
   String get customerSupportLabel => _t('customerSupportLabel');
   String get handleInquiriesComplaints => _t('handleInquiriesComplaints');
+  String get leadsTitle => _t('leadsTitle');
+  String get voiceToLeadTooltip => _t('voiceToLeadTooltip');
+  String get searchLeadsHint => _t('searchLeadsHint');
+  String get noLeadsFound => _t('noLeadsFound');
+  String get tryAdjustingFiltersOrSearch => _t('tryAdjustingFiltersOrSearch');
+  String get addYourFirstLeadToGetStarted => _t('addYourFirstLeadToGetStarted');
+  String get errorLoadingLeads => _t('errorLoadingLeads');
+  String get leadStatusUpdated => _t('leadStatusUpdated');
+  String get processingLeadData => _t('processingLeadData');
+  String get markAsNew => _t('markAsNew');
+  String get markAsContacted => _t('markAsContacted');
+  String get markAsInterested => _t('markAsInterested');
+  String get markAsNotInterested => _t('markAsNotInterested');
+  String get markAsConverted => _t('markAsConverted');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6286,6 +6300,20 @@ class AppLocalizations {
       'aiAgentsTitle': 'AI Agents',
       'customerSupportLabel': 'Customer Support',
       'handleInquiriesComplaints': 'Handle inquiries & complaints',
+      'leadsTitle': 'Leads',
+      'voiceToLeadTooltip': 'Voice-to-Lead',
+      'searchLeadsHint': 'Search leads...',
+      'noLeadsFound': 'No Leads Found',
+      'tryAdjustingFiltersOrSearch': 'Try adjusting your filters or search terms',
+      'addYourFirstLeadToGetStarted': 'Add your first lead to get started',
+      'errorLoadingLeads': 'Error Loading Leads',
+      'leadStatusUpdated': 'Lead status updated',
+      'processingLeadData': 'Processing lead data...',
+      'markAsNew': 'Mark as New',
+      'markAsContacted': 'Mark as Contacted',
+      'markAsInterested': 'Mark as Interested',
+      'markAsNotInterested': 'Mark as Not Interested',
+      'markAsConverted': 'Mark as Converted',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -11574,6 +11602,20 @@ class AppLocalizations {
       'aiAgentsTitle': 'AI एजेंट्स',
       'customerSupportLabel': 'कस्टमर सपोर्ट',
       'handleInquiriesComplaints': 'पूछताछ और शिकायतें संभालें',
+      'leadsTitle': 'लीड्स',
+      'voiceToLeadTooltip': 'वॉइस-टू-लीड',
+      'searchLeadsHint': 'लीड्स खोजें...',
+      'noLeadsFound': 'कोई लीड नहीं मिली',
+      'tryAdjustingFiltersOrSearch': 'अपने फ़िल्टर या खोज शब्द बदलकर देखें',
+      'addYourFirstLeadToGetStarted': 'शुरू करने के लिए अपनी पहली लीड जोड़ें',
+      'errorLoadingLeads': 'लीड्स लोड करने में त्रुटि',
+      'leadStatusUpdated': 'लीड स्थिति अपडेट हो गई',
+      'processingLeadData': 'लीड डेटा प्रोसेस हो रहा है...',
+      'markAsNew': 'नया मार्क करें',
+      'markAsContacted': 'संपर्क किया मार्क करें',
+      'markAsInterested': 'रुचि है मार्क करें',
+      'markAsNotInterested': 'रुचि नहीं मार्क करें',
+      'markAsConverted': 'कन्वर्टेड मार्क करें',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
