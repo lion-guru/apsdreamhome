@@ -20,7 +20,7 @@ class SLAService
 
     public function getAllRules() {
         try {
-            return $this->db->fetchAll("SELECT * FROM crm_sla_rules ORDER BY rule_type ASC, target_minutes ASC" . $this->tenantSql()) ?: [];
+            return $this->db->fetchAll("SELECT * FROM crm_sla_rules WHERE 1=1" . $this->tenantSql() . " ORDER BY rule_type ASC, target_minutes ASC") ?: [];
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return []; }
     }
 
@@ -166,7 +166,7 @@ class SLAService
 
     public function getEscalationMatrix() {
         try {
-            return $this->db->fetchAll("SELECT * FROM crm_sla_escalations WHERE is_active = 1 ORDER BY min_overdue_hours ASC" . $this->tenantSql()) ?: [];
+            return $this->db->fetchAll("SELECT * FROM crm_sla_escalations WHERE is_active = 1" . $this->tenantSql() . " ORDER BY min_overdue_hours ASC") ?: [];
         } catch (\Throwable $e) { error_log('SLAService::getEscalationMatrix: ' . $e->getMessage()); return []; }
     }
 
