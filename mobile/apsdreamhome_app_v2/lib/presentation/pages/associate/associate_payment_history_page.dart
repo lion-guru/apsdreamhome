@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 /// Thin API wrapper so widget tests can fake it.
@@ -76,7 +77,7 @@ class _AssociatePaymentHistoryPageState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Payment History'),
+        title: Text(AppLocalizations.of(context).paymentHistoryTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -90,23 +91,23 @@ class _AssociatePaymentHistoryPageState
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(AppLocalizations.current.genericErrorWithDetails('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(onPressed: _load, child: Text(AppLocalizations.of(context).retry)),
           ),
         ],
       );
     }
     if (_receipts.isEmpty) {
       return ListView(
-        children: const [
-          SizedBox(height: 100),
-          Icon(Icons.receipt_long_outlined, size: 56, color: Colors.black26),
-          SizedBox(height: 12),
+        children: [
+          const SizedBox(height: 100),
+          const Icon(Icons.receipt_long_outlined, size: 56, color: Colors.black26),
+          const SizedBox(height: 12),
           Center(
-            child: Text('Abhi koi payment receipt nahi hai.',
-                style: TextStyle(color: Colors.black54, fontSize: 12)),
+            child: Text(AppLocalizations.of(context).noPaymentReceiptsYet,
+                style: const TextStyle(color: Colors.black54, fontSize: 12)),
           ),
         ],
       );
@@ -125,7 +126,7 @@ class _AssociatePaymentHistoryPageState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Total Collected · ${_receipts.length} receipt(s)',
+              Text(AppLocalizations.of(context).totalCollectedReceipts('${_receipts.length}'),
                   style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.8), fontSize: 12)),
               const SizedBox(height: 6),

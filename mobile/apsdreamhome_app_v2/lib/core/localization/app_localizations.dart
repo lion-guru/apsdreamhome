@@ -215,6 +215,8 @@ class AppLocalizations {
   String get noDocumentSelected => _t('noDocumentSelected');
   String get galleryLabel => _t('galleryLabel');
   String get scanWithAi => _t('scanWithAi');
+  String get noPaymentReceiptsYet => _t('noPaymentReceiptsYet');
+  String totalCollectedReceipts(String count) => _t('totalCollectedReceipts').replaceFirst('{count}', count);
   String get messageTemplates => _t('messageTemplates');
   String get performanceRewards => _t('performanceRewards');
   String targetValue(String v) => _t('targetValue').replaceFirst('{value}', v);
@@ -6060,6 +6062,8 @@ class AppLocalizations {
       'noDocumentSelected': 'No document selected',
       'galleryLabel': 'Gallery',
       'scanWithAi': 'Scan with AI',
+      'noPaymentReceiptsYet': 'No payment receipts yet.',
+      'totalCollectedReceipts': 'Total Collected - {count} receipt(s)',
       'messageTemplates': 'Message Templates',
       'performanceRewards': 'Performance Rewards',
       'targetValue': 'Target: {value}',
@@ -11137,6 +11141,8 @@ class AppLocalizations {
       'noDocumentSelected': 'कोई डॉक्यूमेंट चुना नहीं गया',
       'galleryLabel': 'गैलरी',
       'scanWithAi': 'AI से स्कैन करें',
+      'noPaymentReceiptsYet': 'अभी कोई भुगतान रसीद नहीं है।',
+      'totalCollectedReceipts': 'कुल संग्रह - {count} रसीद(ें)',
       'messageTemplates': 'संदेश टेम्पलेट',
       'performanceRewards': 'परफॉर्मेंस रिवॉर्ड्स',
       'targetValue': 'लक्ष्य: {value}',
