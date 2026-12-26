@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -96,7 +97,7 @@ class _DisbursementsAdminPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('New disbursement request'),
+        title: Text(AppLocalizations.of(context).newDisbursementRequest),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -106,8 +107,8 @@ class _DisbursementsAdminPageState
                   'Approved RA bill aur photo milestone evidence chunein. Retention/TDS server work order se recompute karega.'),
               const SizedBox(height: 12),
               DropdownButtonFormField<int>(
-                decoration: const InputDecoration(
-                  labelText: 'Approved RA bill *',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).approvedRaBill,
                   border: OutlineInputBorder(),
                 ),
                 items: bills
@@ -123,8 +124,8 @@ class _DisbursementsAdminPageState
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<int>(
-                decoration: const InputDecoration(
-                  labelText: 'Milestone evidence (photo) *',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).milestoneEvidencePhoto,
                   border: OutlineInputBorder(),
                 ),
                 items: progressRows
@@ -144,14 +145,14 @@ class _DisbursementsAdminPageState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (billId == null || billId == 0 || progressId == null || progressId == 0) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Bill aur evidence progress dono zaroori hain'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).billAndEvidenceRequired),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -159,7 +160,7 @@ class _DisbursementsAdminPageState
               }
               Navigator.of(dialogContext).pop(true);
             },
-            child: const Text('Submit'),
+            child: Text(AppLocalizations.of(context).submitLabel),
           ),
         ],
       ),
@@ -195,7 +196,7 @@ class _DisbursementsAdminPageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Submit nahi hua: $e'),
+            content: Text(AppLocalizations.of(context).submitNotDoneWithError('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -282,7 +283,7 @@ class _DisbursementsAdminPageState
               Text(r['payee_name']?.toString() ?? '',
                   style: const TextStyle(fontSize: 12, color: Colors.black54)),
               const SizedBox(height: 4),
-              const Text('Tap karke detail aur actions dekhein',
+              Text(AppLocalizations.of(context).detailAndActionsHint,
                   style: TextStyle(fontSize: 11, color: Color(0xFF0B194C))),
             ],
           ),
@@ -389,7 +390,7 @@ class _DisbursementsAdminPageState
                               )
                             : const Icon(Icons.send,
                                 color: Colors.white, size: 18),
-                        label: const Text('New Submission',
+                        label: Text(AppLocalizations.of(context).newSubmissionLabel,
                             style: TextStyle(color: Colors.white)),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF0B194C),
@@ -443,7 +444,7 @@ class _DisbursementsAdminPageState
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(disbursementsProvider),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
@@ -556,7 +557,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Verify request'),
+        title: Text(AppLocalizations.of(context).verifyRequestTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -569,8 +570,8 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
                 controller: latController,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true, signed: true),
-                decoration: const InputDecoration(
-                  labelText: 'GPS Latitude',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).gpsLatitude,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -579,8 +580,8 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
                 controller: lngController,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true, signed: true),
-                decoration: const InputDecoration(
-                  labelText: 'GPS Longitude',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).gpsLongitude,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -589,8 +590,8 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
                 controller: accController,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Accuracy (m)',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).accuracyMeters,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -598,8 +599,8 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
               TextField(
                 controller: noteController,
                 maxLength: 500,
-                decoration: const InputDecoration(
-                  labelText: 'Geo note',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).geoNote,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -609,11 +610,11 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Verify'),
+            child: Text(AppLocalizations.of(context).verifyLabel),
           ),
         ],
       ),
@@ -644,7 +645,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Approval record karein?'),
+        title: Text(AppLocalizations.of(context).recordApprovalQuestion),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -655,8 +656,8 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
             TextField(
               controller: noteController,
               maxLength: 1000,
-              decoration: const InputDecoration(
-                labelText: 'Approval note (optional)',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).approvalNoteOptional,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -665,11 +666,11 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Approve'),
+            child: Text(AppLocalizations.of(context).approveLabel),
           ),
         ],
       ),
@@ -704,9 +705,9 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
             TextField(
               controller: noteController,
               maxLength: 1000,
-              decoration: const InputDecoration(
-                labelText: 'Reason *',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: '${AppLocalizations.of(context).reasonLabel} *',
+                border: const OutlineInputBorder(),
               ),
             ),
           ],
@@ -714,14 +715,14 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (noteController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Reason zaroori hai'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).reasonRequired),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -753,7 +754,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Record bank release'),
+        title: Text(AppLocalizations.of(context).recordBankRelease),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -764,8 +765,8 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
             TextField(
               controller: utrController,
               maxLength: 100,
-              decoration: const InputDecoration(
-                labelText: 'Bank UTR / reference *',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).bankUtrReference,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -774,14 +775,14 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (utrController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Bank UTR/reference zaroori hai'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).bankUtrReferenceRequired),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -789,7 +790,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
               }
               Navigator.of(dialogContext).pop(true);
             },
-            child: const Text('Record Release'),
+            child: Text(AppLocalizations.of(context).recordRelease),
           ),
         ],
       ),
@@ -880,7 +881,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
               if (actorLine('Final', r['final_by'], r['final_at']) != null)
                 actorLine('Final', r['final_by'], r['final_at'])!,
               const SizedBox(height: 16),
-              const Text('Actions',
+              Text(AppLocalizations.of(context).actionsLabel,
                   style:
                       TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
@@ -897,7 +898,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
                                 strokeWidth: 2, color: Colors.white),
                           )
                         : const Icon(Icons.camera_alt_outlined, size: 18),
-                    label: const Text('Verify'),
+                    label: Text(AppLocalizations.of(context).verifyLabel),
                   ),
                 ),
               if (status == 'pending_checker1' ||
@@ -914,7 +915,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
                                 strokeWidth: 2, color: Colors.white),
                           )
                         : const Icon(Icons.check, size: 18),
-                    label: const Text('Approve'),
+                    label: Text(AppLocalizations.of(context).approveLabel),
                     style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF15803D)),
                   ),
@@ -927,7 +928,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
                       child: OutlinedButton(
                         onPressed:
                             _busy ? null : () => _decideDialog('return'),
-                        child: const Text('Return'),
+                        child: Text(AppLocalizations.of(context).returnLabel),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -938,7 +939,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(color: Colors.red),
                         ),
-                        child: const Text('Reject',
+                        child: Text(AppLocalizations.of(context).rejectLabel,
                             style: TextStyle(color: Colors.red)),
                       ),
                     ),
@@ -959,19 +960,19 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
                                 strokeWidth: 2, color: Colors.white),
                           )
                         : const Icon(Icons.payments_outlined, size: 18),
-                    label: const Text('Record Release (UTR)'),
+                    label: Text(AppLocalizations.of(context).recordRelease),
                     style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF111827)),
                   ),
                 ),
               ],
               const SizedBox(height: 20),
-              const Text('Transitions',
+              Text(AppLocalizations.of(context).transitionsLabel,
                   style:
                       TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
               if (widget.transitions.isEmpty)
-                const Text('No transitions yet',
+                Text(AppLocalizations.of(context).noTransitionsYet,
                     style: TextStyle(color: Colors.black54))
               else
                 for (final t in widget.transitions)

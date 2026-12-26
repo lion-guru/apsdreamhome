@@ -355,6 +355,33 @@ class AppLocalizations {
   String get createOffer => _t('createOffer');
   String get offerLetterLabel => _t('offerLetterLabel');
   String get updateStatus => _t('updateStatus');
+  String get newDisbursementRequest => _t('newDisbursementRequest');
+  String get approvedRaBill => _t('approvedRaBill');
+  String get milestoneEvidencePhoto => _t('milestoneEvidencePhoto');
+  String get billAndEvidenceRequired => _t('billAndEvidenceRequired');
+  String get submitLabel => _t('submitLabel');
+  String submitNotDoneWithError(String error) => _t('submitNotDoneWithError').replaceFirst('{error}', error);
+  String get detailAndActionsHint => _t('detailAndActionsHint');
+  String get newSubmissionLabel => _t('newSubmissionLabel');
+  String get verifyRequestTitle => _t('verifyRequestTitle');
+  String get gpsLatitude => _t('gpsLatitude');
+  String get gpsLongitude => _t('gpsLongitude');
+  String get accuracyMeters => _t('accuracyMeters');
+  String get geoNote => _t('geoNote');
+  String get verifyLabel => _t('verifyLabel');
+  String get recordApprovalQuestion => _t('recordApprovalQuestion');
+  String get approvalNoteOptional => _t('approvalNoteOptional');
+  String get approveLabel => _t('approveLabel');
+  String get reasonRequired => _t('reasonRequired');
+  String get recordBankRelease => _t('recordBankRelease');
+  String get bankUtrReference => _t('bankUtrReference');
+  String get bankUtrReferenceRequired => _t('bankUtrReferenceRequired');
+  String get recordRelease => _t('recordRelease');
+  String get actionsLabel => _t('actionsLabel');
+  String get returnLabel => _t('returnLabel');
+  String get rejectLabel => _t('rejectLabel');
+  String get transitionsLabel => _t('transitionsLabel');
+  String get noTransitionsYet => _t('noTransitionsYet');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6552,6 +6579,33 @@ class AppLocalizations {
       'createOffer': 'Create Offer',
       'offerLetterLabel': 'Offer Letter',
       'updateStatus': 'Update Status',
+      'newDisbursementRequest': 'New disbursement request',
+      'approvedRaBill': 'Approved RA bill *',
+      'milestoneEvidencePhoto': 'Milestone evidence (photo) *',
+      'billAndEvidenceRequired': 'Bill and evidence progress are both required',
+      'submitLabel': 'Submit',
+      'submitNotDoneWithError': 'Could not submit: {error}',
+      'detailAndActionsHint': 'Tap to view details and actions',
+      'newSubmissionLabel': 'New Submission',
+      'verifyRequestTitle': 'Verify request',
+      'gpsLatitude': 'GPS Latitude',
+      'gpsLongitude': 'GPS Longitude',
+      'accuracyMeters': 'Accuracy (m)',
+      'geoNote': 'Geo note',
+      'verifyLabel': 'Verify',
+      'recordApprovalQuestion': 'Record approval?',
+      'approvalNoteOptional': 'Approval note (optional)',
+      'approveLabel': 'Approve',
+      'reasonRequired': 'Reason is required',
+      'recordBankRelease': 'Record bank release',
+      'bankUtrReference': 'Bank UTR / reference *',
+      'bankUtrReferenceRequired': 'Bank UTR/reference is required',
+      'recordRelease': 'Record Release',
+      'actionsLabel': 'Actions',
+      'returnLabel': 'Return',
+      'rejectLabel': 'Reject',
+      'transitionsLabel': 'Transitions',
+      'noTransitionsYet': 'No transitions yet',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -11973,6 +12027,33 @@ class AppLocalizations {
       'createOffer': 'ऑफर बनाएं',
       'offerLetterLabel': 'ऑफर लेटर',
       'updateStatus': 'स्टेटस अपडेट करें',
+      'newDisbursementRequest': 'नया डिस्बर्समेंट अनुरोध',
+      'approvedRaBill': 'स्वीकृत RA बिल *',
+      'milestoneEvidencePhoto': 'माइलस्टोन प्रमाण (फोटो) *',
+      'billAndEvidenceRequired': 'बिल और प्रमाण प्रगति दोनों आवश्यक हैं',
+      'submitLabel': 'सबमिट करें',
+      'submitNotDoneWithError': 'सबमिट नहीं हो सका: {error}',
+      'detailAndActionsHint': 'विवरण और कार्रवाई देखने के लिए टैप करें',
+      'newSubmissionLabel': 'नया सबमिशन',
+      'verifyRequestTitle': 'अनुरोध सत्यापित करें',
+      'gpsLatitude': 'GPS अक्षांश',
+      'gpsLongitude': 'GPS देशांतर',
+      'accuracyMeters': 'सटीकता (मीटर)',
+      'geoNote': 'जियो नोट',
+      'verifyLabel': 'सत्यापित करें',
+      'recordApprovalQuestion': 'स्वीकृति रिकॉर्ड करें?',
+      'approvalNoteOptional': 'स्वीकृति नोट (वैकल्पिक)',
+      'approveLabel': 'स्वीकृत करें',
+      'reasonRequired': 'कारण आवश्यक है',
+      'recordBankRelease': 'बैंक रिलीज रिकॉर्ड करें',
+      'bankUtrReference': 'बैंक UTR / संदर्भ *',
+      'bankUtrReferenceRequired': 'बैंक UTR/संदर्भ आवश्यक है',
+      'recordRelease': 'रिलीज रिकॉर्ड करें',
+      'actionsLabel': 'कार्रवाइयाँ',
+      'returnLabel': 'वापस भेजें',
+      'rejectLabel': 'अस्वीकार करें',
+      'transitionsLabel': 'ट्रांज़िशन',
+      'noTransitionsYet': 'अभी तक कोई ट्रांज़िशन नहीं',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
