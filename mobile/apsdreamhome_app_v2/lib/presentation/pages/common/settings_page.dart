@@ -1024,7 +1024,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               const Divider(height: 1, indent: 56),
               ListTile(
                 leading: const Icon(Icons.business, color: AppTheme.primaryColor),
-                title: const Text('APS Dream Home'),
+                title: Text(l10n.appBrandName),
                 subtitle: Text(l10n.settingsCompanyTagline),
               ),
               const Divider(height: 1, indent: 56),

@@ -5490,6 +5490,11 @@ class AppLocalizations {
   String get pdNoConsentHistory => _t('pdNoConsentHistory');
   String get pdOpenPrivacyPolicy => _t('pdOpenPrivacyPolicy');
 
+  // Common - small UI fixes
+  String get appBrandName => _t('appBrandName');
+  String get profileRegistryPayouts => _t('profileRegistryPayouts');
+  String get profileSecuritySection => _t('profileSecuritySection');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -10577,6 +10582,9 @@ class AppLocalizations {
       'pdConsentRecords': '{n} record(s)',
       'pdNoConsentHistory': 'No consent history yet',
       'pdOpenPrivacyPolicy': 'Open Privacy Policy',
+      'appBrandName': 'APS Dream Home',
+      'profileRegistryPayouts': 'Registry & Payouts',
+      'profileSecuritySection': 'Security',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -15491,6 +15499,9 @@ class AppLocalizations {
       'pdConsentRecords': '{n} रिकॉर्ड',
       'pdNoConsentHistory': 'अभी कोई सहमति इतिहास नहीं',
       'pdOpenPrivacyPolicy': 'गोपनीयता नीति खोलें',
+      'appBrandName': 'APS Dream Home',
+      'profileRegistryPayouts': 'रजिस्ट्री और भुगतान',
+      'profileSecuritySection': 'सुरक्षा',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },

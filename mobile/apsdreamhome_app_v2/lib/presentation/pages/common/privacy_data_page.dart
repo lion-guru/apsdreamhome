@@ -305,10 +305,10 @@ class _PrivacyDataPageState extends State<PrivacyDataPage> {
                       Card(
                         child: ExpansionTile(
                           leading: const Icon(Icons.history),
-                          title: const Text('Consent history'),
-                          subtitle: Text('${_history.length} record(s)'),
+                          title: Text(l10n.pdConsentHistory),
+                          subtitle: Text(l10n.pdConsentRecords(_history.length)),
                           children: _history.isEmpty
-                              ? const [ListTile(title: Text('No consent history yet'))]
+                              ? [ListTile(title: Text(l10n.pdNoConsentHistory))]
                               : _history.map((h) => ListTile(
                                     dense: true,
                                     title: Text('${h['consent_type'] ?? '-'} • ${h['status'] ?? '-'}'),

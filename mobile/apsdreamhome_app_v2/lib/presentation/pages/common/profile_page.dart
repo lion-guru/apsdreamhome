@@ -2064,6 +2064,7 @@ class _RegistryPayoutSection extends StatelessWidget {
   const _RegistryPayoutSection({required this.context, required this.user});
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // Admin-only operation tiles: /admin/* renders a blank dead-end for
     // non-admin staff roles, so gate on isAdmin (not mere staff account).
     final staff = user?.isAdmin ?? false;
@@ -2076,7 +2077,7 @@ class _RegistryPayoutSection extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Row(children: [Icon(Icons.verified_outlined, size: 20, color: Color(0xFF0d9488)), SizedBox(width: 8), Text('Registry & Payouts', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimaryLight))]),
+          Row(children: [const Icon(Icons.verified_outlined, size: 20, color: Color(0xFF0d9488)), const SizedBox(width: 8), Text(l10n.profileRegistryPayouts, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimaryLight))]),
           const Divider(height: 20),
           _ActionTile(icon: Icons.assignment_turned_in_outlined, label: 'My Bookings & Registry', subtitle: 'Track allotment → possession (7 stages)', color: const Color(0xFF0d9488), onTap: () => GoRouter.of(context).push('/my-bookings')),
           _ActionTile(icon: Icons.receipt_long_rounded, label: 'Demand Letters', subtitle: 'EMIs due, overdue + pay link & PDF (new)', color: const Color(0xFFe11d48), onTap: () => GoRouter.of(context).push('/demand-letters')),
@@ -2091,7 +2092,7 @@ class _RegistryPayoutSection extends StatelessWidget {
             _ActionTile(icon: Icons.location_on_outlined, label: 'Site Visits', subtitle: 'Executive dispatch & colony pin', color: AppTheme.successColor, onTap: () => GoRouter.of(context).push(_usesAssociatePortalRoutes(u) ? '/associate/site-visits' : '/agent/site-visits'), showDivider: false)
           else
             const SizedBox.shrink(),
-          const Row(children: [Icon(Icons.shield_outlined, size: 20, color: Color(0xFF7c3aed)), SizedBox(width: 8), Text('Security', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimaryLight))]),
+          Row(children: [const Icon(Icons.shield_outlined, size: 20, color: Color(0xFF7c3aed)), const SizedBox(width: 8), Text(l10n.profileSecuritySection, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimaryLight))]),
           const Divider(height: 20),
           _ActionTile(icon: Icons.lock_outline, label: 'Two-Factor Authentication', subtitle: 'Authenticator app se extra security', color: const Color(0xFF7c3aed), onTap: () => GoRouter.of(context).push('/two-factor')),
           _ActionTile(icon: Icons.privacy_tip_outlined, label: 'Privacy & Data', subtitle: 'Consent, export aur account deletion request', color: const Color(0xFF0f766e), onTap: () => GoRouter.of(context).push('/privacy/data'), showDivider: u?.isCustomer == true),
