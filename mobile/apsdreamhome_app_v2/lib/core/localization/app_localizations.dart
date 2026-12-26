@@ -382,6 +382,22 @@ class AppLocalizations {
   String get rejectLabel => _t('rejectLabel');
   String get transitionsLabel => _t('transitionsLabel');
   String get noTransitionsYet => _t('noTransitionsYet');
+  String get noDocumentsInLocker => _t('noDocumentsInLocker');
+  String get digitalRegistryLocker => _t('digitalRegistryLocker');
+  String get captureDocumentUsingCamera => _t('captureDocumentUsingCamera');
+  String get chooseFromGallery => _t('chooseFromGallery');
+  String get selectExistingDocumentImage => _t('selectExistingDocumentImage');
+  String get documentTypeInfo => _t('documentTypeInfo');
+  String get uploadingDocument => _t('uploadingDocument');
+  String get documentUploadedSuccessfully => _t('documentUploadedSuccessfully');
+  String uploadFailedWithError(String error) => _t('uploadFailedWithError').replaceFirst('{error}', error);
+  String get documentTypeLabel => _t('documentTypeLabel');
+  String get paymentReceiptLabel => _t('paymentReceiptLabel');
+  String get idProofLabel => _t('idProofLabel');
+  String get otherLabel => _t('otherLabel');
+  String get uploadRegistryOrReceiptsHint => _t('uploadRegistryOrReceiptsHint');
+  String get closeLabel => _t('closeLabel');
+  String couldNotOpenFile(String url) => _t('couldNotOpenFile').replaceFirst('{url}', url);
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6606,6 +6622,22 @@ class AppLocalizations {
       'rejectLabel': 'Reject',
       'transitionsLabel': 'Transitions',
       'noTransitionsYet': 'No transitions yet',
+      'noDocumentsInLocker': 'No documents in locker',
+      'digitalRegistryLocker': 'Digital Registry Locker',
+      'captureDocumentUsingCamera': 'Capture document using camera',
+      'chooseFromGallery': 'Choose from Gallery',
+      'selectExistingDocumentImage': 'Select existing document image',
+      'documentTypeInfo': 'Document Type Info',
+      'uploadingDocument': 'Uploading document...',
+      'documentUploadedSuccessfully': 'Document uploaded successfully!',
+      'uploadFailedWithError': 'Upload failed: {error}',
+      'documentTypeLabel': 'Document Type',
+      'paymentReceiptLabel': 'Payment Receipt',
+      'idProofLabel': 'ID Proof',
+      'otherLabel': 'Other',
+      'uploadRegistryOrReceiptsHint': 'Upload your registry or receipts to keep them safe.',
+      'closeLabel': 'Close',
+      'couldNotOpenFile': 'Could not open: {url}',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12054,6 +12086,22 @@ class AppLocalizations {
       'rejectLabel': 'अस्वीकार करें',
       'transitionsLabel': 'ट्रांज़िशन',
       'noTransitionsYet': 'अभी तक कोई ट्रांज़िशन नहीं',
+      'noDocumentsInLocker': 'लॉकर में कोई दस्तावेज़ नहीं',
+      'digitalRegistryLocker': 'डिजिटल रजिस्ट्री लॉकर',
+      'captureDocumentUsingCamera': 'कैमरा से दस्तावेज़ कैप्चर करें',
+      'chooseFromGallery': 'गैलरी से चुनें',
+      'selectExistingDocumentImage': 'मौजूदा दस्तावेज़ छवि चुनें',
+      'documentTypeInfo': 'दस्तावेज़ प्रकार जानकारी',
+      'uploadingDocument': 'दस्तावेज़ अपलोड हो रहा है...',
+      'documentUploadedSuccessfully': 'दस्तावेज़ सफलतापूर्वक अपलोड हो गया!',
+      'uploadFailedWithError': 'अपलोड विफल: {error}',
+      'documentTypeLabel': 'दस्तावेज़ प्रकार',
+      'paymentReceiptLabel': 'भुगतान रसीद',
+      'idProofLabel': 'पहचान प्रमाण',
+      'otherLabel': 'अन्य',
+      'uploadRegistryOrReceiptsHint': 'अपनी रजिस्ट्री या रसीदें सुरक्षित रखने के लिए अपलोड करें।',
+      'closeLabel': 'बंद करें',
+      'couldNotOpenFile': 'खोल नहीं सका: {url}',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',

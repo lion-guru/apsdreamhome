@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -17,7 +18,7 @@ class DocumentLockerPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Digital Registry Locker'),
+        title: Text(AppLocalizations.of(context).digitalRegistryLocker),
         backgroundColor: AppConstants.primaryColor,
         actions: [
           IconButton(
@@ -28,7 +29,7 @@ class DocumentLockerPage extends ConsumerWidget {
       ),
       body: documentsAsync.when(
         data: (documents) => documents.isEmpty
-            ? _buildEmptyState()
+            ? _buildEmptyState(context)
             : ListView.builder(
                 padding: const EdgeInsets.all(16),
                 itemCount: documents.length,
@@ -81,8 +82,8 @@ class DocumentLockerPage extends ConsumerWidget {
               const SizedBox(height: 20),
               ListTile(
                 leading: const CircleAvatar(child: Icon(Icons.camera_alt)),
-                title: const Text('Take Photo'),
-                subtitle: const Text('Capture document using camera'),
+                title: Text(AppLocalizations.of(context).takePhoto),
+                subtitle: Text(AppLocalizations.of(context).captureDocumentUsingCamera),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickAndUpload(context, ref, ImageSource.camera);
@@ -90,8 +91,8 @@ class DocumentLockerPage extends ConsumerWidget {
               ),
               ListTile(
                 leading: const CircleAvatar(child: Icon(Icons.photo_library)),
-                title: const Text('Choose from Gallery'),
-                subtitle: const Text('Select existing document image'),
+                title: Text(AppLocalizations.of(context).chooseFromGallery),
+                subtitle: Text(AppLocalizations.of(context).selectExistingDocumentImage),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickAndUpload(context, ref, ImageSource.gallery);
@@ -102,7 +103,7 @@ class DocumentLockerPage extends ConsumerWidget {
                   backgroundColor: Colors.grey[200],
                   child: const Icon(Icons.description, color: Colors.grey),
                 ),
-                title: const Text('Document Type Info'),
+                title: Text(AppLocalizations.of(context).documentTypeInfo),
                 subtitle: const Text(
                   'Supports: registry, payment_receipt, id_proof',
                 ),
@@ -127,7 +128,7 @@ class DocumentLockerPage extends ConsumerWidget {
 
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Uploading document...')));
+    ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).uploadingDocument)));
 
     try {
       final type = await _selectDocumentType(context);
@@ -137,8 +138,8 @@ class DocumentLockerPage extends ConsumerWidget {
       await api.uploadDocument(picked.path, type);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Document uploaded successfully!'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).documentUploadedSuccessfully),
             backgroundColor: Colors.green,
           ),
         );
@@ -148,7 +149,7 @@ class DocumentLockerPage extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Upload failed: $e'),
+            content: Text(AppLocalizations.of(context).uploadFailedWithError('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -160,27 +161,27 @@ class DocumentLockerPage extends ConsumerWidget {
     return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Document Type'),
+        title: Text(AppLocalizations.of(context).documentTypeLabel),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: const Text('Registry'),
+              title: Text(AppLocalizations.of(context).registryLabel),
               leading: const Icon(Icons.assignment),
               onTap: () => Navigator.pop(ctx, 'registry'),
             ),
             ListTile(
-              title: const Text('Payment Receipt'),
+              title: Text(AppLocalizations.of(context).paymentReceiptLabel),
               leading: const Icon(Icons.receipt_long),
               onTap: () => Navigator.pop(ctx, 'payment_receipt'),
             ),
             ListTile(
-              title: const Text('ID Proof'),
+              title: Text(AppLocalizations.of(context).idProofLabel),
               leading: const Icon(Icons.badge),
               onTap: () => Navigator.pop(ctx, 'id_proof'),
             ),
             ListTile(
-              title: const Text('Other'),
+              title: Text(AppLocalizations.of(context).otherLabel),
               leading: const Icon(Icons.description),
               onTap: () => Navigator.pop(ctx, 'other'),
             ),
@@ -190,7 +191,7 @@ class DocumentLockerPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -198,11 +199,11 @@ class DocumentLockerPage extends ConsumerWidget {
           Icon(Icons.folder_open, size: 80, color: Colors.grey[400]),
           const SizedBox(height: 16),
           Text(
-            'No documents in locker',
+            AppLocalizations.of(context).noDocumentsInLocker,
             style: TextStyle(fontSize: 18, color: Colors.grey[600]),
           ),
           const SizedBox(height: 8),
-          const Text('Upload your registry or receipts to keep them safe.'),
+          Text(AppLocalizations.of(context).uploadRegistryOrReceiptsHint),
         ],
       ),
     );
@@ -354,12 +355,12 @@ class DocumentLockerPage extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.of(context).closeLabel),
           ),
           if (doc.fileUrl.isNotEmpty)
             ElevatedButton.icon(
               icon: const Icon(Icons.open_in_browser, size: 18),
-              label: const Text('Open'),
+              label: Text(AppLocalizations.of(context).openLabel),
               onPressed: () async {
                 Navigator.pop(ctx);
                 final uri = Uri.tryParse(doc.fileUrl);
@@ -368,7 +369,7 @@ class DocumentLockerPage extends ConsumerWidget {
                 } else {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Could not open: ${doc.fileUrl}')),
+                      SnackBar(content: Text(AppLocalizations.of(context).couldNotOpenFile(doc.fileUrl))),
                     );
                   }
                 }
