@@ -57,9 +57,9 @@ class LiveChatService
     public function getSession($sessionId)
     {
         try {
-            $sql = "SELECT s.*, u.name as user_name, u.email as user_email FROM chat_sessions s LEFT JOIN users u ON s.user_id = u.id WHERE s.id = ?" . $this->tenantSql();
+            $sql = "SELECT s.*, u.name as user_name, u.email as user_email FROM chat_sessions s LEFT JOIN users u ON s.user_id = u.id WHERE s.id = ?" . $this->tenantSqlForAlias('s');
             $stmt = $this->pdo->prepare($sql);
-            $stmt->execute(array_merge([$sessionId], $this->_tParams()));
+            $stmt->execute([$sessionId]);
             return $stmt->fetch(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return null; }
     }
@@ -67,9 +67,9 @@ class LiveChatService
     public function getSessionByToken($token)
     {
         try {
-            $sql = "SELECT s.*, u.name as user_name, u.email as user_email FROM chat_sessions s LEFT JOIN users u ON s.user_id = u.id WHERE s.session_token = ?" . $this->tenantSql();
+            $sql = "SELECT s.*, u.name as user_name, u.email as user_email FROM chat_sessions s LEFT JOIN users u ON s.user_id = u.id WHERE s.session_token = ?" . $this->tenantSqlForAlias('s');
             $stmt = $this->pdo->prepare($sql);
-            $stmt->execute(array_merge([$token], $this->_tParams()));
+            $stmt->execute([$token]);
             return $stmt->fetch(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return null; }
     }
@@ -77,8 +77,8 @@ class LiveChatService
     public function getSessions($status = null, $limit = 50, $offset = 0, $agentId = null)
     {
         try {
-            $sql = "SELECT s.*, u.name as user_name FROM chat_sessions s LEFT JOIN users u ON s.user_id = u.id WHERE 1=1" . $this->tenantSql();
-            $params = $this->_tParams();
+            $sql = "SELECT s.*, u.name as user_name FROM chat_sessions s LEFT JOIN users u ON s.user_id = u.id WHERE 1=1" . $this->tenantSqlForAlias('s');
+            $params = [];
             if ($status) {
                 $sql .= " AND s.status = ?";
                 $params[] = $status;
@@ -121,11 +121,11 @@ class LiveChatService
             $unreadVisitor = $senderType === 'agent' ? 1 : 0;
             $unreadAdmin = $senderType === 'visitor' ? 1 : 0;
             $this->pdo->prepare("UPDATE chat_sessions SET message_count = message_count + 1, unread_visitor_count = unread_visitor_count + ?, unread_admin_count = unread_admin_count + ?, last_message_at = NOW(), last_message_by = ? WHERE id = ?" . $this->tenantSql())
-                ->execute(array_merge([$unreadVisitor, $unreadAdmin, $senderType, $sessionId], $this->_tParams()));
+                ->execute([$unreadVisitor, $unreadAdmin, $senderType, $sessionId]);
 
             if ($senderType === 'agent' && $unreadVisitor >= 0) {
                 $this->pdo->prepare("UPDATE chat_sessions SET first_response_at = COALESCE(first_response_at, NOW()) WHERE id = ?" . $this->tenantSql())
-                    ->execute(array_merge([$sessionId], $this->_tParams()));
+                    ->execute([$sessionId]);
             }
 
             // WebSocket broadcast - real-time delivery to subscribers of chat_{sessionId}
@@ -160,8 +160,8 @@ class LiveChatService
     public function getMessages($sessionId, $limit = 100, $offset = 0, $includeInternal = false)
     {
         try {
-            $sql = "SELECT * FROM chat_messages WHERE session_id = ?" . $this->tenantSql() . " AND deleted_at IS NULL";
-            $params = array_merge([$sessionId], $this->_tParams());
+            $sql = "SELECT * FROM chat_messages WHERE session_id = ?" . $this->tenantSql();
+            $params = [$sessionId];
             if (!$includeInternal) {
                 $sql .= " AND is_internal_note = 0";
             }
@@ -177,12 +177,12 @@ class LiveChatService
         try {
             if ($readerType === 'visitor') {
                 $sql = "UPDATE chat_messages SET read_by_visitor = 1 WHERE session_id = ?" . $this->tenantSql();
-                $this->pdo->prepare($sql)->execute(array_merge([$sessionId], $this->_tParams()));
-                $this->pdo->prepare("UPDATE chat_sessions SET unread_visitor_count = 0 WHERE id = ?" . $this->tenantSql())->execute(array_merge([$sessionId], $this->_tParams()));
+                $this->pdo->prepare($sql)->execute([$sessionId]);
+                $this->pdo->prepare("UPDATE chat_sessions SET unread_visitor_count = 0 WHERE id = ?" . $this->tenantSql())->execute([$sessionId]);
             } else {
                 $sql = "UPDATE chat_messages SET read_by_agent = 1 WHERE session_id = ?" . $this->tenantSql();
-                $this->pdo->prepare($sql)->execute(array_merge([$sessionId], $this->_tParams()));
-                $this->pdo->prepare("UPDATE chat_sessions SET unread_admin_count = 0 WHERE id = ?" . $this->tenantSql())->execute(array_merge([$sessionId], $this->_tParams()));
+                $this->pdo->prepare($sql)->execute([$sessionId]);
+                $this->pdo->prepare("UPDATE chat_sessions SET unread_admin_count = 0 WHERE id = ?" . $this->tenantSql())->execute([$sessionId]);
             }
             return true;
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return false; }
@@ -192,7 +192,7 @@ class LiveChatService
     {
         try {
             $sql = "UPDATE chat_sessions SET assigned_agent_id = ?, agent_name = ?, status = 'assigned', updated_at = NOW() WHERE id = ?" . $this->tenantSql();
-            $this->pdo->prepare($sql)->execute(array_merge([$agentId, $agentName, $sessionId], $this->_tParams()));
+            $this->pdo->prepare($sql)->execute([$agentId, $agentName, $sessionId]);
             $this->sendMessage($sessionId, 'system', null, 'System', "Agent $agentName joined the chat", 'system', null, false);
             return true;
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return false; }
@@ -202,7 +202,7 @@ class LiveChatService
     {
         try {
             $sql = "UPDATE chat_sessions SET status = 'closed', closed_at = NOW(), closed_by = ?, close_reason = ?, rating = ?, feedback_text = ? WHERE id = ?" . $this->tenantSql();
-            $this->pdo->prepare($sql)->execute(array_merge([$closedBy, $reason, $rating, $feedback, $sessionId], $this->_tParams()));
+            $this->pdo->prepare($sql)->execute([$closedBy, $reason, $rating, $feedback, $sessionId]);
             $this->sendMessage($sessionId, 'system', null, 'System', 'Chat session closed', 'system', null, false);
             return true;
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return false; }
@@ -212,7 +212,7 @@ class LiveChatService
     {
         try {
             $sql = "SELECT * FROM chat_quick_replies WHERE is_active = 1" . $this->tenantSql();
-            $params = $this->_tParams();
+            $params = [];
             if ($category) {
                 $sql .= " AND category = ?";
                 $params[] = $category;
@@ -292,7 +292,7 @@ public function getStats()
             $col = $type === 'admin' ? 'unread_admin_count' : 'unread_visitor_count';
             $sql = "SELECT COALESCE(SUM($col), 0) FROM chat_sessions WHERE status NOT IN ('closed')" . $this->tenantSql();
             $stmt = $this->pdo->prepare($sql);
-            $stmt->execute($this->_tParams());
+            $stmt->execute();
             return (int)$stmt->fetchColumn();
         } catch (\Throwable $e) { return 0; }
     }
@@ -300,9 +300,9 @@ public function getStats()
     public function getRecentMessages($limit = 10)
     {
         try {
-            $sql = "SELECT m.*, s.visitor_name, s.visitor_email, s.status as session_status FROM chat_messages m JOIN chat_sessions s ON m.session_id = s.id WHERE m.is_internal_note = 0" . $this->tenantSql() . " ORDER BY m.created_at DESC LIMIT " . (int)$limit;
+            $sql = "SELECT m.*, s.visitor_name, s.visitor_email, s.status as session_status FROM chat_messages m JOIN chat_sessions s ON m.session_id = s.id WHERE m.is_internal_note = 0" . $this->tenantSqlForAlias('m') . " ORDER BY m.created_at DESC LIMIT " . (int)$limit;
             $stmt = $this->pdo->prepare($sql);
-            $stmt->execute($this->_tParams());
+            $stmt->execute();
             return $stmt->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return []; }
     }
