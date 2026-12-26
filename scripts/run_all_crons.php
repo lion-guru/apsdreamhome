@@ -244,6 +244,7 @@ if ($statusOnly || $dryRun) {
         echo "   64. Site Visit SLA Escalation (unassigned >30 min -> admin bell; dry-run unless --live)" . PHP_EOL;
         echo "   65. Inquiry SLA Follow-up (open inquiries past SLA -> admin bell; dry-run unless --live)" . PHP_EOL;
         echo "   66. Rent Due Reminder (approved listings with no rent this month -> owner bell; dry-run unless --live)" . PHP_EOL;
+        echo "   67. Legal Pending Reminder (missing RERA/overdue deadlines/expiring docs/pending NOC -> admin bell; dry-run unless --live)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -1175,8 +1176,35 @@ $runScriptTask('EMI Offer Revocation (dry-run unless --live)', 'cron_emi_offer_r
             $errors[] = 'rent_due_reminder: ' . $e->getMessage();
         }
         echo PHP_EOL;
-    }
 
+        // 67. LEGAL PENDING REMINDER (operational only). Missing RERA numbers,
+        //     overdue/due-soon legal deadlines, expiring legal docs, and pending
+        //     NOCs notify admins once per item per 24h (suppression via
+        //     notifications message key - no schema change). In-app only: no
+        //     email/SMS/WhatsApp, no money, no legal-text publish. Dry-run
+        //     unless --live, like every notifying task here.
+        $taskNum++;
+        echo "===============================================================" . PHP_EOL;
+        echo "{$taskNum}  Legal Pending Reminder (RERA/NOC/deadlines/docs)" . PHP_EOL;
+        echo "===============================================================" . PHP_EOL;
+        try {
+            $legalLive = in_array('--live', $argv, true);
+            $legalSvc = new \App\Services\CRM\LegalPendingReminderService($pdo, $db ?? null);
+            $legal = $legalSvc->remind($tenantId, 200, !$legalLive);
+            $log['legal_pending_reminder'] = $legal;
+            echo ($legalLive ? "  [OK] " : "  [INFO] ")
+                . "legal pending: found {$legal['found']}, notified {$legal['notified']}, "
+                . "already-recent {$legal['already_recent']}"
+                . ($legalLive ? '' : ' (dry-run - pass --live to notify)') . PHP_EOL;
+            if (!empty($legal['by_type'])) {
+                echo "  [INFO] by_type: " . json_encode($legal['by_type']) . PHP_EOL;
+            }
+        } catch (\Throwable $e) {
+            echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
+            $errors[] = 'legal_pending_reminder: ' . $e->getMessage();
+        }
+        echo PHP_EOL;
+    }
     // •�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�
     // MONTHLY TASKS
     // •�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�
