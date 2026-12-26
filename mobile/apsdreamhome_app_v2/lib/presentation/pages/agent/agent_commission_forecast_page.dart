@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -79,7 +80,7 @@ class _AgentCommissionForecastPageState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Commissions'),
+        title: Text(AppLocalizations.of(context).commissionsTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -93,10 +94,10 @@ class _AgentCommissionForecastPageState
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(AppLocalizations.of(context).errorWithValue('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(onPressed: _load, child: Text(AppLocalizations.of(context).retry)),
           ),
         ],
       );
@@ -116,7 +117,7 @@ class _AgentCommissionForecastPageState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Total Earned',
+              Text(AppLocalizations.of(context).totalEarned,
                   style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.8), fontSize: 12)),
               const SizedBox(height: 6),
@@ -139,12 +140,12 @@ class _AgentCommissionForecastPageState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.insights_outlined, size: 16, color: Color(0xFF0369A1)),
-                  SizedBox(width: 6),
-                  Text('Month Projection (ESTIMATE)',
-                      style: TextStyle(
+                  const Icon(Icons.insights_outlined, size: 16, color: Color(0xFF0369A1)),
+                  const SizedBox(width: 6),
+                  Text(AppLocalizations.of(context).monthProjectionEstimate,
+                      style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: Color(0xFF075985))),
@@ -153,25 +154,29 @@ class _AgentCommissionForecastPageState
               const SizedBox(height: 6),
               Text(
                 monthCount == 0
-                    ? 'Is month abhi koi approved commission nahi - projection available nahi.'
-                    : 'Is month ${_inr(_projection['month_earned'])} ($monthCount rows) · avg ${_inr(_projection['avg_per_row'])} per row · 2 more similar rows ≈ ${_inr(_projection['two_more_est'])}',
+                    ? AppLocalizations.of(context).noApprovedCommissionThisMonthProjection
+                    : AppLocalizations.of(context).monthProjectionSummary(
+                        _inr(_projection['month_earned']),
+                        '$monthCount',
+                        _inr(_projection['avg_per_row']),
+                        _inr(_projection['two_more_est']),
+                      ),
                 style: const TextStyle(fontSize: 11, color: Color(0xFF075985)),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Ye sirf aapke apne approved ledger rows ka average hai - guaranteed nahi.',
-                style: TextStyle(fontSize: 9.5, color: Color(0xFF0369A1)),
+              Text(
+                AppLocalizations.of(context).projectionDisclaimer,
+                style: const TextStyle(fontSize: 9.5, color: Color(0xFF0369A1)),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 14),
-        const Text('My Commission Ledger',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        ),        const SizedBox(height: 14),
+        Text(AppLocalizations.of(context).myCommissionLedger,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         if (_ledger.isEmpty)
-          const Text('Koi commission entry nahi hai.',
-              style: TextStyle(fontSize: 11, color: Colors.black45))
+          Text(AppLocalizations.of(context).noCommissionEntryYet,
+              style: const TextStyle(fontSize: 11, color: Colors.black45))
         else
           for (final row in _ledger) _ledgerRow(row),
       ],

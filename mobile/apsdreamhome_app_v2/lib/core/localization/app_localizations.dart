@@ -118,6 +118,18 @@ class AppLocalizations {
   String get driveUploadNotSetUpUseSharePdf => _t('driveUploadNotSetUpUseSharePdf');
   String get saveToDrive => _t('saveToDrive');
   String get yourApsDreamHomeReceipt => _t('yourApsDreamHomeReceipt');
+  String get commissionsTitle => _t('commissionsTitle');
+  String get monthProjectionEstimate => _t('monthProjectionEstimate');
+  String get noApprovedCommissionThisMonthProjection => _t('noApprovedCommissionThisMonthProjection');
+  String monthProjectionSummary(String earned, String count, String avg, String estimate) =>
+      _t('monthProjectionSummary')
+          .replaceFirst('{earned}', earned)
+          .replaceFirst('{count}', count)
+          .replaceFirst('{avg}', avg)
+          .replaceFirst('{estimate}', estimate);
+  String get projectionDisclaimer => _t('projectionDisclaimer');
+  String get myCommissionLedger => _t('myCommissionLedger');
+  String get noCommissionEntryYet => _t('noCommissionEntryYet');
   String get reportIssue => _t('reportIssue');
   String get newExpenseClaim => _t('newExpenseClaim');
   String get addItem => _t('addItem');
@@ -6014,6 +6026,13 @@ class AppLocalizations {
       'driveUploadNotSetUpUseSharePdf': 'Direct Drive upload is not set up yet. Use Share PDF above and choose Drive to save this receipt there.',
       'saveToDrive': 'Save to Drive',
       'yourApsDreamHomeReceipt': 'Your APS Dream Home receipt',
+      'commissionsTitle': 'Commissions',
+      'monthProjectionEstimate': 'Month Projection (ESTIMATE)',
+      'noApprovedCommissionThisMonthProjection': 'No approved commission this month yet - projection not available.',
+      'monthProjectionSummary': 'This month {earned} ({count} rows) • avg {avg} per row • 2 more similar rows = {estimate}',
+      'projectionDisclaimer': 'This is only an average of your own approved ledger rows - not guaranteed.',
+      'myCommissionLedger': 'My Commission Ledger',
+      'noCommissionEntryYet': 'No commission entry yet.',
       'reportIssue': 'Report Issue',
       'newExpenseClaim': 'New Expense Claim',
       'addItem': 'Add item',
@@ -11134,6 +11153,13 @@ class AppLocalizations {
       'driveUploadNotSetUpUseSharePdf': 'डायरेक्ट Drive अपलोड अभी सेट नहीं है। इस रसीद को वहाँ सेव करने के लिए ऊपर Share PDF का उपयोग करें और Drive चुनें।',
       'saveToDrive': 'Drive में सेव करें',
       'yourApsDreamHomeReceipt': 'आपकी APS Dream Home रसीद',
+      'commissionsTitle': 'कमीशन',
+      'monthProjectionEstimate': 'महीने का अनुमान (ESTIMATE)',
+      'noApprovedCommissionThisMonthProjection': 'इस महीने अभी कोई अप्रूव्ड कमीशन नहीं है - अनुमान उपलब्ध नहीं।',
+      'monthProjectionSummary': 'इस महीने {earned} ({count} पंक्तियाँ) • औसत {avg} प्रति पंक्ति • 2 और समान पंक्तियाँ = {estimate}',
+      'projectionDisclaimer': 'यह केवल आपकी अपनी अप्रूव्ड लेजर पंक्तियों का औसत है - गारंटी नहीं।',
+      'myCommissionLedger': 'मेरा कमीशन लेजर',
+      'noCommissionEntryYet': 'अभी कोई कमीशन एंट्री नहीं है।',
       'reportIssue': 'समस्या रिपोर्ट करें',
       'newExpenseClaim': 'नया खर्च दावा',
       'addItem': 'आइटम जोड़ें',
