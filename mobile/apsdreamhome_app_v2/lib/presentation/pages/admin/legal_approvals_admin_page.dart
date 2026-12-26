@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -126,8 +127,8 @@ class _LegalApprovalsAdminPageState
                 TextField(
                   controller: titleController,
                   maxLength: 180,
-                  decoration: const InputDecoration(
-                    labelText: 'Title',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).titleLabel,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -136,8 +137,8 @@ class _LegalApprovalsAdminPageState
                   controller: contentController,
                   minLines: 6,
                   maxLines: 12,
-                  decoration: const InputDecoration(
-                    labelText: 'Draft content',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).draftContent,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -147,8 +148,8 @@ class _LegalApprovalsAdminPageState
                 TextField(
                   controller: reasonController,
                   maxLength: 300,
-                  decoration: const InputDecoration(
-                    labelText: 'Reason (optional)',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).reasonOptional,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -159,7 +160,7 @@ class _LegalApprovalsAdminPageState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -212,7 +213,7 @@ class _LegalApprovalsAdminPageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Action save nahi hui: $e'),
+            content: Text(AppLocalizations.of(context).actionSaveFailedWithError('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -233,7 +234,7 @@ class _LegalApprovalsAdminPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('New legal draft'),
+        title: Text(AppLocalizations.of(context).newLegalDraft),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -243,8 +244,8 @@ class _LegalApprovalsAdminPageState
                   'Draft yahan save hoga; live page publish tak unchanged rahega.'),
               const SizedBox(height: 12),
               DropdownButtonFormField<int>(
-                decoration: const InputDecoration(
-                  labelText: 'Target live page *',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).targetLivePageRequired,
                   border: OutlineInputBorder(),
                 ),
                 items: pages
@@ -262,8 +263,8 @@ class _LegalApprovalsAdminPageState
               TextField(
                 controller: titleController,
                 maxLength: 180,
-                decoration: const InputDecoration(
-                  labelText: 'Title (blank = page title)',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).titleBlankPageTitle,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -272,8 +273,8 @@ class _LegalApprovalsAdminPageState
                 controller: contentController,
                 minLines: 6,
                 maxLines: 12,
-                decoration: const InputDecoration(
-                  labelText: 'Draft content *',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).draftContentRequired,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -281,8 +282,8 @@ class _LegalApprovalsAdminPageState
               TextField(
                 controller: noteController,
                 maxLength: 400,
-                decoration: const InputDecoration(
-                  labelText: 'Review note',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).reviewNote,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -292,14 +293,14 @@ class _LegalApprovalsAdminPageState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (selectedPageId == null || selectedPageId == 0) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Target page zaroori hai'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).targetPageRequired),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -307,8 +308,8 @@ class _LegalApprovalsAdminPageState
               }
               if (contentController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Draft content zaroori hai'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).draftContentRequiredMsg),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -316,7 +317,7 @@ class _LegalApprovalsAdminPageState
               }
               Navigator.of(dialogContext).pop(true);
             },
-            child: const Text('Save draft'),
+            child: Text(AppLocalizations.of(context).saveDraft),
           ),
         ],
       ),
@@ -359,7 +360,7 @@ class _LegalApprovalsAdminPageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Draft save nahi hua: $e'),
+            content: Text(AppLocalizations.of(context).draftSaveFailedWithError('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -396,7 +397,7 @@ class _LegalApprovalsAdminPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Grievance Officer (admin draft)'),
+        title: Text(AppLocalizations.of(context).grievanceOfficerAdminDraft),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -422,11 +423,11 @@ class _LegalApprovalsAdminPageState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Save draft'),
+            child: Text(AppLocalizations.of(context).saveDraft),
           ),
         ],
       ),
@@ -465,7 +466,7 @@ class _LegalApprovalsAdminPageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Save nahi hua: $e'),
+            content: Text(AppLocalizations.of(context).saveFailedWithError('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -593,7 +594,7 @@ class _LegalApprovalsAdminPageState
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
             childrenPadding: EdgeInsets.zero,
-            title: const Text('Draft text',
+            title: Text(AppLocalizations.of(context).draftText,
                 style: TextStyle(fontSize: 12, color: Color(0xFF0B194C))),
             children: [
               Container(
@@ -635,7 +636,7 @@ class _LegalApprovalsAdminPageState
                           )
                         : const Icon(Icons.send,
                             color: Colors.white, size: 18),
-                    label: const Text('Submit',
+                    label: Text(AppLocalizations.of(context).submitLabel,
                         style: TextStyle(color: Colors.white)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0B194C),
@@ -649,7 +650,7 @@ class _LegalApprovalsAdminPageState
                     onPressed: busy ? null : () => _act(r, 'delete'),
                     icon: const Icon(Icons.delete_outline,
                         color: Colors.red, size: 18),
-                    label: const Text('Delete',
+                    label: Text(AppLocalizations.of(context).deleteLabel,
                         style: TextStyle(color: Colors.red)),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Colors.red),
@@ -676,7 +677,7 @@ class _LegalApprovalsAdminPageState
                           )
                         : const Icon(Icons.check,
                             color: Colors.white, size: 18),
-                    label: const Text('Approve & publish',
+                    label: Text(AppLocalizations.of(context).approveAndPublish,
                         style: TextStyle(color: Colors.white)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF15803D),
@@ -690,7 +691,7 @@ class _LegalApprovalsAdminPageState
                     onPressed: busy ? null : () => _act(r, 'return'),
                     icon: const Icon(Icons.undo,
                         color: Color(0xFFB45309), size: 18),
-                    label: const Text('Return',
+                    label: Text(AppLocalizations.of(context).returnLabel,
                         style: TextStyle(color: Color(0xFFB45309))),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFFB45309)),
@@ -702,10 +703,10 @@ class _LegalApprovalsAdminPageState
             ),
           ],
           if (status == 'published')
-            const Padding(
-              padding: EdgeInsets.only(top: 6),
-              child: Text('Published — kept as history',
-                  style: TextStyle(fontSize: 12, color: Colors.black54)),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(AppLocalizations.of(context).publishedKeptAsHistory,
+                  style: const TextStyle(fontSize: 12, color: Colors.black54)),
             ),
         ],
       ),
@@ -735,10 +736,10 @@ class _LegalApprovalsAdminPageState
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Expanded(
-                child: Text('Grievance Officer',
+              Expanded(
+                child: Text(AppLocalizations.of(context).grievanceOfficerLabel,
                     style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                        const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               ),
               Container(
                 padding:
@@ -746,7 +747,7 @@ class _LegalApprovalsAdminPageState
                 decoration: BoxDecoration(
                     color: const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(20)),
-                child: const Text('ADMIN DRAFT · NOT PUBLIC',
+                child: Text(AppLocalizations.of(context).adminDraftNotPublic,
                     style: TextStyle(
                         fontSize: 10,
                         color: Color(0xFF334155),
@@ -774,7 +775,7 @@ class _LegalApprovalsAdminPageState
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.edit_outlined, size: 18),
-            label: const Text('Edit officer draft'),
+            label: Text(AppLocalizations.of(context).editOfficerDraft),
           ),
         ],
       ),
@@ -885,7 +886,7 @@ class _LegalApprovalsAdminPageState
                               )
                             : const Icon(Icons.add,
                                 color: Colors.white, size: 18),
-                        label: const Text('New Draft',
+                        label: Text(AppLocalizations.of(context).newDraft,
                             style: TextStyle(color: Colors.white)),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF0B194C),
@@ -941,7 +942,7 @@ class _LegalApprovalsAdminPageState
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(legalApprovalsProvider),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],

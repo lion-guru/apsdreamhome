@@ -419,6 +419,29 @@ class AppLocalizations {
   String get assignRequestTitle => _t('assignRequestTitle');
   String get searchNamePhoneEmail => _t('searchNamePhoneEmail');
   String get noUserFound => _t('noUserFound');
+  String get titleLabel => _t('titleLabel');
+  String get draftContent => _t('draftContent');
+  String get reasonOptional => _t('reasonOptional');
+  String actionSaveFailedWithError(String error) => _t('actionSaveFailedWithError').replaceFirst('{error}', error);
+  String get newLegalDraft => _t('newLegalDraft');
+  String get targetLivePageRequired => _t('targetLivePageRequired');
+  String get titleBlankPageTitle => _t('titleBlankPageTitle');
+  String get draftContentRequired => _t('draftContentRequired');
+  String get reviewNote => _t('reviewNote');
+  String get targetPageRequired => _t('targetPageRequired');
+  String get draftContentRequiredMsg => _t('draftContentRequiredMsg');
+  String get saveDraft => _t('saveDraft');
+  String draftSaveFailedWithError(String error) => _t('draftSaveFailedWithError').replaceFirst('{error}', error);
+  String get grievanceOfficerAdminDraft => _t('grievanceOfficerAdminDraft');
+  String saveFailedWithError(String error) => _t('saveFailedWithError').replaceFirst('{error}', error);
+  String get draftText => _t('draftText');
+  String get deleteLabel => _t('deleteLabel');
+  String get approveAndPublish => _t('approveAndPublish');
+  String get publishedKeptAsHistory => _t('publishedKeptAsHistory');
+  String get grievanceOfficerLabel => _t('grievanceOfficerLabel');
+  String get adminDraftNotPublic => _t('adminDraftNotPublic');
+  String get editOfficerDraft => _t('editOfficerDraft');
+  String get newDraft => _t('newDraft');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6680,6 +6703,29 @@ class AppLocalizations {
       'assignRequestTitle': 'Assign Request',
       'searchNamePhoneEmail': 'Search by name, phone or email',
       'noUserFound': 'No user found',
+      'titleLabel': 'Title',
+      'draftContent': 'Draft content',
+      'reasonOptional': 'Reason (optional)',
+      'actionSaveFailedWithError': 'Could not save action: {error}',
+      'newLegalDraft': 'New legal draft',
+      'targetLivePageRequired': 'Target live page *',
+      'titleBlankPageTitle': 'Title (blank = page title)',
+      'draftContentRequired': 'Draft content *',
+      'reviewNote': 'Review note',
+      'targetPageRequired': 'Target page is required',
+      'draftContentRequiredMsg': 'Draft content is required',
+      'saveDraft': 'Save draft',
+      'draftSaveFailedWithError': 'Could not save draft: {error}',
+      'grievanceOfficerAdminDraft': 'Grievance Officer (admin draft)',
+      'saveFailedWithError': 'Could not save: {error}',
+      'draftText': 'Draft text',
+      'deleteLabel': 'Delete',
+      'approveAndPublish': 'Approve & publish',
+      'publishedKeptAsHistory': 'Published - kept as history',
+      'grievanceOfficerLabel': 'Grievance Officer',
+      'adminDraftNotPublic': 'ADMIN DRAFT - NOT PUBLIC',
+      'editOfficerDraft': 'Edit officer draft',
+      'newDraft': 'New Draft',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12165,6 +12211,29 @@ class AppLocalizations {
       'assignRequestTitle': 'अनुरोध असाइन करें',
       'searchNamePhoneEmail': 'नाम, फोन या ईमेल से खोजें',
       'noUserFound': 'कोई उपयोगकर्ता नहीं मिला',
+      'titleLabel': 'शीर्षक',
+      'draftContent': 'ड्राफ्ट सामग्री',
+      'reasonOptional': 'कारण (वैकल्पिक)',
+      'actionSaveFailedWithError': 'कार्रवाई सेव नहीं हो सकी: {error}',
+      'newLegalDraft': 'नया कानूनी ड्राफ्ट',
+      'targetLivePageRequired': 'लक्षित लाइव पेज *',
+      'titleBlankPageTitle': 'शीर्षक (खाली = पेज शीर्षक)',
+      'draftContentRequired': 'ड्राफ्ट सामग्री *',
+      'reviewNote': 'समीक्षा नोट',
+      'targetPageRequired': 'लक्षित पेज आवश्यक है',
+      'draftContentRequiredMsg': 'ड्राफ्ट सामग्री आवश्यक है',
+      'saveDraft': 'ड्राफ्ट सेव करें',
+      'draftSaveFailedWithError': 'ड्राफ्ट सेव नहीं हो सका: {error}',
+      'grievanceOfficerAdminDraft': 'शिकायत अधिकारी (एडमिन ड्राफ्ट)',
+      'saveFailedWithError': 'सेव नहीं हो सका: {error}',
+      'draftText': 'ड्राफ्ट टेक्स्ट',
+      'deleteLabel': 'हटाएं',
+      'approveAndPublish': 'स्वीकृत करें और प्रकाशित करें',
+      'publishedKeptAsHistory': 'प्रकाशित - इतिहास के रूप में रखा गया',
+      'grievanceOfficerLabel': 'शिकायत अधिकारी',
+      'adminDraftNotPublic': 'एडमिन ड्राफ्ट - सार्वजनिक नहीं',
+      'editOfficerDraft': 'अधिकारी ड्राफ्ट संपादित करें',
+      'newDraft': 'नया ड्राफ्ट',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
