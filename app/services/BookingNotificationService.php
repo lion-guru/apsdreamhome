@@ -556,8 +556,8 @@ class BookingNotificationService
 
         $sql = "SELECT ccl.*, u.name as user_name, u.email as user_email, u.phone as user_phone
                 FROM customer_communication_log ccl
-                LEFT JOIN users u ON ccl.user_id = u.id
-                WHERE " . implode(' AND ', $where) . $this->tenantSql() . "
+                LEFT JOIN users u ON ccl.user_id = u.id" . $this->tenantSqlForAlias('u') . "
+                WHERE " . implode(' AND ', $where) . $this->tenantSqlForAlias('ccl') . "
                 ORDER BY ccl.created_at DESC
                 LIMIT {$limit} OFFSET {$offset}";
 
