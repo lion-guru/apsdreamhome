@@ -638,6 +638,16 @@ html.dark-mode .erp-board-row{border-bottom-color:#334155}
                 <div class="qa-text"><div class="qa-title">Rent Income</div><div class="qa-desc"><span data-stat="rental_due_this_month"><?= (int)($s['rental_due_this_month'] ?? 0) ?></span> approved listing(s) missing rent for <?= htmlspecialchars((string)($s['rental_current_month'] ?? date('Y-m')), ENT_QUOTES, 'UTF-8') ?> · <?= $fmt($s['rental_collected_this_month'] ?? 0) ?> collected</div></div>
                 <i class="fas fa-chevron-right qa-arrow"></i>
             </a>
+            <a href="<?= BASE_URL ?>/admin/legal/ai-desk" class="erp-quick-action<?= (($s['legal_pending_total'] ?? 0) > 0) ? ' erp-quick-action--alert' : '' ?>">
+                <div class="qa-icon"><i class="fas fa-scale-balanced"></i></div>
+                <div class="qa-text"><div class="qa-title">Legal Pending</div><div class="qa-desc"><span data-stat="legal_pending_total"><?= (int)($s['legal_pending_total'] ?? 0) ?></span> pending: RERA <?= (int)($s['legal_rera_missing'] ?? 0) ?> · overdue <?= (int)($s['legal_deadlines_overdue'] ?? 0) ?> · NOC <?= (int)($s['legal_noc_pending'] ?? 0) ?> · expiring <?= (int)($s['legal_docs_expiring'] ?? 0) ?></div></div>
+                <i class="fas fa-chevron-right qa-arrow"></i>
+            </a>
+            <a href="<?= BASE_URL ?>/admin/monetization" class="erp-quick-action<?= empty($s['monetization_commission_configured']) ? ' erp-quick-action--alert' : '' ?>">
+                <div class="qa-icon"><i class="fas fa-coins"></i></div>
+                <div class="qa-text"><div class="qa-title">Monetization</div><div class="qa-desc"><?= !empty($s['monetization_commission_configured']) ? 'Rental commission configured: ' . htmlspecialchars((string)$s['monetization_commission_percent'], ENT_QUOTES, 'UTF-8') . '%' : 'Not configured — owner decision needed' ?></div></div>
+                <i class="fas fa-chevron-right qa-arrow"></i>
+            </a>
         </div>
     </div>
 

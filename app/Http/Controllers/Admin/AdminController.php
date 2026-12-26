@@ -552,6 +552,37 @@ class AdminController extends BaseController
             $stats['rental_collected_this_month'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM rental_payments WHERE (period_label LIKE ? OR paid_date LIKE ?){$tidSql}", array_merge([$rentalMonth . '%', $rentalMonth . '%'], $tidParams))['total'] ?? 0);
         } catch (\Throwable $e) { $stats['rental_collected_this_month'] = 0.0; }
 
+        // Legal pending (read-only): RERA missing + overdue deadlines + pending NOCs + expiring docs.
+        $stats['legal_rera_missing'] = 0;
+        $stats['legal_deadlines_overdue'] = 0;
+        $stats['legal_noc_pending'] = 0;
+        $stats['legal_docs_expiring'] = 0;
+        $stats['legal_pending_total'] = 0;
+        try {
+            $stats['legal_rera_missing'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM colonies WHERE deleted_at IS NULL AND (rera_number IS NULL OR TRIM(rera_number)='' OR UPPER(TRIM(rera_number))='PENDING-VERIFICATION'){$tidSql}", $tidParams)['cnt'] ?? 0);
+        } catch (\Throwable $e) { $stats['legal_rera_missing'] = 0; }
+        try {
+            $stats['legal_deadlines_overdue'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM legal_deadlines WHERE deadline_date < CURDATE() AND LOWER(COALESCE(status,'')) NOT IN ('done','completed','closed','resolved'){$tidSql}", $tidParams)['cnt'] ?? 0);
+        } catch (\Throwable $e) { $stats['legal_deadlines_overdue'] = 0; }
+        try {
+            $stats['legal_noc_pending'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM noc_requests WHERE LOWER(COALESCE(status,'')) IN ('pending','requested','submitted','in_review'){$tidSql}", $tidParams)['cnt'] ?? 0);
+        } catch (\Throwable $e) { $stats['legal_noc_pending'] = 0; }
+        try {
+            $stats['legal_docs_expiring'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM legal_documents WHERE deleted_at IS NULL AND ((expiry_date IS NOT NULL AND expiry_date <> '' AND expiry_date <= DATE_ADD(CURDATE(), INTERVAL 30 DAY)) OR (expires_at IS NOT NULL AND expires_at <> '' AND DATE(expires_at) <= DATE_ADD(CURDATE(), INTERVAL 30 DAY))){$tidSql}", $tidParams)['cnt'] ?? 0);
+        } catch (\Throwable $e) { $stats['legal_docs_expiring'] = 0; }
+        $stats['legal_pending_total'] = (int)$stats['legal_rera_missing'] + (int)$stats['legal_deadlines_overdue'] + (int)$stats['legal_noc_pending'] + (int)$stats['legal_docs_expiring'];
+
+        // Monetization config status (owner-configured; no numbers invented).
+        $stats['monetization_commission_configured'] = false;
+        $stats['monetization_commission_percent'] = null;
+        try {
+            $row = $this->db->fetch("SELECT `value` FROM settings WHERE `key` = 'rental_commission_percent' LIMIT 1");
+            $v = trim((string) ($row['value'] ?? ''));
+            if ($v !== '' && is_numeric($v) && (float)$v > 0) {
+                $stats['monetization_commission_configured'] = true;
+                $stats['monetization_commission_percent'] = number_format((float)$v, 2, '.', '');
+            }
+        } catch (\Throwable $e) { /* keep not configured */ }
         return $this->render('admin/erp/overview', [
             'page_title' => 'ERP Overview — APS Dream Home',
             'stats' => $stats,
