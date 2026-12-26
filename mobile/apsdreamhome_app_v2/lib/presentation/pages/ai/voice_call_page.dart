@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 
 class VoiceCallPage extends ConsumerStatefulWidget {
   const VoiceCallPage({super.key});
@@ -33,7 +34,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
   Future<void> _startCall() async {
     if (_phoneController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter phone number')),
+        SnackBar(content: Text(AppLocalizations.of(context).pleaseEnterPhoneNumber)),
       );
       return;
     }
@@ -81,7 +82,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).genericErrorWithDetails('$e')), backgroundColor: Colors.red),
         );
       }
     }
@@ -115,7 +116,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Call ended')),
+        SnackBar(content: Text(AppLocalizations.of(context).callEnded)),
       );
     }
   }
@@ -133,7 +134,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('AI Voice Call'),
+        title: Text(AppLocalizations.of(context).aiVoiceCallTitle),
         foregroundColor: primaryColor,
         elevation: 0,
         leading: IconButton(
@@ -280,8 +281,8 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
                         child: ElevatedButton.icon(
                           onPressed: _startCall,
                           icon: const Icon(Icons.call),
-                          label: const Text('Start Call',
-                              style: TextStyle(
+                          label: Text(AppLocalizations.of(context).startCall,
+                              style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold)),
                           style: ElevatedButton.styleFrom(

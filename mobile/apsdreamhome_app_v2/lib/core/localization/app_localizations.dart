@@ -217,6 +217,11 @@ class AppLocalizations {
   String get scanWithAi => _t('scanWithAi');
   String get noPaymentReceiptsYet => _t('noPaymentReceiptsYet');
   String totalCollectedReceipts(String count) => _t('totalCollectedReceipts').replaceFirst('{count}', count);
+  String get pleaseEnterPhoneNumber => _t('pleaseEnterPhoneNumber');
+  String get callEnded => _t('callEnded');
+  String get aiVoiceCallTitle => _t('aiVoiceCallTitle');
+  String get startCall => _t('startCall');
+  String get endCallAction => _t('endCallAction');
   String get messageTemplates => _t('messageTemplates');
   String get performanceRewards => _t('performanceRewards');
   String targetValue(String v) => _t('targetValue').replaceFirst('{value}', v);
@@ -6064,6 +6069,11 @@ class AppLocalizations {
       'scanWithAi': 'Scan with AI',
       'noPaymentReceiptsYet': 'No payment receipts yet.',
       'totalCollectedReceipts': 'Total Collected - {count} receipt(s)',
+      'pleaseEnterPhoneNumber': 'Please enter phone number',
+      'callEnded': 'Call ended',
+      'aiVoiceCallTitle': 'AI Voice Call',
+      'startCall': 'Start Call',
+      'endCallAction': 'End',
       'messageTemplates': 'Message Templates',
       'performanceRewards': 'Performance Rewards',
       'targetValue': 'Target: {value}',
@@ -11143,6 +11153,11 @@ class AppLocalizations {
       'scanWithAi': 'AI से स्कैन करें',
       'noPaymentReceiptsYet': 'अभी कोई भुगतान रसीद नहीं है।',
       'totalCollectedReceipts': 'कुल संग्रह - {count} रसीद(ें)',
+      'pleaseEnterPhoneNumber': 'कृपया फोन नंबर दर्ज करें',
+      'callEnded': 'कॉल समाप्त हुई',
+      'aiVoiceCallTitle': 'AI वॉइस कॉल',
+      'startCall': 'कॉल शुरू करें',
+      'endCallAction': 'समाप्त करें',
       'messageTemplates': 'संदेश टेम्पलेट',
       'performanceRewards': 'परफॉर्मेंस रिवॉर्ड्स',
       'targetValue': 'लक्ष्य: {value}',
