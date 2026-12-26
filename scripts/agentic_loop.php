@@ -1,6 +1,6 @@
 <?php
 /**
- * APS agentic development loop — one safe task per run, unattended.
+ * APS agentic development loop - one safe task per run, unattended.
  * Pipeline: preflight gates -> architect plan -> build -> postflight gates
  *           -> keep only allowlisted files, revert everything else on failure.
  *
@@ -14,62 +14,256 @@ $root = dirname(__DIR__);
 chdir($root);
 $php = PHP_BINARY;
 $model = getenv('AGENTIC_MODEL') ?: 'opencode/deepseek-v4.1-flash-free';
+$argvList = isset($argv) && is_array($argv) ? $argv : [];
+$dryRun = in_array('--dry-run', $argvList, true);
 $tmp = $root . '/storage/app/tmp';
 if (!is_dir($tmp)) @mkdir($tmp, 0777, true);
+$runsDir = $tmp . '/agentic_runs';
+if (!is_dir($runsDir)) @mkdir($runsDir, 0777, true);
 
-function run(string $cmd): array { $o = []; $c = 0; @exec($cmd . ' 2>&1', $o, $c); return [$c, implode("\n", $o)]; }
-function gatesOk(string $text): bool {
-    return (bool)preg_match('/GATES\s*:\s*(\d+)\/(\d+)\s+ran PASS/', $text)
-        && stripos($text, 'CONFLICT: FAIL') === false;
+$lockPath = $tmp . '/agentic_loop.lock';
+$lockFp = @fopen($lockPath, 'c+');
+if (!$lockFp || !@flock($lockFp, LOCK_EX | LOCK_NB)) {
+    echo "LOCKED - another agentic loop run is in progress\n";
+    exit(0);
 }
+@ftruncate($lockFp, 0);
+@fwrite($lockFp, (string)getmypid() . ' ' . date('c') . "\n");
+
+function run(string $cmd, int $timeoutSec = 300): array
+{
+    $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
+    $proc = @proc_open($cmd, $descriptors, $pipes, getcwd());
+    if (!is_resource($proc)) {
+        return [1, 'PROC_OPEN_FAILED: ' . $cmd];
+    }
+    fclose($pipes[0]);
+    stream_set_blocking($pipes[1], false);
+    stream_set_blocking($pipes[2], false);
+    $out = '';
+    $err = '';
+    $start = time();
+    $timedOut = false;
+    while (true) {
+        $status = proc_get_status($proc);
+        $out .= (string)stream_get_contents($pipes[1]);
+        $err .= (string)stream_get_contents($pipes[2]);
+        if (!$status['running']) {
+            break;
+        }
+        if ((time() - $start) >= $timeoutSec) {
+            $timedOut = true;
+            $pid = (int)($status['pid'] ?? 0);
+            if (stripos(PHP_OS_FAMILY, 'Windows') !== false && $pid > 0) {
+                @exec('taskkill /T /F /PID ' . $pid . ' 2>&1');
+            } else {
+                @proc_terminate($proc, 9);
+            }
+            break;
+        }
+        usleep(200000);
+    }
+    $out .= (string)stream_get_contents($pipes[1]);
+    $err .= (string)stream_get_contents($pipes[2]);
+    foreach ($pipes as $p) {
+        if (is_resource($p)) @fclose($p);
+    }
+    $code = proc_close($proc);
+    $text = trim($out . ($err !== '' ? "\n" . $err : ''));
+    if ($timedOut) {
+        $code = 124;
+        $text .= "\nTIMEOUT after {$timeoutSec}s: {$cmd}";
+    }
+    return [$code, $text];
+}
+
+function gatesOk(string $text): bool
+{
+    if (stripos($text, 'CONFLICT: FAIL') !== false) return false;
+    if (!preg_match('/GATES\s*:\s*(\d+)\/(\d+)\s+ran PASS/i', $text, $m)) return false;
+    $pass = (int)$m[1];
+    $ran = (int)$m[2];
+    return $ran > 0 && $pass === $ran;
+}
+
+function gateSummary(string $text): string
+{
+    if (preg_match('/GATES\s*:\s*([^\n]+)/i', $text, $m)) return trim($m[1]);
+    return 'n/a';
+}
+
 function statusLines(string $path): array { return is_file($path) ? file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : []; }
 
-function pickTask(string $backlog): ?array {
+function pickTask(string $backlog): ?array
+{
     foreach (statusLines($backlog) as $line) {
         if (!preg_match('/^\|\s*(A\d+)\s*\|([^|]*)\|\s*(\w+)\s*\|([^|]*)\|\s*(\w+)\s*\|/', $line, $m)) continue;
         if (strtolower(trim($m[5])) !== 'ready' || strtolower(trim($m[3])) !== 'low') continue;
+        $files = array_values(array_filter(array_map('trim', explode(',', trim($m[4]))), fn($v) => $v !== ''));
         return [
-            'id' => trim($m[1]), 'title' => trim($m[2]),
-            'files' => array_values(array_filter(array_map('trim', explode(',', trim($m[4]))))),
+            'id' => trim($m[1]),
+            'title' => trim($m[2]),
+            'files' => $files,
             'line' => $line,
         ];
     }
     return null;
 }
 
-// ---- 1. Pick one ready, low-risk task -----------------------------------
+function pathAllowed(string $path, array $allow): bool
+{
+    foreach ($allow as $f) {
+        if ($path === $f || fnmatch($f, $path)) return true;
+    }
+    return false;
+}
+
+function writeArtifact(string $dir, string $name, string $content): void
+{
+    @file_put_contents($dir . '/' . $name, $content);
+}
+
+function updateBacklogStatus(string $backlog, string $line, string $status): void
+{
+    $text = @file_get_contents($backlog);
+    if ($text === false || $line === '' || strpos($text, $line) === false) return;
+    $new = preg_replace('/\|\s*ready\s*\|/', '| ' . $status . ' |', $line, 1);
+    if (!is_string($new) || $new === $line) return;
+    @file_put_contents($backlog, str_replace($line, $new, $text));
+}
+
+function appendLog(string $log, string $taskId, string $result, string $gates, int $changed, string $note): void
+{
+    $line = '| ' . date('Y-m-d H:i:s') . " | {$taskId} | {$result} | {$gates} | {$changed} | {$note} |\n";
+    @file_put_contents($log, $line, FILE_APPEND);
+}
+
+$runId = date('Ymd_His');
+$runDir = $runsDir . '/' . $runId . '_pending';
+@mkdir($runDir, 0777, true);
+$summary = [
+    'run_id' => $runId,
+    'started_at' => date('c'),
+    'model' => $model,
+    'dry_run' => $dryRun,
+    'result' => 'unknown',
+];
+
+function writeLatest(string $tmp, array $summary): void
+{
+    $summary['latest_written_at'] = date('c');
+    @file_put_contents($tmp . '/agentic_latest.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    $line = ($summary['finished_at'] ?? $summary['started_at'] ?? date('c'))
+        . ' | ' . ($summary['task'] ?? 'no_task')
+        . ' | ' . ($summary['result'] ?? 'unknown')
+        . ' | gates=' . ($summary['gates_post'] ?? $summary['gates_pre'] ?? 'n/a')
+        . ' | dry_run=' . (!empty($summary['dry_run']) ? 'yes' : 'no')
+        . ' | note=' . substr((string)($summary['note'] ?? ''), 0, 180);
+    @file_put_contents($tmp . '/agentic_latest.txt', $line . "\n");
+}
+
 $backlog = $root . '/docs/ai-team/BACKLOG.md';
+$log = $root . '/docs/ai-team/AUTONOMOUS_LOG.md';
+
+// ---- 1. Pick one ready, low-risk task -----------------------------------
 $task = pickTask($backlog);
 if (!$task) {
-    echo "NO_READY_TASK — asking the coordinator to propose one...\n";
+    echo "NO_READY_TASK - asking the coordinator to propose one...\n";
     $cbrief = "No ready low-risk task exists. Read docs/ai-team/BACKLOG.md, AUTONOMOUS_LOG.md, "
         . "SYSTEM_MAP.md and DOC_STATUS.md. Add AT MOST TWO new low-risk rows with a tight file allowlist. "
         . "Never touch app code, money, DB, deploy, legal approval or another scheduler. If nothing is genuinely useful, add nothing.";
     $cf = $tmp . '/agentic_coordinator.txt';
     file_put_contents($cf, $cbrief);
-    run('opencode run --archived --agent coordinator --model ' . escapeshellarg($model)
-        . ' -f ' . escapeshellarg($cf) . ' "Propose the next safe task(s) now."');
+    [$cc, $coordOut] = run('opencode run --archived --agent coordinator --model ' . escapeshellarg($model)
+        . ' -f ' . escapeshellarg($cf) . ' "Propose the next safe task(s) now."', 600);
+    writeArtifact($runDir, 'coordinator.txt', $coordOut);
     $task = pickTask($backlog);
-    if (!$task) { echo "COORDINATOR_FOUND_NOTHING\n"; exit(0); }
+    if (!$task) {
+        echo "COORDINATOR_FOUND_NOTHING\n";
+        $summary['result'] = 'no_ready_task';
+        $summary['finished_at'] = date('c');
+        $summary['note'] = 'no ready low-risk task after coordinator pass';
+        writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        writeLatest($tmp, $summary);
+        @rename($runDir, $runsDir . '/' . $runId . '_no_task');
+        exit(0);
+    }
 }
-if (!$task['files']) { echo "TASK_HAS_NO_ALLOWLIST\n"; exit(1); }
+
+if (!$task['files']) {
+    echo "TASK_HAS_NO_ALLOWLIST\n";
+    $summary['result'] = 'blocked_no_allowlist';
+    $summary['task'] = $task['id'] ?? null;
+    $summary['finished_at'] = date('c');
+    $summary['note'] = 'task has no allowlist';
+    writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    writeLatest($tmp, $summary);
+    exit(1);
+}
+
+$runDirTask = $runsDir . '/' . $runId . '_' . preg_replace('/[^A-Za-z0-9_-]/', '_', $task['id']);
+@rename($runDir, $runDirTask);
+$runDir = $runDirTask;
+$summary['task'] = $task['id'];
+$summary['title'] = $task['title'];
+$summary['allowlist'] = $task['files'];
 echo "TASK {$task['id']}: {$task['title']}\n";
 
 // ---- 2. Preflight --------------------------------------------------------
-[$pc, $pre] = run(escapeshellarg($php) . ' scripts/local_offload.php');
-if (!gatesOk($pre)) { echo "PREFAIL — gates red, no work started\n" . substr($pre, -800) . "\n"; exit(1); }
+[$pc, $pre] = run(escapeshellarg($php) . ' scripts/local_offload.php', 300);
+writeArtifact($runDir, 'preflight.txt', $pre);
+if (!gatesOk($pre)) {
+    echo "PREFAIL - gates red, no work started\n" . substr($pre, -800) . "\n";
+    $summary['result'] = 'preflight_failed';
+    $summary['gates_pre'] = gateSummary($pre);
+    $summary['finished_at'] = date('c');
+    $summary['note'] = 'preflight gates red';
+    writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    writeLatest($tmp, $summary);
+    exit(1);
+}
 echo "PREFLIGHT OK\n";
 
-[$b1, $beforeRaw] = run('git status --porcelain');
-$before = array_values(array_filter(explode("\n", $beforeRaw)));
+[$b1, $beforeRaw] = run('git status --porcelain', 60);
+$before = array_values(array_filter(explode("\n", $beforeRaw), fn($l) => trim($l) !== ''));
+writeArtifact($runDir, 'git_before.txt', $beforeRaw);
+
+$dirtyAllowlisted = [];
+foreach ($before as $entry) {
+    $path = trim(substr($entry, 3));
+    if ($path !== '' && pathAllowed($path, $task['files'])) $dirtyAllowlisted[] = $path;
+}
+if ($dirtyAllowlisted) {
+    echo "SKIP - allowlisted files already dirty before run: " . implode(', ', $dirtyAllowlisted) . "\n";
+    $summary['result'] = 'skipped_dirty_allowlist';
+    $summary['gates_pre'] = gateSummary($pre);
+    $summary['dirty_allowlisted'] = $dirtyAllowlisted;
+    $summary['finished_at'] = date('c');
+    $summary['note'] = 'allowlisted files already dirty before run';
+    appendLog($log, $task['id'], 'skipped', gateSummary($pre), 0, 'allowlisted files already dirty before run: ' . implode(', ', $dirtyAllowlisted));
+    updateBacklogStatus($backlog, $task['line'], 'skipped');
+    writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    writeLatest($tmp, $summary);
+    exit(0);
+}
 
 // ---- 2b. AI account failover (unattended runs must not die on a dead key) --
-[$gc, $gout] = run('pwsh -NoProfile -File scripts\\opencode_quota_guard.ps1');
-if ($gc === 2) { echo "AI_BOTH_ACCOUNTS_DEAD — no model work this run\n"; exit(0); }
+[$gc, $gout] = run('pwsh -NoProfile -File scripts\\opencode_quota_guard.ps1', 120);
+writeArtifact($runDir, 'quota_guard.txt', $gout);
+if ($gc === 2) {
+    echo "AI_BOTH_ACCOUNTS_DEAD - no model work this run\n";
+    $summary['result'] = 'ai_unavailable';
+    $summary['gates_pre'] = gateSummary($pre);
+    $summary['finished_at'] = date('c');
+    $summary['note'] = 'AI accounts unavailable (quota guard exit 2)';
+    writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    writeLatest($tmp, $summary);
+    exit(0);
+}
 
 // ---- 3. Bounded brief (no secrets, explicit allowlist) -------------------
 $brief = "You are working on APS Dream Home. Execute ONE task safely.\n"
-    . "TASK: {$task['id']} — {$task['title']}\n"
+    . "TASK: {$task['id']} - {$task['title']}\n"
     . "ALLOWED FILES (edit these ONLY): " . implode(', ', $task['files']) . "\n"
     . "RULES: no commits/pushes, no DB writes or migrations, no deploys, no money/SMS/call endpoints, "
     . "no new files outside the allowlist, no fabricated legal or RERA facts. Keep edits minimal.\n"
@@ -78,60 +272,119 @@ $brief = "You are working on APS Dream Home. Execute ONE task safely.\n"
 $briefFile = $tmp . '/agentic_brief.txt';
 $planFile = $tmp . '/agentic_plan.txt';
 file_put_contents($briefFile, $brief);
+writeArtifact($runDir, 'brief.txt', $brief);
 
 // ---- 4. Architect plan (read-only) --------------------------------------
 [$ac, $plan] = run('opencode run --archived --agent architect --model ' . escapeshellarg($model)
-    . ' -f ' . escapeshellarg($briefFile) . ' "Read the attached brief and output the minimal plan only. Do not edit files."');
+    . ' -f ' . escapeshellarg($briefFile) . ' "Read the attached brief and output the minimal plan only. Do not edit files."', 600);
 file_put_contents($planFile, $plan);
-if (stripos($plan, 'BLOCKED') !== false) { echo "AGENT_BLOCKED\n"; exit(0); }
+writeArtifact($runDir, 'plan.txt', $plan);
+if (stripos($plan, 'BLOCKED') !== false) {
+    echo "AGENT_BLOCKED\n";
+    $summary['result'] = 'blocked_by_agent';
+    $summary['gates_pre'] = gateSummary($pre);
+    $summary['finished_at'] = date('c');
+    $summary['note'] = 'agent reported BLOCKED';
+    appendLog($log, $task['id'], 'skipped', gateSummary($pre), 0, 'agent reported BLOCKED');
+    updateBacklogStatus($backlog, $task['line'], 'skipped');
+    writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    writeLatest($tmp, $summary);
+    exit(0);
+}
 echo "PLAN BYTES " . strlen($plan) . "\n";
+
+if ($dryRun) {
+    echo "DRY_RUN - plan generated, build skipped\n";
+    $summary['result'] = 'dry_run';
+    $summary['gates_pre'] = gateSummary($pre);
+    $summary['finished_at'] = date('c');
+    $summary['note'] = 'dry-run: preflight+plan only, no build';
+    writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    writeLatest($tmp, $summary);
+    echo "SUMMARY " . json_encode(['task' => $task['id'], 'result' => 'dry_run', 'gates' => gateSummary($pre), 'plan_bytes' => strlen($plan)], JSON_UNESCAPED_SLASHES) . "\n";
+    exit(0);
+}
 
 // ---- 5. Build (bounded by allowlist) ------------------------------------
 [$bc, $build] = run('opencode run --archived --agent build --model ' . escapeshellarg($model)
     . ' -f ' . escapeshellarg($planFile) . ' -f ' . escapeshellarg($briefFile)
-    . ' "Implement ONLY the attached plan within the allowlist. No commits, no DB writes, no new files."');
+    . ' "Implement ONLY the attached plan within the allowlist. No commits, no DB writes, no new files."', 900);
+writeArtifact($runDir, 'build.txt', $build);
 echo "BUILD BYTES " . strlen($build) . "\n";
 
 // ---- 6. Postflight + scope enforcement ----------------------------------
-[$qc, $post] = run(escapeshellarg($php) . ' scripts/local_offload.php');
+[$qc, $post] = run(escapeshellarg($php) . ' scripts/local_offload.php', 300);
+writeArtifact($runDir, 'postflight.txt', $post);
 $ok = gatesOk($post);
-[$a2, $afterRaw] = run('git status --porcelain');
-$after = array_values(array_filter(explode("\n", $afterRaw)));
+[$a2, $afterRaw] = run('git status --porcelain', 60);
+$after = array_values(array_filter(explode("\n", $afterRaw), fn($l) => trim($l) !== ''));
+writeArtifact($runDir, 'git_after.txt', $afterRaw);
 $newDirty = array_values(array_diff($after, $before));
-// Never revert files outside the allowlist — they may be another actor's work.
-// Only allowlisted files touched during THIS run are eligible for rollback.
-$outside = []; $insideNew = [];
+
+$outside = [];
+$insideNew = [];
 foreach ($newDirty as $entry) {
-    $path = substr(trim($entry), 3);
-    $allowed = false;
-    foreach ($task['files'] as $f) { if ($path === $f || fnmatch($f, $path)) { $allowed = true; break; } }
-    if ($allowed) $insideNew[] = $path; else $outside[] = $path;
+    $path = trim(substr($entry, 3));
+    if ($path === '') continue;
+    if (pathAllowed($path, $task['files'])) $insideNew[] = $path;
+    else $outside[] = $path;
 }
 
-// If a gate failed, revert ONLY this run's allowlisted edits.
-if (!$ok && $insideNew) {
+$rolledBack = [];
+if ((!$ok || $outside) && $insideNew) {
     foreach ($insideNew as $path) {
-        run('git checkout -- ' . escapeshellarg($path));            // tracked files
-        if (is_file($root . '/' . $path)) @unlink($root . '/' . $path); // newly created allowed files
+        run('git checkout -- ' . escapeshellarg($path), 60);
+        $full = $root . '/' . str_replace('/', DIRECTORY_SEPARATOR, $path);
+        if (is_file($full)) {
+            // If file was newly created (not in before), remove it.
+            $wasBefore = false;
+            foreach ($before as $b) { if (trim(substr($b, 3)) === $path) { $wasBefore = true; break; } }
+            if (!$wasBefore) @unlink($full);
+        }
+        $rolledBack[] = $path;
     }
-    echo "ROLLED_BACK " . count($insideNew) . " allowlisted files\n";
+    echo "ROLLED_BACK " . count($rolledBack) . " allowlisted files\n";
 }
-if ($outside) { echo "OUTSIDE_FILES_LEFT_UNTOUCHED: " . implode(', ', $outside) . "\n"; }
+
+if ($outside) {
+    echo "OUTSIDE_FILES_LEFT_UNTOUCHED: " . implode(', ', $outside) . "\n";
+}
 
 // ---- 7. Record result compactly -----------------------------------------
-$result = $ok ? 'done' : 'failed';
-$log = $root . '/docs/ai-team/AUTONOMOUS_LOG.md';
-$note = $ok
-    ? ($outside ? 'outside files noted (left untouched): ' . implode(', ', $outside) : 'allowlist respected')
-    : 'rolled back allowlisted edits / see run output';
-$line = '| ' . date('Y-m-d H:i:s') . " | {$task['id']} | {$result} | "
-    . (preg_match('/GATES\s*:\s*([^\n]+)/', $post, $gm) ? trim($gm[1]) : 'n/a')
-    . ' | ' . count($newDirty) . ' | ' . $note . " |\n";
-file_put_contents($log, $line, FILE_APPEND);
+$gates = gateSummary($post);
+$note = '';
+$result = 'failed';
 
-$backlogText = file_get_contents($backlog);
-$backlogText = str_replace($task['line'], str_replace('| ready |', '| ' . $result . ' |', $task['line']), $backlogText);
-file_put_contents($backlog, $backlogText);
+if ($outside) {
+    $result = 'failed';
+    $note = 'outside-allowlist changes detected (left untouched): ' . implode(', ', $outside);
+    if ($rolledBack) $note .= '; rolled back allowlisted: ' . implode(', ', $rolledBack);
+} elseif (!$ok) {
+    $result = 'failed';
+    $note = $rolledBack ? ('rolled back allowlisted edits: ' . implode(', ', $rolledBack)) : 'gates failed, no allowlisted edits to roll back';
+} elseif (empty($insideNew)) {
+    $result = 'blocked';
+    $note = 'no-op: agent produced no allowlisted changes (gates green); blocked to prevent repeat loop';
+} else {
+    $result = 'done';
+    $note = 'allowlist respected; changed: ' . implode(', ', $insideNew);
+}
+
+appendLog($log, $task['id'], $result, $gates, count($newDirty), $note);
+updateBacklogStatus($backlog, $task['line'], $result);
+
+$summary['result'] = $result;
+$summary['gates_pre'] = gateSummary($pre);
+$summary['gates_post'] = $gates;
+$summary['changed_files'] = $newDirty;
+$summary['inside_allowlist'] = $insideNew;
+$summary['outside_allowlist'] = $outside;
+$summary['rolled_back'] = $rolledBack;
+$summary['note'] = $note;
+$summary['finished_at'] = date('c');
+writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+writeLatest($tmp, $summary);
 
 echo "RESULT {$result}\n";
-exit($ok ? 0 : 1);
+echo "SUMMARY " . json_encode(['task' => $task['id'], 'result' => $result, 'gates' => $gates, 'changed' => $insideNew, 'outside' => $outside, 'rolled_back' => $rolledBack, 'dry_run' => $dryRun], JSON_UNESCAPED_SLASHES) . "\n";
+exit(in_array($result, ['done', 'skipped', 'blocked', 'dry_run'], true) ? 0 : 1);
