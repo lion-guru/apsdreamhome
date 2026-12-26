@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/lead_model.dart';
 import '../../widgets/status_badge.dart';
@@ -100,10 +101,10 @@ class _AddLeadSheetState extends ConsumerState<AddLeadSheet> {
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close),
                     ),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Add New Lead',
-                        style: TextStyle(
+                        AppLocalizations.of(context).addNewLead,
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
@@ -128,14 +129,14 @@ class _AddLeadSheetState extends ConsumerState<AddLeadSheet> {
                         // Name Field
                         TextFormField(
                           controller: _nameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Name *',
-                            hintText: 'Enter lead name',
-                            prefixIcon: Icon(Icons.person),
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).nameRequiredLabel,
+                            hintText: AppLocalizations.of(context).enterLeadName,
+                            prefixIcon: const Icon(Icons.person),
                           ),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Please enter lead name';
+                              return AppLocalizations.of(context).pleaseEnterLeadName;
                             }
                             return null;
                           },
@@ -147,18 +148,18 @@ class _AddLeadSheetState extends ConsumerState<AddLeadSheet> {
                         TextFormField(
                           controller: _phoneController,
                           keyboardType: TextInputType.phone,
-                          decoration: const InputDecoration(
-                            labelText: 'Phone *',
-                            hintText: 'Enter phone number',
-                            prefixIcon: Icon(Icons.phone),
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).phoneRequiredLabel,
+                            hintText: AppLocalizations.of(context).enterPhoneNumber,
+                            prefixIcon: const Icon(Icons.phone),
                           ),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Please enter phone number';
+                              return AppLocalizations.of(context).pleaseEnterPhoneNumber;
                             }
                             if (!RegExp(r'^[0-9]{10}$')
                                 .hasMatch(value.trim())) {
-                              return 'Please enter a valid 10-digit phone number';
+                              return AppLocalizations.of(context).pleaseEnterValid10DigitPhoneNumber;
                             }
                             return null;
                           },
@@ -170,16 +171,16 @@ class _AddLeadSheetState extends ConsumerState<AddLeadSheet> {
                         TextFormField(
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(
-                            labelText: 'Email',
-                            hintText: 'Enter email address',
-                            prefixIcon: Icon(Icons.email),
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).emailLabel,
+                            hintText: AppLocalizations.of(context).enterEmailAddress,
+                            prefixIcon: const Icon(Icons.email),
                           ),
                           validator: (value) {
                             if (value != null && value.trim().isNotEmpty) {
                               if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
                                   .hasMatch(value.trim())) {
-                                return 'Please enter a valid email';
+                                return AppLocalizations.of(context).pleaseEnterValidEmail;
                               }
                             }
                             return null;
@@ -191,10 +192,10 @@ class _AddLeadSheetState extends ConsumerState<AddLeadSheet> {
                         // Property Interest Field
                         TextFormField(
                           controller: _propertyController,
-                          decoration: const InputDecoration(
-                            labelText: 'Property Interest',
-                            hintText: 'e.g., 3 BHK Apartment, Residential Plot',
-                            prefixIcon: Icon(Icons.apartment),
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).propertyInterestLabel,
+                            hintText: AppLocalizations.of(context).propertyInterestHintExample,
+                            prefixIcon: const Icon(Icons.apartment),
                           ),
                         ),
 
@@ -204,15 +205,15 @@ class _AddLeadSheetState extends ConsumerState<AddLeadSheet> {
                         TextFormField(
                           controller: _budgetController,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Budget',
-                            hintText: 'Enter budget amount',
-                            prefixIcon: Icon(Icons.currency_rupee),
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).budgetLabel,
+                            hintText: AppLocalizations.of(context).enterBudgetAmount,
+                            prefixIcon: const Icon(Icons.currency_rupee),
                           ),
                           validator: (value) {
                             if (value != null && value.trim().isNotEmpty) {
                               if (double.tryParse(value.trim()) == null) {
-                                return 'Please enter a valid budget amount';
+                                return AppLocalizations.of(context).pleaseEnterValidBudgetAmount;
                               }
                             }
                             return null;
@@ -225,10 +226,10 @@ class _AddLeadSheetState extends ConsumerState<AddLeadSheet> {
                         TextFormField(
                           controller: _notesController,
                           maxLines: 3,
-                          decoration: const InputDecoration(
-                            labelText: 'Notes',
-                            hintText: 'Additional notes about the lead',
-                            prefixIcon: Icon(Icons.note),
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).notesLabel,
+                            hintText: AppLocalizations.of(context).additionalNotesAboutLead,
+                            prefixIcon: const Icon(Icons.note),
                           ),
                         ),
 
@@ -247,9 +248,9 @@ class _AddLeadSheetState extends ConsumerState<AddLeadSheet> {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            child: const Text(
-                              'Add Lead',
-                              style: TextStyle(
+                            child: Text(
+                              AppLocalizations.of(context).addLead,
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -400,17 +401,17 @@ class LeadDetailsSheet extends StatelessWidget {
                       ],
 
                       // Timestamps
-                      _buildSectionTitle('Timeline'),
+                      _buildSectionTitle(AppLocalizations.of(context).timelineLabel),
                       const SizedBox(height: 12),
                       _buildDetailRow(
                         context,
-                        'Created',
+                        AppLocalizations.of(context).createdLabel,
                         _formatDate(lead.createdAt?.toIso8601String() ?? ''),
                         Icons.calendar_today,
                       ),
                       _buildDetailRow(
                         context,
-                        'Last Updated',
+                        AppLocalizations.of(context).lastUpdatedLabel,
                         _formatDate(lead.updatedAt?.toIso8601String() ?? ''),
                         Icons.update,
                       ),
@@ -424,7 +425,7 @@ class LeadDetailsSheet extends StatelessWidget {
                             child: ElevatedButton.icon(
                               onPressed: () => _callLead(lead.phone),
                               icon: const Icon(Icons.call),
-                              label: const Text('Call'),
+                              label: Text(AppLocalizations.of(context).callLabel),
                             ),
                           ),
                           const SizedBox(width: 12),

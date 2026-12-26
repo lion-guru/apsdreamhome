@@ -261,6 +261,19 @@ class AppLocalizations {
   String get propertyDetailsTitle => _t('propertyDetailsTitle');
   String noPropertyOrPlotFound(String id) => _t('noPropertyOrPlotFound').replaceFirst('{id}', id);
   String get viewFullGallery => _t('viewFullGallery');
+  String get addNewLead => _t('addNewLead');
+  String get addLead => _t('addLead');
+  String get enterLeadName => _t('enterLeadName');
+  String get enterPhoneNumber => _t('enterPhoneNumber');
+  String get enterEmailAddress => _t('enterEmailAddress');
+  String get propertyInterestHintExample => _t('propertyInterestHintExample');
+  String get enterBudgetAmount => _t('enterBudgetAmount');
+  String get additionalNotesAboutLead => _t('additionalNotesAboutLead');
+  String get pleaseEnterLeadName => _t('pleaseEnterLeadName');
+  String get pleaseEnterValid10DigitPhoneNumber => _t('pleaseEnterValid10DigitPhoneNumber');
+  String get pleaseEnterValidBudgetAmount => _t('pleaseEnterValidBudgetAmount');
+  String get timelineLabel => _t('timelineLabel');
+  String get lastUpdatedLabel => _t('lastUpdatedLabel');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6364,6 +6377,19 @@ class AppLocalizations {
       'propertyDetailsTitle': 'Property Details',
       'noPropertyOrPlotFound': 'No property or plot with ID {id} exists. The listing may have been removed or the link is old.',
       'viewFullGallery': 'View Full Gallery',
+      'addNewLead': 'Add New Lead',
+      'addLead': 'Add Lead',
+      'enterLeadName': 'Enter lead name',
+      'enterPhoneNumber': 'Enter phone number',
+      'enterEmailAddress': 'Enter email address',
+      'propertyInterestHintExample': 'e.g., 3 BHK Apartment, Residential Plot',
+      'enterBudgetAmount': 'Enter budget amount',
+      'additionalNotesAboutLead': 'Additional notes about the lead',
+      'pleaseEnterLeadName': 'Please enter lead name',
+      'pleaseEnterValid10DigitPhoneNumber': 'Please enter a valid 10-digit phone number',
+      'pleaseEnterValidBudgetAmount': 'Please enter a valid budget amount',
+      'timelineLabel': 'Timeline',
+      'lastUpdatedLabel': 'Last Updated',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -11691,6 +11717,19 @@ class AppLocalizations {
       'propertyDetailsTitle': 'प्रॉपर्टी विवरण',
       'noPropertyOrPlotFound': 'ID {id} वाली कोई प्रॉपर्टी या प्लॉट मौजूद नहीं है। लिस्टिंग हटाई जा चुकी हो सकती है या लिंक पुराना है।',
       'viewFullGallery': 'पूरी गैलरी देखें',
+      'addNewLead': 'नई लीड जोड़ें',
+      'addLead': 'लीड जोड़ें',
+      'enterLeadName': 'लीड का नाम दर्ज करें',
+      'enterPhoneNumber': 'फोन नंबर दर्ज करें',
+      'enterEmailAddress': 'ईमेल पता दर्ज करें',
+      'propertyInterestHintExample': 'जैसे, 3 BHK अपार्टमेंट, रेजिडेंशियल प्लॉट',
+      'enterBudgetAmount': 'बजट राशि दर्ज करें',
+      'additionalNotesAboutLead': 'लीड के बारे में अतिरिक्त नोट्स',
+      'pleaseEnterLeadName': 'कृपया लीड का नाम दर्ज करें',
+      'pleaseEnterValid10DigitPhoneNumber': 'कृपया मान्य 10 अंकों का फोन नंबर दर्ज करें',
+      'pleaseEnterValidBudgetAmount': 'कृपया मान्य बजट राशि दर्ज करें',
+      'timelineLabel': 'टाइमलाइन',
+      'lastUpdatedLabel': 'अंतिम अपडेट',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
