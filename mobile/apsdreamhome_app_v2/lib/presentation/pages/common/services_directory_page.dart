@@ -98,7 +98,9 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
         child: SafeArea(
           child: _loading
               ? const Center(
-                  child: CircularProgressIndicator(color: AppTheme.primaryColor),
+                  child: CircularProgressIndicator(
+                    color: AppTheme.primaryColor,
+                  ),
                 )
               : SingleChildScrollView(
                   padding: const EdgeInsets.all(20),
@@ -109,7 +111,9 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                       const SizedBox(height: 24),
                       _buildSearchBar(),
                       const SizedBox(height: 24),
-                      _buildSectionTitle(l10n.svcCategoriesTitle(_categories.length)),
+                      _buildSectionTitle(
+                        l10n.svcCategoriesTitle(_categories.length),
+                      ),
                       const SizedBox(height: 16),
                       _buildCategoriesGrid(),
                       const SizedBox(height: 24),
@@ -142,10 +146,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
             child: GestureDetector(
               onTap: () => context.pop(),
               child: Container(
-                constraints: const BoxConstraints(
-                  minWidth: 48,
-                  minHeight: 48,
-                ),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 alignment: Alignment.center,
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
@@ -352,7 +353,10 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
           final color = _catColor(index);
 
           return GlassCard(
-            width: (MediaQuery.of(context).size.width * 0.82).clamp(260.0, 340.0),
+            width: (MediaQuery.of(context).size.width * 0.82).clamp(
+              260.0,
+              340.0,
+            ),
             padding: const EdgeInsets.all(16),
             opacity: 0.1,
             blur: 8,
@@ -370,7 +374,8 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                       ),
                       child: Icon(
                         _catIcon(
-                            '${listing['icon'] ?? listing['category_icon'] ?? listing['category_name'] ?? ''}'),
+                          '${listing['icon'] ?? listing['category_icon'] ?? listing['category_name'] ?? ''}',
+                        ),
                         color: color,
                         size: 22,
                       ),
@@ -503,7 +508,9 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppTheme.primaryColor,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.3)),
+                side: BorderSide(
+                  color: AppTheme.primaryColor.withValues(alpha: 0.3),
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -615,9 +622,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(
-                      l10n.svcListBusinessSnack,
-                    ),
+                    content: Text(l10n.svcListBusinessSnack),
                     backgroundColor: AppTheme.successColor,
                   ),
                 );
@@ -660,48 +665,78 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
 
   IconData _catIcon(String iconName) {
     final name = iconName.toLowerCase();
-    // DB category icons are FontAwesome class strings (fa-hard-hat,
-    // fa-wrench, fa-bolt...) — map those first, then keyword fallbacks.
-    if (name.contains('hard-hat') || name.contains('helmet')) {
+    // DB sends FontAwesome class strings (fa-hard-hat, fa-wrench...) and the
+    // featured-listing fallback passes category_name; match both.
+    if (name.contains('hard-hat') ||
+        name.contains('helmet') ||
+        name.contains('construct') ||
+        name.contains('worker')) {
       return Icons.construction_rounded;
     }
-    if (name.contains('wrench') || name.contains('screwdriver')) {
-      return Icons.handyman_rounded;
+    if (name.contains('wrench') ||
+        name.contains('screwdriver') ||
+        name.contains('plumb')) {
+      return Icons.plumbing_rounded;
     }
-    if (name.contains('bolt') || name.contains('plug')) return Icons.bolt_rounded;
+    if (name.contains('bolt') ||
+        name.contains('plug') ||
+        name.contains('electric')) {
+      return Icons.bolt_rounded;
+    }
     if (name.contains('paint')) return Icons.format_paint_rounded;
-    if (name.contains('drafting') || name.contains('pencil-ruler')) {
+    if (name.contains('drafting') ||
+        name.contains('pencil-ruler') ||
+        name.contains('architect') ||
+        name.contains('engineer')) {
       return Icons.architecture_rounded;
     }
-    if (name.contains('sofa') || name.contains('couch') || name.contains('chair')) {
+    if (name.contains('sofa') ||
+        name.contains('couch') ||
+        name.contains('chair') ||
+        name.contains('carpent') ||
+        name.contains('interior')) {
       return Icons.weekend_rounded;
     }
-    if (name.contains('briefcase')) return Icons.work_rounded;
-    if (name.contains('people')) return Icons.people_alt_rounded;
-    if (iconName.contains('account')) return Icons.account_balance_rounded;
-    if (iconName.contains('gavel') || iconName.contains('legal')) {
-      return Icons.gavel_rounded;
-    }
-    if (iconName.contains('design')) return Icons.design_services_rounded;
-    if (iconName.contains('construct')) return Icons.construction_rounded;
-    if (iconName.contains('assess') || iconName.contains('valuation')) {
-      return Icons.assessment_rounded;
-    }
-    if (iconName.contains('health') || iconName.contains('safety')) {
-      return Icons.health_and_safety_rounded;
-    }
-    if (iconName.contains('truck') || iconName.contains('shipping')) {
+    if (name.contains('truck') ||
+        name.contains('shipping') ||
+        name.contains('material') ||
+        name.contains('supplier')) {
       return Icons.local_shipping_rounded;
     }
-    if (iconName.contains('arch')) return Icons.architecture_rounded;
-    if (iconName.contains('strai') || iconName.contains('survey')) {
+    if (name.contains('gavel') ||
+        name.contains('legal') ||
+        name.contains('documentation')) {
+      return Icons.gavel_rounded;
+    }
+    if (name.contains('handshake') ||
+        name.contains('real estate') ||
+        name.contains('agent')) {
+      return Icons.handshake_rounded;
+    }
+    if (name.contains('briefcase') ||
+        name.contains('job') ||
+        name.contains('employ')) {
+      return Icons.work_rounded;
+    }
+    if (name.contains('home service') || name.contains('fa-home')) {
+      return Icons.home_repair_service_rounded;
+    }
+    if (name.contains('people')) return Icons.people_alt_rounded;
+    if (name.contains('account')) return Icons.account_balance_rounded;
+    if (name.contains('design')) return Icons.design_services_rounded;
+    if (name.contains('assess') || name.contains('valuation')) {
+      return Icons.assessment_rounded;
+    }
+    if (name.contains('health') || name.contains('safety')) {
+      return Icons.health_and_safety_rounded;
+    }
+    if (name.contains('strai') || name.contains('survey')) {
       return Icons.straighten_rounded;
     }
-    if (iconName.contains('hand')) return Icons.handshake_rounded;
-    if (iconName.contains('hammer') || iconName.contains('handyman')) {
+    if (name.contains('hammer') || name.contains('handyman')) {
       return Icons.handyman_rounded;
     }
-    return Icons.store_rounded;
+    return Icons.storefront_rounded;
   }
 
   String _formatSalary(dynamic min, dynamic max) {
@@ -717,5 +752,4 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
     }
     return '₹${(minVal / 1000).toStringAsFixed(0)}K+/mo';
   }
-
 }
