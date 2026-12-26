@@ -5517,6 +5517,24 @@ class AppLocalizations {
   String get profileBecomeAssociate => _t('profileBecomeAssociate');
   String get profileBecomeAssociateSub => _t('profileBecomeAssociateSub');
 
+  // Small leftovers
+  String get offersBookNow => _t('offersBookNow');
+  String get teamLinkedIn => _t('teamLinkedIn');
+  String get teamTwitterX => _t('teamTwitterX');
+  String get ragAiAssistantTitle => _t('ragAiAssistantTitle');
+  String get ragTyping => _t('ragTyping');
+  String get ragAskHint => _t('ragAskHint');
+  String get arPlotPreviewTitle => _t('arPlotPreviewTitle');
+  String get arBrowseColonies => _t('arBrowseColonies');
+
+  // RAG chat
+  String get ragGreeting => _t('ragGreeting');
+  String get ragGreetingShort => _t('ragGreetingShort');
+  String get ragClearChat => _t('ragClearChat');
+  String get ragNoResponse => _t('ragNoResponse');
+  String get ragUnknownError => _t('ragUnknownError');
+  String ragError(String err) => _t('ragError').replaceFirst('{err}', err);
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -10627,6 +10645,20 @@ class AppLocalizations {
       'profilePrivacyDataSub': 'Consent, export and account deletion request',
       'profileBecomeAssociate': 'Become Associate Partner',
       'profileBecomeAssociateSub': '₹500 welcome bonus + commissions',
+      'offersBookNow': 'BOOK',
+      'teamLinkedIn': 'LinkedIn',
+      'teamTwitterX': 'Twitter/X',
+      'ragAiAssistantTitle': 'RAG AI Assistant',
+      'ragTyping': 'Typing...',
+      'ragAskHint': 'Ask about colonies, properties, pricing...',
+      'arPlotPreviewTitle': 'AR Plot Preview',
+      'arBrowseColonies': 'Browse Colonies',
+      'ragGreeting': 'Hello! I am your APS Dream Home AI assistant. I can answer questions about our colonies, properties, pricing, and more based on our knowledge base. How can I help you?',
+      'ragGreetingShort': 'Hello! I am your APS Dream Home AI assistant. How can I help you?',
+      'ragClearChat': 'Clear chat',
+      'ragNoResponse': 'No response received',
+      'ragUnknownError': 'Unknown error',
+      'ragError': 'Sorry, I encountered an error: {err}',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -15564,6 +15596,20 @@ class AppLocalizations {
       'profilePrivacyDataSub': 'सहमति, एक्सपोर्ट और खाता हटाने का अनुरोध',
       'profileBecomeAssociate': 'एसोसिएट पार्टनर बनें',
       'profileBecomeAssociateSub': '₹500 वेलकम बोनस + कमीशन',
+      'offersBookNow': 'बुक करें',
+      'teamLinkedIn': 'LinkedIn',
+      'teamTwitterX': 'Twitter/X',
+      'ragAiAssistantTitle': 'RAG AI सहायक',
+      'ragTyping': 'टाइप कर रहे हैं...',
+      'ragAskHint': 'कॉलोनियों, प्रॉपर्टी, कीमत के बारे में पूछें...',
+      'arPlotPreviewTitle': 'AR प्लॉट प्रीव्यू',
+      'arBrowseColonies': 'कॉलोनियाँ देखें',
+      'ragGreeting': 'नमस्ते! मैं आपका APS Dream Home AI सहायक हूँ। मैं हमारे ज्ञान आधार के आधार पर कॉलोनियों, प्रॉपर्टी, कीमत और अन्य सवालों के जवाब दे सकता हूँ। मैं आपकी कैसे मदद करूँ?',
+      'ragGreetingShort': 'नमस्ते! मैं आपका APS Dream Home AI सहायक हूँ। मैं आपकी कैसे मदद करूँ?',
+      'ragClearChat': 'चैट साफ़ करें',
+      'ragNoResponse': 'कोई जवाब नहीं मिला',
+      'ragUnknownError': 'अज्ञात त्रुटि',
+      'ragError': 'माफ़ कीजिए, एक त्रुटि हुई: {err}',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },

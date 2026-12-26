@@ -739,7 +739,7 @@ class _MemberDetailSheet extends StatelessWidget {
         if (member.linkedIn != null)
           _SocialActionButton(
             icon: Icons.work_rounded,
-            label: 'LinkedIn',
+            label: AppLocalizations.current.teamLinkedIn,
             color: const Color(0xFF0A66C2),
             onTap: () => onLaunchUrl(member.linkedIn!),
           ),
@@ -747,7 +747,7 @@ class _MemberDetailSheet extends StatelessWidget {
           const SizedBox(width: 12),
           _SocialActionButton(
             icon: Icons.alternate_email_rounded,
-            label: 'Twitter/X',
+            label: AppLocalizations.current.teamTwitterX,
             color: const Color(0xFF1DA1F2),
             onTap: () => onLaunchUrl(member.twitter!),
           ),

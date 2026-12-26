@@ -186,7 +186,7 @@ class _OfferCard extends StatelessWidget {
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
         action: SnackBarAction(
-          label: 'BOOK',
+          label: AppLocalizations.of(context).offersBookNow,
           onPressed: () => context.go('/colonies'),
         ),
       ),

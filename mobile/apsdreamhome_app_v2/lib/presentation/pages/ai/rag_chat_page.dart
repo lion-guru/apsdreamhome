@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/services/api_service.dart';
 
@@ -21,9 +22,7 @@ class _RAGChatPageState extends ConsumerState<RAGChatPage> {
   @override
   void initState() {
     super.initState();
-    _addBotMessage(
-      'Hello! I am your APS Dream Home AI assistant. I can answer questions about our colonies, properties, pricing, and more based on our knowledge base. How can I help you?',
-    );
+    _addBotMessage(AppLocalizations.current.ragGreeting);
   }
 
   @override
@@ -85,13 +84,13 @@ class _RAGChatPageState extends ConsumerState<RAGChatPage> {
 
         final data = response['data'] ?? {};
         if (response['success'] == true) {
-          final reply = (data['message'] ?? data['response']) as String? ?? 'No response received';
+          final reply = (data['message'] ?? data['response']) as String? ?? AppLocalizations.current.ragNoResponse;
           if (mounted) _addBotMessage(reply);
         } else {
           final err = data['error'] as String?;
           if (mounted) {
             _addBotMessage(
-              'Sorry, I encountered an error: ${err ?? 'Unknown error'}',
+              AppLocalizations.current.ragError(err ?? AppLocalizations.current.ragUnknownError),
             );
           }
         }
@@ -103,7 +102,7 @@ class _RAGChatPageState extends ConsumerState<RAGChatPage> {
             _messages.removeLast();
           }
         });
-        _addBotMessage('Sorry, I encountered an error: $e');
+        _addBotMessage(AppLocalizations.current.ragError('$e'));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -124,9 +123,7 @@ class _RAGChatPageState extends ConsumerState<RAGChatPage> {
     setState(() {
       _messages.clear();
     });
-    _addBotMessage(
-      'Hello! I am your APS Dream Home AI assistant. How can I help you?',
-    );
+    _addBotMessage(AppLocalizations.current.ragGreetingShort);
   }
 
   @override
@@ -134,14 +131,14 @@ class _RAGChatPageState extends ConsumerState<RAGChatPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('RAG AI Assistant'),
+        title: Text(AppLocalizations.of(context).ragAiAssistantTitle),
         foregroundColor: const Color(0xFF0B194C),
         elevation: 0,
         actions: [
           IconButton(
             icon: const Icon(Icons.delete, color: Colors.red),
             onPressed: _clearChat,
-            tooltip: 'Clear chat',
+            tooltip: AppLocalizations.of(context).ragClearChat,
           ),
         ],
       ),
@@ -194,7 +191,7 @@ class _RAGChatPageState extends ConsumerState<RAGChatPage> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Typing...',
+                  Text(AppLocalizations.of(context).ragTyping,
                       style: TextStyle(
                           fontSize: 12, color: Colors.grey.shade600)),
                   const SizedBox(width: 8),
@@ -226,7 +223,7 @@ class _RAGChatPageState extends ConsumerState<RAGChatPage> {
               child: TextField(
                 controller: _messageController,
                 decoration: InputDecoration(
-                  hintText: 'Ask about colonies, properties, pricing...',
+                  hintText: AppLocalizations.of(context).ragAskHint,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
                     borderSide: BorderSide(color: Colors.grey.shade300),

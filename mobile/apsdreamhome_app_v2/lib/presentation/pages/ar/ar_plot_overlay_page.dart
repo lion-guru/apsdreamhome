@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/localization/app_localizations.dart';
 
 class ARPlotOverlayPage extends ConsumerWidget {
   const ARPlotOverlayPage({super.key});
@@ -12,7 +13,7 @@ class ARPlotOverlayPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('AR Plot Preview'),
+        title: Text(AppLocalizations.of(context).arPlotPreviewTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -314,7 +315,7 @@ class ARPlotOverlayPage extends ConsumerWidget {
               child: ElevatedButton.icon(
                 onPressed: () => context.go('/colonies'),
                 icon: const Icon(Icons.apartment_rounded),
-                label: const Text('Browse Colonies'),
+                label: Text(AppLocalizations.of(context).arBrowseColonies),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryColor,
                   foregroundColor: Colors.white,
