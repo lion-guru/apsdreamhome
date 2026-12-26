@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Employee grievances: list, create, detail, comment and close with rating.
 /// APIs: GET /self-service/grievances, POST /self-service/grievances/create,
@@ -104,8 +105,8 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
               if (!mounted) return;
               navigator.pop();
               messenger.showSnackBar(
-                const SnackBar(
-                  content: Text('Comment added'),
+                SnackBar(
+                  content: Text(AppLocalizations.current.commentAdded),
                   backgroundColor: AppTheme.successColor,
                 ),
               );
@@ -115,7 +116,7 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
               setSheetState(() => busy = false);
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Could not add comment. $e'),
+                  content: Text(AppLocalizations.current.couldNotAddComment('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ),
               );
@@ -140,8 +141,8 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
               if (!mounted) return;
               navigator.pop();
               messenger.showSnackBar(
-                const SnackBar(
-                  content: Text('Grievance closed'),
+                SnackBar(
+                  content: Text(AppLocalizations.current.grievanceClosed),
                   backgroundColor: AppTheme.successColor,
                 ),
               );
@@ -151,7 +152,7 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
               setSheetState(() => busy = false);
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Could not close grievance. $e'),
+                  content: Text(AppLocalizations.current.couldNotCloseGrievance('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ),
               );
@@ -226,7 +227,7 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
                           foregroundColor: AppTheme.errorColor,
                           side: const BorderSide(color: AppTheme.errorColor),
                         ),
-                        child: const Text('Close & Rate'),
+                        child: Text(AppLocalizations.current.closeAndRate),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -244,7 +245,7 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
                                 child: CircularProgressIndicator(
                                     strokeWidth: 2, color: Colors.white),
                               )
-                            : const Text('Add Comment'),
+                            : Text(AppLocalizations.current.addComment),
                       ),
                     ),
                   ],
@@ -265,7 +266,7 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('Close grievance'),
+          title: Text(AppLocalizations.current.closeGrievanceTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -298,13 +299,13 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Cancel'),
+              child: Text(AppLocalizations.current.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(
                 (rating: rating, feedback: feedbackCtrl.text.trim()),
               ),
-              child: const Text('Close grievance'),
+              child: Text(AppLocalizations.current.closeGrievanceAction),
             ),
           ],
         ),
@@ -367,7 +368,7 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
               setSheetState(() => submitting = false);
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Could not submit grievance. $e'),
+                  content: Text(AppLocalizations.current.couldNotSubmitGrievance('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ),
               );
@@ -440,7 +441,7 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white),
                           )
-                        : const Text('Submit Grievance'),
+                        : Text(AppLocalizations.current.submitGrievance),
                   ),
                 ),
               ],
@@ -472,7 +473,7 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
             child: ElevatedButton.icon(
               onPressed: _openCreateSheet,
               icon: const Icon(Icons.add_circle_outline, size: 18),
-              label: const Text('Raise a Grievance'),
+              label: Text(AppLocalizations.current.raiseGrievance),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,

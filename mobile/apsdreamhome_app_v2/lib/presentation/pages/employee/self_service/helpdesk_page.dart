@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Helpdesk tickets: list, create, thread detail, reply and close.
 /// APIs: GET /self-service/helpdesk, POST /self-service/helpdesk/create,
@@ -102,8 +103,8 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
               if (!mounted) return;
               navigator.pop();
               messenger.showSnackBar(
-                const SnackBar(
-                  content: Text('Reply sent'),
+                SnackBar(
+                  content: Text(AppLocalizations.current.replySent),
                   backgroundColor: AppTheme.successColor,
                 ),
               );
@@ -113,7 +114,7 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
               setSheetState(() => busy = false);
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Could not send reply. $e'),
+                  content: Text(AppLocalizations.current.couldNotSendReply('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ),
               );
@@ -125,9 +126,9 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
             final navigator = Navigator.of(ctx);
             final ok = await confirmSelfServiceAction(
               context,
-              title: 'Close ticket?',
-              message: 'You will not be able to reopen it from the app.',
-              confirmLabel: 'Close ticket',
+              title: AppLocalizations.current.closeTicketTitle,
+              message: AppLocalizations.current.closeTicketMessage,
+              confirmLabel: AppLocalizations.current.closeTicket,
             );
             if (!ok || !mounted) return;
             setSheetState(() => busy = true);
@@ -139,8 +140,8 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
               if (!mounted) return;
               navigator.pop();
               messenger.showSnackBar(
-                const SnackBar(
-                  content: Text('Ticket closed'),
+                SnackBar(
+                  content: Text(AppLocalizations.current.ticketClosed),
                   backgroundColor: AppTheme.successColor,
                 ),
               );
@@ -150,7 +151,7 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
               setSheetState(() => busy = false);
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Could not close ticket. $e'),
+                  content: Text(AppLocalizations.current.couldNotCloseTicket('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ),
               );
@@ -270,7 +271,7 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
                           foregroundColor: AppTheme.errorColor,
                           side: const BorderSide(color: AppTheme.errorColor),
                         ),
-                        child: const Text('Close Ticket'),
+                        child: Text(AppLocalizations.current.closeTicket),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -288,7 +289,7 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
                                 child: CircularProgressIndicator(
                                     strokeWidth: 2, color: Colors.white),
                               )
-                            : const Text('Send Reply'),
+                            : Text(AppLocalizations.current.sendReply),
                       ),
                     ),
                   ],
@@ -356,7 +357,7 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
               setSheetState(() => submitting = false);
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Could not create ticket. $e'),
+                  content: Text(AppLocalizations.current.couldNotCreateTicket('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ),
               );
@@ -422,7 +423,7 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white),
                           )
-                        : const Text('Create Ticket'),
+                        : Text(AppLocalizations.current.createTicket),
                   ),
                 ),
               ],
@@ -454,7 +455,7 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
             child: ElevatedButton.icon(
               onPressed: _openCreateSheet,
               icon: const Icon(Icons.add_circle_outline, size: 18),
-              label: const Text('New Ticket'),
+              label: Text(AppLocalizations.current.newTicket),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,

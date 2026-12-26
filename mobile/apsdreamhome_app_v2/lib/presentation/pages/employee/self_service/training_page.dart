@@ -187,7 +187,7 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
                 child: ElevatedButton.icon(
                   onPressed: busy ? null : enroll,
                   icon: const Icon(Icons.school_outlined, size: 18),
-                  label: const Text('Enroll in this course'),
+                  label: Text(AppLocalizations.current.enrollInThisCourse),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryColor,
                     foregroundColor: Colors.white,

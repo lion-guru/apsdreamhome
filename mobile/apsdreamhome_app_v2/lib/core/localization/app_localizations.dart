@@ -158,6 +158,29 @@ class AppLocalizations {
   String get swapDateLabel => _t('swapDateLabel');
   String get reasonLabel => _t('reasonLabel');
   String get sendRequestLabel => _t('sendRequestLabel');
+
+  // Grievances / helpdesk
+  String get commentAdded => _t('commentAdded');
+  String couldNotAddComment(String err) => _t('couldNotAddComment').replaceFirst('{error}', err);
+  String get grievanceClosed => _t('grievanceClosed');
+  String couldNotCloseGrievance(String err) => _t('couldNotCloseGrievance').replaceFirst('{error}', err);
+  String get closeAndRate => _t('closeAndRate');
+  String get addComment => _t('addComment');
+  String get closeGrievanceTitle => _t('closeGrievanceTitle');
+  String get closeGrievanceAction => _t('closeGrievanceAction');
+  String couldNotSubmitGrievance(String err) => _t('couldNotSubmitGrievance').replaceFirst('{error}', err);
+  String get submitGrievance => _t('submitGrievance');
+  String get raiseGrievance => _t('raiseGrievance');
+  String get replySent => _t('replySent');
+  String couldNotSendReply(String err) => _t('couldNotSendReply').replaceFirst('{error}', err);
+  String get ticketClosed => _t('ticketClosed');
+  String couldNotCloseTicket(String err) => _t('couldNotCloseTicket').replaceFirst('{error}', err);
+  String get closeTicket => _t('closeTicket');
+  String get sendReply => _t('sendReply');
+  String couldNotCreateTicket(String err) => _t('couldNotCreateTicket').replaceFirst('{error}', err);
+  String get createTicket => _t('createTicket');
+  String get closeTicketTitle => _t('closeTicketTitle');
+  String get closeTicketMessage => _t('closeTicketMessage');
   String get noUnreadNotifications => _t('noUnreadNotifications');
   String get noReadNotifications => _t('noReadNotifications');
   String get readWillAppearHere => _t('readWillAppearHere');
@@ -5929,6 +5952,27 @@ class AppLocalizations {
       'swapDateLabel': 'Swap date',
       'reasonLabel': 'Reason',
       'sendRequestLabel': 'Send Request',
+      'commentAdded': 'Comment added',
+      'couldNotAddComment': 'Could not add comment. {error}',
+      'grievanceClosed': 'Grievance closed',
+      'couldNotCloseGrievance': 'Could not close grievance. {error}',
+      'closeAndRate': 'Close & Rate',
+      'addComment': 'Add Comment',
+      'closeGrievanceTitle': 'Close grievance',
+      'closeGrievanceAction': 'Close grievance',
+      'couldNotSubmitGrievance': 'Could not submit grievance. {error}',
+      'submitGrievance': 'Submit Grievance',
+      'raiseGrievance': 'Raise a Grievance',
+      'replySent': 'Reply sent',
+      'couldNotSendReply': 'Could not send reply. {error}',
+      'ticketClosed': 'Ticket closed',
+      'couldNotCloseTicket': 'Could not close ticket. {error}',
+      'closeTicket': 'Close Ticket',
+      'sendReply': 'Send Reply',
+      'couldNotCreateTicket': 'Could not create ticket. {error}',
+      'createTicket': 'Create Ticket',
+      'closeTicketTitle': 'Close ticket?',
+      'closeTicketMessage': 'You will not be able to reopen it from the app.',
       'noUnreadNotifications': 'No unread notifications',
       'noReadNotifications': 'No read notifications',
       'readWillAppearHere': 'Notifications you have read will appear here',
@@ -10932,6 +10976,27 @@ class AppLocalizations {
       'swapDateLabel': 'स्वैप तारीख',
       'reasonLabel': 'कारण',
       'sendRequestLabel': 'अनुरोध भेजें',
+      'commentAdded': 'टिप्पणी जोड़ी गई',
+      'couldNotAddComment': 'टिप्पणी नहीं जोड़ सके। {error}',
+      'grievanceClosed': 'शिकायत बंद की गई',
+      'couldNotCloseGrievance': 'शिकायत बंद नहीं हो सकी। {error}',
+      'closeAndRate': 'बंद करें और रेट करें',
+      'addComment': 'टिप्पणी जोड़ें',
+      'closeGrievanceTitle': 'शिकायत बंद करें',
+      'closeGrievanceAction': 'शिकायत बंद करें',
+      'couldNotSubmitGrievance': 'शिकायत जमा नहीं हो सकी। {error}',
+      'submitGrievance': 'शिकायत जमा करें',
+      'raiseGrievance': 'शिकायत दर्ज करें',
+      'replySent': 'जवाब भेजा गया',
+      'couldNotSendReply': 'जवाब नहीं भेज सके। {error}',
+      'ticketClosed': 'टिकट बंद किया गया',
+      'couldNotCloseTicket': 'टिकट बंद नहीं हो सका। {error}',
+      'closeTicket': 'टिकट बंद करें',
+      'sendReply': 'जवाब भेजें',
+      'couldNotCreateTicket': 'टिकट नहीं बन सका। {error}',
+      'createTicket': 'टिकट बनाएं',
+      'closeTicketTitle': 'टिकट बंद करें?',
+      'closeTicketMessage': 'आप इसे ऐप से दोबारा नहीं खोल पाएंगे।',
       'noUnreadNotifications': 'कोई अनपढ़ी सूचना नहीं',
       'noReadNotifications': 'कोई पढ़ी हुई सूचना नहीं',
       'readWillAppearHere': 'पढ़ी हुई सूचनाएँ यहाँ दिखेंगी',
