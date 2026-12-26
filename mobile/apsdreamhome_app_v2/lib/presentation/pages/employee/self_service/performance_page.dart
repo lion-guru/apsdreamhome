@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// My performance goals with checkpoint updates.
 /// APIs: GET /self-service/performance, POST /self-service/performance/progress.
@@ -95,8 +96,8 @@ class _EmployeePerformancePageState extends State<EmployeePerformancePage> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('My Goals',
-              style: TextStyle(
+          Text(AppLocalizations.current.myGoals,
+              style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.textPrimaryLight)),
@@ -155,7 +156,7 @@ class _EmployeePerformancePageState extends State<EmployeePerformancePage> {
               ),
               TextButton(
                 onPressed: () => _recordProgress(goal),
-                child: const Text('Update', style: TextStyle(fontSize: 12)),
+                child: Text(AppLocalizations.current.updateLabel, style: const TextStyle(fontSize: 12)),
               ),
             ],
           ),
@@ -251,7 +252,7 @@ class _ProgressSheetState extends State<_ProgressSheet> {
           width: double.infinity,
           child: ElevatedButton(
             onPressed: _busy ? null : _save,
-            child: const Text('Save progress'),
+            child: Text(AppLocalizations.current.saveProgress),
           ),
         ),
       ],

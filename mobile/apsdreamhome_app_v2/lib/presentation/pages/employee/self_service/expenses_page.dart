@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Employee expense claims: list, detail (items + approval trail) and a
 /// submit form.
@@ -362,7 +363,7 @@ class _EmployeeExpensesPageState extends State<EmployeeExpensesPage> {
             child: ElevatedButton.icon(
               onPressed: _openSubmitSheet,
               icon: const Icon(Icons.add_circle_outline, size: 18),
-              label: const Text('New Expense Claim'),
+              label: Text(AppLocalizations.current.newExpenseClaim),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -666,7 +667,7 @@ class _ExpenseClaimFormState extends State<_ExpenseClaimForm> {
               TextButton.icon(
                 onPressed: _addItem,
                 icon: const Icon(Icons.add, size: 16),
-                label: const Text('Add item'),
+                label: Text(AppLocalizations.current.addItem),
               ),
             ],
           ),
@@ -705,7 +706,7 @@ class _ExpenseClaimFormState extends State<_ExpenseClaimForm> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white),
                     )
-                  : const Text('Submit Claim'),
+                  : Text(AppLocalizations.current.submitClaim),
             ),
           ),
         ],

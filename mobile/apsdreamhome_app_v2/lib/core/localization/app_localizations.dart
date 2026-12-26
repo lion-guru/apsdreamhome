@@ -100,6 +100,16 @@ class AppLocalizations {
   String get noAppToOpenFile => _t('noAppToOpenFile');
   String couldNotLoadPassbookWithError(String err) => _t('couldNotLoadPassbookWithError').replaceFirst('{error}', err);
   String get noInstallmentsRecordedYet => _t('noInstallmentsRecordedYet');
+
+  // Self-service actions
+  String couldNotReportIssue(String err) => _t('couldNotReportIssue').replaceFirst('{error}', err);
+  String get reportIssue => _t('reportIssue');
+  String get newExpenseClaim => _t('newExpenseClaim');
+  String get addItem => _t('addItem');
+  String get submitClaim => _t('submitClaim');
+  String get myGoals => _t('myGoals');
+  String get updateLabel => _t('updateLabel');
+  String get saveProgress => _t('saveProgress');
   String get noUnreadNotifications => _t('noUnreadNotifications');
   String get noReadNotifications => _t('noReadNotifications');
   String get readWillAppearHere => _t('readWillAppearHere');
@@ -5821,6 +5831,14 @@ class AppLocalizations {
       'noAppToOpenFile': 'No app available to open this file',
       'couldNotLoadPassbookWithError': 'Could not load passbook.\n{error}',
       'noInstallmentsRecordedYet': 'No installments recorded yet',
+      'couldNotReportIssue': 'Could not report issue. {error}',
+      'reportIssue': 'Report Issue',
+      'newExpenseClaim': 'New Expense Claim',
+      'addItem': 'Add item',
+      'submitClaim': 'Submit Claim',
+      'myGoals': 'My Goals',
+      'updateLabel': 'Update',
+      'saveProgress': 'Save progress',
       'noUnreadNotifications': 'No unread notifications',
       'noReadNotifications': 'No read notifications',
       'readWillAppearHere': 'Notifications you have read will appear here',
@@ -10774,6 +10792,14 @@ class AppLocalizations {
       'noAppToOpenFile': 'इस फ़ाइल को खोलने के लिए कोई ऐप उपलब्ध नहीं है',
       'couldNotLoadPassbookWithError': 'पासबुक लोड नहीं हो सकी।\n{error}',
       'noInstallmentsRecordedYet': 'अभी तक कोई किस्त दर्ज नहीं है',
+      'couldNotReportIssue': 'समस्या रिपोर्ट नहीं हो सकी। {error}',
+      'reportIssue': 'समस्या रिपोर्ट करें',
+      'newExpenseClaim': 'नया खर्च दावा',
+      'addItem': 'आइटम जोड़ें',
+      'submitClaim': 'दावा जमा करें',
+      'myGoals': 'मेरे लक्ष्य',
+      'updateLabel': 'अपडेट करें',
+      'saveProgress': 'प्रगति सहेजें',
       'noUnreadNotifications': 'कोई अनपढ़ी सूचना नहीं',
       'noReadNotifications': 'कोई पढ़ी हुई सूचना नहीं',
       'readWillAppearHere': 'पढ़ी हुई सूचनाएँ यहाँ दिखेंगी',

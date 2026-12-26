@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Assigned company assets and issue reporting.
 /// APIs: GET /self-service/assets, POST /self-service/assets/report-issue.
@@ -105,7 +106,7 @@ class _EmployeeAssetsPageState extends State<EmployeeAssetsPage> {
               setSheetState(() => submitting = false);
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Could not report issue. $e'),
+                  content: Text(AppLocalizations.of(context).couldNotReportIssue('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ),
               );
@@ -150,7 +151,7 @@ class _EmployeeAssetsPageState extends State<EmployeeAssetsPage> {
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white),
                           )
-                        : const Text('Report Issue'),
+                        : Text(AppLocalizations.current.reportIssue),
                   ),
                 ),
               ],
@@ -255,7 +256,7 @@ class _EmployeeAssetsPageState extends State<EmployeeAssetsPage> {
                     TextButton.icon(
                       onPressed: () => _reportIssue(asset),
                       icon: const Icon(Icons.report_problem_outlined, size: 16),
-                      label: const Text('Report Issue'),
+                      label: Text(AppLocalizations.current.reportIssue),
                     ),
                   ],
                 ),
