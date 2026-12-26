@@ -250,6 +250,17 @@ class AppLocalizations {
   String get confirmWithAiPhotos => _t('confirmWithAiPhotos');
   String get currentLocation => _t('currentLocation');
   String get distanceToSite => _t('distanceToSite');
+  String get shareOnWhatsApp => _t('shareOnWhatsApp');
+  String get viewPackages => _t('viewPackages');
+  String get yourNameRequiredHint => _t('yourNameRequiredHint');
+  String get phoneNumberRequiredHint => _t('phoneNumberRequiredHint');
+  String get messageOptionalHint => _t('messageOptionalHint');
+  String get nameAndPhoneRequired => _t('nameAndPhoneRequired');
+  String get inquirySentSuccessfully => _t('inquirySentSuccessfully');
+  String failedToSendWithError(String err) => _t('failedToSendWithError').replaceFirst('{error}', err);
+  String get propertyDetailsTitle => _t('propertyDetailsTitle');
+  String noPropertyOrPlotFound(String id) => _t('noPropertyOrPlotFound').replaceFirst('{id}', id);
+  String get viewFullGallery => _t('viewFullGallery');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6342,6 +6353,17 @@ class AppLocalizations {
       'confirmWithAiPhotos': 'Confirm with AI Photos',
       'currentLocation': 'Current Location',
       'distanceToSite': 'Distance to Site',
+      'shareOnWhatsApp': 'Share on WhatsApp',
+      'viewPackages': 'View Packages',
+      'yourNameRequiredHint': 'Your Name *',
+      'phoneNumberRequiredHint': 'Phone Number *',
+      'messageOptionalHint': 'Message (optional)',
+      'nameAndPhoneRequired': 'Name and phone are required',
+      'inquirySentSuccessfully': 'Inquiry sent successfully!',
+      'failedToSendWithError': 'Failed to send: {error}',
+      'propertyDetailsTitle': 'Property Details',
+      'noPropertyOrPlotFound': 'No property or plot with ID {id} exists. The listing may have been removed or the link is old.',
+      'viewFullGallery': 'View Full Gallery',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -11658,6 +11680,17 @@ class AppLocalizations {
       'confirmWithAiPhotos': 'AI फोटो से पुष्टि करें',
       'currentLocation': 'वर्तमान लोकेशन',
       'distanceToSite': 'साइट से दूरी',
+      'shareOnWhatsApp': 'WhatsApp पर शेयर करें',
+      'viewPackages': 'पैकेज देखें',
+      'yourNameRequiredHint': 'आपका नाम *',
+      'phoneNumberRequiredHint': 'फोन नंबर *',
+      'messageOptionalHint': 'संदेश (वैकल्पिक)',
+      'nameAndPhoneRequired': 'नाम और फोन आवश्यक हैं',
+      'inquirySentSuccessfully': 'पूछताछ सफलतापूर्वक भेज दी गई!',
+      'failedToSendWithError': 'भेजने में विफल: {error}',
+      'propertyDetailsTitle': 'प्रॉपर्टी विवरण',
+      'noPropertyOrPlotFound': 'ID {id} वाली कोई प्रॉपर्टी या प्लॉट मौजूद नहीं है। लिस्टिंग हटाई जा चुकी हो सकती है या लिंक पुराना है।',
+      'viewFullGallery': 'पूरी गैलरी देखें',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
@@ -282,7 +283,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
           backgroundColor: const Color(0xFF25D366),
           foregroundColor: Colors.white,
           icon: const Icon(Icons.chat),
-          label: const Text('Share on WhatsApp'),
+          label: Text(AppLocalizations.of(context).shareOnWhatsApp),
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -684,7 +685,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                             '/listing-packages/${widget.propertyId}',
                           ),
                           icon: const Icon(Icons.inventory_2, size: 18),
-                          label: const Text('View Packages'),
+                          label: Text(AppLocalizations.of(context).viewPackages),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.purple.shade700,
                             side: BorderSide(color: Colors.purple.shade700),
@@ -859,7 +860,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                     style: const TextStyle(color: Color(0xFF1F2937)),
                     textCapitalization: TextCapitalization.words,
                     decoration: InputDecoration(
-                      hintText: 'Your Name *',
+                      hintText: AppLocalizations.of(context).yourNameRequiredHint,
                       hintStyle: const TextStyle(color: Color(0xFF9E9E9E)),
                       filled: true,
                       fillColor: const Color(0xFFF5F5F5),
@@ -875,7 +876,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                     style: const TextStyle(color: Color(0xFF1F2937)),
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
-                      hintText: 'Phone Number *',
+                      hintText: AppLocalizations.of(context).phoneNumberRequiredHint,
                       hintStyle: const TextStyle(color: Color(0xFF9E9E9E)),
                       filled: true,
                       fillColor: const Color(0xFFF5F5F5),
@@ -891,7 +892,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                     style: const TextStyle(color: Color(0xFF1F2937)),
                     maxLines: 3,
                     decoration: InputDecoration(
-                      hintText: 'Message (optional)',
+                      hintText: AppLocalizations.of(context).messageOptionalHint,
                       hintStyle: const TextStyle(color: Color(0xFF9E9E9E)),
                       filled: true,
                       fillColor: const Color(0xFFF5F5F5),
@@ -946,8 +947,8 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
     if (_inquiryNameController.text.trim().isEmpty ||
         _inquiryPhoneController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Name and phone are required'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).nameAndPhoneRequired),
           backgroundColor: Colors.red,
         ),
       );
@@ -982,8 +983,8 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Inquiry sent successfully!'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).inquirySentSuccessfully),
             backgroundColor: Colors.green,
           ),
         );
@@ -993,7 +994,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to send: $e'),
+            content: Text(AppLocalizations.of(context).failedToSendWithError('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -1057,7 +1058,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                 }
               },
               icon: const Icon(Icons.call, size: 20),
-              label: const Text('Call Now'),
+              label: Text(AppLocalizations.of(context).callNow),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF3b82f6),
                 foregroundColor: Colors.white,
@@ -1078,7 +1079,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text('Property Details'),
+          title: Text(AppLocalizations.of(context).propertyDetailsTitle),
           backgroundColor: Colors.transparent,
           elevation: 0,
         ),
@@ -1109,8 +1110,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'No property or plot with ID ${widget.propertyId} exists. '
-                      'The listing may have been removed or the link is old.',
+                      AppLocalizations.of(context).noPropertyOrPlotFound(widget.propertyId.toString()),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: AppTheme.textSecondaryLight,
@@ -1120,7 +1120,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                     const SizedBox(height: 20),
                     ElevatedButton(
                       onPressed: () => context.go('/properties'),
-                      child: const Text('Browse Properties'),
+                      child: Text(AppLocalizations.of(context).browseProperties),
                     ),
                     const SizedBox(height: 10),
                     OutlinedButton(
@@ -1129,7 +1129,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                         foregroundColor: AppTheme.primaryColor,
                         side: const BorderSide(color: AppTheme.primaryColor),
                       ),
-                      child: const Text('View Plots'),
+                      child: Text(AppLocalizations.of(context).projectsViewPlots),
                     ),
                   ],
                 ),
@@ -1146,7 +1146,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text('Property Details'),
+          title: Text(AppLocalizations.of(context).propertyDetailsTitle),
           backgroundColor: Colors.transparent,
           elevation: 0,
         ),
@@ -1311,9 +1311,9 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                   );
                 },
                 icon: const Icon(Icons.photo_library_outlined, size: 18),
-                label: const Text(
-                  'View Full Gallery',
-                  style: TextStyle(
+                label: Text(
+                  AppLocalizations.of(context).viewFullGallery,
+                  style: const TextStyle(
                     color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w600,
                   ),
