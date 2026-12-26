@@ -69,8 +69,8 @@ class OvertimeService
      */
     public function getPolicy($department = null, $role = null): array
     {
-        $query = "SELECT * FROM overtime_policies WHERE is_active = 1" . $this->tenantSql();
-        $params = $this->tenantId() > 1 ? [$this->tenantId()] : [];
+        $query = "SELECT * FROM overtime_policies WHERE is_active = 1" . $this->tenantWhere();
+        $params = $this->tVal();
 
         if ($department) {
             $query .= " AND (JSON_CONTAINS(applicable_departments, ?) OR applicable_departments IS NULL)";
@@ -259,7 +259,7 @@ class OvertimeService
             $params[] = $department;
         }
 
-        $query .= " ORDER BY orr.date DESC, orr.requested_at ASC";
+        $query .= " ORDER BY orr.overtime_date DESC, orr.requested_at ASC";
         return $this->fetchAll($query, $params);
     }
 
@@ -325,7 +325,7 @@ class OvertimeService
         return $this->db->fetchAll("
             SELECT * FROM overtime_requests
             WHERE employee_id = ?{$this->tenantWhere()}
-            ORDER BY date DESC
+            ORDER BY overtime_date DESC
         ", array_merge([$employeeId], $this->tVal()));
     }
 
