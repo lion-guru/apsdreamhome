@@ -24,7 +24,7 @@ class DesignationService
     {
         $sql = "SELECT des.*, d.name AS department_name, d.code AS department_code
                 FROM designations des
-                JOIN departments d ON des.department_id = d.id WHERE 1=1" . $this->tenantSql();
+                JOIN departments d ON des.department_id = d.id WHERE 1=1" . $this->tenantSqlForAlias('des');
         $conditions = [];
         $params = [];
         if ($departmentId) {
@@ -54,7 +54,7 @@ class DesignationService
             "SELECT des.*, d.name AS department_name, d.code AS department_code
              FROM designations des
              JOIN departments d ON des.department_id = d.id
-             WHERE des.id = ?" . $this->tenantSql(),
+             WHERE des.id = ?" . $this->tenantSqlForAlias('des'),
             [$id]
         );
     }

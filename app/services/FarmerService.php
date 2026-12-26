@@ -70,7 +70,7 @@ class FarmerService
                     (SELECT COALESCE(SUM(land_area), 0) FROM farmer_land_holdings WHERE farmer_id = fp.id) as total_land_area,
                     (SELECT COUNT(*) FROM farmer_transactions WHERE farmer_id = fp.id) as transaction_count
                     FROM farmer_profiles fp
-                    LEFT JOIN users a ON fp.associate_id = a.id" . $this->tenantSql();
+                    LEFT JOIN users a ON fp.associate_id = a.id WHERE 1=1" . $this->tenantSqlForAlias('fp');
             $params = [];
             $conditions = [];
 
@@ -96,7 +96,7 @@ class FarmerService
             }
 
             if (!empty($conditions)) {
-                $sql .= " WHERE " . implode(" AND ", $conditions);
+                $sql .= " AND " . implode(" AND ", $conditions);
             }
 
             $sql .= " ORDER BY fp.created_at DESC";
@@ -104,9 +104,9 @@ class FarmerService
             // Count total
             $countSql = "SELECT COUNT(*) FROM farmer_profiles fp
                          LEFT JOIN users a ON fp.associate_id = a.id
-                         " . $this->tenantSql();
+                         WHERE 1=1" . $this->tenantSqlForAlias('fp');
             if (!empty($conditions)) {
-                $countSql .= " WHERE " . implode(" AND ", $conditions);
+                $countSql .= " AND " . implode(" AND ", $conditions);
             }
             $countParams = $params;
             $total = (int) $db->fetchColumn($countSql, $countParams);

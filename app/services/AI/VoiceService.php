@@ -184,7 +184,7 @@ class VoiceService
 
         $this->db->execute(
             "UPDATE leads SET next_activity_date = ? WHERE id = ?" . $this->tenantSql(),
-            array_merge([$scheduledDate . ' ' . $scheduledTime, $leadId], $tid > 1 ? [$tid] : [])
+            [$scheduledDate . ' ' . $scheduledTime, $leadId]
         );
 
         $this->logActivity('CALL_SCHEDULED', "Lead #$leadId scheduled for $scheduledDate $scheduledTime with agent $agentId", $leadId);
@@ -209,7 +209,7 @@ class VoiceService
                     l.name AS lead_name, l.phone AS lead_phone
                FROM ai_calling_schedule s
                LEFT JOIN leads l ON l.id = s.lead_id
-              WHERE s.id = ?" . $this->tenantSql(),
+              WHERE s.id = ?" . $this->tenantSqlForAlias('s'),
             [$scheduleId]
         );
 

@@ -33,8 +33,8 @@ class WebhookService
 
     public function listEndpoints(bool $activeOnly = false): array
     {
-        $sql = "SELECT * FROM webhook_endpoints" . $this->tenantSql();
-        if ($activeOnly) $sql .= " WHERE is_active = 1";
+        $sql = "SELECT * FROM webhook_endpoints WHERE 1=1" . $this->tenantSql();
+        if ($activeOnly) $sql .= " AND is_active = 1";
         $sql .= " ORDER BY name";
         try {
             $st = $this->db->query($sql);
@@ -46,7 +46,6 @@ class WebhookService
     {
         $sql = "DELETE FROM webhook_endpoints WHERE id = :id" . $this->tenantSql();
         $params = [':id' => $id];
-        if ($this->tenantId() > 1) $params[':stid'] = $this->tenantId();
         try {
             $st = $this->db->prepare($sql);
             $st->execute($params);
@@ -57,7 +56,7 @@ class WebhookService
     public function toggleEndpoint(int $id, bool $active): bool
     {
         try {
-            $st = $this->db->prepare("UPDATE webhook_endpoints SET is_active = :a WHERE id = :id");
+            $st = $this->db->prepare("UPDATE webhook_endpoints SET is_active = :a WHERE id = :id" . $this->tenantSql());
             $st->execute([':a' => $active ? 1 : 0, ':id' => $id]);
             return $st->rowCount() > 0;
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return false; }
@@ -92,9 +91,8 @@ class WebhookService
 
     public function deliver(int $deliveryId): array
     {
-        $sql = "SELECT d.*, e.url, e.secret FROM webhook_deliveries d JOIN webhook_endpoints e ON d.webhook_id = e.id WHERE d.id = :id" . $this->tenantSql();
+        $sql = "SELECT d.*, e.url, e.secret FROM webhook_deliveries d JOIN webhook_endpoints e ON d.webhook_id = e.id WHERE d.id = :id" . $this->tenantSqlForAlias('d');
         $params = [':id' => $deliveryId];
-        if ($this->tenantId() > 1) $params[':stid'] = $this->tenantId();
         $st = $this->db->prepare($sql);
         $st->execute($params);
         $delivery = $st->fetch(PDO::FETCH_ASSOC);
@@ -132,7 +130,6 @@ class WebhookService
 
         $st = $this->db->prepare("UPDATE webhook_deliveries SET response_code = :c, response_body = :b, status = :s WHERE id = :id" . $this->tenantSql());
         $updParams = [':c' => $code, ':b' => substr((string)$body, 0, 4000), ':s' => $status, ':id' => $deliveryId];
-        if ($this->tenantId() > 1) $updParams[':stid'] = $this->tenantId();
         $st->execute($updParams);
 
         return ['ok' => $status === 'success', 'status' => $status, 'code' => $code, 'error' => $error];
@@ -142,10 +139,7 @@ class WebhookService
     {
         $sql = "SELECT id FROM webhook_deliveries WHERE status IN ('pending','retry')" . $this->tenantSql() . " ORDER BY id ASC LIMIT :lim";
         $st = $this->db->prepare($sql);
-        $params = [];
-        if ($this->tenantId() > 1) $params[':stid'] = $this->tenantId();
         $st->bindValue(':lim', $maxBatch, PDO::PARAM_INT);
-        foreach ($params as $k => $v) $st->bindValue($k, $v);
         $st->execute();
         $ids = $st->fetchAll(PDO::FETCH_COLUMN);
         $results = [];
@@ -158,7 +152,7 @@ class WebhookService
 
     public function getDeliveries(int $endpointId = 0, int $limit = 50, ?string $status = null): array
     {
-        $sql = "SELECT d.*, e.name as endpoint_name FROM webhook_deliveries d JOIN webhook_endpoints e ON d.webhook_id = e.id WHERE 1=1";
+        $sql = "SELECT d.*, e.name as endpoint_name FROM webhook_deliveries d JOIN webhook_endpoints e ON d.webhook_id = e.id WHERE 1=1" . $this->tenantSqlForAlias('d');
         $params = [];
         if ($endpointId) { $sql .= " AND d.webhook_id = :e"; $params[':e'] = $endpointId; }
         if ($status) { $sql .= " AND d.status = :s"; $params[':s'] = $status; }
@@ -176,7 +170,7 @@ class WebhookService
     {
         $stats = ['total' => 0, 'success' => 0, 'failed' => 0, 'pending' => 0, 'retry' => 0, 'by_event' => []];
         try {
-            $st = $this->db->prepare("SELECT status, COUNT(*) as cnt FROM webhook_deliveries WHERE created_at >= DATE_SUB(NOW(), INTERVAL :d DAY) GROUP BY status");
+            $st = $this->db->prepare("SELECT status, COUNT(*) as cnt FROM webhook_deliveries WHERE created_at >= DATE_SUB(NOW(), INTERVAL :d DAY)" . $this->tenantSql() . " GROUP BY status");
             $st->bindValue(':d', $days, PDO::PARAM_INT);
             $st->execute();
             foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
@@ -184,7 +178,7 @@ class WebhookService
                 $stats['total'] += (int)$r['cnt'];
             }
 
-            $st = $this->db->prepare("SELECT event_type, COUNT(*) as cnt FROM webhook_deliveries WHERE created_at >= DATE_SUB(NOW(), INTERVAL :d DAY) GROUP BY event_type ORDER BY cnt DESC LIMIT 10");
+            $st = $this->db->prepare("SELECT event_type, COUNT(*) as cnt FROM webhook_deliveries WHERE created_at >= DATE_SUB(NOW(), INTERVAL :d DAY)" . $this->tenantSql() . " GROUP BY event_type ORDER BY cnt DESC LIMIT 10");
             $st->bindValue(':d', $days, PDO::PARAM_INT);
             $st->execute();
             foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
