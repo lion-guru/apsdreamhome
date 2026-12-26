@@ -211,6 +211,10 @@ class AppLocalizations {
   String get leadCreatedSuccessfully => _t('leadCreatedSuccessfully');
   String get voiceToLeadTitle => _t('voiceToLeadTitle');
   String get createLeadAction => _t('createLeadAction');
+  String get documentScannerTitle => _t('documentScannerTitle');
+  String get noDocumentSelected => _t('noDocumentSelected');
+  String get galleryLabel => _t('galleryLabel');
+  String get scanWithAi => _t('scanWithAi');
   String get messageTemplates => _t('messageTemplates');
   String get performanceRewards => _t('performanceRewards');
   String targetValue(String v) => _t('targetValue').replaceFirst('{value}', v);
@@ -6052,6 +6056,10 @@ class AppLocalizations {
       'leadCreatedSuccessfully': 'Lead created successfully!',
       'voiceToLeadTitle': 'Voice to Lead',
       'createLeadAction': 'Create Lead',
+      'documentScannerTitle': 'Document Scanner',
+      'noDocumentSelected': 'No document selected',
+      'galleryLabel': 'Gallery',
+      'scanWithAi': 'Scan with AI',
       'messageTemplates': 'Message Templates',
       'performanceRewards': 'Performance Rewards',
       'targetValue': 'Target: {value}',
@@ -11125,6 +11133,10 @@ class AppLocalizations {
       'leadCreatedSuccessfully': 'लीड सफलतापूर्वक बनाई गई!',
       'voiceToLeadTitle': 'वॉइस से लीड',
       'createLeadAction': 'लीड बनाएं',
+      'documentScannerTitle': 'डॉक्यूमेंट स्कैनर',
+      'noDocumentSelected': 'कोई डॉक्यूमेंट चुना नहीं गया',
+      'galleryLabel': 'गैलरी',
+      'scanWithAi': 'AI से स्कैन करें',
       'messageTemplates': 'संदेश टेम्पलेट',
       'performanceRewards': 'परफॉर्मेंस रिवॉर्ड्स',
       'targetValue': 'लक्ष्य: {value}',

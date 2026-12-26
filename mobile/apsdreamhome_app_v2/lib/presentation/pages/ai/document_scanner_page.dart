@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 
 class DocumentScannerPage extends ConsumerStatefulWidget {
   const DocumentScannerPage({super.key});
@@ -99,7 +100,7 @@ class _DocumentScannerPageState extends ConsumerState<DocumentScannerPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).genericErrorWithDetails('$e')), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -112,7 +113,7 @@ class _DocumentScannerPageState extends ConsumerState<DocumentScannerPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Document Scanner'),
+        title: Text(AppLocalizations.of(context).documentScannerTitle),
         foregroundColor: primaryColor,
         elevation: 0,
         leading: IconButton(
@@ -165,14 +166,14 @@ class _DocumentScannerPageState extends ConsumerState<DocumentScannerPage> {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: Colors.grey.shade300),
                         ),
-                        child: const Column(
+                        child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.document_scanner,
+                            const Icon(Icons.document_scanner,
                                 size: 64, color: Colors.grey),
-                            SizedBox(height: 12),
-                            Text('No document selected',
-                                style: TextStyle(color: Colors.grey)),
+                            const SizedBox(height: 12),
+                            Text(AppLocalizations.of(context).noDocumentSelected,
+                                style: const TextStyle(color: Colors.grey)),
                           ],
                         ),
                       ),
@@ -184,8 +185,8 @@ class _DocumentScannerPageState extends ConsumerState<DocumentScannerPage> {
                             onPressed: _pickImage,
                             icon: const Icon(Icons.camera_alt,
                                 color: accentColor),
-                            label: const Text('Take Photo',
-                                style: TextStyle(color: accentColor)),
+                            label: Text(AppLocalizations.of(context).takePhoto,
+                                style: const TextStyle(color: accentColor)),
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(color: accentColor),
                               shape: RoundedRectangleBorder(
@@ -199,8 +200,8 @@ class _DocumentScannerPageState extends ConsumerState<DocumentScannerPage> {
                             onPressed: _pickFromGallery,
                             icon: const Icon(Icons.photo_library,
                                 color: primaryColor),
-                            label: const Text('Gallery',
-                                style: TextStyle(color: primaryColor)),
+                            label: Text(AppLocalizations.of(context).galleryLabel,
+                                style: const TextStyle(color: primaryColor)),
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(color: primaryColor),
                               shape: RoundedRectangleBorder(
@@ -247,8 +248,8 @@ class _DocumentScannerPageState extends ConsumerState<DocumentScannerPage> {
                                 child: CircularProgressIndicator(
                                     strokeWidth: 2),
                               )
-                            : const Text('Scan with AI',
-                                style: TextStyle(
+                            : Text(AppLocalizations.of(context).scanWithAi,
+                                style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold)),
                       ),
