@@ -115,7 +115,9 @@ class NpsService
             }
             
             // Check if already responded
-            $existing = $this->pdo->prepare("SELECT id FROM nps_responses WHERE survey_id = ? AND (user_id = ? OR visitor_id = ?) {$this->tenantSql()}")->execute([$surveyId, $userId, $visitorId])->fetch();
+            $stmt = $this->pdo->prepare("SELECT id FROM nps_responses WHERE survey_id = ? AND (user_id = ? OR visitor_id = ?) {$this->tenantSql()}");
+            $stmt->execute([$surveyId, $userId, $visitorId]);
+            $existing = $stmt->fetch();
             if ($existing) {
                 return ['error' => 'Already responded to this survey'];
             }
@@ -229,15 +231,15 @@ class NpsService
             $scheduled = 0;
             foreach ($users as $userId) {
                 // Check if already scheduled
-                $existing = $this->pdo->prepare("SELECT id FROM nps_schedule WHERE survey_id = ? AND user_id = ? AND status = 'pending'" . $this->tenantSql())
-                    ->execute([$surveyId, $userId])->fetch();
+                $stmt = $this->pdo->prepare("SELECT id FROM nps_schedule WHERE survey_id = ? AND user_id = ? AND status = 'pending'" . $this->tenantSql());
+                $stmt->execute([$surveyId, $userId]);
+                $existing = $stmt->fetch();
                 if (!$existing) {
                     $sendAt = date('Y-m-d H:i:s', time() + rand(3600, 86400)); // 1-24 hours from now
                     $tid = $this->tenantId();
                     $cols = "survey_id, user_id, scheduled_for, tenant_id";
                     $vals = "?,?,?,?";
                     $params = [$surveyId, $userId, $sendAt, $tid];
-                    if ($tid > 1) { $cols .= ", tenant_id"; $vals .= ",?"; $params[] = $tid; }
                     $this->pdo->prepare("INSERT INTO nps_schedule ($cols) VALUES ($vals)")
                         ->execute($params);
                     $scheduled++;
@@ -271,8 +273,9 @@ class NpsService
     public function getWidgetData()
     {
         try {
-            $activeSurvey = $this->pdo->prepare("SELECT * FROM nps_surveys WHERE is_active = 1 AND send_immediately = 1 {$this->tenantSql()} ORDER BY created_at DESC LIMIT 1")
-                ->execute()->fetch();
+            $stmt = $this->pdo->prepare("SELECT * FROM nps_surveys WHERE is_active = 1 AND send_immediately = 1 {$this->tenantSql()} ORDER BY created_at DESC LIMIT 1");
+            $stmt->execute();
+            $activeSurvey = $stmt->fetch();
             if (!$activeSurvey) return null;
             
             $stats = $this->getStats($activeSurvey['id']);
