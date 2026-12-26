@@ -242,7 +242,6 @@ class CommissionService
         $hcruSql = "UPDATE hybrid_commission_records SET status = 'approved', approved_by = :a, approved_at = NOW() WHERE id = :id";
         $hcruSql .= $this->tenantSql();
         $hcruParams = [':a' => $approverId, ':id' => $id];
-        if ($this->tenantId() > 1) $hcruParams[':stid'] = $this->tenantId();
         $st = $this->db->prepare($hcruSql);
         $st->execute($hcruParams);
         return ['ok' => true];
