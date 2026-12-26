@@ -131,11 +131,13 @@ class RecommendationService
     private function extractPreferences(array $userProfile): array
     {
         // Simplified preference extraction logic
+        $prices = array_column($userProfile, 'price_range');
+        $prices = array_values(array_filter($prices, static fn($v) => $v !== null && $v !== ''));
         return [
             'locations' => array_unique(array_column($userProfile, 'location')),
             'types' => array_unique(array_column($userProfile, 'category_id')),
-            'price_min' => min(array_column($userProfile, 'price_range')) ?: 0,
-            'price_max' => max(array_column($userProfile, 'price_range')) ?: 1000000,
+            'price_min' => !empty($prices) ? (float) min($prices) : 0.0,
+            'price_max' => !empty($prices) ? (float) max($prices) : 1000000.0,
         ];
     }
 
