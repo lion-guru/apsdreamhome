@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -38,17 +39,17 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Properties'),
+        title: Text(AppLocalizations.of(context).propertiesTitle),
         actions: [
           IconButton(
             onPressed: () => context.push('/swipe'),
             icon: const Icon(Icons.auto_awesome, color: Colors.amber),
-            tooltip: 'Discover Mode (Swipe)',
+            tooltip: AppLocalizations.of(context).discoverModeSwipe,
           ),
           IconButton(
             onPressed: () => _showFilterDialog(context),
             icon: const Icon(Icons.filter_list),
-            tooltip: 'Filter',
+            tooltip: AppLocalizations.of(context).filterTooltip,
           ),
           IconButton(
             onPressed: () => _refreshProperties(),
@@ -65,11 +66,11 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search properties...',
+                hintText: AppLocalizations.of(context).searchProperties,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        tooltip: 'Clear search',
+                        tooltip: AppLocalizations.of(context).clearSearch,
                         onPressed: () {
                           _searchController.clear();
                           setState(() {});
@@ -169,11 +170,11 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
                 ),
               ),
               error: (error, stack) => EmptyStateWidget(
-                title: 'Error Loading Properties',
+                title: AppLocalizations.of(context).errorLoadingProperties,
                 subtitle: error.toString(),
                 action: ElevatedButton(
                   onPressed: () => _refreshProperties(),
-                  child: const Text('Retry'),
+                  child: Text(AppLocalizations.of(context).retry),
                 ),
               ),
             ),
@@ -181,7 +182,7 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: 'Add property',
+        tooltip: AppLocalizations.of(context).addProperty,
         onPressed: isOnline ? _addProperty : null,
         child: const Icon(Icons.add),
       ),
@@ -243,26 +244,38 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Filter & Sort'),
+        title: Text(AppLocalizations.of(context).filterAndSort),
         content: StatefulBuilder(
           builder: (context, setDialogState) {
+            final loc = AppLocalizations.of(context);
+            final statusOptions = <String, String>{
+              'All': loc.allLabel,
+              'Available': loc.availableStatus,
+              'Booked': loc.bookedStatus,
+              'Sold': loc.soldStatus,
+              'Hold': loc.holdStatus,
+            };
+            final sortOptions = <String, String>{
+              'price': loc.priceLabel,
+              'title': loc.titleSortLabel,
+              'location': loc.locationLabel,
+            };
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Status Filter
-                const Text('Status',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(loc.statusLabel,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
-                  children: ['All', 'Available', 'Booked', 'Sold', 'Hold']
-                      .map((status) {
+                  children: statusOptions.entries.map((entry) {
                     return ChoiceChip(
-                      label: Text(status),
-                      selected: _selectedStatus == status,
+                      label: Text(entry.value),
+                      selected: _selectedStatus == entry.key,
                       onSelected: (selected) {
                         setDialogState(() {
-                          _selectedStatus = status;
+                          _selectedStatus = entry.key;
                         });
                       },
                     );
@@ -272,18 +285,18 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
                 const SizedBox(height: 16),
 
                 // Sort By
-                const Text('Sort By',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(loc.sortBy,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
-                  children: ['price', 'title', 'location'].map((sort) {
+                  children: sortOptions.entries.map((entry) {
                     return ChoiceChip(
-                      label: Text(sort.capitalize()),
-                      selected: _sortBy == sort,
+                      label: Text(entry.value),
+                      selected: _sortBy == entry.key,
                       onSelected: (selected) {
                         setDialogState(() {
-                          _sortBy = sort;
+                          _sortBy = entry.key;
                         });
                       },
                     );
@@ -296,14 +309,14 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           ElevatedButton(
             onPressed: () {
               setState(() {});
               Navigator.of(context).pop();
             },
-            child: const Text('Apply'),
+            child: Text(AppLocalizations.of(context).applyLabel),
           ),
         ],
       ),
@@ -336,17 +349,17 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
       if (!mounted) return;
       if (response['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Property status updated')),
+          SnackBar(content: Text(AppLocalizations.of(context).propertyStatusUpdated)),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text((response['message'] ?? response['error'] ?? 'Status update failed').toString())),
+          SnackBar(content: Text((response['message'] ?? response['error'] ?? AppLocalizations.of(context).statusUpdateFailed).toString())),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${e.toString()}')),
+          SnackBar(content: Text(AppLocalizations.of(context).errorWithValue(e.toString()))),
         );
       }
     }

@@ -160,6 +160,23 @@ class AppLocalizations {
   String get viewConfirmation => _t('viewConfirmation');
   String get viewBookings => _t('viewBookings');
   String get payAtOffice => _t('payAtOffice');
+  String get propertiesTitle => _t('propertiesTitle');
+  String get searchProperties => _t('searchProperties');
+  String get discoverModeSwipe => _t('discoverModeSwipe');
+  String get filterTooltip => _t('filterTooltip');
+  String get clearSearch => _t('clearSearch');
+  String get errorLoadingProperties => _t('errorLoadingProperties');
+  String get filterAndSort => _t('filterAndSort');
+  String get sortBy => _t('sortBy');
+  String get allLabel => _t('allLabel');
+  String get availableStatus => _t('availableStatus');
+  String get bookedStatus => _t('bookedStatus');
+  String get soldStatus => _t('soldStatus');
+  String get holdStatus => _t('holdStatus');
+  String get titleSortLabel => _t('titleSortLabel');
+  String get applyLabel => _t('applyLabel');
+  String get propertyStatusUpdated => _t('propertyStatusUpdated');
+  String get statusUpdateFailed => _t('statusUpdateFailed');
   String get reportIssue => _t('reportIssue');
   String get newExpenseClaim => _t('newExpenseClaim');
   String get addItem => _t('addItem');
@@ -6093,6 +6110,23 @@ class AppLocalizations {
       'viewConfirmation': 'View Confirmation',
       'viewBookings': 'View Bookings',
       'payAtOffice': 'Pay at office',
+      'propertiesTitle': 'Properties',
+      'searchProperties': 'Search properties...',
+      'discoverModeSwipe': 'Discover Mode (Swipe)',
+      'filterTooltip': 'Filter',
+      'clearSearch': 'Clear search',
+      'errorLoadingProperties': 'Error Loading Properties',
+      'filterAndSort': 'Filter & Sort',
+      'sortBy': 'Sort By',
+      'allLabel': 'All',
+      'availableStatus': 'Available',
+      'bookedStatus': 'Booked',
+      'soldStatus': 'Sold',
+      'holdStatus': 'Hold',
+      'titleSortLabel': 'Title',
+      'applyLabel': 'Apply',
+      'propertyStatusUpdated': 'Property status updated',
+      'statusUpdateFailed': 'Status update failed',
       'reportIssue': 'Report Issue',
       'newExpenseClaim': 'New Expense Claim',
       'addItem': 'Add item',
@@ -11250,6 +11284,23 @@ class AppLocalizations {
       'viewConfirmation': 'पुष्टि देखें',
       'viewBookings': 'बुकिंग देखें',
       'payAtOffice': 'ऑफिस में भुगतान करें',
+      'propertiesTitle': 'प्रॉपर्टीज़',
+      'searchProperties': 'प्रॉपर्टीज़ खोजें...',
+      'discoverModeSwipe': 'डिस्कवर मोड (स्वाइप)',
+      'filterTooltip': 'फ़िल्टर',
+      'clearSearch': 'खोज साफ़ करें',
+      'errorLoadingProperties': 'प्रॉपर्टीज़ लोड करने में त्रुटि',
+      'filterAndSort': 'फ़िल्टर और सॉर्ट',
+      'sortBy': 'इसके अनुसार सॉर्ट करें',
+      'allLabel': 'सभी',
+      'availableStatus': 'उपलब्ध',
+      'bookedStatus': 'बुक्ड',
+      'soldStatus': 'बिक गया',
+      'holdStatus': 'होल्ड',
+      'titleSortLabel': 'शीर्षक',
+      'applyLabel': 'लागू करें',
+      'propertyStatusUpdated': 'प्रॉपर्टी की स्थिति अपडेट हो गई',
+      'statusUpdateFailed': 'स्थिति अपडेट विफल रहा',
       'reportIssue': 'समस्या रिपोर्ट करें',
       'newExpenseClaim': 'नया खर्च दावा',
       'addItem': 'आइटम जोड़ें',
