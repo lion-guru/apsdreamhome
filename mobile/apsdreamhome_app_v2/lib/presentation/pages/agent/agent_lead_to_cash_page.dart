@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -74,7 +75,7 @@ class _AgentLeadToCashPageState extends State<AgentLeadToCashPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Lead-to-Cash'),
+        title: Text(AppLocalizations.of(context).leadToCashTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -88,10 +89,10 @@ class _AgentLeadToCashPageState extends State<AgentLeadToCashPage> {
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(AppLocalizations.of(context).errorWithValue('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(onPressed: _load, child: Text(AppLocalizations.of(context).retry)),
           ),
         ],
       );
@@ -115,16 +116,16 @@ class _AgentLeadToCashPageState extends State<AgentLeadToCashPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('My Pipeline Funnel',
-                  style: TextStyle(
+              Text(AppLocalizations.of(context).myPipelineFunnel,
+                  style: const TextStyle(
                       color: Colors.white,
                       fontSize: 13,
                       fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
-              _funnelRow('Leads', total, 1.0, Colors.white),
-              _funnelRow('Site visit', visits, total > 0 ? visits / total : 0,
+              _funnelRow(AppLocalizations.of(context).leadsLabel, total, 1.0, Colors.white),
+              _funnelRow(AppLocalizations.of(context).siteVisitLabel, visits, total > 0 ? visits / total : 0,
                   const Color(0xFF93C5FD)),
-              _funnelRow('Converted', converted,
+              _funnelRow(AppLocalizations.of(context).convertedLabel, converted,
                   total > 0 ? converted / total : 0, const Color(0xFF86EFAC)),
             ],
           ),
@@ -140,26 +141,26 @@ class _AgentLeadToCashPageState extends State<AgentLeadToCashPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Timing',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+              Text(AppLocalizations.of(context).timingLabel,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
-              _kv('Lead → site visit',
-                  avgVisit == null ? '-' : '${avgVisit.toStringAsFixed(1)} din (n=${_timing['visit_sample'] ?? 0})'),
-              _kv('Lead → conversion',
-                  avgConvert == null ? '-' : '${avgConvert.toStringAsFixed(1)} din (n=${_timing['convert_sample'] ?? 0})'),
-              _kv('Visit → convert rate',
+              _kv(AppLocalizations.of(context).leadToSiteVisit,
+                  avgVisit == null ? '-' : AppLocalizations.of(context).daysWithSamples(avgVisit.toStringAsFixed(1), '${_timing['visit_sample'] ?? 0}')),
+              _kv(AppLocalizations.of(context).leadToConversion,
+                  avgConvert == null ? '-' : AppLocalizations.of(context).daysWithSamples(avgConvert.toStringAsFixed(1), '${_timing['convert_sample'] ?? 0}')),
+              _kv(AppLocalizations.of(context).visitToConvertRate,
                   '${_pct(converted, visits)} ($converted/$visits)',
-                  note: 'visits wale leads me se'),
+                  note: AppLocalizations.of(context).visitsAmongLeadsNote),
             ],
           ),
         ),
         const SizedBox(height: 14),
-        Text('Stuck leads (30+ din se untouched) · ${_stuck.length}',
+        Text(AppLocalizations.of(context).stuckLeadsUntouchedCount('${_stuck.length}'),
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         if (_stuck.isEmpty)
-          const Text('Koi stuck lead nahi hai.',
-              style: TextStyle(fontSize: 11, color: Colors.black45))
+          Text(AppLocalizations.of(context).noStuckLead,
+              style: const TextStyle(fontSize: 11, color: Colors.black45))
         else
           for (final lead in _stuck)
             Container(
@@ -176,7 +177,7 @@ class _AgentLeadToCashPageState extends State<AgentLeadToCashPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(lead['name']?.toString() ?? 'Lead',
+                        Text(lead['name']?.toString() ?? AppLocalizations.of(context).leadFallback,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -196,7 +197,7 @@ class _AgentLeadToCashPageState extends State<AgentLeadToCashPage> {
                       color: const Color(0xFFFEE2E2),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text('${lead['age_days'] ?? 0} din',
+                    child: Text(AppLocalizations.of(context).daysShort('${lead['age_days'] ?? 0}'),
                         style: const TextStyle(
                             fontSize: 9,
                             color: Color(0xFF991B1B),

@@ -156,12 +156,16 @@ $weekLater = date('Y-m-d', strtotime('+7 days'));
                         <div class="mb-3">
                             <label class="form-label">Legal Type</label>
                             <select aria-label="Legal type" name="legal_type" class="form-select">
+                                <option value="rera">RERA</option>
+                                <option value="noc">NOC</option>
+                                <option value="gda_authority">GDA / Authority Approval</option>
                                 <option value="filing">Filing</option>
                                 <option value="hearing">Hearing</option>
                                 <option value="documentation">Documentation</option>
                                 <option value="compliance">Compliance</option>
                                 <option value="other">Other</option>
                             </select>
+                            <div class="form-text">GDA/authority/RERA/NOC items yahan add karo — Legal AI Desk aur cron reminder inhe surface karenge.</div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Deadline Date <span class="text-danger">*</span></label>

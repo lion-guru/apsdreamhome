@@ -243,6 +243,30 @@ class RoleBasedDashboardController extends AdminController
             } catch (\Throwable $e) {
                 $stats['rent_due_this_month'] = 0;
             }
+            // Legal pending + monetization config (read-only, owner-confirmed values only)
+            $stats['legal_pending_total'] = 0;
+            $stats['legal_rera_missing'] = 0;
+            $stats['legal_deadlines_overdue'] = 0;
+            $stats['monetization_commission_configured'] = false;
+            $stats['monetization_commission_percent'] = null;
+            if (in_array($roleLower, ['super_admin','admin','ceo','cfo','cto','cmo','chro','director','business_head','legal_advisor','operations_manager','operations_head','operations_director'], true)) {
+                try {
+                    $stats['legal_rera_missing'] = (int) ($safeQuery("SELECT COUNT(*) as c FROM colonies WHERE deleted_at IS NULL AND (rera_number IS NULL OR TRIM(rera_number)='' OR UPPER(TRIM(rera_number))='PENDING-VERIFICATION'){$tidSql}", $tidParam));
+                    $stats['legal_deadlines_overdue'] = (int) ($safeQuery("SELECT COUNT(*) as c FROM legal_deadlines WHERE deadline_date < CURDATE() AND LOWER(COALESCE(status,'')) NOT IN ('done','completed','closed','resolved'){$tidSql}", $tidParam));
+                    $legalNoc = (int) ($safeQuery("SELECT COUNT(*) as c FROM noc_requests WHERE LOWER(COALESCE(status,'')) IN ('pending','requested','submitted','in_review'){$tidSql}", $tidParam));
+                    $legalDocs = (int) ($safeQuery("SELECT COUNT(*) as c FROM legal_documents WHERE deleted_at IS NULL AND ((expiry_date IS NOT NULL AND expiry_date <> '' AND expiry_date <= DATE_ADD(CURDATE(), INTERVAL 30 DAY)) OR (expires_at IS NOT NULL AND expires_at <> '' AND DATE(expires_at) <= DATE_ADD(CURDATE(), INTERVAL 30 DAY))){$tidSql}", $tidParam));
+                    $stats['legal_pending_total'] = $stats['legal_rera_missing'] + $stats['legal_deadlines_overdue'] + $legalNoc + $legalDocs;
+                } catch (\Throwable $e) { /* keep zeros */ }
+                try {
+                    $q = $db->prepare("SELECT `value` FROM settings WHERE `key` = 'rental_commission_percent' LIMIT 1");
+                    $q->execute();
+                    $v = trim((string) (($q->fetch(\PDO::FETCH_ASSOC)['value'] ?? '')));
+                    if ($v !== '' && is_numeric($v) && (float)$v > 0) {
+                        $stats['monetization_commission_configured'] = true;
+                        $stats['monetization_commission_percent'] = number_format((float)$v, 2, '.', '');
+                    }
+                } catch (\Throwable $e) { /* keep not configured */ }
+            }
             $stats['open_tickets'] = $safeQuery("SELECT COUNT(*) as c FROM support_tickets WHERE status != 'closed'");
             $stats['active_colonies'] = $safeQuery("SELECT COUNT(*) as c FROM colonies WHERE status='active'");
             $stats['available_plots'] = $safeQuery("SELECT COUNT(*) as c FROM plots WHERE status='available'");

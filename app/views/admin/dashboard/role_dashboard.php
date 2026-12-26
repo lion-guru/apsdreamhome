@@ -143,6 +143,7 @@ if ($role === 'associate') {
                             ['icon' => 'fas fa-money-bill', 'color' => '#10b981', 'label' => 'Payments', 'url' => '/admin/payments'],
                             ['icon' => 'fas fa-file-invoice-dollar', 'color' => '#f59e0b', 'label' => 'Invoices', 'url' => '/admin/invoices'],
                             ['icon' => 'fas fa-key', 'color' => '#ef4444', 'label' => 'Rent Income', 'url' => '/admin/rental-listings/income'],
+                            ['icon' => 'fas fa-coins', 'color' => '#16a34a', 'label' => 'Monetization', 'url' => '/admin/monetization'],
                         ],
                         in_array($role, ['senior_developer', 'developer', 'it_manager']) => [
                             ['icon' => 'fas fa-laptop-code', 'color' => '#3b82f6', 'label' => 'IT Dashboard', 'url' => '/admin/dashboard/it'],
@@ -157,9 +158,9 @@ if ($role === 'associate') {
                             ['icon' => 'fas fa-newspaper', 'color' => '#10b981', 'label' => 'News', 'url' => '/admin/news'],
                         ],
                         $role === 'legal_advisor' => [
+                            ['icon' => 'fas fa-robot', 'color' => '#0ea5e9', 'label' => 'Legal AI Desk', 'url' => '/admin/legal/ai-desk'],
                             ['icon' => 'fas fa-gavel', 'color' => '#8b5cf6', 'label' => 'Legal Docs', 'url' => '/admin/legal'],
-                            ['icon' => 'fas fa-shield-alt', 'color' => '#3b82f6', 'label' => 'Compliance', 'url' => '/admin/compliance'],
-                            ['icon' => 'fas fa-file-contract', 'color' => '#10b981', 'label' => 'KYC', 'url' => '/admin/kyc'],
+                            ['icon' => 'fas fa-scale-balanced', 'color' => '#dc2626', 'label' => 'RERA/EC Tracker', 'url' => '/admin/legal/ec-tracker'],
                             ['icon' => 'fas fa-balance-scale', 'color' => '#f59e0b', 'label' => 'NOC Registry', 'url' => '/admin/noc-registry'],
                         ],
                         $role === 'franchise_owner' => [
@@ -174,6 +175,8 @@ if ($role === 'associate') {
                             ['icon' => 'fas fa-home', 'color' => '#8b5cf6', 'label' => 'Properties', 'url' => '/admin/properties'],
                             ['icon' => 'fas fa-chart-bar', 'color' => '#f59e0b', 'label' => 'Reports', 'url' => '/admin/reports'],
                             ['icon' => 'fas fa-key', 'color' => '#ef4444', 'label' => 'Rent Income', 'url' => '/admin/rental-listings/income'],
+                            ['icon' => 'fas fa-scale-balanced', 'color' => '#dc2626', 'label' => 'Legal AI Desk', 'url' => '/admin/legal/ai-desk'],
+                            ['icon' => 'fas fa-coins', 'color' => '#16a34a', 'label' => 'Monetization', 'url' => '/admin/monetization'],
                         ],
                     };
                     foreach ($quickActions as $action): ?>

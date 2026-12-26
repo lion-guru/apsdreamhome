@@ -130,6 +130,21 @@ class AppLocalizations {
   String get projectionDisclaimer => _t('projectionDisclaimer');
   String get myCommissionLedger => _t('myCommissionLedger');
   String get noCommissionEntryYet => _t('noCommissionEntryYet');
+  String get leadToCashTitle => _t('leadToCashTitle');
+  String get myPipelineFunnel => _t('myPipelineFunnel');
+  String get leadsLabel => _t('leadsLabel');
+  String get siteVisitLabel => _t('siteVisitLabel');
+  String get convertedLabel => _t('convertedLabel');
+  String get timingLabel => _t('timingLabel');
+  String get leadToSiteVisit => _t('leadToSiteVisit');
+  String get leadToConversion => _t('leadToConversion');
+  String get visitToConvertRate => _t('visitToConvertRate');
+  String get visitsAmongLeadsNote => _t('visitsAmongLeadsNote');
+  String stuckLeadsUntouchedCount(String count) => _t('stuckLeadsUntouchedCount').replaceFirst('{count}', count);
+  String get noStuckLead => _t('noStuckLead');
+  String daysShort(String value) => _t('daysShort').replaceFirst('{value}', value);
+  String daysWithSamples(String days, String samples) => _t('daysWithSamples').replaceFirst('{days}', days).replaceFirst('{samples}', samples);
+  String get leadFallback => _t('leadFallback');
   String get reportIssue => _t('reportIssue');
   String get newExpenseClaim => _t('newExpenseClaim');
   String get addItem => _t('addItem');
@@ -6033,6 +6048,21 @@ class AppLocalizations {
       'projectionDisclaimer': 'This is only an average of your own approved ledger rows - not guaranteed.',
       'myCommissionLedger': 'My Commission Ledger',
       'noCommissionEntryYet': 'No commission entry yet.',
+      'leadToCashTitle': 'Lead-to-Cash',
+      'myPipelineFunnel': 'My Pipeline Funnel',
+      'leadsLabel': 'Leads',
+      'siteVisitLabel': 'Site visit',
+      'convertedLabel': 'Converted',
+      'timingLabel': 'Timing',
+      'leadToSiteVisit': 'Lead → site visit',
+      'leadToConversion': 'Lead → conversion',
+      'visitToConvertRate': 'Visit → convert rate',
+      'visitsAmongLeadsNote': 'among leads with visits',
+      'stuckLeadsUntouchedCount': 'Stuck leads (untouched 30+ days) • {count}',
+      'noStuckLead': 'No stuck leads.',
+      'daysShort': '{value} days',
+      'daysWithSamples': '{days} days (n={samples})',
+      'leadFallback': 'Lead',
       'reportIssue': 'Report Issue',
       'newExpenseClaim': 'New Expense Claim',
       'addItem': 'Add item',
@@ -11160,6 +11190,21 @@ class AppLocalizations {
       'projectionDisclaimer': 'यह केवल आपकी अपनी अप्रूव्ड लेजर पंक्तियों का औसत है - गारंटी नहीं।',
       'myCommissionLedger': 'मेरा कमीशन लेजर',
       'noCommissionEntryYet': 'अभी कोई कमीशन एंट्री नहीं है।',
+      'leadToCashTitle': 'लीड-टू-कैश',
+      'myPipelineFunnel': 'मेरी पाइपलाइन फ़नल',
+      'leadsLabel': 'लीड्स',
+      'siteVisitLabel': 'साइट विज़िट',
+      'convertedLabel': 'कन्वर्टेड',
+      'timingLabel': 'समय',
+      'leadToSiteVisit': 'लीड → साइट विज़िट',
+      'leadToConversion': 'लीड → कन्वर्ज़न',
+      'visitToConvertRate': 'विज़िट → कन्वर्ज़न दर',
+      'visitsAmongLeadsNote': 'विज़िट वाले लीड्स में से',
+      'stuckLeadsUntouchedCount': 'अटकी हुई लीड्स (30+ दिन से संपर्क नहीं) • {count}',
+      'noStuckLead': 'कोई अटकी हुई लीड नहीं है।',
+      'daysShort': '{value} दिन',
+      'daysWithSamples': '{days} दिन (n={samples})',
+      'leadFallback': 'लीड',
       'reportIssue': 'समस्या रिपोर्ट करें',
       'newExpenseClaim': 'नया खर्च दावा',
       'addItem': 'आइटम जोड़ें',
