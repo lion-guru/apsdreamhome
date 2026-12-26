@@ -61,3 +61,16 @@ if (!defined('WHATSAPP_SERVICE_URL')) {
 if (!defined('APP_ENV')) {
     define('APP_ENV', ENVIRONMENT);
 }
+
+// -- mirrors config/bootstrap.php helper (global) ---------------------------
+// PHPStan loads this bootstrap (not the real bootstrap.php) so global
+// helpers defined there are invisible unless stubbed here.
+if (!function_exists('property_title')) {
+    /**
+     * @param array<string,mixed>|object $row
+     */
+    function property_title($row): string
+    {
+        return '';
+    }
+}
