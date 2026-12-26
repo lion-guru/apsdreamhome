@@ -268,7 +268,7 @@ class OvertimeService
      */
     public function approveRequest(int $requestId, int $approverId): array
     {
-        $req = $this->fetchOne("SELECT * FROM overtime_requests WHERE id = ?{$this->tenantWhere()}", [$requestId]);
+        $req = $this->fetchOne("SELECT * FROM overtime_requests WHERE id = ?{$this->tenantWhere()}", $this->tenantParams([$requestId]));
         if (!$req) return ['success' => false, 'message' => 'Request not found'];
         if ($req['status'] !== 'pending') return ['success' => false, 'message' => 'Request is not pending'];
 
@@ -286,7 +286,7 @@ class OvertimeService
      */
     public function rejectRequest(int $requestId, int $rejecterId, string $reason): array
     {
-        $req = $this->fetchOne("SELECT * FROM overtime_requests WHERE id = ?{$this->tenantWhere()}", [$requestId]);
+        $req = $this->fetchOne("SELECT * FROM overtime_requests WHERE id = ?{$this->tenantWhere()}", $this->tenantParams([$requestId]));
         if (!$req) return ['success' => false, 'message' => 'Request not found'];
         if ($req['status'] !== 'pending') return ['success' => false, 'message' => 'Request is not pending'];
 
@@ -304,7 +304,7 @@ class OvertimeService
      */
     public function markAsPaid(int $requestId, int $payslipId): array
     {
-        $req = $this->fetchOne("SELECT * FROM overtime_requests WHERE id = ?{$this->tenantWhere()}", [$requestId]);
+        $req = $this->fetchOne("SELECT * FROM overtime_requests WHERE id = ?{$this->tenantWhere()}", $this->tenantParams([$requestId]));
         if (!$req) return ['success' => false, 'message' => 'Request not found'];
         if ($req['status'] !== 'approved') return ['success' => false, 'message' => 'Overtime not approved'];
 
