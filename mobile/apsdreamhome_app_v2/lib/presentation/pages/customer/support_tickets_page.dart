@@ -127,8 +127,8 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
       await _fetchTickets();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Support ticket created successfully'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).supportTicketCreatedSuccessfully),
           backgroundColor: AppTheme.successColor,
         ),
       );
@@ -155,7 +155,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to create ticket: $e'),
+            content: Text(AppLocalizations.of(context).failedToCreateTicket('$e')),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -245,15 +245,15 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
       if (queued) {
         _replyController.clear();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Offline - reply saved and will be sent automatically.'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).offlineReplySavedWillSend),
             backgroundColor: Colors.orange,
           ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not send reply: $e'),
+            content: Text(AppLocalizations.of(context).couldNotSendReplyWithError('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -1291,7 +1291,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
             ElevatedButton.icon(
               onPressed: _fetchTickets,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Retry'),
+              label: Text(AppLocalizations.of(context).retry),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,

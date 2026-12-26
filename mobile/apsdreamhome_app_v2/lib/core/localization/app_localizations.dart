@@ -181,6 +181,10 @@ class AppLocalizations {
   String get createTicket => _t('createTicket');
   String get closeTicketTitle => _t('closeTicketTitle');
   String get closeTicketMessage => _t('closeTicketMessage');
+  String get supportTicketCreatedSuccessfully => _t('supportTicketCreatedSuccessfully');
+  String failedToCreateTicket(String err) => _t('failedToCreateTicket').replaceFirst('{error}', err);
+  String get offlineReplySavedWillSend => _t('offlineReplySavedWillSend');
+  String couldNotSendReplyWithError(String err) => _t('couldNotSendReplyWithError').replaceFirst('{error}', err);
   String get messageTemplates => _t('messageTemplates');
   String get performanceRewards => _t('performanceRewards');
   String targetValue(String v) => _t('targetValue').replaceFirst('{value}', v);
@@ -5992,6 +5996,10 @@ class AppLocalizations {
       'createTicket': 'Create Ticket',
       'closeTicketTitle': 'Close ticket?',
       'closeTicketMessage': 'You will not be able to reopen it from the app.',
+      'supportTicketCreatedSuccessfully': 'Support ticket created successfully',
+      'failedToCreateTicket': 'Failed to create ticket: {error}',
+      'offlineReplySavedWillSend': 'Offline - reply saved and will be sent automatically.',
+      'couldNotSendReplyWithError': 'Could not send reply: {error}',
       'messageTemplates': 'Message Templates',
       'performanceRewards': 'Performance Rewards',
       'targetValue': 'Target: {value}',
@@ -11035,6 +11043,10 @@ class AppLocalizations {
       'createTicket': 'टिकट बनाएं',
       'closeTicketTitle': 'टिकट बंद करें?',
       'closeTicketMessage': 'आप इसे ऐप से दोबारा नहीं खोल पाएंगे।',
+      'supportTicketCreatedSuccessfully': 'सपोर्ट टिकट सफलतापूर्वक बनाया गया',
+      'failedToCreateTicket': 'टिकट बनाने में विफल: {error}',
+      'offlineReplySavedWillSend': 'ऑफ़लाइन - जवाब सहेज लिया गया है और अपने आप भेजा जाएगा।',
+      'couldNotSendReplyWithError': 'जवाब नहीं भेज सके: {error}',
       'messageTemplates': 'संदेश टेम्पलेट',
       'performanceRewards': 'परफॉर्मेंस रिवॉर्ड्स',
       'targetValue': 'लक्ष्य: {value}',
