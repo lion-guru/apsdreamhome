@@ -70,7 +70,7 @@ class _MeetingSchedulerPageState extends ConsumerState<MeetingSchedulerPage> {
       }
     } catch (e) {
       setState(() {
-        _errorMessage = 'Network error: $e';
+        _errorMessage = AppLocalizations.current.networkErrorWithDetails('$e');
         _isLoading = false;
       });
     }
@@ -124,7 +124,7 @@ class _MeetingSchedulerPageState extends ConsumerState<MeetingSchedulerPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+        SnackBar(content: Text(AppLocalizations.of(context).genericErrorWithDetails('$e')), backgroundColor: Colors.red),
       );
       setState(() => _isLoading = false);
     }
@@ -168,7 +168,7 @@ class _MeetingSchedulerPageState extends ConsumerState<MeetingSchedulerPage> {
                       const SizedBox(height: 12),
                       ElevatedButton(
                         onPressed: _fetchMeetingData,
-                        child: const Text('Retry'),
+                        child: Text(AppLocalizations.of(context).retry),
                       ),
                     ],
                   ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/services/employee_service.dart';
 
@@ -63,7 +64,7 @@ class _EmployeeAttendanceHistoryPageState
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'Could not load attendance history. Please retry.';
+          _error = AppLocalizations.current.couldNotLoadAttendanceHistory;
           _loading = false;
         });
       }
@@ -147,7 +148,7 @@ class _EmployeeAttendanceHistoryPageState
               child: Text(_error!, textAlign: TextAlign.center),
             ),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            ElevatedButton(onPressed: _load, child: Text(AppLocalizations.of(context).retry)),
           ],
         ),
       );

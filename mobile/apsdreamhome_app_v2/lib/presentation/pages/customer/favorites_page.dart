@@ -97,7 +97,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
         setState(() => _removingIds.remove(id));
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to remove: $e'),
+            content: Text(AppLocalizations.of(context).failedToRemoveItem('$e')),
             backgroundColor: AppTheme.errorColor,
             duration: const Duration(seconds: 3),
           ),
@@ -419,7 +419,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
             ElevatedButton.icon(
               onPressed: _loadFavorites,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(AppLocalizations.of(context).retry),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,

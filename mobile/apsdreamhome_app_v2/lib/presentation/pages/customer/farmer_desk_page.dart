@@ -46,7 +46,7 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
       }
     } catch (e) {
       setState(() {
-        _errorMessage = 'Network error: $e';
+        _errorMessage = AppLocalizations.current.networkErrorWithDetails('$e');
         _isLoading = false;
       });
     }
@@ -285,7 +285,7 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+        SnackBar(content: Text(AppLocalizations.of(context).genericErrorWithDetails('$e')), backgroundColor: Colors.red),
       );
       setState(() => _isLoading = false);
     }
@@ -347,7 +347,7 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                       const SizedBox(height: 12),
                       ElevatedButton(
                         onPressed: _fetchFarmerData,
-                        child: const Text('Retry'),
+                        child: Text(AppLocalizations.of(context).retry),
                       ),
                     ],
                   ),

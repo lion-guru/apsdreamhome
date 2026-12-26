@@ -67,6 +67,15 @@ class AppLocalizations {
   String get couldNotLoadNotifications => _t('couldNotLoadNotifications');
   String get couldNotLoadTryAgain => _t('couldNotLoadTryAgain');
   String get retry => _t('retry');
+
+  String failedToRemoveItem(String err) =>
+      _t('failedToRemoveItem').replaceFirst('{error}', err);
+  String networkErrorWithDetails(String err) =>
+      _t('networkErrorWithDetails').replaceFirst('{error}', err);
+  String genericErrorWithDetails(String err) =>
+      _t('genericErrorWithDetails').replaceFirst('{error}', err);
+  String get couldNotLoadAttendanceHistory =>
+      _t('couldNotLoadAttendanceHistory');
   String get noUnreadNotifications => _t('noUnreadNotifications');
   String get noReadNotifications => _t('noReadNotifications');
   String get readWillAppearHere => _t('readWillAppearHere');
@@ -5764,6 +5773,10 @@ class AppLocalizations {
           'Could not load notifications. Please check your connection and try again.',
       'couldNotLoadTryAgain': 'Could not load notifications. Please try again.',
       'retry': 'Retry',
+      'failedToRemoveItem': 'Failed to remove: {error}',
+      'networkErrorWithDetails': 'Network error: {error}',
+      'genericErrorWithDetails': 'Error: {error}',
+      'couldNotLoadAttendanceHistory': 'Could not load attendance history. Please retry.',
       'noUnreadNotifications': 'No unread notifications',
       'noReadNotifications': 'No read notifications',
       'readWillAppearHere': 'Notifications you have read will appear here',
@@ -10693,6 +10706,10 @@ class AppLocalizations {
           'सूचनाएँ लोड नहीं हो सकीं। कनेक्शन जाँचकर दोबारा कोशिश करें।',
       'couldNotLoadTryAgain': 'सूचनाएँ लोड नहीं हो सकीं। दोबारा कोशिश करें।',
       'retry': 'फिर कोशिश करें',
+      'failedToRemoveItem': 'हटाने में विफल: {error}',
+      'networkErrorWithDetails': 'नेटवर्क त्रुटि: {error}',
+      'genericErrorWithDetails': 'त्रुटि: {error}',
+      'couldNotLoadAttendanceHistory': 'उपस्थिति इतिहास लोड नहीं हो सका। कृपया फिर से कोशिश करें।',
       'noUnreadNotifications': 'कोई अनपढ़ी सूचना नहीं',
       'noReadNotifications': 'कोई पढ़ी हुई सूचना नहीं',
       'readWillAppearHere': 'पढ़ी हुई सूचनाएँ यहाँ दिखेंगी',

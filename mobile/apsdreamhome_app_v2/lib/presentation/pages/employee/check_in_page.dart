@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import '../../../core/localization/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -343,7 +344,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
             _error = (response['error'] ?? response['message'] ?? 'Failed to punch in').toString());
       }
     } catch (e) {
-      setState(() => _error = 'Error: $e');
+      setState(() => _error = AppLocalizations.current.genericErrorWithDetails('$e'));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -373,7 +374,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
             _error = (response['error'] ?? response['message'] ?? 'Failed to punch out').toString());
       }
     } catch (e) {
-      setState(() => _error = 'Error: $e');
+      setState(() => _error = AppLocalizations.current.genericErrorWithDetails('$e'));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -489,7 +490,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                       child: TextButton.icon(
                         onPressed: _refresh,
                         icon: const Icon(Icons.refresh, size: 16),
-                        label: const Text('Retry'),
+                        label: Text(AppLocalizations.of(context).retry),
                       ),
                     ),
                 ],
