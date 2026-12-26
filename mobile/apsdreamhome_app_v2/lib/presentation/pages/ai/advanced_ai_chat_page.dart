@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/services/ai_agent_service.dart';
@@ -753,7 +754,7 @@ class _AdvancedAIChatPageState extends ConsumerState<AdvancedAIChatPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
+              child: Text(AppLocalizations.of(context).closeAction),
             ),
             if (result.requiresHumanReview)
               ElevatedButton(
@@ -761,7 +762,7 @@ class _AdvancedAIChatPageState extends ConsumerState<AdvancedAIChatPage> {
                   Navigator.pop(context);
                   context.push('/admin/crm');
                 },
-                child: const Text('Review'),
+                child: Text(AppLocalizations.of(context).reviewAction),
               ),
           ],
         ),
@@ -769,7 +770,7 @@ class _AdvancedAIChatPageState extends ConsumerState<AdvancedAIChatPage> {
     } catch (e) {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
       );
     }
   }

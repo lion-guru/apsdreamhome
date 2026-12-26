@@ -189,6 +189,9 @@ class AppLocalizations {
   String get noAssociatesAvailable => _t('noAssociatesAvailable');
   String get routeLead => _t('routeLead');
   String get leadRoutedSuccessfully => _t('leadRoutedSuccessfully');
+  String get noLeadsAvailableForTask => _t('noLeadsAvailableForTask');
+  String get aiEmployeeWorking => _t('aiEmployeeWorking');
+  String get reviewAction => _t('reviewAction');
   String get messageTemplates => _t('messageTemplates');
   String get performanceRewards => _t('performanceRewards');
   String targetValue(String v) => _t('targetValue').replaceFirst('{value}', v);
@@ -6008,6 +6011,9 @@ class AppLocalizations {
       'noAssociatesAvailable': 'No associates available',
       'routeLead': 'Route Lead',
       'leadRoutedSuccessfully': 'Lead routed successfully',
+      'noLeadsAvailableForTask': 'No leads available for this task right now',
+      'aiEmployeeWorking': 'AI Employee working...',
+      'reviewAction': 'Review',
       'messageTemplates': 'Message Templates',
       'performanceRewards': 'Performance Rewards',
       'targetValue': 'Target: {value}',
@@ -11059,6 +11065,9 @@ class AppLocalizations {
       'noAssociatesAvailable': 'कोई एसोसिएट उपलब्ध नहीं है',
       'routeLead': 'लीड रूट करें',
       'leadRoutedSuccessfully': 'लीड सफलतापूर्वक रूट हो गई',
+      'noLeadsAvailableForTask': 'इस कार्य के लिए अभी कोई लीड उपलब्ध नहीं है',
+      'aiEmployeeWorking': 'AI कर्मचारी काम कर रहा है...',
+      'reviewAction': 'समीक्षा करें',
       'messageTemplates': 'संदेश टेम्पलेट',
       'performanceRewards': 'परफॉर्मेंस रिवॉर्ड्स',
       'targetValue': 'लक्ष्य: {value}',
