@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/services/api_service.dart';
@@ -164,9 +165,9 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Current Highest Bid',
+                        Text(AppLocalizations.of(context).currentHighestBid,
                             style:
-                                TextStyle(fontSize: 11, color: Colors.grey)),
+                                const TextStyle(fontSize: 11, color: Colors.grey)),
                         const SizedBox(height: 2),
                         Text(
                           '₹${_formatCurrency(currentBid)}',
@@ -180,9 +181,9 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        const Text('Min Next Bid',
+                        Text(AppLocalizations.of(context).minNextBid,
                             style:
-                                TextStyle(fontSize: 11, color: Colors.grey)),
+                                const TextStyle(fontSize: 11, color: Colors.grey)),
                         const SizedBox(height: 2),
                         Text(
                           '₹${_formatCurrency(minBid)}',
@@ -197,8 +198,8 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
                 ),
               ),
               const SizedBox(height: 16),
-              const Text('Your Bid Amount (₹ INR)',
-                  style: TextStyle(
+              Text(AppLocalizations.of(context).yourBidAmountInr,
+                  style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF0B194C))),
@@ -212,7 +213,7 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF0B194C)),
-                  hintText: 'Enter amount',
+                  hintText: AppLocalizations.of(context).enterAmount,
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
@@ -230,7 +231,7 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
                     if (enteredAmount < minBid) {
                       ScaffoldMessenger.of(ctx).showSnackBar(
                         SnackBar(
-                          content: Text('Minimum bid required is ₹${_formatCurrency(minBid)}'),
+                          content: Text(AppLocalizations.of(context).minimumBidRequired('₹${_formatCurrency(minBid)}')),
                           backgroundColor: Colors.redAccent,
                         ),
                       );
@@ -241,8 +242,8 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
                     await _submitBid(auction['id'], enteredAmount);
                   },
                   icon: const Icon(Icons.check_circle_outline, color: Colors.white),
-                  label: const Text('Confirm & Place Bid',
-                      style: TextStyle(
+                  label: Text(AppLocalizations.of(context).confirmAndPlaceBid,
+                      style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                           color: Colors.white)),
@@ -274,7 +275,7 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(data['message']?.toString() ?? 'Bid placed!'),
+            content: Text(data['message']?.toString() ?? AppLocalizations.of(context).bidPlaced),
             backgroundColor: const Color(0xFF0B194C),
           ),
         );
@@ -304,9 +305,9 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text(
-          'Live Property Auctions',
-          style: TextStyle(
+        title: Text(
+          AppLocalizations.of(context).livePropertyAuctions,
+          style: const TextStyle(
             color: Color(0xFFFAF7F0),
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
@@ -316,7 +317,7 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: const Icon(Icons.arrow_back, color: Color(0xFFFAF7F0)),
           onPressed: () => context.pop(),
         ),
@@ -326,10 +327,10 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
           indicatorWeight: 3,
           labelColor: const Color(0xFFD4AF37),
           unselectedLabelColor: Colors.white70,
-          tabs: const [
-            Tab(text: 'LIVE NOW'),
-            Tab(text: 'UPCOMING'),
-            Tab(text: 'PAST AUCTIONS'),
+          tabs: [
+            Tab(text: AppLocalizations.of(context).liveNow),
+            Tab(text: AppLocalizations.of(context).upcomingTab),
+            Tab(text: AppLocalizations.of(context).pastAuctions),
           ],
         ),
       ),
@@ -349,7 +350,7 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
                       const SizedBox(height: 12),
                       ElevatedButton(
                         onPressed: _fetchAuctions,
-                        child: const Text('Retry'),
+                        child: Text(AppLocalizations.of(context).retry),
                       ),
                     ],
                   ),
@@ -377,10 +378,10 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
             const SizedBox(height: 16),
             Text(
               isLive
-                  ? 'No live auctions right now'
+                  ? AppLocalizations.of(context).noLiveAuctionsRightNow
                   : isUpcoming
-                      ? 'No upcoming auctions scheduled'
-                      : 'No past auctions recorded',
+                      ? AppLocalizations.of(context).noUpcomingAuctionsScheduled
+                      : AppLocalizations.of(context).noPastAuctionsRecorded,
               style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -448,13 +449,13 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
                             color: Colors.redAccent,
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
-                              Icon(Icons.fiber_manual_record,
+                              const Icon(Icons.fiber_manual_record,
                                   color: Colors.white, size: 10),
-                              SizedBox(width: 4),
-                              Text('LIVE BIDDING',
-                                  style: TextStyle(
+                              const SizedBox(width: 4),
+                              Text(AppLocalizations.of(context).liveBidding,
+                                  style: const TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 11)),
@@ -525,8 +526,8 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Highest Bid',
-                                    style: TextStyle(
+                                Text(AppLocalizations.of(context).highestBid,
+                                    style: const TextStyle(
                                         fontSize: 11, color: Colors.grey)),
                                 const SizedBox(height: 2),
                                 Text(
@@ -545,8 +546,8 @@ class _PropertyAuctionsPageState extends ConsumerState<PropertyAuctionsPage>
                                     _showPlaceBidModal(context, a),
                                 icon: const Icon(Icons.gavel_rounded,
                                     size: 16, color: Colors.white),
-                                label: const Text('Place Bid',
-                                    style: TextStyle(
+                                label: Text(AppLocalizations.of(context).placeBid,
+                                    style: const TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.bold)),
                                 style: ElevatedButton.styleFrom(

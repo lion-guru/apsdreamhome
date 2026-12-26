@@ -225,6 +225,23 @@ class AppLocalizations {
   String deleteSearchConfirm(String name) => _t('deleteSearchConfirm').replaceFirst('{name}', name);
   String get deleteAction => _t('deleteAction');
   String get tapToSaveFirstSearch => _t('tapToSaveFirstSearch');
+  String get currentHighestBid => _t('currentHighestBid');
+  String get minNextBid => _t('minNextBid');
+  String get yourBidAmountInr => _t('yourBidAmountInr');
+  String get enterAmount => _t('enterAmount');
+  String minimumBidRequired(String amount) => _t('minimumBidRequired').replaceFirst('{amount}', amount);
+  String get confirmAndPlaceBid => _t('confirmAndPlaceBid');
+  String get bidPlaced => _t('bidPlaced');
+  String get livePropertyAuctions => _t('livePropertyAuctions');
+  String get liveNow => _t('liveNow');
+  String get upcomingTab => _t('upcomingTab');
+  String get pastAuctions => _t('pastAuctions');
+  String get noLiveAuctionsRightNow => _t('noLiveAuctionsRightNow');
+  String get noUpcomingAuctionsScheduled => _t('noUpcomingAuctionsScheduled');
+  String get noPastAuctionsRecorded => _t('noPastAuctionsRecorded');
+  String get liveBidding => _t('liveBidding');
+  String get highestBid => _t('highestBid');
+  String get placeBid => _t('placeBid');
   String abovePrice(String price) => _t('abovePrice').replaceFirst('{price}', price);
   String belowPrice(String price) => _t('belowPrice').replaceFirst('{price}', price);
   String get allProperties => _t('allProperties');
@@ -6225,6 +6242,23 @@ class AppLocalizations {
       'deleteSearchConfirm': 'Delete "{name}"?',
       'deleteAction': 'Delete',
       'tapToSaveFirstSearch': 'Tap + to save your first search, with optional keyword, location and max price.',
+      'currentHighestBid': 'Current Highest Bid',
+      'minNextBid': 'Min Next Bid',
+      'yourBidAmountInr': 'Your Bid Amount (₹ INR)',
+      'enterAmount': 'Enter amount',
+      'minimumBidRequired': 'Minimum bid required is {amount}',
+      'confirmAndPlaceBid': 'Confirm & Place Bid',
+      'bidPlaced': 'Bid placed!',
+      'livePropertyAuctions': 'Live Property Auctions',
+      'liveNow': 'LIVE NOW',
+      'upcomingTab': 'UPCOMING',
+      'pastAuctions': 'PAST AUCTIONS',
+      'noLiveAuctionsRightNow': 'No live auctions right now',
+      'noUpcomingAuctionsScheduled': 'No upcoming auctions scheduled',
+      'noPastAuctionsRecorded': 'No past auctions recorded',
+      'liveBidding': 'LIVE BIDDING',
+      'highestBid': 'Highest Bid',
+      'placeBid': 'Place Bid',
       'abovePrice': 'Above {price}',
       'belowPrice': 'Below {price}',
       'allProperties': 'All properties',
@@ -11449,6 +11483,23 @@ class AppLocalizations {
       'deleteSearchConfirm': '"{name}" हटाएँ?',
       'deleteAction': 'हटाएँ',
       'tapToSaveFirstSearch': 'अपनी पहली खोज सेव करने के लिए + टैप करें, वैकल्पिक कीवर्ड, लोकेशन और अधिकतम कीमत के साथ।',
+      'currentHighestBid': 'वर्तमान सबसे ऊँची बोली',
+      'minNextBid': 'न्यूनतम अगली बोली',
+      'yourBidAmountInr': 'आपकी बोली राशि (₹ INR)',
+      'enterAmount': 'राशि दर्ज करें',
+      'minimumBidRequired': 'न्यूनतम आवश्यक बोली {amount} है',
+      'confirmAndPlaceBid': 'पुष्टि करें और बोली लगाएँ',
+      'bidPlaced': 'बोली लग गई!',
+      'livePropertyAuctions': 'लाइव प्रॉपर्टी नीलामी',
+      'liveNow': 'अभी लाइव',
+      'upcomingTab': 'आने वाली',
+      'pastAuctions': 'पिछली नीलामी',
+      'noLiveAuctionsRightNow': 'अभी कोई लाइव नीलामी नहीं है',
+      'noUpcomingAuctionsScheduled': 'कोई आने वाली नीलामी शेड्यूल नहीं है',
+      'noPastAuctionsRecorded': 'कोई पिछली नीलामी दर्ज नहीं है',
+      'liveBidding': 'लाइव बिडिंग',
+      'highestBid': 'सबसे ऊँची बोली',
+      'placeBid': 'बोली लगाएँ',
       'abovePrice': '{price} से ऊपर',
       'belowPrice': '{price} से नीचे',
       'allProperties': 'सभी प्रॉपर्टीज़',
