@@ -28,7 +28,7 @@ class RankEvaluationService
 
     public function evaluate($userId)
     {
-        $profile = $this->db->fetch("SELECT * FROM mlm_profiles WHERE user_id = ?" . $this->tenantSql(), array_merge([$userId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+        $profile = $this->db->fetch("SELECT * FROM mlm_profiles WHERE user_id = ?" . $this->tenantSql(), [$userId]);
         if (!$profile) {
             return ['user_id' => $userId, 'error' => 'No MLM profile found'];
         }
@@ -38,7 +38,7 @@ class RankEvaluationService
 
         $teamSize = (int)$this->db->fetchColumn(
             "SELECT COUNT(*) FROM network_tree WHERE associate_id = ? AND `level` <= 3" . $this->tenantSql(),
-            array_merge([$userId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+            [$userId]
         );
 
         $directReferrals = (int)$profile['direct_referrals'];
@@ -46,7 +46,7 @@ class RankEvaluationService
         $monthlySales = (float)$this->db->fetchColumn(
             "SELECT COALESCE(SUM(total_amount), 0) FROM bookings
              WHERE customer_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)" . $this->tenantSql(),
-            array_merge([$userId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+            [$userId]
         );
 
         $highestEligible = null;
@@ -68,14 +68,14 @@ class RankEvaluationService
         if ($highestEligible !== null && $highestEligible !== $currentLevel) {
             $this->db->query(
                 "UPDATE mlm_profiles SET current_level = ?, rank_updated_at = NOW() WHERE user_id = ?" . $this->tenantSql(),
-                array_merge([$highestEligible, $userId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                [$highestEligible, $userId]
             );
 
             // Sync associates.level (extension table) with new rank
             try {
                 $this->db->query(
                     "UPDATE associates SET level = ? WHERE user_id = ?" . $this->tenantSql(),
-                    array_merge([$highestEligible, $userId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                    [$highestEligible, $userId]
                 );
             } catch (\Throwable $e) { error_log($e->getMessage()); }
 
@@ -118,20 +118,20 @@ class RankEvaluationService
 
     public function getProgress($userId)
     {
-        $profile = $this->db->fetch("SELECT * FROM mlm_profiles WHERE user_id = ?" . $this->tenantSql(), array_merge([$userId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+        $profile = $this->db->fetch("SELECT * FROM mlm_profiles WHERE user_id = ?" . $this->tenantSql(), [$userId]);
         if (!$profile) return null;
 
         $levels = $this->db->fetchAll("SELECT * FROM mlm_levels ORDER BY level_number ASC");
 
         $teamSize = (int)$this->db->fetchColumn(
             "SELECT COUNT(*) FROM network_tree WHERE associate_id = ? AND `level` <= 3" . $this->tenantSql(),
-            array_merge([$userId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+            [$userId]
         );
         $directReferrals = (int)$profile['direct_referrals'];
         $monthlySales = (float)$this->db->fetchColumn(
             "SELECT COALESCE(SUM(total_amount), 0) FROM bookings
              WHERE customer_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)" . $this->tenantSql(),
-            array_merge([$userId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+            [$userId]
         );
 
         $currentLevelNum = 0;

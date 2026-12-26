@@ -19,7 +19,7 @@ class WalletService
     public function ensureWallet(int $userId): bool
     {
         try {
-            $existing = $this->db->fetchOne("SELECT id FROM wallet_points WHERE user_id = ? LIMIT 1" . $this->tenantSql(), array_merge([$userId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+            $existing = $this->db->fetchOne("SELECT id FROM wallet_points WHERE user_id = ?" . $this->tenantSql() . " LIMIT 1", [$userId]);
             if ($existing) return true;
             $insertData = $this->tenantInsertData();
             $this->db->insert('wallet_points', array_merge([
@@ -45,7 +45,7 @@ class WalletService
     public function getBalance(int $userId): float
     {
         try {
-            $w = $this->db->fetchOne("SELECT points_balance FROM wallet_points WHERE user_id = ?" . $this->tenantSql(), array_merge([$userId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+            $w = $this->db->fetchOne("SELECT points_balance FROM wallet_points WHERE user_id = ?" . $this->tenantSql(), [$userId]);
             return $w ? (float)$w['points_balance'] : 0.0;
         } catch (\Throwable $e) {
             return 0.0;
@@ -72,7 +72,7 @@ class WalletService
             $this->db->beginTransaction();
             try {
                 // S455: Lock row with FOR UPDATE inside transaction to prevent race conditions & double-credit overwrite
-                $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ? LIMIT 1 FOR UPDATE" . $this->tenantSql(), array_merge([$userId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+                $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ?" . $this->tenantSql() . " LIMIT 1 FOR UPDATE", [$userId]);
                 if (!$wallet) {
                     $this->db->rollBack();
                     return false;
@@ -84,7 +84,7 @@ class WalletService
 
                 $this->db->query(
                     "UPDATE wallet_points SET points_balance = ?, total_earned = ?, {$field} = {$field} + ?, updated_at = NOW() WHERE user_id = ?" . $this->tenantSql(),
-                    array_merge([$newBalance, $newTotalEarned, $amount, $userId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                    [$newBalance, $newTotalEarned, $amount, $userId]
                 );
                 $txn = array_merge([
                     'user_id' => $userId,
@@ -136,7 +136,7 @@ class WalletService
             $this->db->beginTransaction();
             try {
                 // S455: Lock row with FOR UPDATE inside transaction to prevent concurrent overdraft / race conditions
-                $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ? LIMIT 1 FOR UPDATE" . $this->tenantSql(), array_merge([$userId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+                $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ?" . $this->tenantSql() . " LIMIT 1 FOR UPDATE", [$userId]);
                 if (!$wallet || (float)$wallet['points_balance'] < $amount) {
                     $this->db->rollBack();
                     return false;
@@ -148,7 +148,7 @@ class WalletService
                 // Atomic conditional debit prevents negative balance under all circumstances
                 $this->db->query(
                     "UPDATE wallet_points SET points_balance = ?, total_used = ?, updated_at = NOW() WHERE user_id = ? AND points_balance >= ?" . $this->tenantSql(),
-                    array_merge([$newBalance, $newTotalUsed, $userId, $amount], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                    [$newBalance, $newTotalUsed, $userId, $amount]
                 );
                 $this->db->insert('wallet_transactions', array_merge([
                     'user_id' => $userId,
@@ -180,7 +180,7 @@ class WalletService
         try {
             return $this->db->fetchAll(
                 "SELECT * FROM wallet_transactions WHERE user_id = ?" . $this->tenantSql() . " ORDER BY created_at DESC LIMIT ?",
-                array_merge([$userId, $limit], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                [$userId, $limit]
             );
         } catch (\Throwable $e) {
             return [];
@@ -198,7 +198,7 @@ class WalletService
             // S264 + S455: atomic + FOR UPDATE + conditional balance check
             $this->db->beginTransaction();
             try {
-                $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ? LIMIT 1 FOR UPDATE" . $this->tenantSql(), array_merge([$userId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+                $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ?" . $this->tenantSql() . " LIMIT 1 FOR UPDATE", [$userId]);
                 if (!$wallet || (float)$wallet['points_balance'] < $amount) {
                     $this->db->rollBack();
                     return false;
@@ -207,7 +207,7 @@ class WalletService
                 $newEmiTransfer = (float)$wallet['total_transferred_to_emi'] + $amount;
                 $this->db->query(
                     "UPDATE wallet_points SET points_balance = ?, total_transferred_to_emi = ?, updated_at = NOW() WHERE user_id = ? AND points_balance >= ?" . $this->tenantSql(),
-                    array_merge([$newBalance, $newEmiTransfer, $userId, $amount], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                    [$newBalance, $newEmiTransfer, $userId, $amount]
                 );
                 $this->db->insert('wallet_transactions', array_merge([
                     'user_id' => $userId,

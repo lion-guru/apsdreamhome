@@ -401,7 +401,7 @@ class LeadService
                             COUNT(CASE WHEN status = 'converted' THEN 1 END) as converted_leads
                         FROM leads
                         WHERE created_at BETWEEN ? AND ? " . $this->tenantSql() . "
-                    ", array_merge([$dateRange['start'], $dateRange['end']], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+                    ", [$dateRange['start'], $dateRange['end']]);
                     break;
 
                 default:
@@ -804,7 +804,7 @@ class LeadService
     public function getRuleById(int $id): ?array
     {
         try {
-            return $this->db->fetch("SELECT * FROM crm_routing_rules WHERE id = ?" . $this->tenantSql(), array_merge([$id], $this->tenantId() > 1 ? [$this->tenantId()] : [])) ?: null;
+            return $this->db->fetch("SELECT * FROM crm_routing_rules WHERE id = ?" . $this->tenantSql(), [$id]) ?: null;
         } catch (\Throwable $e) {
             error_log('Silent catch: ' . $e->getMessage());
             return null;
@@ -844,7 +844,7 @@ class LeadService
             $sets[] = "updated_at = NOW()";
             $params[] = $id;
 
-            $this->db->query("UPDATE crm_routing_rules SET " . implode(', ', $sets) . " " . $this->tenantSql() . " AND id = ?", array_merge($params, $this->tenantId() > 1 ? [$this->tenantId()] : []));
+            $this->db->query("UPDATE crm_routing_rules SET " . implode(', ', $sets) . " WHERE id = ?" . $this->tenantSql(), $params);
             return ['success' => true];
         } catch (\Throwable $e) {
             return ['success' => false, 'error' => $e->getMessage()];
@@ -854,7 +854,7 @@ class LeadService
     public function deleteRule(int $id): array
     {
         try {
-            $this->db->query("DELETE FROM crm_routing_rules WHERE id = ?" . $this->tenantSql(), array_merge([$id], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+            $this->db->query("DELETE FROM crm_routing_rules WHERE id = ?" . $this->tenantSql(), [$id]);
             return ['success' => true];
         } catch (\Throwable $e) {
             return ['success' => false, 'error' => $e->getMessage()];
@@ -863,7 +863,7 @@ class LeadService
 
     public function routeLead(int $leadId): ?array
     {
-        $lead = $this->db->fetch("SELECT * FROM leads WHERE id = ?" . $this->tenantSql(), array_merge([$leadId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+        $lead = $this->db->fetch("SELECT * FROM leads WHERE id = ?" . $this->tenantSql(), [$leadId]);
         if (!$lead) return null;
 
         $rules = $this->getActiveRules();
@@ -1048,7 +1048,7 @@ class LeadService
                     }
                 }
             } elseif ($strategy === 'smart_match') {
-                $lead = $this->db->fetch("SELECT * FROM leads WHERE id = ?" . $this->tenantSql(), array_merge([$leadId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+                $lead = $this->db->fetch("SELECT * FROM leads WHERE id = ?" . $this->tenantSql(), [$leadId]);
 
                 $candidates = [];
                 foreach ($assignees as $assignee) {
@@ -1451,7 +1451,7 @@ class LeadService
                  status = 'contacted',
                  updated_at = NOW()
              WHERE id = ?" . $this->tenantSql(),
-            array_merge([$lead['id']], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+            [$lead['id']]
         );
     }
 
