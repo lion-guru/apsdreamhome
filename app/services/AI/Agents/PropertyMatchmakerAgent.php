@@ -37,7 +37,7 @@ class PropertyMatchmakerAgent
      */
     public function matchForLead(int $leadId, int $limit = 5): array
     {
-        $lead = $this->db->fetch("SELECT * FROM leads WHERE id = ? AND deleted_at IS NULL" . $this->tenantSql(), array_merge([$leadId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+        $lead = $this->db->fetch("SELECT * FROM leads WHERE id = ? AND deleted_at IS NULL" . $this->tenantSql(), [$leadId]);
         if (!$lead) return ['error' => 'Lead not found'];
 
         // Get lead preferences from history
@@ -79,7 +79,7 @@ class PropertyMatchmakerAgent
             "SELECT id FROM leads WHERE deleted_at IS NULL AND status NOT IN ('converted','closed','dead','won')" . $this->tenantSql() .
              " AND (last_recommendation_date IS NULL OR last_recommendation_date < DATE_SUB(NOW(), INTERVAL 7 DAY))" .
              " ORDER BY lead_score DESC LIMIT ?",
-            array_merge($this->tenantId() > 1 ? [$this->tenantId()] : [], [$limit])
+            [$limit]
         ) ?: [];
 
         $results = ['matched' => 0, 'recommendations_sent' => 0];
@@ -102,11 +102,11 @@ class PropertyMatchmakerAgent
     {
 return $this->db->fetchAll(
             "SELECT p.*, c.name as colony_name,
-                    (SELECT COUNT(*) FROM leads l WHERE l.location_preference LIKE CONCAT('%', c.name, '%') AND l.deleted_at IS NULL)" . $this->tenantSql() . " as matching_leads
+                    (SELECT COUNT(*) FROM leads l WHERE l.location_preference LIKE CONCAT('%', c.name, '%') AND l.deleted_at IS NULL" . $this->tenantSqlForAlias('l') . ") as matching_leads
              FROM plots p LEFT JOIN colonies c ON p.colony_id = c.id
-             WHERE p.status = 'available'" . $this->tenantSql() .
+             WHERE p.status = 'available'" . $this->tenantSqlForAlias('p') .
              " ORDER BY matching_leads DESC, p.created_at DESC LIMIT ?",
-            array_merge($this->tenantId() > 1 ? [$this->tenantId()] : [], [$limit])
+            [$limit]
         ) ?: [];
     }
 
@@ -117,7 +117,7 @@ return $this->db->fetchAll(
         // Analyze from interactions, views, inquiries
         $interactions = $this->db->fetchAll(
             "SELECT body AS content, metadata FROM crm_interactions WHERE lead_id = ?" . $this->tenantSql() . " ORDER BY created_at DESC LIMIT 20",
-            array_merge([$leadId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+            [$leadId]
         ) ?: [];
 
         $preferences = [
@@ -151,7 +151,7 @@ return $this->db->fetchAll(
                        CASE WHEN c.name LIKE ? THEN 20 ELSE 0 END as location_fit,
                        CASE WHEN p.area_sqft >= ? THEN 15 WHEN p.area_sqft >= ? * 0.8 THEN 10 ELSE 0 END as size_fit
                 FROM plots p LEFT JOIN colonies c ON p.colony_id = c.id
-                WHERE p.status = 'available'" . $this->tenantSql() . "
+                WHERE p.status = 'available'" . $this->tenantSqlForAlias('p') . "
                 HAVING (budget_fit + location_fit + size_fit) > 0
                 ORDER BY (budget_fit + location_fit + size_fit) DESC
                 LIMIT ?";
@@ -160,12 +160,12 @@ return $this->db->fetchAll(
         $location = '%' . ($lead['location_preference'] ?? $preferences['preferred_location'] ?? '') . '%';
         $size = (int)($preferences['preferred_size'] ?? 1000);
 
-        return $this->db->fetchAll($sql, array_merge($this->tenantId() > 1 ? [$this->tenantId()] : [], [
+        return $this->db->fetchAll($sql, [
             $budget, $budget, $budget,
             $location,
             $size, $size,
             $limit
-        ])) ?: [];
+        ]) ?: [];
     }
 
     private function mergeMatches(array $dbMatches, array $aiMatches, int $limit): array

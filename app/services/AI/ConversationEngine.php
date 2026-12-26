@@ -173,7 +173,7 @@ class ConversationEngine
         try {
             $active = $this->db->fetch(
                 "SELECT * FROM ai_chat_conversations WHERE session_id = ?{$this->tenantSql()} AND status = 'active' ORDER BY id DESC LIMIT 1",
-                array_merge([$this->sessionId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                [$this->sessionId]
             );
         } catch (\Throwable $e) {
             $active = null;
@@ -799,13 +799,13 @@ class ConversationEngine
             // Check for existing active conversation
             $existing = $this->db->fetch(
                 "SELECT id FROM ai_chat_conversations WHERE session_id = ?{$this->tenantSql()} AND status = 'active' ORDER BY id DESC LIMIT 1",
-                array_merge([$this->sessionId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                [$this->sessionId]
             );
 
             if ($existing) {
                 $this->db->query(
                     "UPDATE ai_chat_conversations SET current_action = ?, collected_data = ?, current_step = ?, step_count = ?, status = ?, updated_at = NOW() WHERE id = ?{$this->tenantSql()}",
-                    array_merge([$action, json_encode($data), $step, $stepCount, $status, $existing['id']], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                    [$action, json_encode($data), $step, $stepCount, $status, $existing['id']]
                 );
             } else {
                 $tenantData = $this->tenantInsertData();
@@ -827,7 +827,7 @@ class ConversationEngine
         try {
             return $this->db->fetch(
                 "SELECT * FROM ai_chat_conversations WHERE session_id = ?{$this->tenantSql()} AND status IN ('active', 'confirm') ORDER BY id DESC LIMIT 1",
-                array_merge([$this->sessionId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                [$this->sessionId]
             ) ?: null;
         } catch (\Throwable $e) {
             return null;
@@ -839,7 +839,7 @@ class ConversationEngine
         try {
 $this->db->query(
                     "UPDATE ai_chat_conversations SET status = ?, updated_at = NOW() WHERE id = ?{$this->tenantSql()}",
-                    array_merge([$status, $id], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                    [$status, $id]
                 );
         } catch (\Throwable $e) {
             error_log("ConversationEngine update error: " . $e->getMessage());
@@ -851,7 +851,7 @@ $this->db->query(
         try {
 $this->db->query(
                     "UPDATE ai_chat_conversations SET status = 'cancelled' WHERE session_id = ?{$this->tenantSql()} AND status IN ('active', 'confirm')",
-                    array_merge([$this->sessionId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                    [$this->sessionId]
                 );
         } catch (\Throwable $e) {
             error_log("ConversationEngine clear error: " . $e->getMessage());

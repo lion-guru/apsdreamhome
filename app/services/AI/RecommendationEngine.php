@@ -62,9 +62,8 @@ class RecommendationEngine
     public function getOrCreateProfile(int $userId): array
     {
         $tenantSql = $this->tenantSql();
-        $tenantVal = $this->tenantId() > 1 ? [$this->tenantId()] : [];
         $stmt = $this->db->prepare("SELECT * FROM ai_user_profiles WHERE user_id = ?{$tenantSql}");
-        $stmt->execute(array_merge([$userId], $tenantVal));
+        $stmt->execute([$userId]);
         $profile = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$profile) {
@@ -100,7 +99,7 @@ class RecommendationEngine
             ORDER BY cnt DESC
             LIMIT 50
         ");
-        $stmt->execute(array_merge([$userId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+        $stmt->execute([$userId]);
         $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         // Extract preferred locations from URLs
@@ -122,11 +121,11 @@ class RecommendationEngine
                 last_interaction_at = NOW()
             WHERE user_id = ?{$this->tenantSql()}
         ");
-        $upd->execute(array_merge([
+        $upd->execute([
             json_encode(array_slice(array_keys($locations), 0, 5)),
             json_encode(array_slice(array_keys($types), 0, 5)),
             $userId
-        ], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+        ]);
     }
 
     /**
@@ -217,14 +216,13 @@ class RecommendationEngine
     private function getUserBehavior(int $userId): array
     {
         $tenantSql = $this->tenantSql();
-        $tenantParam = $this->tenantId() > 1 ? [$this->tenantId()] : [];
         $stmt = $this->db->prepare("
             SELECT action_type, target_type, target_id, COUNT(*) as cnt
             FROM user_behavior_tracking
             WHERE user_id = ?{$tenantSql} AND tracked_at > DATE_SUB(NOW(), INTERVAL 30 DAY)
             GROUP BY action_type, target_type, target_id
         ");
-        $stmt->execute(array_merge([$userId], $tenantParam));
+        $stmt->execute([$userId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -261,9 +259,7 @@ class RecommendationEngine
         };
         if ($col) {
             $stmt = $this->db->prepare("UPDATE ai_recommendations SET $col = NOW() WHERE id = ?{$this->tenantSql()}");
-            $params = [$recommendationId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
-            $stmt->execute($params);
+            $stmt->execute([$recommendationId]);
         }
     }
 }

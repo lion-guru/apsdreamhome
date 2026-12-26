@@ -95,7 +95,7 @@ class IntentDetector
             FROM ai_intent_patterns
             WHERE is_active = 1 AND (language = ? OR language = 'en'){$this->tenantSql()}
         ");
-        $stmt->execute(array_merge([$language], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+        $stmt->execute([$language]);
         $dbPatterns = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         foreach ($dbPatterns as $p) {
@@ -168,9 +168,7 @@ class IntentDetector
     {
         $col = $success ? 'success_count' : 'hit_count';
         $stmt = $this->db->prepare("UPDATE ai_intent_patterns SET $col = $col + 1 WHERE id = ?{$this->tenantSql()}");
-        $params = [$patternId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
-        $stmt->execute($params);
+        $stmt->execute([$patternId]);
     }
 
     /**

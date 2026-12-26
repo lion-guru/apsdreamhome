@@ -185,7 +185,7 @@ class SmartSchedulerAgent
         $this->db->getConnection()->prepare(
             "INSERT INTO site_visits (lead_id, agent_id, visit_date, visit_time, colony_id, status, created_at" . ( $this->tenantId() > 1 ? ', tenant_id' : '') . ")
              VALUES (?, ?, ?, ?, ?, 'scheduled', NOW()" . ( $this->tenantId() > 1 ? ', ' . $this->tenantId() : '') . ")"
-        )->execute(array_merge([$leadId, $agentId, $date, $time, $colonyId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+        )->execute([$leadId, $agentId, $date, $time, $colonyId]);
         return (int)$this->db->getConnection()->lastInsertId();
     }
 
@@ -203,7 +203,7 @@ class SmartSchedulerAgent
             $this->db->getConnection()->prepare(
                 "INSERT INTO crm_tasks (lead_id, assigned_to, task_type, title, priority, due_date, status, created_at" . ( $this->tenantId() > 1 ? ', tenant_id' : '') . ")
                  VALUES (?, ?, 'site_visit_reminder', ?, 'high', ?, 'pending', NOW()" . ( $this->tenantId() > 1 ? ', ' . $this->tenantId() : '') . ")"
-            )->execute(array_merge([$leadId, $agentId, "Site visit at $time — check plot availability", $date], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+            )->execute([$leadId, $agentId, "Site visit at $time - check plot availability", $date]);
         } catch (\Throwable $e) { /* non-critical */ error_log($e->getMessage()); }
     }
 
@@ -219,7 +219,7 @@ class SmartSchedulerAgent
         try {
             $this->db->getConnection()->prepare(
                 "INSERT INTO sms_queue (phone, message, status, created_at" . ( $this->tenantId() > 1 ? ', tenant_id' : '') . ") VALUES (?, ?, 'pending', NOW()" . ( $this->tenantId() > 1 ? ', ' . $this->tenantId() : '') . ")"
-            )->execute(array_merge([$phone, $message], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+            )->execute([$phone, $message]);
         } catch (\Throwable $e) { /* non-critical */ error_log($e->getMessage()); }
     }
 }

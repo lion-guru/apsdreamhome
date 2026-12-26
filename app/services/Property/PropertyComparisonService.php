@@ -385,7 +385,7 @@ class PropertyComparisonService
         try {
             return $this->db->query(
                 "SELECT * FROM property_comparisons WHERE user_id = ?" . $this->tenantSql() . " ORDER BY created_at DESC",
-                array_merge([$userId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                [$userId]
             )->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
         // Gracefully handle dropped table ref
