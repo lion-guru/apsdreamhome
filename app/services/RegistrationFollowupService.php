@@ -54,7 +54,7 @@ class RegistrationFollowupService
             // Update session
             $this->db->query(
                 "UPDATE smart_registration_sessions SET followup_whatsapp_sent = 1, followup_count = followup_count + 1, last_followup_at = NOW(), updated_at = NOW() WHERE id = ?" . $this->tenantSql(),
-                array_merge([$sessionId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                [$sessionId]
             );
             
             return $result;
@@ -104,7 +104,7 @@ class RegistrationFollowupService
             // Update session
             $this->db->query(
                 "UPDATE smart_registration_sessions SET followup_email_sent = 1, followup_count = followup_count + 1, last_followup_at = NOW(), updated_at = NOW() WHERE id = ?" . $this->tenantSql(),
-                array_merge([$sessionId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                [$sessionId]
             );
             
             return $result;
@@ -148,7 +148,7 @@ class RegistrationFollowupService
             // Update session
             $this->db->query(
                 "UPDATE smart_registration_sessions SET followup_sms_sent = 1, followup_count = followup_count + 1, last_followup_at = NOW(), updated_at = NOW() WHERE id = ?" . $this->tenantSql(),
-                array_merge([$sessionId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+                [$sessionId]
             );
             
             return $result;
@@ -266,7 +266,7 @@ class RegistrationFollowupService
     {
         return $this->db->fetchOne(
             "SELECT * FROM smart_registration_sessions WHERE id = ?" . $this->tenantSql() . " LIMIT 1",
-            array_merge([$sessionId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+            [$sessionId]
         );
     }
     
