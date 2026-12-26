@@ -60,9 +60,8 @@ class AuctionService
     public function getAllAuctions($status = null, $limit = 50)
     {
         try {
-            $sql = "SELECT a.*, p.name as property_title, p.address as property_address FROM auctions a LEFT JOIN user_properties p ON a.property_id = p.id WHERE 1=1" . $this->tenantSql();
+            $sql = "SELECT a.*, p.name as property_title, p.address as property_address FROM auctions a LEFT JOIN user_properties p ON a.property_id = p.id WHERE 1=1" . $this->tenantSqlForAlias('a');
             $params = [];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             if ($status) {
                 $sql .= " AND a.status = ?";
                 $params[] = $status;
@@ -88,11 +87,9 @@ class AuctionService
     public function getAuctionById($id)
     {
         try {
-            $sql = "SELECT a.*, p.name as property_title, p.address as property_address, p.city_name as property_city, p.price as property_price, p.area_sqft, p.image as property_image FROM auctions a LEFT JOIN user_properties p ON a.property_id = p.id WHERE a.id = ?" . $this->tenantSql();
+            $sql = "SELECT a.*, p.name as property_title, p.address as property_address, p.city_name as property_city, p.price as property_price, p.area_sqft, p.image as property_image FROM auctions a LEFT JOIN user_properties p ON a.property_id = p.id WHERE a.id = ?" . $this->tenantSqlForAlias('a');
             $stmt = $this->pdo->prepare($sql);
-            $params = [$id];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
-            $stmt->execute($params);
+            $stmt->execute([$id]);
             return $stmt->fetch(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return null; }
     }
@@ -102,10 +99,8 @@ class AuctionService
         try {
             $this->pdo->beginTransaction();
 
-            $stmt = $this->pdo->prepare("SELECT * FROM auctions WHERE id = ? FOR UPDATE" . $this->tenantSql());
-            $params = [$auctionId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
-            $stmt->execute($params);
+            $stmt = $this->pdo->prepare("SELECT * FROM auctions WHERE id = ?" . $this->tenantSql() . " FOR UPDATE");
+            $stmt->execute([$auctionId]);
             $auction = $stmt->fetch(\PDO::FETCH_ASSOC);
             if (!$auction) {
                 $this->pdo->rollBack();
@@ -126,7 +121,7 @@ class AuctionService
                 return ['error' => "Minimum bid is ₹" . number_format($minBid)];
             }
 
-            $this->pdo->prepare("UPDATE auction_bids SET status = 'outbid' WHERE auction_item_id = ? AND status = 'winning'")
+            $this->pdo->prepare("UPDATE auction_bids SET status = 'outbid' WHERE auction_item_id = ? AND status = 'winning'" . $this->tenantSql())
                 ->execute([$auctionId]);
 
             $newEndsAt = $auction['ends_at'];
@@ -140,11 +135,11 @@ class AuctionService
             $this->pdo->prepare("INSERT INTO auction_bids (auction_item_id, bidder_id, bidder_name, bid_amount, max_auto_bid, bid_type, ip_address, status) VALUES (?,?,?,?,?,'manual',?,'winning')")
                 ->execute([$auctionId, $bidderId, $bidderName, $amount, $maxAutoBid, $_SERVER['REMOTE_ADDR'] ?? '']);
 
-            $this->pdo->prepare("UPDATE auctions SET current_bid = ?, bid_count = bid_count + 1, ends_at = ?" . $this->tenantSql() . " WHERE id = ?")
-                ->execute(array_merge([$amount, $newEndsAt, $auctionId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+            $this->pdo->prepare("UPDATE auctions SET current_bid = ?, bid_count = bid_count + 1, ends_at = ? WHERE id = ?" . $this->tenantSql())
+                ->execute([$amount, $newEndsAt, $auctionId]);
 
             $this->pdo->prepare("UPDATE auction_items SET current_price = ?, status = 'active' WHERE auction_id = ?" . $this->tenantSql())
-                ->execute(array_merge([$amount, $auctionId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+                ->execute([$amount, $auctionId]);
 
             $this->pdo->commit();
             return [
@@ -163,7 +158,7 @@ class AuctionService
     public function getBids($auctionId, $limit = 50)
     {
         try {
-            $stmt = $this->pdo->prepare("SELECT b.*, u.name as full_name, u.email FROM auction_bids b LEFT JOIN users u ON b.bidder_id = u.id WHERE b.auction_item_id = ? ORDER BY b.created_at DESC LIMIT " . (int)$limit);
+            $stmt = $this->pdo->prepare("SELECT b.*, u.name as full_name, u.email FROM auction_bids b LEFT JOIN users u ON b.bidder_id = u.id WHERE b.auction_item_id = ?" . $this->tenantSqlForAlias('b') . " ORDER BY b.created_at DESC LIMIT " . (int)$limit);
             $stmt->execute([$auctionId]);
             return $stmt->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return []; }
@@ -172,7 +167,7 @@ class AuctionService
     public function endAuction($auctionId)
     {
         try {
-            $winnerStmt = $this->pdo->prepare("SELECT bidder_id, bidder_name, bid_amount FROM auction_bids WHERE auction_item_id = ? AND status = 'winning' ORDER BY bid_amount DESC LIMIT 1");
+            $winnerStmt = $this->pdo->prepare("SELECT bidder_id, bidder_name, bid_amount FROM auction_bids WHERE auction_item_id = ? AND status = 'winning'" . $this->tenantSql() . " ORDER BY bid_amount DESC LIMIT 1");
             $winnerStmt->execute([$auctionId]);
             $winner = $winnerStmt->fetch(\PDO::FETCH_ASSOC);
 
@@ -180,12 +175,12 @@ class AuctionService
             $status = 'ended';
             if ($winner && (!$auction['reserve_price'] || $winner['bid_amount'] >= $auction['reserve_price'])) {
                 $status = 'sold';
-                $this->pdo->prepare("UPDATE auction_bids SET status = 'won' WHERE auction_item_id = ? AND bidder_id = ?")
+                $this->pdo->prepare("UPDATE auction_bids SET status = 'won' WHERE auction_item_id = ? AND bidder_id = ?" . $this->tenantSql())
                     ->execute([$auctionId, $winner['bidder_id']]);
             }
 
             $this->pdo->prepare("UPDATE auctions SET status = ?, winner_id = ?, winning_bid = ? WHERE id = ?" . $this->tenantSql())
-                ->execute(array_merge([$status, $winner['bidder_id'] ?? null, $winner['bid_amount'] ?? null, $auctionId], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+                ->execute([$status, $winner['bidder_id'] ?? null, $winner['bid_amount'] ?? null, $auctionId]);
 
             $this->syncItemStatus($auctionId, $status);
 
@@ -374,32 +369,31 @@ class AuctionService
             'unique_bidders' => 0
         ];
         try {
-            $tid = $this->tenantId();
-            $tsql = $this->tenantSql();
-            $params = $tid > 1 ? [$tid] : [];
+            $where = $this->tenantId() > 1 ? " WHERE tenant_id = " . (int)$this->tenantId() : "";
+            $and = $this->tenantId() > 1 ? " AND tenant_id = " . (int)$this->tenantId() : "";
 
-            $sql = "SELECT COUNT(*) FROM auctions" . $tsql;
-            $stmt = $this->pdo->prepare($sql); $stmt->execute($params);
+            $sql = "SELECT COUNT(*) FROM auctions" . $where;
+            $stmt = $this->pdo->prepare($sql); $stmt->execute();
             $stats['total_auctions'] = (int)$stmt->fetchColumn();
 
-            $sql = "SELECT COUNT(*) FROM auctions WHERE status = 'live'" . $tsql;
-            $stmt = $this->pdo->prepare($sql); $stmt->execute($params);
+            $sql = "SELECT COUNT(*) FROM auctions WHERE status = 'live'" . $and;
+            $stmt = $this->pdo->prepare($sql); $stmt->execute();
             $stats['live'] = (int)$stmt->fetchColumn();
 
-            $sql = "SELECT COUNT(*) FROM auctions WHERE status = 'scheduled'" . $tsql;
-            $stmt = $this->pdo->prepare($sql); $stmt->execute($params);
+            $sql = "SELECT COUNT(*) FROM auctions WHERE status = 'scheduled'" . $and;
+            $stmt = $this->pdo->prepare($sql); $stmt->execute();
             $stats['scheduled'] = (int)$stmt->fetchColumn();
 
-            $sql = "SELECT COUNT(*) FROM auctions WHERE status = 'ended'" . $tsql;
-            $stmt = $this->pdo->prepare($sql); $stmt->execute($params);
+            $sql = "SELECT COUNT(*) FROM auctions WHERE status = 'ended'" . $and;
+            $stmt = $this->pdo->prepare($sql); $stmt->execute();
             $stats['ended'] = (int)$stmt->fetchColumn();
 
-            $sql = "SELECT COUNT(*) FROM auctions WHERE status = 'sold'" . $tsql;
-            $stmt = $this->pdo->prepare($sql); $stmt->execute($params);
+            $sql = "SELECT COUNT(*) FROM auctions WHERE status = 'sold'" . $and;
+            $stmt = $this->pdo->prepare($sql); $stmt->execute();
             $stats['sold'] = (int)$stmt->fetchColumn();
 
-            $sql = "SELECT COALESCE(SUM(winning_bid), 0) FROM auctions WHERE status = 'sold'" . $tsql;
-            $stmt = $this->pdo->prepare($sql); $stmt->execute($params);
+            $sql = "SELECT COALESCE(SUM(winning_bid), 0) FROM auctions WHERE status = 'sold'" . $and;
+            $stmt = $this->pdo->prepare($sql); $stmt->execute();
             $stats['total_value'] = (float)$stmt->fetchColumn();
         } catch (\Throwable $e) { error_log("Auction stats: " . $e->getMessage()); }
         return $stats;
