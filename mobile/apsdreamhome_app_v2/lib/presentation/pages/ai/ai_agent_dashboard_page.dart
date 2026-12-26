@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -100,14 +101,14 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
               ),
             ),
             const SizedBox(width: 10),
-            const Text('AI Agent'),
+            Text(AppLocalizations.of(context).aiAgentTitle),
           ],
         ),
         actions: [
           if (autoDialerAvailableFor(user))
             IconButton(
               icon: const Icon(Icons.phone_in_talk),
-              tooltip: 'Auto-Dialer',
+              tooltip: AppLocalizations.of(context).autoDialerTitle,
               onPressed: () => context.push('/auto-dialer'),
             ),
           IconButton(
@@ -198,9 +199,9 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
               color: Colors.green.shade400,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Text(
-              'ONLINE',
-              style: TextStyle(
+            child: Text(
+              AppLocalizations.of(context).onlineLabel,
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
@@ -231,37 +232,37 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
       childAspectRatio: 1.0,
       children: [
         _buildStatCard(
-          'AI Chats',
+          AppLocalizations.of(context).aiChatsLabel,
           '$totalChats',
           Icons.chat_bubble_outline,
           Colors.blue,
         ),
         _buildStatCard(
-          'Leads Scored',
+          AppLocalizations.of(context).leadsScoredLabel,
           '$leadsProcessed',
           Icons.analytics_outlined,
           Colors.orange,
         ),
         _buildStatCard(
-          'Calls Handled',
+          AppLocalizations.of(context).callsHandledLabel,
           '$callsHandled',
           Icons.phone_in_talk,
           Colors.green,
         ),
         _buildStatCard(
-          'Interactions',
+          AppLocalizations.of(context).interactionsLabel,
           '$totalInteractions',
           Icons.smart_toy_outlined,
           Colors.purple,
         ),
         _buildStatCard(
-          'Confidence',
+          AppLocalizations.of(context).confidenceLabel,
           '${avgConfidence.toStringAsFixed(0)}%',
           Icons.check_circle_outline,
           Colors.teal,
         ),
         _buildStatCard(
-          'Satisfaction',
+          AppLocalizations.of(context).satisfactionLabel,
           (satisfaction as num).toStringAsFixed(1),
           Icons.thumb_up_outlined,
           Colors.amber,
@@ -324,7 +325,7 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
           children: [
             Expanded(
               child: _buildActionCard(
-                'AI Chat',
+                AppLocalizations.of(context).chatWithAi,
                 Icons.chat,
                 Colors.blue,
                 () => context.push('/ai-chat'),
@@ -333,7 +334,7 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
             const SizedBox(width: 8),
             Expanded(
               child: _buildActionCard(
-                'Score Lead',
+                AppLocalizations.of(context).scoreLeadAction,
                 Icons.analytics,
                 Colors.orange,
                 () => _showScoreLeadDialog(),
@@ -342,7 +343,7 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
             const SizedBox(width: 8),
             Expanded(
               child: _buildActionCard(
-                'Analyze Property',
+                AppLocalizations.of(context).analyzePropertyAction,
                 Icons.home_work,
                 Colors.green,
                 () => _showAnalyzePropertyDialog(),
@@ -386,43 +387,44 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
   }
 
   Widget _buildAgentRoles(ThemeData theme) {
+    final loc = AppLocalizations.of(context);
     final roles = [
       {
-        'name': 'Customer Support',
+        'name': loc.customerSupportLabel,
         'icon': Icons.support_agent,
         'color': Colors.blue,
         'role': AIAgentRole.customerSupport,
-        'desc': 'Handle inquiries & complaints',
+        'desc': loc.handleInquiriesComplaints,
       },
       {
-        'name': 'Sales Assistant',
+        'name': loc.salesAssistantRole,
         'icon': Icons.trending_up,
         'color': Colors.green,
         'role': AIAgentRole.salesAssistant,
-        'desc': 'Convert leads & close deals',
+        'desc': loc.salesAssistantDesc,
       },
       {
-        'name': 'Property Expert',
+        'name': loc.propertyExpertRole,
         'icon': Icons.home,
         'color': Colors.orange,
         'role': AIAgentRole.propertyExpert,
-        'desc': 'Property analysis & valuation',
+        'desc': loc.propertyExpertDesc,
       },
       {
-        'name': 'Investment Advisor',
+        'name': loc.investmentAdvisorRole,
         'icon': Icons.show_chart,
         'color': Colors.purple,
         'role': AIAgentRole.investmentAdvisor,
-        'desc': 'ROI & investment insights',
+        'desc': loc.investmentAdvisorDesc,
       },
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'AI Agents',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        Text(
+          AppLocalizations.of(context).aiAgentsTitle,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         ...roles.map((r) => _buildAgentCard(r)),
@@ -458,9 +460,9 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
             color: Colors.green.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Text(
-            'Active',
-            style: TextStyle(fontSize: 11, color: Colors.green),
+          child: Text(
+            AppLocalizations.of(context).activeLabel,
+            style: const TextStyle(fontSize: 11, color: Colors.green),
           ),
         ),
         onTap: () {
@@ -544,20 +546,20 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
                 );
               }),
             ] else
-              const Center(
+              Center(
                 child: Padding(
-                  padding: EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(20),
                   child: Text(
-                    'No analytics data yet',
-                    style: TextStyle(color: Colors.grey),
+                    AppLocalizations.of(context).noAnalyticsDataYet,
+                    style: const TextStyle(color: Colors.grey),
                   ),
                 ),
               ),
             if (topIntents.isNotEmpty) ...[
               const SizedBox(height: 16),
-              const Text(
-                'Top Intents',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              Text(
+                AppLocalizations.of(context).topIntents,
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -613,14 +615,14 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
                         color: Colors.grey[300],
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        'No activity yet',
-                        style: TextStyle(color: Colors.grey),
+                      Text(
+                        AppLocalizations.of(context).noActivityYet,
+                        style: const TextStyle(color: Colors.grey),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
-                        'Start a conversation with AI Agent',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                      Text(
+                        AppLocalizations.of(context).startConversationWithAiAgent,
+                        style: const TextStyle(fontSize: 12, color: Colors.grey),
                       ),
                     ],
                   ),
@@ -675,25 +677,25 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Score Lead with AI'),
+        title: Text(AppLocalizations.of(context).scoreLeadWithAi),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Lead Name',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).leadNameLabel,
+                  border: const OutlineInputBorder(),
                   isDense: true,
                 ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: phoneController,
-                decoration: const InputDecoration(
-                  labelText: 'Phone',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).phoneLabel,
+                  border: const OutlineInputBorder(),
                   isDense: true,
                 ),
                 keyboardType: TextInputType.phone,
@@ -701,9 +703,9 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
               const SizedBox(height: 12),
               TextField(
                 controller: budgetController,
-                decoration: const InputDecoration(
-                  labelText: 'Budget (₹)',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).budgetRupeesLabel,
+                  border: const OutlineInputBorder(),
                   isDense: true,
                 ),
                 keyboardType: TextInputType.number,
@@ -714,7 +716,7 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -725,7 +727,7 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
                 budgetController.text,
               );
             },
-            child: const Text('Score'),
+            child: Text(AppLocalizations.of(context).scoreAction),
           ),
         ],
       ),
@@ -744,21 +746,21 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Lead Score'),
+            title: Text(AppLocalizations.of(context).leadScoreTitle),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildScoreRow('Score', '${result['score']}/100'),
-                _buildScoreRow('Priority', '${result['priority']}'),
-                _buildScoreRow('Category', '${result['category']}'),
-                _buildScoreRow('Next Action', '${result['nextAction']}'),
+                _buildScoreRow(AppLocalizations.of(context).scoreLabel, '${result['score']}/100'),
+                _buildScoreRow(AppLocalizations.of(context).priorityLabel, '${result['priority']}'),
+                _buildScoreRow(AppLocalizations.of(context).categoryLabel, '${result['category']}'),
+                _buildScoreRow(AppLocalizations.of(context).nextActionLabel, '${result['nextAction']}'),
               ],
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('OK'),
+                child: Text(AppLocalizations.of(context).ok),
               ),
             ],
           ),
@@ -768,7 +770,7 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Scoring failed: $e')));
+        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).scoringFailedWithError('$e'))));
       }
     }
   }
@@ -794,16 +796,16 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Analyze Property'),
+        title: Text(AppLocalizations.of(context).analyzePropertyTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: priceController,
-                decoration: const InputDecoration(
-                  labelText: 'Price (₹)',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).priceRupeesLabel,
+                  border: const OutlineInputBorder(),
                   isDense: true,
                 ),
                 keyboardType: TextInputType.number,
@@ -811,9 +813,9 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
               const SizedBox(height: 12),
               TextField(
                 controller: areaController,
-                decoration: const InputDecoration(
-                  labelText: 'Area (sqft)',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).areaSqftLabel,
+                  border: const OutlineInputBorder(),
                   isDense: true,
                 ),
                 keyboardType: TextInputType.number,
@@ -821,9 +823,9 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
               const SizedBox(height: 12),
               TextField(
                 controller: locationController,
-                decoration: const InputDecoration(
-                  labelText: 'Location',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).locationLabel,
+                  border: const OutlineInputBorder(),
                   isDense: true,
                 ),
               ),
@@ -833,7 +835,7 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -844,7 +846,7 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
                 locationController.text,
               );
             },
-            child: const Text('Analyze'),
+            child: Text(AppLocalizations.of(context).analyzeAction),
           ),
         ],
       ),
@@ -871,28 +873,28 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Property Analysis'),
+            title: Text(AppLocalizations.of(context).propertyAnalysisTitle),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildScoreRow(
-                    'Estimated Value',
+                    AppLocalizations.of(context).estimatedValueLabel,
                     '₹${result['estimatedValue']}',
                   ),
-                  _buildScoreRow('Market Trend', '${result['marketTrend']}'),
+                  _buildScoreRow(AppLocalizations.of(context).marketTrendLabel, '${result['marketTrend']}'),
                   _buildScoreRow(
-                    'Investment Potential',
+                    AppLocalizations.of(context).investmentPotentialLabel,
                     '${result['investmentPotential']}',
                   ),
-                  _buildScoreRow('Price/sqft', '₹${result['pricePerSqft']}'),
+                  _buildScoreRow(AppLocalizations.of(context).pricePerSqftLabel, '₹${result['pricePerSqft']}'),
                   _buildScoreRow(
-                    'Expected Appreciation',
+                    AppLocalizations.of(context).expectedAppreciationLabel,
                     '${result['expectedAppreciation']}',
                   ),
                   _buildScoreRow(
-                    'Recommendation',
+                    AppLocalizations.of(context).recommendationLabel,
                     '${result['recommendation']}',
                   ),
                 ],
@@ -901,7 +903,7 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('OK'),
+                child: Text(AppLocalizations.of(context).ok),
               ),
             ],
           ),
@@ -911,7 +913,7 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Analysis failed: $e')));
+        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).analysisFailedWithError('$e'))));
       }
     }
   }

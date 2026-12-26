@@ -218,6 +218,53 @@ class AppLocalizations {
   String get noCallHistory => _t('noCallHistory');
 
   String get aiSchedulingDone => _t('aiSchedulingDone');
+  String get aiAgentTitle => _t('aiAgentTitle');
+  String get aiAgentsTitle => _t('aiAgentsTitle');
+  String get customerSupportLabel => _t('customerSupportLabel');
+  String get handleInquiriesComplaints => _t('handleInquiriesComplaints');
+  String get onlineLabel => _t('onlineLabel');
+  String get aiChatsLabel => _t('aiChatsLabel');
+  String get leadsScoredLabel => _t('leadsScoredLabel');
+  String get callsHandledLabel => _t('callsHandledLabel');
+  String get interactionsLabel => _t('interactionsLabel');
+  String get confidenceLabel => _t('confidenceLabel');
+  String get satisfactionLabel => _t('satisfactionLabel');
+  String get chatWithAi => _t('chatWithAi');
+  String get scoreLeadAction => _t('scoreLeadAction');
+  String get analyzePropertyAction => _t('analyzePropertyAction');
+  String get noAnalyticsDataYet => _t('noAnalyticsDataYet');
+  String get topIntents => _t('topIntents');
+  String get noActivityYet => _t('noActivityYet');
+  String get startConversationWithAiAgent => _t('startConversationWithAiAgent');
+  String get scoreLeadWithAi => _t('scoreLeadWithAi');
+  String get leadNameLabel => _t('leadNameLabel');
+  String get phoneLabel => _t('phoneLabel');
+  String get budgetRupeesLabel => _t('budgetRupeesLabel');
+  String get scoreAction => _t('scoreAction');
+  String get leadScoreTitle => _t('leadScoreTitle');
+  String get scoreLabel => _t('scoreLabel');
+  String get nextActionLabel => _t('nextActionLabel');
+  String scoringFailedWithError(String err) => _t('scoringFailedWithError').replaceFirst('{error}', err);
+  String get analyzePropertyTitle => _t('analyzePropertyTitle');
+  String get priceRupeesLabel => _t('priceRupeesLabel');
+  String get areaSqftLabel => _t('areaSqftLabel');
+  String get analyzeAction => _t('analyzeAction');
+  String get propertyAnalysisTitle => _t('propertyAnalysisTitle');
+  String get estimatedValueLabel => _t('estimatedValueLabel');
+  String get marketTrendLabel => _t('marketTrendLabel');
+  String get investmentPotentialLabel => _t('investmentPotentialLabel');
+  String get pricePerSqftLabel => _t('pricePerSqftLabel');
+  String get expectedAppreciationLabel => _t('expectedAppreciationLabel');
+  String get recommendationLabel => _t('recommendationLabel');
+  String analysisFailedWithError(String err) => _t('analysisFailedWithError').replaceFirst('{error}', err);
+  String get leadScorerRole => _t('leadScorerRole');
+  String get salesAssistantRole => _t('salesAssistantRole');
+  String get propertyExpertRole => _t('propertyExpertRole');
+  String get investmentAdvisorRole => _t('investmentAdvisorRole');
+  String get leadScorerDesc => _t('leadScorerDesc');
+  String get salesAssistantDesc => _t('salesAssistantDesc');
+  String get propertyExpertDesc => _t('propertyExpertDesc');
+  String get investmentAdvisorDesc => _t('investmentAdvisorDesc');
   String failedToUpdateAlertsWithError(String err) => _t('failedToUpdateAlertsWithError').replaceFirst('{error}', err);
   String failedToDeleteWithError(String err) => _t('failedToDeleteWithError').replaceFirst('{error}', err);
   String get searchSaved => _t('searchSaved');
@@ -6235,6 +6282,53 @@ class AppLocalizations {
       'noScheduledCalls': 'No scheduled calls',
       'noCallHistory': 'No call history',
       'aiSchedulingDone': 'AI scheduling done',
+      'aiAgentTitle': 'AI Agent',
+      'aiAgentsTitle': 'AI Agents',
+      'customerSupportLabel': 'Customer Support',
+      'handleInquiriesComplaints': 'Handle inquiries & complaints',
+      'onlineLabel': 'ONLINE',
+      'aiChatsLabel': 'AI Chats',
+      'leadsScoredLabel': 'Leads Scored',
+      'callsHandledLabel': 'Calls Handled',
+      'interactionsLabel': 'Interactions',
+      'confidenceLabel': 'Confidence',
+      'satisfactionLabel': 'Satisfaction',
+      'chatWithAi': 'Chat with AI',
+      'scoreLeadAction': 'Score Lead',
+      'analyzePropertyAction': 'Analyze Property',
+      'noAnalyticsDataYet': 'No analytics data yet',
+      'topIntents': 'Top Intents',
+      'noActivityYet': 'No activity yet',
+      'startConversationWithAiAgent': 'Start a conversation with AI Agent',
+      'scoreLeadWithAi': 'Score Lead with AI',
+      'leadNameLabel': 'Lead Name',
+      'phoneLabel': 'Phone',
+      'budgetRupeesLabel': 'Budget (₹)',
+      'scoreAction': 'Score',
+      'leadScoreTitle': 'Lead Score',
+      'scoreLabel': 'Score',
+      'nextActionLabel': 'Next Action',
+      'scoringFailedWithError': 'Scoring failed: {error}',
+      'analyzePropertyTitle': 'Analyze Property',
+      'priceRupeesLabel': 'Price (₹)',
+      'areaSqftLabel': 'Area (sqft)',
+      'analyzeAction': 'Analyze',
+      'propertyAnalysisTitle': 'Property Analysis',
+      'estimatedValueLabel': 'Estimated Value',
+      'marketTrendLabel': 'Market Trend',
+      'investmentPotentialLabel': 'Investment Potential',
+      'pricePerSqftLabel': 'Price/sqft',
+      'expectedAppreciationLabel': 'Expected Appreciation',
+      'recommendationLabel': 'Recommendation',
+      'analysisFailedWithError': 'Analysis failed: {error}',
+      'leadScorerRole': 'Lead Scorer',
+      'salesAssistantRole': 'Sales Assistant',
+      'propertyExpertRole': 'Property Expert',
+      'investmentAdvisorRole': 'Investment Advisor',
+      'leadScorerDesc': 'Automatically scores and prioritizes leads',
+      'salesAssistantDesc': 'Convert leads & close deals',
+      'propertyExpertDesc': 'Property analysis & valuation',
+      'investmentAdvisorDesc': 'ROI & investment insights',
       'failedToUpdateAlertsWithError': 'Failed to update alerts: {error}',
       'failedToDeleteWithError': 'Failed to delete: {error}',
       'searchSaved': 'Search saved',
@@ -11476,6 +11570,53 @@ class AppLocalizations {
       'noScheduledCalls': 'कोई शेड्यूल्ड कॉल नहीं',
       'noCallHistory': 'कोई कॉल इतिहास नहीं',
       'aiSchedulingDone': 'AI शेड्यूलिंग पूरी हुई',
+      'aiAgentTitle': 'AI एजेंट',
+      'aiAgentsTitle': 'AI एजेंट्स',
+      'customerSupportLabel': 'कस्टमर सपोर्ट',
+      'handleInquiriesComplaints': 'पूछताछ और शिकायतें संभालें',
+      'onlineLabel': 'ऑनलाइन',
+      'aiChatsLabel': 'AI चैट',
+      'leadsScoredLabel': 'स्कोर की गई लीड्स',
+      'callsHandledLabel': 'हैंडल की गई कॉल्स',
+      'interactionsLabel': 'इंटरैक्शन',
+      'confidenceLabel': 'विश्वास',
+      'satisfactionLabel': 'संतुष्टि',
+      'chatWithAi': 'AI से चैट करें',
+      'scoreLeadAction': 'लीड स्कोर करें',
+      'analyzePropertyAction': 'प्रॉपर्टी विश्लेषण',
+      'noAnalyticsDataYet': 'अभी तक कोई एनालिटिक्स डेटा नहीं',
+      'topIntents': 'शीर्ष इंटेंट',
+      'noActivityYet': 'अभी तक कोई गतिविधि नहीं',
+      'startConversationWithAiAgent': 'AI एजेंट से बातचीत शुरू करें',
+      'scoreLeadWithAi': 'AI से लीड स्कोर करें',
+      'leadNameLabel': 'लीड का नाम',
+      'phoneLabel': 'फ़ोन',
+      'budgetRupeesLabel': 'बजट (₹)',
+      'scoreAction': 'स्कोर करें',
+      'leadScoreTitle': 'लीड स्कोर',
+      'scoreLabel': 'स्कोर',
+      'nextActionLabel': 'अगली कार्रवाई',
+      'scoringFailedWithError': 'स्कोरिंग विफल: {error}',
+      'analyzePropertyTitle': 'प्रॉपर्टी विश्लेषण',
+      'priceRupeesLabel': 'कीमत (₹)',
+      'areaSqftLabel': 'क्षेत्रफल (sqft)',
+      'analyzeAction': 'विश्लेषण करें',
+      'propertyAnalysisTitle': 'प्रॉपर्टी विश्लेषण रिपोर्ट',
+      'estimatedValueLabel': 'अनुमानित मूल्य',
+      'marketTrendLabel': 'बाज़ार रुझान',
+      'investmentPotentialLabel': 'निवेश क्षमता',
+      'pricePerSqftLabel': 'कीमत/वर्ग फुट',
+      'expectedAppreciationLabel': 'अपेक्षित वृद्धि',
+      'recommendationLabel': 'सिफारिश',
+      'analysisFailedWithError': 'विश्लेषण विफल: {error}',
+      'leadScorerRole': 'लीड स्कोरर',
+      'salesAssistantRole': 'सेल्स असिस्टेंट',
+      'propertyExpertRole': 'प्रॉपर्टी एक्सपर्ट',
+      'investmentAdvisorRole': 'इन्वेस्टमेंट एडवाइज़र',
+      'leadScorerDesc': 'लीड्स को अपने-आप स्कोर और प्राथमिकता देता है',
+      'salesAssistantDesc': 'लीड्स कन्वर्ट करें और डील बंद करें',
+      'propertyExpertDesc': 'प्रॉपर्टी विश्लेषण और वैल्यूएशन',
+      'investmentAdvisorDesc': 'ROI और निवेश इनसाइट्स',
       'failedToUpdateAlertsWithError': 'अलर्ट अपडेट करने में विफल: {error}',
       'failedToDeleteWithError': 'हटाने में विफल: {error}',
       'searchSaved': 'खोज सेव हो गई',
