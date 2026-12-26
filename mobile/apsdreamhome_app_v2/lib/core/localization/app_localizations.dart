@@ -442,6 +442,17 @@ class AppLocalizations {
   String get adminDraftNotPublic => _t('adminDraftNotPublic');
   String get editOfficerDraft => _t('editOfficerDraft');
   String get newDraft => _t('newDraft');
+  String get updatePropertyStatus => _t('updatePropertyStatus');
+  String get bulkUpdateProperties => _t('bulkUpdateProperties');
+  String get addNewProperty => _t('addNewProperty');
+  String get addNewPropertyDesc => _t('addNewPropertyDesc');
+  String get deleteProperty => _t('deleteProperty');
+  String get forceSyncStarted => _t('forceSyncStarted');
+  String syncFailedWithError(String error) => _t('syncFailedWithError').replaceFirst('{error}', error);
+  String clearSyncQueueFailedWithError(String error) => _t('clearSyncQueueFailedWithError').replaceFirst('{error}', error);
+  String exportFailedWithError(String error) => _t('exportFailedWithError').replaceFirst('{error}', error);
+  String get systemHealth => _t('systemHealth');
+  String get gotItLabel => _t('gotItLabel');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6726,6 +6737,17 @@ class AppLocalizations {
       'adminDraftNotPublic': 'ADMIN DRAFT - NOT PUBLIC',
       'editOfficerDraft': 'Edit officer draft',
       'newDraft': 'New Draft',
+      'updatePropertyStatus': 'Update Property Status',
+      'bulkUpdateProperties': 'Bulk Update Properties',
+      'addNewProperty': 'Add New Property',
+      'addNewPropertyDesc': 'Add a new property to the system',
+      'deleteProperty': 'Delete Property',
+      'forceSyncStarted': 'Force sync started.',
+      'syncFailedWithError': 'Sync failed: {error}',
+      'clearSyncQueueFailedWithError': 'Clear sync queue failed: {error}',
+      'exportFailedWithError': 'Export failed: {error}',
+      'systemHealth': 'System Health',
+      'gotItLabel': 'Got it',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12234,6 +12256,17 @@ class AppLocalizations {
       'adminDraftNotPublic': 'एडमिन ड्राफ्ट - सार्वजनिक नहीं',
       'editOfficerDraft': 'अधिकारी ड्राफ्ट संपादित करें',
       'newDraft': 'नया ड्राफ्ट',
+      'updatePropertyStatus': 'प्रॉपर्टी स्टेटस अपडेट करें',
+      'bulkUpdateProperties': 'बल्क प्रॉपर्टी अपडेट',
+      'addNewProperty': 'नई प्रॉपर्टी जोड़ें',
+      'addNewPropertyDesc': 'सिस्टम में नई प्रॉपर्टी जोड़ें',
+      'deleteProperty': 'प्रॉपर्टी हटाएं',
+      'forceSyncStarted': 'फोर्स सिंक शुरू हो गया।',
+      'syncFailedWithError': 'सिंक विफल: {error}',
+      'clearSyncQueueFailedWithError': 'सिंक क्यू साफ़ करना विफल: {error}',
+      'exportFailedWithError': 'एक्सपोर्ट विफल: {error}',
+      'systemHealth': 'सिस्टम हेल्थ',
+      'gotItLabel': 'समझ गया',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../../core/localization/app_localizations.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -362,7 +363,7 @@ class AdminToolsPage extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Update Property Status'),
+        title: Text(AppLocalizations.of(context).updatePropertyStatus),
         content: const Text(
           'Status updates are managed from the APS Dream Home ERP admin '
           'web panel. The mobile admin console is in development - use '
@@ -371,7 +372,7 @@ class AdminToolsPage extends ConsumerWidget {
         actions: [
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Got it'),
+            child: Text(AppLocalizations.of(context).gotItLabel),
           ),
         ],
       ),
@@ -382,7 +383,7 @@ class AdminToolsPage extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Bulk Update Properties'),
+        title: Text(AppLocalizations.of(context).bulkUpdateProperties),
         content: const Text(
           'Bulk updates are managed from the APS Dream Home ERP admin web '
           'panel (Properties → Bulk Actions). The mobile bulk-update '
@@ -391,7 +392,7 @@ class AdminToolsPage extends ConsumerWidget {
         actions: [
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Got it'),
+            child: Text(AppLocalizations.of(context).gotItLabel),
           ),
         ],
       ),
@@ -402,19 +403,19 @@ class AdminToolsPage extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Add New Property'),
-        content: const Text('Add a new property to the system'),
+        title: Text(AppLocalizations.of(context).addNewProperty),
+        content: Text(AppLocalizations.of(context).addNewPropertyDesc),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();
               context.push('/post-property');
             },
-            child: const Text('Add Property'),
+            child: Text(AppLocalizations.of(context).addProperty),
           ),
         ],
       ),
@@ -425,7 +426,7 @@ class AdminToolsPage extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Property'),
+        title: Text(AppLocalizations.of(context).deleteProperty),
         content: const Text(
           'Property deletion is managed from the APS Dream Home ERP admin '
           'web panel (Properties → Delete). The mobile admin console '
@@ -434,7 +435,7 @@ class AdminToolsPage extends ConsumerWidget {
         actions: [
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Got it'),
+            child: Text(AppLocalizations.of(context).gotItLabel),
           ),
         ],
       ),
@@ -443,7 +444,7 @@ class AdminToolsPage extends ConsumerWidget {
 
   void _forceSyncAll(BuildContext context) async {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Force sync started…')),
+      SnackBar(content: Text(AppLocalizations.of(context).forceSyncStarted)),
     );
     try {
       final result = await SyncService().performSync();
@@ -454,7 +455,7 @@ class AdminToolsPage extends ConsumerWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sync failed: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).syncFailedWithError('$e'))),
       );
     }
   }
@@ -474,7 +475,7 @@ class AdminToolsPage extends ConsumerWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Clear sync queue failed: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).clearSyncQueueFailedWithError('$e'))),
       );
     }
   }
@@ -517,7 +518,7 @@ class AdminToolsPage extends ConsumerWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Export failed: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).exportFailedWithError('$e'))),
       );
     }
   }
@@ -531,7 +532,7 @@ class AdminToolsPage extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('System Health'),
+        title: Text(AppLocalizations.of(context).systemHealth),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -545,7 +546,7 @@ class AdminToolsPage extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.of(context).closeLabel),
           ),
         ],
       ),
