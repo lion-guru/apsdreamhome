@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/localization/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,8 +79,8 @@ class _SponsorChangeAdminPageState
             TextField(
               controller: noteController,
               maxLength: 500,
-              decoration: const InputDecoration(
-                labelText: 'Review note (optional)',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).reviewNoteOptional,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -88,7 +89,7 @@ class _SponsorChangeAdminPageState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -137,7 +138,7 @@ class _SponsorChangeAdminPageState
       AppLogger.error('Sponsor change decide failed', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Decision save nahi hua: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).decisionSaveFailedWithError('$e')), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -188,7 +189,7 @@ class _SponsorChangeAdminPageState
                   }
                 },
                 icon: const Icon(Icons.swap_horiz, size: 18),
-                label: const Text('Admin Transfer (Bina Request Ke)'),
+                label: Text(AppLocalizations.of(context).adminTransferWithoutRequest),
               ),
             ),
           ),
@@ -256,7 +257,7 @@ class _SponsorChangeAdminPageState
                     child: ElevatedButton(
                       onPressed: () => ref
                           .invalidate(sponsorChangeRequestsProvider(_status)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
@@ -396,7 +397,7 @@ class _SponsorChangeAdminPageState
           if (note.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('Admin note: $note',
+              child: Text(AppLocalizations.of(context).adminNotePrefix(note),
                   style: const TextStyle(fontSize: 12, color: Colors.black54)),
             ),
           if (status == 'pending') ...[
@@ -414,7 +415,7 @@ class _SponsorChangeAdminPageState
                                 strokeWidth: 2, color: Colors.white),
                           )
                         : const Icon(Icons.check, color: Colors.white, size: 18),
-                    label: const Text('Approve',
+                    label: Text(AppLocalizations.of(context).approveLabel,
                         style: TextStyle(color: Colors.white)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF15803D),
@@ -427,7 +428,7 @@ class _SponsorChangeAdminPageState
                   child: OutlinedButton.icon(
                     onPressed: busy ? null : () => _decide(r, false),
                     icon: const Icon(Icons.close, color: Colors.red, size: 18),
-                    label: const Text('Reject',
+                    label: Text(AppLocalizations.of(context).rejectLabel,
                         style: TextStyle(color: Colors.red)),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Colors.red),
@@ -521,17 +522,17 @@ class _AdminTransferDialogState extends State<_AdminTransferDialog> {
     final v = _lookups[key];
     if (v == null) return null;
     if (v[2] == true) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 6),
-        child: Text('Code check ho raha hai...',
-            style: TextStyle(fontSize: 12, color: Colors.black54)),
+      return Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text(AppLocalizations.of(context).codeChecking,
+            style: const TextStyle(fontSize: 12, color: Colors.black54)),
       );
     }
     if (v[1] == true) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 6),
-        child: Text('Ye code nahi mila — code check karein.',
-            style: TextStyle(
+      return Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text(AppLocalizations.of(context).codeNotFoundCheck,
+            style: const TextStyle(
                 fontSize: 12,
                 color: Colors.red,
                 fontWeight: FontWeight.w600)),
@@ -591,7 +592,7 @@ class _AdminTransferDialogState extends State<_AdminTransferDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Admin Transfer'),
+      title: Text(AppLocalizations.of(context).adminTransfer),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -606,9 +607,9 @@ class _AdminTransferDialogState extends State<_AdminTransferDialog> {
               controller: _memberController,
               textCapitalization: TextCapitalization.characters,
               onChanged: (v) => _onCodeChanged('member', v),
-              decoration: const InputDecoration(
-                labelText: 'Member Code *',
-                hintText: 'Member ka apna referral code',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).memberCodeRequired,
+                hintText: AppLocalizations.of(context).memberOwnReferralCodeHint,
                 prefixIcon: Icon(Icons.person_outline),
                 border: OutlineInputBorder(),
               ),
@@ -619,8 +620,8 @@ class _AdminTransferDialogState extends State<_AdminTransferDialog> {
               controller: _sponsorController,
               textCapitalization: TextCapitalization.characters,
               onChanged: (v) => _onCodeChanged('sponsor', v),
-              decoration: const InputDecoration(
-                labelText: 'Naya Sponsor Code *',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).newSponsorCodeRequired,
                 prefixIcon: Icon(Icons.card_giftcard_outlined),
                 border: OutlineInputBorder(),
               ),
@@ -629,8 +630,8 @@ class _AdminTransferDialogState extends State<_AdminTransferDialog> {
             const SizedBox(height: 12),
             TextField(
               controller: _noteController,
-              decoration: const InputDecoration(
-                labelText: 'Note (optional, audit me jayega)',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).auditNoteOptional,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -640,7 +641,7 @@ class _AdminTransferDialogState extends State<_AdminTransferDialog> {
       actions: [
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(AppLocalizations.of(context).cancelLabel),
         ),
         ElevatedButton(
           onPressed: _busy ? null : _submit,

@@ -466,6 +466,17 @@ class AppLocalizations {
   String get resolveLabel => _t('resolveLabel');
   String get noChecklistItems => _t('noChecklistItems');
   String get noDefectsReported => _t('noDefectsReported');
+  String get reviewNoteOptional => _t('reviewNoteOptional');
+  String decisionSaveFailedWithError(String error) => _t('decisionSaveFailedWithError').replaceFirst('{error}', error);
+  String get adminTransferWithoutRequest => _t('adminTransferWithoutRequest');
+  String adminNotePrefix(String note) => _t('adminNotePrefix').replaceFirst('{note}', note);
+  String get codeChecking => _t('codeChecking');
+  String get codeNotFoundCheck => _t('codeNotFoundCheck');
+  String get adminTransfer => _t('adminTransfer');
+  String get memberCodeRequired => _t('memberCodeRequired');
+  String get memberOwnReferralCodeHint => _t('memberOwnReferralCodeHint');
+  String get newSponsorCodeRequired => _t('newSponsorCodeRequired');
+  String get auditNoteOptional => _t('auditNoteOptional');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6774,6 +6785,17 @@ class AppLocalizations {
       'resolveLabel': 'Resolve',
       'noChecklistItems': 'No checklist items',
       'noDefectsReported': 'No defects reported',
+      'reviewNoteOptional': 'Review note (optional)',
+      'decisionSaveFailedWithError': 'Could not save decision: {error}',
+      'adminTransferWithoutRequest': 'Admin Transfer (Without Request)',
+      'adminNotePrefix': 'Admin note: {note}',
+      'codeChecking': 'Checking code...',
+      'codeNotFoundCheck': 'Code not found - please check the code.',
+      'adminTransfer': 'Admin Transfer',
+      'memberCodeRequired': 'Member Code *',
+      'memberOwnReferralCodeHint': "Member's own referral code",
+      'newSponsorCodeRequired': 'New Sponsor Code *',
+      'auditNoteOptional': 'Note (optional, will go to audit)',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12306,6 +12328,17 @@ class AppLocalizations {
       'resolveLabel': 'हल करें',
       'noChecklistItems': 'कोई चेकलिस्ट आइटम नहीं',
       'noDefectsReported': 'कोई डिफेक्ट रिपोर्ट नहीं किया गया',
+      'reviewNoteOptional': 'समीक्षा नोट (वैकल्पिक)',
+      'decisionSaveFailedWithError': 'निर्णय सेव नहीं हो सका: {error}',
+      'adminTransferWithoutRequest': 'एडमिन ट्रांसफर (बिना अनुरोध के)',
+      'adminNotePrefix': 'एडमिन नोट: {note}',
+      'codeChecking': 'कोड जांचा जा रहा है...',
+      'codeNotFoundCheck': 'यह कोड नहीं मिला - कोड जांचें।',
+      'adminTransfer': 'एडमिन ट्रांसफर',
+      'memberCodeRequired': 'मेंबर कोड *',
+      'memberOwnReferralCodeHint': 'मेंबर का अपना रेफरल कोड',
+      'newSponsorCodeRequired': 'नया स्पॉन्सर कोड *',
+      'auditNoteOptional': 'नोट (वैकल्पिक, ऑडिट में जाएगा)',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
