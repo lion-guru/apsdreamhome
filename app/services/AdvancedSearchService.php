@@ -35,10 +35,10 @@ class AdvancedSearchService {
 $query = "SELECT p.*, u.name as user_name, u.phone as user_phone,
                        d.name as district_name, s.name as state_name
                        FROM user_properties p 
-                       LEFT JOIN users u ON p.user_id = u.id 
+                       LEFT JOIN users u ON p.user_id = u.id" . $this->tenantSqlForAlias('u') . " 
                        LEFT JOIN districts d ON p.district_id = d.id
                        LEFT JOIN states s ON p.state_id = s.id
-                       WHERE p.status IN ('verified', 'approved')" . $this->tenantSql();
+                       WHERE p.status IN ('verified', 'approved')" . $this->tenantSqlForAlias('p');
             
             $bindings = [];
             
