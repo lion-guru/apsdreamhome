@@ -2079,25 +2079,25 @@ class _RegistryPayoutSection extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [const Icon(Icons.verified_outlined, size: 20, color: Color(0xFF0d9488)), const SizedBox(width: 8), Text(l10n.profileRegistryPayouts, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimaryLight))]),
           const Divider(height: 20),
-          _ActionTile(icon: Icons.assignment_turned_in_outlined, label: 'My Bookings & Registry', subtitle: 'Track allotment → possession (7 stages)', color: const Color(0xFF0d9488), onTap: () => GoRouter.of(context).push('/my-bookings')),
-          _ActionTile(icon: Icons.receipt_long_rounded, label: 'Demand Letters', subtitle: 'EMIs due, overdue + pay link & PDF (new)', color: const Color(0xFFe11d48), onTap: () => GoRouter.of(context).push('/demand-letters')),
-          _ActionTile(icon: Icons.calendar_month_rounded, label: 'EMI Schedule', subtitle: 'Installments, due dates & online payment', color: const Color(0xFF0ea5e9), onTap: () => GoRouter.of(context).push('/emi-schedule')),
+          _ActionTile(icon: Icons.assignment_turned_in_outlined, label: l10n.profileMyBookingsRegistry, subtitle: l10n.profileTrackAllotment, color: const Color(0xFF0d9488), onTap: () => GoRouter.of(context).push('/my-bookings')),
+          _ActionTile(icon: Icons.receipt_long_rounded, label: l10n.profileDemandLetters, subtitle: l10n.profileDemandLettersSub, color: const Color(0xFFe11d48), onTap: () => GoRouter.of(context).push('/demand-letters')),
+          _ActionTile(icon: Icons.calendar_month_rounded, label: l10n.profileEmiSchedule, subtitle: l10n.profileEmiScheduleSub, color: const Color(0xFF0ea5e9), onTap: () => GoRouter.of(context).push('/emi-schedule')),
           if (staff)
-            _ActionTile(icon: Icons.account_balance_wallet_outlined, label: 'Payout Batches', subtitle: 'Commission batches & bank exports (staff)', color: const Color(0xFF7c3aed), onTap: () => GoRouter.of(context).push('/admin/payout-batches')),
+            _ActionTile(icon: Icons.account_balance_wallet_outlined, label: l10n.profilePayoutBatches, subtitle: l10n.profilePayoutBatchesSub, color: const Color(0xFF7c3aed), onTap: () => GoRouter.of(context).push('/admin/payout-batches')),
           if (staff)
-            _ActionTile(icon: Icons.construction_rounded, label: 'Site Work Progress', subtitle: 'Roads/Drainage/Electricity % + photo', color: const Color(0xFFea580c), onTap: () => GoRouter.of(context).push('/admin/colony-progress')),
+            _ActionTile(icon: Icons.construction_rounded, label: l10n.profileSiteWorkProgress, subtitle: l10n.profileSiteWorkProgressSub, color: const Color(0xFFea580c), onTap: () => GoRouter.of(context).push('/admin/colony-progress')),
           if (staff)
-            _ActionTile(icon: Icons.inventory_2_rounded, label: 'Material Stock', subtitle: 'Cement/Bricks/Steel + low-stock alert', color: const Color(0xFF0d9488), onTap: () => GoRouter.of(context).push('/admin/material-inventory')),
+            _ActionTile(icon: Icons.inventory_2_rounded, label: l10n.profileMaterialStock, subtitle: l10n.profileMaterialStockSub, color: const Color(0xFF0d9488), onTap: () => GoRouter.of(context).push('/admin/material-inventory')),
           if (partner)
-            _ActionTile(icon: Icons.location_on_outlined, label: 'Site Visits', subtitle: 'Executive dispatch & colony pin', color: AppTheme.successColor, onTap: () => GoRouter.of(context).push(_usesAssociatePortalRoutes(u) ? '/associate/site-visits' : '/agent/site-visits'), showDivider: false)
+            _ActionTile(icon: Icons.location_on_outlined, label: l10n.profileSiteVisits, subtitle: l10n.profileSiteVisitsSub, color: AppTheme.successColor, onTap: () => GoRouter.of(context).push(_usesAssociatePortalRoutes(u) ? '/associate/site-visits' : '/agent/site-visits'), showDivider: false)
           else
             const SizedBox.shrink(),
           Row(children: [const Icon(Icons.shield_outlined, size: 20, color: Color(0xFF7c3aed)), const SizedBox(width: 8), Text(l10n.profileSecuritySection, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimaryLight))]),
           const Divider(height: 20),
-          _ActionTile(icon: Icons.lock_outline, label: 'Two-Factor Authentication', subtitle: 'Authenticator app se extra security', color: const Color(0xFF7c3aed), onTap: () => GoRouter.of(context).push('/two-factor')),
-          _ActionTile(icon: Icons.privacy_tip_outlined, label: 'Privacy & Data', subtitle: 'Consent, export aur account deletion request', color: const Color(0xFF0f766e), onTap: () => GoRouter.of(context).push('/privacy/data'), showDivider: u?.isCustomer == true),
+          _ActionTile(icon: Icons.lock_outline, label: l10n.profileTwoFactor, subtitle: l10n.profileTwoFactorSub, color: const Color(0xFF7c3aed), onTap: () => GoRouter.of(context).push('/two-factor')),
+          _ActionTile(icon: Icons.privacy_tip_outlined, label: l10n.profilePrivacyData, subtitle: l10n.profilePrivacyDataSub, color: const Color(0xFF0f766e), onTap: () => GoRouter.of(context).push('/privacy/data'), showDivider: u?.isCustomer == true),
           if (u?.isCustomer == true)
-            _ActionTile(icon: Icons.handshake_outlined, label: 'Become Associate Partner', subtitle: '₹500 welcome bonus + commissions', color: const Color(0xFF0d9488), onTap: () => GoRouter.of(context).push('/become-associate'), showDivider: false),
+            _ActionTile(icon: Icons.handshake_outlined, label: l10n.profileBecomeAssociate, subtitle: l10n.profileBecomeAssociateSub, color: const Color(0xFF0d9488), onTap: () => GoRouter.of(context).push('/become-associate'), showDivider: false),
         ]),
       ),
     );

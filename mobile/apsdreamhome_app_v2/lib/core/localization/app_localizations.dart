@@ -5495,6 +5495,28 @@ class AppLocalizations {
   String get profileRegistryPayouts => _t('profileRegistryPayouts');
   String get profileSecuritySection => _t('profileSecuritySection');
 
+  // Profile - Registry & Security section
+  String get profileMyBookingsRegistry => _t('profileMyBookingsRegistry');
+  String get profileTrackAllotment => _t('profileTrackAllotment');
+  String get profileDemandLetters => _t('profileDemandLetters');
+  String get profileDemandLettersSub => _t('profileDemandLettersSub');
+  String get profileEmiSchedule => _t('profileEmiSchedule');
+  String get profileEmiScheduleSub => _t('profileEmiScheduleSub');
+  String get profilePayoutBatches => _t('profilePayoutBatches');
+  String get profilePayoutBatchesSub => _t('profilePayoutBatchesSub');
+  String get profileSiteWorkProgress => _t('profileSiteWorkProgress');
+  String get profileSiteWorkProgressSub => _t('profileSiteWorkProgressSub');
+  String get profileMaterialStock => _t('profileMaterialStock');
+  String get profileMaterialStockSub => _t('profileMaterialStockSub');
+  String get profileSiteVisits => _t('profileSiteVisits');
+  String get profileSiteVisitsSub => _t('profileSiteVisitsSub');
+  String get profileTwoFactor => _t('profileTwoFactor');
+  String get profileTwoFactorSub => _t('profileTwoFactorSub');
+  String get profilePrivacyData => _t('profilePrivacyData');
+  String get profilePrivacyDataSub => _t('profilePrivacyDataSub');
+  String get profileBecomeAssociate => _t('profileBecomeAssociate');
+  String get profileBecomeAssociateSub => _t('profileBecomeAssociateSub');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -10585,6 +10607,26 @@ class AppLocalizations {
       'appBrandName': 'APS Dream Home',
       'profileRegistryPayouts': 'Registry & Payouts',
       'profileSecuritySection': 'Security',
+      'profileMyBookingsRegistry': 'My Bookings & Registry',
+      'profileTrackAllotment': 'Track allotment to possession (7 stages)',
+      'profileDemandLetters': 'Demand Letters',
+      'profileDemandLettersSub': 'EMIs due, overdue + pay link & PDF',
+      'profileEmiSchedule': 'EMI Schedule',
+      'profileEmiScheduleSub': 'Installments, due dates & online payment',
+      'profilePayoutBatches': 'Payout Batches',
+      'profilePayoutBatchesSub': 'Commission batches & bank exports (staff)',
+      'profileSiteWorkProgress': 'Site Work Progress',
+      'profileSiteWorkProgressSub': 'Roads/Drainage/Electricity % + photo',
+      'profileMaterialStock': 'Material Stock',
+      'profileMaterialStockSub': 'Cement/Bricks/Steel + low-stock alert',
+      'profileSiteVisits': 'Site Visits',
+      'profileSiteVisitsSub': 'Executive dispatch & colony pin',
+      'profileTwoFactor': 'Two-Factor Authentication',
+      'profileTwoFactorSub': 'Extra security with authenticator app',
+      'profilePrivacyData': 'Privacy & Data',
+      'profilePrivacyDataSub': 'Consent, export and account deletion request',
+      'profileBecomeAssociate': 'Become Associate Partner',
+      'profileBecomeAssociateSub': '₹500 welcome bonus + commissions',
       'rentalYieldShareText':
           'Rental Yield Calculation\nProperty Value: ₹{pv}\nGross Yield: {gross}%\nNet Yield: {net}%',
     },
@@ -15502,6 +15544,26 @@ class AppLocalizations {
       'appBrandName': 'APS Dream Home',
       'profileRegistryPayouts': 'रजिस्ट्री और भुगतान',
       'profileSecuritySection': 'सुरक्षा',
+      'profileMyBookingsRegistry': 'मेरी बुकिंग और रजिस्ट्री',
+      'profileTrackAllotment': 'आवंटन से कब्ज़े तक ट्रैक करें (7 चरण)',
+      'profileDemandLetters': 'डिमांड लेटर',
+      'profileDemandLettersSub': 'देय/बकाया EMI + पे लिंक और PDF',
+      'profileEmiSchedule': 'EMI शेड्यूल',
+      'profileEmiScheduleSub': 'किस्तें, देय तिथियाँ और ऑनलाइन भुगतान',
+      'profilePayoutBatches': 'पेआउट बैच',
+      'profilePayoutBatchesSub': 'कमीशन बैच और बैंक एक्सपोर्ट (स्टाफ)',
+      'profileSiteWorkProgress': 'साइट कार्य प्रगति',
+      'profileSiteWorkProgressSub': 'सड़क/ड्रेनेज/बिजली % + फोटो',
+      'profileMaterialStock': 'मटेरियल स्टॉक',
+      'profileMaterialStockSub': 'सीमेंट/ईंट/स्टील + कम स्टॉक अलर्ट',
+      'profileSiteVisits': 'साइट विज़िट',
+      'profileSiteVisitsSub': 'एग्जीक्यूटिव डिस्पैच और कॉलोनी पिन',
+      'profileTwoFactor': 'टू-फैक्टर ऑथेंटिकेशन',
+      'profileTwoFactorSub': 'ऑथेंटिकेटर ऐप से अतिरिक्त सुरक्षा',
+      'profilePrivacyData': 'गोपनीयता और डेटा',
+      'profilePrivacyDataSub': 'सहमति, एक्सपोर्ट और खाता हटाने का अनुरोध',
+      'profileBecomeAssociate': 'एसोसिएट पार्टनर बनें',
+      'profileBecomeAssociateSub': '₹500 वेलकम बोनस + कमीशन',
       'rentalYieldShareText':
           'रेंटल यील्ड गणना\nप्रॉपर्टी कीमत: ₹{pv}\nग्रॉस यील्ड: {gross}%\nनेट यील्ड: {net}%',
     },
