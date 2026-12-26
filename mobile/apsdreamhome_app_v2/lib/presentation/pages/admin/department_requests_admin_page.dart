@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/localization/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -109,15 +110,15 @@ class _DepartmentRequestsAdminPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('New department request'),
+        title: Text(AppLocalizations.of(context).newDepartmentRequest),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               DropdownButtonFormField<int>(
-                decoration: const InputDecoration(
-                  labelText: 'Department *',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).departmentRequired,
                   border: OutlineInputBorder(),
                 ),
                 items: departments
@@ -133,8 +134,8 @@ class _DepartmentRequestsAdminPageState
               TextField(
                 controller: titleController,
                 maxLength: 255,
-                decoration: const InputDecoration(
-                  labelText: 'Title *',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).titleRequiredLabel,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -143,16 +144,16 @@ class _DepartmentRequestsAdminPageState
                 controller: descController,
                 minLines: 3,
                 maxLines: 6,
-                decoration: const InputDecoration(
-                  labelText: 'Description',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).descriptionLabel,
                   border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 initialValue: selectedPriority,
-                decoration: const InputDecoration(
-                  labelText: 'Priority',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).priorityLabel,
                   border: OutlineInputBorder(),
                 ),
                 items: const ['low', 'medium', 'high', 'urgent']
@@ -169,14 +170,14 @@ class _DepartmentRequestsAdminPageState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (selectedDeptId == null || selectedDeptId == 0) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Department zaroori hai'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).departmentRequiredMsg),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -184,8 +185,8 @@ class _DepartmentRequestsAdminPageState
               }
               if (titleController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Title zaroori hai'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).titleRequiredMsg),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -193,7 +194,7 @@ class _DepartmentRequestsAdminPageState
               }
               Navigator.of(dialogContext).pop(true);
             },
-            child: const Text('Submit request'),
+            child: Text(AppLocalizations.of(context).submitRequest),
           ),
         ],
       ),
@@ -235,7 +236,7 @@ class _DepartmentRequestsAdminPageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Request save nahi hui: $e'),
+            content: Text(AppLocalizations.of(context).requestSaveFailedWithError('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -298,7 +299,7 @@ class _DepartmentRequestsAdminPageState
                     style: const TextStyle(fontSize: 13)),
               ],
               const SizedBox(height: 6),
-              const Text('Tap karke detail, comments aur actions dekhein',
+              Text(AppLocalizations.of(context).detailCommentsActionsHint,
                   style: TextStyle(fontSize: 11, color: Color(0xFF0B194C))),
             ],
           ),
@@ -407,7 +408,7 @@ class _DepartmentRequestsAdminPageState
                               )
                             : const Icon(Icons.add,
                                 color: Colors.white, size: 18),
-                        label: const Text('New Request',
+                        label: Text(AppLocalizations.of(context).newRequestLabel,
                             style: TextStyle(color: Colors.white)),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF0B194C),
@@ -457,7 +458,7 @@ class _DepartmentRequestsAdminPageState
                   Center(
                     child: ElevatedButton(
                       onPressed: () => ref.invalidate(deptRequestsProvider),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
@@ -666,7 +667,7 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                     _metaRow('Due Date', request['due_date'].toString()),
                   if ((request['description']?.toString() ?? '').isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    const Text('Description',
+                    Text(AppLocalizations.of(context).descriptionHeading,
                         style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -676,7 +677,7 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                         style: const TextStyle(fontSize: 14)),
                   ],
                   const SizedBox(height: 16),
-                  const Text('Update Status',
+                  Text(AppLocalizations.of(context).updateStatusHeading,
                       style: TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
@@ -703,8 +704,8 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                   TextField(
                     controller: _statusCommentController,
                     maxLength: 1000,
-                    decoration: const InputDecoration(
-                      labelText: 'Comment (optional)',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).commentOptional,
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -721,7 +722,7 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                                   child: CircularProgressIndicator(
                                       strokeWidth: 2, color: Colors.white),
                                 )
-                              : const Text('Update Status'),
+                              : Text(AppLocalizations.of(context).updateStatus),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -729,22 +730,22 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                         child: OutlinedButton.icon(
                           onPressed: _busy ? null : _assignDialog,
                           icon: const Icon(Icons.person_add_outlined, size: 18),
-                          label: const Text('Assign'),
+                          label: Text(AppLocalizations.of(context).assignLabel),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  const Text('Comments & Activity',
+                  Text(AppLocalizations.of(context).commentsAndActivity,
                       style: TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   if (comments.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Center(
-                        child: Text('No comments yet',
-                            style: TextStyle(color: Colors.black54)),
+                        child: Text(AppLocalizations.of(context).noCommentsYet,
+                            style: const TextStyle(color: Colors.black54)),
                       ),
                     )
                   else
@@ -787,7 +788,7 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                                     color: const Color(0xFFFEF3C7),
                                     borderRadius:
                                         BorderRadius.circular(20)),
-                                child: const Text('INTERNAL',
+                                child: Text(AppLocalizations.of(context).internalLabel,
                                     style: TextStyle(
                                         fontSize: 10,
                                         color: Color(0xFF92400E),
@@ -802,14 +803,14 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                     controller: _commentController,
                     minLines: 2,
                     maxLines: 4,
-                    decoration: const InputDecoration(
-                      labelText: 'Add a comment...',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).addCommentHint,
                       border: OutlineInputBorder(),
                     ),
                   ),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Internal comment (not visible to requester)'),
+                    title: Text(AppLocalizations.of(context).internalCommentNote),
                     value: _isInternal,
                     onChanged: (v) =>
                         setState(() => _isInternal = v ?? false),
@@ -818,7 +819,7 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: _busy ? null : _addComment,
-                      child: const Text('Add Comment'),
+                      child: Text(AppLocalizations.of(context).addComment),
                     ),
                   ),
                 ],
@@ -906,7 +907,7 @@ class _AssignUserDialogState extends State<_AssignUserDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Assign Karein'),
+      title: Text(AppLocalizations.of(context).assignRequestTitle),
       content: SizedBox(
         width: 340,
         child: Column(
@@ -915,8 +916,8 @@ class _AssignUserDialogState extends State<_AssignUserDialog> {
           children: [
             TextField(
               onChanged: _onChanged,
-              decoration: const InputDecoration(
-                labelText: 'Naam, phone ya email search karein',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).searchNamePhoneEmail,
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.search),
               ),
@@ -926,11 +927,11 @@ class _AssignUserDialogState extends State<_AssignUserDialog> {
               const Center(child: CircularProgressIndicator()),
             ],
             if (!_loading && _searched && _results.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Center(
-                  child: Text('Koi user nahi mila',
-                      style: TextStyle(color: Colors.black54)),
+                  child: Text(AppLocalizations.of(context).noUserFound,
+                      style: const TextStyle(color: Colors.black54)),
                 ),
               ),
             if (_results.isNotEmpty)
@@ -964,7 +965,7 @@ class _AssignUserDialogState extends State<_AssignUserDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(AppLocalizations.of(context).cancelLabel),
         ),
       ],
     );

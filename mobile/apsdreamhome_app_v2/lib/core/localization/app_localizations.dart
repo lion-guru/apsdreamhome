@@ -398,6 +398,27 @@ class AppLocalizations {
   String get uploadRegistryOrReceiptsHint => _t('uploadRegistryOrReceiptsHint');
   String get closeLabel => _t('closeLabel');
   String couldNotOpenFile(String url) => _t('couldNotOpenFile').replaceFirst('{url}', url);
+  String get newDepartmentRequest => _t('newDepartmentRequest');
+  String get departmentRequired => _t('departmentRequired');
+  String get titleRequiredLabel => _t('titleRequiredLabel');
+  String get priorityLabelSimple => _t('priorityLabelSimple');
+  String get departmentRequiredMsg => _t('departmentRequiredMsg');
+  String get titleRequiredMsg => _t('titleRequiredMsg');
+  String requestSaveFailedWithError(String error) => _t('requestSaveFailedWithError').replaceFirst('{error}', error);
+  String get detailCommentsActionsHint => _t('detailCommentsActionsHint');
+  String get newRequestLabel => _t('newRequestLabel');
+  String get descriptionHeading => _t('descriptionHeading');
+  String get updateStatusHeading => _t('updateStatusHeading');
+  String get commentOptional => _t('commentOptional');
+  String get assignLabel => _t('assignLabel');
+  String get commentsAndActivity => _t('commentsAndActivity');
+  String get noCommentsYet => _t('noCommentsYet');
+  String get internalLabel => _t('internalLabel');
+  String get addCommentHint => _t('addCommentHint');
+  String get internalCommentNote => _t('internalCommentNote');
+  String get assignRequestTitle => _t('assignRequestTitle');
+  String get searchNamePhoneEmail => _t('searchNamePhoneEmail');
+  String get noUserFound => _t('noUserFound');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6638,6 +6659,27 @@ class AppLocalizations {
       'uploadRegistryOrReceiptsHint': 'Upload your registry or receipts to keep them safe.',
       'closeLabel': 'Close',
       'couldNotOpenFile': 'Could not open: {url}',
+      'newDepartmentRequest': 'New department request',
+      'departmentRequired': 'Department *',
+      'titleRequiredLabel': 'Title *',
+      'priorityLabelSimple': 'Priority',
+      'departmentRequiredMsg': 'Department is required',
+      'titleRequiredMsg': 'Title is required',
+      'requestSaveFailedWithError': 'Could not save request: {error}',
+      'detailCommentsActionsHint': 'Tap to view details, comments and actions',
+      'newRequestLabel': 'New Request',
+      'descriptionHeading': 'Description',
+      'updateStatusHeading': 'Update Status',
+      'commentOptional': 'Comment (optional)',
+      'assignLabel': 'Assign',
+      'commentsAndActivity': 'Comments & Activity',
+      'noCommentsYet': 'No comments yet',
+      'internalLabel': 'INTERNAL',
+      'addCommentHint': 'Add a comment...',
+      'internalCommentNote': 'Internal comment (not visible to requester)',
+      'assignRequestTitle': 'Assign Request',
+      'searchNamePhoneEmail': 'Search by name, phone or email',
+      'noUserFound': 'No user found',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12102,6 +12144,27 @@ class AppLocalizations {
       'uploadRegistryOrReceiptsHint': 'अपनी रजिस्ट्री या रसीदें सुरक्षित रखने के लिए अपलोड करें।',
       'closeLabel': 'बंद करें',
       'couldNotOpenFile': 'खोल नहीं सका: {url}',
+      'newDepartmentRequest': 'नया विभाग अनुरोध',
+      'departmentRequired': 'विभाग *',
+      'titleRequiredLabel': 'शीर्षक *',
+      'priorityLabelSimple': 'प्राथमिकता',
+      'departmentRequiredMsg': 'विभाग आवश्यक है',
+      'titleRequiredMsg': 'शीर्षक आवश्यक है',
+      'requestSaveFailedWithError': 'अनुरोध सेव नहीं हो सका: {error}',
+      'detailCommentsActionsHint': 'विवरण, कमेंट और कार्रवाई देखने के लिए टैप करें',
+      'newRequestLabel': 'नया अनुरोध',
+      'descriptionHeading': 'विवरण',
+      'updateStatusHeading': 'स्टेटस अपडेट करें',
+      'commentOptional': 'कमेंट (वैकल्पिक)',
+      'assignLabel': 'असाइन करें',
+      'commentsAndActivity': 'कमेंट और गतिविधि',
+      'noCommentsYet': 'अभी तक कोई कमेंट नहीं',
+      'internalLabel': 'आंतरिक',
+      'addCommentHint': 'कमेंट जोड़ें...',
+      'internalCommentNote': 'आंतरिक कमेंट (अनुरोधकर्ता को दिखाई नहीं देगा)',
+      'assignRequestTitle': 'अनुरोध असाइन करें',
+      'searchNamePhoneEmail': 'नाम, फोन या ईमेल से खोजें',
+      'noUserFound': 'कोई उपयोगकर्ता नहीं मिला',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
