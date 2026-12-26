@@ -96,11 +96,11 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
             children: [
               const Icon(Icons.error_outline, size: 48, color: Colors.red),
               const SizedBox(height: 12),
-              Text('Could not load passbook.\n$e', textAlign: TextAlign.center),
+              Text(AppLocalizations.of(context).couldNotLoadPassbookWithError('$e'), textAlign: TextAlign.center),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () => ref.invalidate(passbookProvider),
-                child: const Text('Retry'),
+                child: Text(AppLocalizations.of(context).retry),
               ),
             ],
           ),
@@ -481,10 +481,10 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
           ),
           const SizedBox(height: 12),
           if (ledger.isEmpty)
-            const Center(
+            Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text('No installments recorded yet'),
+                padding: const EdgeInsets.all(24),
+                child: Text(AppLocalizations.of(context).noInstallmentsRecordedYet),
               ),
             )
           else

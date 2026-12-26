@@ -94,6 +94,12 @@ class AppLocalizations {
   String get earnMoreByPostingProperties => _t('earnMoreByPostingProperties');
   String priceWithValue(String v) => _t('priceWithValue').replaceFirst('{value}', v);
   String statusWithValue(String v) => _t('statusWithValue').replaceFirst('{value}', v);
+  String get resetAllFilters => _t('resetAllFilters');
+  String get searchPropertiesHint => _t('searchPropertiesHint');
+  String get maxThreePropertiesCompare => _t('maxThreePropertiesCompare');
+  String get noAppToOpenFile => _t('noAppToOpenFile');
+  String couldNotLoadPassbookWithError(String err) => _t('couldNotLoadPassbookWithError').replaceFirst('{error}', err);
+  String get noInstallmentsRecordedYet => _t('noInstallmentsRecordedYet');
   String get noUnreadNotifications => _t('noUnreadNotifications');
   String get noReadNotifications => _t('noReadNotifications');
   String get readWillAppearHere => _t('readWillAppearHere');
@@ -5809,6 +5815,12 @@ class AppLocalizations {
       'earnMoreByPostingProperties': 'Earn more by posting properties!',
       'priceWithValue': 'Price: {value}',
       'statusWithValue': 'Status: {value}',
+      'resetAllFilters': 'Reset All',
+      'searchPropertiesHint': 'Search properties...',
+      'maxThreePropertiesCompare': 'Max 3 properties for comparison',
+      'noAppToOpenFile': 'No app available to open this file',
+      'couldNotLoadPassbookWithError': 'Could not load passbook.\n{error}',
+      'noInstallmentsRecordedYet': 'No installments recorded yet',
       'noUnreadNotifications': 'No unread notifications',
       'noReadNotifications': 'No read notifications',
       'readWillAppearHere': 'Notifications you have read will appear here',
@@ -10756,6 +10768,12 @@ class AppLocalizations {
       'earnMoreByPostingProperties': 'प्रॉपर्टी पोस्ट करके अधिक कमाएँ!',
       'priceWithValue': 'कीमत: {value}',
       'statusWithValue': 'स्थिति: {value}',
+      'resetAllFilters': 'सब रीसेट करें',
+      'searchPropertiesHint': 'प्रॉपर्टी खोजें...',
+      'maxThreePropertiesCompare': 'तुलना के लिए अधिकतम 3 प्रॉपर्टी',
+      'noAppToOpenFile': 'इस फ़ाइल को खोलने के लिए कोई ऐप उपलब्ध नहीं है',
+      'couldNotLoadPassbookWithError': 'पासबुक लोड नहीं हो सकी।\n{error}',
+      'noInstallmentsRecordedYet': 'अभी तक कोई किस्त दर्ज नहीं है',
       'noUnreadNotifications': 'कोई अनपढ़ी सूचना नहीं',
       'noReadNotifications': 'कोई पढ़ी हुई सूचना नहीं',
       'readWillAppearHere': 'पढ़ी हुई सूचनाएँ यहाँ दिखेंगी',

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../widgets/app_widgets.dart';
 import '../../../data/services/property_listing_service.dart';
 import '../../../data/services/comparison_service.dart';
@@ -326,7 +327,7 @@ class _PropertyMarketplacePageState
                                 tempColonyId = null;
                               });
                             },
-                            child: const Text('Reset All'),
+                            child: Text(AppLocalizations.of(context).resetAllFilters),
                           ),
                         ],
                       ),
@@ -799,7 +800,7 @@ class _PropertyMarketplacePageState
                 onChanged: _onSearchChanged,
                 style: const TextStyle(color: Colors.white, fontSize: 16),
                 decoration: InputDecoration(
-                  hintText: 'Search properties...',
+                  hintText: AppLocalizations.of(context).searchPropertiesHint,
                   hintStyle: TextStyle(
                     color: Colors.white.withValues(alpha: 0.7),
                   ),
@@ -1196,9 +1197,9 @@ class _PropertyMarketplacePageState
                             final added = svc.add(property);
                             if (!added && !svc.contains(property.id)) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Max 3 properties for comparison'),
-                                  duration: Duration(seconds: 2),
+                                SnackBar(
+                                  content: Text(AppLocalizations.of(context).maxThreePropertiesCompare),
+                                  duration: const Duration(seconds: 2),
                                 ),
                               );
                             }

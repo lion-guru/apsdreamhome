@@ -50,7 +50,7 @@ class _AllotmentAcceptancePageState
       );
       if (!launched && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No app available to open this file')),
+          SnackBar(content: Text(AppLocalizations.of(context).noAppToOpenFile)),
         );
       }
     } catch (e) {
@@ -168,7 +168,7 @@ class _AllotmentAcceptancePageState
                           } catch (e) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Error: $e')),
+                                SnackBar(content: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                               );
                             }
                           } finally {
@@ -220,7 +220,7 @@ class _AllotmentAcceptancePageState
         loading: () => const Center(
           child: CircularProgressIndicator(color: Color(0xFFD4AF37)),
         ),
-        error: (err, _) => Center(child: Text('Error: $err')),
+        error: (err, _) => Center(child: Text(AppLocalizations.current.genericErrorWithDetails('$err'))),
         data: (data) {
           final allotments = (data['allotments'] as List<dynamic>?) ?? [];
 
