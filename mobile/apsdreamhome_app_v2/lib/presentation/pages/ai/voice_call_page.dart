@@ -351,7 +351,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
           ),
         ),
         const SizedBox(height: 4),
-        const Text('End', style: TextStyle(fontSize: 11)),
+        Text(AppLocalizations.of(context).endCallShort, style: const TextStyle(fontSize: 11)),
       ],
     );
   }

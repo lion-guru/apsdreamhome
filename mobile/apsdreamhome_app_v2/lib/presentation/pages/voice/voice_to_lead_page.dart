@@ -281,7 +281,7 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Lead created successfully!')),
+      SnackBar(content: Text(AppLocalizations.of(context).leadCreatedSuccessfully)),
     );
 
     _clearForm();
@@ -435,10 +435,10 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
                   // Name Field
                   TextField(
                     controller: _nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Name *',
-                      hintText: 'Lead name',
-                      prefixIcon: Icon(Icons.person),
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).nameRequiredLabel,
+                      hintText: AppLocalizations.of(context).leadNameHint,
+                      prefixIcon: const Icon(Icons.person),
                     ),
                   ),
 
@@ -448,10 +448,10 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
                   TextField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone *',
-                      hintText: 'Phone number',
-                      prefixIcon: Icon(Icons.phone),
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).phoneRequiredLabel,
+                      hintText: AppLocalizations.of(context).phoneNumberLabel,
+                      prefixIcon: const Icon(Icons.phone),
                     ),
                   ),
 
@@ -461,10 +461,10 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
                   TextField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      hintText: 'Email address',
-                      prefixIcon: Icon(Icons.email),
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).emailLabel,
+                      hintText: AppLocalizations.of(context).emailAddressLabel,
+                      prefixIcon: const Icon(Icons.email),
                     ),
                   ),
 
@@ -473,10 +473,10 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
                   // Property Interest Field
                   TextField(
                     controller: _propertyController,
-                    decoration: const InputDecoration(
-                      labelText: 'Property Interest',
-                      hintText: 'e.g., 3 BHK Apartment',
-                      prefixIcon: Icon(Icons.apartment),
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).propertyInterestLabel,
+                      hintText: AppLocalizations.of(context).propertyInterestHint,
+                      prefixIcon: const Icon(Icons.apartment),
                     ),
                   ),
 
@@ -486,10 +486,10 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
                   TextField(
                     controller: _budgetController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Budget',
-                      hintText: 'Budget amount',
-                      prefixIcon: Icon(Icons.currency_rupee),
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).budgetLabel,
+                      hintText: AppLocalizations.of(context).budgetAmountHint,
+                      prefixIcon: const Icon(Icons.currency_rupee),
                     ),
                   ),
 
@@ -499,10 +499,10 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
                   TextField(
                     controller: _notesController,
                     maxLines: 3,
-                    decoration: const InputDecoration(
-                      labelText: 'Notes',
-                      hintText: 'Additional notes',
-                      prefixIcon: Icon(Icons.note),
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).notesLabel,
+                      hintText: AppLocalizations.of(context).additionalNotesHint,
+                      prefixIcon: const Icon(Icons.note),
                     ),
                   ),
 

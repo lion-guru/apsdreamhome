@@ -144,8 +144,8 @@ class _SmartRoutingPageState extends ConsumerState<SmartRoutingPage> {
                         width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Route Lead',
-                        style: TextStyle(
+                    : Text(AppLocalizations.of(context).routeLead,
+                        style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.bold)),
               ),
             ),

@@ -161,7 +161,7 @@ class IncentiveDashboardPage extends ConsumerWidget {
       child: ListTile(
         title: Text('${incentive.monthName} ${incentive.year}'),
         subtitle:
-            Text('Target: ₹${_formatLargeNumber(incentive.targetBusiness)}'),
+            Text(AppLocalizations.of(context).targetBusinessValue('₹${_formatLargeNumber(incentive.targetBusiness)}')),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,

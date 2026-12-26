@@ -140,7 +140,7 @@ class _EMICollectionPageState extends ConsumerState<EMICollectionPage> {
             ElevatedButton.icon(
               onPressed: _fetchData,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(AppLocalizations.of(context).retry),
             ),
           ],
         ),
@@ -487,7 +487,7 @@ class _EMICollectionPageState extends ConsumerState<EMICollectionPage> {
               }
             },
             icon: const Icon(Icons.navigation),
-            label: const Text('Start Navigation'),
+            label: Text(AppLocalizations.of(context).startNavigation),
           ),
         ],
       ),
@@ -701,8 +701,8 @@ class _EMICollectionPageState extends ConsumerState<EMICollectionPage> {
       launchUrl(url, mode: LaunchMode.externalApplication);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No location data available for this customer'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).noLocationDataForCustomer),
         ),
       );
     }

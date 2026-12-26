@@ -78,7 +78,7 @@ class _ListingPackagesPageState extends ConsumerState<ListingPackagesPage> {
                   backgroundColor: AppTheme.accentColor,
                   foregroundColor: Colors.black,
                 ),
-                child: const Text('Retry'),
+                child: Text(AppLocalizations.of(context).retry),
               ),
             ],
           ),

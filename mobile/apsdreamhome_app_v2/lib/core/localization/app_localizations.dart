@@ -2861,6 +2861,17 @@ class AppLocalizations {
   String get valueLabel => _t('valueLabel');
   String get probabilityLabel => _t('probabilityLabel');
   String get notesLabel => _t('notesLabel');
+  String get nameRequiredLabel => _t('nameRequiredLabel');
+  String get leadNameHint => _t('leadNameHint');
+  String get emailLabel => _t('emailLabel');
+  String get emailAddressHint => _t('emailAddressHint');
+  String get propertyInterestLabel => _t('propertyInterestLabel');
+  String get propertyInterestHint => _t('propertyInterestHint');
+  String get budgetLabel => _t('budgetLabel');
+  String get budgetAmountHint => _t('budgetAmountHint');
+  String get additionalNotesHint => _t('additionalNotesHint');
+  String get endCallShort => _t('endCallShort');
+  String targetBusinessValue(String value) => _t('targetBusinessValue').replaceFirst('{value}', value);
 
   // Associate workflows page
   String get assocWorkflowsTitle => _t('assocWorkflowsTitle');
@@ -8396,6 +8407,17 @@ class AppLocalizations {
       'valueLabel': 'Value',
       'probabilityLabel': 'Probability',
       'notesLabel': 'Notes',
+      'nameRequiredLabel': 'Name *',
+      'leadNameHint': 'Lead name',
+      'emailLabel': 'Email',
+      'emailAddressHint': 'Email address',
+      'propertyInterestLabel': 'Property Interest',
+      'propertyInterestHint': 'e.g., 3 BHK Apartment',
+      'budgetLabel': 'Budget',
+      'budgetAmountHint': 'Budget amount',
+      'additionalNotesHint': 'Additional notes',
+      'endCallShort': 'End',
+      'targetBusinessValue': 'Target: {value}',
       // Associate workflows page
       'assocWorkflowsTitle': 'Workflow Automation',
       'assocWorkflowsLoadFallback': 'Workflows load nahi hue',
@@ -13472,6 +13494,17 @@ class AppLocalizations {
       'valueLabel': 'वैल्यू',
       'probabilityLabel': 'संभावना',
       'notesLabel': 'नोट्स',
+      'nameRequiredLabel': 'नाम *',
+      'leadNameHint': 'लीड का नाम',
+      'emailLabel': 'ईमेल',
+      'emailAddressHint': 'ईमेल पता',
+      'propertyInterestLabel': 'प्रॉपर्टी रुचि',
+      'propertyInterestHint': 'जैसे, 3 BHK अपार्टमेंट',
+      'budgetLabel': 'बजट',
+      'budgetAmountHint': 'बजट राशि',
+      'additionalNotesHint': 'अतिरिक्त नोट्स',
+      'endCallShort': 'समाप्त',
+      'targetBusinessValue': 'लक्ष्य: {value}',
       // Associate workflows page
       'assocWorkflowsTitle': 'वर्कफ़्लो ऑटोमेशन',
       'assocWorkflowsLoadFallback': 'वर्कफ़्लो लोड नहीं हुए',

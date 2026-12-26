@@ -657,7 +657,7 @@ class _AdvancedAIChatPageState extends ConsumerState<AdvancedAIChatPage> {
     if (!mounted) return;
     if (leadMaps.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No leads available for this task right now')),
+        SnackBar(content: Text(AppLocalizations.of(context).noLeadsAvailableForTask)),
       );
       return;
     }
@@ -665,12 +665,12 @@ class _AdvancedAIChatPageState extends ConsumerState<AdvancedAIChatPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => const AlertDialog(
+      builder: (context) => AlertDialog(
         content: Row(
           children: [
-            CircularProgressIndicator(),
-            SizedBox(width: 16),
-            Text('AI Employee working...'),
+            const CircularProgressIndicator(),
+            const SizedBox(width: 16),
+            Text(AppLocalizations.of(context).aiEmployeeWorking),
           ],
         ),
       ),
