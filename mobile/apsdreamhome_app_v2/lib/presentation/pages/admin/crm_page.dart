@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/crm_models.dart';
 import '../../../data/services/crm_service.dart';
@@ -182,13 +183,13 @@ class _CRMPageState extends ConsumerState<CRMPage>
     if (ok) {
       _loadData();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lead moved to ${newStage.replaceAll('_', ' ').toUpperCase()}'), backgroundColor: AppTheme.successColor),
+        SnackBar(content: Text(AppLocalizations.of(context).leadMovedToStage(newStage.replaceAll('_', ' ').toUpperCase())), backgroundColor: AppTheme.successColor),
       );
     } else {
       // Previously silent: the swiped card vanished with no sign the move
       // actually failed. Surface it so the admin can retry.
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not move this lead. Please retry.'), backgroundColor: AppTheme.errorColor),
+        SnackBar(content: Text(AppLocalizations.of(context).couldNotMoveLeadRetry), backgroundColor: AppTheme.errorColor),
       );
       _loadData();
     }
@@ -210,14 +211,14 @@ class _CRMPageState extends ConsumerState<CRMPage>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Mark lead as lost?'),
-        content: Text('${lead.name} will move to the Lost stage. You can move it back any time with the stage swipe or edit form.'),
+        title: Text(AppLocalizations.of(context).markLeadAsLostTitle),
+        content: Text(AppLocalizations.of(context).markLeadAsLostBody(lead.name)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(AppLocalizations.of(context).cancelLabel)),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red.shade600),
-            child: const Text('Mark Lost'),
+            child: Text(AppLocalizations.of(context).markLostAction),
           ),
         ],
       ),
@@ -244,7 +245,7 @@ class _CRMPageState extends ConsumerState<CRMPage>
             ElevatedButton.icon(
               onPressed: _loadData,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(AppLocalizations.of(context).retryLabel),
             ),
           ],
         ),
@@ -280,12 +281,12 @@ class _CRMPageState extends ConsumerState<CRMPage>
         children: [
           const Icon(Icons.hub, color: AppTheme.primaryColor, size: 28),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('CRM Pipeline', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                Text('Lead management & follow-ups', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                Text(AppLocalizations.of(context).crmPipeline, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                Text(AppLocalizations.of(context).leadManagementFollowUps, style: const TextStyle(fontSize: 12, color: Colors.grey)),
               ],
             ),
           ),
@@ -298,7 +299,7 @@ class _CRMPageState extends ConsumerState<CRMPage>
           ElevatedButton.icon(
             onPressed: _showCreateLeadDialog,
             icon: const Icon(Icons.add, size: 18),
-            label: const Text('New Lead'),
+            label: Text(AppLocalizations.of(context).newLead),
             style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryColor),
           ),
         ],
@@ -386,7 +387,7 @@ class _CRMPageState extends ConsumerState<CRMPage>
 
   Widget _buildPipelineTab() {
     if (_stages.isEmpty) {
-      return const Center(child: Text('No pipeline stages configured'));
+      return Center(child: Text(AppLocalizations.of(context).noPipelineStagesConfigured));
     }
 
     return Column(
@@ -457,7 +458,7 @@ class _CRMPageState extends ConsumerState<CRMPage>
                     children: [
                       Icon(Icons.inbox, size: 48, color: Colors.grey.withValues(alpha: 0.3)),
                       const SizedBox(height: 8),
-                      Text('No leads in ${stage.label}', style: TextStyle(color: Colors.grey.shade500, fontSize: 13)),
+                      Text(AppLocalizations.of(context).noLeadsInStage(stage.label), style: TextStyle(color: Colors.grey.shade500, fontSize: 13)),
                     ],
                   ),
                 )
@@ -661,7 +662,7 @@ class _CRMPageState extends ConsumerState<CRMPage>
               Expanded(
                 child: TextField(
                   decoration: InputDecoration(
-                    hintText: 'Search leads...',
+                    hintText: AppLocalizations.of(context).searchLeads,
                     prefixIcon: const Icon(Icons.search, size: 20),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
@@ -700,18 +701,18 @@ class _CRMPageState extends ConsumerState<CRMPage>
                   _loadLeads();
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'clear', child: Text('Clear all')),
+                  PopupMenuItem(value: 'clear', child: Text(AppLocalizations.of(context).clearAll)),
                   const PopupMenuDivider(),
-                  const PopupMenuItem(value: 'source:website', child: Text('Source: Website')),
-                  const PopupMenuItem(value: 'source:whatsapp', child: Text('Source: WhatsApp')),
-                  const PopupMenuItem(value: 'source:walk-in', child: Text('Source: Walk-in')),
+                  PopupMenuItem(value: 'source:website', child: Text(AppLocalizations.of(context).sourceWebsite)),
+                  PopupMenuItem(value: 'source:whatsapp', child: Text(AppLocalizations.of(context).sourceWhatsApp)),
+                  PopupMenuItem(value: 'source:walk-in', child: Text(AppLocalizations.of(context).sourceWalkIn)),
                   const PopupMenuDivider(),
-                  const PopupMenuItem(value: 'priority:high', child: Text('Priority: High')),
-                  const PopupMenuItem(value: 'priority:medium', child: Text('Priority: Medium')),
+                  PopupMenuItem(value: 'priority:high', child: Text(AppLocalizations.of(context).priorityHigh)),
+                  PopupMenuItem(value: 'priority:medium', child: Text(AppLocalizations.of(context).priorityMedium)),
                   const PopupMenuDivider(),
-                  const PopupMenuItem(value: 'cat:hot', child: Text('Hot Leads')),
-                  const PopupMenuItem(value: 'cat:warm', child: Text('Warm Leads')),
-                  const PopupMenuItem(value: 'cat:cold', child: Text('Cold Leads')),
+                  PopupMenuItem(value: 'cat:hot', child: Text(AppLocalizations.of(context).hotLeads)),
+                  PopupMenuItem(value: 'cat:warm', child: Text(AppLocalizations.of(context).warmLeads)),
+                  PopupMenuItem(value: 'cat:cold', child: Text(AppLocalizations.of(context).coldLeads)),
                 ],
               ),
             ],
@@ -723,7 +724,7 @@ class _CRMPageState extends ConsumerState<CRMPage>
           child: _loadingLeads && _leadsList.isEmpty
               ? const Center(child: CircularProgressIndicator())
               : _leadsList.isEmpty
-                  ? const Center(child: Text('No leads found'))
+                  ? Center(child: Text(AppLocalizations.of(context).noLeadsFound))
                   : RefreshIndicator(
                       onRefresh: () async { _currentPage = 1; await _loadLeads(); },
                       child: ListView.separated(
@@ -842,9 +843,9 @@ class _CRMPageState extends ConsumerState<CRMPage>
             SizedBox(height: MediaQuery.of(context).size.height * 0.15),
             Icon(Icons.task_alt, size: 64, color: Colors.grey.withValues(alpha: 0.3)),
             const SizedBox(height: 12),
-            const Center(child: Text('No pending tasks', style: TextStyle(color: Colors.grey))),
+            Center(child: Text(AppLocalizations.of(context).noPendingTasks, style: const TextStyle(color: Colors.grey))),
             const SizedBox(height: 8),
-            const Center(child: Text('Create follow-ups from lead detail', style: TextStyle(color: Colors.grey, fontSize: 12))),
+            Center(child: Text(AppLocalizations.of(context).createFollowUpsFromLeadDetail, style: const TextStyle(color: Colors.grey, fontSize: 12))),
           ],
         ),
       );
@@ -878,7 +879,7 @@ class _CRMPageState extends ConsumerState<CRMPage>
               _loadData();
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Task completed'), backgroundColor: Colors.green),
+                  SnackBar(content: Text(AppLocalizations.of(context).taskCompleted), backgroundColor: Colors.green),
                 );
               }
             },
@@ -940,15 +941,15 @@ class _CRMPageState extends ConsumerState<CRMPage>
           const SizedBox(height: 12),
           _analyticsCard('Total Pipeline Value', '₹${_formatAmount(_stats.totalValue)}', Icons.monetization_on, Colors.amber),
           const SizedBox(height: 16),
-          const Text('By Source', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+          Text(AppLocalizations.of(context).bySource, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
           const SizedBox(height: 8),
           ..._stats.bySource.entries.map((e) => _barRow(e.key, e.value, _stats.totalLeads)),
           const SizedBox(height: 16),
-          const Text('By Priority', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+          Text(AppLocalizations.of(context).byPriority, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
           const SizedBox(height: 8),
           ..._stats.byPriority.entries.map((e) => _barRow(e.key, e.value, _stats.totalLeads)),
           const SizedBox(height: 16),
-          const Text('Pipeline Overview', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+          Text(AppLocalizations.of(context).pipelineOverview, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
           const SizedBox(height: 8),
           ..._stages.map((s) => _barRow(s.label, s.count, _stats.totalLeads)),
         ],
@@ -1073,8 +1074,8 @@ class _CRMPageState extends ConsumerState<CRMPage>
                   navigator.pop();
                   if (context.mounted) Navigator.of(context).pop();
                   messenger.showSnackBar(
-                    const SnackBar(
-                      content: Text('Lead updated'),
+                    SnackBar(
+                      content: Text(AppLocalizations.of(context).leadUpdated),
                       backgroundColor: AppTheme.successColor,
                     ),
                   );
@@ -1083,8 +1084,8 @@ class _CRMPageState extends ConsumerState<CRMPage>
                 } else {
                   setSheetState(() => saving = false);
                   messenger.showSnackBar(
-                    const SnackBar(
-                      content: Text('Failed to update lead. Please try again.'),
+                    SnackBar(
+                      content: Text(AppLocalizations.of(context).failedToUpdateLeadTryAgain),
                       backgroundColor: AppTheme.errorColor,
                     ),
                   );
@@ -1093,8 +1094,8 @@ class _CRMPageState extends ConsumerState<CRMPage>
                 if (!mounted) return;
                 setSheetState(() => saving = false);
                 messenger.showSnackBar(
-                  const SnackBar(
-                    content: Text('Failed to update lead. Please try again.'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).failedToUpdateLeadTryAgain),
                     backgroundColor: AppTheme.errorColor,
                   ),
                 );
@@ -1126,9 +1127,9 @@ class _CRMPageState extends ConsumerState<CRMPage>
                       const SizedBox(height: 16),
                       TextFormField(
                         controller: nameCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Name *',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).nameRequiredLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         validator: (v) =>
                             (v == null || v.trim().isEmpty)
@@ -1139,9 +1140,9 @@ class _CRMPageState extends ConsumerState<CRMPage>
                       TextFormField(
                         controller: phoneCtrl,
                         keyboardType: TextInputType.phone,
-                        decoration: const InputDecoration(
-                          labelText: 'Phone *',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).phoneRequiredLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         validator: (v) =>
                             (v == null || v.trim().isEmpty)
@@ -1152,9 +1153,9 @@ class _CRMPageState extends ConsumerState<CRMPage>
                       TextFormField(
                         controller: emailCtrl,
                         keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          labelText: 'Email',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).emailLabel,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -1163,9 +1164,9 @@ class _CRMPageState extends ConsumerState<CRMPage>
                           Expanded(
                             child: DropdownButtonFormField<String>(
                               initialValue: status,
-                              decoration: const InputDecoration(
-                                labelText: 'Status',
-                                border: OutlineInputBorder(),
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(context).statusLabel,
+                                border: const OutlineInputBorder(),
                               ),
                               items: statusOptions.map((o) {
                                 return DropdownMenuItem<String>(
@@ -1184,9 +1185,9 @@ class _CRMPageState extends ConsumerState<CRMPage>
                           Expanded(
                             child: DropdownButtonFormField<String>(
                               initialValue: priority,
-                              decoration: const InputDecoration(
-                                labelText: 'Priority',
-                                border: OutlineInputBorder(),
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(context).priorityLabel,
+                                border: const OutlineInputBorder(),
                               ),
                               items: priorityOptions.map((p) {
                                 return DropdownMenuItem<String>(
@@ -1207,33 +1208,33 @@ class _CRMPageState extends ConsumerState<CRMPage>
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: sourceCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Source',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).sourceLabel,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: budgetCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Budget Range (e.g. 10-25L)',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).budgetRangeExample,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: interestCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Property Interest',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).propertyInterestLabel,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: locationCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Location Preference',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).locationPreferenceLabel,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -1253,7 +1254,7 @@ class _CRMPageState extends ConsumerState<CRMPage>
                                   child: CircularProgressIndicator(
                                       strokeWidth: 2, color: Colors.white),
                                 )
-                              : const Text('Save Changes'),
+                              : Text(AppLocalizations.of(context).saveChanges),
                         ),
                       ),
                     ],
@@ -1309,26 +1310,26 @@ class _CRMPageState extends ConsumerState<CRMPage>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('New Lead', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Text(AppLocalizations.of(context).newLead, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 16),
-                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Name *', border: OutlineInputBorder())),
+                TextField(controller: nameCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).nameRequiredLabel, border: const OutlineInputBorder())),
                 const SizedBox(height: 12),
-                TextField(controller: phoneCtrl, decoration: const InputDecoration(labelText: 'Phone *', border: OutlineInputBorder()), keyboardType: TextInputType.phone),
+                TextField(controller: phoneCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).phoneRequiredLabel, border: const OutlineInputBorder()), keyboardType: TextInputType.phone),
                 const SizedBox(height: 12),
-                TextField(controller: emailCtrl, decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder()), keyboardType: TextInputType.emailAddress),
+                TextField(controller: emailCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).emailLabel, border: const OutlineInputBorder()), keyboardType: TextInputType.emailAddress),
                 const SizedBox(height: 12),
-                TextField(controller: sourceCtrl, decoration: const InputDecoration(labelText: 'Source', border: OutlineInputBorder())),
+                TextField(controller: sourceCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).sourceLabel, border: const OutlineInputBorder())),
                 const SizedBox(height: 12),
-                TextField(controller: propertyCtrl, decoration: const InputDecoration(labelText: 'Property Interest', border: OutlineInputBorder())),
+                TextField(controller: propertyCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).propertyInterestLabel, border: const OutlineInputBorder())),
                 const SizedBox(height: 12),
-                TextField(controller: budgetCtrl, decoration: const InputDecoration(labelText: 'Budget Range', border: OutlineInputBorder()), keyboardType: TextInputType.number),
+                TextField(controller: budgetCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).budgetRangeLabel, border: const OutlineInputBorder()), keyboardType: TextInputType.number),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         initialValue: selectedPriority,
-                        decoration: const InputDecoration(labelText: 'Priority', border: OutlineInputBorder()),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context).priorityLabel, border: const OutlineInputBorder()),
                         items: ['low', 'medium', 'high'].map((p) => DropdownMenuItem(value: p, child: Text(p.toUpperCase()))).toList(),
                         onChanged: (v) => setState(() => selectedPriority = v ?? 'medium'),
                       ),
@@ -1337,7 +1338,7 @@ class _CRMPageState extends ConsumerState<CRMPage>
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         initialValue: selectedCategory,
-                        decoration: const InputDecoration(labelText: 'Category', border: OutlineInputBorder()),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context).categoryLabel, border: const OutlineInputBorder()),
                         items: ['cold', 'lukewarm', 'warm', 'hot'].map((c) => DropdownMenuItem(value: c, child: Text(c.toUpperCase()))).toList(),
                         onChanged: (v) => setState(() => selectedCategory = v ?? 'warm'),
                       ),
@@ -1351,7 +1352,7 @@ class _CRMPageState extends ConsumerState<CRMPage>
                     onPressed: () async {
                       if (nameCtrl.text.isEmpty || phoneCtrl.text.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Name and Phone are required')),
+                          SnackBar(content: Text(AppLocalizations.of(context).nameAndPhoneRequired)),
                         );
                         return;
                       }
@@ -1370,13 +1371,13 @@ class _CRMPageState extends ConsumerState<CRMPage>
                         _loadData();
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Lead created: ${lead.name}'), backgroundColor: AppTheme.successColor),
+                            SnackBar(content: Text(AppLocalizations.of(context).leadCreatedMessage(lead.name)), backgroundColor: AppTheme.successColor),
                           );
                         }
                       }
                     },
                     style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryColor),
-                    child: const Text('Create Lead'),
+                    child: Text(AppLocalizations.of(context).createLead),
                   ),
                 ),
               ],
@@ -1483,13 +1484,13 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
     final picked = await showDialog<int>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        title: const Text('Lead assign karein'),
+        title: Text(AppLocalizations.of(context).leadAssignTitle),
         children: [
           if (employees.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('Koi employee nahi mila',
-                  style: TextStyle(fontSize: 12, color: Colors.black54)),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(AppLocalizations.of(context).noEmployeeFound,
+                  style: const TextStyle(fontSize: 12, color: Colors.black54)),
             ),
           for (final employee in employees.take(30))
             SimpleDialogOption(
@@ -1613,14 +1614,14 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
           const SizedBox(height: 16),
 
           // Interactions timeline
-          const Align(alignment: Alignment.centerLeft, child: Text('Timeline', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14))),
+          Align(alignment: Alignment.centerLeft, child: Text(AppLocalizations.of(context).timelineLabel, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14))),
           const SizedBox(height: 8),
 
           Expanded(
             child: _loadingInteractions
                 ? const Center(child: CircularProgressIndicator())
                 : _interactions.isEmpty
-                    ? const Center(child: Text('No interactions yet', style: TextStyle(color: Colors.grey)))
+                    ? Center(child: Text(AppLocalizations.of(context).noInteractionsYet, style: const TextStyle(color: Colors.grey)))
                     : ListView.separated(
                         itemCount: _interactions.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 8),
@@ -1741,17 +1742,17 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Add ${type.replaceAll('_', ' ').toUpperCase()}',
+              Text(AppLocalizations.of(context).addInteractionType(type.replaceAll('_', ' ').toUpperCase()),
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
-              TextField(controller: subjectCtrl, decoration: const InputDecoration(labelText: 'Subject', border: OutlineInputBorder())),
+              TextField(controller: subjectCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).subjectLabel, border: const OutlineInputBorder())),
               const SizedBox(height: 12),
-              TextField(controller: bodyCtrl, decoration: const InputDecoration(labelText: 'Notes', border: OutlineInputBorder()), maxLines: 3),
+              TextField(controller: bodyCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).notesLabel, border: const OutlineInputBorder()), maxLines: 3),
               const SizedBox(height: 12),
               SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'outbound', label: Text('Outbound')),
-                  ButtonSegment(value: 'inbound', label: Text('Inbound')),
+                segments: [
+                  ButtonSegment(value: 'outbound', label: Text(AppLocalizations.of(context).outboundLabel)),
+                  ButtonSegment(value: 'inbound', label: Text(AppLocalizations.of(context).inboundLabel)),
                 ],
                 selected: {direction},
                 onSelectionChanged: (v) => setState(() => direction = v.first),
@@ -1772,12 +1773,12 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
                     _loadInteractions();
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Interaction added'), backgroundColor: Colors.green),
+                        SnackBar(content: Text(AppLocalizations.of(context).interactionAdded), backgroundColor: Colors.green),
                       );
                     }
                   },
                   style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryColor),
-                  child: const Text('Save'),
+                  child: Text(AppLocalizations.of(context).saveLabel),
                 ),
               ),
             ],
@@ -1846,41 +1847,41 @@ class _NewLeadSheetState extends State<_NewLeadSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('New Lead',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(AppLocalizations.of(context).newLead,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             TextField(
               controller: _name,
-              decoration: const InputDecoration(
-                  labelText: 'Name *', isDense: true, border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).nameRequiredLabel, isDense: true, border: const OutlineInputBorder()),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _phone,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                  labelText: 'Phone', isDense: true, border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).phoneLabel, isDense: true, border: const OutlineInputBorder()),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                  labelText: 'Email', isDense: true, border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).emailLabel, isDense: true, border: const OutlineInputBorder()),
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               initialValue: _source,
               isExpanded: true,
-              decoration: const InputDecoration(
-                  labelText: 'Source', isDense: true, border: OutlineInputBorder()),
-              items: const [
-                DropdownMenuItem(value: 'mobile_app', child: Text('Mobile app')),
-                DropdownMenuItem(value: 'website', child: Text('Website')),
-                DropdownMenuItem(value: 'whatsapp', child: Text('WhatsApp')),
-                DropdownMenuItem(value: 'call', child: Text('Call')),
-                DropdownMenuItem(value: 'walk_in', child: Text('Walk-in')),
-                DropdownMenuItem(value: 'reference', child: Text('Reference')),
+              decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).sourceLabel, isDense: true, border: const OutlineInputBorder()),
+              items: [
+                DropdownMenuItem(value: 'mobile_app', child: Text(AppLocalizations.of(context).mobileAppLabel)),
+                DropdownMenuItem(value: 'website', child: Text(AppLocalizations.of(context).websiteLabel)),
+                const DropdownMenuItem(value: 'whatsapp', child: Text('WhatsApp')),
+                DropdownMenuItem(value: 'call', child: Text(AppLocalizations.of(context).callLabel)),
+                DropdownMenuItem(value: 'walk_in', child: Text(AppLocalizations.of(context).walkInLabel)),
+                DropdownMenuItem(value: 'reference', child: Text(AppLocalizations.of(context).referenceLabel)),
               ],
               onChanged: (v) => setState(() => _source = v ?? 'mobile_app'),
             ),
@@ -1888,8 +1889,8 @@ class _NewLeadSheetState extends State<_NewLeadSheet> {
             TextField(
               controller: _notes,
               maxLines: 2,
-              decoration: const InputDecoration(
-                  labelText: 'Notes', isDense: true, border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).notesLabel, isDense: true, border: const OutlineInputBorder()),
             ),
             const SizedBox(height: 14),
             SizedBox(
@@ -1898,8 +1899,8 @@ class _NewLeadSheetState extends State<_NewLeadSheet> {
                 onPressed: () {
                   if (_name.text.trim().isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Name zaroori hai'),
+                      SnackBar(
+                          content: Text(AppLocalizations.of(context).nameRequiredShort),
                           backgroundColor: Colors.red),
                     );
                     return;
@@ -1912,7 +1913,7 @@ class _NewLeadSheetState extends State<_NewLeadSheet> {
                     if (_notes.text.trim().isNotEmpty) 'notes': _notes.text.trim(),
                   });
                 },
-                child: const Text('Create lead'),
+                child: Text(AppLocalizations.of(context).createLead),
               ),
             ),
           ],

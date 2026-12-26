@@ -274,6 +274,56 @@ class AppLocalizations {
   String get pleaseEnterValidBudgetAmount => _t('pleaseEnterValidBudgetAmount');
   String get timelineLabel => _t('timelineLabel');
   String get lastUpdatedLabel => _t('lastUpdatedLabel');
+  String get crmPipeline => _t('crmPipeline');
+  String get leadManagementFollowUps => _t('leadManagementFollowUps');
+  String get newLead => _t('newLead');
+  String get noPipelineStagesConfigured => _t('noPipelineStagesConfigured');
+  String noLeadsInStage(String stage) => _t('noLeadsInStage').replaceFirst('{stage}', stage);
+  String get searchLeads => _t('searchLeads');
+  String get clearAll => _t('clearAll');
+  String get sourceWebsite => _t('sourceWebsite');
+  String get sourceWhatsApp => _t('sourceWhatsApp');
+  String get sourceWalkIn => _t('sourceWalkIn');
+  String get priorityHigh => _t('priorityHigh');
+  String get priorityMedium => _t('priorityMedium');
+  String get hotLeads => _t('hotLeads');
+  String get warmLeads => _t('warmLeads');
+  String get coldLeads => _t('coldLeads');
+  String get noPendingTasks => _t('noPendingTasks');
+  String get createFollowUpsFromLeadDetail => _t('createFollowUpsFromLeadDetail');
+  String get taskCompleted => _t('taskCompleted');
+  String get bySource => _t('bySource');
+  String get byPriority => _t('byPriority');
+  String get pipelineOverview => _t('pipelineOverview');
+  String get leadUpdated => _t('leadUpdated');
+  String get failedToUpdateLeadTryAgain => _t('failedToUpdateLeadTryAgain');
+  String get sourceLabel => _t('sourceLabel');
+  String get budgetRangeExample => _t('budgetRangeExample');
+  String get locationPreferenceLabel => _t('locationPreferenceLabel');
+  String leadCreatedMessage(String name) => _t('leadCreatedMessage').replaceFirst('{name}', name);
+  String get createLead => _t('createLead');
+  String get leadAssignTitle => _t('leadAssignTitle');
+  String get noEmployeeFound => _t('noEmployeeFound');
+  String get noInteractionsYet => _t('noInteractionsYet');
+  String addInteractionType(String type) => _t('addInteractionType').replaceFirst('{type}', type);
+  String get outboundLabel => _t('outboundLabel');
+  String get inboundLabel => _t('inboundLabel');
+  String get interactionAdded => _t('interactionAdded');
+  String get saveLabel => _t('saveLabel');
+  String get markLeadAsLostTitle => _t('markLeadAsLostTitle');
+  String markLeadAsLostBody(String name) => _t('markLeadAsLostBody').replaceFirst('{name}', name);
+  String get markLostAction => _t('markLostAction');
+  String get couldNotMoveLeadRetry => _t('couldNotMoveLeadRetry');
+  String leadMovedToStage(String stage) => _t('leadMovedToStage').replaceFirst('{stage}', stage);
+  String get cancelLabel => _t('cancelLabel');
+  String get retryLabel => _t('retryLabel');
+  String get budgetRangeLabel => _t('budgetRangeLabel');
+  String get selectStage => _t('selectStage');
+  String get mobileAppLabel => _t('mobileAppLabel');
+  String get websiteLabel => _t('websiteLabel');
+  String get walkInLabel => _t('walkInLabel');
+  String get referenceLabel => _t('referenceLabel');
+  String get nameRequiredShort => _t('nameRequiredShort');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6390,6 +6440,56 @@ class AppLocalizations {
       'pleaseEnterValidBudgetAmount': 'Please enter a valid budget amount',
       'timelineLabel': 'Timeline',
       'lastUpdatedLabel': 'Last Updated',
+      'crmPipeline': 'CRM Pipeline',
+      'leadManagementFollowUps': 'Lead management & follow-ups',
+      'newLead': 'New Lead',
+      'noPipelineStagesConfigured': 'No pipeline stages configured',
+      'noLeadsInStage': 'No leads in {stage}',
+      'searchLeads': 'Search leads...',
+      'clearAll': 'Clear all',
+      'sourceWebsite': 'Source: Website',
+      'sourceWhatsApp': 'Source: WhatsApp',
+      'sourceWalkIn': 'Source: Walk-in',
+      'priorityHigh': 'Priority: High',
+      'priorityMedium': 'Priority: Medium',
+      'hotLeads': 'Hot Leads',
+      'warmLeads': 'Warm Leads',
+      'coldLeads': 'Cold Leads',
+      'noPendingTasks': 'No pending tasks',
+      'createFollowUpsFromLeadDetail': 'Create follow-ups from lead detail',
+      'taskCompleted': 'Task completed',
+      'bySource': 'By Source',
+      'byPriority': 'By Priority',
+      'pipelineOverview': 'Pipeline Overview',
+      'leadUpdated': 'Lead updated',
+      'failedToUpdateLeadTryAgain': 'Failed to update lead. Please try again.',
+      'sourceLabel': 'Source',
+      'budgetRangeExample': 'Budget Range (e.g. 10-25L)',
+      'locationPreferenceLabel': 'Location Preference',
+      'leadCreatedMessage': 'Lead created: {name}',
+      'createLead': 'Create Lead',
+      'leadAssignTitle': 'Assign Lead',
+      'noEmployeeFound': 'No employee found',
+      'noInteractionsYet': 'No interactions yet',
+      'addInteractionType': 'Add {type}',
+      'outboundLabel': 'Outbound',
+      'inboundLabel': 'Inbound',
+      'interactionAdded': 'Interaction added',
+      'saveLabel': 'Save',
+      'markLeadAsLostTitle': 'Mark lead as lost?',
+      'markLeadAsLostBody': '{name} will move to the Lost stage. You can move it back any time with the stage swipe or edit form.',
+      'markLostAction': 'Mark Lost',
+      'couldNotMoveLeadRetry': 'Could not move this lead. Please retry.',
+      'leadMovedToStage': 'Lead moved to {stage}',
+      'cancelLabel': 'Cancel',
+      'retryLabel': 'Retry',
+      'budgetRangeLabel': 'Budget Range',
+      'selectStage': 'Select Stage',
+      'mobileAppLabel': 'Mobile app',
+      'websiteLabel': 'Website',
+      'walkInLabel': 'Walk-in',
+      'referenceLabel': 'Reference',
+      'nameRequiredShort': 'Name is required',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -11730,6 +11830,56 @@ class AppLocalizations {
       'pleaseEnterValidBudgetAmount': 'कृपया मान्य बजट राशि दर्ज करें',
       'timelineLabel': 'टाइमलाइन',
       'lastUpdatedLabel': 'अंतिम अपडेट',
+      'crmPipeline': 'CRM पाइपलाइन',
+      'leadManagementFollowUps': 'लीड प्रबंधन और फॉलो-अप',
+      'newLead': 'नई लीड',
+      'noPipelineStagesConfigured': 'कोई पाइपलाइन स्टेज कॉन्फ़िगर नहीं है',
+      'noLeadsInStage': '{stage} में कोई लीड नहीं',
+      'searchLeads': 'लीड खोजें...',
+      'clearAll': 'सब साफ़ करें',
+      'sourceWebsite': 'स्रोत: वेबसाइट',
+      'sourceWhatsApp': 'स्रोत: WhatsApp',
+      'sourceWalkIn': 'स्रोत: वॉक-इन',
+      'priorityHigh': 'प्राथमिकता: उच्च',
+      'priorityMedium': 'प्राथमिकता: मध्यम',
+      'hotLeads': 'हॉट लीड्स',
+      'warmLeads': 'वॉर्म लीड्स',
+      'coldLeads': 'कोल्ड लीड्स',
+      'noPendingTasks': 'कोई लंबित कार्य नहीं',
+      'createFollowUpsFromLeadDetail': 'लीड विवरण से फॉलो-अप बनाएं',
+      'taskCompleted': 'कार्य पूरा हुआ',
+      'bySource': 'स्रोत के अनुसार',
+      'byPriority': 'प्राथमिकता के अनुसार',
+      'pipelineOverview': 'पाइपलाइन अवलोकन',
+      'leadUpdated': 'लीड अपडेट हो गई',
+      'failedToUpdateLeadTryAgain': 'लीड अपडेट नहीं हो सकी। कृपया फिर से कोशिश करें।',
+      'sourceLabel': 'स्रोत',
+      'budgetRangeExample': 'बजट रेंज (जैसे 10-25L)',
+      'locationPreferenceLabel': 'स्थान प्राथमिकता',
+      'leadCreatedMessage': 'लीड बनाई गई: {name}',
+      'createLead': 'लीड बनाएं',
+      'leadAssignTitle': 'लीड असाइन करें',
+      'noEmployeeFound': 'कोई कर्मचारी नहीं मिला',
+      'noInteractionsYet': 'अभी तक कोई इंटरैक्शन नहीं',
+      'addInteractionType': '{type} जोड़ें',
+      'outboundLabel': 'आउटबाउंड',
+      'inboundLabel': 'इनबाउंड',
+      'interactionAdded': 'इंटरैक्शन जोड़ा गया',
+      'saveLabel': 'सेव करें',
+      'markLeadAsLostTitle': 'लीड को खोया हुआ मार्क करें?',
+      'markLeadAsLostBody': '{name} Lost स्टेज में चली जाएगी। आप इसे कभी भी स्टेज स्वाइप या एडिट फॉर्म से वापस ले जा सकते हैं।',
+      'markLostAction': 'Lost मार्क करें',
+      'couldNotMoveLeadRetry': 'इस लीड को मूव नहीं किया जा सका। कृपया फिर से कोशिश करें।',
+      'leadMovedToStage': 'लीड को {stage} में मूव किया गया',
+      'cancelLabel': 'रद्द करें',
+      'retryLabel': 'फिर से कोशिश करें',
+      'budgetRangeLabel': 'बजट रेंज',
+      'selectStage': 'स्टेज चुनें',
+      'mobileAppLabel': 'मोबाइल ऐप',
+      'websiteLabel': 'वेबसाइट',
+      'walkInLabel': 'वॉक-इन',
+      'referenceLabel': 'रेफरेंस',
+      'nameRequiredShort': 'नाम आवश्यक है',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
