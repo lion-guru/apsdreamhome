@@ -185,6 +185,10 @@ class AppLocalizations {
   String failedToCreateTicket(String err) => _t('failedToCreateTicket').replaceFirst('{error}', err);
   String get offlineReplySavedWillSend => _t('offlineReplySavedWillSend');
   String couldNotSendReplyWithError(String err) => _t('couldNotSendReplyWithError').replaceFirst('{error}', err);
+  String get smartLeadRouting => _t('smartLeadRouting');
+  String get noAssociatesAvailable => _t('noAssociatesAvailable');
+  String get routeLead => _t('routeLead');
+  String get leadRoutedSuccessfully => _t('leadRoutedSuccessfully');
   String get messageTemplates => _t('messageTemplates');
   String get performanceRewards => _t('performanceRewards');
   String targetValue(String v) => _t('targetValue').replaceFirst('{value}', v);
@@ -6000,6 +6004,10 @@ class AppLocalizations {
       'failedToCreateTicket': 'Failed to create ticket: {error}',
       'offlineReplySavedWillSend': 'Offline - reply saved and will be sent automatically.',
       'couldNotSendReplyWithError': 'Could not send reply: {error}',
+      'smartLeadRouting': 'Smart Lead Routing',
+      'noAssociatesAvailable': 'No associates available',
+      'routeLead': 'Route Lead',
+      'leadRoutedSuccessfully': 'Lead routed successfully',
       'messageTemplates': 'Message Templates',
       'performanceRewards': 'Performance Rewards',
       'targetValue': 'Target: {value}',
@@ -11047,6 +11055,10 @@ class AppLocalizations {
       'failedToCreateTicket': 'टिकट बनाने में विफल: {error}',
       'offlineReplySavedWillSend': 'ऑफ़लाइन - जवाब सहेज लिया गया है और अपने आप भेजा जाएगा।',
       'couldNotSendReplyWithError': 'जवाब नहीं भेज सके: {error}',
+      'smartLeadRouting': 'स्मार्ट लीड रूटिंग',
+      'noAssociatesAvailable': 'कोई एसोसिएट उपलब्ध नहीं है',
+      'routeLead': 'लीड रूट करें',
+      'leadRoutedSuccessfully': 'लीड सफलतापूर्वक रूट हो गई',
       'messageTemplates': 'संदेश टेम्पलेट',
       'performanceRewards': 'परफॉर्मेंस रिवॉर्ड्स',
       'targetValue': 'लक्ष्य: {value}',

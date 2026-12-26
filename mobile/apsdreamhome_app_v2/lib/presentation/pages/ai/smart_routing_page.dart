@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/logger.dart';
 
 class SmartRoutingPage extends ConsumerStatefulWidget {
@@ -37,7 +38,7 @@ class _SmartRoutingPageState extends ConsumerState<SmartRoutingPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Smart Lead Routing'),
+        title: Text(AppLocalizations.of(context).smartLeadRouting),
         foregroundColor: const Color(0xFF0B194C),
         elevation: 0,
         leading: IconButton(
@@ -88,8 +89,8 @@ class _SmartRoutingPageState extends ConsumerState<SmartRoutingPage> {
             _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _associates.isEmpty
-                    ? const Text('No associates available',
-                        style: TextStyle(color: Colors.grey))
+                    ? Text(AppLocalizations.of(context).noAssociatesAvailable,
+                        style: const TextStyle(color: Colors.grey))
                     : ListView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -360,8 +361,8 @@ class _SmartRoutingPageState extends ConsumerState<SmartRoutingPage> {
             }
           });
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-                content: Text('Lead routed successfully'),
+            SnackBar(
+                content: Text(AppLocalizations.of(context).leadRoutedSuccessfully),
                 backgroundColor: Colors.green),
           );
         } else {
@@ -376,7 +377,7 @@ class _SmartRoutingPageState extends ConsumerState<SmartRoutingPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).genericErrorWithDetails('$e')), backgroundColor: Colors.red),
         );
       }
     } finally {
