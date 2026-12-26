@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/services/comparison_service.dart';
@@ -37,7 +38,7 @@ class _ComparisonPageState extends State<ComparisonPage> {
     return Scaffold(
       backgroundColor: const Color(0xFF0f172a),
       appBar: AppBar(
-        title: const Text('Compare Properties'),
+        title: Text(AppLocalizations.current.compareProperties),
         backgroundColor: const Color(0xFF0f172a),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -120,7 +121,7 @@ class _ComparisonPageState extends State<ComparisonPage> {
             ElevatedButton.icon(
               onPressed: () => context.push('/properties'),
               icon: const Icon(Icons.search, size: 18),
-              label: const Text('Browse Properties'),
+              label: Text(AppLocalizations.current.browseProperties),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFf59e0b),
                 foregroundColor: const Color(0xFF0f172a),
@@ -186,7 +187,7 @@ class _ComparisonPageState extends State<ComparisonPage> {
             ElevatedButton.icon(
               onPressed: () => context.push('/properties'),
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add Property'),
+              label: Text(AppLocalizations.current.addProperty),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFf59e0b),
                 foregroundColor: const Color(0xFF0f172a),

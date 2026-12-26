@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../data/models/property_model.dart';
 
 class PropertyDetailsSheet extends StatelessWidget {
@@ -29,11 +30,11 @@ class PropertyDetailsSheet extends StatelessWidget {
               Text(property.location,
                   style: TextStyle(color: Colors.grey.shade600)),
               const SizedBox(height: 16),
-              Text('Price: ${property.formattedPrice}',
+              Text(AppLocalizations.current.priceWithValue(property.formattedPrice),
                   style: const TextStyle(
                       fontSize: 18, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
-              Text('Status: ${property.status}'),
+              Text(AppLocalizations.current.statusWithValue(property.status)),
               const SizedBox(height: 16),
               Text(property.description),
             ],

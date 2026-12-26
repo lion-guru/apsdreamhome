@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/services/property_listing_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 
 class PropertyGalleryPage extends ConsumerStatefulWidget {
   const PropertyGalleryPage({
@@ -525,8 +526,8 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
                   : null,
               icon: const Icon(Icons.chevron_left_rounded,
                   color: Colors.white70),
-              label: const Text('Previous',
-                  style: TextStyle(color: Colors.white70)),
+              label: Text(AppLocalizations.current.previousLabel,
+                  style: const TextStyle(color: Colors.white70)),
             ),
             TextButton.icon(
               onPressed: _currentIndex < widget.images.length - 1
@@ -535,8 +536,8 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
                         curve: Curves.easeOut,
                       )
                   : null,
-              icon: const Text('Next',
-                  style: TextStyle(color: Colors.white70)),
+              icon: Text(AppLocalizations.current.next,
+                  style: const TextStyle(color: Colors.white70)),
               label: const Icon(Icons.chevron_right_rounded,
                   color: Colors.white70),
             ),

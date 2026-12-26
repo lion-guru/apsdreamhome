@@ -85,6 +85,15 @@ class AppLocalizations {
   String get markAsRead => _t('markAsRead');
   String get holidayCalendar => _t('holidayCalendar');
   String get halfDay => _t('halfDay');
+
+  // Property pages
+  String get previousLabel => _t('previousLabel');
+  String get compareProperties => _t('compareProperties');
+  String get addProperty => _t('addProperty');
+  String get postProperty => _t('postProperty');
+  String get earnMoreByPostingProperties => _t('earnMoreByPostingProperties');
+  String priceWithValue(String v) => _t('priceWithValue').replaceFirst('{value}', v);
+  String statusWithValue(String v) => _t('statusWithValue').replaceFirst('{value}', v);
   String get noUnreadNotifications => _t('noUnreadNotifications');
   String get noReadNotifications => _t('noReadNotifications');
   String get readWillAppearHere => _t('readWillAppearHere');
@@ -5793,6 +5802,13 @@ class AppLocalizations {
       'markAsRead': 'Mark as read',
       'holidayCalendar': 'Holiday Calendar',
       'halfDay': 'HALF DAY',
+      'previousLabel': 'Previous',
+      'compareProperties': 'Compare Properties',
+      'addProperty': 'Add Property',
+      'postProperty': 'Post Property',
+      'earnMoreByPostingProperties': 'Earn more by posting properties!',
+      'priceWithValue': 'Price: {value}',
+      'statusWithValue': 'Status: {value}',
       'noUnreadNotifications': 'No unread notifications',
       'noReadNotifications': 'No read notifications',
       'readWillAppearHere': 'Notifications you have read will appear here',
@@ -10733,6 +10749,13 @@ class AppLocalizations {
       'markAsRead': 'पढ़ा हुआ मार्क करें',
       'holidayCalendar': 'छुट्टी कैलेंडर',
       'halfDay': 'आधा दिन',
+      'previousLabel': 'पिछला',
+      'compareProperties': 'प्रॉपर्टी तुलना',
+      'addProperty': 'प्रॉपर्टी जोड़ें',
+      'postProperty': 'प्रॉपर्टी पोस्ट करें',
+      'earnMoreByPostingProperties': 'प्रॉपर्टी पोस्ट करके अधिक कमाएँ!',
+      'priceWithValue': 'कीमत: {value}',
+      'statusWithValue': 'स्थिति: {value}',
       'noUnreadNotifications': 'कोई अनपढ़ी सूचना नहीं',
       'noReadNotifications': 'कोई पढ़ी हुई सूचना नहीं',
       'readWillAppearHere': 'पढ़ी हुई सूचनाएँ यहाँ दिखेंगी',

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 
 class SellPropertyPage extends ConsumerStatefulWidget {
   const SellPropertyPage({super.key});
@@ -24,7 +25,7 @@ class _SellPropertyPageState extends ConsumerState<SellPropertyPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Post Property'),
+        title: Text(AppLocalizations.current.postProperty),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -35,9 +36,9 @@ class _SellPropertyPageState extends ConsumerState<SellPropertyPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Earn more by posting properties!',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              Text(
+                AppLocalizations.current.earnMoreByPostingProperties,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               const Text(
@@ -151,7 +152,7 @@ class _SellPropertyPageState extends ConsumerState<SellPropertyPage> {
       if (mounted) {
         setState(() => _isSubmitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.current.genericErrorWithDetails('$e')), backgroundColor: Colors.red),
         );
       }
     }
