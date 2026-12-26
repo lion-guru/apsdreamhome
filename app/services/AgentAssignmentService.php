@@ -158,7 +158,6 @@ class AgentAssignmentService
                                    WHERE customer_id = :customer_id AND assignment_type = 'agent' 
                                    AND status = 'active'" . $this->tenantSql() . " LIMIT 1");
         $params = ['customer_id' => $customerId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         return (bool)$stmt->fetch();
     }
@@ -172,7 +171,6 @@ class AgentAssignmentService
                                    WHERE customer_id = :customer_id AND assignment_type = 'office' 
                                    AND status = 'active'" . $this->tenantSql() . " LIMIT 1");
         $params = ['customer_id' => $customerId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         return (bool)$stmt->fetch();
     }
@@ -321,7 +319,6 @@ class AgentAssignmentService
             // Get customer details
             $customerStmt = $this->db->prepare("SELECT name, email FROM users WHERE id = :customer_id" . $this->tenantSql() . " LIMIT 1");
             $cparams = ['customer_id' => $customerId];
-            if ($this->tenantId() > 1) $cparams[] = $this->tenantId();
             $customerStmt->execute($cparams);
             $customer = $customerStmt->fetch();
 
@@ -330,12 +327,10 @@ if ($assignmentType === 'agent') {
                 $assigneeStmt = $this->db->prepare("SELECT u.name, u.email, u.phone FROM users u 
                                                     WHERE u.id = :assignee_id" . $this->tenantSqlForAlias('u') . " LIMIT 1");
                 $aparams = ['assignee_id' => $assigneeId];
-                if ($this->tenantId() > 1) $aparams[] = $this->tenantId();
             } else {
                 $assigneeStmt = $this->db->prepare("SELECT o.name, o.email, o.phone FROM offices o 
                                                     WHERE o.id = :assignee_id" . $this->tenantSqlForAlias('o') . " LIMIT 1");
                 $aparams = ['assignee_id' => $assigneeId];
-                if ($this->tenantId() > 1) $aparams[] = $this->tenantId();
             }
             
             $assigneeStmt->execute($aparams);
@@ -388,7 +383,6 @@ if ($assignmentType === 'agent') {
         $sql = "UPDATE customer_assignments SET updated_at = NOW() WHERE agent_id = :agent_id AND status = 'active'" . $this->tenantSql();
         $stmt = $this->db->prepare($sql);
         $params = [':agent_id' => $agentId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
     }
 
@@ -400,7 +394,6 @@ if ($assignmentType === 'agent') {
         $sql = "UPDATE offices SET current_customers = current_customers + 1 WHERE id = :office_id" . $this->tenantSql();
         $stmt = $this->db->prepare($sql);
         $params = [':office_id' => $officeId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
     }
 
@@ -423,14 +416,12 @@ if ($assignmentType === 'agent') {
 
             // Deactivate current assignment
 $updParams = ['reason' => $reason ?: 'Reassigned', 'assignment_id' => $currentAssignment['id']];
-            if ($this->tenantId() > 1) $updParams[] = $this->tenantId();
             $this->db->prepare("UPDATE customer_assignments SET status = 'inactive', 
                                unassigned_at = NOW(), reason = :reason 
                                WHERE id = :assignment_id" . $this->tenantSql())->execute($updParams);
 
 // Update old agent workload
             $wparams = ['agent_id' => $currentAssignment['agent_id']];
-            if ($this->tenantId() > 1) $wparams[] = $this->tenantId();
             $this->db->prepare("UPDATE customer_assignments SET updated_at = NOW() WHERE agent_id = :agent_id AND status = 'active'" . $this->tenantSql())->execute($wparams);
 
             // Create new assignment
@@ -461,19 +452,16 @@ $updParams = ['reason' => $reason ?: 'Reassigned', 'assignment_id' => $currentAs
             // Get details
             $customerStmt = $this->db->prepare("SELECT name FROM users WHERE id = :customer_id" . $this->tenantSql() . " LIMIT 1");
             $cparams = ['customer_id' => $customerId];
-            if ($this->tenantId() > 1) $cparams[] = $this->tenantId();
             $customerStmt->execute($cparams);
             $customer = $customerStmt->fetch();
 
             $oldAgentStmt = $this->db->prepare("SELECT name FROM users WHERE id = :agent_id" . $this->tenantSql() . " LIMIT 1");
             $oparams = ['agent_id' => $oldAgentId];
-            if ($this->tenantId() > 1) $oparams[] = $this->tenantId();
             $oldAgentStmt->execute($oparams);
             $oldAgent = $oldAgentStmt->fetch();
 
             $newAgentStmt = $this->db->prepare("SELECT name FROM users WHERE id = :agent_id" . $this->tenantSql() . " LIMIT 1");
             $nparams = ['agent_id' => $newAgentId];
-            if ($this->tenantId() > 1) $nparams[] = $this->tenantId();
             $newAgentStmt->execute($nparams);
             $newAgent = $newAgentStmt->fetch();
 
@@ -518,7 +506,6 @@ $updParams = ['reason' => $reason ?: 'Reassigned', 'assignment_id' => $currentAs
 
         $stmt = $this->db->prepare($sql);
         $params = ['customer_id' => $customerId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         return $stmt->fetchAll();
     }
@@ -536,7 +523,6 @@ $updParams = ['reason' => $reason ?: 'Reassigned', 'assignment_id' => $currentAs
 
         $stmt = $this->db->prepare($sql);
         $params = [':agent_id' => $agentId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         return $stmt->fetchAll();
     }
@@ -554,7 +540,6 @@ $updParams = ['reason' => $reason ?: 'Reassigned', 'assignment_id' => $currentAs
 
         $stmt = $this->db->prepare($sql);
         $params = [':office_id' => $officeId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         return $stmt->fetchAll();
     }

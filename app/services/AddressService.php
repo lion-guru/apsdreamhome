@@ -23,7 +23,6 @@ class AddressService
     {
         $sql = "SELECT * FROM user_addresses WHERE user_id = ?" . $this->tenantSql() . " ORDER BY is_primary DESC, id DESC";
         $params = [$userId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -33,7 +32,6 @@ class AddressService
     {
         $sql = "SELECT * FROM user_addresses WHERE id = ? AND user_id = ?" . $this->tenantSql() . " LIMIT 1";
         $params = [$id, $userId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -54,7 +52,6 @@ class AddressService
         if ($isPrimary) {
             $sql = "UPDATE user_addresses SET is_primary = 0 WHERE user_id = ?" . $this->tenantSql();
             $params = [$userId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $this->pdo->prepare($sql)->execute($params);
         }
 
@@ -91,7 +88,6 @@ class AddressService
         if (!empty($data['is_primary'])) {
             $sql = "UPDATE user_addresses SET is_primary = 0 WHERE user_id = ?" . $this->tenantSql();
             $params = [$userId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $this->pdo->prepare($sql)->execute($params);
         }
 
@@ -110,7 +106,6 @@ class AddressService
             $id,
             $userId,
         ];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return ['success' => true];
@@ -120,7 +115,6 @@ class AddressService
     {
         $sql = "DELETE FROM user_addresses WHERE id = ? AND user_id = ?" . $this->tenantSql();
         $params = [$id, $userId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return ['success' => $stmt->rowCount() > 0];
@@ -130,11 +124,9 @@ class AddressService
     {
         $sql = "UPDATE user_addresses SET is_primary = 0 WHERE user_id = ?" . $this->tenantSql();
         $params = [$userId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $this->pdo->prepare($sql)->execute($params);
         $sql = "UPDATE user_addresses SET is_primary = 1 WHERE id = ? AND user_id = ?" . $this->tenantSql();
         $params = [$id, $userId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return ['success' => $stmt->rowCount() > 0];

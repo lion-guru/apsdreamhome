@@ -31,7 +31,6 @@ class CompanyCredentialsService
         try {
             $stmt = $this->db->prepare("SELECT * FROM company_credentials" . $this->tenantSql() . " ORDER BY credential_type, is_primary DESC");
             $params = [];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) {
@@ -46,7 +45,6 @@ class CompanyCredentialsService
         try {
             $stmt = $this->db->prepare("SELECT * FROM company_credentials WHERE id = ?" . $this->tenantSql());
             $params = [$id];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return $row ?: null;
@@ -62,7 +60,6 @@ class CompanyCredentialsService
         try {
             $stmt = $this->db->prepare("SELECT * FROM company_credentials WHERE credential_type = ?" . $this->tenantSql() . " ORDER BY is_primary DESC");
             $params = [$type];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) {
@@ -77,7 +74,6 @@ class CompanyCredentialsService
         try {
             $stmt = $this->db->prepare("SELECT * FROM company_credentials WHERE status = 'active'" . $this->tenantSql() . " ORDER BY credential_type");
             $params = [];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) {
@@ -92,7 +88,6 @@ class CompanyCredentialsService
         try {
             $stmt = $this->db->prepare("SELECT credential_value FROM company_credentials WHERE credential_type = 'gst' AND is_primary = 1 AND status = 'active'" . $this->tenantSql() . " LIMIT 1");
             $params = [];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return $row ? $row['credential_value'] : null;
@@ -108,7 +103,6 @@ class CompanyCredentialsService
         try {
             $stmt = $this->db->prepare("SELECT credential_value FROM company_credentials WHERE credential_type = 'pan' AND is_primary = 1 AND status = 'active'" . $this->tenantSql() . " LIMIT 1");
             $params = [];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return $row ? $row['credential_value'] : null;
@@ -124,7 +118,6 @@ class CompanyCredentialsService
         try {
             $stmt = $this->db->prepare("SELECT credential_value FROM company_credentials WHERE credential_type = 'rera' AND is_primary = 1 AND status = 'active'" . $this->tenantSql() . " LIMIT 1");
             $params = [];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return $row ? $row['credential_value'] : null;
@@ -194,7 +187,6 @@ class CompanyCredentialsService
                 $data['notes'] ?? null,
                 $id,
             ];
-            if ($this->tenantId() > 1) $updParams[] = $this->tenantId();
             $stmt->execute($updParams);
             return $stmt->rowCount() > 0;
         } catch (\Throwable $e) {
@@ -209,7 +201,6 @@ class CompanyCredentialsService
         try {
             $stmt = $this->db->prepare("DELETE FROM company_credentials WHERE id = ?" . $this->tenantSql());
             $dparams = [$id];
-            if ($this->tenantId() > 1) $dparams[] = $this->tenantId();
             $stmt->execute($dparams);
             return $stmt->rowCount() > 0;
         } catch (\Throwable $e) {
@@ -230,7 +221,6 @@ class CompanyCredentialsService
                 ORDER BY expiry_date ASC
             ");
             $params = [$days];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) {

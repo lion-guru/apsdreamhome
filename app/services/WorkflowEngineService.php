@@ -429,7 +429,6 @@ class WorkflowEngineService
         try {
             $sql = "SELECT * FROM workflow_definitions WHERE workflow_code = ?" . $this->tenantSql();
             $params = [$code];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt = $this->database->prepare($sql);
             $stmt->execute($params);
 

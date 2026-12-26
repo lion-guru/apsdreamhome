@@ -275,7 +275,6 @@ class AuditTrailService
 
         $stmt = $this->database->prepare($sql);
         $params = [$entityType, $entityId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         $records = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
@@ -308,7 +307,6 @@ class AuditTrailService
 
         $stmt = $this->database->prepare($sql);
         $params = [$userId, $userType, $days];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
@@ -329,35 +327,21 @@ class AuditTrailService
 
         // Total actions
         $sql1 = "SELECT COUNT(*) FROM audit_logs WHERE {$dateFilter}" . $this->tenantSql();
-        $params1 = [];
-        if ($this->tenantId() > 1) $params1[] = $this->tenantId();
-        $stats['total_actions'] = (int)$this->database->prepare($sql1)->fetchColumn($params1 === [] ? null : $params1);
+        $stats['total_actions'] = (int)$this->database->fetchColumn($sql1);
 
         // By action type
         $sql2 = "SELECT action, COUNT(*) as count FROM audit_logs
                   WHERE {$dateFilter}" . $this->tenantSql() . " GROUP BY action ORDER BY count DESC LIMIT 10";
-        $stmt2 = $this->database->prepare($sql2);
-        $params2 = [];
-        if ($this->tenantId() > 1) $params2[] = $this->tenantId();
-        $stmt2->execute($params2);
-        $stats['top_actions'] = $stmt2->fetchAll(\PDO::FETCH_ASSOC);
+        $stats['top_actions'] = $this->database->fetchAll($sql2);
 
         // By user type
         $sql3 = "SELECT user_role AS user_type, COUNT(*) as count FROM audit_logs
                   WHERE {$dateFilter}" . $this->tenantSql() . " GROUP BY user_role";
-        $stmt3 = $this->database->prepare($sql3);
-        $params3 = [];
-        if ($this->tenantId() > 1) $params3[] = $this->tenantId();
-        $stmt3->execute($params3);
-        $stats['by_user_type'] = $stmt3->fetchAll(\PDO::FETCH_ASSOC);
+        $stats['by_user_type'] = $this->database->fetchAll($sql3);
 
         // Failed actions
         $sql4 = "SELECT COUNT(*) FROM audit_logs WHERE status = 'failed' AND {$dateFilter}" . $this->tenantSql();
-        $stmt4 = $this->database->prepare($sql4);
-        $params4 = [];
-        if ($this->tenantId() > 1) $params4[] = $this->tenantId();
-        $stmt4->execute($params4);
-        $stats['failed_actions'] = (int)$stmt4->fetchColumn($params4 === [] ? null : $params4);
+        $stats['failed_actions'] = (int)$this->database->fetchColumn($sql4);
 
         return $stats;
     }
@@ -373,7 +357,6 @@ class AuditTrailService
         try {
             $sql = "DELETE FROM audit_logs WHERE created_at < ?" . $this->tenantSql();
             $params = [$cutoff];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt = $this->database->prepare($sql);
             $stmt->execute($params);
 

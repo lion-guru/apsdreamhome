@@ -98,7 +98,6 @@ class EngagementService
     {
         $stmt = $this->conn->prepare('SELECT * FROM notifications WHERE user_id = ?' . $this->tenantSql() . ' ORDER BY created_at DESC LIMIT ? OFFSET ?');
         $params = [$userId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $params[] = $limit;
         $params[] = $offset;
         $stmt->execute($params);
@@ -110,7 +109,6 @@ class EngagementService
         if ($notificationId <= 0 || $userId <= 0) throw new InvalidArgumentException('Valid notification_id and user_id required');
         $stmt = $this->conn->prepare('UPDATE notifications SET read_at = NOW() WHERE id = ? AND user_id = ? AND read_at IS NULL' . $this->tenantSql());
         $params = [$notificationId, $userId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         return $stmt->rowCount() > 0;
     }
@@ -120,7 +118,6 @@ class EngagementService
         if ($userId <= 0) throw new InvalidArgumentException('Valid user_id required');
         $stmt = $this->conn->prepare('UPDATE notifications SET read_at = NOW() WHERE user_id = ? AND read_at IS NULL' . $this->tenantSql());
         $params = [$userId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         return $stmt->rowCount();
     }

@@ -72,7 +72,6 @@ class FarmerService
                     FROM farmer_profiles fp
                     LEFT JOIN users a ON fp.associate_id = a.id" . $this->tenantSql();
             $params = [];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $conditions = [];
 
             if (!empty($filters['status'])) {
@@ -110,7 +109,6 @@ class FarmerService
                 $countSql .= " WHERE " . implode(" AND ", $conditions);
             }
             $countParams = $params;
-            if ($this->tenantId() > 1) $countParams[] = $this->tenantId();
             $total = (int) $db->fetchColumn($countSql, $countParams);
 
             $page = max(1, (int) ($_GET['page'] ?? 1));

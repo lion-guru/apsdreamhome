@@ -317,7 +317,6 @@ $query = "SELECT p.*, u.name as user_name, u.phone as user_phone,
         try {
             $stmt = $this->db->prepare("SELECT * FROM search_history WHERE user_id = ?" . $this->tenantSql() . " ORDER BY created_at DESC LIMIT $limit");
             $params = [$userId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
             

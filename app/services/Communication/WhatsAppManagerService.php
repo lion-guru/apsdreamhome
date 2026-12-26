@@ -590,7 +590,6 @@ class WhatsAppManagerService
     {
         $sql = "SELECT * FROM leads WHERE id = ?" . $this->tenantSql();
         $params = [$leadId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         return $this->db->fetch($sql, $params);
     }
 

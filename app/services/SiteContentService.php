@@ -156,7 +156,6 @@ class SiteContentService
         try {
             $stmt = $this->getPdo()->prepare("UPDATE site_content SET content_value = ?, updated_at = NOW() WHERE section = ? AND content_key = ?" . $this->tenantSql());
             $params = [$value, $section, $key];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $ok = $stmt->execute($params);
             if ($ok) $this->clearCacheFor($section);
             return $ok;
@@ -177,7 +176,6 @@ class SiteContentService
             $stmt = $pdo->prepare("UPDATE site_content SET content_value = ?, updated_at = NOW() WHERE section = ? AND content_key = ?" . $this->tenantSql());
             foreach ($data as $key => $value) {
                 $params = [$value, $section, $key];
-                if ($this->tenantId() > 1) $params[] = $this->tenantId();
                 $stmt->execute($params);
             }
             $pdo->commit();
@@ -225,7 +223,6 @@ class SiteContentService
         try {
             $stmt = $this->getPdo()->prepare("DELETE FROM site_content WHERE section = ? AND content_key = ?" . $this->tenantSql());
             $params = [$section, $key];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $ok = $stmt->execute($params);
             if ($ok) $this->clearCacheFor($section);
             return $ok;

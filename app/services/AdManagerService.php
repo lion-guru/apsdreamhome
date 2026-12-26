@@ -90,7 +90,6 @@ class AdManagerService
             if (!empty($data['id'])) {
                 $sql = "UPDATE ad_placements SET slot_key=?, title=?, content=?, image_url=?, link_url=?, html_code=?, slot_type=?, status=?, sort_order=?" . $this->tenantSql() . " WHERE id=?";
                 $params = [$data['slot_key'], $data['title'], $data['content'] ?? '', $data['image_url'] ?? '', $data['link_url'] ?? '', $data['html_code'] ?? '', $data['slot_type'] ?? 'banner', $data['status'] ?? 'active', (int)($data['sort_order'] ?? 0)];
-                if ($this->tenantId() > 1) $params[] = $this->tenantId();
                 $params[] = $data['id'];
                 return $this->db->prepare($sql)->execute($params);
             } else {
@@ -115,7 +114,6 @@ class AdManagerService
         try {
             $sql = "DELETE FROM ad_placements WHERE id = ?" . $this->tenantSql();
             $params = [$id];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             return $this->db->prepare($sql)->execute($params);
         } catch (\Throwable $e) {
             return false;
@@ -127,7 +125,6 @@ class AdManagerService
         try {
             $sql = "UPDATE ad_placements SET views = views + 1 WHERE id = ?" . $this->tenantSql();
             $params = [$id];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $this->db->prepare($sql)->execute($params);
         } catch (\Throwable $e) { error_log('AdManagerService exception: ' . $e->getMessage()); }
     }
@@ -137,7 +134,6 @@ class AdManagerService
         try {
             $sql = "UPDATE ad_placements SET clicks = clicks + 1 WHERE id = ?" . $this->tenantSql();
             $params = [$id];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $this->db->prepare($sql)->execute($params);
         } catch (\Throwable $e) { error_log('AdManagerService exception: ' . $e->getMessage()); }
     }
