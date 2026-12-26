@@ -103,6 +103,13 @@ class AppLocalizations {
 
   // Self-service actions
   String couldNotReportIssue(String err) => _t('couldNotReportIssue').replaceFirst('{error}', err);
+  String couldNotOpenFilePicker(String err) => _t('couldNotOpenFilePicker').replaceFirst('{error}', err);
+  String errorWithValue(String err) => _t('errorWithValue').replaceFirst('{error}', err);
+  String get documentCannotBeOpenedYet => _t('documentCannotBeOpenedYet');
+  String get noAppAvailableToOpenFile => _t('noAppAvailableToOpenFile');
+  String couldNotDownloadDocument(String err) => _t('couldNotDownloadDocument').replaceFirst('{error}', err);
+  String get noFileAvailableForDocument => _t('noFileAvailableForDocument');
+  String get couldNotOpenDocument => _t('couldNotOpenDocument');
   String get reportIssue => _t('reportIssue');
   String get newExpenseClaim => _t('newExpenseClaim');
   String get addItem => _t('addItem');
@@ -5984,6 +5991,13 @@ class AppLocalizations {
       'couldNotLoadPassbookWithError': 'Could not load passbook.\n{error}',
       'noInstallmentsRecordedYet': 'No installments recorded yet',
       'couldNotReportIssue': 'Could not report issue. {error}',
+      'couldNotOpenFilePicker': 'Could not open the file picker: {error}',
+      'errorWithValue': 'Error: {error}',
+      'documentCannotBeOpenedYet': 'This document cannot be opened from the app yet',
+      'noAppAvailableToOpenFile': 'No app available to open this file',
+      'couldNotDownloadDocument': 'Could not download document: {error}',
+      'noFileAvailableForDocument': 'No file available for this document yet',
+      'couldNotOpenDocument': 'Could not open this document',
       'reportIssue': 'Report Issue',
       'newExpenseClaim': 'New Expense Claim',
       'addItem': 'Add item',
@@ -11089,6 +11103,13 @@ class AppLocalizations {
       'couldNotLoadPassbookWithError': 'पासबुक लोड नहीं हो सकी।\n{error}',
       'noInstallmentsRecordedYet': 'अभी तक कोई किस्त दर्ज नहीं है',
       'couldNotReportIssue': 'समस्या रिपोर्ट नहीं हो सकी। {error}',
+      'couldNotOpenFilePicker': 'फ़ाइल पिकर नहीं खुल सका: {error}',
+      'errorWithValue': 'त्रुटि: {error}',
+      'documentCannotBeOpenedYet': 'यह दस्तावेज़ अभी ऐप से नहीं खोला जा सकता',
+      'noAppAvailableToOpenFile': 'इस फ़ाइल को खोलने के लिए कोई ऐप उपलब्ध नहीं है',
+      'couldNotDownloadDocument': 'दस्तावेज़ डाउनलोड नहीं हो सका: {error}',
+      'noFileAvailableForDocument': 'इस दस्तावेज़ के लिए अभी कोई फ़ाइल उपलब्ध नहीं है',
+      'couldNotOpenDocument': 'यह दस्तावेज़ नहीं खुल सका',
       'reportIssue': 'समस्या रिपोर्ट करें',
       'newExpenseClaim': 'नया खर्च दावा',
       'addItem': 'आइटम जोड़ें',

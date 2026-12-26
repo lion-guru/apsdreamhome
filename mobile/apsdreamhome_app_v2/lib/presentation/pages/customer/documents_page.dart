@@ -153,7 +153,7 @@ Future<void> _pickFileAndUpload(BuildContext context, WidgetRef ref) async {
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not open the file picker: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).couldNotOpenFilePicker('$e'))),
       );
     }
     return;
@@ -271,7 +271,7 @@ class DocumentsPage extends ConsumerWidget {
             error: (err, _) => ListView(
               children: [
                 const SizedBox(height: 100),
-                Center(child: Text('Error: $err')),
+                Center(child: Text(AppLocalizations.of(context).errorWithValue('$err'))),
               ],
             ),
           ),
@@ -405,7 +405,7 @@ class DocumentsPage extends ConsumerWidget {
       final id = int.tryParse(doc.id);
       if (id == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('This document cannot be opened from the app yet')),
+          SnackBar(content: Text(AppLocalizations.of(context).documentCannotBeOpenedYet)),
         );
         return;
       }
@@ -426,13 +426,13 @@ class DocumentsPage extends ConsumerWidget {
         final launched = await launchUrl(Uri.file(file.path), mode: LaunchMode.externalApplication);
         if (!launched && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No app available to open this file')),
+            SnackBar(content: Text(AppLocalizations.of(context).noAppAvailableToOpenFile)),
           );
         }
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not download document: $e')),
+            SnackBar(content: Text(AppLocalizations.of(context).couldNotDownloadDocument('$e'))),
           );
         }
       }
@@ -442,7 +442,7 @@ class DocumentsPage extends ConsumerWidget {
     final url = (doc.url ?? '').trim();
     if (url.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No file available for this document yet')),
+        SnackBar(content: Text(AppLocalizations.of(context).noFileAvailableForDocument)),
       );
       return;
     }
@@ -451,7 +451,7 @@ class DocumentsPage extends ConsumerWidget {
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open this document')),
+        SnackBar(content: Text(AppLocalizations.of(context).couldNotOpenDocument)),
       );
     }
   }
