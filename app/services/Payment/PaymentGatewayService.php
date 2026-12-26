@@ -227,7 +227,6 @@ class PaymentGatewayService
             $sql = "SELECT * FROM payment_transactions WHERE transaction_id = ?" . $this->tenantSql();
             $stmt = $this->database->prepare($sql);
             $params = [$transactionId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             $transaction = $stmt->fetch(\PDO::FETCH_ASSOC);
             
@@ -257,7 +256,6 @@ class PaymentGatewayService
             
             $updateStmt = $this->database->prepare($updateSql);
             $updateParams = [$newStatus, $newRefundAmount, $reason, $transactionId];
-            if ($this->tenantId() > 1) $updateParams[] = $this->tenantId();
             $updateStmt->execute($updateParams);
             
             return [
@@ -331,7 +329,6 @@ class PaymentGatewayService
         
         $stmt = $this->database->prepare($sql);
         $params = [$dateFrom, $dateTo];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         
         return $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -349,7 +346,6 @@ class PaymentGatewayService
         
         $stmt = $this->database->prepare($sql);
         $params = [$userId, $userType, $limit];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);

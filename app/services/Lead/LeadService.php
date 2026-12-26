@@ -77,7 +77,6 @@ class LeadService
 
             $whereClause = !empty($where) ? 'WHERE ' . implode(' AND ', $where) : 'WHERE 1=1';
             $whereClause .= $this->tenantSql();
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
 
             $page = max(1, (int)($filters['page'] ?? 1));
             $perPage = min(100, max(1, (int)($filters['per_page'] ?? 25)));
@@ -100,7 +99,6 @@ class LeadService
         try {
             $sql = "SELECT * FROM leads WHERE id = ?" . $this->tenantSql();
             $params = [$id];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt = $this->db->query($sql, $params);
             return $stmt->fetch();
         } catch (\Throwable $e) {
@@ -113,7 +111,6 @@ class LeadService
         try {
             $sql = "SELECT * FROM lead_activities WHERE lead_id = ?" . $this->tenantSql() . " ORDER BY created_at DESC";
             $params = [$leadId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt = $this->db->query($sql, $params);
             return $stmt->fetchAll();
         } catch (\Throwable $e) {
@@ -126,7 +123,6 @@ class LeadService
         try {
             $sql = "SELECT * FROM lead_notes WHERE lead_id = ?" . $this->tenantSql() . " ORDER BY created_at DESC";
             $params = [$leadId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt = $this->db->query($sql, $params);
             return $stmt->fetchAll();
         } catch (\Throwable $e) {
@@ -232,7 +228,6 @@ class LeadService
                 $params[] = self::validColonyId($data['colony_id'] ?? null);
             }
             $params[] = $id;
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt = $this->db->query($sql, $params);
 
             // Fire lifecycle hook: lead updated
@@ -309,7 +304,6 @@ class LeadService
         try {
             $sql = "UPDATE leads SET assigned_to = ?, updated_at = NOW() WHERE id = ?" . $this->tenantSql();
             $params = [$userId, $leadId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt = $this->db->query($sql, $params);
             return $stmt->rowCount() > 0;
         } catch (\Throwable $e) {
@@ -375,7 +369,6 @@ class LeadService
 
             $sql = "UPDATE leads SET status = 'converted', updated_at = NOW() WHERE id = ?" . $this->tenantSql();
             $params = [$leadId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $this->db->query($sql, $params);
 
             // Fire lifecycle hook: status changed to converted

@@ -204,7 +204,6 @@ class ReferralService
     {
         $stmt = $this->conn->prepare("SELECT COUNT(*) as count FROM mlm_profiles WHERE referral_code = ?" . $this->tenantSql());
         $params = [$code];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return ($row['count'] ?? 0) > 0;
@@ -217,7 +216,6 @@ class ReferralService
     {
         $stmt = $this->conn->prepare("SELECT referral_code FROM mlm_profiles WHERE user_id = ?" . $this->tenantSql());
         $params = [$user_id];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -299,7 +297,6 @@ class ReferralService
             ORDER BY nt.level, nt.created_at
          ");
         $params = [$user_id];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         $members = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -359,7 +356,6 @@ class ReferralService
             return [];
         }
         $params = [$user_id];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -384,7 +380,6 @@ class ReferralService
             ORDER BY level
         ");
         $params = [$user_id];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         $level_breakdown = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -427,7 +422,6 @@ class ReferralService
         error_log($e->getMessage());
         }
         $params = [$user_id, $days];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -470,7 +464,6 @@ class ReferralService
             " . $this->tenantSql() . "
         ");
         $params = [$code];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
@@ -572,7 +565,6 @@ class ReferralService
                 WHERE u.referred_by = ?" . $this->tenantSql() . " AND pb.status NOT IN ('cancelled')
             ");
             $params = [$userId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             $stats['successful_referrals'] = (int)$stmt->fetchColumn();
         } catch (\Throwable $e) { error_log($e->getMessage()); }
@@ -580,7 +572,6 @@ class ReferralService
          try {
             $stmt = $this->conn->prepare("SELECT COALESCE(SUM(amount), 0) FROM mlm_commission_ledger WHERE beneficiary_user_id = ? AND commission_type = 'referral' AND status = 'paid'" . $this->tenantSql());
             $params = [$userId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             $stats['total_earned'] = (float)$stmt->fetchColumn();
         } catch (\Throwable $e) { error_log($e->getMessage()); }
@@ -588,7 +579,6 @@ class ReferralService
          try {
             $stmt = $this->conn->prepare("SELECT COALESCE(SUM(amount), 0) FROM mlm_commission_ledger WHERE beneficiary_user_id = ? AND commission_type = 'referral' AND status = 'pending'" . $this->tenantSql());
             $params = [$userId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             $stats['pending_earned'] = (float)$stmt->fetchColumn();
         } catch (\Throwable $e) { error_log($e->getMessage()); }
@@ -723,7 +713,6 @@ class ReferralService
                 ORDER BY u.created_at DESC
             ";
             $params = [$userId, $userId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt = $this->conn->prepare($sql);
             $stmt->execute($params);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -758,7 +747,6 @@ class ReferralService
             // Check if commission already processed for this booking
             $stmt = $this->conn->prepare("SELECT id FROM mlm_commission_ledger WHERE source_user_id = ? AND booking_id = ? AND commission_type = 'referral' LIMIT 1" . $this->tenantSql());
             $params = [$referredUserId, $bookingId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             if ($stmt->fetch()) {
                 return ['success' => false, 'message' => 'Commission already processed'];
@@ -770,7 +758,6 @@ class ReferralService
             // Get booking number for notes
             $stmt = $this->conn->prepare("SELECT booking_number FROM plot_bookings WHERE id = ? LIMIT 1" . $this->tenantSql());
             $params = [$bookingId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             $booking = $stmt->fetch(PDO::FETCH_ASSOC);
             $bookingNumber = $booking['booking_number'] ?? "#{$bookingId}";
@@ -1071,7 +1058,6 @@ class ReferralService
         $tSql = $this->tenantSql();
         $stmt = $this->conn->prepare('SELECT COUNT(*) AS team_size FROM mlm_network_tree WHERE parent_id = ?' . $tSql);
         $params = [$parentId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -1266,7 +1252,6 @@ class ReferralService
             $tenantWhere = $this->tenantSql();
             $stmt = $this->conn->prepare("SELECT COUNT(*) FROM users WHERE referred_by = ?{$tenantWhere}");
             $params = [$userId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             $signupCount = (int)$stmt->fetchColumn();
         } catch (\Throwable $e) { error_log($e->getMessage()); }
@@ -1275,7 +1260,6 @@ class ReferralService
         try {
             $stmt = $this->conn->prepare("SELECT COUNT(*) FROM customer_referrals WHERE referrer_user_id = ?" . $this->tenantSql());
             $params = [$userId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             $crCount = (int)$stmt->fetchColumn();
         } catch (\Throwable $e) { error_log($e->getMessage()); }
@@ -1343,7 +1327,6 @@ class ReferralService
           $referrerName = '';
           $tenantWhere = $this->tenantSql();
           $params = [$referrerId];
-          if ($this->tenantId() > 1) $params[] = $this->tenantId();
           $stmt = $this->conn->prepare("SELECT name FROM users WHERE id = ?{$tenantWhere}");
           $stmt->execute($params);
           $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -1351,7 +1334,6 @@ class ReferralService
 
           $referredName = '';
           $params2 = [$referredUserId];
-          if ($this->tenantId() > 1) $params2[] = $this->tenantId();
           $stmt = $this->conn->prepare("SELECT name FROM users WHERE id = ?{$tenantWhere}");
           $stmt->execute($params2);
           $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -1412,7 +1394,6 @@ class ReferralService
           $referredName = '';
           $tenantWhere = $this->tenantSql();
           $params = [$referredUserId];
-          if ($this->tenantId() > 1) $params[] = $this->tenantId();
           $stmt = $this->conn->prepare("SELECT name FROM users WHERE id = ?{$tenantWhere}");
           $stmt->execute($params);
           $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -1421,7 +1402,6 @@ class ReferralService
           $bookingNumber = "#{$bookingId}";
          $stmt = $this->conn->prepare("SELECT booking_number FROM plot_bookings WHERE id = ?" . $this->tenantSql());
          $params = [$bookingId];
-         if ($this->tenantId() > 1) $params[] = $this->tenantId();
          $stmt->execute($params);
          $row = $stmt->fetch(PDO::FETCH_ASSOC);
          if ($row) $bookingNumber = $row['booking_number'] ?? "#{$bookingId}";

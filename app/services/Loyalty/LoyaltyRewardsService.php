@@ -236,7 +236,6 @@ class LoyaltyRewardsService
     {
         $tSql = $this->tenantSql();
         $params = [$userId, $userType];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $sql = "SELECT * FROM loyalty_points WHERE user_id = ? AND user_type = ?" . $tSql;
         $stmt = $this->database->prepare($sql);
         $stmt->execute($params);
@@ -494,7 +493,6 @@ class LoyaltyRewardsService
 
             $stmt = $this->database->prepare($sql);
             $params = [$newTier, $userId, $userType];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             
             return [
@@ -535,7 +533,6 @@ class LoyaltyRewardsService
 
         $stmt = $this->database->prepare($sql);
         $params = [$userId, $userType, "%$actionType%"];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         return (int) $stmt->fetchColumn();
     }
@@ -584,7 +581,6 @@ class LoyaltyRewardsService
             $pointsDelta, $pointsDelta, $pointsDelta,
             $userId, $userType
         ];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt = $this->database->prepare($sql);
         $stmt->execute($params);
         
@@ -627,7 +623,6 @@ class LoyaltyRewardsService
 
         $stmt = $this->database->prepare($sql);
         $params = [$userId, $userType];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $params[] = $limit;
         $stmt->execute($params);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);

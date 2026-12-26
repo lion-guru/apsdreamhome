@@ -145,13 +145,11 @@ class EMIAutomationService
                 if (!isset($advanceCache[$bookingId])) {
                     $stmtPaid = $this->db->prepare("SELECT COALESCE(SUM(paid_amount), 0) AS total FROM booking_payment_schedules WHERE booking_id = ?" . $this->tenantSql());
                     $paidParams = [$bookingId];
-                    if ($this->tenantId() > 1) $paidParams[] = $this->tenantId();
                     $stmtPaid->execute($paidParams);
                     $totalPaid = (float)$stmtPaid->fetchColumn();
 
                     $stmtScheduled = $this->db->prepare("SELECT COALESCE(SUM(amount), 0) AS total FROM booking_payment_schedules WHERE booking_id = ? AND due_date <= CURDATE()" . $this->tenantSql());
                     $schedParams = [$bookingId];
-                    if ($this->tenantId() > 1) $schedParams[] = $this->tenantId();
                     $stmtScheduled->execute($schedParams);
                     $totalScheduled = (float)$stmtScheduled->fetchColumn();
 
@@ -198,7 +196,6 @@ class EMIAutomationService
                          WHERE id = ?" . $this->tenantSql()
                     );
                     $uParams = [$penalty, $row['id']];
-                    if ($this->tenantId() > 1) $uParams[] = $this->tenantId();
                     $uStmt->execute($uParams);
                 } else {
                     $uStmt = $this->db->prepare(
@@ -207,7 +204,6 @@ class EMIAutomationService
                          WHERE id = ?" . $this->tenantSql()
                     );
                     $uParams = [$row['id']];
-                    if ($this->tenantId() > 1) $uParams[] = $this->tenantId();
                     $uStmt->execute($uParams);
                 }
             }
@@ -286,7 +282,6 @@ class EMIAutomationService
                          WHERE id = ?" . $this->tenantSql()
                     );
                     $upParams = [$row['id']];
-                    if ($this->tenantId() > 1) $upParams[] = $this->tenantId();
                     $upStmt->execute($upParams);
                 }
             }
@@ -366,7 +361,6 @@ class EMIAutomationService
                      WHERE id = ?" . $this->tenantSql()
                 );
                 $esParams = [$this->tierLevel($tier['tier']), $row['id']];
-                if ($this->tenantId() > 1) $esParams[] = $this->tenantId();
                 $esStmt->execute($esParams);
 
                 $this->logDunning($row, $tier['tier'], 'email', $sent ? 'sent' : 'failed');
@@ -378,7 +372,6 @@ class EMIAutomationService
                          WHERE id = ? AND status = 'emi_active'" . $this->tenantSql()
                     );
                     $pbParams = [$row['booking_id']];
-                    if ($this->tenantId() > 1) $pbParams[] = $this->tenantId();
                     $pbStmt->execute($pbParams);
                 }
             }

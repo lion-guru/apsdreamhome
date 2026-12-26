@@ -93,7 +93,6 @@ class PaymentService
     public function processRazorpay($paymentId, $data) {
         $stmt = $this->db->prepare("SELECT * FROM payments WHERE payment_id = ?" . $this->tenantSql());
         $params = [$paymentId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         $payment = $stmt->fetch(PDO::FETCH_ASSOC);
         
@@ -116,7 +115,6 @@ class PaymentService
             date("H:i:s"),
             $paymentId
         ];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $updateStmt->execute($params);
         
         if ($status === "completed") {
@@ -135,7 +133,6 @@ class PaymentService
     public function processPaytm($paymentId, $data) {
         $stmt = $this->db->prepare("SELECT * FROM payments WHERE payment_id = ?" . $this->tenantSql());
         $params = [$paymentId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         $payment = $stmt->fetch(PDO::FETCH_ASSOC);
         
@@ -158,7 +155,6 @@ class PaymentService
             date("H:i:s"),
             $paymentId
         ];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $updateStmt->execute($params);
         
         if ($status === "completed") {
@@ -189,7 +185,6 @@ class PaymentService
         try {
             $stmt = $this->db->prepare("SELECT * FROM payment_plans WHERE is_active = 1" . $this->tenantSql() . " ORDER BY is_default DESC, plan_name ASC");
             $params = [];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt->execute($params);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
@@ -200,7 +195,6 @@ class PaymentService
     public function getPaymentHistory($customerId, $limit = 20, $offset = 0) {
         $stmt = $this->db->prepare("SELECT * FROM payments WHERE customer_id = ?" . $this->tenantSql() . " ORDER BY created_at DESC LIMIT ? OFFSET ?");
         $params = [$customerId, $limit, $offset];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -208,7 +202,6 @@ class PaymentService
     public function getPayment($paymentId) {
         $stmt = $this->db->prepare("SELECT * FROM payments WHERE payment_id = ?" . $this->tenantSql());
         $params = [$paymentId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
@@ -216,7 +209,6 @@ class PaymentService
     public function refundPayment($paymentId, $refundAmount, $refundReason) {
         $stmt = $this->db->prepare("SELECT * FROM payments WHERE payment_id = ?" . $this->tenantSql());
         $params = [$paymentId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         $payment = $stmt->fetch(PDO::FETCH_ASSOC);
         
@@ -239,7 +231,6 @@ class PaymentService
             "refunded",
             $paymentId
         ];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $updateStmt->execute($params);
         
         $this->createNotification($paymentId, "payment_refunded", "Payment Refunded", 
@@ -265,7 +256,6 @@ class PaymentService
     private function createNotification($paymentId, $type, $title, $message, $customerId = null) {
         $stmt = $this->db->prepare("SELECT u.email as customer_email, u.phone as customer_phone FROM users u WHERE u.id = ?" . $this->tenantSql());
         $params = [$customerId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         $customer = $stmt->fetch(PDO::FETCH_ASSOC);
         

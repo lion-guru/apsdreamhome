@@ -38,7 +38,6 @@ class InvoiceService
         $pdo = $this->pdo();
         $stmt = $pdo->prepare("SELECT invoice_number FROM invoices WHERE invoice_number LIKE ?" . $this->tenantSql() . " ORDER BY id DESC LIMIT 1");
         $params = [$prefix . '%'];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         $last = $stmt->fetch(\PDO::FETCH_ASSOC);
         if ($last) {
@@ -277,7 +276,6 @@ class InvoiceService
         $pdo = $this->pdo();
         $stmt = $pdo->prepare("SELECT * FROM invoices WHERE id = ?" . $this->tenantSql());
         $params = [$id];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         $invoice = $stmt->fetch(\PDO::FETCH_ASSOC);
 
@@ -329,14 +327,12 @@ class InvoiceService
         $countSql = "SELECT COUNT(*) FROM invoices i {$whereClause}";
         $countStmt = $pdo->prepare($countSql);
         $countParams = $params;
-        if ($this->tenantId() > 1) $countParams[] = $this->tenantId();
         $countStmt->execute($countParams);
         $total = (int)$countStmt->fetchColumn();
 
         $sql = "SELECT i.* FROM invoices i {$whereClause} ORDER BY i.created_at DESC LIMIT " . (int)$perPage . " OFFSET " . (int)$offset;
         $stmt = $pdo->prepare($sql);
         $execParams = $params;
-        if ($this->tenantId() > 1) $execParams[] = $this->tenantId();
         $stmt->execute($execParams);
         $invoices = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
@@ -395,7 +391,6 @@ class InvoiceService
 
         $invStmt = $pdo->prepare("SELECT discount_amount FROM invoices WHERE id = ?" . $this->tenantSql());
         $params = [$invoiceId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $invStmt->execute($params);
         $inv = $invStmt->fetch(\PDO::FETCH_ASSOC);
         $invDiscount = (float)($inv['discount_amount'] ?? 0);
@@ -404,7 +399,6 @@ class InvoiceService
 
         $sql = "UPDATE invoices SET subtotal = ?, tax_amount = ?, total_amount = ?, updated_at = NOW() WHERE id = ?" . $this->tenantSql();
         $params = [$subtotal, $taxAmount, $totalAmount, $invoiceId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $pdo->prepare($sql)->execute($params);
     }
 
@@ -417,7 +411,6 @@ class InvoiceService
         }
         $sql = "UPDATE invoices SET status = ?, updated_at = NOW() WHERE id = ?" . $this->tenantSql();
         $params = [$status, $invoiceId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->rowCount() > 0;
@@ -428,7 +421,6 @@ class InvoiceService
         $pdo = $this->pdo();
         $sql = "UPDATE invoices SET status = 'paid', paid_at = NOW(), updated_at = NOW() WHERE id = ?" . $this->tenantSql();
         $params = [$invoiceId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->rowCount() > 0;
@@ -439,7 +431,6 @@ class InvoiceService
         $pdo = $this->pdo();
         $sql = "UPDATE invoices SET status = 'sent', sent_at = NOW(), updated_at = NOW() WHERE id = ?" . $this->tenantSql();
         $params = [$invoiceId];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->rowCount() > 0;
@@ -452,11 +443,9 @@ class InvoiceService
         try {
             $sql = "DELETE FROM invoice_items WHERE invoice_id = ? AND invoice_id IN (SELECT id FROM invoices" . $this->tenantSql() . ")";
             $params = [$invoiceId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $pdo->prepare($sql)->execute($params);
             $sql = "DELETE FROM invoices WHERE id = ?" . $this->tenantSql();
             $params = [$invoiceId];
-            if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
             $pdo->commit();

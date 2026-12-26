@@ -70,7 +70,6 @@ class CashCollectionService
                         SET paid_amount = paid_amount + ?, paid_date = ?
                         WHERE id = ? AND paid_amount < amount" . $this->tenantSql();
                     $bpsParams = [$amount, $data['collection_date'], $data['installment_id']];
-                    if ($this->tenantId() > 1) $bpsParams[] = $this->tenantId();
                     $this->db->prepare($bpsSql)->execute($bpsParams);
                 } catch (\Throwable $e) {
                     error_log("[CashCollection] Failed to update installment: " . $e->getMessage());
@@ -141,7 +140,6 @@ class CashCollectionService
                 SET status = 'verified', verified_by = ?, verified_at = NOW()
                 WHERE id = ? AND status = 'submitted'" . $this->tenantSql();
             $vcParams = [$verifiedBy, $id];
-            if ($this->tenantId() > 1) $vcParams[] = $this->tenantId();
             $stmt = $this->db->prepare($vcSql);
             $stmt->execute($vcParams);
             return $stmt->rowCount() > 0;
@@ -160,7 +158,6 @@ class CashCollectionService
                 SET status = 'rejected', verified_by = ?, verified_at = NOW(), rejection_reason = ?
                 WHERE id = ? AND status = 'submitted'" . $this->tenantSql();
             $rcParams = [$verifiedBy, $reason, $id];
-            if ($this->tenantId() > 1) $rcParams[] = $this->tenantId();
             $stmt = $this->db->prepare($rcSql);
             $stmt->execute($rcParams);
             return $stmt->rowCount() > 0;
