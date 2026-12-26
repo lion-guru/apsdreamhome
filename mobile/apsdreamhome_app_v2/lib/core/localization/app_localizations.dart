@@ -110,6 +110,14 @@ class AppLocalizations {
   String couldNotDownloadDocument(String err) => _t('couldNotDownloadDocument').replaceFirst('{error}', err);
   String get noFileAvailableForDocument => _t('noFileAvailableForDocument');
   String get couldNotOpenDocument => _t('couldNotOpenDocument');
+  String get noReceiptDataAvailable => _t('noReceiptDataAvailable');
+  String get receiptTitle => _t('receiptTitle');
+  String get generatingReceipt => _t('generatingReceipt');
+  String get failedToGenerateReceipt => _t('failedToGenerateReceipt');
+  String get sharePdf => _t('sharePdf');
+  String get driveUploadNotSetUpUseSharePdf => _t('driveUploadNotSetUpUseSharePdf');
+  String get saveToDrive => _t('saveToDrive');
+  String get yourApsDreamHomeReceipt => _t('yourApsDreamHomeReceipt');
   String get reportIssue => _t('reportIssue');
   String get newExpenseClaim => _t('newExpenseClaim');
   String get addItem => _t('addItem');
@@ -5998,6 +6006,14 @@ class AppLocalizations {
       'couldNotDownloadDocument': 'Could not download document: {error}',
       'noFileAvailableForDocument': 'No file available for this document yet',
       'couldNotOpenDocument': 'Could not open this document',
+      'noReceiptDataAvailable': 'No receipt data available',
+      'receiptTitle': 'Receipt',
+      'generatingReceipt': 'Generating receipt...',
+      'failedToGenerateReceipt': 'Failed to generate receipt',
+      'sharePdf': 'Share PDF',
+      'driveUploadNotSetUpUseSharePdf': 'Direct Drive upload is not set up yet. Use Share PDF above and choose Drive to save this receipt there.',
+      'saveToDrive': 'Save to Drive',
+      'yourApsDreamHomeReceipt': 'Your APS Dream Home receipt',
       'reportIssue': 'Report Issue',
       'newExpenseClaim': 'New Expense Claim',
       'addItem': 'Add item',
@@ -11110,6 +11126,14 @@ class AppLocalizations {
       'couldNotDownloadDocument': 'दस्तावेज़ डाउनलोड नहीं हो सका: {error}',
       'noFileAvailableForDocument': 'इस दस्तावेज़ के लिए अभी कोई फ़ाइल उपलब्ध नहीं है',
       'couldNotOpenDocument': 'यह दस्तावेज़ नहीं खुल सका',
+      'noReceiptDataAvailable': 'रसीद डेटा उपलब्ध नहीं है',
+      'receiptTitle': 'रसीद',
+      'generatingReceipt': 'रसीद बनाई जा रही है...',
+      'failedToGenerateReceipt': 'रसीद बनाना विफल रहा',
+      'sharePdf': 'PDF शेयर करें',
+      'driveUploadNotSetUpUseSharePdf': 'डायरेक्ट Drive अपलोड अभी सेट नहीं है। इस रसीद को वहाँ सेव करने के लिए ऊपर Share PDF का उपयोग करें और Drive चुनें।',
+      'saveToDrive': 'Drive में सेव करें',
+      'yourApsDreamHomeReceipt': 'आपकी APS Dream Home रसीद',
       'reportIssue': 'समस्या रिपोर्ट करें',
       'newExpenseClaim': 'नया खर्च दावा',
       'addItem': 'आइटम जोड़ें',

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
 
@@ -42,8 +43,8 @@ class _ReceiptViewPageState extends ConsumerState<ReceiptViewPage> {
         if (mounted) {
           setState(() => _isGenerating = false);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('No receipt data available'),
+            SnackBar(
+              content: Text(AppLocalizations.of(context).noReceiptDataAvailable),
               backgroundColor: Colors.red,
             ),
           );
@@ -141,7 +142,7 @@ class _ReceiptViewPageState extends ConsumerState<ReceiptViewPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Receipt'),
+        title: Text(AppLocalizations.of(context).receiptTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.share),
@@ -150,19 +151,19 @@ class _ReceiptViewPageState extends ConsumerState<ReceiptViewPage> {
         ],
       ),
       body: _isGenerating
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Generating receipt...'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(AppLocalizations.of(context).generatingReceipt),
                 ],
               ),
             )
           : _pdfFile == null
-              ? const Center(
-                  child: Text('Failed to generate receipt'),
+              ? Center(
+                  child: Text(AppLocalizations.of(context).failedToGenerateReceipt),
                 )
               : PdfPreview(
                   build: (format) => _pdfFile!.readAsBytes(),
@@ -219,7 +220,7 @@ class _ReceiptViewPageState extends ConsumerState<ReceiptViewPage> {
                           child: OutlinedButton.icon(
                             onPressed: _shareReceipt,
                             icon: const Icon(Icons.share),
-                            label: const Text('Share PDF'),
+                            label: Text(AppLocalizations.of(context).sharePdf),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 16),
                             ),
@@ -239,13 +240,13 @@ class _ReceiptViewPageState extends ConsumerState<ReceiptViewPage> {
                               // placeholders). The honest path that works
                               // today: Share PDF -> choose Drive there.
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Direct Drive upload is not set up yet. Use Share PDF above and choose Drive to save this receipt there.'),
+                                SnackBar(
+                                  content: Text(AppLocalizations.of(context).driveUploadNotSetUpUseSharePdf),
                                 ),
                               );
                             },
                             icon: const Icon(Icons.cloud_upload),
-                            label: const Text('Save to Drive'),
+                            label: Text(AppLocalizations.of(context).saveToDrive),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 16),
                             ),
@@ -258,7 +259,7 @@ class _ReceiptViewPageState extends ConsumerState<ReceiptViewPage> {
                               // Send via WhatsApp
                               _receiptService.shareReceipt(
                                 _pdfFile!,
-                                text: 'Your APS Dream Home receipt',
+                                text: AppLocalizations.of(context).yourApsDreamHomeReceipt,
                               );
                             },
                             icon: const Icon(Icons.message),
