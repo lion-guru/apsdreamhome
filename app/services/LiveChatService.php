@@ -120,8 +120,10 @@ class LiveChatService
 
             $unreadVisitor = $senderType === 'agent' ? 1 : 0;
             $unreadAdmin = $senderType === 'visitor' ? 1 : 0;
+            // chat_sessions.last_message_by enum is ('visitor','agent','system') (no 'bot')
+            $lastMessageBy = in_array($senderType, ['visitor', 'agent', 'system'], true) ? $senderType : 'agent';
             $this->pdo->prepare("UPDATE chat_sessions SET message_count = message_count + 1, unread_visitor_count = unread_visitor_count + ?, unread_admin_count = unread_admin_count + ?, last_message_at = NOW(), last_message_by = ? WHERE id = ?" . $this->tenantSql())
-                ->execute([$unreadVisitor, $unreadAdmin, $senderType, $sessionId]);
+                ->execute([$unreadVisitor, $unreadAdmin, $lastMessageBy, $sessionId]);
 
             if ($senderType === 'agent' && $unreadVisitor >= 0) {
                 $this->pdo->prepare("UPDATE chat_sessions SET first_response_at = COALESCE(first_response_at, NOW()) WHERE id = ?" . $this->tenantSql())
