@@ -196,6 +196,11 @@ class AppLocalizations {
   String get aiPropertyValuationTitle => _t('aiPropertyValuationTitle');
   String get additionalFeatures => _t('additionalFeatures');
   String get calculateValuation => _t('calculateValuation');
+  String get boostYourListing => _t('boostYourListing');
+  String get youAreAlreadyOnFreePlan => _t('youAreAlreadyOnFreePlan');
+  String upgradeFailed(String err) => _t('upgradeFailed').replaceFirst('{error}', err);
+  String paymentFailedWithError(String err) => _t('paymentFailedWithError').replaceFirst('{error}', err);
+  String get paymentCancelled => _t('paymentCancelled');
   String get messageTemplates => _t('messageTemplates');
   String get performanceRewards => _t('performanceRewards');
   String targetValue(String v) => _t('targetValue').replaceFirst('{value}', v);
@@ -6022,6 +6027,11 @@ class AppLocalizations {
       'aiPropertyValuationTitle': 'AI Property Valuation',
       'additionalFeatures': 'Additional Features',
       'calculateValuation': 'Calculate Valuation',
+      'boostYourListing': 'Boost Your Listing',
+      'youAreAlreadyOnFreePlan': 'You are already on the Free plan',
+      'upgradeFailed': 'Upgrade failed: {error}',
+      'paymentFailedWithError': 'Payment failed: {error}',
+      'paymentCancelled': 'Payment cancelled',
       'messageTemplates': 'Message Templates',
       'performanceRewards': 'Performance Rewards',
       'targetValue': 'Target: {value}',
@@ -11080,6 +11090,11 @@ class AppLocalizations {
       'aiPropertyValuationTitle': 'AI प्रॉपर्टी वैल्यूएशन',
       'additionalFeatures': 'अतिरिक्त सुविधाएँ',
       'calculateValuation': 'वैल्यूएशन निकालें',
+      'boostYourListing': 'अपनी लिस्टिंग बूस्ट करें',
+      'youAreAlreadyOnFreePlan': 'आप पहले से फ्री प्लान पर हैं',
+      'upgradeFailed': 'अपग्रेड विफल: {error}',
+      'paymentFailedWithError': 'भुगतान विफल: {error}',
+      'paymentCancelled': 'भुगतान रद्द हुआ',
       'messageTemplates': 'संदेश टेम्पलेट',
       'performanceRewards': 'परफॉर्मेंस रिवॉर्ड्स',
       'targetValue': 'लक्ष्य: {value}',

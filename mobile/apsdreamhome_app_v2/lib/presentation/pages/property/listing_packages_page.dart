@@ -8,6 +8,7 @@ import '../../../core/services/api_service.dart';
 import '../../../core/utils/parse_helpers.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../data/services/payment_service.dart';
 
@@ -50,7 +51,7 @@ class _ListingPackagesPageState extends ConsumerState<ListingPackagesPage> {
     return Scaffold(
       backgroundColor: const Color(0xFF0f172a),
       appBar: AppBar(
-        title: const Text('Boost Your Listing'),
+        title: Text(AppLocalizations.of(context).boostYourListing),
         backgroundColor: const Color(0xFF0f172a),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -220,8 +221,8 @@ class _ListingPackagesPageState extends ConsumerState<ListingPackagesPage> {
     if (packageId == 'free') {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('You are already on the Free plan'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).youAreAlreadyOnFreePlan),
           backgroundColor: Colors.grey,
         ),
       );
@@ -267,7 +268,7 @@ class _ListingPackagesPageState extends ConsumerState<ListingPackagesPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Upgrade failed: ${e.toString()}'),
+            content: Text(AppLocalizations.of(context).upgradeFailed(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -323,7 +324,7 @@ class _ListingPackagesPageState extends ConsumerState<ListingPackagesPage> {
           setState(() => _isUpgrading = false);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Payment failed: $error'),
+              content: Text(AppLocalizations.of(context).paymentFailedWithError(error.toString())),
               backgroundColor: Colors.red,
             ),
           );
@@ -334,8 +335,8 @@ class _ListingPackagesPageState extends ConsumerState<ListingPackagesPage> {
         if (mounted) {
           setState(() => _isUpgrading = false);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Payment cancelled'),
+            SnackBar(
+              content: Text(AppLocalizations.of(context).paymentCancelled),
               backgroundColor: Colors.grey,
             ),
           );
