@@ -6358,6 +6358,7 @@ $router->post('/admin/resell/{id}/reject', 'Admin\\ResellAdminController@reject'
 $router->get('/admin/customers/health', 'Admin\\CustomerHealthController@index');
 $router->get('/admin/builder-health', 'Admin\\BuilderHealthController@index');
 $router->get('/admin/legal/ec-tracker', 'Admin\\EcTrackerController@index');
+$router->get('/admin/legal/ai-desk', 'Admin\\LegalAiDeskController@index');
 $router->get('/admin/mutation-tracker', 'Admin\\MutationTrackerController@index');
 $router->get('/admin/material-prices', 'Admin\\MaterialPriceController@index');
 $router->post('/admin/material-prices/{id}/cost', 'Admin\\MaterialPriceController@updateCost');
@@ -6730,6 +6731,8 @@ $router->get('/api/push/vapid-key',     'Api\\PushNotificationController@vapidPu
 // SERVICE CONFIGURATION (Centralized admin settings)
 // ============================================================
 $router->get('/admin/service-configs',                  'Admin\\ServiceConfigController@index');
+$router->get('/admin/monetization',                     'Admin\\MonetizationController@index');
+$router->post('/admin/monetization/save',                'Admin\\MonetizationController@save');
 $router->post('/admin/service-configs/update',          'Admin\\ServiceConfigController@update');
 $router->get('/admin/service-configs/history',                'Admin\\ServiceConfigController@history');
 

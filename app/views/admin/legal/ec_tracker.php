@@ -8,6 +8,7 @@ $missingCount = (int) ($missing_count ?? 0);
         <div>
             <h4 class="mb-1"><i class="fas fa-scale-balanced me-2 text-primary"></i>EC &amp; RERA Tracker</h4>
             <p class="text-muted mb-0">Colony-wise RERA number state and legal deadlines. Missing numbers are flagged for the legal desk — never auto-filled.</p>
+            <a class="btn btn-sm btn-outline-primary mt-2" href="<?= htmlspecialchars((defined('BASE_URL') ? rtrim((string)BASE_URL,'/') : '') . '/admin/legal/ai-desk', ENT_QUOTES, 'UTF-8') ?>"><i class="fas fa-robot me-1"></i>Open Legal AI Desk</a>
         </div>
         <?php if ($missingCount > 0): ?>
             <span class="badge bg-danger fs-6"><?= $missingCount ?> colonies missing RERA number</span>

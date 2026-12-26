@@ -33,7 +33,7 @@ $byOwner = $summary['by_owner'] ?? [];
 
     <?php if ($commissionRate === null): ?>
         <div class="alert alert-warning">
-            Commission rate not configured. Set <code>rental_commission_percent</code> in Settings to see commission/payout figures.
+            Commission rate not configured. Set <code>rental_commission_percent</code> in <a href="<?= $esc($base) ?>/admin/monetization">Monetization Policy</a> (or save rate below) to see commission/payout figures.
         </div>
     <?php else: ?>
         <div class="alert alert-secondary py-2 small mb-3">
