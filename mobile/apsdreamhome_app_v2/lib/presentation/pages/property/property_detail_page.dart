@@ -98,7 +98,8 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
 
     // Honest not-found only when the caller also gave us nothing to show.
     // Marketplace taps pass title/price/area extras — those still render.
-    final hasFallbackData = widget.title.isNotEmpty ||
+    final hasFallbackData =
+        widget.title.isNotEmpty ||
         widget.price > 0 ||
         widget.location.isNotEmpty ||
         widget.area > 0 ||
@@ -135,8 +136,27 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
     return [];
   }
 
-  String get _displayTitle =>
-      (_property?.title.isNotEmpty == true) ? _property!.title : widget.title;
+  String get _displayTitle {
+    final raw = (_property?.title.isNotEmpty == true)
+        ? _property!.title
+        : widget.title;
+    return _prettyTitle(raw);
+  }
+
+  static String _prettyTitle(String raw) {
+    final t = raw.trim();
+    if (t.isEmpty) return t;
+    // "residential Plot RN-CORNER_C-010" -> "Residential Plot RN-CORNER C-010"
+    return t
+        .replaceAll('_', ' ')
+        .split(RegExp(r'\s+'))
+        .map(
+          (w) => w.isEmpty
+              ? w
+              : '${w[0].toUpperCase()}${w.length > 1 ? w.substring(1) : ''}',
+        )
+        .join(' ');
+  }
 
   double get _displayPrice =>
       _property != null ? _property!.price : widget.price;
@@ -311,26 +331,26 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                                 ),
                               ),
                             if (_displayType.isNotEmpty)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(
-                                  0xFFFFD700,
-                                ).withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                _displayType.toUpperCase(),
-                                style: const TextStyle(
-                                  color: Color(0xFFB45309),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(
+                                    0xFFFFD700,
+                                  ).withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  _displayType.toUpperCase(),
+                                  style: const TextStyle(
+                                    color: Color(0xFFB45309),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
-                            ),
                           ],
                         ),
                       ],
@@ -391,7 +411,11 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                         ],
                       ),
                     ),
-                    Container(width: 1, height: 40, color: const Color(0xFFE0E0E0)),
+                    Container(
+                      width: 1,
+                      height: 40,
+                      color: const Color(0xFFE0E0E0),
+                    ),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Column(
@@ -580,24 +604,27 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
 
               // ─── Property Stats (real counters only) ───
               if (_property != null)
-              GlassCard(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _statItem(
-                      Icons.visibility,
-                      '${_property?.views ?? 0}',
-                      'Views',
-                    ),
-                    _statItem(
-                      Icons.help_outline,
-                      '${_property?.inquiries ?? 0}',
-                      'Inquiries',
-                    ),
-                    _statItem(Icons.share, '', 'Share'),
-                  ],
+                GlassCard(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _statItem(
+                        Icons.visibility,
+                        '${_property?.views ?? 0}',
+                        'Views',
+                      ),
+                      _statItem(
+                        Icons.help_outline,
+                        '${_property?.inquiries ?? 0}',
+                        'Inquiries',
+                      ),
+                      GestureDetector(
+                        onTap: _shareViaWhatsApp,
+                        child: _statItem(Icons.share, 'Share', 'on WhatsApp'),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
 
               const SizedBox(height: 12),
 
@@ -653,8 +680,9 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
-                          onPressed: () =>
-                              context.push('/listing-packages/${widget.propertyId}'),
+                          onPressed: () => context.push(
+                            '/listing-packages/${widget.propertyId}',
+                          ),
                           icon: const Icon(Icons.inventory_2, size: 18),
                           label: const Text('View Packages'),
                           style: OutlinedButton.styleFrom(
@@ -1065,8 +1093,11 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.search_off,
-                        size: 64, color: Colors.white54),
+                    const Icon(
+                      Icons.search_off,
+                      size: 64,
+                      color: Colors.white54,
+                    ),
                     const SizedBox(height: 16),
                     const Text(
                       'Property not found',
@@ -1081,8 +1112,10 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                       'No property or plot with ID ${widget.propertyId} exists. '
                       'The listing may have been removed or the link is old.',
                       textAlign: TextAlign.center,
-                      style:
-                          const TextStyle(color: AppTheme.textSecondaryLight, fontSize: 13),
+                      style: const TextStyle(
+                        color: AppTheme.textSecondaryLight,
+                        fontSize: 13,
+                      ),
                     ),
                     const SizedBox(height: 20),
                     ElevatedButton(
@@ -1365,7 +1398,10 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
           const SizedBox(width: 4),
           Text(
             label,
-            style: const TextStyle(color: AppTheme.textPrimaryLight, fontSize: 12),
+            style: const TextStyle(
+              color: AppTheme.textPrimaryLight,
+              fontSize: 12,
+            ),
           ),
         ],
       ),

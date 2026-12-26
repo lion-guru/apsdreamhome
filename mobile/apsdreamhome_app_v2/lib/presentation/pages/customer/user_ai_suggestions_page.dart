@@ -12,7 +12,8 @@ class UserAISuggestionsPage extends ConsumerStatefulWidget {
   const UserAISuggestionsPage({super.key});
 
   @override
-  ConsumerState<UserAISuggestionsPage> createState() => _UserAISuggestionsPageState();
+  ConsumerState<UserAISuggestionsPage> createState() =>
+      _UserAISuggestionsPageState();
 }
 
 class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
@@ -55,10 +56,19 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: MeshGradientBackground(
-        colors: const [Color(0xFF0B194C), Color(0xFF1B2A6B), Color(0xFF2A1A5E), Color(0xFF0B194C)],
+        colors: const [
+          Color(0xFF0B194C),
+          Color(0xFF1B2A6B),
+          Color(0xFF2A1A5E),
+          Color(0xFF0B194C),
+        ],
         child: SafeArea(
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
+              ? const Center(
+                  child: CircularProgressIndicator(
+                    color: AppTheme.primaryColor,
+                  ),
+                )
               : Column(
                   children: [
                     _buildHeader(),
@@ -206,12 +216,19 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 14),
+                      style: const TextStyle(
+                        color: AppTheme.textPrimaryLight,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
                     ),
                     if (timeAgo.isNotEmpty)
                       Text(
                         timeAgo,
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 10),
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.5),
+                          fontSize: 10,
+                        ),
                       ),
                   ],
                 ),
@@ -224,7 +241,11 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
                 ),
                 child: Text(
                   priority.toUpperCase(),
-                  style: TextStyle(color: priorityColor, fontSize: 9, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: priorityColor,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -241,14 +262,20 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
                 errorBuilder: (_, _, _) => Container(
                   height: 140,
                   color: Colors.grey.shade800,
-                  child: const Center(child: Icon(Icons.image, color: Colors.white30, size: 32)),
+                  child: const Center(
+                    child: Icon(Icons.image, color: Colors.white30, size: 32),
+                  ),
                 ),
               ),
             ),
           if (imageUrl.isNotEmpty) const SizedBox(height: 12),
           Text(
             description,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 13, height: 1.5),
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.9),
+              fontSize: 13,
+              height: 1.5,
+            ),
           ),
           const SizedBox(height: 16),
           Row(
@@ -265,10 +292,16 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
                   }
                 },
                 icon: Icon(Icons.arrow_forward_rounded, size: 16, color: color),
-                label: Text(actionText, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+                label: Text(
+                  actionText,
+                  style: TextStyle(color: color, fontWeight: FontWeight.w600),
+                ),
                 style: TextButton.styleFrom(
                   foregroundColor: color,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                 ),
               ),
             ],
@@ -281,22 +314,48 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
   Widget _buildEmptyState() {
     final l10n = AppLocalizations.of(context);
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.psychology_rounded, size: 64, color: Colors.grey.shade400),
-          const SizedBox(height: 16),
-          Text(
-            l10n.aiSugEmptyTitle,
-            style: TextStyle(color: Colors.grey.shade400, fontSize: 18, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.aiSugEmptyHint,
-            style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
-            textAlign: TextAlign.center,
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.psychology_rounded,
+              size: 64,
+              color: Colors.grey.shade400,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.aiSugEmptyTitle,
+              style: TextStyle(
+                color: Colors.grey.shade400,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.aiSugEmptyHint,
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: () => context.push('/properties'),
+              icon: const Icon(Icons.search_rounded, size: 18),
+              label: Text(l10n.browseProperties),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppTheme.primaryColor,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 14,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
