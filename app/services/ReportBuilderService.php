@@ -86,9 +86,9 @@ class ReportBuilderService
             COUNT(b.id) as bookings,
             SUM(b.amount) as revenue
             FROM bookings b
-            JOIN properties p ON b.property_id = p.id
+            JOIN properties p ON b.property_id = p.id" . $this->tenantSqlForAlias('p') . "
             WHERE DATE(b.created_at) BETWEEN ? AND ?
-            AND b.status = 'confirmed'" . $this->tenantSql() . "
+            AND b.status = 'confirmed'" . $this->tenantSqlForAlias('b') . "
             GROUP BY p.type";
         
         $stmt2 = $this->database->prepare($sql2);
@@ -101,9 +101,9 @@ class ReportBuilderService
             COUNT(b.id) as bookings,
             SUM(b.amount) as revenue
             FROM bookings b
-            JOIN properties p ON b.property_id = p.id
+            JOIN properties p ON b.property_id = p.id" . $this->tenantSqlForAlias('p') . "
             WHERE DATE(b.created_at) BETWEEN ? AND ?
-            AND b.status = 'confirmed'" . $this->tenantSql() . "
+            AND b.status = 'confirmed'" . $this->tenantSqlForAlias('b') . "
             GROUP BY p.location
             ORDER BY revenue DESC
             LIMIT 10";
@@ -213,7 +213,7 @@ class ReportBuilderService
             $where .= " AND c.associate_id = ?";
             $params[] = $associateId;
         }
-        $where .= $this->tenantSql();
+        $where .= $this->tenantSqlForAlias('c') . $this->tenantSqlForAlias('a');
         
         // Commission summary
         $sql = "SELECT 
