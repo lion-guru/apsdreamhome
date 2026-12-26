@@ -173,9 +173,9 @@ class RecommendationService
             $tsql = $this->tenantSql();
             $sql = "SELECT p.*, COUNT(DISTINCT pf.user_id) as recommender_count
                     FROM property_favorites pf
-                    JOIN properties p ON pf.property_id = p.id
+                    JOIN properties p ON pf.property_id = p.id" . $this->tenantSqlForAlias('p') . "
                     WHERE pf.user_id IN ($placeholders)
-                      AND p.status = 'active'" . $tsql . "
+                      AND p.status = 'active'" . $this->tenantSqlForAlias('pf') . "
                       AND pf.property_id NOT IN (
                           SELECT property_id FROM property_favorites WHERE user_id = ?" . $tsql . "
                       )
@@ -205,11 +205,10 @@ class RecommendationService
     private function findSimilarUsers(int $userId): array
     {
         try {
-            $tsql = $this->tenantSql();
             $sql = "SELECT DISTINCT pv2.customer_id
                     FROM property_views pv1
-                    JOIN property_views pv2 ON pv1.property_id = pv2.property_id
-                        AND pv1.customer_id = ? AND pv2.customer_id != ?" . $tsql . "
+                    JOIN property_views pv2 ON pv1.property_id = pv2.property_id" . $this->tenantSqlForAlias('pv2') . "
+                        AND pv1.customer_id = ? AND pv2.customer_id != ?" . $this->tenantSqlForAlias('pv1') . "
                     LIMIT 50";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([$userId, $userId]);
