@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -28,7 +29,7 @@ class MLMDashboardPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('MLM Dashboard'),
+        title: Text(AppLocalizations.of(context).mlmDashboardTitle),
         actions: [
           IconButton(
             onPressed: isOnline
@@ -58,7 +59,7 @@ class MLMDashboardPage extends ConsumerWidget {
               ElevatedButton.icon(
                 onPressed: () => context.push('/associate/genealogy'),
                 icon: const Icon(Icons.account_tree),
-                label: const Text('View Team Genealogy'),
+                label: Text(AppLocalizations.of(context).viewTeamGenealogy),
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 50),
                   backgroundColor: AppTheme.primaryColor,
@@ -71,7 +72,7 @@ class MLMDashboardPage extends ConsumerWidget {
               OutlinedButton.icon(
                 onPressed: () => context.push('/incentive-dashboard'),
                 icon: const Icon(Icons.stars),
-                label: const Text('Monthly Rewards Dashboard'),
+                label: Text(AppLocalizations.of(context).monthlyRewardsDashboard),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 50),
                   side: const BorderSide(color: AppTheme.primaryColor),
@@ -84,7 +85,7 @@ class MLMDashboardPage extends ConsumerWidget {
               OutlinedButton.icon(
                 onPressed: () => context.push('/associate-documents'),
                 icon: const Icon(Icons.folder_shared),
-                label: const Text('Digital Document Locker'),
+                label: Text(AppLocalizations.of(context).digitalDocumentLocker),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 50),
                   side: const BorderSide(color: AppTheme.accentColor),
@@ -97,7 +98,7 @@ class MLMDashboardPage extends ConsumerWidget {
               OutlinedButton.icon(
                 onPressed: () => context.push('/site-visit-tracker'),
                 icon: const Icon(Icons.map_outlined),
-                label: const Text('GPS Site Visit Tracker'),
+                label: Text(AppLocalizations.of(context).gpsSiteVisitTracker),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 50),
                   side: const BorderSide(color: Colors.greenAccent),
@@ -110,7 +111,7 @@ class MLMDashboardPage extends ConsumerWidget {
               OutlinedButton.icon(
                 onPressed: () => context.push('/associate/payout'),
                 icon: const Icon(Icons.payments_rounded),
-                label: const Text('Auto Payout Panel'),
+                label: Text(AppLocalizations.of(context).autoPayoutPanel),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 50),
                   side: const BorderSide(color: Colors.orangeAccent),
@@ -130,7 +131,7 @@ class MLMDashboardPage extends ConsumerWidget {
                   );
                 },
                 icon: const Icon(Icons.request_quote),
-                label: const Text('Request Payout'),
+                label: Text(AppLocalizations.of(context).requestPayout),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 50),
                   side: const BorderSide(color: Colors.lightBlueAccent),
@@ -146,7 +147,7 @@ class MLMDashboardPage extends ConsumerWidget {
                     _buildCommissionStats(context, commissions, user),
                 loading: () => const ShimmerCard(height: 120),
                 error: (error, stack) => GlassCard(
-                  child: Text('Error: ${error.toString()}'),
+                  child: Text(AppLocalizations.of(context).errorWithValue(error.toString())), 
                 ),
               ),
 
@@ -154,7 +155,7 @@ class MLMDashboardPage extends ConsumerWidget {
 
               // Recent Commissions
               Text(
-                'Recent Commissions',
+                AppLocalizations.of(context).recentCommissions,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -164,9 +165,9 @@ class MLMDashboardPage extends ConsumerWidget {
               commissionsAsync.when(
                 data: (commissions) {
                   if (commissions.isEmpty) {
-                    return const EmptyStateWidget(
-                      title: 'No Commissions Yet',
-                      subtitle: 'Start making sales to earn commissions',
+                    return EmptyStateWidget(
+                      title: AppLocalizations.of(context).noCommissionsYet,
+                      subtitle: AppLocalizations.of(context).startMakingSalesToEarn,
                     );
                   }
 
@@ -186,7 +187,7 @@ class MLMDashboardPage extends ConsumerWidget {
                   ],
                 ),
                 error: (error, stack) => GlassCard(
-                  child: Text('Error: ${error.toString()}'),
+                  child: Text(AppLocalizations.of(context).errorWithValue(error.toString())),
                 ),
               ),
 
@@ -259,7 +260,7 @@ class MLMDashboardPage extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Target Progress',
+                    AppLocalizations.of(context).targetProgress,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -316,7 +317,7 @@ class MLMDashboardPage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Commission Overview',
+            AppLocalizations.of(context).commissionOverview,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -327,7 +328,7 @@ class MLMDashboardPage extends ConsumerWidget {
               Expanded(
                 child: _buildStatItem(
                   context,
-                  'Total Earned',
+                  AppLocalizations.of(context).totalEarned,
                   _formatAmount(totalCommission),
                   Colors.green,
                   Icons.trending_up,
@@ -337,7 +338,7 @@ class MLMDashboardPage extends ConsumerWidget {
               Expanded(
                 child: _buildStatItem(
                   context,
-                  'Pending',
+                  AppLocalizations.of(context).pendingLabel,
                   _formatAmount(pendingCommission),
                   Colors.orange,
                   Icons.hourglass_empty,
@@ -348,7 +349,7 @@ class MLMDashboardPage extends ConsumerWidget {
           const SizedBox(height: 16),
           _buildStatItem(
             context,
-            'This Month',
+            AppLocalizations.of(context).thisMonth,
             _formatAmount(thisMonthCommission),
             AppTheme.primaryColor,
             Icons.calendar_today,
@@ -406,7 +407,7 @@ class MLMDashboardPage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'MLM Business Rules',
+            AppLocalizations.of(context).mlmBusinessRules,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -414,7 +415,7 @@ class MLMDashboardPage extends ConsumerWidget {
           const SizedBox(height: 16),
 
           Text(
-            'Differential Commission System',
+            AppLocalizations.of(context).differentialCommissionSystem,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: AppTheme.primaryColor,
@@ -423,7 +424,7 @@ class MLMDashboardPage extends ConsumerWidget {
           const SizedBox(height: 8),
 
           Text(
-            'Your commission = (Your Rank %) - (Downline Rank %)',
+            AppLocalizations.of(context).yourCommissionFormula,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Colors.grey.shade600,
                 ),
@@ -453,7 +454,7 @@ class MLMDashboardPage extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    'Target: ${_formatTarget(AppConstants.targets[entry.key] ?? 0)}',
+                    AppLocalizations.of(context).targetWithValue(_formatTarget(AppConstants.targets[entry.key] ?? 0)),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.grey.shade600,
                         ),

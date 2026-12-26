@@ -177,6 +177,23 @@ class AppLocalizations {
   String get applyLabel => _t('applyLabel');
   String get propertyStatusUpdated => _t('propertyStatusUpdated');
   String get statusUpdateFailed => _t('statusUpdateFailed');
+  String get mlmDashboardTitle => _t('mlmDashboardTitle');
+  String get viewTeamGenealogy => _t('viewTeamGenealogy');
+  String get monthlyRewardsDashboard => _t('monthlyRewardsDashboard');
+  String get digitalDocumentLocker => _t('digitalDocumentLocker');
+  String get gpsSiteVisitTracker => _t('gpsSiteVisitTracker');
+  String get autoPayoutPanel => _t('autoPayoutPanel');
+  String get requestPayout => _t('requestPayout');
+  String get recentCommissions => _t('recentCommissions');
+  String get noCommissionsYet => _t('noCommissionsYet');
+  String get startMakingSalesToEarn => _t('startMakingSalesToEarn');
+  String get targetProgress => _t('targetProgress');
+  String get commissionOverview => _t('commissionOverview');
+  String get pendingLabel => _t('pendingLabel');
+  String get mlmBusinessRules => _t('mlmBusinessRules');
+  String get differentialCommissionSystem => _t('differentialCommissionSystem');
+  String get yourCommissionFormula => _t('yourCommissionFormula');
+  String targetWithValue(String value) => _t('targetWithValue').replaceFirst('{value}', value);
   String get reportIssue => _t('reportIssue');
   String get newExpenseClaim => _t('newExpenseClaim');
   String get addItem => _t('addItem');
@@ -6127,6 +6144,23 @@ class AppLocalizations {
       'applyLabel': 'Apply',
       'propertyStatusUpdated': 'Property status updated',
       'statusUpdateFailed': 'Status update failed',
+      'mlmDashboardTitle': 'MLM Dashboard',
+      'viewTeamGenealogy': 'View Team Genealogy',
+      'monthlyRewardsDashboard': 'Monthly Rewards Dashboard',
+      'digitalDocumentLocker': 'Digital Document Locker',
+      'gpsSiteVisitTracker': 'GPS Site Visit Tracker',
+      'autoPayoutPanel': 'Auto Payout Panel',
+      'requestPayout': 'Request Payout',
+      'recentCommissions': 'Recent Commissions',
+      'noCommissionsYet': 'No Commissions Yet',
+      'startMakingSalesToEarn': 'Start making sales to earn commissions',
+      'targetProgress': 'Target Progress',
+      'commissionOverview': 'Commission Overview',
+      'pendingLabel': 'Pending',
+      'mlmBusinessRules': 'MLM Business Rules',
+      'differentialCommissionSystem': 'Differential Commission System',
+      'yourCommissionFormula': 'Your commission = (Your Rank %) - (Downline Rank %)',
+      'targetWithValue': 'Target: {value}',
       'reportIssue': 'Report Issue',
       'newExpenseClaim': 'New Expense Claim',
       'addItem': 'Add item',
@@ -11301,6 +11335,23 @@ class AppLocalizations {
       'applyLabel': 'लागू करें',
       'propertyStatusUpdated': 'प्रॉपर्टी की स्थिति अपडेट हो गई',
       'statusUpdateFailed': 'स्थिति अपडेट विफल रहा',
+      'mlmDashboardTitle': 'MLM डैशबोर्ड',
+      'viewTeamGenealogy': 'टीम जीनियालॉजी देखें',
+      'monthlyRewardsDashboard': 'मासिक रिवॉर्ड डैशबोर्ड',
+      'digitalDocumentLocker': 'डिजिटल डॉक्यूमेंट लॉकर',
+      'gpsSiteVisitTracker': 'GPS साइट विज़िट ट्रैकर',
+      'autoPayoutPanel': 'ऑटो पेआउट पैनल',
+      'requestPayout': 'पेआउट का अनुरोध करें',
+      'recentCommissions': 'हाल के कमीशन',
+      'noCommissionsYet': 'अभी तक कोई कमीशन नहीं',
+      'startMakingSalesToEarn': 'कमीशन कमाने के लिए बिक्री शुरू करें',
+      'targetProgress': 'लक्ष्य प्रगति',
+      'commissionOverview': 'कमीशन ओवरव्यू',
+      'pendingLabel': 'लंबित',
+      'mlmBusinessRules': 'MLM बिज़नेस नियम',
+      'differentialCommissionSystem': 'डिफरेंशियल कमीशन सिस्टम',
+      'yourCommissionFormula': 'आपका कमीशन = (आपकी रैंक %) - (डाउनलाइन रैंक %)',
+      'targetWithValue': 'लक्ष्य: {value}',
       'reportIssue': 'समस्या रिपोर्ट करें',
       'newExpenseClaim': 'नया खर्च दावा',
       'addItem': 'आइटम जोड़ें',
