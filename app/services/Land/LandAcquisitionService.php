@@ -485,7 +485,7 @@ class LandAcquisitionService
                  FROM land_deals d
                  LEFT JOIN land_leads l ON l.id = d.land_lead_id{$this->tenantSqlForAlias('l')}
                  LEFT JOIN colonies c ON c.id = d.colony_id
-                 WHERE d.id = ?{$this->tenantSql()}",
+                 WHERE d.id = ?{$this->tenantSqlForAlias('d')}",
                 [$id]
             );
             return $row ?: null;

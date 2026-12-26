@@ -110,7 +110,7 @@ class CommissionManager
             SELECT p.colony_id 
             FROM plot_bookings pb
             JOIN plots p ON p.id = pb.plot_id
-            WHERE pb.id = ?" . $this->tenantSql() . " LIMIT 1
+            WHERE pb.id = ?" . $this->tenantSqlForAlias('pb') . " LIMIT 1
         ");
         $stmt->execute([$bookingId]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -193,7 +193,7 @@ class CommissionManager
                     ap.user_id as agent_user_id
                 FROM plot_bookings pb
                 LEFT JOIN associate_profiles ap ON ap.legacy_id = pb.associate_id OR ap.user_id = pb.associate_id OR ap.id = pb.associate_id
-                WHERE pb.id = ?" . $this->tenantSql() . " LIMIT 1
+                WHERE pb.id = ?" . $this->tenantSqlForAlias('pb') . " LIMIT 1
             ");
             $stmt->execute([$bookingId]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -442,23 +442,22 @@ class CommissionManager
                     continue;
                 }
 
-                // Credit user_wallets (monetary wallet, not gamification points)
-                $walletExists = $this->db->prepare(
-                    "SELECT id FROM user_wallets WHERE user_id = ?" . $this->tenantSql() . " LIMIT 1"
+                // S479: credit the CANONICAL wallet (wallet_points) via WalletService.
+                // user_wallets is a dead parallel table (0 rows since S476): the old
+                // code credited it and the money never reached the associate's balance.
+                $walletCredited = (new \App\Services\WalletService())->credit(
+                    $userId,
+                    $amount,
+                    'commission',
+                    "MLM commission payout (batch #{$batchId})",
+                    null,
+                    'mlm_payout_batch'
                 );
-                $walletExists->execute([$userId]);
-                if ($walletExists->fetch()) {
-                    $this->db->prepare("
-                        UPDATE user_wallets SET balance = balance + ?, total_credited = total_credited + ? WHERE user_id = ?" . $this->tenantSql() . "
-                    ")->execute([$amount, $amount, $userId]);
-                } else {
-                    $insertData = $this->tenantInsertData();
-                    $this->db->prepare("
-                        INSERT INTO user_wallets (user_id, user_type, balance, total_credited, created_at" .
-                        ($insertData ? ", " . implode(', ', array_keys($insertData)) : "") . ")
-                        VALUES (?, 'associate', ?, ?, NOW()" .
-                        ($insertData ? ", " . implode(', ', array_fill(0, count($insertData), '?')) : "") . ")
-                    ")->execute(array_merge([$userId, $amount, $amount], array_values($insertData)));
+                if (!$walletCredited) {
+                    // fail-closed: do NOT mark the ledger 'paid' if the wallet credit failed,
+                    // otherwise the money is lost with no retry path.
+                    error_log("CommissionManager: WalletService::credit FAILED for user {$userId}, amount {$amount}, batch #{$batchId} - skipping ledger 'paid' update");
+                    continue;
                 }
 
                 // Update ledger status to 'paid'

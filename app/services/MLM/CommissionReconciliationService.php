@@ -99,7 +99,7 @@ class CommissionReconciliationService
             SELECT l.id, l.booking_id, l.beneficiary_user_id, l.commission_type, l.amount, l.status
             FROM mlm_commission_ledger l
             LEFT JOIN plot_bookings pb ON pb.id = l.booking_id
-            WHERE l.booking_id IS NOT NULL AND pb.id IS NULL" . $this->tenantSql() . "
+            WHERE l.booking_id IS NOT NULL AND pb.id IS NULL" . $this->tenantSqlForAlias('l') . "
             ORDER BY l.created_at DESC
             LIMIT 50
         ";
@@ -121,7 +121,7 @@ class CommissionReconciliationService
             SELECT l.id, l.beneficiary_user_id, l.commission_type, l.amount, l.booking_id
             FROM mlm_commission_ledger l
             LEFT JOIN users u ON u.id = l.beneficiary_user_id
-            WHERE u.id IS NULL" . $this->tenantSql() . "
+            WHERE u.id IS NULL" . $this->tenantSqlForAlias('l') . "
             LIMIT 50
         ";
         try {

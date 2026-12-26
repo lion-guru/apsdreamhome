@@ -133,7 +133,7 @@ class EMIAutomationService
                      LEFT JOIN plot_bookings pb ON pb.id = bps.booking_id
                      WHERE bps.status IN ('overdue','pending')
                        AND bps.due_date < DATE_SUB(CURDATE(), INTERVAL " . $this->policy()['grace'] . " DAY)
-                       AND bps.due_date >= DATE_SUB(CURDATE(), INTERVAL 365 DAY)" . $this->tenantSql();
+                       AND bps.due_date >= DATE_SUB(CURDATE(), INTERVAL 365 DAY)" . $this->tenantSqlForAlias('bps');
              $rows = $this->db->query($sql)->fetchAll(\PDO::FETCH_ASSOC) ?: [];
 
             $advanceCache = [];
@@ -260,7 +260,7 @@ class EMIAutomationService
                  JOIN users u ON u.id = pb.customer_id
                  WHERE bps.status = 'pending'
                    AND bps.due_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 3 DAY)
-                   AND bps.reminder_count = 0" . $this->tenantSql()
+                   AND bps.reminder_count = 0" . $this->tenantSqlForAlias('bps')
             )->fetchAll(\PDO::FETCH_ASSOC) ?: [];
 
             foreach ($rows as $row) {
@@ -319,7 +319,7 @@ class EMIAutomationService
                  JOIN colonies c ON c.id = p.colony_id
                  JOIN users u ON u.id = pb.customer_id
                  WHERE bps.status IN ('overdue','pending')
-                   AND bps.due_date < DATE_SUB(CURDATE(), INTERVAL " . $this->policy()['grace'] . " DAY)" . $this->tenantSql() . "
+                   AND bps.due_date < DATE_SUB(CURDATE(), INTERVAL " . $this->policy()['grace'] . " DAY)" . $this->tenantSqlForAlias('bps') . "
                  ORDER BY bps.due_date ASC"
             )->fetchAll(\PDO::FETCH_ASSOC) ?: [];
 
@@ -403,7 +403,7 @@ class EMIAutomationService
                  JOIN colonies col ON col.id = p.colony_id
                  JOIN users u ON u.id = pb.customer_id
                  WHERE bps.status IN ('overdue','pending')
-                   AND bps.due_date < DATE_SUB(CURDATE(), INTERVAL 90 DAY)" . $this->tenantSql() . "
+                   AND bps.due_date < DATE_SUB(CURDATE(), INTERVAL 90 DAY)" . $this->tenantSqlForAlias('bps') . "
                  GROUP BY pb.id
                  HAVING overdue_count >= 2"
             )->fetchAll(\PDO::FETCH_ASSOC) ?: [];

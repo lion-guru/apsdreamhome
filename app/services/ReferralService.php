@@ -293,7 +293,7 @@ class ReferralService
             JOIN users u ON nt.associate_id = u.id
             JOIN mlm_profiles mp ON u.id = mp.user_id
             WHERE nt.parent_id = ?
-            " . $this->tenantSql() . "
+            " . $this->tenantSqlForAlias('nt') . "
             ORDER BY nt.level, nt.created_at
          ");
         $params = [$user_id];
@@ -344,7 +344,7 @@ class ReferralService
                 JOIN users u ON r.referred_user_id = u.id
                 LEFT JOIN mlm_profiles mp ON mp.user_id = u.id
                 WHERE r.referrer_user_id = ?
-                " . $this->tenantSql() . "
+                " . $this->tenantSqlForAlias('r') . "
                 ORDER BY r.created_at DESC
             ");
         } catch (\Throwable $e) {
@@ -439,7 +439,7 @@ class ReferralService
             FROM mlm_profiles mp
             JOIN users u ON mp.user_id = u.id
             WHERE mp.status = 'active'
-            " . $this->tenantSql() . "
+            " . $this->tenantSqlForAlias('mp') . "
             ORDER BY mp.direct_referrals DESC, mp.total_commission DESC
             LIMIT ?
         ");
@@ -461,7 +461,7 @@ class ReferralService
             FROM mlm_profiles mp
             JOIN users u ON mp.user_id = u.id
             WHERE mp.referral_code = ? AND mp.status = 'active'
-            " . $this->tenantSql() . "
+            " . $this->tenantSqlForAlias('mp') . "
         ");
         $params = [$code];
         $stmt->execute($params);
@@ -562,7 +562,7 @@ class ReferralService
                 SELECT COUNT(DISTINCT u.id) 
                 FROM users u 
                 INNER JOIN plot_bookings pb ON pb.customer_id = u.id 
-                WHERE u.referred_by = ?" . $this->tenantSql() . " AND pb.status NOT IN ('cancelled')
+                WHERE u.referred_by = ?" . $this->tenantSqlForAlias('u') . " AND pb.status NOT IN ('cancelled')
             ");
             $params = [$userId];
             $stmt->execute($params);
@@ -709,7 +709,7 @@ class ReferralService
                 LEFT JOIN plot_bookings pb ON pb.customer_id = u.id AND pb.status NOT IN ('cancelled')
                 LEFT JOIN mlm_commission_ledger ml ON ml.source_user_id = u.id AND ml.beneficiary_user_id = ? AND ml.commission_type = 'referral'
                 WHERE u.referred_by = ?
-                " . $this->tenantSql() . "
+                " . $this->tenantSqlForAlias('u') . "
                 ORDER BY u.created_at DESC
             ";
             $params = [$userId, $userId];
@@ -1092,7 +1092,7 @@ class ReferralService
             FROM users u
             LEFT JOIN customer_referrals cr ON cr.referrer_user_id = u.id {$dateFilter}
             WHERE u.referral_code IS NOT NULL AND u.referral_code != ''
-            " . $this->tenantSql() . "
+            " . $this->tenantSqlForAlias('u') . "
             GROUP BY u.id
                 HAVING referral_count > 0 OR total_signups > 0
                 ORDER BY referral_count DESC, booked_count DESC
