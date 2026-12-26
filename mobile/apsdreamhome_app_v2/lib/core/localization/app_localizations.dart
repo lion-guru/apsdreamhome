@@ -145,6 +145,21 @@ class AppLocalizations {
   String daysShort(String value) => _t('daysShort').replaceFirst('{value}', value);
   String daysWithSamples(String days, String samples) => _t('daysWithSamples').replaceFirst('{days}', days).replaceFirst('{samples}', samples);
   String get leadFallback => _t('leadFallback');
+  String get paymentTitle => _t('paymentTitle');
+  String get useUpiInstead => _t('useUpiInstead');
+  String get useUpiInsteadBody => _t('useUpiInsteadBody');
+  String get okUseUpi => _t('okUseUpi');
+  String get cashPaymentTitle => _t('cashPaymentTitle');
+  String get visitOfficeToCompletePayment => _t('visitOfficeToCompletePayment');
+  String get cashReceiptSubmitNote => _t('cashReceiptSubmitNote');
+  String get noPaymentRecordedYetCashOffice => _t('noPaymentRecordedYetCashOffice');
+  String get understood => _t('understood');
+  String get paymentSuccessfulTitle => _t('paymentSuccessfulTitle');
+  String get paymentProcessedSuccessfully => _t('paymentProcessedSuccessfully');
+  String transactionIdValue(String id) => _t('transactionIdValue').replaceFirst('{id}', id);
+  String get viewConfirmation => _t('viewConfirmation');
+  String get viewBookings => _t('viewBookings');
+  String get payAtOffice => _t('payAtOffice');
   String get reportIssue => _t('reportIssue');
   String get newExpenseClaim => _t('newExpenseClaim');
   String get addItem => _t('addItem');
@@ -6063,6 +6078,21 @@ class AppLocalizations {
       'daysShort': '{value} days',
       'daysWithSamples': '{days} days (n={samples})',
       'leadFallback': 'Lead',
+      'paymentTitle': 'Payment',
+      'useUpiInstead': 'Use UPI Instead',
+      'useUpiInsteadBody': 'Card and Net Banking will be available soon. Please use one of the UPI options (GPay, PhonePe, Paytm) above to complete your payment instantly.',
+      'okUseUpi': 'OK, Use UPI',
+      'cashPaymentTitle': 'Cash Payment',
+      'visitOfficeToCompletePayment': 'Please visit our office to complete the payment:',
+      'cashReceiptSubmitNote': 'Submit the receipt number you received after paying cash on your EMI Schedule page. The payment will be cleared only after verification by the accounts team.',
+      'noPaymentRecordedYetCashOffice': 'No payment has been recorded yet. Please complete the cash payment at our office - your booking status updates after verification.',
+      'understood': 'Understood',
+      'paymentSuccessfulTitle': 'Payment Successful!',
+      'paymentProcessedSuccessfully': 'Your payment has been processed successfully.',
+      'transactionIdValue': 'Transaction ID: {id}',
+      'viewConfirmation': 'View Confirmation',
+      'viewBookings': 'View Bookings',
+      'payAtOffice': 'Pay at office',
       'reportIssue': 'Report Issue',
       'newExpenseClaim': 'New Expense Claim',
       'addItem': 'Add item',
@@ -11205,6 +11235,21 @@ class AppLocalizations {
       'daysShort': '{value} दिन',
       'daysWithSamples': '{days} दिन (n={samples})',
       'leadFallback': 'लीड',
+      'paymentTitle': 'भुगतान',
+      'useUpiInstead': 'इसके बजाय UPI का उपयोग करें',
+      'useUpiInsteadBody': 'कार्ड और नेट बैंकिंग जल्द उपलब्ध होंगे। अपना भुगतान तुरंत पूरा करने के लिए ऊपर दिए गए UPI विकल्पों (GPay, PhonePe, Paytm) में से किसी एक का उपयोग करें।',
+      'okUseUpi': 'ठीक है, UPI का उपयोग करें',
+      'cashPaymentTitle': 'नकद भुगतान',
+      'visitOfficeToCompletePayment': 'भुगतान पूरा करने के लिए कृपया हमारे कार्यालय आएँ:',
+      'cashReceiptSubmitNote': 'नकद जमा करने के बाद मिली रसीद का नंबर अपनी EMI शेड्यूल पेज पर सबमिट करें। भुगतान अकाउंट्स टीम की पुष्टि के बाद ही क्लियर होगा।',
+      'noPaymentRecordedYetCashOffice': 'अभी तक कोई भुगतान रिकॉर्ड नहीं हुआ है। कृपया हमारे कार्यालय में नकद भुगतान पूरा करें - पुष्टि के बाद ही आपकी बुकिंग स्थिति अपडेट होगी।',
+      'understood': 'समझ गया',
+      'paymentSuccessfulTitle': 'भुगतान सफल!',
+      'paymentProcessedSuccessfully': 'आपका भुगतान सफलतापूर्वक प्रोसेस हो गया है।',
+      'transactionIdValue': 'ट्रांज़ैक्शन ID: {id}',
+      'viewConfirmation': 'पुष्टि देखें',
+      'viewBookings': 'बुकिंग देखें',
+      'payAtOffice': 'ऑफिस में भुगतान करें',
       'reportIssue': 'समस्या रिपोर्ट करें',
       'newExpenseClaim': 'नया खर्च दावा',
       'addItem': 'आइटम जोड़ें',

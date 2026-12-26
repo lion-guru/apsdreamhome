@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/payment_provider.dart';
@@ -56,7 +57,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
       appBar: AppBar(
-        title: const Text('Payment'),
+        title: Text(AppLocalizations.of(context).paymentTitle),
         elevation: 0,
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
@@ -256,8 +257,8 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
           // when a Bearer-JSON order+verify API exists.
           _buildPaymentMethodTile(
             icon: Icons.money,
-            name: 'Cash Payment',
-            subtitle: 'Pay at office',
+            name: AppLocalizations.of(context).cashPaymentTitle,
+            subtitle: AppLocalizations.of(context).payAtOffice,
             iconColor: Colors.green,
             isSelected:
                 ref.watch(paymentProvider).selectedMethod == PaymentMethod.cash,
@@ -510,15 +511,12 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Use UPI Instead'),
-        content: const Text(
-          'Card and Net Banking will be available soon. '
-          'Please use one of the UPI options (GPay, PhonePe, Paytm) above to complete your payment instantly.',
-        ),
+        title: Text(AppLocalizations.of(context).useUpiInstead),
+        content: Text(AppLocalizations.of(context).useUpiInsteadBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('OK, Use UPI'),
+            child: Text(AppLocalizations.of(context).okUseUpi),
           ),
         ],
       ),
@@ -529,25 +527,25 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Cash Payment'),
+        title: Text(AppLocalizations.of(context).cashPaymentTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.store, size: 64, color: Colors.green),
             const SizedBox(height: 16),
-            const Text(
-              'Please visit our office to complete the payment:',
+            Text(
+              AppLocalizations.of(context).visitOfficeToCompletePayment,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Cash jama karke mili hui receipt ka number apni EMI Schedule page par submit karein. Payment accounts team ke verify karne ke baad hi clear hoga.',
+            Text(
+              AppLocalizations.of(context).cashReceiptSubmitNote,
               textAlign: TextAlign.center,
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             Text(
-              'Amount: ₹${widget.amount.toStringAsFixed(2)}',
+              AppLocalizations.of(context).amountWithValue('₹${widget.amount.toStringAsFixed(2)}'),
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -559,23 +557,23 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           ElevatedButton(
             onPressed: () {
               final messenger = ScaffoldMessenger.of(context);
               Navigator.pop(context);
-              // Nothing is recorded by this dialog — say so plainly
+              // Nothing is recorded by this dialog - say so plainly
               // instead of implying confirmation.
               messenger.showSnackBar(
-                const SnackBar(
+                SnackBar(
                   content: Text(
-                      'No payment has been recorded yet. Please complete the cash payment at our office — your booking status updates after verification.'),
-                  duration: Duration(seconds: 5),
+                      AppLocalizations.of(context).noPaymentRecordedYetCashOffice),
+                  duration: const Duration(seconds: 5),
                 ),
               );
             },
-            child: const Text('Understood'),
+            child: Text(AppLocalizations.of(context).understood),
           ),
         ],
       ),
@@ -587,19 +585,20 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text('Payment Successful!'),
+        title: Text(AppLocalizations.of(context).paymentSuccessfulTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.check_circle, size: 64, color: Colors.green),
             const SizedBox(height: 16),
-            const Text(
-              'Your payment has been processed successfully.',
+            Text(
+              AppLocalizations.of(context).paymentProcessedSuccessfully,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              'Transaction ID: ${ref.read(currentTransactionProvider)?.transactionRefId ?? 'N/A'}',
+              AppLocalizations.of(context).transactionIdValue(
+                  ref.read(currentTransactionProvider)?.transactionRefId ?? 'N/A'),
               style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ],
@@ -611,14 +610,14 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                 Navigator.pop(context);
                 context.go('/booking-confirmation/${widget.bookingId}');
               },
-              child: const Text('View Confirmation'),
+              child: Text(AppLocalizations.of(context).viewConfirmation),
             ),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
               context.go('/my-bookings');
             },
-            child: const Text('View Bookings'),
+            child: Text(AppLocalizations.of(context).viewBookings),
           ),
         ],
       ),
