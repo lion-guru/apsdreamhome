@@ -126,6 +126,18 @@ class AppLocalizations {
   String couldNotMarkModuleComplete(String err) => _t('couldNotMarkModuleComplete').replaceFirst('{error}', err);
   String get enrollInThisCourse => _t('enrollInThisCourse');
   String get completeAction => _t('completeAction');
+
+  // Form 16 / downloads
+  String get linkCopied => _t('linkCopied');
+  String get couldNotOpenTheLink => _t('couldNotOpenTheLink');
+  String get openLabel => _t('openLabel');
+  String yearValue(String y) => _t('yearValue').replaceFirst('{year}', y);
+  String get generateLabel => _t('generateLabel');
+  String couldNotGetDownloadLink(String err) => _t('couldNotGetDownloadLink').replaceFirst('{error}', err);
+  String get downloadLinkNotAvailable => _t('downloadLinkNotAvailable');
+  String get form16DownloadLinkLabel => _t('form16DownloadLinkLabel');
+  String get form16LinkPortalNote => _t('form16LinkPortalNote');
+  String form16Title(String y) => _t('form16Title').replaceFirst('{year}', y);
   String get noUnreadNotifications => _t('noUnreadNotifications');
   String get noReadNotifications => _t('noReadNotifications');
   String get readWillAppearHere => _t('readWillAppearHere');
@@ -5869,6 +5881,16 @@ class AppLocalizations {
       'couldNotMarkModuleComplete': 'Could not mark module complete. {error}',
       'enrollInThisCourse': 'Enroll in this course',
       'completeAction': 'Complete',
+      'linkCopied': 'Link copied',
+      'couldNotOpenTheLink': 'Could not open the link',
+      'openLabel': 'Open',
+      'yearValue': 'Year {year}',
+      'generateLabel': 'Generate',
+      'couldNotGetDownloadLink': 'Could not get the download link. {error}',
+      'downloadLinkNotAvailable': 'Download link not available.',
+      'form16DownloadLinkLabel': 'Your Form 16 download link:',
+      'form16LinkPortalNote': 'The link opens the company web portal and may ask you to sign in there.',
+      'form16Title': 'Form 16 - {year}',
       'noUnreadNotifications': 'No unread notifications',
       'noReadNotifications': 'No read notifications',
       'readWillAppearHere': 'Notifications you have read will appear here',
@@ -10844,6 +10866,16 @@ class AppLocalizations {
       'couldNotMarkModuleComplete': 'मॉड्यूल पूरा मार्क नहीं हो सका। {error}',
       'enrollInThisCourse': 'इस कोर्स में नामांकन करें',
       'completeAction': 'पूरा करें',
+      'linkCopied': 'लिंक कॉपी हो गया',
+      'couldNotOpenTheLink': 'लिंक नहीं खुल सका',
+      'openLabel': 'खोलें',
+      'yearValue': 'वर्ष {year}',
+      'generateLabel': 'जनरेट करें',
+      'couldNotGetDownloadLink': 'डाउनलोड लिंक नहीं मिल सका। {error}',
+      'downloadLinkNotAvailable': 'डाउनलोड लिंक उपलब्ध नहीं है।',
+      'form16DownloadLinkLabel': 'आपका Form 16 डाउनलोड लिंक:',
+      'form16LinkPortalNote': 'लिंक कंपनी वेब पोर्टल खोलता है और वहाँ साइन-इन मांग सकता है।',
+      'form16Title': 'Form 16 - {year}',
       'noUnreadNotifications': 'कोई अनपढ़ी सूचना नहीं',
       'noReadNotifications': 'कोई पढ़ी हुई सूचना नहीं',
       'readWillAppearHere': 'पढ़ी हुई सूचनाएँ यहाँ दिखेंगी',

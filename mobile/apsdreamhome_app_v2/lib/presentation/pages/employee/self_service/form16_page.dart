@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Form 16 records: list, generate and get the download link.
 /// APIs: GET /self-service/form16, POST /self-service/form16/generate,
@@ -105,7 +106,7 @@ class _EmployeeForm16PageState extends State<EmployeeForm16Page> {
       if (url.isEmpty) {
         showSelfServiceSnack(
           context,
-          '${res['message'] ?? res['error'] ?? 'Download link not available.'}',
+          '${res['message'] ?? res['error'] ?? AppLocalizations.current.downloadLinkNotAvailable}',
           success: false,
         );
         return;
@@ -113,7 +114,7 @@ class _EmployeeForm16PageState extends State<EmployeeForm16Page> {
       await _showLinkSheet(financialYear, url);
     } catch (e) {
       if (!mounted) return;
-      showSelfServiceSnack(context, 'Could not get the download link. $e',
+      showSelfServiceSnack(context, AppLocalizations.current.couldNotGetDownloadLink('$e'),
           success: false);
     } finally {
       if (mounted) setState(() => _downloading.remove(financialYear));
@@ -123,13 +124,13 @@ class _EmployeeForm16PageState extends State<EmployeeForm16Page> {
   Future<void> _showLinkSheet(int financialYear, String url) {
     return showSelfServiceSheet(
       context,
-      title: 'Form 16 · $financialYear',
+      title: AppLocalizations.current.form16Title('$financialYear'),
       builder: (ctx) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Your Form 16 download link:',
-            style: TextStyle(fontSize: 12, color: AppTheme.textSecondaryLight),
+          Text(
+            AppLocalizations.current.form16DownloadLinkLabel,
+            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondaryLight),
           ),
           const SizedBox(height: 6),
           SelectableText(
@@ -145,11 +146,11 @@ class _EmployeeForm16PageState extends State<EmployeeForm16Page> {
                     await Clipboard.setData(ClipboardData(text: url));
                     if (!ctx.mounted) return;
                     ScaffoldMessenger.of(ctx).showSnackBar(
-                      const SnackBar(content: Text('Link copied')),
+                      SnackBar(content: Text(AppLocalizations.current.linkCopied)),
                     );
                   },
                   icon: const Icon(Icons.copy, size: 16),
-                  label: const Text('Copy link'),
+                  label: Text(AppLocalizations.current.copyLink),
                 ),
               ),
               const SizedBox(width: 12),
@@ -163,14 +164,14 @@ class _EmployeeForm16PageState extends State<EmployeeForm16Page> {
                     if (!ctx.mounted) return;
                     if (!opened) {
                       ScaffoldMessenger.of(ctx).showSnackBar(
-                        const SnackBar(
-                          content: Text('Could not open the link'),
+                        SnackBar(
+                          content: Text(AppLocalizations.current.couldNotOpenTheLink),
                         ),
                       );
                     }
                   },
                   icon: const Icon(Icons.open_in_new, size: 16),
-                  label: const Text('Open'),
+                  label: Text(AppLocalizations.current.openLabel),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryColor,
                     foregroundColor: Colors.white,
@@ -180,9 +181,9 @@ class _EmployeeForm16PageState extends State<EmployeeForm16Page> {
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
-            'The link opens the company web portal and may ask you to sign in there.',
-            style: TextStyle(fontSize: 10.5, color: AppTheme.textSecondaryLight),
+          Text(
+            AppLocalizations.current.form16LinkPortalNote,
+            style: const TextStyle(fontSize: 10.5, color: AppTheme.textSecondaryLight),
           ),
         ],
       ),
@@ -216,7 +217,7 @@ class _EmployeeForm16PageState extends State<EmployeeForm16Page> {
                       for (var y = DateTime.now().year;
                           y >= DateTime.now().year - 4;
                           y--)
-                        DropdownMenuItem(value: y, child: Text('Year $y')),
+                        DropdownMenuItem(value: y, child: Text(AppLocalizations.current.yearValue('$y'))),
                     ],
                     onChanged: (v) {
                       if (v != null) setState(() => _year = v);
@@ -237,7 +238,7 @@ class _EmployeeForm16PageState extends State<EmployeeForm16Page> {
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: Colors.white),
                         )
-                      : const Text('Generate'),
+                      : Text(AppLocalizations.current.generateLabel),
                 ),
               ],
             ),
