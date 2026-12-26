@@ -98,7 +98,7 @@ class DirectoryService
 
     public function getListings(int $categoryId = null, string $search = '', string $city = '', string $sort = 'latest', int $page = 1, int $perPage = 20): array
     {
-        $where = ["l.status = 'approved'" . $this->tenantSql()];
+        $where = ["l.status = 'approved'" . $this->tenantSqlForAlias('l')];
         $params = [];
 
         if ($categoryId) {
@@ -147,7 +147,7 @@ class DirectoryService
     {
         $sql = "SELECT l.*, dc.name as category_name, dc.slug as category_slug, dc.icon as category_icon
             FROM directory_listings l LEFT JOIN directory_categories dc ON l.category_id = dc.id
-            WHERE l.status = 'approved' AND l.is_featured = 1" . $this->tenantSql() . " ORDER BY l.rating DESC, l.views DESC LIMIT ?";
+            WHERE l.status = 'approved' AND l.is_featured = 1" . $this->tenantSqlForAlias('l') . " ORDER BY l.rating DESC, l.views DESC LIMIT ?";
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(1, $limit, PDO::PARAM_INT);
         $stmt->execute();
