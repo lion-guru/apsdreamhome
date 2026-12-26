@@ -295,9 +295,14 @@ class DocumentService
             $tid = $this->tenantId();
             $where = ['1=1'];
             $params = [];
-            if ($tid > 1) { $where[] = "tenant_id = ?"; $params[] = $tid; }
-            if (!empty($filters['status'])) { $where[] = "status = ?"; $params[] = $filters['status']; }
-            if (!empty($filters['employee_id'])) { $where[] = "employee_id = ?"; $params[] = (int)$filters['employee_id']; }
+            if ($tid > 1) {
+                $where[] = "r.tenant_id = ?";
+                $params[] = $tid;
+                $where[] = "(e.id IS NULL OR e.tenant_id = ?)";
+                $params[] = $tid;
+            }
+            if (!empty($filters['status'])) { $where[] = "r.status = ?"; $params[] = $filters['status']; }
+            if (!empty($filters['employee_id'])) { $where[] = "r.employee_id = ?"; $params[] = (int)$filters['employee_id']; }
             $sql = "SELECT r.*, e.name as employee_name, dc.name as category_name
                     FROM document_requests r
                     LEFT JOIN employees e ON r.employee_id = e.id
