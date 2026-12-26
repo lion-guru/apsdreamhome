@@ -218,6 +218,16 @@ class AppLocalizations {
   String get noCallHistory => _t('noCallHistory');
 
   String get aiSchedulingDone => _t('aiSchedulingDone');
+  String failedToUpdateAlertsWithError(String err) => _t('failedToUpdateAlertsWithError').replaceFirst('{error}', err);
+  String failedToDeleteWithError(String err) => _t('failedToDeleteWithError').replaceFirst('{error}', err);
+  String get searchSaved => _t('searchSaved');
+  String get deleteSearchTitle => _t('deleteSearchTitle');
+  String deleteSearchConfirm(String name) => _t('deleteSearchConfirm').replaceFirst('{name}', name);
+  String get deleteAction => _t('deleteAction');
+  String get tapToSaveFirstSearch => _t('tapToSaveFirstSearch');
+  String abovePrice(String price) => _t('abovePrice').replaceFirst('{price}', price);
+  String belowPrice(String price) => _t('belowPrice').replaceFirst('{price}', price);
+  String get allProperties => _t('allProperties');
   String get reportIssue => _t('reportIssue');
   String get newExpenseClaim => _t('newExpenseClaim');
   String get addItem => _t('addItem');
@@ -6208,6 +6218,16 @@ class AppLocalizations {
       'noScheduledCalls': 'No scheduled calls',
       'noCallHistory': 'No call history',
       'aiSchedulingDone': 'AI scheduling done',
+      'failedToUpdateAlertsWithError': 'Failed to update alerts: {error}',
+      'failedToDeleteWithError': 'Failed to delete: {error}',
+      'searchSaved': 'Search saved',
+      'deleteSearchTitle': 'Delete Search',
+      'deleteSearchConfirm': 'Delete "{name}"?',
+      'deleteAction': 'Delete',
+      'tapToSaveFirstSearch': 'Tap + to save your first search, with optional keyword, location and max price.',
+      'abovePrice': 'Above {price}',
+      'belowPrice': 'Below {price}',
+      'allProperties': 'All properties',
       'reportIssue': 'Report Issue',
       'newExpenseClaim': 'New Expense Claim',
       'addItem': 'Add item',
@@ -11422,6 +11442,16 @@ class AppLocalizations {
       'noScheduledCalls': 'कोई शेड्यूल्ड कॉल नहीं',
       'noCallHistory': 'कोई कॉल इतिहास नहीं',
       'aiSchedulingDone': 'AI शेड्यूलिंग पूरी हुई',
+      'failedToUpdateAlertsWithError': 'अलर्ट अपडेट करने में विफल: {error}',
+      'failedToDeleteWithError': 'हटाने में विफल: {error}',
+      'searchSaved': 'खोज सेव हो गई',
+      'deleteSearchTitle': 'खोज हटाएँ',
+      'deleteSearchConfirm': '"{name}" हटाएँ?',
+      'deleteAction': 'हटाएँ',
+      'tapToSaveFirstSearch': 'अपनी पहली खोज सेव करने के लिए + टैप करें, वैकल्पिक कीवर्ड, लोकेशन और अधिकतम कीमत के साथ।',
+      'abovePrice': '{price} से ऊपर',
+      'belowPrice': '{price} से नीचे',
+      'allProperties': 'सभी प्रॉपर्टीज़',
       'reportIssue': 'समस्या रिपोर्ट करें',
       'newExpenseClaim': 'नया खर्च दावा',
       'addItem': 'आइटम जोड़ें',

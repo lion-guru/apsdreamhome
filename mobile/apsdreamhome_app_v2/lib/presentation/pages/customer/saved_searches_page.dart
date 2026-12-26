@@ -68,7 +68,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to update alerts: $e'),
+            content: Text(AppLocalizations.of(context).failedToUpdateAlertsWithError('$e')),
             backgroundColor: AppTheme.errorColor,
             duration: const Duration(seconds: 3),
           ),
@@ -96,7 +96,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to delete: $e'),
+            content: Text(AppLocalizations.of(context).failedToDeleteWithError('$e')),
             backgroundColor: AppTheme.errorColor,
             duration: const Duration(seconds: 3),
           ),
@@ -188,7 +188,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
           actions: [
             TextButton(
               onPressed: saving ? null : () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             ElevatedButton(
               onPressed: saving
@@ -241,7 +241,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
                         setDialogState(() => saving = false);
                         ScaffoldMessenger.of(ctx).showSnackBar(
                           SnackBar(
-                            content: Text('Could not save: $e'),
+                            content: Text(AppLocalizations.of(ctx).couldNotSaveWithError('$e')),
                             backgroundColor: AppTheme.errorColor,
                           ),
                         );
@@ -252,7 +252,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Save Search'),
+                  : Text(AppLocalizations.of(context).saveSearch),
             ),
           ],
         ),
@@ -261,7 +261,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
     if (done == true && mounted) {
       _loadSearches();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Search saved')),
+        SnackBar(content: Text(AppLocalizations.of(context).searchSaved)),
       );
     }
   }
@@ -294,14 +294,14 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
       if (minPrice > 0 && maxPrice > 0) {
         parts.add('${_formatPrice(minPrice)} - ${_formatPrice(maxPrice)}');
       } else if (minPrice > 0) {
-        parts.add('Above ${_formatPrice(minPrice)}');
+        parts.add(AppLocalizations.current.abovePrice(_formatPrice(minPrice)));
       } else {
-        parts.add('Below ${_formatPrice(maxPrice)}');
+        parts.add(AppLocalizations.current.belowPrice(_formatPrice(maxPrice)));
       }
     }
     final bedrooms = _getInt(merged, 'bedrooms');
     if (bedrooms > 0) parts.add('$bedrooms BHK');
-    return parts.isEmpty ? 'All properties' : parts.join(' | ');
+    return parts.isEmpty ? AppLocalizations.current.allProperties : parts.join(' | ');
   }
 
   double _getDouble(Map<String, dynamic> map, String key, [double fallback = 0.0]) {
@@ -323,7 +323,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
         foregroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: const Icon(Icons.arrow_back_ios),
           onPressed: () {
             if (context.canPop()) {
@@ -399,7 +399,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
             ElevatedButton.icon(
               onPressed: _loadSearches,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(AppLocalizations.of(context).retry),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -468,7 +468,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Tap + to save your first search, with optional keyword, location and max price.',
+              AppLocalizations.of(context).tapToSaveFirstSearch,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -480,7 +480,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
             ElevatedButton.icon(
               onPressed: () => context.push('/properties'),
               icon: const Icon(Icons.search),
-              label: const Text('Browse Properties'),
+              label: Text(AppLocalizations.of(context).browseProperties),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -541,22 +541,22 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
         return await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Delete Search'),
-            content: Text('Delete "$name"?'),
+            title: Text(AppLocalizations.of(context).deleteSearchTitle),
+            content: Text(AppLocalizations.of(context).deleteSearchConfirm(name)),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel'),
+                child: Text(AppLocalizations.of(context).cancel),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, true),
                 style: TextButton.styleFrom(
                   foregroundColor: AppTheme.errorColor,
                 ),
-                child: const Text('Delete'),
+                child: Text(AppLocalizations.of(context).deleteAction),
               ),
             ],
           ),
