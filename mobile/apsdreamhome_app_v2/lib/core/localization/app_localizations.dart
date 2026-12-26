@@ -192,6 +192,10 @@ class AppLocalizations {
   String get noLeadsAvailableForTask => _t('noLeadsAvailableForTask');
   String get aiEmployeeWorking => _t('aiEmployeeWorking');
   String get reviewAction => _t('reviewAction');
+  String get pleaseEnterPlotArea => _t('pleaseEnterPlotArea');
+  String get aiPropertyValuationTitle => _t('aiPropertyValuationTitle');
+  String get additionalFeatures => _t('additionalFeatures');
+  String get calculateValuation => _t('calculateValuation');
   String get messageTemplates => _t('messageTemplates');
   String get performanceRewards => _t('performanceRewards');
   String targetValue(String v) => _t('targetValue').replaceFirst('{value}', v);
@@ -6014,6 +6018,10 @@ class AppLocalizations {
       'noLeadsAvailableForTask': 'No leads available for this task right now',
       'aiEmployeeWorking': 'AI Employee working...',
       'reviewAction': 'Review',
+      'pleaseEnterPlotArea': 'Please enter plot area',
+      'aiPropertyValuationTitle': 'AI Property Valuation',
+      'additionalFeatures': 'Additional Features',
+      'calculateValuation': 'Calculate Valuation',
       'messageTemplates': 'Message Templates',
       'performanceRewards': 'Performance Rewards',
       'targetValue': 'Target: {value}',
@@ -11068,6 +11076,10 @@ class AppLocalizations {
       'noLeadsAvailableForTask': 'इस कार्य के लिए अभी कोई लीड उपलब्ध नहीं है',
       'aiEmployeeWorking': 'AI कर्मचारी काम कर रहा है...',
       'reviewAction': 'समीक्षा करें',
+      'pleaseEnterPlotArea': 'कृपया प्लॉट क्षेत्र दर्ज करें',
+      'aiPropertyValuationTitle': 'AI प्रॉपर्टी वैल्यूएशन',
+      'additionalFeatures': 'अतिरिक्त सुविधाएँ',
+      'calculateValuation': 'वैल्यूएशन निकालें',
       'messageTemplates': 'संदेश टेम्पलेट',
       'performanceRewards': 'परफॉर्मेंस रिवॉर्ड्स',
       'targetValue': 'लक्ष्य: {value}',

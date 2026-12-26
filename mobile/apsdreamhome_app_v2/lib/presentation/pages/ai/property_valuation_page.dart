@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/parse_helpers.dart';
 
 class PropertyValuationPage extends ConsumerStatefulWidget {
@@ -91,7 +92,7 @@ class _PropertyValuationPageState extends ConsumerState<PropertyValuationPage> {
   Future<void> _calculateValuation() async {
     if (_areaController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter plot area')),
+        SnackBar(content: Text(AppLocalizations.of(context).pleaseEnterPlotArea)),
       );
       return;
     }
@@ -127,7 +128,7 @@ class _PropertyValuationPageState extends ConsumerState<PropertyValuationPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).genericErrorWithDetails('$e')), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -218,7 +219,7 @@ class _PropertyValuationPageState extends ConsumerState<PropertyValuationPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('AI Property Valuation'),
+        title: Text(AppLocalizations.of(context).aiPropertyValuationTitle),
         foregroundColor: primaryColor,
         elevation: 0,
         leading: IconButton(
@@ -285,7 +286,7 @@ class _PropertyValuationPageState extends ConsumerState<PropertyValuationPage> {
                       items: _roadTypes,
                       onChanged: (v) => setState(() => _selectedRoadType = v!),
                     ),
-                    const Text('Additional Features', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: primaryColor)),
+                    Text(AppLocalizations.of(context).additionalFeatures, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: primaryColor)),
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -332,7 +333,7 @@ class _PropertyValuationPageState extends ConsumerState<PropertyValuationPage> {
                                 width: 20,
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
-                            : const Text('Calculate Valuation', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                            : Text(AppLocalizations.of(context).calculateValuation, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                       ),
                     ),
                   ],
