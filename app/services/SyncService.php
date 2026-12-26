@@ -3,16 +3,17 @@
 namespace App\Services;
 
 use App\Core\Database\Database;
-use App\Core\Middleware\TenantContext;
-use PDO;
+use App\Traits\ServiceTenantTrait;
 use Exception;
 
 /**
  * SyncService
  * Handles incremental data fetching for mobile offline synchronization.
  */
-class SyncService extends ServiceTenantTrait
+class SyncService
 {
+    use ServiceTenantTrait;
+
     protected $db;
 
     public function __construct()
@@ -22,7 +23,7 @@ class SyncService extends ServiceTenantTrait
 
     /**
      * Get delta updates for a specific table since a given timestamp.
-     * 
+     *
      * @param string $table The table name
      * @param string $lastSync The ISO timestamp of the last sync
      * @param array $options Additional filters or limit/offset
@@ -32,30 +33,24 @@ class SyncService extends ServiceTenantTrait
     {
         try {
             $allowedTables = ['properties', 'leads', 'mlm_commission_ledger', 'mlm_profiles', 'mlm_monthly_incentives'];
-            if (!in_array($table, $allowedTables)) {
+            if (!in_array($table, $allowedTables, true)) {
                 throw new Exception("Table $table is not supported for sync.");
             }
 
-            $limit = $options['limit'] ?? 100;
-            $offset = $options['offset'] ?? 0;
-            
+            $limit = (int) ($options['limit'] ?? 100);
+            $offset = (int) ($options['offset'] ?? 0);
+            $limit = max(1, min(500, $limit));
+            $offset = max(0, $offset);
+
             // Map table to its sync timestamp column (default to sync_updated_at or updated_at)
             $timestampColumn = ($table === 'properties') ? 'sync_updated_at' : 'updated_at';
-            
-            // Check if column exists, fallback to created_at if necessary
-            // For this phase, we assume sync_updated_at exists for properties as verified in audit
-            
-            $sql = "SELECT * FROM $table WHERE $timestampColumn > ?";
-            $params = [$lastSync];
-            $this->tenantWhere($sql, $params);
-            $sql .= " ORDER BY $timestampColumn ASC LIMIT ? OFFSET ?";
-            $params[] = $limit;
-            $params[] = $offset;
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute($params);
-            
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+            $sql = "SELECT * FROM $table WHERE $timestampColumn > ?" . $this->tenantSql();
+            $sql .= " ORDER BY $timestampColumn ASC LIMIT $limit OFFSET $offset";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$lastSync]);
+
+            return $stmt->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
             error_log("SyncService Error ($table): " . $e->getMessage());
             return [];
@@ -78,23 +73,28 @@ class SyncService extends ServiceTenantTrait
         // 2. Sync Leads (Filtered by user if provided)
         $leadsOptions = [];
         if ($userId) {
-            // Future optimization: filtered by user
-        }
-        $package['data']['leads'] = $this->getDeltaUpdates('leads', $lastSync);
-
-        // 3. Sync Network Tree (If user is an associate)
-        if ($userId) {
-            try {
-                $perfCalculator = new \App\Services\PerformanceRankCalculator();
-                $package['data']['network_tree'] = $perfCalculator->getHierarchyTree($userId, 3);
-            } catch (\Throwable $e) {
-                $package['data']['network_tree'] = null;
-            }
-
-            // 4. Sync Monthly Incentives
-            $package['data']['incentives'] = $this->getDeltaUpdates('mlm_monthly_incentives', $lastSync);
+            // We need to override getDeltaUpdates or add specific logic for user-filtered leads
+            $package['data']['leads'] = $this->getUserLeadsDelta($lastSync, $userId);
+        } else {
+            $package['data']['leads'] = $this->getDeltaUpdates('leads', $lastSync);
         }
 
         return $package;
+    }
+
+    /**
+     * Specialized delta for leads assigned to a specific user.
+     */
+    protected function getUserLeadsDelta($lastSync, $userId)
+    {
+        try {
+            $sql = "SELECT * FROM leads WHERE updated_at > ? AND assigned_to = ?" . $this->tenantSql() . " ORDER BY updated_at ASC";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$lastSync, $userId]);
+            return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        } catch (\Throwable $e) {
+            error_log("SyncService Leads Error: " . $e->getMessage());
+            return [];
+        }
     }
 }
