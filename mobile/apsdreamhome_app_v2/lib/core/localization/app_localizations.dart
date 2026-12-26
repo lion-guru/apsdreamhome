@@ -194,6 +194,30 @@ class AppLocalizations {
   String get differentialCommissionSystem => _t('differentialCommissionSystem');
   String get yourCommissionFormula => _t('yourCommissionFormula');
   String targetWithValue(String value) => _t('targetWithValue').replaceFirst('{value}', value);
+  String get autoDialerTitle => _t('autoDialerTitle');
+  String failedToLoadDataWithError(String err) => _t('failedToLoadDataWithError').replaceFirst('{error}', err);
+  String callingName(String name) => _t('callingName').replaceFirst('{name}', name);
+  String get cannotOpenPhoneDialer => _t('cannotOpenPhoneDialer');
+  String get whatsappNotInstalled => _t('whatsappNotInstalled');
+  String openingSmsFor(String name) => _t('openingSmsFor').replaceFirst('{name}', name);
+  String get callCancelled => _t('callCancelled');
+  String failedToCancelWithError(String err) => _t('failedToCancelWithError').replaceFirst('{error}', err);
+  String get templatesLabel => _t('templatesLabel');
+  String get bulkOperations => _t('bulkOperations');
+  String get voiceAiAgent => _t('voiceAiAgent');
+  String get processQueue => _t('processQueue');
+  String get refreshLabel => _t('refreshLabel');
+  String get scheduledLabel => _t('scheduledLabel');
+  String get completedLabel => _t('completedLabel');
+  String get failedLabel => _t('failedLabel');
+  String get connectedLabel => _t('connectedLabel');
+  String get callAnalytics30d => _t('callAnalytics30d');
+  String get voiceAi => _t('voiceAi');
+  String get totalLabel => _t('totalLabel');
+  String get noScheduledCalls => _t('noScheduledCalls');
+  String get noCallHistory => _t('noCallHistory');
+
+  String get aiSchedulingDone => _t('aiSchedulingDone');
   String get reportIssue => _t('reportIssue');
   String get newExpenseClaim => _t('newExpenseClaim');
   String get addItem => _t('addItem');
@@ -6161,6 +6185,29 @@ class AppLocalizations {
       'differentialCommissionSystem': 'Differential Commission System',
       'yourCommissionFormula': 'Your commission = (Your Rank %) - (Downline Rank %)',
       'targetWithValue': 'Target: {value}',
+      'autoDialerTitle': 'Auto-Dialer',
+      'failedToLoadDataWithError': 'Failed to load data: {error}',
+      'callingName': 'Calling {name}...',
+      'cannotOpenPhoneDialer': 'Cannot open phone dialer',
+      'whatsappNotInstalled': 'WhatsApp not installed',
+      'openingSmsFor': 'Opening SMS for {name}...',
+      'callCancelled': 'Call cancelled',
+      'failedToCancelWithError': 'Failed to cancel: {error}',
+      'templatesLabel': 'Templates',
+      'bulkOperations': 'Bulk Operations',
+      'voiceAiAgent': 'Voice AI Agent',
+      'processQueue': 'Process Queue',
+      'refreshLabel': 'Refresh',
+      'scheduledLabel': 'Scheduled',
+      'completedLabel': 'Completed',
+      'failedLabel': 'Failed',
+      'connectedLabel': 'Connected',
+      'callAnalytics30d': 'Call Analytics (30d)',
+      'voiceAi': 'Voice AI',
+      'totalLabel': 'Total',
+      'noScheduledCalls': 'No scheduled calls',
+      'noCallHistory': 'No call history',
+      'aiSchedulingDone': 'AI scheduling done',
       'reportIssue': 'Report Issue',
       'newExpenseClaim': 'New Expense Claim',
       'addItem': 'Add item',
@@ -11352,6 +11399,29 @@ class AppLocalizations {
       'differentialCommissionSystem': 'डिफरेंशियल कमीशन सिस्टम',
       'yourCommissionFormula': 'आपका कमीशन = (आपकी रैंक %) - (डाउनलाइन रैंक %)',
       'targetWithValue': 'लक्ष्य: {value}',
+      'autoDialerTitle': 'ऑटो-डायलर',
+      'failedToLoadDataWithError': 'डेटा लोड करने में विफल: {error}',
+      'callingName': '{name} को कॉल किया जा रहा है...',
+      'cannotOpenPhoneDialer': 'फोन डायलर नहीं खुल सका',
+      'whatsappNotInstalled': 'WhatsApp इंस्टॉल नहीं है',
+      'openingSmsFor': '{name} के लिए SMS खोला जा रहा है...',
+      'callCancelled': 'कॉल रद्द की गई',
+      'failedToCancelWithError': 'रद्द करने में विफल: {error}',
+      'templatesLabel': 'टेम्पलेट्स',
+      'bulkOperations': 'बल्क ऑपरेशन',
+      'voiceAiAgent': 'वॉइस AI एजेंट',
+      'processQueue': 'क्यू प्रोसेस करें',
+      'refreshLabel': 'रीफ्रेश',
+      'scheduledLabel': 'शेड्यूल्ड',
+      'completedLabel': 'पूर्ण',
+      'failedLabel': 'विफल',
+      'connectedLabel': 'कनेक्टेड',
+      'callAnalytics30d': 'कॉल एनालिटिक्स (30 दिन)',
+      'voiceAi': 'वॉइस AI',
+      'totalLabel': 'कुल',
+      'noScheduledCalls': 'कोई शेड्यूल्ड कॉल नहीं',
+      'noCallHistory': 'कोई कॉल इतिहास नहीं',
+      'aiSchedulingDone': 'AI शेड्यूलिंग पूरी हुई',
       'reportIssue': 'समस्या रिपोर्ट करें',
       'newExpenseClaim': 'नया खर्च दावा',
       'addItem': 'आइटम जोड़ें',

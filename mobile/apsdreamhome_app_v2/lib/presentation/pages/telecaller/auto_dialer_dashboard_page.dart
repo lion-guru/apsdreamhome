@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -55,7 +56,7 @@ class _AutoDialerDashboardPageState
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Failed to load data: $e')));
+      ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).failedToLoadDataWithError('$e'))));
     }
   }
 
@@ -67,7 +68,7 @@ class _AutoDialerDashboardPageState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              (result['message'] ?? 'AI scheduling done').toString(),
+              (result['message'] ?? AppLocalizations.of(context).aiSchedulingDone).toString(),
             ),
             backgroundColor: (result['success'] == true)
                 ? Colors.green
@@ -79,7 +80,7 @@ class _AutoDialerDashboardPageState
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).errorWithValue('$e')), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -105,7 +106,7 @@ class _AutoDialerDashboardPageState
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).errorWithValue('$e')), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -120,12 +121,12 @@ class _AutoDialerDashboardPageState
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Calling $name...')));
+        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).callingName(name))));
       }
     } else if (mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Cannot open phone dialer')));
+      ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).cannotOpenPhoneDialer)));
     }
   }
 
@@ -137,7 +138,7 @@ class _AutoDialerDashboardPageState
     } else if (mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('WhatsApp not installed')));
+      ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).whatsappNotInstalled)));
     }
   }
 
@@ -148,7 +149,7 @@ class _AutoDialerDashboardPageState
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Opening SMS for $name...')));
+        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).openingSmsFor(name))));
       }
     }
   }
@@ -159,14 +160,14 @@ class _AutoDialerDashboardPageState
       if (mounted && result['success'] == true) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Call cancelled')));
+        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).callCancelled)));
         _loadData();
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Failed to cancel: $e')));
+        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).failedToCancelWithError('$e'))));
       }
     }
   }
@@ -177,38 +178,38 @@ class _AutoDialerDashboardPageState
       backgroundColor: const Color(0xFF0D1B2A),
       appBar: AppBar(
         backgroundColor: const Color(0xFF1B2838),
-        title: const Text('Auto-Dialer'),
+        title: Text(AppLocalizations.of(context).autoDialerTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          tooltip: 'Back',
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.message),
-            tooltip: 'Templates',
+            tooltip: AppLocalizations.of(context).templatesLabel,
             onPressed: () => context.push('/auto-dialer/templates'),
           ),
           IconButton(
             icon: const Icon(Icons.playlist_add),
-            tooltip: 'Bulk Operations',
+            tooltip: AppLocalizations.of(context).bulkOperations,
             onPressed: () => context.push('/auto-dialer/bulk'),
           ),
           IconButton(
             icon: const Icon(Icons.graphic_eq),
-            tooltip: 'Voice AI Agent',
+            tooltip: AppLocalizations.of(context).voiceAiAgent,
             onPressed: () => context.push('/auto-dialer/voice'),
           ),
           IconButton(
             icon: Icon(
               _isProcessing ? Icons.hourglass_empty : Icons.play_arrow,
             ),
-            tooltip: 'Process Queue',
+            tooltip: AppLocalizations.of(context).processQueue,
             onPressed: _isProcessing ? null : _processQueue,
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: AppLocalizations.of(context).refreshLabel,
             onPressed: _loadData,
           ),
         ],
@@ -237,25 +238,25 @@ class _AutoDialerDashboardPageState
       child: Row(
         children: [
           _statCard(
-            'Scheduled',
+            AppLocalizations.of(context).scheduledLabel,
             '${_stats['pending_today'] ?? 0}',
             Icons.schedule,
             Colors.blue,
           ),
           _statCard(
-            'Completed',
+            AppLocalizations.of(context).completedLabel,
             '${_stats['completed_today'] ?? 0}',
             Icons.check_circle,
             Colors.green,
           ),
           _statCard(
-            'Failed',
+            AppLocalizations.of(context).failedLabel,
             '${_stats['failed_today'] ?? 0}',
             Icons.error,
             Colors.red,
           ),
           _statCard(
-            'Connected',
+            AppLocalizations.of(context).connectedLabel,
             '${_stats['connected'] ?? 0}',
             Icons.phone,
             Colors.amber,
@@ -286,9 +287,9 @@ class _AutoDialerDashboardPageState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Call Analytics (30d)',
-                style: TextStyle(
+              Text(
+                AppLocalizations.of(context).callAnalytics30d,
+                style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -299,9 +300,9 @@ class _AutoDialerDashboardPageState
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 48),
                   alignment: Alignment.center,
-                  child: const Text(
-                    'Voice AI',
-                    style: TextStyle(
+                  child: Text(
+                    AppLocalizations.of(context).voiceAi,
+                    style: const TextStyle(
                       color: Colors.lightBlueAccent,
                       fontSize: 12,
                     ),
@@ -314,8 +315,8 @@ class _AutoDialerDashboardPageState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _miniStat('Total', total, Colors.blue),
-              _miniStat('Connected', connected, Colors.green),
+              _miniStat(AppLocalizations.of(context).totalLabel, total, Colors.blue),
+              _miniStat(AppLocalizations.of(context).connectedLabel, connected, Colors.green),
               _miniStat('WhatsApp', whatsapp, Colors.teal),
               _miniStat('SMS', sms, Colors.orange),
             ],
@@ -447,15 +448,15 @@ class _AutoDialerDashboardPageState
 
   Widget _buildScheduledCalls() {
     if (_scheduledCalls.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.schedule, size: 48, color: Colors.white30),
-            SizedBox(height: 16),
+            const Icon(Icons.schedule, size: 48, color: Colors.white30),
+            const SizedBox(height: 16),
             Text(
-              'No scheduled calls',
-              style: TextStyle(color: Colors.white54, fontSize: 16),
+              AppLocalizations.of(context).noScheduledCalls,
+              style: const TextStyle(color: Colors.white54, fontSize: 16),
             ),
           ],
         ),
@@ -474,15 +475,15 @@ class _AutoDialerDashboardPageState
 
   Widget _buildCallHistory() {
     if (_callHistory.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.history, size: 48, color: Colors.white30),
-            SizedBox(height: 16),
+            const Icon(Icons.history, size: 48, color: Colors.white30),
+            const SizedBox(height: 16),
             Text(
-              'No call history',
-              style: TextStyle(color: Colors.white54, fontSize: 16),
+              AppLocalizations.of(context).noCallHistory,
+              style: const TextStyle(color: Colors.white54, fontSize: 16),
             ),
           ],
         ),
