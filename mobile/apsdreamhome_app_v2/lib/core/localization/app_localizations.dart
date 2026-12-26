@@ -181,6 +181,9 @@ class AppLocalizations {
   String get createTicket => _t('createTicket');
   String get closeTicketTitle => _t('closeTicketTitle');
   String get closeTicketMessage => _t('closeTicketMessage');
+  String get messageTemplates => _t('messageTemplates');
+  String get performanceRewards => _t('performanceRewards');
+  String targetValue(String v) => _t('targetValue').replaceFirst('{value}', v);
   String get noUnreadNotifications => _t('noUnreadNotifications');
   String get noReadNotifications => _t('noReadNotifications');
   String get readWillAppearHere => _t('readWillAppearHere');
@@ -5973,6 +5976,9 @@ class AppLocalizations {
       'createTicket': 'Create Ticket',
       'closeTicketTitle': 'Close ticket?',
       'closeTicketMessage': 'You will not be able to reopen it from the app.',
+      'messageTemplates': 'Message Templates',
+      'performanceRewards': 'Performance Rewards',
+      'targetValue': 'Target: {value}',
       'noUnreadNotifications': 'No unread notifications',
       'noReadNotifications': 'No read notifications',
       'readWillAppearHere': 'Notifications you have read will appear here',
@@ -10997,6 +11003,9 @@ class AppLocalizations {
       'createTicket': 'टिकट बनाएं',
       'closeTicketTitle': 'टिकट बंद करें?',
       'closeTicketMessage': 'आप इसे ऐप से दोबारा नहीं खोल पाएंगे।',
+      'messageTemplates': 'संदेश टेम्पलेट',
+      'performanceRewards': 'परफॉर्मेंस रिवॉर्ड्स',
+      'targetValue': 'लक्ष्य: {value}',
       'noUnreadNotifications': 'कोई अनपढ़ी सूचना नहीं',
       'noReadNotifications': 'कोई पढ़ी हुई सूचना नहीं',
       'readWillAppearHere': 'पढ़ी हुई सूचनाएँ यहाँ दिखेंगी',

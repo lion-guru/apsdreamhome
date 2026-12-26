@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../data/models/incentive_model.dart';
 import '../../providers/incentive_provider.dart';
 import '../../widgets/common_widgets.dart';
@@ -17,7 +18,7 @@ class IncentiveDashboardPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Performance Rewards'),
+        title: Text(AppLocalizations.current.performanceRewards),
         actions: [
           IconButton(
             onPressed: () => ref.read(incentiveProvider.notifier).refresh(),
@@ -63,7 +64,7 @@ class IncentiveDashboardPage extends ConsumerWidget {
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, stack) => Center(child: Text('Error: $error')),
+          error: (error, stack) => Center(child: Text(AppLocalizations.current.genericErrorWithDetails('$error'))),
         ),
       ),
     );

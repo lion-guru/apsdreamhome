@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Message Templates — read-only server catalog (GET /campaign-templates,
 /// split by type). Templates are created/managed on the web desk; this
@@ -142,7 +143,7 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.current.closeAction),
           ),
         ],
       ),
@@ -155,7 +156,7 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage>
       backgroundColor: const Color(0xFF0D1B2A),
       appBar: AppBar(
         backgroundColor: const Color(0xFF1B2838),
-        title: const Text('Message Templates'),
+        title: Text(AppLocalizations.current.messageTemplates),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: 'Back',
@@ -189,7 +190,7 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage>
                         const SizedBox(height: 16),
                         ElevatedButton(
                           onPressed: _loadTemplates,
-                          child: const Text('Retry'),
+                          child: Text(AppLocalizations.current.retry),
                         ),
                       ],
                     ),
