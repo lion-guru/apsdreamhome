@@ -60,7 +60,7 @@ class _NotificationPreferencesPageState extends ConsumerState<NotificationPrefer
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -90,7 +90,7 @@ class _NotificationPreferencesPageState extends ConsumerState<NotificationPrefer
       ),
       body: prefsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFFD4AF37))),
-        error: (err, _) => Center(child: Text('Error: $err')),
+        error: (err, _) => Center(child: Text(AppLocalizations.current.genericErrorWithDetails('$err'))),
         data: (data) {
           final list = (data['preferences'] as List<dynamic>?) ?? [];
           _initLocalPrefs(list);
@@ -176,7 +176,7 @@ class _NotificationPreferencesPageState extends ConsumerState<NotificationPrefer
                             ),
                             FilterChip(
                               avatar: const Icon(Icons.notifications_active, size: 14, color: Color(0xFFD4AF37)),
-                              label: const Text('Push', style: TextStyle(fontSize: 11)),
+                              label: Text(AppLocalizations.of(context).pushLabel, style: const TextStyle(fontSize: 11)),
                               selected: current['push'] ?? true,
                               onSelected: (val) {
                                 setState(() {
