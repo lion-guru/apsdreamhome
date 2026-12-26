@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/logger.dart';
 
 class EmailClassificationPage extends ConsumerStatefulWidget {
@@ -57,7 +58,7 @@ class _EmailClassificationPageState extends ConsumerState<EmailClassificationPag
   Future<void> _classify() async {
     if (_emailController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter email address')),
+        SnackBar(content: Text(AppLocalizations.of(context).pleaseEnterEmailAddress)),
       );
       return;
     }
@@ -91,7 +92,7 @@ class _EmailClassificationPageState extends ConsumerState<EmailClassificationPag
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).genericErrorWithDetails('$e')), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -104,7 +105,7 @@ class _EmailClassificationPageState extends ConsumerState<EmailClassificationPag
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Email Classification'),
+        title: Text(AppLocalizations.of(context).emailClassificationTitle),
         foregroundColor: primaryColor,
         elevation: 0,
         leading: IconButton(
@@ -174,8 +175,8 @@ class _EmailClassificationPageState extends ConsumerState<EmailClassificationPag
                                 child: CircularProgressIndicator(
                                     strokeWidth: 2),
                               )
-                            : const Text('Classify Email',
-                                style: TextStyle(
+                            : Text(AppLocalizations.of(context).classifyEmail,
+                                style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold)),
                       ),

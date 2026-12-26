@@ -193,6 +193,13 @@ class AppLocalizations {
   String get sellerNotifiedTapChat => _t('sellerNotifiedTapChat');
   String sellerLabel(String name) => _t('sellerLabel').replaceFirst('{name}', name);
   String get restartDiscovery => _t('restartDiscovery');
+  String get bookPriorityNriCall => _t('bookPriorityNriCall');
+  String get nriFaqHeading => _t('nriFaqHeading');
+  String get pleaseEnterEmailAddress => _t('pleaseEnterEmailAddress');
+  String get emailClassificationTitle => _t('emailClassificationTitle');
+  String get classifyEmail => _t('classifyEmail');
+  String get myColonyHeatmap => _t('myColonyHeatmap');
+  String get noLeadsAssignedToColonyYet => _t('noLeadsAssignedToColonyYet');
   String get noUnreadNotifications => _t('noUnreadNotifications');
   String get noReadNotifications => _t('noReadNotifications');
   String get readWillAppearHere => _t('readWillAppearHere');
@@ -5997,6 +6004,13 @@ class AppLocalizations {
       'sellerNotifiedTapChat': 'Seller notified. Tap Chat on the listing to continue the conversation.',
       'sellerLabel': 'Seller: {name}',
       'restartDiscovery': 'Restart Discovery',
+      'bookPriorityNriCall': 'Book Priority NRI Call',
+      'nriFaqHeading': 'Frequently Asked Questions (FEMA & Tax)',
+      'pleaseEnterEmailAddress': 'Please enter email address',
+      'emailClassificationTitle': 'Email Classification',
+      'classifyEmail': 'Classify Email',
+      'myColonyHeatmap': 'My Colony Heatmap',
+      'noLeadsAssignedToColonyYet': 'No leads assigned to any colony yet.',
       'noUnreadNotifications': 'No unread notifications',
       'noReadNotifications': 'No read notifications',
       'readWillAppearHere': 'Notifications you have read will appear here',
@@ -11033,6 +11047,13 @@ class AppLocalizations {
       'sellerNotifiedTapChat': 'विक्रेता को सूचना भेज दी गई है। बातचीत जारी रखने के लिए लिस्टिंग पर चैट टैप करें।',
       'sellerLabel': 'विक्रेता: {name}',
       'restartDiscovery': 'डिस्कवरी फिर से शुरू करें',
+      'bookPriorityNriCall': 'प्राथमिकता NRI कॉल बुक करें',
+      'nriFaqHeading': 'अक्सर पूछे जाने वाले प्रश्न (FEMA और टैक्स)',
+      'pleaseEnterEmailAddress': 'कृपया ईमेल पता दर्ज करें',
+      'emailClassificationTitle': 'ईमेल वर्गीकरण',
+      'classifyEmail': 'ईमेल वर्गीकृत करें',
+      'myColonyHeatmap': 'मेरी कॉलोनी हीटमैप',
+      'noLeadsAssignedToColonyYet': 'अभी कोई लीड किसी कॉलोनी में असाइन नहीं हुई है।',
       'noUnreadNotifications': 'कोई अनपढ़ी सूचना नहीं',
       'noReadNotifications': 'कोई पढ़ी हुई सूचना नहीं',
       'readWillAppearHere': 'पढ़ी हुई सूचनाएँ यहाँ दिखेंगी',

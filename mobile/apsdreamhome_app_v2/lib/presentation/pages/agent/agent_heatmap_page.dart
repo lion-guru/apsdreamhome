@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 /// Thin API wrapper so widget tests can fake it.
@@ -62,7 +63,7 @@ class _AgentHeatmapPageState extends State<AgentHeatmapPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Colony Heatmap'),
+        title: Text(AppLocalizations.of(context).myColonyHeatmap),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -82,23 +83,23 @@ class _AgentHeatmapPageState extends State<AgentHeatmapPage> {
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(AppLocalizations.current.genericErrorWithDetails('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(onPressed: _load, child: Text(AppLocalizations.of(context).retry)),
           ),
         ],
       );
     }
     if (_rows.isEmpty) {
       return ListView(
-        children: const [
-          SizedBox(height: 100),
-          Icon(Icons.grid_on_outlined, size: 56, color: Colors.black26),
-          SizedBox(height: 12),
+        children: [
+          const SizedBox(height: 100),
+          const Icon(Icons.grid_on_outlined, size: 56, color: Colors.black26),
+          const SizedBox(height: 12),
           Center(
-            child: Text('Abhi koi lead kisi colony me assign nahi hua.',
-                style: TextStyle(color: Colors.black54, fontSize: 12)),
+            child: Text(AppLocalizations.of(context).noLeadsAssignedToColonyYet,
+                style: const TextStyle(color: Colors.black54, fontSize: 12)),
           ),
         ],
       );

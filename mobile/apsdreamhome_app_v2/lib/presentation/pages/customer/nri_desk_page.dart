@@ -65,7 +65,7 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
         }
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -93,7 +93,7 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
       body: nriAsync.when(
         data: (data) => _buildContent(context, data),
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(AppLocalizations.current.genericErrorWithDetails('$e'))),
       ),
     );
   }
@@ -234,7 +234,7 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
                   onPressed: _submitting ? null : _submitInquiry,
                   child: _submitting
                       ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Text('Book Priority NRI Call', style: TextStyle(fontWeight: FontWeight.w700)),
+                      : Text(AppLocalizations.of(context).bookPriorityNriCall, style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
               ),
             ],
@@ -243,7 +243,7 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
         const SizedBox(height: 20),
 
         // FAQs
-        const Text('Frequently Asked Questions (FEMA & Tax)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
+        Text(AppLocalizations.of(context).nriFaqHeading, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
         const SizedBox(height: 10),
         ...faqs.map((f) {
           final item = f as Map<String, dynamic>;
