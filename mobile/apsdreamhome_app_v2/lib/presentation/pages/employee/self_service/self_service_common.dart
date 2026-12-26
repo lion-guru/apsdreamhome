@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/services/api_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Thin wrapper around [ApiService] for the employee self-service screens.
 ///
@@ -145,8 +146,9 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = status.trim().isEmpty ? 'pending' : status.trim();
-    final color = statusColor(label);
+    final raw = status.trim();
+    final label = raw.isEmpty ? AppLocalizations.current.pendingStatus : raw;
+    final color = statusColor(raw.isEmpty ? 'pending' : raw);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -225,7 +227,7 @@ class SelfServiceErrorView extends StatelessWidget {
             child: Text(message, textAlign: TextAlign.center),
           ),
           const SizedBox(height: 12),
-          ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
+          ElevatedButton(onPressed: onRetry, child: Text(AppLocalizations.current.retry)),
         ],
       ),
     );
@@ -315,8 +317,9 @@ Future<bool> confirmSelfServiceAction(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmLabel = 'Confirm',
+  String? confirmLabel,
 }) async {
+  final resolvedConfirmLabel = confirmLabel ?? AppLocalizations.current.confirmAction;
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -325,11 +328,11 @@ Future<bool> confirmSelfServiceAction(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Cancel'),
+          child: Text(AppLocalizations.current.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop(true),
-          child: Text(confirmLabel),
+          child: Text(resolvedConfirmLabel),
         ),
       ],
     ),

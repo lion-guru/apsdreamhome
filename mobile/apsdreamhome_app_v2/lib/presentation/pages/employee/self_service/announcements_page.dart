@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Company announcements for the signed-in employee.
 /// APIs: GET /self-service/announcements, POST /self-service/announcements/{id}/read.
@@ -96,8 +97,8 @@ class _EmployeeAnnouncementsPageState extends State<EmployeeAnnouncementsPage> {
                 const Icon(Icons.push_pin_outlined,
                     size: 14, color: AppTheme.primaryColor),
                 const SizedBox(width: 4),
-                const Text('Pinned',
-                    style: TextStyle(
+                Text(AppLocalizations.current.pinnedLabel,
+                    style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.primaryColor)),
@@ -129,7 +130,7 @@ class _EmployeeAnnouncementsPageState extends State<EmployeeAnnouncementsPage> {
                   _markRead(item);
                 },
                 icon: const Icon(Icons.done_all, size: 18),
-                label: const Text('Mark as read'),
+                label: Text(AppLocalizations.current.markAsRead),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryColor,
                   foregroundColor: Colors.white,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Company holiday calendar (web /employee/self-service/holiday-calendar).
 class EmployeeHolidaysPage extends StatefulWidget {
@@ -78,9 +79,9 @@ class _EmployeeHolidaysPageState extends State<EmployeeHolidaysPage> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: Row(
             children: [
-              const Expanded(
-                child: Text('Holiday Calendar',
-                    style: TextStyle(
+              Expanded(
+                child: Text(AppLocalizations.current.holidayCalendar,
+                    style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.textPrimaryLight)),
@@ -182,8 +183,8 @@ class _EmployeeHolidaysPageState extends State<EmployeeHolidaysPage> {
                     decoration: BoxDecoration(
                         color: const Color(0xFFFEF3C7),
                         borderRadius: BorderRadius.circular(8)),
-                    child: const Text('HALF DAY',
-                        style: TextStyle(
+                    child: Text(AppLocalizations.current.halfDay,
+                        style: const TextStyle(
                             fontSize: 8,
                             color: Color(0xFF92400E),
                             fontWeight: FontWeight.w700)),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Tax regime (old vs new) for the signed-in employee.
 /// APIs: GET/POST /self-service/tax-regime.
@@ -185,7 +186,7 @@ class _EmployeeTaxRegimePageState extends State<EmployeeTaxRegimePage> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white),
                     )
-                  : const Text('Save Tax Regime'),
+                  : Text(AppLocalizations.current.saveTaxRegime),
             ),
           ),
         ],

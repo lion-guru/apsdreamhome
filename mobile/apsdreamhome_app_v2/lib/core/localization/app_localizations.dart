@@ -76,6 +76,15 @@ class AppLocalizations {
       _t('genericErrorWithDetails').replaceFirst('{error}', err);
   String get couldNotLoadAttendanceHistory =>
       _t('couldNotLoadAttendanceHistory');
+
+  // Self-service common / small screens
+  String get confirmAction => _t('confirmAction');
+  String get saveDeclaration => _t('saveDeclaration');
+  String get saveTaxRegime => _t('saveTaxRegime');
+  String get pinnedLabel => _t('pinnedLabel');
+  String get markAsRead => _t('markAsRead');
+  String get holidayCalendar => _t('holidayCalendar');
+  String get halfDay => _t('halfDay');
   String get noUnreadNotifications => _t('noUnreadNotifications');
   String get noReadNotifications => _t('noReadNotifications');
   String get readWillAppearHere => _t('readWillAppearHere');
@@ -5777,6 +5786,13 @@ class AppLocalizations {
       'networkErrorWithDetails': 'Network error: {error}',
       'genericErrorWithDetails': 'Error: {error}',
       'couldNotLoadAttendanceHistory': 'Could not load attendance history. Please retry.',
+      'confirmAction': 'Confirm',
+      'saveDeclaration': 'Save Declaration',
+      'saveTaxRegime': 'Save Tax Regime',
+      'pinnedLabel': 'Pinned',
+      'markAsRead': 'Mark as read',
+      'holidayCalendar': 'Holiday Calendar',
+      'halfDay': 'HALF DAY',
       'noUnreadNotifications': 'No unread notifications',
       'noReadNotifications': 'No read notifications',
       'readWillAppearHere': 'Notifications you have read will appear here',
@@ -10710,6 +10726,13 @@ class AppLocalizations {
       'networkErrorWithDetails': 'नेटवर्क त्रुटि: {error}',
       'genericErrorWithDetails': 'त्रुटि: {error}',
       'couldNotLoadAttendanceHistory': 'उपस्थिति इतिहास लोड नहीं हो सका। कृपया फिर से कोशिश करें।',
+      'confirmAction': 'पुष्टि करें',
+      'saveDeclaration': 'घोषणा सहेजें',
+      'saveTaxRegime': 'टैक्स रिजीम सहेजें',
+      'pinnedLabel': 'पिन किया गया',
+      'markAsRead': 'पढ़ा हुआ मार्क करें',
+      'holidayCalendar': 'छुट्टी कैलेंडर',
+      'halfDay': 'आधा दिन',
       'noUnreadNotifications': 'कोई अनपढ़ी सूचना नहीं',
       'noReadNotifications': 'कोई पढ़ी हुई सूचना नहीं',
       'readWillAppearHere': 'पढ़ी हुई सूचनाएँ यहाँ दिखेंगी',

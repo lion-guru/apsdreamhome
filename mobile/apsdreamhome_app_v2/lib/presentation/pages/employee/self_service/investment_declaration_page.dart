@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'self_service_common.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Investment declaration (80C, 80D, HRA, …) per financial year.
 /// APIs: GET/POST /self-service/investment-declaration.
@@ -277,7 +278,7 @@ class _EmployeeInvestmentDeclarationPageState
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white),
                     )
-                  : const Text('Save Declaration'),
+                  : Text(AppLocalizations.current.saveDeclaration),
             ),
           ),
         ],
