@@ -453,6 +453,16 @@ class AppLocalizations {
   String clearSyncQueueFailedWithError(String error) => _t('clearSyncQueueFailedWithError').replaceFirst('{error}', error);
   String exportFailedWithError(String error) => _t('exportFailedWithError').replaceFirst('{error}', error);
   String refreshFailedWithError(String error) => _t('refreshFailedWithError').replaceFirst('{error}', error);
+  String get materialInventoryTitle => _t('materialInventoryTitle');
+  String materialsLowOutOfStock(int count) => _t('materialsLowOutOfStock').replaceFirst('{count}', '$count');
+  String materialsCount(int count) => _t('materialsCount').replaceFirst('{count}', '$count');
+  String recentUsageCount(int count) => _t('recentUsageCount').replaceFirst('{count}', '$count');
+  String get logUsageLabel => _t('logUsageLabel');
+  String get logMaterialUsageTitle => _t('logMaterialUsageTitle');
+  String get materialIdRequired => _t('materialIdRequired');
+  String get quantityRequired => _t('quantityRequired');
+  String get usageLogged => _t('usageLogged');
+  String logFailedWithError(String error) => _t('logFailedWithError').replaceFirst('{error}', error);
   String get exportPartialTitle => _t('exportPartialTitle');
   String get exportPartialBody => _t('exportPartialBody');
   String get sharePartialLabel => _t('sharePartialLabel');
@@ -6933,6 +6943,16 @@ class AppLocalizations {
       'clearSyncQueueFailedWithError': 'Clear sync queue failed: {error}',
       'exportFailedWithError': 'Export failed: {error}',
       'refreshFailedWithError': 'Refresh failed: {error}',
+      'materialInventoryTitle': 'Material Inventory',
+      'materialsLowOutOfStock': '{count} material(s) low / out of stock - restock needed',
+      'materialsCount': 'Materials ({count})',
+      'recentUsageCount': 'Recent Usage ({count})',
+      'logUsageLabel': 'Log Usage',
+      'logMaterialUsageTitle': 'Log Material Usage',
+      'materialIdRequired': 'Material ID *',
+      'quantityRequired': 'Quantity *',
+      'usageLogged': 'Usage logged',
+      'logFailedWithError': 'Failed: {error}',
       'exportPartialTitle': 'Export is partial',
       'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
       'sharePartialLabel': 'Share partial',
@@ -12632,6 +12652,16 @@ class AppLocalizations {
       'clearSyncQueueFailedWithError': 'सिंक क्यू साफ़ करना विफल: {error}',
       'exportFailedWithError': 'एक्सपोर्ट विफल: {error}',
       'refreshFailedWithError': 'रीफ़्रेश विफल: {error}',
+      'materialInventoryTitle': 'सामग्री इन्वेंट्री',
+      'materialsLowOutOfStock': '{count} सामग्री कम / स्टॉक से बाहर है - रीस्टॉक ज़रूरी',
+      'materialsCount': 'सामग्री ({count})',
+      'recentUsageCount': 'हाल का उपयोग ({count})',
+      'logUsageLabel': 'उपयोग लॉग करें',
+      'logMaterialUsageTitle': 'सामग्री उपयोग लॉग करें',
+      'materialIdRequired': 'सामग्री आईडी *',
+      'quantityRequired': 'मात्रा *',
+      'usageLogged': 'उपयोग लॉग हो गया',
+      'logFailedWithError': 'विफल: {error}',
       'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
       'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
       'sharePartialLabel': 'आंशिक शेयर करें',
