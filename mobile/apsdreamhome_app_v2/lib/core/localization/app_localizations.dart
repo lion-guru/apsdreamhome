@@ -630,6 +630,25 @@ class AppLocalizations {
   String get plotInventorySubtitle => _t('plotInventorySubtitle');
   String get allColoniesLabel => _t('allColoniesLabel');
   String get noPlotsFound => _t('noPlotsFound');
+  String get reportsAndAnalyticsTitle => _t('reportsAndAnalyticsTitle');
+  String get reportsSubtitle => _t('reportsSubtitle');
+  String get dateFilterThisMonth => _t('dateFilterThisMonth');
+  String get thisMonthLabel => _t('thisMonthLabel');
+  String get exportReportViaWebAdminPanel => _t('exportReportViaWebAdminPanel');
+  String get exportLabel => _t('exportLabel');
+  String reportDetailsOnWeb(String title) => _t('reportDetailsOnWeb').replaceFirst('{title}', title);
+  String get salesReportTitle => _t('salesReportTitle');
+  String get salesReportSubtitle => _t('salesReportSubtitle');
+  String get bookingReportTitle => _t('bookingReportTitle');
+  String get bookingReportSubtitle => _t('bookingReportSubtitle');
+  String get collectionReportTitle => _t('collectionReportTitle');
+  String get collectionReportSubtitle => _t('collectionReportSubtitle');
+  String get agentPerformanceReportTitle => _t('agentPerformanceReportTitle');
+  String get agentPerformanceReportSubtitle => _t('agentPerformanceReportSubtitle');
+  String get colonyProgressReportTitle => _t('colonyProgressReportTitle');
+  String get colonyProgressReportSubtitle => _t('colonyProgressReportSubtitle');
+  String get emiStatusReportTitle => _t('emiStatusReportTitle');
+  String get emiStatusReportSubtitle => _t('emiStatusReportSubtitle');
   String plotStatusLabel(String status) {
     final v = _t('plotStatus_$status');
     if (v != 'plotStatus_$status') return v;
@@ -7286,6 +7305,25 @@ class AppLocalizations {
       'plotInventorySubtitle': 'Manage plot inventory across all colonies',
       'allColoniesLabel': 'All Colonies',
       'noPlotsFound': 'No plots found',
+      'reportsAndAnalyticsTitle': 'Reports & Analytics',
+      'reportsSubtitle': 'Business insights and performance metrics',
+      'dateFilterThisMonth': 'Date filter: This Month',
+      'thisMonthLabel': 'This Month',
+      'exportReportViaWebAdminPanel': 'Export report via web admin panel',
+      'exportLabel': 'Export',
+      'reportDetailsOnWeb': '{title} — Details available on web admin panel',
+      'salesReportTitle': 'Sales Report',
+      'salesReportSubtitle': 'Monthly sales performance',
+      'bookingReportTitle': 'Booking Report',
+      'bookingReportSubtitle': 'Plot booking status',
+      'collectionReportTitle': 'Collection Report',
+      'collectionReportSubtitle': 'Payment collections',
+      'agentPerformanceReportTitle': 'Agent Performance',
+      'agentPerformanceReportSubtitle': 'Top performing agents',
+      'colonyProgressReportTitle': 'Colony Progress',
+      'colonyProgressReportSubtitle': 'Development status',
+      'emiStatusReportTitle': 'EMI Status',
+      'emiStatusReportSubtitle': 'Pending collections',
       'plotStatus_all': 'All',
       'plotStatus_available': 'Available',
       'plotStatus_booked': 'Booked',
@@ -13163,6 +13201,25 @@ class AppLocalizations {
       'plotInventorySubtitle': 'सभी कॉलोनियों में प्लॉट इन्वेंटरी प्रबंधित करें',
       'allColoniesLabel': 'सभी कॉलोनियाँ',
       'noPlotsFound': 'कोई प्लॉट नहीं मिला',
+      'reportsAndAnalyticsTitle': 'रिपोर्ट और एनालिटिक्स',
+      'reportsSubtitle': 'बिज़नेस इनसाइट्स और प्रदर्शन मेट्रिक्स',
+      'dateFilterThisMonth': 'तिथि फ़िल्टर: इस महीने',
+      'thisMonthLabel': 'इस महीने',
+      'exportReportViaWebAdminPanel': 'वेब एडमिन पैनल से रिपोर्ट एक्सपोर्ट करें',
+      'exportLabel': 'एक्सपोर्ट',
+      'reportDetailsOnWeb': '{title} — विवरण वेब एडमिन पैनल पर उपलब्ध है',
+      'salesReportTitle': 'सेल्स रिपोर्ट',
+      'salesReportSubtitle': 'मासिक बिक्री प्रदर्शन',
+      'bookingReportTitle': 'बुकिंग रिपोर्ट',
+      'bookingReportSubtitle': 'प्लॉट बुकिंग स्थिति',
+      'collectionReportTitle': 'कलेक्शन रिपोर्ट',
+      'collectionReportSubtitle': 'भुगतान संग्रह',
+      'agentPerformanceReportTitle': 'एजेंट प्रदर्शन',
+      'agentPerformanceReportSubtitle': 'शीर्ष प्रदर्शन करने वाले एजेंट',
+      'colonyProgressReportTitle': 'कॉलोनी प्रगति',
+      'colonyProgressReportSubtitle': 'विकास स्थिति',
+      'emiStatusReportTitle': 'EMI स्थिति',
+      'emiStatusReportSubtitle': 'लंबित संग्रह',
       'plotStatus_all': 'सभी',
       'plotStatus_available': 'उपलब्ध',
       'plotStatus_booked': 'बुक्ड',

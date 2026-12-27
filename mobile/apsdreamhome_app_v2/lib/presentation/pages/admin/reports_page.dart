@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_helper.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Provider for admin reports data
 final reportsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
@@ -69,16 +70,16 @@ class ReportsPage extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Reports & Analytics',
+                          AppLocalizations.of(context).reportsAndAnalyticsTitle,
                           style: TextStyle(
                             fontSize: ResponsiveHelper.fontSize(context, 24),
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
-                          'Business insights and performance metrics',
-                          style: TextStyle(color: Colors.grey),
+                        Text(
+                          AppLocalizations.of(context).reportsSubtitle,
+                          style: const TextStyle(color: Colors.grey),
                         ),
                       ],
                     ),
@@ -88,27 +89,27 @@ class ReportsPage extends ConsumerWidget {
                       OutlinedButton.icon(
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Date filter: This Month'),
+                            SnackBar(
+                              content: Text(AppLocalizations.of(context).dateFilterThisMonth),
                             ),
                           );
                         },
                         icon: const Icon(Icons.calendar_today),
-                        label: const Text('This Month'),
+                        label: Text(AppLocalizations.of(context).thisMonthLabel),
                       ),
                       const SizedBox(width: 12),
                       ElevatedButton.icon(
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                'Export report via web admin panel',
+                                AppLocalizations.of(context).exportReportViaWebAdminPanel,
                               ),
                             ),
                           );
                         },
                         icon: const Icon(Icons.download),
-                        label: const Text('Export'),
+                        label: Text(AppLocalizations.of(context).exportLabel),
                       ),
                     ],
                   ),
@@ -129,8 +130,8 @@ class ReportsPage extends ConsumerWidget {
                 children: [
                   _buildReportCard(
                     context,
-                    'Sales Report',
-                    'Monthly sales performance',
+                    AppLocalizations.of(context).salesReportTitle,
+                    AppLocalizations.of(context).salesReportSubtitle,
                     Icons.trending_up,
                     Colors.blue,
                     _getValue(data, 'sales', '₹0'),
@@ -139,8 +140,8 @@ class ReportsPage extends ConsumerWidget {
                   ),
                   _buildReportCard(
                     context,
-                    'Booking Report',
-                    'Plot booking status',
+                    AppLocalizations.of(context).bookingReportTitle,
+                    AppLocalizations.of(context).bookingReportSubtitle,
                     Icons.book_online,
                     Colors.green,
                     _getValue(data, 'bookings', '0'),
@@ -149,8 +150,8 @@ class ReportsPage extends ConsumerWidget {
                   ),
                   _buildReportCard(
                     context,
-                    'Collection Report',
-                    'Payment collections',
+                    AppLocalizations.of(context).collectionReportTitle,
+                    AppLocalizations.of(context).collectionReportSubtitle,
                     Icons.account_balance_wallet,
                     Colors.purple,
                     _getValue(data, 'collections', '₹0'),
@@ -159,8 +160,8 @@ class ReportsPage extends ConsumerWidget {
                   ),
                   _buildReportCard(
                     context,
-                    'Agent Performance',
-                    'Top performing agents',
+                    AppLocalizations.of(context).agentPerformanceReportTitle,
+                    AppLocalizations.of(context).agentPerformanceReportSubtitle,
                     Icons.people,
                     Colors.orange,
                     _getValue(data, 'agents', '0'),
@@ -169,8 +170,8 @@ class ReportsPage extends ConsumerWidget {
                   ),
                   _buildReportCard(
                     context,
-                    'Colony Progress',
-                    'Development status',
+                    AppLocalizations.of(context).colonyProgressReportTitle,
+                    AppLocalizations.of(context).colonyProgressReportSubtitle,
                     Icons.location_city,
                     Colors.teal,
                     _getValue(data, 'colonies', '0'),
@@ -179,8 +180,8 @@ class ReportsPage extends ConsumerWidget {
                   ),
                   _buildReportCard(
                     context,
-                    'EMI Status',
-                    'Pending collections',
+                    AppLocalizations.of(context).emiStatusReportTitle,
+                    AppLocalizations.of(context).emiStatusReportSubtitle,
                     Icons.payment,
                     Colors.red,
                     _getValue(data, 'emi', '₹0'),
@@ -253,7 +254,7 @@ class ReportsPage extends ConsumerWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          '$title — Details available on web admin panel',
+                          AppLocalizations.of(context).reportDetailsOnWeb(title),
                         ),
                       ),
                     );
