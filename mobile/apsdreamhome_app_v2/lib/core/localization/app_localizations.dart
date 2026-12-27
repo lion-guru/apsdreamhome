@@ -651,6 +651,21 @@ class AppLocalizations {
   String get noPendingDrafts => _t('noPendingDrafts');
   String contentModerationCounts(String newsDraft, String newsPublished, String blogDraft, String blogPublished) => _t('contentModerationCounts').replaceFirst('{newsDraft}', newsDraft).replaceFirst('{newsPublished}', newsPublished).replaceFirst('{blogDraft}', blogDraft).replaceFirst('{blogPublished}', blogPublished);
   String get openOnWebsiteLabel => _t('openOnWebsiteLabel');
+  String get failedToLoadAnalytics => _t('failedToLoadAnalytics');
+  String get timeRangeToday => _t('timeRangeToday');
+  String get timeRangeWeek => _t('timeRangeWeek');
+  String get timeRangeMonth => _t('timeRangeMonth');
+  String get timeRangeYear => _t('timeRangeYear');
+  String get totalUsersLabel => _t('totalUsersLabel');
+  String get revenueLabel => _t('revenueLabel');
+  String get totalLeadsLabel => _t('totalLeadsLabel');
+  String get pendingCommissionsLabel => _t('pendingCommissionsLabel');
+  String hotLeadsCount(String count) => _t('hotLeadsCount').replaceFirst('{count}', count);
+  String bookingsTodayCount(String count) => _t('bookingsTodayCount').replaceFirst('{count}', count);
+  String get awaitingApprovalLabel => _t('awaitingApprovalLabel');
+  String get recentActivityTitle => _t('recentActivityTitle');
+  String get unknownLeadLabel => _t('unknownLeadLabel');
+  String get justNowLabel => _t('justNowLabel');
   String get recordNotFoundTitle => _t('recordNotFoundTitle');
   String get recordNotFoundMessage => _t('recordNotFoundMessage');
   String adminActionConfirmBody(String id, String value) => _t('adminActionConfirmBody').replaceFirst('{id}', id).replaceFirst('{value}', value);
@@ -2773,12 +2788,12 @@ class AppLocalizations {
   String get furnishingFully => _t('furnishingFully');
   String exampleValue(String value) =>
       _t('exampleValue').replaceFirst('{v}', value);
-  String daysAgoShort(int days) =>
-      _t('daysAgoShort').replaceFirst('{n}', '$days');
-  String hoursAgoShort(int hours) =>
-      _t('hoursAgoShort').replaceFirst('{n}', '$hours');
-  String minutesAgoShort(int minutes) =>
-      _t('minutesAgoShort').replaceFirst('{n}', '$minutes');
+  String daysAgoShort(Object days) =>
+      _t('daysAgoShort').replaceAll('{n}', '$days').replaceAll('{count}', '$days');
+  String hoursAgoShort(Object hours) =>
+      _t('hoursAgoShort').replaceAll('{n}', '$hours').replaceAll('{count}', '$hours');
+  String minutesAgoShort(Object minutes) =>
+      _t('minutesAgoShort').replaceAll('{n}', '$minutes').replaceAll('{count}', '$minutes');
   String weeksAgoShort(int weeks) =>
       _t('weeksAgoShort').replaceFirst('{n}', '$weeks');
 
@@ -7345,6 +7360,21 @@ class AppLocalizations {
       'noPendingDrafts': 'No pending drafts.',
       'contentModerationCounts': 'News: {newsDraft} draft • {newsPublished} published • Blog: {blogDraft} draft • {blogPublished} published',
       'openOnWebsiteLabel': 'Open on website',
+      'failedToLoadAnalytics': 'Failed to load analytics',
+      'timeRangeToday': 'Today',
+      'timeRangeWeek': 'Week',
+      'timeRangeMonth': 'Month',
+      'timeRangeYear': 'Year',
+      'totalUsersLabel': 'Total Users',
+      'revenueLabel': 'Revenue',
+      'totalLeadsLabel': 'Total Leads',
+      'pendingCommissionsLabel': 'Pending Commissions',
+      'hotLeadsCount': '{count} hot leads',
+      'bookingsTodayCount': '{count} bookings today',
+      'awaitingApprovalLabel': 'awaiting approval',
+      'recentActivityTitle': 'Recent Activity',
+      'unknownLeadLabel': 'Unknown',
+      'justNowLabel': 'Just now',
       'recordNotFoundTitle': 'Record not found',
       'recordNotFoundMessage': 'The record may have been deleted or you may not have permission to view it.',
       'adminActionConfirmBody': 'This action will apply to record #{id}: {value}.',
@@ -13260,6 +13290,22 @@ class AppLocalizations {
       'noPendingDrafts': 'कोई पेंडिंग ड्राफ्ट नहीं है।',
       'contentModerationCounts': 'न्यूज़: {newsDraft} ड्राफ्ट • {newsPublished} पब्लिश्ड • ब्लॉग: {blogDraft} ड्राफ्ट • {blogPublished} पब्लिश्ड',
       'openOnWebsiteLabel': 'वेबसाइट पर खोलें',
+      'failedToLoadAnalytics': 'एनालिटिक्स लोड नहीं हो सकी',
+      'timeRangeToday': 'आज',
+      'timeRangeWeek': 'सप्ताह',
+      'timeRangeMonth': 'महीना',
+      'timeRangeYear': 'साल',
+      'totalUsersLabel': 'कुल यूज़र',
+      'revenueLabel': 'रेवेन्यू',
+      'totalLeadsLabel': 'कुल लीड्स',
+      'pendingCommissionsLabel': 'पेंडिंग कमीशन',
+      'hotLeadsCount': '{count} हॉट लीड्स',
+      'bookingsTodayCount': 'आज {count} बुकिंग',
+      'awaitingApprovalLabel': 'अप्रूवल का इंतज़ार',
+      'recentActivityTitle': 'हाल की गतिविधि',
+      'unknownLeadLabel': 'अज्ञात',
+      'justNowLabel': 'अभी',
+
       'recordNotFoundTitle': 'रिकॉर्ड नहीं मिला',
       'recordNotFoundMessage': 'हो सकता है रिकॉर्ड हट गया हो या आपको इसे देखने की अनुमति न हो।',
       'adminActionConfirmBody': 'यह एक्शन रिकॉर्ड #{id} पर लागू होगा: {value}।',

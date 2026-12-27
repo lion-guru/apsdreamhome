@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/utils/parse_helpers.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Analytics Dashboard Page
 /// Real-time stats and insights for admin
@@ -72,7 +73,7 @@ class _AnalyticsDashboardPageState
               Icon(Icons.error_outline, size: 48, color: Colors.red.shade300),
               const SizedBox(height: 16),
               Text(
-                'Failed to load analytics',
+                AppLocalizations.of(context).failedToLoadAnalytics,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -89,7 +90,7 @@ class _AnalyticsDashboardPageState
               ElevatedButton.icon(
                 onPressed: () => ref.invalidate(_adminOverviewProvider),
                 icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
+                label: Text(AppLocalizations.of(context).retryLabel),
               ),
             ],
           ),
@@ -99,12 +100,19 @@ class _AnalyticsDashboardPageState
   }
 
   Widget _buildTimeRangeSelector() {
-    final ranges = ['today', 'week', 'month', 'year'];
+    final l10n = AppLocalizations.of(context);
+    final ranges = <String, String>{
+      'today': l10n.timeRangeToday,
+      'week': l10n.timeRangeWeek,
+      'month': l10n.timeRangeMonth,
+      'year': l10n.timeRangeYear,
+    };
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(8),
         child: Row(
-          children: ranges.map((range) {
+          children: ranges.entries.map((entry) {
+            final range = entry.key;
             final isSelected = _timeRange == range;
             return Expanded(
               child: GestureDetector(
@@ -118,7 +126,7 @@ class _AnalyticsDashboardPageState
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    range.toUpperCase(),
+                    entry.value.toUpperCase(),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: isSelected ? Colors.white : Colors.grey.shade700,
@@ -153,32 +161,32 @@ class _AnalyticsDashboardPageState
       childAspectRatio: 1.5,
       children: [
         _buildStatCard(
-          'Total Users',
+          AppLocalizations.of(context).totalUsersLabel,
           '$totalUsers',
           Icons.people,
           Colors.blue,
-          '$hotLeads hot leads',
+          AppLocalizations.of(context).hotLeadsCount('$hotLeads'),
         ),
         _buildStatCard(
-          'Revenue',
+          AppLocalizations.of(context).revenueLabel,
           '₹${(totalRevenue / 100000).toStringAsFixed(1)}L',
           Icons.account_balance_wallet,
           Colors.green,
-          '$bookingsToday bookings today',
+          AppLocalizations.of(context).bookingsTodayCount('$bookingsToday'),
         ),
         _buildStatCard(
-          'Total Leads',
+          AppLocalizations.of(context).totalLeadsLabel,
           '$totalLeads',
           Icons.trending_up,
           Colors.orange,
-          '$hotLeads hot leads',
+          AppLocalizations.of(context).hotLeadsCount('$hotLeads'),
         ),
         _buildStatCard(
-          'Pending Commissions',
+          AppLocalizations.of(context).pendingCommissionsLabel,
           '$pendingCommissions',
           Icons.payment,
           Colors.purple,
-          'awaiting approval',
+          AppLocalizations.of(context).awaitingApprovalLabel,
         ),
       ],
     );
@@ -249,9 +257,9 @@ class _AnalyticsDashboardPageState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Recent Activity',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              AppLocalizations.of(context).recentActivityTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             if (activities.isEmpty)
@@ -267,7 +275,7 @@ class _AnalyticsDashboardPageState
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'No recent activity',
+                        AppLocalizations.of(context).noRecentActivity,
                         style: TextStyle(
                           color: Colors.grey.shade500,
                           fontSize: 14,
@@ -284,7 +292,7 @@ class _AnalyticsDashboardPageState
                 final subject = (activity['subject'] as String?) ?? '';
                 final body = (activity['body'] as String?) ?? '';
                 final leadName =
-                    (activity['lead_name'] as String?) ?? 'Unknown';
+                    (activity['lead_name'] as String?) ?? AppLocalizations.current.unknownLeadLabel;
                 final createdAt = (activity['created_at'] as String?) ?? '';
 
                 IconData icon;
@@ -333,10 +341,11 @@ class _AnalyticsDashboardPageState
     try {
       final dt = DateTime.parse(dateTimeStr);
       final diff = DateTime.now().difference(dt);
-      if (diff.inMinutes < 1) return 'Just now';
-      if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-      if (diff.inHours < 24) return '${diff.inHours}h ago';
-      return '${diff.inDays}d ago';
+      final l10n = AppLocalizations.current;
+      if (diff.inMinutes < 1) return l10n.justNowLabel;
+      if (diff.inMinutes < 60) return l10n.minutesAgoShort('${diff.inMinutes}');
+      if (diff.inHours < 24) return l10n.hoursAgoShort('${diff.inHours}');
+      return l10n.daysAgoShort('${diff.inDays}');
     } catch (_) {
       return dateTimeStr;
     }
