@@ -11,6 +11,20 @@ import '../../widgets/app_widgets.dart';
 import '../../../data/services/property_listing_service.dart';
 import '../../../data/services/comparison_service.dart';
 
+String _prettyPropertyTitle(String raw) {
+  final t = raw.trim();
+  if (t.isEmpty) return t;
+  return t
+      .replaceAll('_', ' ')
+      .split(RegExp(r'\s+'))
+      .map(
+        (w) => w.isEmpty
+            ? w
+            : '${w[0].toUpperCase()}${w.length > 1 ? w.substring(1) : ''}',
+      )
+      .join(' ');
+}
+
 class PropertyMarketplacePage extends ConsumerStatefulWidget {
   const PropertyMarketplacePage({super.key});
 
@@ -327,7 +341,9 @@ class _PropertyMarketplacePageState
                                 tempColonyId = null;
                               });
                             },
-                            child: Text(AppLocalizations.of(context).resetAllFilters),
+                            child: Text(
+                              AppLocalizations.of(context).resetAllFilters,
+                            ),
                           ),
                         ],
                       ),
@@ -371,7 +387,9 @@ class _PropertyMarketplacePageState
                             _filterSectionTitle('Colony / Location'),
                             const SizedBox(height: 8),
                             _buildFilterChips(
-                              options: colonies.map((c) => (c.$1, c.$2)).toList(),
+                              options: colonies
+                                  .map((c) => (c.$1, c.$2))
+                                  .toList(),
                               selected: tempColony,
                               onSelected: (val) {
                                 final match = colonies.firstWhere(
@@ -517,7 +535,9 @@ class _PropertyMarketplacePageState
                     : RefreshIndicator(
                         color: AppTheme.primaryColor,
                         onRefresh: _onRefresh,
-                        child: _isGridView ? _buildGridView() : _buildListView(),
+                        child: _isGridView
+                            ? _buildGridView()
+                            : _buildListView(),
                       ),
               ),
               if (compareCount > 0) _buildCompareBar(compareCount),
@@ -594,7 +614,8 @@ class _PropertyMarketplacePageState
               physics: const BouncingScrollPhysics(),
               itemCount: _ownerListings.length,
               separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (context, i) => _buildOwnerListingCard(_ownerListings[i]),
+              itemBuilder: (context, i) =>
+                  _buildOwnerListingCard(_ownerListings[i]),
             ),
           ),
         ],
@@ -620,82 +641,89 @@ class _PropertyMarketplacePageState
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: const Color(0xFFFDE68A)),
           ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEA580C),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: const Text(
-                    'OWNER LISTING',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 8.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.8,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
                     ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEA580C),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: const Text(
+                      'OWNER LISTING',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  if (p.isUrgent)
+                    const Text(
+                      'URGENT',
+                      style: TextStyle(
+                        color: Color(0xFFE11D48),
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Expanded(
+                child: Text(
+                  _prettyPropertyTitle(p.title),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF0B194C),
                   ),
                 ),
-                const Spacer(),
-                if (p.isUrgent)
-                  const Text(
-                    'URGENT',
-                    style: TextStyle(
-                      color: Color(0xFFE11D48),
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Expanded(
-              child: Text(
-                p.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                '₹ ${p.formattedPrice}',
                 style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
                   color: Color(0xFF0B194C),
                 ),
               ),
-            ),
-            Text(
-              '₹ ${p.formattedPrice}',
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF0B194C),
-              ),
-            ),
-            const SizedBox(height: 3),
-            Row(
-              children: [
-                if ((p.area ?? 0) > 0) ...[
-                  const Icon(Icons.straighten_outlined, size: 12, color: Colors.grey),
-                  const SizedBox(width: 3),
+              const SizedBox(height: 3),
+              Row(
+                children: [
+                  if ((p.area ?? 0) > 0) ...[
+                    const Icon(
+                      Icons.straighten_outlined,
+                      size: 12,
+                      color: Colors.grey,
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      p.formattedArea,
+                      style: const TextStyle(fontSize: 10, color: Colors.grey),
+                    ),
+                  ],
+                  const Spacer(),
                   Text(
-                    p.formattedArea,
-                    style: const TextStyle(fontSize: 10, color: Colors.grey),
+                    (p.furnished ?? 'unfurnished').toUpperCase(),
+                    style: const TextStyle(
+                      fontSize: 8.5,
+                      color: Colors.grey,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
-                const Spacer(),
-                Text(
-                  (p.furnished ?? 'unfurnished').toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 8.5,
-                    color: Colors.grey,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
+              ),
             ],
           ),
         ),
@@ -744,16 +772,16 @@ class _PropertyMarketplacePageState
                     ),
                     const Text(
                       'Tap to compare side by side',
-                      style: TextStyle(
-                        color: Color(0xFF94a3b8),
-                        fontSize: 11,
-                      ),
+                      style: TextStyle(color: Color(0xFF94a3b8), fontSize: 11),
                     ),
                   ],
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFf59e0b),
                   borderRadius: BorderRadius.circular(8),
@@ -1198,7 +1226,11 @@ class _PropertyMarketplacePageState
                             if (!added && !svc.contains(property.id)) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text(AppLocalizations.of(context).maxThreePropertiesCompare),
+                                  content: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).maxThreePropertiesCompare,
+                                  ),
                                   duration: const Duration(seconds: 2),
                                 ),
                               );
@@ -1326,7 +1358,7 @@ class _PropertyMarketplacePageState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      property.title,
+                      _prettyPropertyTitle(property.title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -1509,7 +1541,7 @@ class _PropertyMarketplacePageState
                       children: [
                         Expanded(
                           child: Text(
-                            property.title,
+                            _prettyPropertyTitle(property.title),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
