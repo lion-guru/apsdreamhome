@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../data/services/colony_service.dart';
 
 final _plotsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((
@@ -107,7 +108,7 @@ class _PlotManagementPageState extends ConsumerState<PlotManagementPage> {
                 return _buildPlotsList(filtered);
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
+              error: (e, _) => Center(child: Text('${AppLocalizations.of(context).errorLabel}: $e')),
             ),
           ),
         ],
@@ -125,14 +126,14 @@ class _PlotManagementPageState extends ConsumerState<PlotManagementPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Plot Inventory',
+                  AppLocalizations.of(context).plotInventoryTitle,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Manage plot inventory across all colonies',
+                  AppLocalizations.of(context).plotInventorySubtitle,
                   style: Theme.of(
                     context,
                   ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
@@ -146,7 +147,7 @@ class _PlotManagementPageState extends ConsumerState<PlotManagementPage> {
               ref.invalidate(_plotsProvider);
               ref.invalidate(_coloniesProvider);
             },
-            tooltip: 'Refresh',
+            tooltip: AppLocalizations.of(context).refreshLabel,
           ),
         ],
       ),
@@ -170,14 +171,14 @@ class _PlotManagementPageState extends ConsumerState<PlotManagementPage> {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: Row(
             children: [
-              _buildStatCard('Total', '$total', Colors.blue),
+              _buildStatCard(AppLocalizations.of(context).totalLabel, '$total', Colors.blue),
               const SizedBox(width: 8),
-              _buildStatCard('Available', '$available', Colors.green),
+              _buildStatCard(AppLocalizations.of(context).availableLabel, '$available', Colors.green),
               const SizedBox(width: 8),
-              _buildStatCard('Booked', '$booked', Colors.orange),
+              _buildStatCard(AppLocalizations.of(context).bookedLabel, '$booked', Colors.orange),
               const SizedBox(width: 8),
               _buildStatCard(
-                'Value',
+                AppLocalizations.of(context).valueLabel,
                 '₹${_formatAmount(totalValue)}',
                 Colors.purple,
               ),
@@ -240,7 +241,7 @@ class _PlotManagementPageState extends ConsumerState<PlotManagementPage> {
               padding: const EdgeInsets.only(right: 8),
               child: FilterChip(
                 label: Text(
-                  s[0].toUpperCase() + s.substring(1),
+                  AppLocalizations.of(context).plotStatusLabel(s),
                   style: TextStyle(
                     fontSize: 12,
                     color: _filterStatus == s ? Colors.white : Colors.grey[700],
@@ -267,11 +268,11 @@ class _PlotManagementPageState extends ConsumerState<PlotManagementPage> {
                   value: _filterColony,
                   isDense: true,
                   items: [
-                    const DropdownMenuItem(
+                    DropdownMenuItem(
                       value: 'all',
                       child: Text(
-                        'All Colonies',
-                        style: TextStyle(fontSize: 12),
+                        AppLocalizations.of(context).allColoniesLabel,
+                        style: const TextStyle(fontSize: 12),
                       ),
                     ),
                     ...colonies.map(
@@ -304,12 +305,12 @@ class _PlotManagementPageState extends ConsumerState<PlotManagementPage> {
           Icon(Icons.landscape_outlined, size: 64, color: Colors.grey[400]),
           const SizedBox(height: 16),
           Text(
-            'No plots found',
+            AppLocalizations.of(context).noPlotsFound,
             style: TextStyle(fontSize: 16, color: Colors.grey[600]),
           ),
           const SizedBox(height: 8),
           Text(
-            'Try adjusting your filters',
+            AppLocalizations.of(context).tryAdjustingFilters,
             style: TextStyle(fontSize: 13, color: Colors.grey[500]),
           ),
         ],
@@ -410,7 +411,7 @@ class _PlotManagementPageState extends ConsumerState<PlotManagementPage> {
                     ),
                   ),
                   child: Text(
-                    status.toUpperCase(),
+                    AppLocalizations.of(context).plotStatusLabel(status).toUpperCase(),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,

@@ -626,6 +626,16 @@ class AppLocalizations {
   String get customersLabel => _t('customersLabel');
   String get agentsLabel => _t('agentsLabel');
   String get staffLabel => _t('staffLabel');
+  String get plotInventoryTitle => _t('plotInventoryTitle');
+  String get plotInventorySubtitle => _t('plotInventorySubtitle');
+  String get allColoniesLabel => _t('allColoniesLabel');
+  String get noPlotsFound => _t('noPlotsFound');
+  String plotStatusLabel(String status) {
+    final v = _t('plotStatus_$status');
+    if (v != 'plotStatus_$status') return v;
+    if (status.isEmpty) return status;
+    return status[0].toUpperCase() + status.substring(1);
+  }
   String roleLabel(String role) {
     final v = _t('role_$role');
     if (v != 'role_$role') return v;
@@ -7272,6 +7282,16 @@ class AppLocalizations {
       'customersLabel': 'Customers',
       'agentsLabel': 'Agents',
       'staffLabel': 'Staff',
+      'plotInventoryTitle': 'Plot Inventory',
+      'plotInventorySubtitle': 'Manage plot inventory across all colonies',
+      'allColoniesLabel': 'All Colonies',
+      'noPlotsFound': 'No plots found',
+      'plotStatus_all': 'All',
+      'plotStatus_available': 'Available',
+      'plotStatus_booked': 'Booked',
+      'plotStatus_sold': 'Sold',
+      'plotStatus_hold': 'Hold',
+      'plotStatus_blocked': 'Blocked',
       'role_all': 'All',
       'role_customer': 'Customer',
       'role_associate': 'Associate',
@@ -13139,6 +13159,16 @@ class AppLocalizations {
       'customersLabel': 'ग्राहक',
       'agentsLabel': 'एजेंट',
       'staffLabel': 'स्टाफ',
+      'plotInventoryTitle': 'प्लॉट इन्वेंटरी',
+      'plotInventorySubtitle': 'सभी कॉलोनियों में प्लॉट इन्वेंटरी प्रबंधित करें',
+      'allColoniesLabel': 'सभी कॉलोनियाँ',
+      'noPlotsFound': 'कोई प्लॉट नहीं मिला',
+      'plotStatus_all': 'सभी',
+      'plotStatus_available': 'उपलब्ध',
+      'plotStatus_booked': 'बुक्ड',
+      'plotStatus_sold': 'बिक गया',
+      'plotStatus_hold': 'होल्ड',
+      'plotStatus_blocked': 'ब्लॉक्ड',
       'role_all': 'सभी',
       'role_customer': 'ग्राहक',
       'role_associate': 'एसोसिएट',
