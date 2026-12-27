@@ -25,18 +25,21 @@ rank progress, salary, leaderboard.
 The web is the full system (4900 routes) and already has the phased audits
 (`docs/PHASE0..6_*_AUDIT.md`). Known open items from the repo's own records:
 
-1. **D-041** - Employee designation dashboards: OPEN in `docs/DEFECT_REGISTER.md`.
+1. **D-041** - Employee designation dashboards: defect register shows **VERIFIED** (2026-12-21 re-probe; guards bounce to designation landing). _Re-confirmed 2026-12-24 (read-only, `test_login=4` QA Employee id=8, no department)_: `/employee/hr|legal|it|marketing|operations|sales|support-dashboard` and `/employee/dashboard` all ended at `/employee/marketing-dashboard` (200, 44671B, same title); `/customer-dashboard` 404. No 500/leak observed.
 2. **D-013** - Email lane SMTP down: banner added, owner must rotate credentials.
 3. **CRMService manager lead view** - `app/Services/CRMService.php` manager branch queries
    `users.reports_to`, a column that does not exist (verified via information_schema
    2026-12-18). A `manager` opening the web Lead desk would 500. Not fixed (web/app lane).
+   _Re-check 2026-12-24_: `users.reports_to` still absent (`SHOW COLUMNS` = no). Code guards with `hasReportsTo()` (cached) and falls back to self-scope when absent (`CRMService.php` ~19-49, 110, 2405; `AdminModuleApiController` also guarded). Read-only service probe as manager (user_id=4, role=manager): `getLeads([],4,'manager')` returned array count=5, `getDashboardStats(4,'manager')` returned array keys=14 — no 500/SQL error. Treat as code-guarded + service-proven; full browser manager-session E2E still not run.
 4. **Support ticket CRUD on web** - the mobile desk's header notes web create/update/unassign
    are broken (devlog #86). Re-verify before acting; the mobile API works.
+   _Re-verified 2026-12-24 (read-only probes, no data mutation)_: admin routes exist for list/create/store/show/edit/update/reply/assign/status (`routes/web.php` 4348-4356). `GET /admin/support-tickets` and `/admin/support-tickets/create` => 200 (447k/457k bytes, needles present). Real ticket `id=22` show/edit => 200 with Assign To / Unassigned / Reply / status / update needles. POST store/update/assign/status without CSRF => 302 (blocked); store/update/destroy have CSRF middleware + `requireAdmin`; reply/assign/status have `validateCsrfOrFail()+requireAdmin`. "Unassign" is supported via assign endpoint with empty `assigned_to` (`-- Unassigned --` option in UI). No real create/update executed (would mutate DB). DB counts unchanged after blocked POST probes (`support_tickets=1`, `support_ticket_replies=2`).
 5. **Backend APIs the mobile app still needs** (web session can build these):
    nominee sheet, customer 2FA, customer tax/society dues, snagging, construction tracking,
    customer privacy export, associate my-customers / allowances / rewards / commission disputes,
    employee expense claims (`/api/v2/mobile/self-service/expenses`), employee performance,
    employee documents, employee notifications.
+   _Re-check 2026-12-24 (routes/constants, read-only)_: most now exist. Present mobile APIs: `customer/nominee-sheet`, `user/two-factor`, `customer/tax-dues`, `customer/society-dues`, `customer/snagging`, `customer/construction-track`, `user/privacy/export`, `associate/my-customers`, `associate/allowances`, `associate/rewards`, `associate/commission-disputes` (GET+POST), `self-service/expenses` (+detail/submit), `self-service/performance` (+progress), generic `user/documents` (+download) and `user/notifications` (+read/delete/register). Still not found as named self-service endpoints: dedicated `self-service/documents` and dedicated `self-service/notifications` (employees may use generic user documents/notifications; confirm mobile screen wiring before building duplicates).
 
 ## C. Plan
 
@@ -50,9 +53,9 @@ The web is the full system (4900 routes) and already has the phased audits
    2FA, associate customers/allowances/rewards, employee expenses/performance/documents.
 
 ### Web session queue (hand off to another session)
-1. Fix D-041 (employee designation dashboards) and re-verify the support-ticket CRUD.
+1. ~~Fix D-041~~ (re-confirmed verified 2026-12-24) and re-verify the support-ticket CRUD (re-verified 2026-12-24, read-only).
 2. Decide + fix the `users.reports_to` manager team query (schema decision: add the column
-   properly, or use a real relation) - it currently 500s for managers.
+   properly, or use a real relation) - column still absent, but code is guarded (hasReportsTo fallback; service probe 2026-12-24 returned no 500). Schema decision remains owner/app-lane.
 3. Build the missing mobile APIs listed in B.5, one cluster at a time, each with the same
    auth/tenant/role gates as their web pages (test with the QA accounts).
 4. Continue the phased page audits where they stopped (see `docs/PHASE*_AUDIT.md`).

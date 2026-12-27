@@ -141,11 +141,11 @@
                                         </td>
                                         <td><?php echo e($p['id']); ?></td>
                                         <td data-label="Property">
-                                            <strong><?php echo htmlspecialchars($p['name'] ?? ''); ?></strong>
+                                            <strong><?php echo htmlspecialchars(property_title($p)); ?></strong>
                                             <br><small class="text-muted"><?php echo e($p['area_sqft']); ?> sq ft</small>
                                         </td>
                                         <td data-label="Owner">
-                                            <strong><?php echo htmlspecialchars($p['name'] ?? ''); ?></strong>
+                                            <strong><?php echo htmlspecialchars((($p['posted_by_type'] ?? '') === 'owner' ? ($p['poster_name'] ?? '') : ($p['name'] ?? '')) ?: '—'); ?></strong>
                                             <br><small><?php echo htmlspecialchars($p['phone'] ?? ''); ?></small>
                                         </td>
                                         <td data-label="Location">

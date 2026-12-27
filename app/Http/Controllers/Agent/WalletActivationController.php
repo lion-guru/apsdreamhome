@@ -130,7 +130,7 @@ class WalletActivationController extends BaseController
             $tenantWhere = $tid > 1 ? " AND tenant_id = ?" : "";
             $params = array_merge([$userId], $tid > 1 ? [$tid] : []);
             $db = \App\Core\Database\Database::getInstance()->getConnection();
-            $stmt = $db->prepare("SELECT balance FROM user_wallets WHERE user_id = ?" . $tenantWhere . " LIMIT 1");
+            $stmt = $db->prepare("SELECT points_balance AS balance FROM wallet_points WHERE user_id = ?" . $tenantWhere . " LIMIT 1");
             $stmt->execute($params);
             $wallet = $stmt->fetch(\PDO::FETCH_ASSOC);
             $walletBalance = $wallet ? (float)$wallet['balance'] : 0;

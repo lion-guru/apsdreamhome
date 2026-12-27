@@ -132,7 +132,7 @@ class WalletActivationController extends BaseController
             $tenantWhere = $tid > 1 ? " AND tenant_id = ?" : "";
             $params = array_merge([$userId], $tid > 1 ? [$tid] : []);
             $db = \App\Core\Database\Database::getInstance()->getConnection();
-            $stmt = $db->prepare("SELECT balance FROM user_wallets WHERE user_id = ?" . $tenantWhere . " LIMIT 1");
+            $stmt = $db->prepare("SELECT points_balance AS balance FROM wallet_points WHERE user_id = ?" . $tenantWhere . " LIMIT 1");
             $stmt->execute($params);
             $wallet = $stmt->fetch(\PDO::FETCH_ASSOC);
             $walletBalance = $wallet ? (float)$wallet['balance'] : 0;
@@ -191,8 +191,8 @@ class WalletActivationController extends BaseController
         $stmt->execute(array_merge($params, $filterParams));
         $transactions = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
         
-        // Get wallet balance
-        $stmt = $db->prepare("SELECT balance FROM user_wallets WHERE user_id = ?" . $tenantWhere . " LIMIT 1");
+        // Get wallet balance (canonical: wallet_points)
+        $stmt = $db->prepare("SELECT points_balance AS balance FROM wallet_points WHERE user_id = ?" . $tenantWhere . " LIMIT 1");
         $stmt->execute($params);
         $wallet = $stmt->fetch(\PDO::FETCH_ASSOC);
         $walletBalance = $wallet ? (float)$wallet['balance'] : 0;
@@ -296,8 +296,8 @@ class WalletActivationController extends BaseController
 
         $db = \App\Core\Database\Database::getInstance()->getConnection();
 
-        // Get wallet balance
-        $stmt = $db->prepare("SELECT * FROM user_wallets WHERE user_id = ?" . $tenantWhere . " LIMIT 1");
+        // Get wallet balance (canonical: wallet_points)
+        $stmt = $db->prepare("SELECT points_balance AS balance, total_earned, total_used, status, wallet_activated, activation_expires_at FROM wallet_points WHERE user_id = ?" . $tenantWhere . " LIMIT 1");
         $stmt->execute($params);
         $wallet = $stmt->fetch(\PDO::FETCH_ASSOC);
         $walletBalance = $wallet ? (float)$wallet['balance'] : 0;
@@ -342,12 +342,13 @@ class WalletActivationController extends BaseController
             $db = \App\Core\Database\Database::getInstance();
             $db->beginTransaction();
 
-            // Get wallet (locked: concurrent double-clicks serialize here — S264)
-            $stmt = $db->prepare("SELECT * FROM user_wallets WHERE user_id = ?" . $tenantWhere . " LIMIT 1 FOR UPDATE");
+            // Get wallet (locked: concurrent double-clicks serialize here - S264)
+            $stmt = $db->prepare("SELECT * FROM wallet_points WHERE user_id = ?" . $tenantWhere . " LIMIT 1 FOR UPDATE");
             $stmt->execute($params);
             $wallet = $stmt->fetch(\PDO::FETCH_ASSOC);
 
-            if (!$wallet || (float)$wallet['balance'] < $amount) {
+            $currentBalance = $wallet ? (float)($wallet['points_balance'] ?? 0) : 0.0;
+            if (!$wallet || $currentBalance < $amount) {
                 $db->rollBack();
                 echo json_encode(['success' => false, 'message' => 'Insufficient wallet balance']);
                 exit;
@@ -371,9 +372,9 @@ class WalletActivationController extends BaseController
                 exit;
             }
 
-            // Deduct from wallet
-            $newBalance = (float)$wallet['balance'] - $amount;
-            $stmt = $db->prepare("UPDATE user_wallets SET balance = ?, total_debited = total_debited + ?, updated_at = NOW() WHERE user_id = ?" . $tenantWhere);
+            // Deduct from canonical wallet (wallet_points)
+            $newBalance = $currentBalance - $amount;
+            $stmt = $db->prepare("UPDATE wallet_points SET points_balance = ?, total_used = total_used + ?, updated_at = NOW() WHERE user_id = ?" . $tenantWhere);
             $stmt->execute([$newBalance, $amount, $userId]);
 
             // Create withdrawal request record
@@ -391,7 +392,7 @@ class WalletActivationController extends BaseController
                 'transaction_type' => 'debit',
                 'transaction_category' => 'withdrawal',
                 'amount' => $amount,
-                'balance_before' => (float)$wallet['balance'],
+                'balance_before' => $currentBalance,
                 'balance_after' => $newBalance,
                 'description' => 'Withdrawal to bank: ' . $bankAccount['account_holder_name'] . ' - ' . substr($bankAccount['account_number'], -4),
                 'reference_id' => (int)$withdrawalId,

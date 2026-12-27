@@ -137,7 +137,14 @@ class PropertyService
         // Unified 2026-12-05: owner listings live in user_properties
         // (verified/approved). Aliases keep the old resell output shape
         // (title / asking_price) for existing callers.
-        $sql = "SELECT up.*, up.name AS title, up.price AS asking_price, up.price AS original_price
+        $sql = "SELECT up.*, COALESCE(
+                  NULLIF(CASE WHEN up.metadata LIKE '{%' THEN JSON_UNQUOTE(JSON_EXTRACT(up.metadata, '$.title')) END, ''),
+                  CASE WHEN up.posted_by_type = 'owner' THEN NULLIF(up.name, '') END,
+                  NULLIF(TRIM(CONCAT(
+                    CASE WHEN IFNULL(up.property_type,'') <> '' THEN CONCAT(UCASE(LEFT(REPLACE(up.property_type,'_',' '),1)), SUBSTRING(REPLACE(up.property_type,'_',' '),2)) ELSE '' END,
+                    CASE WHEN IFNULL(up.location,'') <> '' THEN CONCAT(' in ', up.location) ELSE '' END
+                  )), '')
+                ) AS title, up.price AS asking_price, up.price AS original_price
                 FROM user_properties up
                 WHERE up.status IN ('verified','approved')" . ($this->tid() > 1 ? " AND up.tenant_id = :tenant_id" : "");
         $params = $this->tid() > 1 ? [':tenant_id' => $this->tid()] : [];

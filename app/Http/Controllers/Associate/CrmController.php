@@ -95,18 +95,24 @@ class CrmController extends BaseController
                 [$userId, $userId, $userId]
             )['count'] ?? 0);
 
-            // Site visit stats
+            // Site visit stats (company-only: colony/plot). Marketplace visits tracked separately.
+            $companyVisitWhere = "(assigned_to = ? OR user_id = ? OR agent_id = ? OR lead_id IN (SELECT id FROM leads WHERE {$leadFilter})) AND (colony_id IS NOT NULL OR plot_id IS NOT NULL)";
+            $visitParams = [$userId, $userId, $userId, $userId, $userId];
             $totalVisits = (int)($db->fetchOne(
-                "SELECT COUNT(*) as count FROM site_visits WHERE (assigned_to = ? OR user_id = ? OR agent_id = ? OR lead_id IN (SELECT id FROM leads WHERE {$leadFilter}))",
-                [$userId, $userId, $userId, $userId, $userId]
+                "SELECT COUNT(*) as count FROM site_visits WHERE {$companyVisitWhere}",
+                $visitParams
             )['count'] ?? 0);
             $todayVisits = (int)($db->fetchOne(
-                "SELECT COUNT(*) as count FROM site_visits WHERE (assigned_to = ? OR user_id = ? OR agent_id = ? OR lead_id IN (SELECT id FROM leads WHERE {$leadFilter})) AND visit_date = CURDATE()",
-                [$userId, $userId, $userId, $userId, $userId]
+                "SELECT COUNT(*) as count FROM site_visits WHERE {$companyVisitWhere} AND visit_date = CURDATE()",
+                $visitParams
             )['count'] ?? 0);
             $upcomingVisitsCount = (int)($db->fetchOne(
-                "SELECT COUNT(*) as count FROM site_visits WHERE (assigned_to = ? OR user_id = ? OR agent_id = ? OR lead_id IN (SELECT id FROM leads WHERE {$leadFilter})) AND visit_date >= CURDATE() AND status != 'cancelled'",
-                [$userId, $userId, $userId, $userId, $userId]
+                "SELECT COUNT(*) as count FROM site_visits WHERE {$companyVisitWhere} AND visit_date >= CURDATE() AND status != 'cancelled'",
+                $visitParams
+            )['count'] ?? 0);
+            $marketplaceVisits = (int)($db->fetchOne(
+                "SELECT COUNT(*) as count FROM site_visits WHERE (assigned_to = ? OR user_id = ? OR agent_id = ? OR lead_id IN (SELECT id FROM leads WHERE {$leadFilter})) AND colony_id IS NULL AND plot_id IS NULL AND property_id IS NOT NULL",
+                $visitParams
             )['count'] ?? 0);
 
             // Pipeline breakdown by status
@@ -197,6 +203,7 @@ class CrmController extends BaseController
                 'total_visits' => $totalVisits,
                 'today_visits' => $todayVisits,
                 'upcoming_visits' => $upcomingVisitsCount,
+                'marketplace_visits' => $marketplaceVisits,
                 'by_status' => $byStatus,
                 'by_source' => $bySource,
             ];

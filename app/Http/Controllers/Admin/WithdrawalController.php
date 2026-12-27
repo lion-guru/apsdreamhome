@@ -156,9 +156,10 @@ class WithdrawalController extends AdminController
                         array_merge([$request['amount'], $request['amount'], $request['user_id']], $tenantParams)
                     );
                 } else {
+                    // Canonical wallet is wallet_points (user_wallets is dead since S476).
                     $this->db->query(
-                        "UPDATE user_wallets SET balance = balance + ?, updated_at = NOW() WHERE user_id = ? AND user_type = 'associate'" . $tenantSql,
-                        array_merge([$request['amount'], $request['user_id']], $tenantParams)
+                        "UPDATE wallet_points SET points_balance = points_balance + ?, total_used = GREATEST(total_used - ?, 0), total_earned = total_earned + ?, updated_at = NOW() WHERE user_id = ?" . $tenantSql,
+                        array_merge([(float)$request['amount'], (float)$request['amount'], (float)$request['amount'], $request['user_id']], $tenantParams)
                     );
                 }
             } else {
@@ -317,17 +318,12 @@ class WithdrawalController extends AdminController
             return;
         }
         
-        // Get user's wallet balance
+        // Get user's wallet balance (canonical: wallet_points for everyone)
         $tid = \App\Core\Middleware\TenantContext::getId();
         $tenantWhere2 = $tid > 1 ? " AND tenant_id = ?" : "";
         $params2 = array_merge([$request['user_id']], $tid > 1 ? [$tid] : []);
-        
-        $wallet = null;
-        if ($request['role'] === 'customer') {
-            $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ? LIMIT 1", [$request['user_id']]);
-        } else {
-            $wallet = $this->db->fetchOne("SELECT * FROM user_wallets WHERE user_id = ? AND user_type = 'associate'" . $tenantWhere2 . " LIMIT 1", $params2);
-        }
+
+        $wallet = $this->db->fetchOne("SELECT *, points_balance AS balance FROM wallet_points WHERE user_id = ?" . $tenantWhere2 . " LIMIT 1", $params2);
         
         // Get recent transactions
         $transactions = [];

@@ -711,8 +711,10 @@ try {
         // Work Assist drafts may contain HTML-like characters or markdown;
         // they must render as text, never execute inside insertAdjacentHTML.
         const escaped = escapeHtml(String(text == null ? '' : text));
+        // Lightweight markdown: **bold** (model replies otherwise leak raw ** markers)
+        const bolded = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
         // Convert escaped http(s) URLs to links (rel=noopener for safety)
-        const linked = escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+        const linked = bolded.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
         // Convert newlines to breaks
         return linked.replace(/\n/g, '<br>');
     }

@@ -2,7 +2,11 @@
 <?php
 // Rendered inside layouts/base.php by Front\PropertyPageController@propertyDetails (render()) —
 // do NOT include the layout here: it would print header+footer BEFORE the property content.
-$page_title = $property['title'] . ' - APS Dream Home';
+$displayTitle = ucfirst(trim((string)($property['title'] ?? '')));
+$displayTitle = preg_replace_callback('/\(Block ([A-Za-z0-9_]+)\)/i', static function ($m) {
+    return '(Block ' . ucwords(strtolower(str_replace('_', ' ', $m[1]))) . ')';
+}, $displayTitle);
+$page_title = $displayTitle . ' - APS Dream Home';
 ?>
 
 <div class="property-detail">
@@ -12,11 +16,11 @@ $page_title = $property['title'] . ' - APS Dream Home';
         <ol class="breadcrumb glass-breadcrumb p-2 px-3">
             <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/" class="text-white-50">Home</a></li>
             <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/properties" class="text-white-50">Properties</a></li>
-            <li class="breadcrumb-item active text-white" aria-current="page"><?php echo htmlspecialchars($property['title'] ?? ''); ?></li>
+            <li class="breadcrumb-item active text-white" aria-current="page"><?= htmlspecialchars($displayTitle) ?></li>
         </ol>
     </nav>
 
-    <h1 class="text-white fw-bold mb-2"><?= htmlspecialchars($property['title'] ?? 'Property') ?></h1>
+    <h1 class="text-white fw-bold mb-2"><?= htmlspecialchars($displayTitle ?: 'Property') ?></h1>
     <p class="mb-3"><i class="fas fa-shield-alt text-success me-1"></i><span class="text-white-50"><?= __('receipt_footer_rera') ?></span></p>
 
     <div class="row g-4">
@@ -97,7 +101,11 @@ $page_title = $property['title'] . ' - APS Dream Home';
                 <div class="tab-content p-4 text-white-50" id="propertyTabContent">
                     <div class="tab-pane fade show active" id="desc">
                         <h4 class="text-white h5 mb-3">About this Property</h4>
-                        <?php $propDesc = trim((string) ($property['description'] ?? '')); ?>
+                        <?php $propDesc = trim((string) ($property['description'] ?? ''));
+// Display polish: "Block CORNER_C" -> "Block Corner C" (machine code from plot sync)
+$propDesc = preg_replace('/\bBlock ([A-Za-z0-9]*(?:_[A-Za-z0-9]+)+)\b/', static function ($m) {
+    return 'Block ' . ucwords(strtolower(str_replace('_', ' ', $m[1])));
+}, $propDesc); ?>
                         <p class="lh-lg"><?= $propDesc !== '' ? nl2br(htmlspecialchars($propDesc)) : 'Detailed information about this plot — including layout plan, documents and availability — is available on enquiry. Please contact our sales team and verify all documents personally before booking or registry.' ?></p>
                     </div>
                     <div class="tab-pane fade" id="amenities">

@@ -119,7 +119,8 @@ $today = date('Y-m-d');
                     </div>
                     <div>
                         <div class="fs-5 fw-bold text-dark"><?= number_format($stats['total_visits'] ?? 0) ?></div>
-                        <div class="text-muted small"><?= __('assoc_crm_total_visits', [], 'Total Site Visits') ?></div>
+                        <div class="text-muted small"><?= __('assoc_crm_total_visits', [], 'Company Site Visits') ?></div>
+                        <div class="text-muted" style="font-size:11px;">Marketplace: <?= number_format($stats['marketplace_visits'] ?? 0) ?></div>
                     </div>
                 </div>
             </div>
@@ -134,7 +135,7 @@ $today = date('Y-m-d');
                     </div>
                     <div>
                         <div class="fs-5 fw-bold text-dark"><?= number_format($stats['today_visits'] ?? 0) ?></div>
-                        <div class="text-muted small"><?= __('assoc_crm_today_visits', [], "Today's Visits") ?></div>
+                        <div class="text-muted small"><?= __('assoc_crm_today_visits', [], "Today's Company Visits") ?></div>
                     </div>
                 </div>
             </div>
@@ -149,7 +150,7 @@ $today = date('Y-m-d');
                     </div>
                     <div>
                         <div class="fs-5 fw-bold text-dark"><?= number_format($stats['upcoming_visits'] ?? 0) ?></div>
-                        <div class="text-muted small"><?= __('assoc_crm_upcoming_visits', [], 'Upcoming Visits') ?></div>
+                        <div class="text-muted small"><?= __('assoc_crm_upcoming_visits', [], 'Upcoming Company Visits') ?></div>
                     </div>
                 </div>
             </div>

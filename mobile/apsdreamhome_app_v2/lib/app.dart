@@ -127,6 +127,8 @@ class _APSDreamHomeAppState extends ConsumerState<APSDreamHomeApp> {
                             routePath == '/ai-chat' ||
                             routePath == '/ai-chatbot' ||
                             routePath == '/live-chat' ||
+                            routePath == '/post-property' ||
+                            routePath == '/my-listings' ||
                             routePath.contains('support') ||
                             routePath.endsWith('/messages');
                         return Positioned(

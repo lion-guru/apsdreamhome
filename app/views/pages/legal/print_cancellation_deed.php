@@ -26,6 +26,11 @@ $address = trim($esc('allottee_address'));
 $mobile = trim($esc('allottee_mobile'));
 $txnNo = trim($esc('refund_txn_no'));
 $refundDate = trim($esc('refund_date'));
+$paidTotal = trim($esc('paid_total'));
+$lastPaid = trim($esc('last_payment_date'));
+$instPaid = trim($esc('installments_paid'));
+$instTotal = trim($esc('installments_total'));
+$hasData = $paidTotal !== '' || $allottee !== '';
 ?>
 <!doctype html>
 <html lang="hi">
@@ -59,7 +64,7 @@ $refundDate = trim($esc('refund_date'));
 </style>
 </head>
 <body>
-<div class="no-print">PRINT NOTE: Neeche wala deed A4 par print hoga. Stamp paper par print chahiye to blank fields haath se bhar kar stamp paper par waisa hi print nikaalein — pehle sample plain paper par check kar lein.</div>
+<div class="no-print">PRINT NOTE: Neeche wala deed A4 par print hoga. Stamp paper par print chahiye to blank fields haath se bhar kar stamp paper par waisa hi print nikaalein — pehle sample plain paper par check kar lein.<?php if ($hasData): ?><br><strong>इस बुकिंग का डेटा:</strong> कुल भुगतान ₹<?= $paidTotal ?>, अंतिम भुगतान <?= $lastPaid ?>, किस्तें <?= $instPaid ?>/<?= $instTotal ?>। विलेख का fixed पाठ ("लगभग 3 वर्ष", "कोई किस्त नहीं") legal desk से इस बुकिंग के हिसाब से अंतिम रूप दिलवाएँ।<?php endif; ?></div>
 
 <div class="company">APS DREAM HOMES PVT. LTD.</div>
 <div class="cin"><strong>CIN:</strong> U70109UP2022PTC163047 | <strong>Email:</strong> official@apsdreamhomes.com</div>
@@ -86,6 +91,7 @@ $refundDate = trim($esc('refund_date'));
   <li>प्लॉट नंबर: <span class="blank"><?= $plotLine ?></span> | कुल प्लॉट मूल्य: ₹ <span class="blank"><?= $plotValue ?></span>/- (लगभग 3 वर्ष बीत चुके हैं)</li>
   <li>बुकिंग / टोकन रसीद संख्या: <span class="blank"><?= $receiptNo ?></span> | बुकिंग तिथि: <span class="blank short"><?= $bookingDate ?></span>/2026</li>
   <li>जमा कुल टोकन राशि: ₹ <span class="blank short"><?= $tokenAmt ?></span>/- (पचास हजार रुपये मात्र)</li>
+  <li>अब तक भुगतान की गई कुल राशि: ₹ <span class="blank"><?= $paidTotal ?></span>/- | अंतिम भुगतान दिनांक: <span class="blank short"><?= $lastPaid ?></span> | किस्तें: <span class="blank short"><?= $instPaid ?></span>/<span class="blank short"><?= $instTotal ?></span></li>
   <?php if ($gataLine !== ''): ?><li>गाटा / खसरा एवं खाता संख्या: <span class="blank wide"><?= $gataLine ?></span></li><?php endif; ?>
 </ul>
 

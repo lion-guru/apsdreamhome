@@ -90,6 +90,15 @@ class EmployeeSelfServiceController extends BaseController
                     return;
                 }
             }
+            if (!empty($_SESSION['user_id'])) {
+                // Logged-in non-employee hit an employee-only route. Bouncing to
+                // /employee/login sent them straight back into their own portal with
+                // this flash still pending, so it rendered as a confusing banner on
+                // an unrelated page (seen: "Employee access required" on AI Coach).
+                $this->setFlash('error', 'Ye section employees ke liye hai. (This section is for employees only.)');
+                $this->redirect(BASE_URL);
+                exit;
+            }
             $this->setFlash('error', 'Employee access required');
             $this->redirect(BASE_URL . '/employee/login');
             exit;

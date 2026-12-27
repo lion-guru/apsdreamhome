@@ -101,7 +101,7 @@ $pct = $cap > 0 ? min(100, (int)round($sentToday * 100 / $cap)) : 0;
                     </div>
                     <div class="row text-center mt-3">
                         <div class="col"><div class="h5 mb-0"><?= (int)($stats['queued'] ?? 0) ?></div><div class="small text-muted">Queued</div></div>
-                        <div class="col"><div class="h5 mb-0 text-danger"><?= (int)($stats['failed'] ?? 0) ?></div><div class="small text-muted">Failed/skipped</div></div>
+                        <div class="col"><div class="h5 mb-0 <?= (int)($stats['failed'] ?? 0) > 0 ? 'text-danger' : 'text-muted' ?>"><?= (int)($stats['failed'] ?? 0) ?></div><div class="small text-muted">Failed/skipped</div></div>
                         <div class="col"><div class="h5 mb-0"><?= (int)($stats['by_channel']['sms'] ?? 0) ?></div><div class="small text-muted">SMS</div></div>
                         <div class="col"><div class="h5 mb-0"><?= (int)($stats['by_channel']['whatsapp'] ?? 0) ?></div><div class="small text-muted">WhatsApp</div></div>
                     </div>

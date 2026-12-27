@@ -102,7 +102,7 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
                 </div>
                 <div class="col-6">
                     <label class="form-label"><?= __('assoc_ap_city', [], 'City/Location') ?> *</label>
-                    <input aria-label="Location" type="text" name="city" class="form-control" placeholder="<?= __('assoc_ap_city_placeholder', [], 'e.g. Mathura') ?>" required>
+                    <input aria-label="Location" type="text" name="city" class="form-control" placeholder="<?= __('assoc_ap_city_placeholder', [], 'e.g. Gorakhpur') ?>" required>
                 </div>
             </div>
             <div class="mt-3">

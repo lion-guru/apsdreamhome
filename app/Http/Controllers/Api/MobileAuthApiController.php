@@ -373,12 +373,17 @@ class MobileAuthApiController extends BaseController
 
             if ($result['success']) {
                 return $this->jsonSuccess($result['data'] ?? $result, $result['message'] ?? 'Registration successful');
-            } else {
-                return $this->jsonError('Registration succeeded but auto-login failed', 500);
             }
+
+            // Account was created; auto-login can fail transiently. Do not report
+            // this as a registration failure (causes "false failure" in app).
+            return $this->jsonSuccess([
+                'needs_login' => true,
+                'email' => $email,
+            ], 'Account created successfully. Please login to continue.');
         } catch (\Throwable $e) {
             error_log('MobileAuthApiController::register failed: ' . $e->getMessage());
-            return $this->jsonError('Registration failed: ' . $e->getMessage(), 500);
+            return $this->jsonError('Registration could not be completed right now. Please try again or contact support.', 500);
         }
     }
 
@@ -557,7 +562,7 @@ class MobileAuthApiController extends BaseController
 
         } catch (\Throwable $e) {
             error_log('MobileAuthApiController::googleLogin failed: ' . $e->getMessage());
-            return $this->jsonError('Google login failed: ' . $e->getMessage(), 500);
+            return $this->jsonError('Google login could not be completed right now. Please try again.', 500);
         }
     }
 

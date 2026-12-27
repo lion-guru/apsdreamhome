@@ -50,9 +50,12 @@ class _SupportFABState extends State<SupportFAB>
 
   @override
   Widget build(BuildContext context) {
+    // Stay clear of the bottom navigation bar and the device safe area.
+    final bottomClearance =
+        kBottomNavigationBarHeight + MediaQuery.of(context).padding.bottom;
     return SizedBox(
       width: 70,
-      height: 300,
+      height: 300 + bottomClearance,
       child: Stack(
         alignment: Alignment.bottomRight,
         children: [
@@ -61,8 +64,9 @@ class _SupportFABState extends State<SupportFAB>
               onTap: _toggle,
               child: Container(color: Colors.black26),
             ),
-          ..._buildActionButtons(),
-          Positioned(bottom: 0, right: 0, child: _buildMainFab()),
+          ..._buildActionButtons(bottomClearance),
+          Positioned(
+              bottom: bottomClearance, right: 0, child: _buildMainFab()),
         ],
       ),
     );
@@ -110,7 +114,7 @@ class _SupportFABState extends State<SupportFAB>
     );
   }
 
-  List<Widget> _buildActionButtons() {
+  List<Widget> _buildActionButtons(double bottomClearance) {
     final actions = [
       _ActionData(Icons.phone_rounded, 'Call Us', const Color(0xFF007AFF),
           () async {
@@ -165,7 +169,7 @@ class _SupportFABState extends State<SupportFAB>
               ((_animController.value - delay) / (1.0 - delay)).clamp(0.0, 1.0);
           final scale = _isOpen ? Curves.easeOutBack.transform(t) : 0.0;
           return Positioned(
-            bottom: offset,
+            bottom: bottomClearance + offset,
             right: 8,
             child: Transform.scale(
               scale: scale,

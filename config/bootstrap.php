@@ -284,6 +284,50 @@ if (!function_exists('esc_html')) {
     }
 }
 
+// Canonical display title for a property row. user_properties has NO title
+// column: associate/wizard forms type a title that is persisted in the
+// metadata JSON (metadata.title), mobile owner listings keep the typed
+// title directly in `name` (posted_by_type='owner'), and legacy rows only
+// have the poster's personal name in `name` - so name is NEVER a safe
+// default title. Priority: real title column -> metadata.title ->
+// mobile owner `name` -> synthesized "Type in Location" label.
+if (!function_exists('property_title')) {
+    function property_title($row): string {
+        if (!is_array($row)) {
+            return 'Untitled';
+        }
+        $direct = trim((string)($row['title'] ?? ''));
+        if ($direct !== '') {
+            return $direct;
+        }
+        $meta = $row['metadata'] ?? null;
+        if (is_string($meta) && $meta !== '') {
+            $decoded = json_decode($meta, true);
+            if (is_array($decoded)) {
+                $meta = $decoded;
+            }
+        }
+        if (is_array($meta)) {
+            $metaTitle = trim((string)($meta['title'] ?? ''));
+            if ($metaTitle !== '') {
+                return $metaTitle;
+            }
+        }
+        $name = trim((string)($row['name'] ?? ''));
+        if (($row['posted_by_type'] ?? '') === 'owner' && $name !== '') {
+            return $name;
+        }
+        $isAgri = is_array($meta) && (($meta['subtype'] ?? '') === 'agricultural_land');
+        $type = trim((string)($row['property_type'] ?? ''));
+        $typeLabel = $isAgri ? 'Agricultural Land' : ($type !== '' ? ucfirst(str_replace('_', ' ', $type)) : '');
+        $loc = trim((string)($row['location'] ?? ($row['city_name'] ?? '')));
+        if ($typeLabel === '' && $loc === '') {
+            return $name !== '' ? $name : 'Untitled';
+        }
+        return ($typeLabel !== '' ? $typeLabel : 'Property') . ($loc !== '' ? ' in ' . $loc : '');
+    }
+}
+
 // OPcache preload configuration for production
 if (APP_ENV === 'production' && function_exists('opcache_compile_file')) {
     $preloadFiles = [

@@ -98,11 +98,12 @@ class MLMRealEstateController extends \App\Http\Controllers\Admin\AdminControlle
         $this->requireAdmin();
         try {
             $db = Database::getInstance()->getConnection();
-            $networkers = $db->query("SELECT u.*, p.name as package_name, uw.balance as wallet_balance,
+            // Canonical wallet is wallet_points (user_wallets is dead since S476).
+            $networkers = $db->query("SELECT u.*, p.name as package_name, uw.points_balance as wallet_balance,
                 (SELECT COUNT(*) FROM mlm_network_tree mnt2 WHERE mnt2.parent_id = mnt.id) as downline_count
                 FROM users u 
                 LEFT JOIN packages p ON p.id = u.current_package_id
-                LEFT JOIN user_wallets uw ON uw.user_id = u.id AND uw.user_type = 'associate'
+                LEFT JOIN wallet_points uw ON uw.user_id = u.id
                 LEFT JOIN mlm_network_tree mnt ON mnt.associate_id = u.id
                 WHERE u.onboarding_track = 'networker'
                 ORDER BY u.created_at DESC")->fetchAll(\PDO::FETCH_ASSOC);

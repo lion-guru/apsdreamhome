@@ -5,7 +5,9 @@
       "namespace": "android_app",
       "package_name": "com.apsdreamhomes.mobileapp",
       "sha256_cert_fingerprints": [
-        "0E:58:5F:24:37:07:C1:D5:23:64:77:07:C2:F5:0F:6F:BC:71:96:0D:06:61:9A:6C:39:B4:E9:8E:28:B3:0D:BE"
+        "B7:A3:03:BB:63:FE:37:59:90:66:94:CE:89:FB:1B:F4:20:D1:B1:A3:C2:CD:64:3E:87:7A:37:AF:10:68:F3:B8",
+        "71:00:71:8E:95:D1:95:DE:42:A3:E4:0B:3D:35:B8:C5:52:80:D0:44:20:6C:AE:ED:00:75:4A:07:AE:E7:A4:BC",
+        "FF:92:84:1B:77:29:D0:0A:DF:6B:6E:CD:07:F6:42:10:78:F8:E5:56:FC:6E:28:FD:BD:28:5E:06:33:71:FB:7B"
       ]
     }
   }

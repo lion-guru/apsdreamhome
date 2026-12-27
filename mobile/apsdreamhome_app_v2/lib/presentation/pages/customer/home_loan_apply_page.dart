@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/providers/auth_provider.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
@@ -98,11 +98,11 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
           ),
         );
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).couldNotSubmit('$e')),
+            content: Text(AppLocalizations.of(context).couldNotSubmitApplication),
             backgroundColor: Colors.red,
           ),
         );
@@ -127,7 +127,6 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(authProvider);
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
@@ -172,6 +171,13 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
                     prefixText: '₹ ',
                     border: const OutlineInputBorder(),
                   ),
+                  // Loan desk processes eligibility from this number — a
+                  // blank/0 income row is unactionable (IMG-06 audit).
+                  validator: (v) {
+                    final n = double.tryParse((v ?? '').trim());
+                    if (n == null || n <= 0) return l10n.enterValidAmount;
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<int>(
@@ -207,8 +213,7 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  l10n.contactNumberLine(
-                      user?.phone ?? l10n.takenFromProfile),
+                  'APS Support / APS सपोर्ट: +91 ${AppConstants.supportPhone} — Call / कॉल करें',
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                 ),
                 const SizedBox(height: 18),

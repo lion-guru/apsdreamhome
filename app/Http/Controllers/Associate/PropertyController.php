@@ -33,6 +33,25 @@ class PropertyController extends BaseController
     }
 
     /**
+     * Clamp a submitted property type to the user_properties.property_type ENUM
+     * (plot|house|flat|shop|farmhouse|land|apartment|villa).
+     *
+     * The edit form historically offered residential_plot/commercial_plot/other,
+     * which are not in the ENUM: under STRICT_TRANS_TABLES the UPDATE threw
+     * "Data truncated" (raw exception shown, edits silently lost). Legacy form
+     * values map to their closest valid type; anything unknown becomes 'plot'.
+     */
+    private static function clampPropertyType($raw): string
+    {
+        $type = strtolower(trim((string) $raw));
+        if (in_array($type, ['residential_plot', 'commercial_plot'], true)) {
+            return 'plot';
+        }
+        $allowed = ['plot', 'house', 'flat', 'shop', 'farmhouse', 'land', 'apartment', 'villa'];
+        return in_array($type, $allowed, true) ? $type : 'plot';
+    }
+
+    /**
      * Add property page
      */
     public function addProperty()
@@ -75,13 +94,14 @@ class PropertyController extends BaseController
             $facing = $_POST['facing'] ?? '';
             $amenities = isset($_POST['amenities']) ? $_POST['amenities'] : [];
             $ownerName = trim((string)($_POST['owner_name'] ?? ''));
+            $titleIn = trim((string)($_POST['title'] ?? ''));
             $ownerPhoneRaw = preg_replace('/\D/', '', (string)($_POST['owner_phone'] ?? ''));
             if (strlen($ownerPhoneRaw) === 12 && substr($ownerPhoneRaw, 0, 2) === '91') $ownerPhoneRaw = substr($ownerPhoneRaw, 2);
             if (strlen($ownerPhoneRaw) === 11 && $ownerPhoneRaw[0] === '0') $ownerPhoneRaw = substr($ownerPhoneRaw, 1);
             $data = [
-                'property_type' => $_POST['property_type'] ?? 'plot',
+                'property_type' => self::clampPropertyType($_POST['property_type'] ?? 'plot'),
                 'listing_type' => in_array(($_POST['listing_type'] ?? 'sell'), ['sell', 'rent'], true) ? $_POST['listing_type'] : 'sell',
-                'name' => $ownerName !== '' ? $ownerName : trim($_POST['title'] ?? ''),
+                'name' => $ownerName,
                 'phone' => $ownerPhoneRaw,
                 'email' => trim((string)($_POST['owner_email'] ?? '')) ?: null,
                 'description' => trim($_POST['description'] ?? ''),
@@ -99,7 +119,8 @@ class PropertyController extends BaseController
 
             // Validate
             if (empty($colonyId)) throw new Exception('Colony is required');
-            if (empty($data['name'])) throw new Exception('Title is required');
+            if ($titleIn === '') throw new Exception('Property title is required');
+            if ($ownerName === '') throw new Exception('Owner name is required');
             if ($data['price'] <= 0) throw new Exception('Price must be greater than 0');
             if ($data['area_sqft'] <= 0) throw new Exception('Area must be greater than 0');
 
@@ -126,7 +147,10 @@ class PropertyController extends BaseController
             }
             if (!preg_match('/^[6-9]\d{9}$/', (string)$data['phone'])) throw new Exception('Valid 10-digit owner phone is required');
             $data['image'] = $images[0] ?? null;
-            $data['metadata'] = json_encode(['images' => $images, 'facing' => $facing, 'amenities' => $amenities, 'colony_id' => $colonyId]);
+            // The typed title has nowhere to live in the schema (no title
+            // column), so it rides in metadata JSON - views read it back
+            // through property_title(). `name` stays the owner's name.
+            $data['metadata'] = json_encode(['title' => $titleIn, 'images' => $images, 'facing' => $facing, 'amenities' => $amenities, 'colony_id' => $colonyId]);
 
             // Insert property
             $tid = TenantContext::getId();
@@ -173,8 +197,8 @@ class PropertyController extends BaseController
 
         $search = trim($_GET['search'] ?? '');
         if ($search) {
-            $sql = "SELECT up.* FROM user_properties up WHERE up.user_id = ? AND (up.name LIKE ? OR up.address LIKE ?) {$tidSql} ORDER BY up.created_at DESC";
-            $params = array_merge([$userId, "%{$search}%", "%{$search}%"], TenantContext::getId() > 1 ? [TenantContext::getId()] : []);
+            $sql = "SELECT up.* FROM user_properties up WHERE up.user_id = ? AND (up.name LIKE ? OR up.address LIKE ? OR up.metadata LIKE ?) {$tidSql} ORDER BY up.created_at DESC";
+            $params = array_merge([$userId, "%{$search}%", "%{$search}%", "%{$search}%"], TenantContext::getId() > 1 ? [TenantContext::getId()] : []);
         } else {
             $sql = "SELECT up.* FROM user_properties up WHERE up.user_id = ? {$tidSql} ORDER BY up.created_at DESC";
         }
@@ -251,14 +275,15 @@ class PropertyController extends BaseController
             $exStmt0->execute([$id, $userId]);
             $existingRow = $exStmt0->fetch(\PDO::FETCH_ASSOC) ?: [];
             $ownerNameUp = trim((string)($_POST['owner_name'] ?? ''));
+            $titleUp = trim((string)($_POST['title'] ?? ''));
             $ownerPhoneUp = preg_replace('/\D/', '', (string)($_POST['owner_phone'] ?? ''));
             if (strlen($ownerPhoneUp) === 12 && substr($ownerPhoneUp, 0, 2) === '91') $ownerPhoneUp = substr($ownerPhoneUp, 2);
             if (strlen($ownerPhoneUp) === 11 && $ownerPhoneUp[0] === '0') $ownerPhoneUp = substr($ownerPhoneUp, 1);
             $cityUp = trim((string)($_POST['city'] ?? ''));
             $data = [
-                'property_type' => $_POST['property_type'] ?? 'plot',
+                'property_type' => self::clampPropertyType($_POST['property_type'] ?? 'plot'),
                 'listing_type' => in_array(($_POST['listing_type'] ?? 'sell'), ['sell', 'rent'], true) ? $_POST['listing_type'] : 'sell',
-                'name' => $ownerNameUp !== '' ? $ownerNameUp : trim((string)($_POST['title'] ?? ($existingRow['name'] ?? ''))),
+                'name' => $ownerNameUp !== '' ? $ownerNameUp : (string)($existingRow['name'] ?? ''),
                 'phone' => $ownerPhoneUp !== '' ? $ownerPhoneUp : (string)($existingRow['phone'] ?? ''),
                 'email' => trim((string)($_POST['owner_email'] ?? '')) ?: ($existingRow['email'] ?? null),
                 'description' => trim($_POST['description'] ?? ''),
@@ -297,11 +322,22 @@ class PropertyController extends BaseController
                 }
             }
             $data['image'] = $existingImages[0] ?? null;
-            $data['metadata'] = json_encode(['images' => $existingImages, 'facing' => $facingUp, 'amenities' => $amenitiesUp, 'colony_id' => $colonyId]);
+            // Merge into existing metadata: an edit must never wipe keys it
+            // does not own (subtype, colony_id...) and must carry the typed
+            // title forward - views read it via property_title().
+            $metaUp = json_decode((string)($existingRow['metadata'] ?? ''), true);
+            if (!is_array($metaUp)) $metaUp = [];
+            $metaUp['images'] = $existingImages;
+            $metaUp['facing'] = $facingUp;
+            $metaUp['amenities'] = $amenitiesUp;
+            $metaUp['colony_id'] = $colonyId;
+            if ($titleUp !== '') $metaUp['title'] = $titleUp;
+            $data['metadata'] = json_encode($metaUp);
 
             // Validate
             if (empty($colonyId)) throw new Exception('Colony is required');
-            if (empty($data['name'])) throw new Exception('Title is required');
+            if ($titleUp === '' && trim((string)($metaUp['title'] ?? '')) === '') throw new Exception('Property title is required');
+            if ($data['name'] === '') throw new Exception('Owner name is required');
             if (!preg_match('/^[6-9]\d{9}$/', (string)$data['phone'])) throw new Exception('Valid 10-digit owner phone is required');
             if ($data['price'] <= 0) throw new Exception('Price must be greater than 0');
             if ($data['area_sqft'] <= 0) throw new Exception('Area must be greater than 0');

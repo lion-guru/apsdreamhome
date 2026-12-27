@@ -350,7 +350,13 @@ class PropertyListingWizardController extends BaseController
                     $wizardUserId > 0 ? $wizardUserId : null,
                     $postedByType,
                     $imagePaths[0] ?? null,
-                    json_encode(['images' => $imagePaths]),
+                    json_encode(array_filter([
+                        // The wizard validates a typed title (>=5 chars) but
+                        // the schema has no title column - persist it in
+                        // metadata so property_title() can render it.
+                        'title' => (string)($d['title'] ?? ''),
+                        'images' => $imagePaths,
+                    ], fn($v, $k) => $k === 'images' || $v !== '', ARRAY_FILTER_USE_BOTH)),
                 ]
             );
             $newId = (int)$this->db->lastInsertId();

@@ -473,11 +473,11 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
                                     children: [
                                       Text(
                                         item['title']?.toString() ?? l10n.interiorDesignProjectFallback,
-                                        style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13),
+                                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
                                       ),
                                       Text(
                                         item['category']?.toString() ?? '',
-                                        style: const TextStyle(color: AppTheme.textSecondaryLight, fontSize: 10),
+                                        style: const TextStyle(color: Colors.white70, fontSize: 10),
                                       ),
                                     ],
                                   ),

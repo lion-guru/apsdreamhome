@@ -217,7 +217,7 @@ class LeadershipSalaryService
 
             if (!$isMaintenanceMet) {
                 // Withhold salary — activity requirement not met
-                $reason = "Monthly activity requirement not met: required min ₹" . number_format($threshold['min_volume']) . " sales OR {$threshold['min_visits']} verified site visits (Achieved: ₹" . number_format($activity['sales_volume']) . " sales, {$activity['site_visits']} visits)";
+                $reason = "Monthly activity requirement not met: required min ₹" . number_format($threshold['min_volume']) . " sales OR {$threshold['min_visits']} verified company site visits (company colony/plot only) (Achieved: ₹" . number_format($activity['sales_volume']) . " sales, {$activity['site_visits']} company visits)";
                 
                 $this->db->prepare("
                     UPDATE salary_tracker 
@@ -254,19 +254,13 @@ class LeadershipSalaryService
             try {
                 $this->db->beginTransaction();
                 
-                // Credit canonical wallet via WalletService (with fallback to user_wallets)
-                try {
-                    $walletService = new \App\Services\WalletService();
-                    $walletService->credit($userId, $totalMonthlyPayout, 'bonus', "Monthly Leadership Salary payout (Corporate Performance Plan) — {$activity['month']}");
-                } catch (\Throwable $wEx) {
-                    error_log("LeadershipSalary: WalletService credit fallback: " . $wEx->getMessage());
+                // Credit canonical wallet via WalletService (wallet_points). user_wallets is dead.
+                $walletService = new \App\Services\WalletService();
+                $credited = $walletService->credit($userId, $totalMonthlyPayout, 'bonus', "Monthly Leadership Salary payout (Corporate Performance Plan) - {$activity['month']}");
+                if (!$credited) {
+                    // Fail-closed: don't record the commission as paid if money didn't land.
+                    throw new \RuntimeException("WalletService::credit failed for leadership salary user #{$userId} amount {$totalMonthlyPayout}");
                 }
-
-                // Maintain backwards compatibility with legacy user_wallets if table present
-                try {
-                    $stmt = $this->db->prepare("UPDATE user_wallets SET balance = balance + ?, total_credited = total_credited + ? WHERE user_id = ?" . $this->tenantSql());
-                    $stmt->execute([$totalMonthlyPayout, $totalMonthlyPayout, $userId]);
-                } catch (\Throwable $wEx2) {}
                 
                 // Create monthly commission entry for EACH source target (so accounting is transparent)
                 $targetIds = array_column($targets, 'id');
@@ -392,7 +386,11 @@ class LeadershipSalaryService
 
         $totalVol = max($salesVolume, $bookingVol);
 
-        // Verified site visits in the month
+        // Verified site visits in the month.
+        // COMPANY-INVENTORY ONLY: salary/maintenance is paid by the company, so only
+        // visits to company colony/plots count (colony_id or plot_id set). Visits on
+        // associate/user-posted marketplace properties (user_properties / property-only)
+        // must NOT count toward salary grant or maintenance.
         $visitCount = 0;
         try {
             $stmt = $this->db->prepare("
@@ -401,6 +399,7 @@ class LeadershipSalaryService
                 WHERE (user_id = ? OR agent_id = ? OR assigned_to = ?)
                   AND DATE_FORMAT(COALESCE(completed_at, visit_date, created_at), '%Y-%m') = ?
                   AND status IN ('completed', 'confirmed', 'verified')
+                  AND (colony_id IS NOT NULL OR plot_id IS NOT NULL)
             ");
             $stmt->execute([$userId, $userId, $userId, $monthYear]);
             $visitCount = (int)$stmt->fetchColumn();

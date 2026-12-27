@@ -4808,6 +4808,15 @@ return array(
   'assoc_join_associate' => 'Join as Associate',
   'assoc_join_agent' => 'Join as Agent',
   'assoc_code_copied' => 'Referral code copied to clipboard!',
+  // Property type labels (add + edit property forms; must match user_properties.property_type ENUM)
+  'assoc_ap_type_plot' => 'Plot',
+  'assoc_ap_type_house' => 'House',
+  'assoc_ap_type_flat' => 'Flat',
+  'assoc_ap_type_shop' => 'Shop',
+  'assoc_ap_type_farmhouse' => 'Farmhouse',
+  'assoc_ap_type_land' => 'Land',
+  'assoc_ap_type_apartment' => 'Apartment',
+  'assoc_ap_type_villa' => 'Villa',
 
   // Resell Properties
   'resell_hero_title' => 'Resell Properties Marketplace',

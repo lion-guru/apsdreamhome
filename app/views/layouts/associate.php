@@ -582,11 +582,12 @@ $GLOBALS['_html_doc_started'] = true;
                 $topWalletBal = 0.0;
                 if (!empty($_SESSION['user_id'])) {
                     try {
+                        // Canonical wallet is wallet_points (user_wallets is dead/0 rows since S476).
                         $topDb = \App\Core\Database\Database::getInstance()->getConnection();
-                        $topStmt = $topDb->prepare("SELECT balance FROM user_wallets WHERE user_id = ? LIMIT 1");
+                        $topStmt = $topDb->prepare("SELECT points_balance FROM wallet_points WHERE user_id = ? LIMIT 1");
                         $topStmt->execute([(int)$_SESSION['user_id']]);
                         $topRow = $topStmt->fetch(\PDO::FETCH_ASSOC);
-                        $topWalletBal = $topRow ? (float)$topRow['balance'] : 0.0;
+                        $topWalletBal = $topRow ? (float)$topRow['points_balance'] : 0.0;
                     } catch (\Throwable $e) {}
                 }
                 $currentLang = $_SESSION['lang'] ?? 'en';

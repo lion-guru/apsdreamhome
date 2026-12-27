@@ -59,7 +59,8 @@ class MobileTelecallerApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $stats]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -98,7 +99,8 @@ class MobileTelecallerApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $report]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -208,7 +210,8 @@ class MobileTelecallerApiController extends BaseController
                 ],
             ]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -286,7 +289,8 @@ class MobileTelecallerApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $pool]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -345,7 +349,8 @@ class MobileTelecallerApiController extends BaseController
 
             $this->jsonSuccess(['claimed' => true, 'lead_id' => $leadId], 'Lead claimed — it is in your queue now');
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -398,7 +403,8 @@ class MobileTelecallerApiController extends BaseController
 
             $this->jsonSuccess(['released' => true, 'lead_id' => $leadId], 'Lead released to the pool');
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -476,7 +482,8 @@ class MobileTelecallerApiController extends BaseController
 
             $this->jsonSuccess(['outcome' => $outcome, 'lead_id' => $leadId], 'Call outcome logged: ' . $outcome);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 }

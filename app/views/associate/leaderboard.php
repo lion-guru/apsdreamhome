@@ -10,7 +10,7 @@ $badgeClass = ['Gold' => 'warning text-dark', 'Silver' => 'secondary', 'Bronze' 
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
     <div>
         <h4 class="mb-1"><i class="fas fa-trophy me-2 text-warning"></i>Sunday Conversion Leaderboard</h4>
-        <p class="text-muted mb-0 small">Completed site-visit trips · last 30 days · tokens decide the rank</p>
+        <p class="text-muted mb-0 small">Completed <strong>company</strong> site visits (colony/plot) · last 30 days · more visits = higher rank</p>
     </div>
     <a href="<?= $base ?>/associate/dashboard" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Dashboard</a>
 </div>
@@ -18,7 +18,7 @@ $badgeClass = ['Gold' => 'warning text-dark', 'Silver' => 'secondary', 'Bronze' 
 <div class="row g-3 mb-3">
     <div class="col-md-6">
         <div class="aps-cp-card text-center"><div class="aps-cp-card-body py-3">
-            <div class="fw-bold fs-3 text-primary"><?= $myRank > 0 ? ('#' . $myRank) : '—' ?></div>
+            <div class="fw-bold fs-3 text-primary"><?= $myRank > 0 ? ('#' . $myRank) : '<span class="text-muted">Unranked</span>' ?></div>
             <div class="text-muted small">Your Rank</div>
         </div></div>
     </div>
@@ -34,19 +34,17 @@ $badgeClass = ['Gold' => 'warning text-dark', 'Silver' => 'secondary', 'Bronze' 
     <div class="aps-cp-card-header"><span><i class="fas fa-medal me-2"></i>Top Converters</span></div>
     <div class="aps-cp-card-body p-0">
         <?php if (empty($board)): ?>
-            <div class="text-center text-muted py-4">No completed trips yet — be the first on the board this Sunday!</div>
+            <div class="text-center text-muted py-4">No completed company site visits yet (last 30 days) — be the first on the board this Sunday!</div>
         <?php else: ?>
         <div class="table-responsive"><table class="table table-hover mb-0">
-            <thead class="table-light"><tr><th scope="col">#</th><th scope="col">Associate</th><th scope="col" class="text-end">Trips</th><th scope="col" class="text-end">Visited</th><th scope="col" class="text-end">Tokens</th><th scope="col" class="text-end">Conv.</th><th scope="col">Badge</th></tr></thead>
+            <thead class="table-light"><tr><th scope="col">#</th><th scope="col">Associate</th><th scope="col" class="text-end">Company visits</th><th scope="col" class="text-end">Customers</th><th scope="col">Badge</th></tr></thead>
             <tbody>
             <?php foreach ($board as $b): ?>
                 <tr class="<?= !empty($b['is_me']) ? 'table-primary fw-bold' : '' ?>">
                     <td class="fs-5"><?= $medal[$b['rank']] ?? $b['rank'] ?></td>
                     <td><?= htmlspecialchars($b['name']) ?><?= !empty($b['is_me']) ? ' <span class="badge bg-primary">You</span>' : '' ?></td>
-                    <td class="text-end"><?= $b['trips'] ?></td>
-                    <td class="text-end"><?= $b['visited'] ?></td>
-                    <td class="text-end text-success fw-bold"><?= $b['tokens'] ?></td>
-                    <td class="text-end"><?= $b['conv'] ?>%</td>
+                    <td class="text-end text-success fw-bold"><?= (int)($b['visits'] ?? $b['trips'] ?? 0) ?></td>
+                    <td class="text-end"><?= (int)($b['customers'] ?? $b['visited'] ?? 0) ?></td>
                     <td><?= $b['badge'] !== '' ? '<span class="badge bg-' . $badgeClass[$b['badge']] . '">' . $b['badge'] . '</span>' : '<span class="text-muted">—</span>' ?></td>
                 </tr>
             <?php endforeach; ?>

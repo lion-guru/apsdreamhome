@@ -144,7 +144,7 @@ $meta_keywords = 'real estate, properties, plots, flats, villas, farmhouses, ' .
         <div class="d-flex flex-wrap gap-2">
             <div class="capsule-badge bg-white bg-opacity-10 text-white border border-white border-opacity-25 shadow-sm px-3 py-2">
                 <i class="fas fa-check-circle text-success me-1"></i>
-                <span><strong id="resultsCount"><?= number_format($total ?? 0) ?></strong> verified properties</span>
+                <span><strong id="resultsCount"><?= number_format($total ?? 0) ?></strong> properties available</span>
             </div>
             <?php if ($hasActiveFilters): ?>
                 <div class="capsule-badge bg-success bg-opacity-25 text-white border border-success border-opacity-25 shadow-sm px-3 py-2">

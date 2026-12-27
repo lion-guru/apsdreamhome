@@ -411,8 +411,8 @@ class SiteVisitController extends BaseController
             $rating = (int)($_POST['rating'] ?? 5);
             if ($rating < 1 || $rating > 5) $rating = 5;
 
-            $stmt = $db->prepare("UPDATE site_visits SET status = 'completed', feedback = ?, rating = ?, completed_at = NOW() WHERE id = ? AND agent_id = ?{$tidSql}");
-            $params = array_merge([$feedback, $rating, $id, $userId], TenantContext::getId() > 1 ? [TenantContext::getId()] : []);
+            $stmt = $db->prepare("UPDATE site_visits SET status = 'completed', feedback = ?, rating = ?, completed_at = NOW() WHERE id = ? AND (agent_id = ? OR assigned_to = ? OR owner_id = ?){$tidSql}");
+            $params = array_merge([$feedback, $rating, $id, $userId, $userId, $userId], TenantContext::getId() > 1 ? [TenantContext::getId()] : []);
             $stmt->execute($params);
 
             if ($stmt->rowCount() > 0) {
@@ -461,7 +461,7 @@ class SiteVisitController extends BaseController
             $this->redirect('/associate/site-visits');
         } catch (\Throwable $e) {
             error_log('AssociateSiteVisitController::completeSiteVisit error: ' . $e->getMessage());
-            $_SESSION['error'] = 'Failed to complete: ' . $e->getMessage();
+            $_SESSION['error'] = 'Failed to complete the site visit. Please try again.';
             $this->redirect('/associate/site-visits');
         }
     }
@@ -490,8 +490,8 @@ class SiteVisitController extends BaseController
 
             // Extra $reason param had no placeholder (HY093: every cancel 500'd) —
             // reason now persists into notes.
-            $stmt = $db->prepare("UPDATE site_visits SET status = 'cancelled', notes = ? WHERE id = ? AND agent_id = ?{$tidSql}");
-            $params = array_merge([$reason, $id, $userId], TenantContext::getId() > 1 ? [TenantContext::getId()] : []);
+            $stmt = $db->prepare("UPDATE site_visits SET status = 'cancelled', notes = ? WHERE id = ? AND (agent_id = ? OR assigned_to = ? OR owner_id = ?){$tidSql}");
+            $params = array_merge([$reason, $id, $userId, $userId, $userId], TenantContext::getId() > 1 ? [TenantContext::getId()] : []);
             $stmt->execute($params);
 
             if ($stmt->rowCount() > 0) {
@@ -504,7 +504,7 @@ class SiteVisitController extends BaseController
             $this->redirect('/associate/site-visits');
         } catch (\Throwable $e) {
             error_log('AssociateSiteVisitController::cancelSiteVisit error: ' . $e->getMessage());
-            $_SESSION['error'] = 'Failed to cancel: ' . $e->getMessage();
+            $_SESSION['error'] = 'Failed to cancel the site visit. Please try again.';
             $this->redirect('/associate/site-visits');
         }
     }
@@ -539,8 +539,8 @@ class SiteVisitController extends BaseController
 
             if (empty($newDate)) throw new Exception('New date is required');
 
-            $stmt = $db->prepare("UPDATE site_visits SET visit_date = ?, visit_time = ?, status = 'rescheduled' WHERE id = ? AND agent_id = ?{$tidSql}");
-            $params = array_merge([$newDate, $newTime, $id, $userId], TenantContext::getId() > 1 ? [TenantContext::getId()] : []);
+            $stmt = $db->prepare("UPDATE site_visits SET visit_date = ?, visit_time = ?, status = 'rescheduled' WHERE id = ? AND (agent_id = ? OR assigned_to = ? OR owner_id = ?){$tidSql}");
+            $params = array_merge([$newDate, $newTime, $id, $userId, $userId, $userId], TenantContext::getId() > 1 ? [TenantContext::getId()] : []);
             $stmt->execute($params);
 
             if ($stmt->rowCount() > 0) {
@@ -553,7 +553,7 @@ class SiteVisitController extends BaseController
             $this->redirect('/associate/site-visits');
         } catch (\Throwable $e) {
             error_log('AssociateSiteVisitController::rescheduleSiteVisit error: ' . $e->getMessage());
-            $_SESSION['error'] = 'Failed to reschedule: ' . $e->getMessage();
+            $_SESSION['error'] = 'Failed to reschedule the site visit. Please try again.';
             $this->redirect('/associate/site-visits');
         }
     }

@@ -40,6 +40,14 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
   final _listingTypes = ['Sell', 'Rent'];
   final _furnishingTypes = ['Unfurnished', 'Semi-Furnished', 'Fully-Furnished'];
 
+  /// Furnishing only applies to built properties, not plots/commercial land.
+  bool get _showFurnishing => const [
+        'House',
+        'Flat',
+        'Farmhouse',
+        'Shop',
+      ].contains(_propertyType);
+
   @override
   void initState() {
     super.initState();
@@ -283,8 +291,10 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
                     icon: Icons.square_foot,
                     keyboardType: TextInputType.number,
                   )),
-                  const SizedBox(width: 12),
-                  Expanded(child: _buildDropdown(l10n.postPropFurnishing, _furnishing, _furnishingTypes, (v) => setState(() => _furnishing = v!))),
+                  if (_showFurnishing) ...[
+                    const SizedBox(width: 12),
+                    Expanded(child: _buildDropdown(l10n.postPropFurnishing, _furnishing, _furnishingTypes, (v) => setState(() => _furnishing = v!))),
+                  ],
                 ],
               ),
               const SizedBox(height: 12),

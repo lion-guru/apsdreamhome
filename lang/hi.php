@@ -4803,6 +4803,15 @@ return array(
   'assoc_join_associate' => 'सहयोगी के रूप में शामिल हों',
   'assoc_join_agent' => 'एजेंट के रूप में शामिल हों',
   'assoc_code_copied' => 'रेफरल कोड क्लिपबोर्ड पर कॉपी हो गया!',
+  // Property type labels (add + edit property forms; must match user_properties.property_type ENUM)
+  'assoc_ap_type_plot' => 'प्लॉट',
+  'assoc_ap_type_house' => 'मकान',
+  'assoc_ap_type_flat' => 'फ्लैट',
+  'assoc_ap_type_shop' => 'दुकान',
+  'assoc_ap_type_farmhouse' => 'फार्महाउस',
+  'assoc_ap_type_land' => 'ज़मीन',
+  'assoc_ap_type_apartment' => 'अपार्टमेंट',
+  'assoc_ap_type_villa' => 'विला',
 
   // Resell Properties
   'resell_hero_title' => 'पुनर्विक्रय संपत्ति बाज़ार',

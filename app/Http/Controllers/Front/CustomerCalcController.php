@@ -648,6 +648,11 @@ class CustomerCalcController extends BaseController
                    FROM booking_payment_schedules WHERE booking_id = ?",
                 [$bookingId]
             ) ?: [];
+            $refund = $this->db->fetchOne(
+                "SELECT refund_amount, cancellation_charge, refund_mode, refund_date, transaction_ref, status
+                   FROM booking_refunds WHERE booking_id = ? ORDER BY id DESC LIMIT 1",
+                [$bookingId]
+            ) ?: [];
 
             $deed = [
                 'allottee_name' => (string)($b['customer_name'] ?? ''),
@@ -665,6 +670,11 @@ class CustomerCalcController extends BaseController
                 'last_payment_date' => (string)($pay['last_paid'] ?? ''),
                 'installments_paid' => (string)(int)($pay['rows_paid'] ?? 0),
                 'installments_total' => (string)(int)($pay['rows_total'] ?? 0),
+                'ex_gratia_amount' => isset($refund['refund_amount']) ? number_format((float)$refund['refund_amount'], 2) : '',
+                'refund_txn_no' => (string)($refund['transaction_ref'] ?? ''),
+                'refund_date' => (string)($refund['refund_date'] ?? ''),
+                'refund_mode' => (string)($refund['refund_mode'] ?? ''),
+                'refund_status' => (string)($refund['status'] ?? ''),
             ];
         }
 

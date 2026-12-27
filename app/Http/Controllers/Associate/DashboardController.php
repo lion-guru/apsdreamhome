@@ -230,7 +230,7 @@ class DashboardController extends BaseController
                 $r = $db->prepare("SELECT COUNT(*) c FROM followups WHERE assigned_to = ? AND status = 'pending' AND followup_date <= CURDATE(){$tSql}");
                 $r->execute($tp);
                 $todayActions['followups_due'] = (int)($r->fetch(\PDO::FETCH_ASSOC)['c'] ?? 0);
-                $r = $db->prepare("SELECT COUNT(*) c FROM site_visits WHERE user_id = ? AND visit_date = CURDATE() AND status <> 'cancelled'{$tSql}");
+                $r = $db->prepare("SELECT COUNT(*) c FROM site_visits WHERE user_id = ? AND visit_date = CURDATE() AND status <> 'cancelled' AND (colony_id IS NOT NULL OR plot_id IS NOT NULL){$tSql}");
                 $r->execute($tp);
                 $todayActions['visits_today'] = (int)($r->fetch(\PDO::FETCH_ASSOC)['c'] ?? 0);
                 $lp = [$userId, $userId];

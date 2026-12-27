@@ -820,7 +820,15 @@ class MobilePropertyApiController extends BaseController
             $orderBy = $orderMap[$sort] ?? 'up.created_at DESC';
 
             $sql = "
-                SELECT up.id, up.user_id, up.property_type, up.listing_type, up.name as title,
+                SELECT up.id, up.user_id, up.property_type, up.listing_type,
+                       COALESCE(
+                         NULLIF(CASE WHEN up.metadata LIKE '{%' THEN JSON_UNQUOTE(JSON_EXTRACT(up.metadata, '$.title')) END, ''),
+                         CASE WHEN up.posted_by_type = 'owner' THEN NULLIF(up.name, '') END,
+                         NULLIF(TRIM(CONCAT(
+                           CASE WHEN IFNULL(up.property_type,'') <> '' THEN CONCAT(UCASE(LEFT(REPLACE(up.property_type,'_',' '),1)), SUBSTRING(REPLACE(up.property_type,'_',' '),2)) ELSE '' END,
+                           CASE WHEN IFNULL(up.location,'') <> '' THEN CONCAT(' in ', up.location) ELSE '' END
+                         )), '')
+                       ) as title,
                        up.description, up.price, up.address, up.city_name as city, up.location,
                        up.area_sqft, up.bedrooms, up.bathrooms, up.status,
                        up.is_featured, up.is_urgent, up.is_premium, up.expires_at,
@@ -896,7 +904,15 @@ class MobilePropertyApiController extends BaseController
             list($tSql, $tParams) = $this->tenantWhere();
             $tCond = !empty($tSql) ? " AND up.tenant_id = ?" : "";
             $stmt = $pdo->prepare("
-                SELECT up.id, up.user_id, up.property_type, up.listing_type, up.name as title,
+                SELECT up.id, up.user_id, up.property_type, up.listing_type,
+                       COALESCE(
+                         NULLIF(CASE WHEN up.metadata LIKE '{%' THEN JSON_UNQUOTE(JSON_EXTRACT(up.metadata, '$.title')) END, ''),
+                         CASE WHEN up.posted_by_type = 'owner' THEN NULLIF(up.name, '') END,
+                         NULLIF(TRIM(CONCAT(
+                           CASE WHEN IFNULL(up.property_type,'') <> '' THEN CONCAT(UCASE(LEFT(REPLACE(up.property_type,'_',' '),1)), SUBSTRING(REPLACE(up.property_type,'_',' '),2)) ELSE '' END,
+                           CASE WHEN IFNULL(up.location,'') <> '' THEN CONCAT(' in ', up.location) ELSE '' END
+                         )), '')
+                       ) as title,
                        up.description, up.price, up.address, up.city_name as city, up.location,
                        up.area_sqft, up.bedrooms, up.bathrooms,
                        up.is_featured, up.is_urgent, up.is_premium,

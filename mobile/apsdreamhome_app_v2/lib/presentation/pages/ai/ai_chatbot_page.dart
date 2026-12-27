@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/utils/logger.dart';
@@ -26,6 +27,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
   final FocusNode _focusNode = FocusNode();
 
   bool _isLoading = false;
+  bool _hasConnectionIssue = false;
   final List<_ChatMessage> _messages = [];
 
   // Voice: speech-to-text (mic) + text-to-speech (speaker)
@@ -115,6 +117,38 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
     });
   }
 
+  static String get _connectionErrorMessage =>
+      'Connection issue — please try again. For immediate help, call APS Support at +91 ${AppConstants.supportPhone}.';
+
+  /// Short pronoun / context questions ("ye", "yahan", "iska", ...) and quick
+  /// chips only make sense with the pinned colony/plot label explicitly prepended,
+  /// otherwise the backend cannot tell which colony the user means.
+  String _withPinnedContext(String text) {
+    final label = _ctxLabel?.trim();
+    if (label == null || label.isEmpty) return text;
+    if (text.toLowerCase().contains(label.toLowerCase())) return text;
+    final lower = text.toLowerCase();
+    final hasContextCue = RegExp(
+      r'\b(ye|yeh|yah|is|iska|iski|iske|yahan|yaha|kahan|kaha|us|uska|uski)\b',
+      caseSensitive: false,
+    ).hasMatch(lower);
+    final isShortQuestion = text.length <= 90 &&
+        (lower.endsWith('?') || lower.contains('kya') || lower.contains('kitne'));
+    return (hasContextCue || isShortQuestion) ? 'About $label: $text' : text;
+  }
+
+  String _friendlyErrorMessage(Object? raw) {
+    final text = raw?.toString().trim() ?? '';
+    if (text.isEmpty ||
+        text.contains('Exception') ||
+        text.contains('SQLSTATE') ||
+        text.contains('PDO') ||
+        text.contains('Stack trace')) {
+      return _connectionErrorMessage;
+    }
+    return '$text For immediate help, call APS Support at +91 ${AppConstants.supportPhone}.';
+  }
+
   Future<void> _sendMessage() async {
     final message = _messageController.text.trim();
     if (message.isEmpty || _isLoading) return;
@@ -130,15 +164,25 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
     _messageController.clear();
     _scrollToBottom();
 
+    final effectiveMessage = _withPinnedContext(message);
+    final history = _messages
+        .map((m) => {'role': m.role, 'content': m.content})
+        .toList();
+    if (history.isNotEmpty && history.last['role'] == 'user') {
+      history.last['content'] = effectiveMessage;
+    }
+
     try {
       final apiService = ref.read(apiServiceProvider);
       final requestData = {
-        'message': message,
-        'messages': _messages.map((m) => {'role': m.role, 'content': m.content}).toList(),
+        'message': effectiveMessage,
+        'messages': history,
         'use_rag': true,
         'temperature': 0.7,
         'max_tokens': 1000,
         'language': LocaleController.instance.value.languageCode,
+        if (_ctxLabel != null && _ctxLabel!.trim().isNotEmpty)
+          'context_label': _ctxLabel,
         if (_ctxType != null && _ctxId != null)
           'context': {
             'property_context_type': _ctxType,
@@ -158,6 +202,9 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
             ? rawMsg
             : 'No response received';
         setState(() {
+          // A successful reply clears any prior connection-error state/badge.
+          _messages.removeWhere((m) => m.isError);
+          _hasConnectionIssue = false;
           _messages.add(_ChatMessage(
             role: 'assistant',
             content: assistantText,
@@ -170,11 +217,11 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
           _speakResponse(assistantText);
         }
       } else {
-        _addErrorMessage(response['message'] as String? ?? 'Chat failed');
+        _addErrorMessage(_friendlyErrorMessage(response['message'] ?? response['error']));
       }
     } catch (e) {
       AppLogger.error('AI chat error', e);
-      _addErrorMessage('Connection error. Please try again.');
+      _addErrorMessage(_connectionErrorMessage);
     } finally {
       setState(() => _isLoading = false);
       _scrollToBottom();
@@ -233,6 +280,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
 
   void _addErrorMessage(String message) {
     setState(() {
+      _hasConnectionIssue = true;
       _messages.add(_ChatMessage(
         role: 'assistant',
         content: message,
@@ -319,6 +367,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
             onPressed: () {
               setState(() {
                 _messages.clear();
+                _hasConnectionIssue = false;
                 _messages.add(_ChatMessage(
                   role: 'assistant',
                   content: 'Chat cleared. How can I help you?',
@@ -346,11 +395,19 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                 Icon(
                   Icons.circle,
                   size: 8,
-                  color: _isLoading ? Colors.orange : Colors.green,
+                  color: _isLoading
+                      ? Colors.orange
+                      : _hasConnectionIssue
+                          ? Colors.red
+                          : Colors.green,
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'APS AI Assistant ${_isLoading ? '\u2022 Thinking...' : '\u2022 Ready'}',
+                  _isLoading
+                      ? 'APS AI Assistant \u2022 Thinking...'
+                      : _hasConnectionIssue
+                          ? 'APS AI Assistant \u2022 Reconnecting...'
+                          : 'APS AI Assistant \u2022 Ready',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -358,7 +415,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                   ),
                 ),
                 const Spacer(),
-                if (_messages.any((m) => m.isError))
+                if (_hasConnectionIssue)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
@@ -366,7 +423,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Text(
-                      'Connection Issue',
+                      'Connection issue',
                       style: TextStyle(
                         fontSize: 10,
                         color: Colors.red,
@@ -656,15 +713,17 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                         ],
                       ),
                     )
-                  else
+                  else if (isUser)
                     Text(
                       message.content,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 14,
                         height: 1.5,
-                        color: isUser ? Colors.white : const Color(0xFF1E293B),
+                        color: Colors.white,
                       ),
-                    ),
+                    )
+                  else
+                    _RichAssistantText(message.content),
                   const SizedBox(height: 4),
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -689,7 +748,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            ' ï¿½ ',
+                            'AI',
                             style: TextStyle(
                               fontSize: 9,
                               color: isUser
@@ -729,6 +788,86 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
         ],
       ),
     );
+  }
+}
+
+/// Lightweight inline markdown renderer for assistant bubbles:
+/// headings (`### ...`), bullet lines (`* ...` / `- ...`), and `**bold**` spans.
+/// No external markdown packages needed.
+class _RichAssistantText extends StatelessWidget {
+  final String text;
+
+  const _RichAssistantText(this.text);
+
+  static const _baseStyle = TextStyle(
+    fontSize: 14,
+    height: 1.5,
+    color: Color(0xFF1E293B),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = text.replaceAll('\r\n', '\n').split('\n');
+    final spans = <InlineSpan>[];
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      final heading = RegExp(r'^\s*#{1,6}\s+').firstMatch(line);
+      final bullet = RegExp(r'^\s*[-*•]\s+').firstMatch(line);
+      var style = _baseStyle;
+      var prefix = '';
+
+      if (heading != null) {
+        line = line.substring(heading.end);
+        style = _baseStyle.copyWith(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: const Color(0xFF0B194C),
+        );
+      } else if (bullet != null) {
+        prefix = '\u2022 ';
+        line = line.substring(bullet.end);
+      }
+
+      if (line.trim().isEmpty) {
+        if (i < lines.length - 1 && spans.isNotEmpty) {
+          spans.add(const TextSpan(text: '\n\n'));
+        }
+        continue;
+      }
+
+      if (prefix.isNotEmpty) {
+        spans.add(TextSpan(text: prefix, style: style));
+      }
+      spans.addAll(_inlineSpans(line, style));
+      if (i < lines.length - 1) {
+        spans.add(const TextSpan(text: '\n'));
+      }
+    }
+
+    return RichText(
+      text: TextSpan(style: _baseStyle, children: spans),
+    );
+  }
+
+  static List<InlineSpan> _inlineSpans(String line, TextStyle style) {
+    final boldStyle = style.copyWith(fontWeight: FontWeight.w700);
+    final spans = <InlineSpan>[];
+    var cursor = 0;
+    for (final match in RegExp(r'\*\*(.+?)\*\*').allMatches(line)) {
+      if (match.start > cursor) {
+        spans.add(TextSpan(
+          text: line.substring(cursor, match.start),
+          style: style,
+        ));
+      }
+      spans.add(TextSpan(text: match.group(1), style: boldStyle));
+      cursor = match.end;
+    }
+    if (cursor < line.length) {
+      spans.add(TextSpan(text: line.substring(cursor), style: style));
+    }
+    return spans.isEmpty ? [TextSpan(text: line, style: style)] : spans;
   }
 }
 

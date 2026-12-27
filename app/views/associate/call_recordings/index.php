@@ -39,7 +39,7 @@ $filters = $filters ?? [];
             <div class="card border-0 shadow-sm stat-card">
                 <div class="card-body text-center">
                     <div class="stat-icon bg-success text-white mx-auto mb-2"><i class="fas fa-clock"></i></div>
-                    <div class="fw-bold fs-4"><?= gmdate('H:i:s', $stats['total_duration']) ?></div>
+                    <div class="fw-bold fs-5 text-nowrap"><?= gmdate('H:i:s', $stats['total_duration']) ?></div>
                     <div class="small text-muted">Total Duration</div>
                 </div>
             </div>
@@ -57,7 +57,7 @@ $filters = $filters ?? [];
             <div class="card border-0 shadow-sm stat-card">
                 <div class="card-body text-center">
                     <div class="stat-icon bg-warning text-dark mx-auto mb-2"><i class="fas fa-chart-line"></i></div>
-                    <div class="fw-bold fs-4"><?= gmdate('H:i:s', $stats['avg_duration']) ?></div>
+                    <div class="fw-bold fs-5 text-nowrap"><?= gmdate('H:i:s', $stats['avg_duration']) ?></div>
                     <div class="small text-muted">Avg Duration</div>
                 </div>
             </div>

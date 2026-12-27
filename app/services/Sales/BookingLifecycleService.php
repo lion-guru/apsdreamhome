@@ -291,6 +291,33 @@ class BookingLifecycleService
                 error_log('[BookingLifecycleService] Push notification failed: ' . $e->getMessage());
             }
 
+            // Auto-outreach (opt-in only): queue booking confirmation via associate autopilot.
+            // Never blocks booking; enqueue() enforces caps/dedupe/pace.
+            try {
+                $associateForOutreach = !empty($data['sales_manager_id']) ? (int)$data['sales_manager_id'] : (!empty($data['associate_id']) ? (int)$data['associate_id'] : 0);
+                if ($associateForOutreach > 0) {
+                    $autopilot = new \App\Services\Communication\OutboundAutopilotService();
+                    $settings = $autopilot->getSettings($associateForOutreach);
+                    if (!empty($settings['enabled']) && !empty($settings['consent_at'])) {
+                        $stmt = $this->db->prepare("SELECT phone, full_name, name FROM customers WHERE id = ? LIMIT 1");
+                        $stmt->execute([$customerId]);
+                        $cust = $stmt->fetch(\PDO::FETCH_ASSOC) ?: [];
+                        $phone = preg_replace('/\D+/', '', (string)($cust['phone'] ?? ''));
+                        if (strlen($phone) >= 10) {
+                            $channels = is_array($settings['channels'] ?? null) ? $settings['channels'] : explode(',', (string)($settings['channels'] ?? 'whatsapp'));
+                            $channel = in_array('whatsapp', $channels, true) ? 'whatsapp' : (in_array('sms', $channels, true) ? 'sms' : '');
+                            if ($channel !== '') {
+                                $custName = trim((string)($cust['full_name'] ?? $cust['name'] ?? 'Customer'));
+                                $msg = "Namaste {$custName}, aapki booking {$bookingNumber} confirm ho gayi hai. APS Dream Home team next steps share karegi. / Your booking {$bookingNumber} is confirmed. Our team will share next steps.";
+                                $autopilot->enqueue($associateForOutreach, 0, $phone, $channel, $msg);
+                            }
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log('[BookingLifecycleService] auto-outreach hook failed: ' . $e->getMessage());
+            }
+
             // Track property usage for tenant
             $this->trackBookingUsage();
 
@@ -2057,12 +2084,14 @@ class BookingLifecycleService
                 ");
                 $ledgerStmt->execute($ledgerParams);
 
-                // Deduct from wallet balance (allows negative balance)
-                $walletSql = "UPDATE user_wallets
-                    SET balance = balance - ?,
+                // Deduct from canonical wallet (wallet_points). Allows negative balance (clawback).
+                // user_wallets is dead since S476.
+                $walletSql = "UPDATE wallet_points
+                    SET points_balance = points_balance - ?,
+                        total_used = total_used + ?,
                         updated_at = NOW()
-                    WHERE user_id = ? AND user_type = 'associate'";
-                $walletParams = [$amount, $beneficiary];
+                    WHERE user_id = ?";
+                $walletParams = [$amount, $amount, $beneficiary];
                 if ($tidClaw) { $walletSql .= " AND tenant_id = ?"; $walletParams[] = $tidClaw; }
                 $walletStmt = $this->db->prepare($walletSql);
                 $walletStmt->execute($walletParams);

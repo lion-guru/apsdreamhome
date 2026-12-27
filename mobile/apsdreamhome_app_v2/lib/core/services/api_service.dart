@@ -117,15 +117,20 @@ class ApiService {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        return response.data as Map<String, dynamic>;
+        if (response.data is Map<String, dynamic>) {
+          return response.data as Map<String, dynamic>;
+        }
+        // A proxy/tunnel (e.g. ngrok) can return an HTML interstitial with
+        // HTTP 200. Never leak a cast error into a user-facing snackbar.
+        if (kDebugMode) {
+          log('Unexpected non-JSON response from $endpoint');
+        }
+        throw const ServerFailure('Unexpected response from server. Please try again.');
       } else {
-        throw ServerFailure('Server error: ${response.statusCode}');
+        throw ServerFailure(_statusMessage(response.statusCode));
       }
     } on DioException catch (e) {
-      String? serverMsg;
-      if (e.response?.data is Map) {
-        serverMsg = (e.response!.data['error'] ?? e.response!.data['message'])?.toString();
-      }
+      final serverMsg = _friendlyMessage(_serverErrorText(e.response?.data));
 
       if (e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.receiveTimeout) {
@@ -135,12 +140,12 @@ class ApiService {
       } else if (e.response?.statusCode == 401) {
         throw AuthenticationFailure(serverMsg ?? 'Invalid email or password');
       } else if (e.response?.statusCode == 403) {
-        throw PermissionFailure(serverMsg ?? 'Access forbidden');
+        throw PermissionFailure(serverMsg ?? 'Access forbidden for this account');
       } else if (e.response?.statusCode == 409) {
-        throw ValidationFailure(serverMsg ?? 'Email or account already exists');
+        throw ValidationFailure(serverMsg ?? 'An account with these details already exists');
       } else if (e.response?.statusCode == 422) {
         throw ValidationFailure(
-          serverMsg ?? 'Validation failed. Please check your details.',
+          serverMsg ?? 'Please check the highlighted details and try again.',
           fieldErrors: _fieldErrorsFromResponse(e.response?.data),
         );
       } else if (e.response?.statusCode == 400) {
@@ -149,13 +154,63 @@ class ApiService {
           fieldErrors: _fieldErrorsFromResponse(e.response?.data),
         );
       } else if (e.response?.statusCode != null) {
-        throw ServerFailure(serverMsg ?? 'Server error: ${e.response?.statusCode}');
+        throw ServerFailure(serverMsg ?? _statusMessage(e.response?.statusCode));
       } else {
-        throw UnknownFailure(e.message ?? 'Unknown error occurred');
+        throw const NetworkFailure('Network issue. Please check your connection and try again.');
       }
+    } on Failure {
+      rethrow;
     } catch (e) {
-      throw UnknownFailure(e.toString());
+      if (kDebugMode) {
+        log('API request failed ($method $endpoint): $e');
+      }
+      throw const UnknownFailure('Something went wrong. Please try again in a moment.');
     }
+  }
+
+  static String _statusMessage(int? status) {
+    switch (status) {
+      case 404:
+        return 'The requested information is not available right now.';
+      case 429:
+        return 'Too many requests. Please wait a minute and try again.';
+      case 500:
+      case 502:
+      case 503:
+      case 504:
+        return 'Our server is temporarily unavailable. Please try again shortly.';
+      default:
+        return 'Could not complete the request (code ${status ?? 'unknown'}). Please try again.';
+    }
+  }
+
+  static String? _serverErrorText(dynamic body) {
+    if (body is! Map) return null;
+    final raw = body['message'] ?? body['error'] ?? body['error_message'];
+    return raw?.toString();
+  }
+
+  /// Never surface raw PHP/PDO/Exception text or the string "Unknown error occurred".
+  static String? _friendlyMessage(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    final text = raw.trim();
+    final lower = text.toLowerCase();
+    const leakMarkers = [
+      'exception:',
+      'pdoexception',
+      'sqlstate',
+      'stack trace',
+      'syntax error',
+      'unknown error occurred',
+      'undefined array key',
+      'fatal error',
+      'typeerror',
+      'sql',
+    ];
+    for (final marker in leakMarkers) {
+      if (lower.contains(marker)) return null;
+    }
+    return text.length > 180 ? '${text.substring(0, 177)}...' : text;
   }
 
   // HTTP methods

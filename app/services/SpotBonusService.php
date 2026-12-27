@@ -75,12 +75,15 @@ class SpotBonusService
             $cu->execute([$customerId]);
             $custPhone = preg_replace('/[^0-9]/', '', (string)($cu->fetchColumn() ?: ''));
 
-            // Completed visit in the last 48h: driven by this associate AND tied to this customer
+            // Completed visit in the last 48h: driven by this associate AND tied to this customer.
+            // COMPANY-INVENTORY ONLY: spot bonus is company-paid, so only visits to company
+            // colony/plots qualify (colony_id or plot_id set). Marketplace/user-property visits do not.
             $vs = $this->db->prepare(
                 "SELECT id FROM site_visits
                  WHERE status = 'completed'
                    AND (assigned_to = ? OR agent_id = ?)
                    AND (user_id = ? OR visitor_phone LIKE ? OR lead_id IN (SELECT id FROM leads WHERE phone LIKE ?))
+                   AND (colony_id IS NOT NULL OR plot_id IS NOT NULL)
                    AND COALESCE(completed_at, created_at) >= DATE_SUB(NOW(), INTERVAL " . (int)self::WINDOW_HOURS . " HOUR)
                  ORDER BY id DESC LIMIT 1"
             );

@@ -20,21 +20,17 @@ class AgentOrchestrator
     private bool $dryRun = false;
     private array $dryRunActions = [];
 
-    private $agents = [
-        'lead_gen' => ['name' => 'Lead Generation Agent', 'enabled' => true],
-        'sales' => ['name' => 'Sales Agent', 'enabled' => true],
-        'marketing' => ['name' => 'Marketing Agent', 'enabled' => true],
-        'ceo' => ['name' => 'CEO Dashboard Agent', 'enabled' => true],
-        'hr' => ['name' => 'HR Agent', 'enabled' => true],
-        'finance' => ['name' => 'Finance Agent', 'enabled' => true],
-        'operations' => ['name' => 'Operations Agent', 'enabled' => true],
-        'customer' => ['name' => 'Customer Success Agent', 'enabled' => true],
-    ];
+    /**
+     * Agent roster, loaded from the shared config (single source of truth).
+     * @var array<string, array{name:string, enabled:bool}>
+     */
+    private array $agents = [];
 
     public function __construct()
     {
         $this->db = Database::getInstance();
         $this->pdo = $this->db->getConnection();
+        $this->agents = require dirname(__DIR__, 3) . '/config/agentic_agents.php';
     }
 
     public function runAll(bool $dryRun = false): array

@@ -629,7 +629,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
     return DropdownButtonFormField<String>(
       initialValue: _selectedType,
       style: const TextStyle(color: AppTheme.textPrimaryLight),
-      dropdownColor: const Color(0xFF1A1A2E),
+      dropdownColor: Colors.white,
       icon: Icon(Icons.arrow_drop_down_rounded, color: Colors.black.withValues(alpha: 0.5)),
       decoration: InputDecoration(
         labelText: 'Project Type *',

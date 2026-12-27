@@ -177,6 +177,14 @@ class AIGateway
 
     private function selfLearningProcess(string $task, array $input, array $context): array
     {
+        // Context-blind learned/canned replies must never answer a pinned
+        // catalogue question: they list other colonies from memory and
+        // override the live summary (image-reported P0). The deterministic
+        // property answer already ran in the controller; let the LLM engines
+        // (which receive the pinned block) handle follow-ups instead.
+        if (!empty($context['property_summary'])) {
+            return ['result' => null, 'confidence' => 0, 'engine' => 'self_learning'];
+        }
         try {
             $sessionId = $context['session_id'] ?? 'gw_' . md5(serialize($input));
             $userId = $context['user_id'] ?? null;
@@ -333,6 +341,14 @@ class AIGateway
                 'analyze' => "Real estate market analysis. Trends, patterns, insights with specific numbers.",
                 default => "APS Dream Home AI assistant. Real estate expert. Hindi/English. Professional.",
             };
+            // Server-owned pinned catalogue + customer summaries must reach
+            // EVERY engine (image-reported P0: the AI ignored the pinned
+            // colony and invented other colonies because this context
+            // never entered the prompt).
+            $ctxBlock = $this->contextSummaryBlock($context);
+            if ($ctxBlock !== '') {
+                $system .= "\n" . $ctxBlock;
+            }
 
             $result = $this->freeEngines->generate($prompt, ['system' => $system, 'max_tokens' => 1024], $purpose);
 
@@ -375,7 +391,22 @@ class AIGateway
 
     private function buildPrompt(string $task, array $input, array $context): string
     {
-        $sys = $input['system_prompt'] ?? "Tum APS Dream Home ka AI assistant ho. Real estate expert ho. Hindi aur English dono mein baat karte ho. Professional, helpful, friendly. Raghunath Nagri, Gorakhpur specialist.";
+        // Server-owned default persona. Callers (AIAgentApiController) pass
+        // their own richer prompt; this fallback must never claim a single
+        // "Raghunath Nagri specialist" — the AI knows ALL company colonies.
+        $sys = $input['system_prompt']
+            ?? 'Tum APS Dream Home ka AI assistant ho. Real estate expert ho. '
+            . 'Hindi aur English dono mein baat karte ho. Professional, helpful, friendly. '
+            . 'Company ki colonies: Raghunath Nagri, Suryoday Colony, Braj Radha Nagri, Budh Bihar Colony, Lakeview Residency (Gorakhpur/Purvanchal). '
+            . 'Agar context me koi colony/plot diya hai to jawab SIRF usi par do; dusri colony invent mat karo. '
+            . 'Jo jaankari summary me nahi hai use guess mat karo - saaf kaho ki exact detail team de degi (+91 92771 21112).';
+        // Pinned colony/property + customer account facts (server-resolved,
+        // client-injected copies are stripped by the caller) — without this
+        // the model answers a pinned "Suryoday Colony" question from memory.
+        $ctxBlock = $this->contextSummaryBlock($context);
+        if ($ctxBlock !== '') {
+            $sys .= "\n" . $ctxBlock;
+        }
 
         switch ($task) {
             case 'qualify_lead':
@@ -391,6 +422,27 @@ class AIGateway
             default:
                 return "$sys\n\nTask: $task\nData: " . json_encode($input) . "\n\nJSON response:";
         }
+    }
+
+    /**
+     * Server-owned context summaries (pinned catalogue row + the signed-in
+     * customer's own facts) as a prompt block. Empty string when absent.
+     * Only ever fed from server-resolved values — the chat controller strips
+     * client-supplied copies before calling the gateway.
+     */
+    private function contextSummaryBlock(array $context): string
+    {
+        $parts = [];
+        if (!empty($context['property_summary'])) {
+            $parts[] = 'Pinned catalogue context (answer about THIS item only; '
+                . 'never invent or switch to other colonies): '
+                . (string) $context['property_summary'];
+        }
+        if (!empty($context['customer_summary'])) {
+            $parts[] = 'Customer account facts (use ONLY these numbers for personal '
+                . 'questions; never invent figures): ' . (string) $context['customer_summary'];
+        }
+        return implode("\n", $parts);
     }
 
     private function callGemini(string $prompt): ?string

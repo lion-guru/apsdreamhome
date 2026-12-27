@@ -66,7 +66,14 @@ class PropertyMessageThreadService
                 $piTenantParams
             );
             $sent = $this->db->fetchAll("
-                SELECT pi.*, up.name AS listing_title, up.user_id AS owner_id, u.name AS owner_name,
+                SELECT pi.*, COALESCE(
+                         NULLIF(CASE WHEN up.metadata LIKE '{%' THEN JSON_UNQUOTE(JSON_EXTRACT(up.metadata, '$.title')) END, ''),
+                         CASE WHEN up.posted_by_type = 'owner' THEN NULLIF(up.name, '') END,
+                         NULLIF(TRIM(CONCAT(
+                           CASE WHEN IFNULL(up.property_type,'') <> '' THEN CONCAT(UCASE(LEFT(REPLACE(up.property_type,'_',' '),1)), SUBSTRING(REPLACE(up.property_type,'_',' '),2)) ELSE '' END,
+                           CASE WHEN IFNULL(up.location,'') <> '' THEN CONCAT(' in ', up.location) ELSE '' END
+                         )), '')
+                       ) AS listing_title, up.user_id AS owner_id, u.name AS owner_name,
                        (SELECT COUNT(*) FROM property_messages pm
                          WHERE pm.receiver_id = ?
                            AND pm.property_id = COALESCE(pi.property_id, pi.listing_id){$pmTenantSql}) AS unread_count,
@@ -124,7 +131,14 @@ class PropertyMessageThreadService
 
         try {
             $inquiry = $this->db->fetch("
-                SELECT pi.*, up.name AS listing_title, up.user_id AS owner_id, u.name AS owner_name,
+                SELECT pi.*, COALESCE(
+                         NULLIF(CASE WHEN up.metadata LIKE '{%' THEN JSON_UNQUOTE(JSON_EXTRACT(up.metadata, '$.title')) END, ''),
+                         CASE WHEN up.posted_by_type = 'owner' THEN NULLIF(up.name, '') END,
+                         NULLIF(TRIM(CONCAT(
+                           CASE WHEN IFNULL(up.property_type,'') <> '' THEN CONCAT(UCASE(LEFT(REPLACE(up.property_type,'_',' '),1)), SUBSTRING(REPLACE(up.property_type,'_',' '),2)) ELSE '' END,
+                           CASE WHEN IFNULL(up.location,'') <> '' THEN CONCAT(' in ', up.location) ELSE '' END
+                         )), '')
+                       ) AS listing_title, up.user_id AS owner_id, u.name AS owner_name,
                        p.title AS property_title
                 FROM property_inquiries pi
                 LEFT JOIN user_properties up ON up.id = pi.listing_id AND pi.listing_type = 'user'

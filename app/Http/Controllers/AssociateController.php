@@ -389,25 +389,45 @@ class AssociateController extends BaseController
         $mySpotBonus = 0.0;
         try {
             $db = \App\Core\Database\Database::getInstance()->getConnection();
+            // Rank by COMPLETED COMPANY-INVENTORY site visits (last 30 days).
+            // Company inventory = colony_id or plot_id present. Marketplace/user-posted
+            // property visits are excluded (company pays salary/bonus for company visits).
+            // (fleet_trips was admin-only dispatch and never populated by associates.)
             $rows = $db->query(
-                "SELECT ft.associate_id, u.name AS associate_name,
-                        COUNT(*) AS trips, COALESCE(SUM(ft.customers_visited),0) AS visited,
-                        COALESCE(SUM(ft.tokens_collected),0) AS tokens
-                 FROM fleet_trips ft LEFT JOIN users u ON u.id = ft.associate_id
-                 WHERE ft.status = 'completed' AND ft.associate_id IS NOT NULL
-                   AND ft.trip_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
-                 GROUP BY ft.associate_id ORDER BY tokens DESC, visited DESC LIMIT 50"
+                "SELECT sv.associate_id, u.name AS associate_name,
+                        COUNT(*) AS visits,
+                        COUNT(DISTINCT COALESCE(NULLIF(sv.visitor_phone,''), NULLIF(sv.user_id,0), sv.id)) AS customers
+                 FROM (
+                    SELECT id, visitor_phone, user_id,
+                           COALESCE(assigned_to, agent_id) AS associate_id
+                    FROM site_visits
+                    WHERE status = 'completed'
+                      AND (colony_id IS NOT NULL OR plot_id IS NOT NULL)
+                      AND COALESCE(assigned_to, agent_id) IS NOT NULL
+                      AND COALESCE(completed_at, visit_date, created_at) >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                 ) sv
+                 LEFT JOIN users u ON u.id = sv.associate_id
+                 GROUP BY sv.associate_id
+                 ORDER BY visits DESC, customers DESC
+                 LIMIT 50"
             )->fetchAll(\PDO::FETCH_ASSOC) ?: [];
             $rank = 0;
             foreach ($rows as $r) {
                 $rank++;
-                $visited = (int)$r['visited'];
-                $conv = $visited > 0 ? round(((int)$r['tokens'] * 100) / $visited, 1) : 0;
+                $visits = (int)$r['visits'];
+                $customers = (int)$r['customers'];
                 $badge = $rank === 1 ? 'Gold' : ($rank === 2 ? 'Silver' : ($rank === 3 ? 'Bronze' : ''));
                 $board[] = [
-                    'rank' => $rank, 'name' => $r['associate_name'] ?: ('Associate #' . $r['associate_id']),
-                    'trips' => (int)$r['trips'], 'visited' => $visited,
-                    'tokens' => (int)$r['tokens'], 'conv' => $conv, 'badge' => $badge,
+                    'rank' => $rank,
+                    'name' => $r['associate_name'] ?: ('Associate #' . $r['associate_id']),
+                    'visits' => $visits,
+                    'customers' => $customers,
+                    // keep legacy keys so older view renders don't break
+                    'trips' => $visits,
+                    'visited' => $customers,
+                    'tokens' => $visits,
+                    'conv' => 0,
+                    'badge' => $badge,
                     'is_me' => ((int)$r['associate_id'] === $me),
                 ];
                 if ((int)$r['associate_id'] === $me) $myRank = $rank;
@@ -423,7 +443,7 @@ class AssociateController extends BaseController
         }
         $this->render('associate/leaderboard', [
             'page_title' => 'Sunday Conversion Leaderboard',
-            'page_description' => 'Top site-visit converters + your spot bonuses',
+            'page_description' => 'Top company site-visit converters + your spot bonuses',
             'board' => $board,
             'my_rank' => $myRank,
             'my_spot_bonus' => $mySpotBonus,

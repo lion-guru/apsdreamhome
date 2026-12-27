@@ -147,7 +147,8 @@ class LegalKitApiController extends BaseController
 
         } catch (\Throwable $e) {
             error_log('LegalKitApiController::download: ' . $e->getMessage());
-            return $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            return $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 }

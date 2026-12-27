@@ -2351,11 +2351,24 @@ class MobileUserApiController extends BaseController
             // Live rera_projects schema: validity_date (not valid_upto), area_sqm (not total_area).
             // Old column names 1054'd every call, making the mobile RERA list permanently empty.
             $stmt = $pdo->query("SELECT id, rera_number, project_name, builder_name, status, registration_date, validity_date, area_sqm, total_units, city, state_code FROM rera_projects WHERE is_active = 1 ORDER BY created_at DESC LIMIT 20");
-            $projects = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            echo json_encode(['success' => true, 'data' => $projects]);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $projects = array_map(static function (array $p): array {
+                $rera = trim((string)($p['rera_number'] ?? ''));
+                $status = trim((string)($p['status'] ?? ''));
+                $p['rera_number'] = $rera !== '' ? $rera : null;
+                $p['status'] = $status !== '' ? $status : 'Not published yet';
+                $p['project_name'] = trim((string)($p['project_name'] ?? '')) ?: 'Project';
+                $p['builder_name'] = trim((string)($p['builder_name'] ?? '')) ?: 'APS Dream Homes';
+                return $p;
+            }, $rows);
+            echo json_encode([
+                'success' => true,
+                'data' => $projects,
+                'message' => empty($projects) ? 'RERA details are not published yet.' : null,
+            ]);
         } catch (\Throwable $e) {
             error_log('reraProjects error: ' . $e->getMessage());
-            echo json_encode(['success' => true, 'data' => []]);
+            echo json_encode(['success' => false, 'data' => [], 'message' => 'Unable to load RERA details right now.']);
         }
     }
 
@@ -4232,7 +4245,15 @@ class MobileUserApiController extends BaseController
     private function resolveInquiryThread(int $inquiryId, int $uid): ?array
     {
         $stmt = $this->db->prepare("
-            SELECT pi.*, up.name AS listing_title, up.user_id AS owner_id, u.name AS owner_name,
+            SELECT pi.*, 
+                   COALESCE(
+                     NULLIF(CASE WHEN up.metadata LIKE '{%' THEN JSON_UNQUOTE(JSON_EXTRACT(up.metadata, '$.title')) END, ''),
+                     CASE WHEN up.posted_by_type = 'owner' THEN NULLIF(up.name, '') END,
+                     NULLIF(TRIM(CONCAT(
+                       CASE WHEN IFNULL(up.property_type,'') <> '' THEN CONCAT(UCASE(LEFT(REPLACE(up.property_type,'_',' '),1)), SUBSTRING(REPLACE(up.property_type,'_',' '),2)) ELSE '' END,
+                       CASE WHEN IFNULL(up.location,'') <> '' THEN CONCAT(' in ', up.location) ELSE '' END
+                     )), '')
+                   ) AS listing_title, up.user_id AS owner_id, u.name AS owner_name,
                    p.title AS property_title
             FROM property_inquiries pi
             LEFT JOIN user_properties up ON up.id = pi.listing_id AND pi.listing_type = 'user'
@@ -4275,7 +4296,14 @@ class MobileUserApiController extends BaseController
             }
             $sentStmt = $this->db->prepare("
                 SELECT pi.id, pi.property_id, pi.listing_id, pi.listing_type, pi.message, pi.status, pi.created_at,
-                       up.name AS listing_title, up.user_id AS owner_id, u.name AS other_name,
+                       COALESCE(
+                         NULLIF(CASE WHEN up.metadata LIKE '{%' THEN JSON_UNQUOTE(JSON_EXTRACT(up.metadata, '$.title')) END, ''),
+                         CASE WHEN up.posted_by_type = 'owner' THEN NULLIF(up.name, '') END,
+                         NULLIF(TRIM(CONCAT(
+                           CASE WHEN IFNULL(up.property_type,'') <> '' THEN CONCAT(UCASE(LEFT(REPLACE(up.property_type,'_',' '),1)), SUBSTRING(REPLACE(up.property_type,'_',' '),2)) ELSE '' END,
+                           CASE WHEN IFNULL(up.location,'') <> '' THEN CONCAT(' in ', up.location) ELSE '' END
+                         )), '')
+                       ) AS listing_title, up.user_id AS owner_id, u.name AS other_name,
                        p.title AS property_title,
                        (SELECT COUNT(*) FROM property_messages pm
                          WHERE pm.receiver_id = ? AND pm.property_id = COALESCE(pi.property_id, pi.listing_id)) AS unread_count,
@@ -4295,7 +4323,14 @@ class MobileUserApiController extends BaseController
 
             $recvStmt = $this->db->prepare("
                 SELECT pi.id, pi.property_id, pi.listing_id, pi.listing_type, pi.message, pi.status, pi.created_at,
-                       up.name AS listing_title, up.user_id AS owner_id, u.name AS other_name,
+                       COALESCE(
+                         NULLIF(CASE WHEN up.metadata LIKE '{%' THEN JSON_UNQUOTE(JSON_EXTRACT(up.metadata, '$.title')) END, ''),
+                         CASE WHEN up.posted_by_type = 'owner' THEN NULLIF(up.name, '') END,
+                         NULLIF(TRIM(CONCAT(
+                           CASE WHEN IFNULL(up.property_type,'') <> '' THEN CONCAT(UCASE(LEFT(REPLACE(up.property_type,'_',' '),1)), SUBSTRING(REPLACE(up.property_type,'_',' '),2)) ELSE '' END,
+                           CASE WHEN IFNULL(up.location,'') <> '' THEN CONCAT(' in ', up.location) ELSE '' END
+                         )), '')
+                       ) AS listing_title, up.user_id AS owner_id, u.name AS other_name,
                        pi.name AS inquirer_name,
                        (SELECT COUNT(*) FROM property_messages pm
                          WHERE pm.receiver_id = ? AND pm.property_id = pi.listing_id) AS unread_count,
@@ -5421,22 +5456,35 @@ class MobileUserApiController extends BaseController
                 return;
             }
 
-            // Refund the principal into the wallet (with a ledger row so the
-            // money movement is auditable) if the user has an active wallet.
+            // Refund the principal into the canonical wallet (wallet_points) with a ledger row.
             $refunded = 0.0;
             try {
                 $wallet = $db->fetchOne(
-                    "SELECT id, balance FROM user_wallets WHERE user_id = ? AND is_active = 1 LIMIT 1",
+                    "SELECT id, points_balance AS balance FROM wallet_points WHERE user_id = ? LIMIT 1",
                     [$userId]
                 );
+                if (!$wallet) {
+                    // Ensure wallet row exists so refund is not silently lost.
+                    $db->insert('wallet_points', [
+                        'tenant_id' => (int)($row['tenant_id'] ?? \App\Core\Middleware\TenantContext::getId() ?: 1),
+                        'user_id' => $userId,
+                        'points_balance' => 0.00,
+                        'total_earned' => 0.00,
+                        'total_used' => 0.00,
+                        'status' => 'active',
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
+                    $wallet = $db->fetchOne("SELECT id, points_balance AS balance FROM wallet_points WHERE user_id = ? LIMIT 1", [$userId]);
+                }
                 if ($wallet) {
                     $refunded = (float)($row['principal_amount'] ?? $row['current_value'] ?? 0);
                     $balanceBefore = (float)($wallet['balance'] ?? 0);
                     $balanceAfter = $balanceBefore + $refunded;
 
                     $db->execute(
-                        "UPDATE user_wallets
-                         SET balance = ?, total_credited = total_credited + ?, updated_at = NOW()
+                        "UPDATE wallet_points
+                         SET points_balance = ?, total_earned = total_earned + ?, updated_at = NOW()
                          WHERE id = ?",
                         [$balanceAfter, $refunded, (int)$wallet['id']]
                     );

@@ -43,7 +43,8 @@ class QueryAnalyzerController extends BaseController
             return $this->jsonResponse(['success' => true, 'data' => $queries]);
         } catch (\Throwable $e) {
             error_log("QueryAnalyzer::slowQueries error: " . $e->getMessage());
-            return $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            return $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -75,7 +76,8 @@ class QueryAnalyzerController extends BaseController
             return $this->jsonResponse(['success' => true, 'data' => $tables]);
         } catch (\Throwable $e) {
             error_log("QueryAnalyzer::tableStats error: " . $e->getMessage());
-            return $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            return $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -104,7 +106,8 @@ class QueryAnalyzerController extends BaseController
             return $this->jsonResponse(['success' => true, 'data' => $indexes]);
         } catch (\Throwable $e) {
             error_log("QueryAnalyzer::indexStats error: " . $e->getMessage());
-            return $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            return $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -153,7 +156,8 @@ class QueryAnalyzerController extends BaseController
             return $this->jsonResponse(['success' => true, 'data' => $suggestions]);
         } catch (\Throwable $e) {
             error_log("QueryAnalyzer::missingIndexes error: " . $e->getMessage());
-            return $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            return $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -183,7 +187,8 @@ class QueryAnalyzerController extends BaseController
             return $this->jsonResponse(['success' => true, 'data' => $processes]);
         } catch (\Throwable $e) {
             error_log("QueryAnalyzer::processList error: " . $e->getMessage());
-            return $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            return $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -200,7 +205,8 @@ class QueryAnalyzerController extends BaseController
             return $this->jsonResponse(['success' => true, 'message' => "Process $id killed"]);
         } catch (\Throwable $e) {
             error_log("QueryAnalyzer::killProcess error: " . $e->getMessage());
-            return $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            return $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -245,7 +251,8 @@ class QueryAnalyzerController extends BaseController
             return $this->jsonResponse(['success' => true, 'data' => $explained]);
         } catch (\Throwable $e) {
             error_log("QueryAnalyzer::explainQuery error: " . $e->getMessage());
-            return $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log(basename(__FILE__).' error: ' . $e->getMessage());
+            return $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 }

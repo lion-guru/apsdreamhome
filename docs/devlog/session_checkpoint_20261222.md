@@ -45,9 +45,9 @@ Everything below is committed on `main` unless noted.
 
 ## Open
 
-- Hindi: a handful of customer pages still English (township ops, user
-  network/inquiries/AI suggestions, owner property detail, registry
-  appointment slip, post property...).
+- Hindi: the customer surface (70 pages) and the auth flow are localized; the
+  associate portal has started (batch 12 running); agent/employee/telecaller/
+  admin screens are still English. See `docs/LOCALIZATION.md`.
 - Certificate pinning / root detection: blocked until the production domain
   is stable (`apsdreamhome.com` currently does not resolve).
 - `apsdreamhome.com` DNS must be restored for normal builds; dev phones use

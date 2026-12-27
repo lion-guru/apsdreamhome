@@ -79,7 +79,7 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
                 </div>
                 <div class="col-6">
                     <label class="form-label fw-bold small">Preferred Location</label>
-                    <input aria-label="Preferred location" type="text" name="preferred_location" class="form-control form-control-sm" placeholder="e.g. Mathura">
+                    <input aria-label="Preferred location" type="text" name="preferred_location" class="form-control form-control-sm" placeholder="e.g. Gorakhpur">
                 </div>
                 <div class="col-6">
                     <label class="form-label fw-bold small">Area (sq.ft.)</label>

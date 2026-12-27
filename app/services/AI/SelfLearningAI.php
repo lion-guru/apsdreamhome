@@ -550,17 +550,17 @@ class SelfLearningAI
                 "{$greeting}Hi there! I'm here to help you find your dream property in Gorakhpur. What are you looking for?"
             ],
             'property_search' => [
-                "We have premium plots and properties in Raghunath Nagri, Suryoday Colony, Braj Radha, and Budh Bihar. What type of property interests you - plot, flat, or villa?",
+                "We have premium plots and properties in Raghunath Nagri, Suryoday Colony, Braj Radha Nagri, Budh Bihar Colony, and Lakeview Residency. What type of property interests you - plot, flat, or villa?",
                 "Our available properties range from 1000 to 3000+ sq ft. We have residential plots, apartments, and commercial spaces. What's your preferred size and budget?",
                 "Let me help you find the perfect property! Are you looking for a residential plot, apartment, or commercial space? What's your budget range?"
             ],
             'pricing' => [
                 "Our property prices start from ₹5 Lakh for residential plots and go up to ₹50 Lakh for premium villas. What's your budget range? I can show you the best options.",
                 "We have properties across all price ranges: Budget (₹5-15L), Mid-range (₹15-30L), and Premium (₹30L+). Which category interests you?",
-                "Plot prices in our colonies start from ₹5,000/sq ft. Would you like a detailed price list for a specific colony?"
+                "Plot rates colony aur block ke hisaab se live chalte hain - exact rate colony page par up-to-date milta hai. Kaunsi colony dekhni hai? Main uski current rate list bata deta hoon."
             ],
             'location' => [
-                "We have projects in prime Gorakhpur locations: Raghunath Nagri (main), Suryoday Colony, Braj Radha, and Budh Bihar. All locations have excellent connectivity and infrastructure.",
+                "We have projects in prime Gorakhpur locations: Raghunath Nagri (main), Suryoday Colony, Braj Radha Nagri, Budh Bihar Colony, and Lakeview Residency. All locations have excellent connectivity and infrastructure.",
                 "Our properties are strategically located near schools, hospitals, markets, and transport hubs. Which area of Gorakhpur are you interested in?",
                 "Gorakhpur is a rapidly growing city with excellent ROI potential. Our colonies are in the most sought-after areas. Want to know more about a specific location?"
             ],
@@ -570,8 +570,8 @@ class SelfLearningAI
                 "Every APS property comes with essential amenities plus premium features depending on the project. Want a detailed amenity list for a specific colony?"
             ],
             'contact' => [
-                "You can reach us at:\n📞 Phone: +91-9876543210\n📧 Email: info@apsdreamhome.com\n📍 Office: Raghunath Nagri, Gorakhpur\n\nWould you like to schedule a site visit?",
-                "Our team is ready to help! Call us at +91-9876543210 or visit our office in Raghunath Nagri. We're available Mon-Sat, 9 AM - 7 PM.",
+                "You can reach us at:\n📞 Phone: +91 92771 21112\n📧 Email: info@apsdreamhome.com\n📍 Office: Raghunath Nagri, Gorakhpur\n\nWould you like to schedule a site visit?",
+                "Our team is ready to help! Call us at +91 92771 21112 or visit our office in Raghunath Nagri. We're available Mon-Sat, 9 AM - 7 PM.",
                 "I can connect you with our property experts right away. Would you prefer a call, WhatsApp message, or in-person visit?"
             ],
             'financing' => [

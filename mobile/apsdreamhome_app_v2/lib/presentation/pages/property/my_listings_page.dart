@@ -172,14 +172,22 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/post-property'),
-        backgroundColor: AppTheme.accentColor,
-        foregroundColor: Colors.black,
-        icon: const Icon(Icons.add),
-        label: const Text(
-          'Post Property',
-          style: TextStyle(fontWeight: FontWeight.w600),
+      // SafeArea-style bottom offset: on gesture-nav devices the default
+      // FAB slot sat under the system gesture bar and clipped the label
+      // (screenshot IMG-09). Extra clearance is harmless when the
+      // Scaffold already insets.
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).padding.bottom + 8),
+        child: FloatingActionButton.extended(
+          onPressed: () => context.push('/post-property'),
+          backgroundColor: AppTheme.accentColor,
+          foregroundColor: Colors.black,
+          icon: const Icon(Icons.add),
+          label: const Text(
+            'Post Property',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
         ),
       ),
     );

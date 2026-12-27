@@ -170,12 +170,12 @@ class MlmRewardsController extends AdminController
                     );
                     $balAfter = $balBefore + (float)$request['amount'];
                 } else {
-                    // Refund the user wallet - tenant-scoped
-                    $wb = $this->db->fetchOne("SELECT balance FROM user_wallets WHERE user_id = ? LIMIT 1", [$request['user_id']]);
-                    $balBefore = $wb ? (float)$wb['balance'] : 0.0;
+                    // Refund the canonical wallet (wallet_points). user_wallets is dead.
+                    $wb = $this->db->fetchOne("SELECT points_balance FROM wallet_points WHERE user_id = ? LIMIT 1", [$request['user_id']]);
+                    $balBefore = $wb ? (float)$wb['points_balance'] : 0.0;
                     $this->db->query(
-                        "UPDATE user_wallets SET balance = balance + ?, updated_at = NOW() WHERE user_id = ? AND user_type = 'associate'" . $tenantSql,
-                        array_merge([$request['amount'], $request['user_id']], $tenantParams)
+                        "UPDATE wallet_points SET points_balance = points_balance + ?, total_used = GREATEST(total_used - ?, 0), total_earned = total_earned + ?, updated_at = NOW() WHERE user_id = ?" . $tenantSql,
+                        array_merge([(float)$request['amount'], (float)$request['amount'], (float)$request['amount'], $request['user_id']], $tenantParams)
                     );
                     $balAfter = $balBefore + (float)$request['amount'];
                 }

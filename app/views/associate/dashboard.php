@@ -641,7 +641,7 @@ $progressPct = min(100, round(($points / max(1, $nextLevelPoints)) * 100));
                 </div>
                 <div class="flex-grow-1">
                     <h5 class="fw-bold mb-1 text-dark">Unlock Next Tier Earnings! <span class="badge bg-danger ms-2 shadow-sm pulse-badge"><i class="fas fa-fire me-1"></i> Don't Miss Out!</span></h5>
-                    <p class="text-muted mb-2">You are currently a <strong class="text-primary"><?= ucfirst(str_replace('_', ' ', $rank)) ?></strong>. Your team is growing fast! Upgrade to the next rank to unlock <strong>higher commission percentages</strong> and exclusive pool bonuses.</p>
+                    <p class="text-muted mb-2">You are currently <?= preg_match('/^[AEIOU]/i', ucfirst(str_replace('_', ' ', (string)$rank))) ? 'an' : 'a' ?> <strong class="text-primary"><?= ucfirst(str_replace('_', ' ', $rank)) ?></strong>. Your team is growing fast! Upgrade to the next rank to unlock <strong>higher commission percentages</strong> and exclusive pool bonuses.</p>
                     <div class="progress mb-2 shadow-sm" style="height: 8px;">
                         <div class="progress-bar bg-warning progress-bar-striped progress-bar-animated" role="progressbar" style="width: <?= min(100, max(20, $progressPct)) ?>%"></div>
                     </div>
@@ -741,9 +741,6 @@ $progressPct = min(100, round(($points / max(1, $nextLevelPoints)) * 100));
                     </div>
                     <div class="badge bg-info-subtle text-info border border-info-subtle px-3 py-1 small">
                         <i class="fas fa-envelope me-1"></i>Email: <strong><?= number_format($attribution_stats['email'] ?? 0) ?></strong>
-                    </div>
-                    <div class="badge bg-dark-subtle text-dark border border-dark-subtle px-3 py-1 small">
-                        <i class="fas fa-link me-1"></i>Direct: <strong><?= number_format($attribution_stats['direct_traffic'] ?? 0) ?></strong>
                     </div>
                 </div>
                 

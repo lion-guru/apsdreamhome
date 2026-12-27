@@ -38,20 +38,31 @@ $colonies = $colonies ?? [];
                 <div class="row g-3">
                     <div class="col-md-8">
                         <label class="form-label fw-bold"><?= __('assoc_ep_title_label', [], 'Property Title') ?> *</label>
-                        <input aria-label="Title" type="text" name="title" class="form-control" value="<?= htmlspecialchars($property['name'] ?? '') ?>" required>
+                        <input aria-label="Title" type="text" name="title" class="form-control" value="<?= htmlspecialchars(property_title($property)) ?>" required>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-bold"><?= __('assoc_ep_type', [], 'Property Type') ?> *</label>
                         <select aria-label="Property type" name="property_type" class="form-select" required>
-                            <?php foreach ([
-                                'residential_plot' => __('assoc_ep_type_residential', [], 'Residential Plot'),
-                                'commercial_plot' => __('assoc_ep_type_commercial', [], 'Commercial Plot'),
-                                'apartment' => __('assoc_ep_type_apartment', [], 'Apartment'),
-                                'villa' => __('assoc_ep_type_villa', [], 'Villa'),
-                                'house' => __('assoc_ep_type_house', [], 'House'),
-                                'other' => __('assoc_ep_type_other', [], 'Other')
-                            ] as $val => $label): ?>
-                                <option value="<?= e($val ?? '') ?>" <?= ($property['property_type'] ?? '') === $val ? 'selected' : '' ?>><?= e($label ?? '') ?></option>
+                            <?php
+                            // user_properties.property_type ENUM: plot|house|flat|shop|farmhouse|land|apartment|villa.
+                            // The old options (residential_plot/commercial_plot/other) are NOT in the ENUM, so
+                            // under STRICT_TRANS_TABLES the save threw "Data truncated" (raw leak, edit lost).
+                            $typeOptions = [
+                                'plot' => __('assoc_ap_type_plot', [], 'Plot'),
+                                'house' => __('assoc_ap_type_house', [], 'House'),
+                                'flat' => __('assoc_ap_type_flat', [], 'Flat'),
+                                'shop' => __('assoc_ap_type_shop', [], 'Shop'),
+                                'farmhouse' => __('assoc_ap_type_farmhouse', [], 'Farmhouse'),
+                                'land' => __('assoc_ap_type_land', [], 'Land'),
+                                'apartment' => __('assoc_ap_type_apartment', [], 'Apartment'),
+                                'villa' => __('assoc_ap_type_villa', [], 'Villa'),
+                            ];
+                            $currentType = (string)($property['property_type'] ?? '');
+                            if (!isset($typeOptions[$currentType])) {
+                                $currentType = 'plot'; // legacy/empty value -> ENUM-safe default
+                            }
+                            foreach ($typeOptions as $val => $label): ?>
+                                <option value="<?= e($val ?? '') ?>" <?= $currentType === $val ? 'selected' : '' ?>><?= e($label ?? '') ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

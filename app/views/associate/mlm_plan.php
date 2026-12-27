@@ -178,13 +178,13 @@ foreach ($rank_benefits as $rb) {
                     <table class="table table-sm mt-2 mb-0">
                         <tr><td><?= __('assoc_mlm_ex_agent', [], 'Agent (Associate') ?> — <?= $associateRate ?>%)</td><td class="text-end fw-bold">₹<?= number_format($agentComm) ?></td></tr>
                         <?php if ($upline1 > 0): ?>
-                        <tr><td><?= __('assoc_mlm_ex_upline1', [], 'Upline L1 (Sr. Associate') ?> — <?= $srAssocRate ?>% âˆ' <?= $associateRate ?>% = <?= $srAssocRate - $associateRate ?>%)</td><td class="text-end fw-bold">₹<?= number_format($upline1) ?></td></tr>
+                        <tr><td><?= __('assoc_mlm_ex_upline1', [], 'Upline L1 (Sr. Associate') ?> — <?= $srAssocRate ?>% - <?= $associateRate ?>% = <?= $srAssocRate - $associateRate ?>%)</td><td class="text-end fw-bold">₹<?= number_format($upline1) ?></td></tr>
                         <?php endif; ?>
                         <?php if ($upline2 > 0): ?>
-                        <tr><td><?= __('assoc_mlm_ex_upline2', [], 'Upline L2 (BDM') ?> — <?= $bdmRate ?>% âˆ' <?= $srAssocRate ?>% = <?= $bdmRate - $srAssocRate ?>%)</td><td class="text-end fw-bold">₹<?= number_format($upline2) ?></td></tr>
+                        <tr><td><?= __('assoc_mlm_ex_upline2', [], 'Upline L2 (BDM') ?> — <?= $bdmRate ?>% - <?= $srAssocRate ?>% = <?= $bdmRate - $srAssocRate ?>%)</td><td class="text-end fw-bold">₹<?= number_format($upline2) ?></td></tr>
                         <?php endif; ?>
                         <?php if ($upline3 > 0): ?>
-                        <tr><td><?= __('assoc_mlm_ex_upline3', [], 'Upline L3 (Sr. BDM') ?> — <?= $srBdmRate ?>% âˆ' <?= $bdmRate ?>% = <?= $srBdmRate - $bdmRate ?>%)</td><td class="text-end fw-bold">₹<?= number_format($upline3) ?></td></tr>
+                        <tr><td><?= __('assoc_mlm_ex_upline3', [], 'Upline L3 (Sr. BDM') ?> — <?= $srBdmRate ?>% - <?= $bdmRate ?>% = <?= $srBdmRate - $bdmRate ?>%)</td><td class="text-end fw-bold">₹<?= number_format($upline3) ?></td></tr>
                         <?php endif; ?>
                         <tr class="table-primary"><td><strong><?= __('assoc_mlm_total_capped', ['cap' => $planCapText], 'Total Commission (capped at ' . $planCapText . '%)') ?></strong></td><td class="text-end fw-bold">₹<?= number_format($total) ?></td></tr>
                     </table>
@@ -343,7 +343,7 @@ foreach ($rank_benefits as $rb) {
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-sm table-hover align-middle mb-0">
                 <thead class="bg-light">
                     <tr>
                         <th scope="col"><?= __('assoc_mlm_rank', [], 'Rank') ?></th>

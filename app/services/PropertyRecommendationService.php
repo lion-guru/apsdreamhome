@@ -277,7 +277,6 @@ class PropertyRecommendationService
     }
     private function getPopularInArea(array $profile, int $limit): array
     {
-        if (empty($profile['preferred_colonies']) && empty($profile['preferred_cities'])) return [];
         $conditions = [];
         $params = [];
         if (!empty($profile['preferred_colonies'])) {
@@ -290,8 +289,13 @@ class PropertyRecommendationService
             $conditions[] = "c.location IN ($placeholders)";
             $params = array_merge($params, $profile['preferred_cities']);
         }
-        if (empty($conditions)) return [];
-        $whereClause = 'WHERE ' . implode(' OR ', $conditions);
+        // No preferences yet (brand-new user): collaborative/content/price
+        // strategies all return [] for such profiles, so WITHOUT this branch
+        // the AI Suggestions screen was a guaranteed dead-end (IMG-19).
+        // Fall back to a real "popular now" list: most-booked available
+        // plots first, then newest.
+        $hasPrefs = !empty($conditions);
+        $whereClause = $hasPrefs ? ('WHERE ' . implode(' OR ', $conditions)) : 'WHERE 1=1';
         $excludedIds = array_merge($profile['booked_properties'], $profile['viewed_properties']);
         if (!empty($excludedIds)) {
             $excludedPlaceholders = implode(',', array_fill(0, count($excludedIds), '?'));
@@ -310,11 +314,13 @@ class PropertyRecommendationService
             ORDER BY booking_count DESC, p.created_at DESC
             LIMIT ?
         ", $params);
-        return array_map(function($r) {
+        $reason = $hasPrefs ? 'Popular in your preferred area' : 'Popular right now at APS';
+        $confidence = $hasPrefs ? 0.75 : 0.6;
+        return array_map(function($r) use ($reason, $confidence) {
             return array_merge($r, [
-                'reason' => 'Popular in your preferred area',
+                'reason' => $reason,
                 'source' => 'popular_in_area',
-                'confidence' => 0.75,
+                'confidence' => $confidence,
             ]);
         }, $recs);
     }

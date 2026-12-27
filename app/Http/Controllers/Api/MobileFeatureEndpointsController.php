@@ -2668,9 +2668,9 @@ class MobileFeatureEndpointsController extends BaseController
         $params = [];
 
         if (!empty($q)) {
-            $where .= " AND (name LIKE ? OR description LIKE ? OR location LIKE ?)";
+            $where .= " AND (name LIKE ? OR description LIKE ? OR location LIKE ? OR metadata LIKE ?)";
             $searchTerm = "%{$q}%";
-            $params = array_merge($params, [$searchTerm, $searchTerm, $searchTerm]);
+            $params = array_merge($params, [$searchTerm, $searchTerm, $searchTerm, $searchTerm]);
         }
         if (!empty($location)) {
             $where .= " AND location LIKE ?";
@@ -2702,6 +2702,21 @@ class MobileFeatureEndpointsController extends BaseController
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $rentals = [];
+        // Mobile owner rows keep the listing TITLE in `name`, so the real
+        // owner is the poster account - resolve those names up front.
+        $ownerUserIds = [];
+        foreach ($rows as $r) {
+            if (($r['posted_by_type'] ?? '') === 'owner' && (int)($r['user_id'] ?? 0) > 0) {
+                $ownerUserIds[(int)$r['user_id']] = true;
+            }
+        }
+        $posterNames = [];
+        if ($ownerUserIds) {
+            $ids = implode(',', array_map('intval', array_keys($ownerUserIds)));
+            foreach ($this->pdo->query("SELECT id, name FROM users WHERE id IN ({$ids})") as $uRow) {
+                $posterNames[(int)$uRow['id']] = (string)$uRow['name'];
+            }
+        }
         foreach ($rows as $r) {
             // Normalize owner phone to a 10-digit Indian mobile; fall back
             // to the canonical support number (7007444842), not a stale one.
@@ -2709,9 +2724,13 @@ class MobileFeatureEndpointsController extends BaseController
             if (strlen($ownerPhone) === 12 && str_starts_with($ownerPhone, '91')) $ownerPhone = substr($ownerPhone, 2);
             if (strlen($ownerPhone) === 11 && str_starts_with($ownerPhone, '0')) $ownerPhone = substr($ownerPhone, 1);
             if ($ownerPhone === '') $ownerPhone = '9277121112';
+            // Listing title: metadata.title (associate/wizard forms) or the
+            // synthesized label - `name` is the owner's name for associate
+            // rows, so it is never a safe title default.
+            $listingTitle = property_title($r);
             $rentals[] = [
                 'id' => (int)$r['id'],
-                'name' => $r['name'],
+                'name' => $listingTitle,
                 'property_type' => $r['property_type'],
                 'location' => $r['location'],
                 'address' => $r['address'],
@@ -2724,9 +2743,9 @@ class MobileFeatureEndpointsController extends BaseController
                 'description' => $r['description'],
                 'image' => $r['image'] ? (str_starts_with($r['image'], 'http') ? $r['image'] : '/assets/images/placeholder/property.svg') : '/assets/images/placeholder/property.svg',
                 'is_featured' => !empty($r['is_featured']),
-                'owner_name' => $r['name'],
+                'owner_name' => (($r['posted_by_type'] ?? '') === 'owner' ? ($posterNames[(int)($r['user_id'] ?? 0)] ?? '') : ($r['name'] ?? '')) ?: '—',
                 'owner_phone' => $ownerPhone,
-                'whatsapp_link' => 'https://wa.me/91' . $ownerPhone . '?text=' . urlencode('Namaste, I am interested in your rental property: ' . $r['name'] . ' (ID #' . $r['id'] . ') listed on APS Dream Home.'),
+                'whatsapp_link' => 'https://wa.me/91' . $ownerPhone . '?text=' . urlencode('Namaste, I am interested in your rental property: ' . $listingTitle . ' (ID #' . $r['id'] . ') listed on APS Dream Home.'),
                 'call_link' => 'tel:+91' . $ownerPhone,
                 'created_at' => $r['created_at'],
             ];
@@ -2766,6 +2785,12 @@ class MobileFeatureEndpointsController extends BaseController
         if (strlen($phone) === 11 && str_starts_with($phone, '0')) $phone = substr($phone, 1);
 
         $propertyType = strtolower(trim($data['property_type'] ?? 'flat'));
+        // user_properties.property_type ENUM: plot|house|flat|shop|farmhouse|land|apartment|villa.
+        // Strict mode rejects anything else ("Data truncated"), which would leak a raw
+        // exception and drop the rental submission — clamp to a safe value instead.
+        if (!in_array($propertyType, ['plot', 'house', 'flat', 'shop', 'farmhouse', 'land', 'apartment', 'villa'], true)) {
+            $propertyType = 'flat';
+        }
         $location = trim($data['location'] ?? 'Gorakhpur');
         $address = trim($data['address'] ?? $location);
         $areaSqft = (int)($data['area_sqft'] ?? 800);

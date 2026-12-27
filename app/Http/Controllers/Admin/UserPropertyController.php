@@ -51,11 +51,13 @@ class UserPropertyController extends AdminController
         $sql = "SELECT up.*, 
                 s.name as state_name,
                 d.name as district_name,
-                c.name as city_name
+                c.name as city_name,
+                u.name as poster_name
                 FROM user_properties up
                 LEFT JOIN states s ON up.state_id = s.id
                 LEFT JOIN districts d ON up.district_id = d.id
                 LEFT JOIN cities c ON up.city_id = c.id
+                LEFT JOIN users u ON u.id = up.user_id
                 $where
                 ORDER BY up.created_at DESC
                 LIMIT $perPage OFFSET $offset";
@@ -87,6 +89,14 @@ class UserPropertyController extends AdminController
         $stmt = $this->db->prepare("SELECT * FROM user_properties WHERE id = ?");
         $stmt->execute([$id]);
         $property = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+        if ($property && ($property['posted_by_type'] ?? '') === 'owner') {
+            // Mobile owner listings store the listing TITLE in `name`, not a
+            // person - the real owner is the poster account.
+            $pStmt = $this->db->prepare("SELECT name FROM users WHERE id = ?");
+            $pStmt->execute([(int)($property['user_id'] ?? 0)]);
+            $property['poster_name'] = (string)($pStmt->fetchColumn() ?: '');
+        }
 
         if (!$property) {
             redirect('/admin/user-properties?error=not_found');

@@ -136,10 +136,10 @@ class MLMNetworkService
             $stmt->execute($params);
             $userId = $this->db->lastInsertId();
             
-            // Create wallet
-            $stmt = $this->db->prepare("INSERT INTO user_wallets (user_id, user_type, balance, total_credited, is_active) VALUES (?, 'associate', 0, 0, 1)");
-            $stmt->execute([$userId]);
-            
+            // Create canonical wallet row (wallet_points). user_wallets is dead since S476.
+            $stmt = $this->db->prepare("INSERT IGNORE INTO wallet_points (user_id, tenant_id, points_balance, total_earned, total_used, status, created_at, updated_at) VALUES (?, ?, 0.00, 0.00, 0.00, 'active', NOW(), NOW())");
+            $stmt->execute([$userId, $this->getTenantId()]);
+
             // Add to MLM tree
             $stmt = $this->db->prepare("INSERT INTO mlm_network_tree (associate_id, sponsor_id, parent_id, level) VALUES (?, ?, ?, ?)");
             $parentId = $sponsorId ?? 1;
@@ -148,7 +148,7 @@ class MLMNetworkService
             $parent = $stmtP->fetch(\PDO::FETCH_ASSOC);
             $level = $parent ? ($parent['level'] + 1) : 1;
             $stmt->execute([$userId, $sponsorId, $parentId, $level]);
-            
+
             // Free Consultants get NO direct or level rewards
             // They only earn from Associate Payout System (slab-based)
             
@@ -161,12 +161,40 @@ class MLMNetworkService
         }
     }
     
+    /**
+     * Credit canonical wallet_points using the same raw PDO connection/transaction.
+     * (WalletService uses the Database wrapper; this service uses raw PDO.)
+     */
+    private function creditWalletPoints(int $userId, float $amount, string $category, string $description): void
+    {
+        if ($amount <= 0 || $userId <= 0) {
+            return;
+        }
+        $tid = $this->getTenantId();
+        $stmt = $this->db->prepare("INSERT IGNORE INTO wallet_points (user_id, tenant_id, points_balance, total_earned, total_used, status, created_at, updated_at) VALUES (?, ?, 0.00, 0.00, 0.00, 'active', NOW(), NOW())");
+        $stmt->execute([$userId, $tid]);
+
+        $sel = $this->db->prepare("SELECT points_balance, total_earned, referral_earnings, commission_earnings, bonus_earnings FROM wallet_points WHERE user_id = ? LIMIT 1 FOR UPDATE");
+        $sel->execute([$userId]);
+        $w = $sel->fetch(\PDO::FETCH_ASSOC);
+        if (!$w) {
+            throw new \RuntimeException("wallet_points row missing for user {$userId}");
+        }
+        $before = (float)$w['points_balance'];
+        $after = $before + $amount;
+        $field = $category === 'referral' ? 'referral_earnings' : ($category === 'commission' ? 'commission_earnings' : 'bonus_earnings');
+        $upd = $this->db->prepare("UPDATE wallet_points SET points_balance = ?, total_earned = total_earned + ?, {$field} = {$field} + ?, updated_at = NOW() WHERE user_id = ?");
+        $upd->execute([$after, $amount, $amount, $userId]);
+
+        $ins = $this->db->prepare("INSERT INTO wallet_transactions (tenant_id, user_id, transaction_type, transaction_category, amount, balance_before, balance_after, description, status, created_at) VALUES (?, ?, 'credit', ?, ?, ?, ?, ?, 'completed', NOW())");
+        $ins->execute([$tid, $userId, $category, $amount, $before, $after, $description]);
+    }
+
     private function creditDirectReward(int $sponsorId, int $newUserId, float $amount): void
     {
-        // Credit sponsor's wallet
-        $stmt = $this->db->prepare("UPDATE user_wallets SET balance = balance + ?, total_credited = total_credited + ? WHERE user_id = ? AND user_type = 'associate'");
-        $stmt->execute([$amount, $amount, $sponsorId]);
-        
+        // Credit canonical wallet (wallet_points). user_wallets is dead since S476.
+        $this->creditWalletPoints($sponsorId, $amount, 'referral', 'Direct referral reward');
+
         // Insert ledger entry
         $snapshot = $this->getActivePlanSnapshot();
         $stmt = $this->db->prepare("INSERT INTO mlm_commission_ledger (beneficiary_user_id, source_user_id, commission_type, amount, level, status, notes, created_at, plan_id, plan_version, plan_snapshot, calculation_engine) VALUES (?, ?, 'referral', ?, 1, 'approved', 'Direct referral reward', NOW(), ?, ?, ?, 'mlm_network_service')");
@@ -220,9 +248,8 @@ class MLMNetworkService
             $credited = $cappingService->applyDailyCap($upline['sponsor_id'], $levelReward, $dailyCap);
             
             if ($credited > 0) {
-                $stmt = $this->db->prepare("UPDATE user_wallets SET balance = balance + ?, total_credited = total_credited + ? WHERE user_id = ? AND user_type = 'associate'");
-                $stmt->execute([$credited, $credited, $upline['sponsor_id']]);
-                
+                $this->creditWalletPoints((int)$upline['sponsor_id'], $credited, 'commission', "Level {$level} reward");
+
                 $stmt = $this->db->prepare("INSERT INTO mlm_commission_ledger (beneficiary_user_id, source_user_id, commission_type, amount, level, status, notes, created_at, plan_id, plan_version, plan_snapshot, calculation_engine) VALUES (?, ?, 'level_bonus', ?, ?, 'approved', CONCAT('Level ', ?, ' reward'), NOW(), ?, ?, ?, 'mlm_network_service')");
                 $stmt->execute([$upline['sponsor_id'], $newUserId, $credited, $level, $level, $snapshot['plan_id'], $snapshot['plan_version'], json_encode($snapshot)]);
             }

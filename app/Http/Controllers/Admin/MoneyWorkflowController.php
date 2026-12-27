@@ -1364,6 +1364,12 @@ class MoneyWorkflowController extends AdminController
                 $st->execute([$bookingId]);
                 $b = $st->fetch(\PDO::FETCH_ASSOC);
                 if (is_array($b)) {
+                    $refundStmt = $this->pdoConn->prepare(
+                        "SELECT refund_amount, refund_mode, refund_date, transaction_ref, status
+                           FROM booking_refunds WHERE booking_id = ? ORDER BY id DESC LIMIT 1"
+                    );
+                    $refundStmt->execute([$bookingId]);
+                    $rf = $refundStmt->fetch(\PDO::FETCH_ASSOC) ?: [];
                     $data = [
                         'allottee_name' => (string)($b['customer_name'] ?? ''),
                         'allottee_address' => (string)($b['customer_address'] ?? ''),
@@ -1374,6 +1380,9 @@ class MoneyWorkflowController extends AdminController
                         'token_receipt_no' => (string)($b['booking_number'] ?? ''),
                         'booking_date' => (string)($b['booking_date'] ?? ''),
                         'token_amount' => number_format((float)($b['booking_amount'] ?? 0), 2),
+                        'ex_gratia_amount' => isset($rf['refund_amount']) ? number_format((float)$rf['refund_amount'], 2) : '',
+                        'refund_txn_no' => (string)($rf['transaction_ref'] ?? ''),
+                        'refund_date' => (string)($rf['refund_date'] ?? ''),
                     ];
                 }
             } catch (\Throwable $e) {

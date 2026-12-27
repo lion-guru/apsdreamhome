@@ -831,9 +831,9 @@ public function becomeAssociate()
             // poster name only as owner_name.
             $meta = json_decode((string)($property['metadata'] ?? ''), true);
             $isAgriLand = is_array($meta) && (($meta['subtype'] ?? '') === 'agricultural_land');
-            $typeLabel = $isAgriLand ? 'Agricultural Land' : ucfirst((string)($property['property_type'] ?? ''));
-            $locLabel = trim((string)($property['location'] ?? ($property['city_name'] ?? '')));
-            $property['title'] = ($typeLabel !== '' ? $typeLabel : 'Property') . ($locLabel !== '' ? ' in ' . $locLabel : '');
+            // Prefer the typed title (metadata.title) over the synthesized
+            // label; property_title() falls back to type + location.
+            $property['title'] = property_title($property);
             $property['asking_price'] = $property['price'] ?? 0;
             $property['owner_name'] = $property['name'] ?? '';
             $property['owner_phone'] = $property['phone'] ?? '';

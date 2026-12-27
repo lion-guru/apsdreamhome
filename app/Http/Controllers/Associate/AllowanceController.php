@@ -57,12 +57,13 @@ class AllowanceController extends BaseController
             // Evaluate office support
             $officeEval = $this->fundService->evaluateOfficeSupport($userId, $rank);
 
-            // Fetch user's completed site visits eligible for fuel claim
+            // Fetch user's completed COMPANY site visits eligible for fuel claim (colony/plot only)
             $stmt = $db->prepare("
                 SELECT sv.*, 
                        (SELECT COUNT(*) FROM mlm_leader_allowances WHERE site_visit_id = sv.id) as already_claimed
                 FROM site_visits sv
                 WHERE (sv.user_id = ? OR sv.assigned_to = ?)
+                  AND (sv.colony_id IS NOT NULL OR sv.plot_id IS NOT NULL)
                 ORDER BY sv.created_at DESC
                 LIMIT 20
             ");

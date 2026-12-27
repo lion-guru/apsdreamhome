@@ -54,7 +54,8 @@ class MobileAgentApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $stats]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log('MobileAgentApiController error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -97,7 +98,8 @@ class MobileAgentApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $bookings]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log('MobileAgentApiController error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -128,7 +130,8 @@ class MobileAgentApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $commissions]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log('MobileAgentApiController error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -342,7 +345,8 @@ class MobileAgentApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $followUps]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log('MobileAgentApiController error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -374,7 +378,8 @@ class MobileAgentApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $leads]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log('MobileAgentApiController error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -405,7 +410,8 @@ class MobileAgentApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $payouts]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log('MobileAgentApiController error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -437,7 +443,8 @@ class MobileAgentApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $properties]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log('MobileAgentApiController error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -480,7 +487,8 @@ class MobileAgentApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $visits]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log('MobileAgentApiController error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -515,7 +523,8 @@ class MobileAgentApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $team]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log('MobileAgentApiController error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -566,7 +575,8 @@ class MobileAgentApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $progress]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log('MobileAgentApiController error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -612,7 +622,8 @@ class MobileAgentApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $bookings]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log('MobileAgentApiController error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -659,7 +670,8 @@ class MobileAgentApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $emis]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log('MobileAgentApiController error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -679,7 +691,8 @@ class MobileAgentApiController extends BaseController
             }
             $this->jsonResponse(['success' => true, 'data' => $offers]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log('MobileAgentApiController error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 
@@ -705,7 +718,8 @@ class MobileAgentApiController extends BaseController
             }
             $this->jsonResponse(['success' => true, 'data' => $data]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log('MobileAgentApiController error: ' . $e->getMessage());
+            $this->jsonError('Server error. Please try again later.', 500);
         }
     }
 

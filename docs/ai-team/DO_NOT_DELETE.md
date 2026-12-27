@@ -2173,12 +2173,15 @@ archived under this entry: the parent `BaseAgent`
 `MarketIntelligenceAgent` — the five `app/Services/AI/Agents/*`
 siblings wired in the AI system controller). Verdict per class:
 `ContentCreationAgent`, `ResearchAgent`, `LeadGenerationAgent`,
-`DataAnalysisAgent`, `RecommendationAgent` and `EMICollectionAgent`
-each stay in place until steps 3–6 are executed as their own change
-that also removes their Autoloader classmap registrations (both
-spellings); never archive or delete any of them outside such a
-change, and never archive the parent/interface/top-level agents
-named above under this entry.
+`DataAnalysisAgent` and `RecommendationAgent` each stay in place
+until steps 3–6 are executed as their own change that also removes
+their Autoloader classmap registrations (both spellings); never
+archive or delete any of them outside such a change, and never
+archive the parent/interface/top-level agents named above under this
+entry. `EMICollectionAgent` was archived to
+`_archive/dead_ai_services/` on 2026-12-22 with both classmap
+registrations removed (`Autoloader.php` old `:268` and `:272`) as
+that steps 3–6 change; its former live path no longer exists.
 
 ## Registered zero-includer classes — two `AI\modules` classes, KEPT pending archive steps 3–6 (2026-12-16)
 

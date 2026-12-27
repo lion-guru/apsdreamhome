@@ -83,6 +83,7 @@ class LiveChatWidgetController extends BaseController
                     $this->service->sendMessage($result['id'], 'visitor', $userId ?: null, $name, $firstMessage);
                 }
                 $welcome = $this->service->getWidgetSetting('welcome_message', 'Welcome! How can we help?');
+                $welcome = $this->cleanWelcome($welcome);
                 $this->service->sendMessage($result['id'], 'bot', null, 'APS Bot', $welcome, 'text', null, false);
             }
             header('Content-Type: application/json');
@@ -259,10 +260,37 @@ class LiveChatWidgetController extends BaseController
             header('Content-Type: application/json');
             echo json_encode(['success' => true, 'messages' => $messages]);
         } catch (\Throwable $e) {
+            error_log('LiveChat history error: ' . $e->getMessage());
             header('Content-Type: application/json');
-            echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+            echo json_encode(['success' => false, 'error' => 'Unable to load chat history.']);
         }
         exit;
+    }
+
+    /**
+     * Sanitize welcome text from DB: strip mojibake/control chars and provide a
+     * clean bilingual fallback so the widget never shows garbled prefixes.
+     */
+    private function cleanWelcome($text): string
+    {
+        $fallback = 'Namaste! Welcome to APS Dream Homes. How can we help you today?';
+        if (!is_string($text)) {
+            return $fallback;
+        }
+        // Remove C0/C1 control chars except common whitespace.
+        $clean = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $text);
+        if (!is_string($clean)) {
+            $clean = $text;
+        }
+        // Strip common mojibake sequences seen in legacy DB values (e.g. "τ|Æ|ª|»").
+        $clean = preg_replace('/[\x{00C2}\x{00A0}\x{FFFD}\x{03C4}\x{00C6}\x{00AA}\x{00BB}\|]+/u', ' ', $clean);
+        $clean = trim(preg_replace('/\s+/u', ' ', (string) $clean));
+        // If what remains is too short or mostly non-letters, fall back.
+        $letters = preg_replace('/[^\p{L}\p{N}]+/u', '', $clean);
+        if ($clean === '' || mb_strlen((string) $letters) < 6) {
+            return $fallback;
+        }
+        return $clean;
     }
 
     private function pdo(): \PDO

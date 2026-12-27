@@ -1676,24 +1676,22 @@ class MLMCommissionEngine
                             $this->getTenantId(),
                         ]);
 
-                        // Debit user_wallets if a wallet row exists
+                        // Debit canonical wallet_points (allow negative for clawback). user_wallets is dead.
                         try {
-                            $wStmt = $this->db->prepare("SELECT id, balance FROM user_wallets WHERE user_id = ? LIMIT 1");
+                            $wStmt = $this->db->prepare("SELECT id, points_balance AS balance FROM wallet_points WHERE user_id = ? LIMIT 1");
                             $wStmt->execute([$pr['beneficiary_user_id']]);
                             $w = $wStmt->fetch(PDO::FETCH_ASSOC);
                             if ($w) {
                                 $this->db->prepare("
-                                    UPDATE user_wallets
-                                    SET balance = balance - ?,
-                                        total_debited = total_debited + ?,
+                                    UPDATE wallet_points
+                                    SET points_balance = points_balance - ?,
+                                        total_used = total_used + ?,
                                         updated_at = NOW()
                                     WHERE id = ?
                                 ")->execute([$cbAmt, $cbAmt, $w['id']]);
                             }
                         } catch (\Throwable $we) {
                             error_log("[__CLASS__] __METHOD__() exception: " . $we->getMessage());
-
-                            // wallet may not exist
                         }
 
                         $result['processed']++;

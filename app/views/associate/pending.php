@@ -27,7 +27,7 @@ $properties = $properties ?? [];
                         <tbody>
                             <?php foreach ($properties as $p): ?>
                                 <tr>
-                                    <td><?php echo htmlspecialchars($p['title'] ?? __('assoc_pending_na')); ?></td>
+                                    <td><?php echo htmlspecialchars(property_title($p)); ?></td>
                                     <td><?php echo htmlspecialchars($p['property_type'] ?? __('assoc_pending_na')); ?></td>
                                     <td>₹<?php echo number_format($p['price'] ?? 0); ?></td>
                                     <td><span class="badge bg-warning"><?php echo ucfirst($p['status'] ?? __('assoc_pending_na')); ?></span></td>

@@ -131,10 +131,10 @@ class MLMController extends AdminController
                     $this->tenantId()
                 ]);
                 
-                // 5. Insert into user_wallets
+                // 5. Ensure canonical wallet row (wallet_points). user_wallets is dead since S476.
                 $stmt = $db->prepare("
-                    INSERT INTO user_wallets (user_id, user_type, balance, total_credited, is_active, tenant_id) 
-                    VALUES (?, 'associate', 0, 0, 1, ?)
+                    INSERT IGNORE INTO wallet_points (user_id, tenant_id, points_balance, total_earned, total_used, status, created_at, updated_at)
+                    VALUES (?, ?, 0.00, 0.00, 0.00, 'active', NOW(), NOW())
                 ");
                 $stmt->execute([$userId, $this->tenantId()]);
                 

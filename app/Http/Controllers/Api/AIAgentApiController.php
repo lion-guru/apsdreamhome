@@ -242,12 +242,19 @@ class AIAgentApiController extends BaseController
             }
 
             if (empty($response)) {
-                // Fallback to SelfLearningAI
+                // Fallback to SelfLearningAI — but never with a pinned
+                // catalogue context: its canned replies name other colonies
+                // and would override the live summary the user pinned.
                 try {
                     $sessionId = session_id() ?: ('mobile_' . ($userId ?? 'guest'));
-                    $selfLearning = new SelfLearningAI($sessionId, $userId ? (int) $userId : null);
-                    $slResult = $selfLearning->processMessage($message);
-                    $response = $slResult['response'] ?? $slResult['message'] ?? $slResult['text'] ?? '';
+                    $slResult = null;
+                    if (empty($context['property_summary'])) {
+                        $selfLearning = new SelfLearningAI($sessionId, $userId ? (int) $userId : null);
+                        $slResult = $selfLearning->processMessage($message);
+                    }
+                    $response = is_array($slResult)
+                        ? ($slResult['response'] ?? $slResult['message'] ?? $slResult['text'] ?? '')
+                        : '';
                     if (empty($response)) {
                         $response = $this->getFallbackResponse($message, $requestedLanguage);
                     }

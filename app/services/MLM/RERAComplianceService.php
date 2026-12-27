@@ -77,11 +77,10 @@ class RERAComplianceService
                 error_log("RERA Compliance: Agent #$agentId RERA fee deducted. Amount: $reraDeducted. Booking #$bookingId");
             }
             
-            // Release remaining to wallet
+            // Release remaining to canonical wallet (wallet_points). user_wallets is dead.
             if ($netPayout > 0) {
-                $stmt = $this->db->prepare("UPDATE user_wallets SET balance = balance + ?, total_credited = total_credited + ? WHERE user_id = ? AND user_type = 'associate'");
-                $stmt->execute([$netPayout, $netPayout, $agentId]);
-                
+                $this->creditWalletPoints($agentId, $netPayout, 'commission', 'Commission after RERA adjustment');
+
                 $stmt = $this->db->prepare("INSERT INTO mlm_commission_ledger (beneficiary_user_id, source_user_id, commission_type, amount, status, notes, created_at) VALUES (?, ?, 'direct_sale', ?, 'approved', 'Commission after RERA adjustment', NOW())");
                 $stmt->execute([$agentId, $agentId, $netPayout]);
             }
@@ -165,5 +164,31 @@ class RERAComplianceService
         } catch (\Throwable $e) {
             return [];
         }
+    }
+
+    /**
+     * Credit canonical wallet_points using same raw PDO connection/transaction.
+     */
+    private function creditWalletPoints(int $userId, float $amount, string $category, string $description): void
+    {
+        if ($amount <= 0 || $userId <= 0) {
+            return;
+        }
+        $tid = $this->getTenantId();
+        $stmt = $this->db->prepare("INSERT IGNORE INTO wallet_points (user_id, tenant_id, points_balance, total_earned, total_used, status, created_at, updated_at) VALUES (?, ?, 0.00, 0.00, 0.00, 'active', NOW(), NOW())");
+        $stmt->execute([$userId, $tid]);
+        $sel = $this->db->prepare("SELECT points_balance FROM wallet_points WHERE user_id = ? LIMIT 1 FOR UPDATE");
+        $sel->execute([$userId]);
+        $w = $sel->fetch(\PDO::FETCH_ASSOC);
+        if (!$w) {
+            throw new \RuntimeException("wallet_points row missing for user {$userId}");
+        }
+        $before = (float)$w['points_balance'];
+        $after = $before + $amount;
+        $field = $category === 'referral' ? 'referral_earnings' : ($category === 'commission' ? 'commission_earnings' : 'bonus_earnings');
+        $upd = $this->db->prepare("UPDATE wallet_points SET points_balance = ?, total_earned = total_earned + ?, {$field} = {$field} + ?, updated_at = NOW() WHERE user_id = ?");
+        $upd->execute([$after, $amount, $amount, $userId]);
+        $ins = $this->db->prepare("INSERT INTO wallet_transactions (tenant_id, user_id, transaction_type, transaction_category, amount, balance_before, balance_after, description, status, created_at) VALUES (?, ?, 'credit', ?, ?, ?, ?, ?, 'completed', NOW())");
+        $ins->execute([$tid, $userId, $category, $amount, $before, $after, $description]);
     }
 }

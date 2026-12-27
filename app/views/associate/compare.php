@@ -26,7 +26,7 @@ if (!empty($selected) && !empty($properties)) {
                     <select aria-label="Ids" name="ids[]" class="form-select" multiple size="4" max="4">
                         <?php foreach ($properties as $p): ?>
                             <option value="<?= e($p['id'] ?? '') ?>" <?= in_array($p['id'], $selected) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($p['title'] ?? __('assoc_cmp_property', ['id' => $p['id']], 'Property #%id%')) ?>
+                                <?= htmlspecialchars(property_title($p)) ?>
                                 (<?= htmlspecialchars($p['city'] ?? '') ?> - ₹<?= number_format($p['price'] ?? 0) ?>)
                             </option>
                         <?php endforeach; ?>

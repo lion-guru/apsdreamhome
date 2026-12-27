@@ -24,7 +24,7 @@
                 <div class="card-body aps-cp-card-body">
                     <div class="row">
                         <div class="col-md-6">
-                            <h4 class="text-primary"><?php echo htmlspecialchars($property['name'] ?? ''); ?></h4>
+                            <h4 class="text-primary"><?php echo htmlspecialchars(property_title($property)); ?></h4>
                             <p class="text-muted mb-3">
                                 <i class="fas fa-map-marker-alt me-1"></i>
                                 <?php echo htmlspecialchars($property['address'] ?? ''); ?>
@@ -86,7 +86,7 @@
                 </div>
                 <div class="card-body aps-cp-card-body">
                     <p class="mb-2">
-                        <strong><?php echo htmlspecialchars($property['name'] ?? ''); ?></strong>
+                        <strong><?php echo htmlspecialchars((($property['posted_by_type'] ?? '') === 'owner' ? ($property['poster_name'] ?? '') : ($property['name'] ?? '')) ?: '—'); ?></strong>
                     </p>
                     <p class="mb-2">
                         <i class="fas fa-phone me-2 text-primary"></i>

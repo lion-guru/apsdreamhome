@@ -198,12 +198,13 @@ class AIDashboardController extends BaseController
             ];
         }
 
-        // 3. Site visits scheduled
+        // 3. Site visits scheduled (company colony/plot visits)
         $visits = $this->db->fetchAll("
             SELECT sv.*, l.name as lead_name
             FROM site_visits sv
             LEFT JOIN leads l ON sv.lead_id = l.id
             WHERE sv.assigned_to = ? AND sv.status = 'scheduled' AND sv.visit_date = CURDATE()
+              AND (sv.colony_id IS NOT NULL OR sv.plot_id IS NOT NULL)
             LIMIT 3
         ", [$associateId]);
 

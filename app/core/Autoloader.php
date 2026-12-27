@@ -265,11 +265,8 @@ if (defined('APP_ROOT')) {
     // WhatsAppAgent archived — broken require_once deps, never instantiated
     $autoloader->addClassMap('App\Services\AI\users\specialized\LeadGenerationAgent', \APP_ROOT . '/app/services/AI/Agents/specialized/LeadGenerationAgent.php');
     $autoloader->addClassMap('App\Services\AI\Agents\specialized\LeadGenerationAgent', \APP_ROOT . '/app/services/AI/Agents/specialized/LeadGenerationAgent.php');
-    $autoloader->addClassMap('App\Services\AI\users\specialized\EMICollectionAgent', \APP_ROOT . '/app/services/AI/Agents/specialized/EMICollectionAgent.php');
-
     // Register Auth services
     $autoloader->addClassMap('App\Core\Auth\UnifiedAuthService', \APP_ROOT . '/app/core/Auth/AuthService.php');
-    $autoloader->addClassMap('App\Services\AI\Agents\specialized\EMICollectionAgent', \APP_ROOT . '/app/services/AI/Agents/specialized/EMICollectionAgent.php');
     $autoloader->addClassMap('App\Services\AI\users\specialized\ResearchAgent', \APP_ROOT . '/app/services/AI/Agents/specialized/ResearchAgent.php');
     $autoloader->addClassMap('App\Services\AI\Agents\specialized\ResearchAgent', \APP_ROOT . '/app/services/AI/Agents/specialized/ResearchAgent.php');
     $autoloader->addClassMap('App\Services\AI\users\specialized\DataAnalysisAgent', \APP_ROOT . '/app/services/AI/Agents/specialized/DataAnalysisAgent.php');

@@ -2,8 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../data/services/chat_service.dart';
 
@@ -16,6 +18,17 @@ class LiveChatPage extends ConsumerStatefulWidget {
 }
 
 class _LiveChatPageState extends ConsumerState<LiveChatPage> {
+  static const _sessionTokenKey = 'live_chat_session_token';
+  static const _cleanWelcome =
+      'Namaste! Welcome to APS Dream Home Support / APS Dream Home सपोर्ट में आपका स्वागत है। '
+      'Ask us about colonies, plots, bookings or site visits — or call +91 ${AppConstants.supportPhone}.';
+  static const _greetingAck =
+      'Namaste! / नमस्ते! APS Dream Home support here. Tell us which colony, plot or booking you need help with, '
+      'or call +91 ${AppConstants.supportPhone} for immediate assistance.';
+  static const _offlineAck =
+      'Your message is saved. Our support desk is currently unreachable — please call APS Support at '
+      '+91 ${AppConstants.supportPhone} for immediate assistance.';
+
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final _nameController = TextEditingController();
@@ -23,6 +36,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
 
   ChatSession? _session;
   List<ChatMessage> _messages = [];
+  int _lastRemoteId = 0;
   bool _isLoading = true;
   bool _isSending = false;
   bool _isTyping = false;
@@ -33,7 +47,36 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
   @override
   void initState() {
     super.initState();
-    _loadWidgetSettings();
+    _restoreSession();
+  }
+
+  /// Legacy DB `welcome_message` can carry mojibake prefixes like "τ|Æ|ª|»".
+  /// Strip that leading corrupted glyph run so only clean localized text shows.
+  String _cleanBotText(String raw) {
+    var text = raw.replaceAll('\uFFFD', '').trim();
+    final garbled = RegExp(
+      r'^[^\x20-\x7E\u0900-\u097F|]+(?:\|[^\x20-\x7E\u0900-\u097F|]*)*\s*',
+    );
+    final match = garbled.firstMatch(text);
+    if (match != null && match.group(0)!.length <= 16 && text.length > match.end) {
+      text = text.substring(match.end).trim();
+    }
+    return text;
+  }
+
+  void _addBotMessage(String text) {
+    if (text.isEmpty) return;
+    setState(() {
+      _messages.add(ChatMessage(
+        id: 0,
+        text: _cleanBotText(text),
+        senderType: 'bot',
+        senderName: AppLocalizations.of(context).lcBotName,
+        isMe: false,
+        createdAt: DateTime.now(),
+      ));
+    });
+    _scrollToBottom();
   }
 
   @override
@@ -46,17 +89,40 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
     super.dispose();
   }
 
-  Future<void> _loadWidgetSettings() async {
+  /// Restore the in-app session from the previous app session so messages do
+  /// not disappear when the chat screen is reopened.
+  Future<void> _restoreSession() async {
     try {
-      // Try to get widget settings to test connectivity
-      // If fails, it will fall back to mock mode in startSession
-      // Just show the start view regardless
-      if (mounted) {
-        setState(() => _isLoading = false);
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString(_sessionTokenKey);
+      if (token != null && token.isNotEmpty && mounted) {
+        final service = ref.read(chatServiceProvider);
+        final history = await service.getChatHistory(token);
+        if (mounted && history.isNotEmpty) {
+          _session = ChatSession(id: 0, token: token, status: 'open');
+          _appendHistory(history);
+          setState(() {
+            _isLoading = false;
+            _view = 'chat';
+          });
+          _startPolling();
+          _ensureCleanWelcome();
+          return;
+        }
       }
     } catch (_) {
-      if (mounted) setState(() => _isLoading = false);
+      // No saved session — start fresh.
     }
+    if (mounted) setState(() => _isLoading = false);
+  }
+
+  void _ensureCleanWelcome() {
+    Future.delayed(const Duration(seconds: 2), () {
+      if (!mounted || _view != 'chat') return;
+      if (!_messages.any((m) => !m.isMe)) {
+        _addBotMessage(_cleanWelcome);
+      }
+    });
   }
 
   Future<void> _startChat({String? name, String? email}) async {
@@ -77,6 +143,9 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
 
       if (mounted) {
         if (session != null) {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(_sessionTokenKey, session.token);
+          if (!mounted) return;
           setState(() {
             _session = session;
             _isLoading = false;
@@ -87,6 +156,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
           _startPolling();
           // Initial poll right away to get welcome message
           _pollMessages();
+          _ensureCleanWelcome();
         } else {
           setState(() {
             _error = AppLocalizations.of(context).lcCouldNotStart;
@@ -97,7 +167,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'Connection failed. Please try again.';
+          _error = 'Connection failed. Please try again. Call +91 ${AppConstants.supportPhone}.';
           _isLoading = false;
         });
       }
@@ -108,27 +178,37 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
     try {
       final service = ref.read(chatServiceProvider);
       final history = await service.getChatHistory(token);
-      if (!mounted || history.isEmpty) return;
-
-      setState(() {
-        for (var msg in history) {
-          final role = msg['role']?.toString() ?? 'user';
-          final createdAtRaw = msg['created_at']?.toString() ??
-              DateTime.now().toIso8601String();
-          _messages.add(ChatMessage(
-            id: DateTime.now().millisecondsSinceEpoch + _messages.length,
-            text: msg['message']?.toString() ?? '',
-            senderType: role,
-            senderName: role == 'user' ? AppLocalizations.of(context).lcYou : AppLocalizations.of(context).lcBotName,
-            isMe: role == 'user',
-            createdAt: DateTime.tryParse(createdAtRaw) ?? DateTime.now(),
-          ));
-        }
-      });
-      _scrollToBottom();
+      _appendHistory(history);
     } catch (_) {
       // Silent fail — history is best-effort
     }
+  }
+
+  void _appendHistory(List<Map<String, dynamic>> history) {
+    if (!mounted || history.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      for (var msg in history) {
+        final role = msg['role']?.toString() ?? 'user';
+        final isMe = role == 'user' || role == 'visitor';
+        final createdAtRaw = msg['created_at']?.toString() ??
+            DateTime.now().toIso8601String();
+        final id = int.tryParse(msg['id']?.toString() ?? '') ?? 0;
+        if (id > _lastRemoteId) _lastRemoteId = id;
+        final rawText = msg['message']?.toString() ?? '';
+        final cleanText = isMe ? rawText : _cleanBotText(rawText);
+        if (!isMe && cleanText.isEmpty) continue;
+        _messages.add(ChatMessage(
+          id: id,
+          text: cleanText,
+          senderType: role,
+          senderName: isMe ? l10n.lcYou : l10n.lcBotName,
+          isMe: isMe,
+          createdAt: DateTime.tryParse(createdAtRaw) ?? DateTime.now(),
+        ));
+      }
+    });
+    _scrollToBottom();
   }
 
   void _startPolling() {
@@ -143,28 +223,48 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
 
     try {
       final service = ref.read(chatServiceProvider);
-      final lastId = _messages.isEmpty ? 0 : _messages.last.id;
       final result = await service.pollMessages(
         _session!.token,
-        lastId: lastId,
+        lastId: _lastRemoteId,
       );
 
       if (!mounted) return;
 
       final rawMessages = result['messages'] as List<dynamic>? ?? [];
       if (rawMessages.isNotEmpty) {
-        final newMessages = rawMessages
-            .map(
-              (m) =>
-                  ChatMessage.fromJson(m as Map<String, dynamic>, isMe: false),
-            )
+        final parsed = rawMessages
+            .whereType<Map<String, dynamic>>()
+            .map((m) => ChatMessage.fromJson(m, isMe: false))
+            .where((m) => m.id == 0 || m.id > _lastRemoteId)
             .toList();
+        if (parsed.isNotEmpty) {
+          final l10n = AppLocalizations.of(context);
+          final newMessages = parsed
+              .map(
+                (m) => ChatMessage(
+                  id: m.id,
+                  text: _cleanBotText(m.text),
+                  senderType: m.senderType,
+                  senderName: m.senderName.isNotEmpty
+                      ? m.senderName
+                      : l10n.lcBotName,
+                  isMe: m.isMe,
+                  createdAt: m.createdAt,
+                  messageType: m.messageType,
+                ),
+              )
+              .where((m) => m.text.isNotEmpty)
+              .toList();
 
-        setState(() {
-          _messages.addAll(newMessages);
-          _isTyping = false;
-        });
-        _scrollToBottom();
+          setState(() {
+            _messages.addAll(newMessages);
+            for (final m in parsed) {
+              if (m.id > _lastRemoteId) _lastRemoteId = m.id;
+            }
+            _isTyping = false;
+          });
+          _scrollToBottom();
+        }
       }
 
       // Update session status
@@ -183,12 +283,19 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
     final text = _messageController.text.trim();
     if (text.isEmpty || _isSending || _session == null) return;
 
+    final botCountBefore = _messages.where((m) => !m.isMe).length;
+    final isFirstMessage = _messages.where((m) => m.isMe).length == 1;
+    final isGreeting = RegExp(
+      r'^(hi|hello|hey|namaste|नमस्ते|kya help|kaise help|help kar|kya kar|kaun|kitna|rate|plot|colony)\b',
+      caseSensitive: false,
+    ).hasMatch(text.toLowerCase());
+
     setState(() {
       _isSending = true;
-      // Optimistically add the message
+      // Optimistically add the message (local id 0 — not a backend message id)
       _messages.add(
         ChatMessage(
-          id: DateTime.now().millisecondsSinceEpoch,
+          id: 0,
           text: text,
           senderType: 'visitor',
           senderName: AppLocalizations.of(context).lcYou,
@@ -207,10 +314,19 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
     if (mounted) {
       setState(() => _isSending = false);
       if (!success) {
-        // Message was at least shown optimistically
+        // Backend unavailable: acknowledge locally so chat is never a dead end.
+        _addBotMessage(_offlineAck);
         _pollMessages();
+      } else if (isGreeting || isFirstMessage) {
+        // Give the backend a moment to reply; if none arrives, acknowledge.
+        Future.delayed(const Duration(seconds: 2), () {
+          if (!mounted || _view != 'chat') return;
+          if (_messages.where((m) => !m.isMe).length == botCountBefore) {
+            _addBotMessage(_greetingAck);
+          }
+        });
       }
-      // Poll right away to get agent reply if mock mode
+      // Poll right away to get any agent/bot reply
       Future.delayed(const Duration(seconds: 1), _pollMessages);
     }
   }
@@ -255,11 +371,9 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
       leading: IconButton(
         icon: const Icon(Icons.arrow_back),
         onPressed: () {
+          // Keep the session and messages so reopening chat shows history.
           _pollTimer?.cancel();
-          setState(() {
-            _view = 'start';
-            _messages = [];
-          });
+          setState(() => _view = 'start');
         },
       ),
       title: Row(
@@ -319,13 +433,17 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
         IconButton(
           icon: const Icon(Icons.close),
           onPressed: _session?.status != 'closed'
-              ? () {
+              ? () async {
                   _pollTimer?.cancel();
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.remove(_sessionTokenKey);
+                  if (!mounted) return;
                   ScaffoldMessenger.of(
                     context,
                   ).showSnackBar(SnackBar(content: Text(l10n.lcChatEnded)));
                   setState(() {
-                    _session = _session!.copyWith(status: 'closed');
+                    _session = null;
+                    _lastRemoteId = 0;
                     _view = 'start';
                     _messages = [];
                   });
@@ -439,7 +557,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
                   label: AppLocalizations.of(context).lcCallInstead,
                   color: const Color(0xFF007AFF),
                   onTap: () async {
-                    final uri = Uri.parse('tel:9277121112');
+                    final uri = Uri.parse('tel:${AppConstants.supportPhone}');
                     if (await canLaunchUrl(uri)) await launchUrl(uri);
                   },
                 ),
@@ -452,7 +570,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
                   color: const Color(0xFF25D366),
                   onTap: () async {
                     final uri = Uri.parse(
-                      'https://wa.me/919277121112?text=Hi%20APS%20Dream%20Home%2C%20I%20need%20help',
+                      'https://wa.me/91${AppConstants.supportPhone}?text=Hi%20APS%20Dream%20Home%2C%20I%20need%20help',
                     );
                     if (await canLaunchUrl(uri)) await launchUrl(uri);
                   },
