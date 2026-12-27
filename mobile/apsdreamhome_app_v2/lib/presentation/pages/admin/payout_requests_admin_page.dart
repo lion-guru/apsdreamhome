@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Mobile admin desk for member payout/withdrawal requests
 /// (mlm_payout_requests). Members raise requests from the app referral
@@ -25,16 +26,16 @@ final payoutRequestsProvider =
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
   }
-  throw Exception(res['error']?.toString() ?? 'Payout requests load nahi hui');
+  throw Exception(res['error']?.toString() ?? AppLocalizations.current.payoutRequestsLoadFailed);
 });
 
-const _statusTabs = <String, String>{
-  'pending': 'Pending',
-  'approved': 'Approved',
-  'processing': 'Processing',
-  'completed': 'Completed',
-  'rejected': 'Rejected',
-  'all': 'All',
+Map<String, String> _statusTabs(AppLocalizations l10n) => <String, String>{
+  'pending': l10n.statusPending,
+  'approved': l10n.statusApproved,
+  'processing': l10n.statusProcessing,
+  'completed': l10n.statusCompleted,
+  'rejected': l10n.statusRejected,
+  'all': l10n.statusAll,
 };
 
 class PayoutRequestsAdminPage extends ConsumerStatefulWidget {
@@ -63,22 +64,23 @@ class _PayoutRequestsAdminPageState
 
   // action -> [label, fromStatuses]
   List<(String, String, Color)> _actionsFor(String status) {
+    final l10n = AppLocalizations.current;
     switch (status) {
       case 'pending':
         return [
-          ('approve', 'Approve', const Color(0xFF15803D)),
-          ('reject', 'Reject', Colors.red),
+          ('approve', l10n.approveLabel, const Color(0xFF15803D)),
+          ('reject', l10n.rejectLabel, Colors.red),
         ];
       case 'approved':
         return [
-          ('processing', 'Processing', const Color(0xFF0B194C)),
-          ('complete', 'Complete', const Color(0xFF15803D)),
-          ('reject', 'Reject', Colors.red),
+          ('processing', l10n.statusProcessing, const Color(0xFF0B194C)),
+          ('complete', l10n.completeLabel, const Color(0xFF15803D)),
+          ('reject', l10n.rejectLabel, Colors.red),
         ];
       case 'processing':
         return [
-          ('complete', 'Complete', const Color(0xFF15803D)),
-          ('reject', 'Reject', Colors.red),
+          ('complete', l10n.completeLabel, const Color(0xFF15803D)),
+          ('reject', l10n.rejectLabel, Colors.red),
         ];
       default:
         return const [];
@@ -91,22 +93,25 @@ class _PayoutRequestsAdminPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Payout $action?'),
+        title: Text(AppLocalizations.of(context).payoutActionConfirmTitle(action)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${item['member_name'] ?? 'Member'} ki ${_amount(item['amount'])} '
-              'withdrawal request $action hogi. Member ko notification jayegi.',
+              AppLocalizations.of(context).payoutActionConfirmBody(
+                item['member_name']?.toString() ?? AppLocalizations.of(context).memberLabel,
+                _amount(item['amount']),
+                action,
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: noteController,
               maxLength: 500,
-              decoration: const InputDecoration(
-                labelText: 'Note (optional)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).noteOptionalLabel,
+                border: const OutlineInputBorder(),
               ),
             ),
           ],
@@ -114,7 +119,7 @@ class _PayoutRequestsAdminPageState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -123,7 +128,7 @@ class _PayoutRequestsAdminPageState
                   action == 'reject' ? Colors.red : const Color(0xFF15803D),
             ),
             child: Text(
-              action == 'complete' ? 'Complete' : action.toUpperCase(),
+              action == 'complete' ? AppLocalizations.of(context).completeLabel : action.toUpperCase(),
               style: const TextStyle(color: Colors.white),
             ),
           ),
@@ -144,7 +149,7 @@ class _PayoutRequestsAdminPageState
       if (res['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['message']?.toString() ?? 'Done'),
+            content: Text(res['message']?.toString() ?? AppLocalizations.current.payoutActionSaved),
             backgroundColor: const Color(0xFF15803D),
           ),
         );
@@ -153,7 +158,7 @@ class _PayoutRequestsAdminPageState
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['error']?.toString() ?? 'Action save nahi hua'),
+            content: Text(res['error']?.toString() ?? AppLocalizations.current.payoutActionSaveFailed),
             backgroundColor: Colors.red,
           ),
         );
@@ -163,7 +168,7 @@ class _PayoutRequestsAdminPageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Action save nahi hua: $e'),
+              content: Text(AppLocalizations.current.payoutActionSaveFailedWithError(e.toString())),
               backgroundColor: Colors.red),
         );
       }
@@ -185,17 +190,17 @@ class _PayoutRequestsAdminPageState
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
             child: Text(
-              'Payout Requests',
+              AppLocalizations.of(context).payoutRequestsTitle,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Text(
-              'Members ki referral withdrawal requests. Approve → Processing → Complete ka order rakhein; paisa bhejne ke baad hi Complete karein.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              AppLocalizations.of(context).payoutRequestsSubtitle,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ),
           SizedBox(
@@ -203,7 +208,7 @@ class _PayoutRequestsAdminPageState
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: _statusTabs.entries
+              children: _statusTabs(AppLocalizations.of(context)).entries
                   .map(
                     (e) => Padding(
                       padding: const EdgeInsets.only(right: 8),
@@ -237,8 +242,8 @@ class _PayoutRequestsAdminPageState
                       Center(
                         child: Text(
                           _status == 'pending'
-                              ? 'Koi pending payout request nahi hai.'
-                              : 'Is filter me koi request nahi hai.',
+                              ? AppLocalizations.of(context).noPendingPayoutRequest
+                              : AppLocalizations.of(context).noPayoutRequestForFilter,
                           style: const TextStyle(color: Colors.black54),
                         ),
                       ),
@@ -257,13 +262,13 @@ class _PayoutRequestsAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text('${AppLocalizations.of(context).errorLabel}: $e')),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(payoutRequestsProvider(_status)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
@@ -308,7 +313,7 @@ class _PayoutRequestsAdminPageState
                   children: [
                     Text(
                       r['member_name']?.toString() ??
-                          'Member #${r['user_id']}',
+                          AppLocalizations.of(context).payoutMemberFallback('${r['user_id'] ?? ''}'),
                       style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w700),
                     ),
@@ -348,8 +353,10 @@ class _PayoutRequestsAdminPageState
             ),
           const SizedBox(height: 6),
           Text(
-            'Requested: ${_shortDate(r['created_at'])}'
-            '${processedBy.isNotEmpty ? ' · Last action: $processedBy (${_shortDate(r['processed_at'])})' : ''}',
+            AppLocalizations.of(context).payoutRequestedMeta(
+              _shortDate(r['created_at']),
+              processedBy.isNotEmpty ? ' • ${AppLocalizations.of(context).lastActionBy(processedBy, _shortDate(r['processed_at']))}' : '',
+            ),
             style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
           if (actions.isNotEmpty) ...[

@@ -595,6 +595,29 @@ class AppLocalizations {
   String get payoutBatchesTitle => _t('payoutBatchesTitle');
   String get noPayoutBatches => _t('noPayoutBatches');
   String payoutBatchMeta(String id, String entries, String dateSuffix) => _t('payoutBatchMeta').replaceFirst('{id}', id).replaceFirst('{entries}', entries).replaceFirst('{dateSuffix}', dateSuffix);
+  String get payoutRequestsLoadFailed => _t('payoutRequestsLoadFailed');
+  String get payoutRequestsTitle => _t('payoutRequestsTitle');
+  String get payoutRequestsSubtitle => _t('payoutRequestsSubtitle');
+  String get noPendingPayoutRequest => _t('noPendingPayoutRequest');
+  String get noPayoutRequestForFilter => _t('noPayoutRequestForFilter');
+  String payoutActionConfirmTitle(String action) => _t('payoutActionConfirmTitle').replaceFirst('{action}', action);
+  String payoutActionConfirmBody(String member, String amount, String action) => _t('payoutActionConfirmBody').replaceFirst('{member}', member).replaceFirst('{amount}', amount).replaceFirst('{action}', action);
+  String get noteOptionalLabel => _t('noteOptionalLabel');
+  String get payoutActionSaved => _t('payoutActionSaved');
+  String get payoutActionSaveFailed => _t('payoutActionSaveFailed');
+  String payoutActionSaveFailedWithError(String error) => _t('payoutActionSaveFailedWithError').replaceFirst('{error}', error);
+  String payoutMemberFallback(String id) => _t('payoutMemberFallback').replaceFirst('{id}', id);
+  String payoutRequestedMeta(String date, String suffix) => _t('payoutRequestedMeta').replaceFirst('{date}', date).replaceFirst('{suffix}', suffix);
+  String get payoutLastActionLabel => _t('payoutLastActionLabel');
+  String lastActionBy(String name, String date) => _t('lastActionBy').replaceFirst('{name}', name).replaceFirst('{date}', date);
+  String get errorLabel => _t('errorLabel');
+  String get memberLabel => _t('memberLabel');
+  String get statusPending => _t('statusPending');
+  String get statusApproved => _t('statusApproved');
+  String get statusProcessing => _t('statusProcessing');
+  String get statusRejected => _t('statusRejected');
+  String get statusAll => _t('statusAll');
+  String get completeLabel => _t('completeLabel');
   String get exportPartialTitle => _t('exportPartialTitle');
   String get exportPartialBody => _t('exportPartialBody');
   String get sharePartialLabel => _t('sharePartialLabel');
@@ -7206,6 +7229,29 @@ class AppLocalizations {
       'payoutBatchesTitle': 'Payout Batches',
       'noPayoutBatches': 'No payout batches',
       'payoutBatchMeta': 'ID {id} • {entries}{dateSuffix}',
+      'payoutRequestsLoadFailed': 'Could not load payout requests',
+      'payoutRequestsTitle': 'Payout Requests',
+      'payoutRequestsSubtitle': 'Member referral withdrawal requests. Keep order Approve → Processing → Complete; complete only after money is sent.',
+      'noPendingPayoutRequest': 'No pending payout request.',
+      'noPayoutRequestForFilter': 'No request in this filter.',
+      'payoutActionConfirmTitle': 'Payout {action}?',
+      'payoutActionConfirmBody': '{member} withdrawal request of {amount} will be {action}. Member will get a notification.',
+      'noteOptionalLabel': 'Note (optional)',
+      'payoutActionSaved': 'Done',
+      'payoutActionSaveFailed': 'Action could not be saved',
+      'payoutActionSaveFailedWithError': 'Action could not be saved: {error}',
+      'payoutMemberFallback': 'Member #{id}',
+      'payoutRequestedMeta': 'Requested: {date}{suffix}',
+      'payoutLastActionLabel': ' • Last action: {name} ({date})',
+      'lastActionBy': 'Last action: {name} ({date})',
+      'errorLabel': 'Error',
+      'memberLabel': 'Member',
+      'statusPending': 'Pending',
+      'statusApproved': 'Approved',
+      'statusProcessing': 'Processing',
+      'statusRejected': 'Rejected',
+      'statusAll': 'All',
+      'completeLabel': 'Complete',
       'exportPartialTitle': 'Export is partial',
       'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
       'sharePartialLabel': 'Share partial',
@@ -13037,6 +13083,29 @@ class AppLocalizations {
       'payoutBatchesTitle': 'पेआउट बैच',
       'noPayoutBatches': 'कोई पेआउट बैच नहीं',
       'payoutBatchMeta': 'ID {id} • {entries}{dateSuffix}',
+      'payoutRequestsLoadFailed': 'पेआउट रिक्वेस्ट लोड नहीं हो सकी',
+      'payoutRequestsTitle': 'पेआउट रिक्वेस्ट',
+      'payoutRequestsSubtitle': 'मेंबर की रेफरल विदड्रॉल रिक्वेस्ट। क्रम रखें: Approve → Processing → Complete; पैसा भेजने के बाद ही Complete करें।',
+      'noPendingPayoutRequest': 'कोई पेंडिंग पेआउट रिक्वेस्ट नहीं है।',
+      'noPayoutRequestForFilter': 'इस फ़िल्टर में कोई रिक्वेस्ट नहीं है।',
+      'payoutActionConfirmTitle': 'पेआउट {action}?',
+      'payoutActionConfirmBody': '{member} की {amount} की विदड्रॉल रिक्वेस्ट {action} होगी। मेंबर को नोटिफिकेशन जाएगा।',
+      'noteOptionalLabel': 'नोट (वैकल्पिक)',
+      'payoutActionSaved': 'हो गया',
+      'payoutActionSaveFailed': 'एक्शन सेव नहीं हो सका',
+      'payoutActionSaveFailedWithError': 'एक्शन सेव नहीं हो सका: {error}',
+      'payoutMemberFallback': 'मेंबर #{id}',
+      'payoutRequestedMeta': 'रिक्वेस्ट: {date}{suffix}',
+      'payoutLastActionLabel': ' • अंतिम एक्शन: {name} ({date})',
+      'lastActionBy': 'अंतिम एक्शन: {name} ({date})',
+      'errorLabel': 'त्रुटि',
+      'memberLabel': 'मेंबर',
+      'statusPending': 'पेंडिंग',
+      'statusApproved': 'अप्रूव्ड',
+      'statusProcessing': 'प्रोसेसिंग',
+      'statusRejected': 'रिजेक्टेड',
+      'statusAll': 'सभी',
+      'completeLabel': 'पूर्ण',
       'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
       'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
       'sharePartialLabel': 'आंशिक शेयर करें',
