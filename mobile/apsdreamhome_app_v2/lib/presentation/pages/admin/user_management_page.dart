@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
+import '../../../core/localization/app_localizations.dart';
 
 final _usersProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((
   ref,
@@ -76,7 +77,7 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
                 return _buildUsersList(filtered);
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
+              error: (e, _) => Center(child: Text('${AppLocalizations.of(context).errorLabel}: $e')),
             ),
           ),
         ],
@@ -94,14 +95,14 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'User Management',
+                  AppLocalizations.of(context).userManagementTitle,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'View and manage all platform users',
+                  AppLocalizations.of(context).userManagementSubtitle,
                   style: Theme.of(
                     context,
                   ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
@@ -112,7 +113,7 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(_usersProvider),
-            tooltip: 'Refresh',
+            tooltip: AppLocalizations.of(context).refreshLabel,
           ),
         ],
       ),
@@ -157,11 +158,11 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _buildStatCard('Total', '$total', Colors.blue),
-              _buildStatCard('Customers', '$customers', Colors.green),
-              _buildStatCard('Agents', '$agents', Colors.orange),
+              _buildStatCard(AppLocalizations.of(context).totalLabel, '$total', Colors.blue),
+              _buildStatCard(AppLocalizations.of(context).customersLabel, '$customers', Colors.green),
+              _buildStatCard(AppLocalizations.of(context).agentsLabel, '$agents', Colors.orange),
               _buildStatCard(
-                'Staff',
+                AppLocalizations.of(context).staffLabel,
                 '${associates + employees}',
                 Colors.purple,
               ),
@@ -220,7 +221,7 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
           child: TextField(
             decoration: InputDecoration(
-              hintText: 'Search by name, email, or phone...',
+              hintText: AppLocalizations.of(context).searchUsersHint,
               prefixIcon: const Icon(Icons.search, size: 20),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
@@ -251,7 +252,7 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
             itemBuilder: (ctx, i) {
               final r = roles[i];
               final selected = _filterRole == r;
-              final label = r[0].toUpperCase() + r.substring(1);
+              final label = AppLocalizations.of(context).roleLabel(r);
               return FilterChip(
                 label: Text(
                   label,
@@ -282,12 +283,12 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
           Icon(Icons.people_outline, size: 64, color: Colors.grey[400]),
           const SizedBox(height: 16),
           Text(
-            'No users found',
+            AppLocalizations.of(context).noUsersFound,
             style: TextStyle(fontSize: 16, color: Colors.grey[600]),
           ),
           const SizedBox(height: 8),
           Text(
-            'Try adjusting your filters',
+            AppLocalizations.of(context).tryAdjustingFilters,
             style: TextStyle(fontSize: 13, color: Colors.grey[500]),
           ),
         ],
@@ -366,7 +367,7 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
                           ),
                         ),
                         child: Text(
-                          role[0].toUpperCase() + role.substring(1),
+                          AppLocalizations.of(context).roleLabel(role),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,

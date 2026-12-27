@@ -618,6 +618,20 @@ class AppLocalizations {
   String get statusRejected => _t('statusRejected');
   String get statusAll => _t('statusAll');
   String get completeLabel => _t('completeLabel');
+  String get userManagementTitle => _t('userManagementTitle');
+  String get userManagementSubtitle => _t('userManagementSubtitle');
+  String get searchUsersHint => _t('searchUsersHint');
+  String get noUsersFound => _t('noUsersFound');
+  String get tryAdjustingFilters => _t('tryAdjustingFilters');
+  String get customersLabel => _t('customersLabel');
+  String get agentsLabel => _t('agentsLabel');
+  String get staffLabel => _t('staffLabel');
+  String roleLabel(String role) {
+    final v = _t('role_$role');
+    if (v != 'role_$role') return v;
+    if (role.isEmpty) return role;
+    return role[0].toUpperCase() + role.substring(1);
+  }
   String get exportPartialTitle => _t('exportPartialTitle');
   String get exportPartialBody => _t('exportPartialBody');
   String get sharePartialLabel => _t('sharePartialLabel');
@@ -2294,7 +2308,6 @@ class AppLocalizations {
   String get searchColoniesHint => _t('searchColoniesHint');
   String get couldNotLoadColoniesHint => _t('couldNotLoadColoniesHint');
   String get noColoniesFound => _t('noColoniesFound');
-  String get tryAdjustingFilters => _t('tryAdjustingFilters');
   String get clearFilters => _t('clearFilters');
   String availableCount(int count) =>
       _t('availableCount').replaceFirst('{n}', '$count');
@@ -7252,6 +7265,19 @@ class AppLocalizations {
       'statusRejected': 'Rejected',
       'statusAll': 'All',
       'completeLabel': 'Complete',
+      'userManagementTitle': 'User Management',
+      'userManagementSubtitle': 'View and manage all platform users',
+      'searchUsersHint': 'Search by name, email, or phone...',
+      'noUsersFound': 'No users found',
+      'customersLabel': 'Customers',
+      'agentsLabel': 'Agents',
+      'staffLabel': 'Staff',
+      'role_all': 'All',
+      'role_customer': 'Customer',
+      'role_associate': 'Associate',
+      'role_agent': 'Agent',
+      'role_employee': 'Employee',
+      'role_admin': 'Admin',
       'exportPartialTitle': 'Export is partial',
       'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
       'sharePartialLabel': 'Share partial',
@@ -13106,6 +13132,19 @@ class AppLocalizations {
       'statusRejected': 'रिजेक्टेड',
       'statusAll': 'सभी',
       'completeLabel': 'पूर्ण',
+      'userManagementTitle': 'यूज़र प्रबंधन',
+      'userManagementSubtitle': 'सभी प्लेटफ़ॉर्म यूज़र्स देखें और प्रबंधित करें',
+      'searchUsersHint': 'नाम, ईमेल या फ़ोन से खोजें...',
+      'noUsersFound': 'कोई यूज़र नहीं मिला',
+      'customersLabel': 'ग्राहक',
+      'agentsLabel': 'एजेंट',
+      'staffLabel': 'स्टाफ',
+      'role_all': 'सभी',
+      'role_customer': 'ग्राहक',
+      'role_associate': 'एसोसिएट',
+      'role_agent': 'एजेंट',
+      'role_employee': 'कर्मचारी',
+      'role_admin': 'एडमिन',
       'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
       'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
       'sharePartialLabel': 'आंशिक शेयर करें',
