@@ -45,8 +45,11 @@ class _SolarResult {
   final double paybackYears;
   final double twentyFiveYearSavings;
 
-  static _SolarResult calculate(double plotSqft, double monthlyBill,
-      {double? customKw}) {
+  static _SolarResult calculate(
+    double plotSqft,
+    double monthlyBill, {
+    double? customKw,
+  }) {
     double capacityKw;
     if (customKw != null && customKw > 0) {
       capacityKw = (customKw * 10).round() / 10;
@@ -169,15 +172,18 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
     _calculate();
     final result = _result;
     if (result == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(l10n.solarApplyNeedsInputs),
-        backgroundColor: Colors.red,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.solarApplyNeedsInputs),
+          backgroundColor: Colors.red,
+        ),
+      );
       return;
     }
     final consumerCtrl = TextEditingController();
-    final discomCtrl =
-        TextEditingController(text: 'Purvanchal Vidyut Vitaran Nigam Ltd (PVVNL)');
+    final discomCtrl = TextEditingController(
+      text: 'Purvanchal Vidyut Vitaran Nigam Ltd (PVVNL)',
+    );
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -198,7 +204,8 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
             TextField(
               controller: consumerCtrl,
               decoration: InputDecoration(
-                  labelText: l10n.solarConsumerNumberLabel),
+                labelText: l10n.solarConsumerNumberLabel,
+              ),
             ),
             TextField(
               controller: discomCtrl,
@@ -213,31 +220,45 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.cancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
           ElevatedButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.solarSubmitApplication)),
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.primaryColor,
+              foregroundColor: Colors.white,
+              disabledBackgroundColor: AppTheme.primaryColor.withValues(
+                alpha: 0.55,
+              ),
+              disabledForegroundColor: Colors.white,
+            ),
+            child: Text(l10n.solarSubmitApplication),
+          ),
         ],
       ),
     );
     if (ok != true || !mounted) return;
     setState(() => _applying = true);
     try {
-      final res = await ApiService().post('/api/v2/mobile/solar/apply', data: {
-        'system_capacity_kw': result.capacityKw,
-        'monthly_bill': double.tryParse(_billController.text) ?? 3500,
-        'plot_sqft': double.tryParse(_plotController.text) ?? 1000,
-        'consumer_number': consumerCtrl.text.trim(),
-        'discom_provider': discomCtrl.text.trim(),
-      });
+      final res = await ApiService().post(
+        '/api/v2/mobile/solar/apply',
+        data: {
+          'system_capacity_kw': result.capacityKw,
+          'monthly_bill': double.tryParse(_billController.text) ?? 3500,
+          'plot_sqft': double.tryParse(_plotController.text) ?? 1000,
+          'consumer_number': consumerCtrl.text.trim(),
+          'discom_provider': discomCtrl.text.trim(),
+        },
+      );
       if (!mounted) return;
       if (res['success'] == true) {
         final data = (res['data'] as Map?)?.cast<String, dynamic>() ?? {};
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(l10n.solarApplicationSubmitted(
-                '${data['request_token'] ?? ''}')),
+            content: Text(
+              l10n.solarApplicationSubmitted('${data['request_token'] ?? ''}'),
+            ),
             duration: const Duration(seconds: 5),
           ),
         );
@@ -245,8 +266,9 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['message']?.toString() ??
-                l10n.solarCouldNotSubmitApp),
+            content: Text(
+              res['message']?.toString() ?? l10n.solarCouldNotSubmitApp,
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -255,8 +277,9 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(l10n.couldNotSubmit('$e')),
-              backgroundColor: Colors.red),
+            content: Text(l10n.couldNotSubmit('$e')),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {
@@ -328,8 +351,11 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
                         ),
                         borderRadius: BorderRadius.circular(13),
                       ),
-                      child: const Icon(Icons.wb_sunny_outlined,
-                          color: AppTheme.textPrimaryLight, size: 24),
+                      child: const Icon(
+                        Icons.wb_sunny_outlined,
+                        color: AppTheme.textPrimaryLight,
+                        size: 24,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -392,13 +418,22 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
                         ? const SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                AppTheme.textPrimaryLight,
+                              ),
+                            ),
                           )
                         : const Icon(Icons.wb_sunny_outlined),
                     label: Text(l10n.solarApplyTitle),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.goldColor,
                       foregroundColor: AppTheme.textPrimaryLight,
+                      disabledBackgroundColor: AppTheme.goldColor.withValues(
+                        alpha: 0.55,
+                      ),
+                      disabledForegroundColor: AppTheme.textPrimaryLight,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -427,26 +462,31 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
     );
   }
 
-  Widget _input(String label, TextEditingController controller,
-      {String? hint}) {
+  Widget _input(
+    String label,
+    TextEditingController controller, {
+    String? hint,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                color: Colors.black54, fontSize: 12.5)),
+        Text(
+          label,
+          style: const TextStyle(color: Colors.black54, fontSize: 12.5),
+        ),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
-          keyboardType:
-              const TextInputType.numberWithOptions(decimal: true),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onChanged: (_) => _calculate(),
           decoration: InputDecoration(
             hintText: hint,
             filled: true,
             fillColor: Colors.white,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(color: AppTheme.goldBorder),
@@ -469,8 +509,11 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
         children: [
           Row(
             children: [
-              const Icon(Icons.bolt_outlined,
-                  color: AppTheme.accentColor, size: 22),
+              const Icon(
+                Icons.bolt_outlined,
+                color: AppTheme.accentColor,
+                size: 22,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -494,30 +537,33 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                l10n.solarRooftopWarning('${r.availableRoofSqft.round()}',
-                    '${r.requiredRoofSqft.round()}'),
-                style: const TextStyle(
-                    color: Color(0xFF92400E), fontSize: 12),
+                l10n.solarRooftopWarning(
+                  '${r.availableRoofSqft.round()}',
+                  '${r.requiredRoofSqft.round()}',
+                ),
+                style: const TextStyle(color: Color(0xFF92400E), fontSize: 12),
               ),
             ),
           ],
           const SizedBox(height: 16),
           _moneyRow(l10n.solarProjectCost, _money(r.projectCost)),
-          _moneyRow(l10n.solarCentralSubsidy,
-              '- ${_money(r.centralSubsidy)}'),
+          _moneyRow(l10n.solarCentralSubsidy, '- ${_money(r.centralSubsidy)}'),
           _moneyRow(l10n.solarStateSubsidy, '- ${_money(r.stateSubsidy)}'),
           _moneyRow(l10n.solarTotalSubsidy, '- ${_money(r.totalSubsidy)}'),
           const Divider(height: 20, color: AppTheme.goldBorder),
           _moneyRow(l10n.solarNetPayable, _money(r.netPayable), strong: true),
           const Divider(height: 20, color: AppTheme.goldBorder),
-          _moneyRow(l10n.solarMonthlyGeneration,
-              l10n.unitsPerMonth('${r.monthlyUnits}')),
+          _moneyRow(
+            l10n.solarMonthlyGeneration,
+            l10n.unitsPerMonth('${r.monthlyUnits}'),
+          ),
           _moneyRow(l10n.solarMonthlySavings, _money(r.monthlySavings)),
           _moneyRow(l10n.solarAnnualSavings, _money(r.annualSavings)),
-          _moneyRow(l10n.solarPaybackPeriod,
-              l10n.yearsValue(r.paybackYears.toStringAsFixed(1))),
-          _moneyRow(l10n.solar25YearSavings,
-              _money(r.twentyFiveYearSavings)),
+          _moneyRow(
+            l10n.solarPaybackPeriod,
+            l10n.yearsValue(r.paybackYears.toStringAsFixed(1)),
+          ),
+          _moneyRow(l10n.solar25YearSavings, _money(r.twentyFiveYearSavings)),
         ],
       ),
     );
@@ -573,14 +619,18 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
       return GlassCard(
         child: Column(
           children: [
-            const Icon(Icons.solar_power_outlined,
-                size: 44, color: Colors.black26),
+            const Icon(
+              Icons.solar_power_outlined,
+              size: 44,
+              color: Colors.black26,
+            ),
             const SizedBox(height: 12),
             Text(
               l10n.solarNoApplicationsYet,
               style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.primaryColor),
+                fontWeight: FontWeight.w700,
+                color: AppTheme.primaryColor,
+              ),
             ),
             const SizedBox(height: 6),
             Text(
@@ -593,9 +643,7 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
       );
     }
 
-    return Column(
-      children: _requests.map(_requestTile).toList(),
-    );
+    return Column(children: _requests.map(_requestTile).toList());
   }
 
   Widget _requestTile(Map<String, dynamic> r) {
@@ -631,8 +679,11 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
                 color: statusColor.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(11),
               ),
-              child: Icon(Icons.solar_power_outlined,
-                  color: statusColor, size: 22),
+              child: Icon(
+                Icons.solar_power_outlined,
+                color: statusColor,
+                size: 22,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
