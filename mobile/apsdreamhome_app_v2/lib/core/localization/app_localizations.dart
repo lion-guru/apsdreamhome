@@ -515,7 +515,28 @@ class AppLocalizations {
       _t('recalcLedgerLabel').replaceFirst('{recalcId}', recalcId).replaceFirst('{ledgerId}', ledgerId);
   String get noPendingRecalculation => _t('noPendingRecalculation');
   String get noRecalculationInFilter => _t('noRecalculationInFilter');
+  String get approvedLabel => _t('approvedLabel');
   String get rejectedLabel => _t('rejectedLabel');
+  String get kycRequestsLoadFailed => _t('kycRequestsLoadFailed');
+  String get kycRequestsTitle => _t('kycRequestsTitle');
+  String get kycRequestsHint => _t('kycRequestsHint');
+  String get kycApproveQuestion => _t('kycApproveQuestion');
+  String get kycRejectQuestion => _t('kycRejectQuestion');
+  String kycActionBody(String name, String legal, String action) =>
+      _t('kycActionBody').replaceFirst('{name}', name).replaceFirst('{legal}', legal).replaceFirst('{action}', action);
+  String get rejectionReasonRequiredLabel => _t('rejectionReasonRequiredLabel');
+  String get rejectionReasonRequiredMsg => _t('rejectionReasonRequiredMsg');
+  String get kycApprovedMsg => _t('kycApprovedMsg');
+  String get kycRejectedMsg => _t('kycRejectedMsg');
+  String get noPendingKycRequest => _t('noPendingKycRequest');
+  String get noKycRequestInFilter => _t('noKycRequestInFilter');
+  String get legalNameLabel => _t('legalNameLabel');
+  String get panLabel => _t('panLabel');
+  String get aadhaarLabel => _t('aadhaarLabel');
+  String get dobLabel => _t('dobLabel');
+  String get documentsLabel => _t('documentsLabel');
+  String documentsCountWebDesk(int count) => _t('documentsCountWebDesk').replaceFirst('{count}', '$count');
+  String decidedByWithDate(String name, String date) => _t('decidedByWithDate').replaceFirst('{name}', name).replaceFirst('{date}', date);
   String get exportPartialTitle => _t('exportPartialTitle');
   String get exportPartialBody => _t('exportPartialBody');
   String get sharePartialLabel => _t('sharePartialLabel');
@@ -1575,7 +1596,6 @@ class AppLocalizations {
   String get videoTour => _t('videoTour');
   String get watchVideoTour => _t('watchVideoTour');
   String get exploreVirtualTour => _t('exploreVirtualTour');
-  String get documentsLabel => _t('documentsLabel');
   String get downloadBrochure => _t('downloadBrochure');
   String get getDirections => _t('getDirections');
   String get nearbyPlaces => _t('nearbyPlaces');
@@ -1660,7 +1680,6 @@ class AppLocalizations {
   String get nomineeChangeNote => _t('nomineeChangeNote');
   String get relationLabel => _t('relationLabel');
   String get dateOfBirthLabel => _t('dateOfBirthLabel');
-  String get aadhaarLabel => _t('aadhaarLabel');
   String get guardianLabel => _t('guardianLabel');
   String get noNomineeRegistered => _t('noNomineeRegistered');
 
@@ -7054,7 +7073,22 @@ class AppLocalizations {
       'recalcLedgerLabel': 'Recalc #{recalcId} • Ledger #{ledgerId}',
       'noPendingRecalculation': 'No pending recalculation.',
       'noRecalculationInFilter': 'No recalculation in this filter.',
+      'approvedLabel': 'Approved',
       'rejectedLabel': 'Rejected',
+      'kycRequestsLoadFailed': 'KYC requests could not be loaded',
+      'kycRequestsTitle': 'KYC Requests',
+      'kycRequestsHint': 'PAN/Aadhaar are shown masked (last 4 digits). Full document images open only on the web desk - approve/reject only here.',
+      'kycApproveQuestion': 'Approve KYC?',
+      'kycRejectQuestion': 'Reject KYC?',
+      'kycActionBody': '{name} ({legal}) KYC will be {action}. Member will be notified.',
+      'rejectionReasonRequiredLabel': 'Rejection reason *',
+      'rejectionReasonRequiredMsg': 'Rejection reason is required',
+      'kycApprovedMsg': 'KYC approved',
+      'kycRejectedMsg': 'KYC rejected',
+      'noPendingKycRequest': 'No pending KYC request.',
+      'noKycRequestInFilter': 'No request in this filter.',
+      'documentsCountWebDesk': '{count} file(s) attached (view on web desk)',
+      'decidedByWithDate': '{name} ({date})',
       'exportPartialTitle': 'Export is partial',
       'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
       'sharePartialLabel': 'Share partial',
@@ -12812,7 +12846,22 @@ class AppLocalizations {
       'recalcLedgerLabel': 'रीकैल्क #{recalcId} • लेजर #{ledgerId}',
       'noPendingRecalculation': 'कोई लंबित पुनर्गणना नहीं है।',
       'noRecalculationInFilter': 'इस फ़िल्टर में कोई पुनर्गणना नहीं है।',
+      'approvedLabel': 'अनुमोदित',
       'rejectedLabel': 'अस्वीकृत',
+      'kycRequestsLoadFailed': 'KYC अनुरोध लोड नहीं हो सके',
+      'kycRequestsTitle': 'KYC अनुरोध',
+      'kycRequestsHint': 'PAN/Aadhaar मास्क्ड दिखते हैं (आख़िरी 4 अंक)। पूरी दस्तावेज़ इमेज सिर्फ़ वेब डेस्क पर खुलती हैं - यहाँ सिर्फ़ approve/reject होता है।',
+      'kycApproveQuestion': 'KYC अनुमोदित करें?',
+      'kycRejectQuestion': 'KYC अस्वीकार करें?',
+      'kycActionBody': '{name} ({legal}) का KYC {action} होगा। सदस्य को सूचना जाएगी।',
+      'rejectionReasonRequiredLabel': 'अस्वीकृति कारण *',
+      'rejectionReasonRequiredMsg': 'अस्वीकृति कारण ज़रूरी है',
+      'kycApprovedMsg': 'KYC अनुमोदित',
+      'kycRejectedMsg': 'KYC अस्वीकृत',
+      'noPendingKycRequest': 'कोई लंबित KYC अनुरोध नहीं है।',
+      'noKycRequestInFilter': 'इस फ़िल्टर में कोई अनुरोध नहीं है।',
+      'documentsCountWebDesk': '{count} फ़ाइल(ें) लगी हैं (वेब डेस्क पर देखें)',
+      'decidedByWithDate': '{name} ({date})',
       'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
       'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
       'sharePartialLabel': 'आंशिक शेयर करें',

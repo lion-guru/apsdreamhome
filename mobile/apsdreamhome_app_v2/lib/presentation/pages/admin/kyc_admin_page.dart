@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -26,12 +27,7 @@ final kycRequestsProvider =
   throw Exception(res['error']?.toString() ?? 'KYC requests load nahi hui');
 });
 
-const _statusTabs = <String, String>{
-  'pending': 'Pending',
-  'approved': 'Approved',
-  'rejected': 'Rejected',
-  'all': 'All',
-};
+const _statusTabKeys = <String>['pending', 'approved', 'rejected', 'all'];
 
 class KycAdminPage extends ConsumerStatefulWidget {
   const KycAdminPage({super.key});
@@ -44,6 +40,20 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
   String _status = 'pending';
   int? _busyId;
 
+  String _statusLabel(BuildContext context, String key) {
+    final l = AppLocalizations.of(context);
+    switch (key) {
+      case 'pending':
+        return l.pendingLabel;
+      case 'approved':
+        return l.approvedLabel;
+      case 'rejected':
+        return l.rejectedLabel;
+      default:
+        return l.allLabel;
+    }
+  }
+
   String _shortDate(dynamic v) {
     final s = v?.toString() ?? '';
     return s.length >= 10 ? s.substring(0, 10) : s;
@@ -55,24 +65,26 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(approve ? 'KYC approve karein?' : 'KYC reject karein?'),
+        title: Text(approve ? AppLocalizations.of(context).kycApproveQuestion : AppLocalizations.of(context).kycRejectQuestion),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${item['user_name'] ?? 'Member'} (${item['legal_name'] ?? ''}) '
-              'ka KYC ${approve ? 'approve' : 'reject'} hoga. '
-              'Member ko notification jayegi.',
+              AppLocalizations.of(context).kycActionBody(
+                '${item['user_name'] ?? 'Member'}',
+                '${item['legal_name'] ?? ''}',
+                approve ? AppLocalizations.of(context).approveLabel.toLowerCase() : AppLocalizations.of(context).rejectLabel.toLowerCase(),
+              ),
             ),
             if (!approve) ...[
               const SizedBox(height: 12),
               TextField(
                 controller: reasonController,
                 maxLength: 500,
-                decoration: const InputDecoration(
-                  labelText: 'Rejection reason *',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).rejectionReasonRequiredLabel,
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -81,14 +93,14 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (!approve && reasonController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                      content: Text('Rejection reason zaroori hai'),
+                  SnackBar(
+                      content: Text(AppLocalizations.of(context).rejectionReasonRequiredMsg),
                       backgroundColor: Colors.red),
                 );
                 return;
@@ -99,7 +111,7 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
               backgroundColor:
                   approve ? const Color(0xFF15803D) : Colors.red,
             ),
-            child: Text(approve ? 'Approve' : 'Reject',
+            child: Text(approve ? AppLocalizations.of(context).approveLabel : AppLocalizations.of(context).rejectLabel,
                 style: const TextStyle(color: Colors.white)),
           ),
         ],
@@ -120,7 +132,7 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(res['message']?.toString() ??
-                (approve ? 'KYC approved' : 'KYC rejected')),
+                (approve ? AppLocalizations.of(context).kycApprovedMsg : AppLocalizations.of(context).kycRejectedMsg)),
             backgroundColor:
                 approve ? const Color(0xFF15803D) : Colors.red,
           ),
@@ -130,7 +142,7 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['error']?.toString() ?? 'Action save nahi hua'),
+            content: Text(res['error']?.toString() ?? AppLocalizations.of(context).actionSaveFailed),
             backgroundColor: Colors.red,
           ),
         );
@@ -140,7 +152,7 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Action save nahi hua: $e'),
+              content: Text(AppLocalizations.of(context).actionSaveFailedWithError('$e')),
               backgroundColor: Colors.red),
         );
       }
@@ -161,17 +173,17 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
             child: Text(
-              'KYC Requests',
+              AppLocalizations.of(context).kycRequestsTitle,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Text(
-              'PAN/Aadhaar masked dikhte hain (aakhri 4 digit). Poori document images web desk par hi khulti hain — yahan sirf approve/reject hota hai.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              AppLocalizations.of(context).kycRequestsHint,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ),
           SizedBox(
@@ -179,20 +191,20 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: _statusTabs.entries
+              children: _statusTabKeys
                   .map(
-                    (e) => Padding(
+                    (key) => Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: Text(e.value),
-                        selected: _status == e.key,
+                        label: Text(_statusLabel(context, key)),
+                        selected: _status == key,
                         selectedColor: AppTheme.primaryColor,
                         labelStyle: TextStyle(
                           color:
-                              _status == e.key ? Colors.white : Colors.black87,
+                              _status == key ? Colors.white : Colors.black87,
                           fontWeight: FontWeight.w600,
                         ),
-                        onSelected: (_) => setState(() => _status = e.key),
+                        onSelected: (_) => setState(() => _status = key),
                       ),
                     ),
                   )
@@ -213,8 +225,8 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
                       Center(
                         child: Text(
                           _status == 'pending'
-                              ? 'Koi pending KYC request nahi hai.'
-                              : 'Is filter me koi request nahi hai.',
+                              ? AppLocalizations.of(context).noPendingKycRequest
+                              : AppLocalizations.of(context).noKycRequestInFilter,
                           style: const TextStyle(color: Colors.black54),
                         ),
                       ),
@@ -233,13 +245,13 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).errorPrefix('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(kycRequestsProvider(_status)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
@@ -308,7 +320,7 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
                         style: const TextStyle(
                             fontSize: 15, fontWeight: FontWeight.w700)),
                     Text(
-                      '${r['user_phone']?.toString() ?? ''} · ${r['user_role']?.toString() ?? ''}',
+                      '${r['user_phone']?.toString() ?? ''} • ${r['user_role']?.toString() ?? ''}',
                       style:
                           const TextStyle(fontSize: 12, color: Colors.black54),
                     ),
@@ -328,19 +340,19 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
             ],
           ),
           const SizedBox(height: 10),
-          _row('Legal Name', r['legal_name']?.toString() ?? '-'),
-          _row('PAN', r['pan_masked']?.toString() ?? '-'),
-          _row('Aadhaar', r['aadhaar_masked']?.toString() ?? '-'),
-          _row('DOB', _shortDate(r['dob'])),
-          _row('Documents', '$docs file(s) lagi hain (web desk par dekhein)'),
-          _row('Submitted', _shortDate(r['created_at'])),
+          _row(AppLocalizations.of(context).legalNameLabel, r['legal_name']?.toString() ?? '-'),
+          _row(AppLocalizations.of(context).panLabel, r['pan_masked']?.toString() ?? '-'),
+          _row(AppLocalizations.of(context).aadhaarLabel, r['aadhaar_masked']?.toString() ?? '-'),
+          _row(AppLocalizations.of(context).dobLabel, _shortDate(r['dob'])),
+          _row(AppLocalizations.of(context).documentsLabel, AppLocalizations.of(context).documentsCountWebDesk(docs)),
+          _row(AppLocalizations.of(context).dateLabel, _shortDate(r['created_at'])),
           if ((r['verified_by_name']?.toString() ?? '').isNotEmpty)
-            _row('Decided By',
-                '${r['verified_by_name']} (${_shortDate(r['verified_at'])})'),
+            _row(AppLocalizations.of(context).decidedByLabel,
+                AppLocalizations.of(context).decidedByWithDate('${r['verified_by_name']}', _shortDate(r['verified_at']))),
           if ((r['rejection_reason']?.toString() ?? '').isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text('Reason: ${r['rejection_reason']}',
+              child: Text('${AppLocalizations.of(context).reasonLabel}: ${r['rejection_reason']}',
                   style: const TextStyle(fontSize: 12, color: Colors.red)),
             ),
           if (status == 'pending') ...[
@@ -358,8 +370,8 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
                                 strokeWidth: 2, color: Colors.white),
                           )
                         : const Icon(Icons.check, color: Colors.white, size: 18),
-                    label: const Text('Approve',
-                        style: TextStyle(color: Colors.white)),
+                    label: Text(AppLocalizations.of(context).approveLabel,
+                        style: const TextStyle(color: Colors.white)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF15803D),
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -371,8 +383,8 @@ class _KycAdminPageState extends ConsumerState<KycAdminPage> {
                   child: OutlinedButton.icon(
                     onPressed: busy ? null : () => _act(r, false),
                     icon: const Icon(Icons.close, color: Colors.red, size: 18),
-                    label: const Text('Reject',
-                        style: TextStyle(color: Colors.red)),
+                    label: Text(AppLocalizations.of(context).rejectLabel,
+                        style: const TextStyle(color: Colors.red)),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Colors.red),
                       padding: const EdgeInsets.symmetric(vertical: 10),
