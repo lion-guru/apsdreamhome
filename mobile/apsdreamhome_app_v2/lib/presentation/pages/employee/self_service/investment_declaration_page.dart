@@ -28,16 +28,20 @@ class _EmployeeInvestmentDeclarationPageState
   Map<String, dynamic> _limits = {};
   final Map<String, TextEditingController> _amountCtrls = {};
 
-  static const _sectionLabels = <String, String>{
-    '80C': '80C · PPF, ELSS, LIC, tuition',
-    '80CCD1B': '80CCD(1B) · NPS extra',
-    '80D': '80D · Health insurance',
-    'HRA': 'HRA · House rent',
-    '24B': '24(b) · Home loan interest',
-    '80E': '80E · Education loan interest',
-    '80G': '80G · Donations',
-    '80TTA': '80TTA · Savings interest',
-  };
+  String _sectionLabel(BuildContext context, String section) {
+    final l10n = AppLocalizations.of(context);
+    return switch (section) {
+      '80C' => l10n.investmentSection80C,
+      '80CCD1B' => l10n.investmentSection80CCD1B,
+      '80D' => l10n.investmentSection80D,
+      'HRA' => l10n.investmentSectionHRA,
+      '24B' => l10n.investmentSection24B,
+      '80E' => l10n.investmentSection80E,
+      '80G' => l10n.investmentSection80G,
+      '80TTA' => l10n.investmentSection80TTA,
+      _ => section,
+    };
+  }
 
   @override
   void initState() {
@@ -90,7 +94,7 @@ class _EmployeeInvestmentDeclarationPageState
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = 'Could not load your investment declaration. Please retry.';
+        _error = AppLocalizations.current.couldNotLoadInvestmentDeclaration;
         _loading = false;
       });
     }
@@ -101,10 +105,9 @@ class _EmployeeInvestmentDeclarationPageState
   Future<void> _save() async {
     final ok = await confirmSelfServiceAction(
       context,
-      title: 'Save declaration?',
-      message: 'Saving replaces your existing declaration entries for $_year '
-          'with the amounts on this screen.',
-      confirmLabel: 'Save',
+      title: AppLocalizations.of(context).saveDeclarationTitle,
+      message: AppLocalizations.of(context).saveDeclarationBody('$_year'),
+      confirmLabel: AppLocalizations.of(context).saveLabel,
     );
     if (!ok || !mounted) return;
     final declarations = <Map<String, dynamic>>[];
@@ -114,7 +117,7 @@ class _EmployeeInvestmentDeclarationPageState
         declarations.add({
           'section': section,
           'amount': amount,
-          'description': 'Declared via mobile app',
+          'description': AppLocalizations.current.declaredViaMobileApp,
         });
       }
     });
@@ -130,18 +133,18 @@ class _EmployeeInvestmentDeclarationPageState
       if (!mounted) return;
       if (res['success'] == true) {
         showSelfServiceSnack(
-            context, '${res['message'] ?? 'Declaration saved'}');
+            context, '${res['message'] ?? AppLocalizations.of(context).declarationSavedMessage}');
         await _load();
       } else {
         showSelfServiceSnack(
           context,
-          '${res['message'] ?? res['error'] ?? 'Could not save declaration.'}',
+          '${res['message'] ?? res['error'] ?? AppLocalizations.of(context).couldNotSaveDeclaration}',
           success: false,
         );
       }
     } catch (e) {
       if (!mounted) return;
-      showSelfServiceSnack(context, 'Could not save declaration. $e',
+      showSelfServiceSnack(context, AppLocalizations.of(context).couldNotSaveDeclarationWithError(e.toString()),
           success: false);
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -167,10 +170,10 @@ class _EmployeeInvestmentDeclarationPageState
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Investment Declaration',
-                  style: TextStyle(
+                  AppLocalizations.of(context).investmentDeclarationTitle,
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.textPrimaryLight,
@@ -194,18 +197,18 @@ class _EmployeeInvestmentDeclarationPageState
             ],
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Declare planned investments so payroll can estimate TDS. Actual proofs are verified by the finance desk at year end.',
+          Text(
+            AppLocalizations.of(context).investmentDeclarationSubtitle,
             style:
-                TextStyle(fontSize: 11, color: AppTheme.textSecondaryLight),
+                const TextStyle(fontSize: 11, color: AppTheme.textSecondaryLight),
           ),
           const SizedBox(height: 12),
           if (sections.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'No declaration sections are configured for your account.',
-                style: TextStyle(color: AppTheme.textSecondaryLight),
+                AppLocalizations.of(context).noDeclarationSectionsConfigured,
+                style: const TextStyle(color: AppTheme.textSecondaryLight),
               ),
             )
           else
@@ -222,7 +225,7 @@ class _EmployeeInvestmentDeclarationPageState
                       children: [
                         Expanded(
                           child: Text(
-                            _sectionLabels[section] ?? section,
+                            _sectionLabel(context, section),
                             style: const TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -232,7 +235,7 @@ class _EmployeeInvestmentDeclarationPageState
                         ),
                         if (limit > 0)
                           Text(
-                            'Limit ${moneyInr(limit)}',
+                            AppLocalizations.of(context).limitAmount(moneyInr(limit)),
                             style: const TextStyle(
                               fontSize: 10.5,
                               color: AppTheme.textSecondaryLight,
@@ -245,12 +248,16 @@ class _EmployeeInvestmentDeclarationPageState
                       controller: _amountCtrls[section],
                       keyboardType: const TextInputType.numberWithOptions(
                           decimal: true),
-                      decoration: selfServiceFieldDecoration('Amount (₹)'),
+                      decoration: selfServiceFieldDecoration(AppLocalizations.of(context).amountRupeeLabel),
                     ),
                     if (rows.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Text(
-                        'Previously declared ${moneyInr(declaredTotal)} across ${rows.length} ${rows.length == 1 ? 'entry' : 'entries'}',
+                        AppLocalizations.of(context).previouslyDeclaredSummary(
+                          moneyInr(declaredTotal),
+                          '${rows.length}',
+                          rows.length == 1 ? AppLocalizations.of(context).entryWordSingular : AppLocalizations.of(context).entryWordPlural,
+                        ),
                         style: const TextStyle(
                           fontSize: 10.5,
                           color: AppTheme.textSecondaryLight,

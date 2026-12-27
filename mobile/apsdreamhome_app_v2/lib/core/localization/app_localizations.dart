@@ -890,6 +890,30 @@ class AppLocalizations {
   String get lateLabel => _t('lateLabel');
   String get hoursShortLabel => _t('hoursShortLabel');
   String get otShortLabel => _t('otShortLabel');
+
+  String get couldNotLoadInvestmentDeclaration => _t('couldNotLoadInvestmentDeclaration');
+  String get saveDeclarationTitle => _t('saveDeclarationTitle');
+  String saveDeclarationBody(String year) => _t('saveDeclarationBody').replaceFirst('{year}', year);
+  String get declaredViaMobileApp => _t('declaredViaMobileApp');
+  String get declarationSavedMessage => _t('declarationSavedMessage');
+  String get couldNotSaveDeclaration => _t('couldNotSaveDeclaration');
+  String couldNotSaveDeclarationWithError(String error) => _t('couldNotSaveDeclarationWithError').replaceFirst('{error}', error);
+  String get investmentDeclarationTitle => _t('investmentDeclarationTitle');
+  String get investmentDeclarationSubtitle => _t('investmentDeclarationSubtitle');
+  String get noDeclarationSectionsConfigured => _t('noDeclarationSectionsConfigured');
+  String limitAmount(String amount) => _t('limitAmount').replaceFirst('{amount}', amount);
+  String get amountRupeeLabel => _t('amountRupeeLabel');
+  String previouslyDeclaredSummary(String amount, String count, String entryWord) => _t('previouslyDeclaredSummary').replaceFirst('{amount}', amount).replaceFirst('{count}', count).replaceFirst('{entryWord}', entryWord);
+  String get entryWordSingular => _t('entryWordSingular');
+  String get entryWordPlural => _t('entryWordPlural');
+  String get investmentSection80C => _t('investmentSection80C');
+  String get investmentSection80CCD1B => _t('investmentSection80CCD1B');
+  String get investmentSection80D => _t('investmentSection80D');
+  String get investmentSectionHRA => _t('investmentSectionHRA');
+  String get investmentSection24B => _t('investmentSection24B');
+  String get investmentSection80E => _t('investmentSection80E');
+  String get investmentSection80G => _t('investmentSection80G');
+  String get investmentSection80TTA => _t('investmentSection80TTA');
   String get customerHomeLabel => _t('customerHomeLabel');
   String get recentActivityTitle => _t('recentActivityTitle');
   String get unknownLeadLabel => _t('unknownLeadLabel');
@@ -7817,6 +7841,29 @@ class AppLocalizations {
       'lateLabel': 'Late',
       'hoursShortLabel': 'Hours',
       'otShortLabel': 'OT',
+      'couldNotLoadInvestmentDeclaration': 'Could not load your investment declaration. Please retry.',
+      'saveDeclarationTitle': 'Save declaration?',
+      'saveDeclarationBody': 'Saving replaces your existing declaration entries for {year} with the amounts on this screen.',
+      'declaredViaMobileApp': 'Declared via mobile app',
+      'declarationSavedMessage': 'Declaration saved',
+      'couldNotSaveDeclaration': 'Could not save declaration.',
+      'couldNotSaveDeclarationWithError': 'Could not save declaration. {error}',
+      'investmentDeclarationTitle': 'Investment Declaration',
+      'investmentDeclarationSubtitle': 'Declare planned investments so payroll can estimate TDS. Actual proofs are verified by the finance desk at year end.',
+      'noDeclarationSectionsConfigured': 'No declaration sections are configured for your account.',
+      'limitAmount': 'Limit {amount}',
+      'amountRupeeLabel': 'Amount (₹)',
+      'previouslyDeclaredSummary': 'Previously declared {amount} across {count} {entryWord}',
+      'entryWordSingular': 'entry',
+      'entryWordPlural': 'entries',
+      'investmentSection80C': '80C - PPF, ELSS, LIC, tuition',
+      'investmentSection80CCD1B': '80CCD(1B) - NPS extra',
+      'investmentSection80D': '80D - Health insurance',
+      'investmentSectionHRA': 'HRA - House rent',
+      'investmentSection24B': '24(b) - Home loan interest',
+      'investmentSection80E': '80E - Education loan interest',
+      'investmentSection80G': '80G - Donations',
+      'investmentSection80TTA': '80TTA - Savings interest',
       'customerHomeLabel': 'Customer Home',
       'recentActivityTitle': 'Recent Activity',
       'unknownLeadLabel': 'Unknown',
@@ -13967,6 +14014,29 @@ class AppLocalizations {
       'lateLabel': 'लेट',
       'hoursShortLabel': 'घंटे',
       'otShortLabel': 'OT',
+      'couldNotLoadInvestmentDeclaration': 'आपकी निवेश घोषणा लोड नहीं हो सकी। कृपया फिर कोशिश करें।',
+      'saveDeclarationTitle': 'घोषणा सेव करें?',
+      'saveDeclarationBody': 'सेव करने पर {year} की आपकी मौजूदा घोषणा एंट्री इस स्क्रीन की रकम से बदल जाएँगी।',
+      'declaredViaMobileApp': 'मोबाइल ऐप से घोषित',
+      'declarationSavedMessage': 'घोषणा सेव हो गई',
+      'couldNotSaveDeclaration': 'घोषणा सेव नहीं हो सकी।',
+      'couldNotSaveDeclarationWithError': 'घोषणा सेव नहीं हो सकी। {error}',
+      'investmentDeclarationTitle': 'निवेश घोषणा',
+      'investmentDeclarationSubtitle': 'योजनाबद्ध निवेश घोषित करें ताकि पेरोल TDS का अनुमान लगा सके। वास्तविक प्रमाण साल के अंत में फाइनेंस डेस्क जाँचेगी।',
+      'noDeclarationSectionsConfigured': 'आपके खाते के लिए कोई घोषणा सेक्शन कॉन्फ़िगर नहीं है।',
+      'limitAmount': 'सीमा {amount}',
+      'amountRupeeLabel': 'रकम (₹)',
+      'previouslyDeclaredSummary': 'पहले {count} {entryWord} में {amount} घोषित',
+      'entryWordSingular': 'एंट्री',
+      'entryWordPlural': 'एंट्री',
+      'investmentSection80C': '80C - PPF, ELSS, LIC, ट्यूशन',
+      'investmentSection80CCD1B': '80CCD(1B) - NPS अतिरिक्त',
+      'investmentSection80D': '80D - स्वास्थ्य बीमा',
+      'investmentSectionHRA': 'HRA - मकान किराया',
+      'investmentSection24B': '24(b) - होम लोन ब्याज',
+      'investmentSection80E': '80E - शिक्षा ऋण ब्याज',
+      'investmentSection80G': '80G - दान',
+      'investmentSection80TTA': '80TTA - बचत ब्याज',
       'customerHomeLabel': 'कस्टमर होम',
       'recentActivityTitle': 'हाल की गतिविधि',
       'unknownLeadLabel': 'अज्ञात',
