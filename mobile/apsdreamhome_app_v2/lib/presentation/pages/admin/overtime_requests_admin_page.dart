@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -27,12 +28,7 @@ final overtimeRequestsProvider =
   throw Exception(res['error']?.toString() ?? 'Overtime requests load nahi hui');
 });
 
-const _otFilters = <String, String>{
-  'pending': 'Pending',
-  'approved': 'Approved',
-  'rejected': 'Rejected',
-  'all': 'All',
-};
+const _otFilterKeys = <String>['pending', 'approved', 'rejected', 'all'];
 
 class OvertimeRequestsAdminPage extends ConsumerStatefulWidget {
   const OvertimeRequestsAdminPage({super.key});
@@ -47,6 +43,20 @@ class _OvertimeRequestsAdminPageState
   String _status = 'pending';
   int? _busyId;
   final _moneyFmt = NumberFormat('#,##0', 'en_IN');
+
+  String _statusLabel(BuildContext context, String key) {
+    final l = AppLocalizations.of(context);
+    switch (key) {
+      case 'pending':
+        return l.pendingLabel;
+      case 'approved':
+        return l.approvedLabel;
+      case 'rejected':
+        return l.rejectedLabel;
+      default:
+        return l.allLabel;
+    }
+  }
 
   String _money(dynamic v) {
     final n = (v is num) ? v.toDouble() : (double.tryParse('$v') ?? 0);
@@ -74,20 +84,24 @@ class _OvertimeRequestsAdminPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(action == 'approve' ? 'Overtime approve karein?' : 'Overtime reject karein?'),
+        title: Text(action == 'approve' ? AppLocalizations.of(context).overtimeApproveQuestion : AppLocalizations.of(context).overtimeRejectQuestion),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-                '${r['employee_name'] ?? 'Employee'} ki ${r['hours'] ?? 0} hrs overtime (${_money(r['amount'])}) $action hogi.'),
+            Text(AppLocalizations.of(context).overtimeActionBody(
+                '${r['employee_name'] ?? AppLocalizations.of(context).employeeLabel}',
+                '${r['hours'] ?? 0}',
+                _money(r['amount']),
+                action == 'approve' ? AppLocalizations.of(context).approveLabel.toLowerCase() : AppLocalizations.of(context).rejectLabel.toLowerCase(),
+              )), 
             const SizedBox(height: 12),
             TextField(
               controller: remarksController,
               maxLength: 500,
-              decoration: const InputDecoration(
-                labelText: 'Remarks (optional)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).remarksOptionalLabel,
+                border: const OutlineInputBorder(),
               ),
             ),
           ],
@@ -95,7 +109,7 @@ class _OvertimeRequestsAdminPageState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -103,7 +117,7 @@ class _OvertimeRequestsAdminPageState
               backgroundColor:
                   action == 'approve' ? const Color(0xFF15803D) : Colors.red,
             ),
-            child: Text(action == 'approve' ? 'Approve' : 'Reject',
+            child: Text(action == 'approve' ? AppLocalizations.of(context).approveLabel : AppLocalizations.of(context).rejectLabel,
                 style: const TextStyle(color: Colors.white)),
           ),
         ],
@@ -124,15 +138,15 @@ class _OvertimeRequestsAdminPageState
           });
       if (!mounted) return;
       if (res['success'] == true) {
-        _snack(res['message']?.toString() ?? 'Done', ok: true);
+        _snack(res['message']?.toString() ?? AppLocalizations.of(context).updatedSuccess, ok: true);
         ref.invalidate(overtimeRequestsProvider(_status));
         ref.invalidate(overtimeRequestsProvider('pending'));
       } else {
-        _snack(res['error']?.toString() ?? 'Action nahi hua', ok: false);
+        _snack(res['error']?.toString() ?? AppLocalizations.of(context).actionFailedGeneric, ok: false);
       }
     } catch (e) {
       AppLogger.error('Overtime action failed', e);
-      _snack('Action nahi hua: $e', ok: false);
+      _snack(AppLocalizations.of(context).actionFailedWithError('$e'), ok: false);
     } finally {
       if (mounted) setState(() => _busyId = null);
       remarksController.dispose();
@@ -153,7 +167,7 @@ class _OvertimeRequestsAdminPageState
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration:
           BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-      child: Text(status.toUpperCase(),
+      child: Text(_statusLabel(context, status),
           style:
               TextStyle(fontSize: 10, color: fg, fontWeight: FontWeight.w700)),
     );
@@ -184,12 +198,12 @@ class _OvertimeRequestsAdminPageState
                     Text(
                       (r['employee_name']?.toString() ?? '').isNotEmpty
                           ? r['employee_name'].toString()
-                          : 'Employee #${r['employee_id']}',
+                          : '${AppLocalizations.of(context).employeeLabel} #${r['employee_id']}',
                       style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w700),
                     ),
                     Text(
-                      '${r['employee_code']?.toString() ?? ''}${(r['department']?.toString() ?? '').isNotEmpty ? ' · ${r['department']}' : ''}${(r['designation']?.toString() ?? '').isNotEmpty ? ' · ${r['designation']}' : ''}',
+                      '${r['employee_code']?.toString() ?? ''}${(r['department']?.toString() ?? '').isNotEmpty ? ' • ${r['department']}' : ''}${(r['designation']?.toString() ?? '').isNotEmpty ? ' • ${r['designation']}' : ''}',
                       style: const TextStyle(
                           fontSize: 12, color: Colors.black54),
                     ),
@@ -201,18 +215,18 @@ class _OvertimeRequestsAdminPageState
           ),
           const SizedBox(height: 6),
           Text(
-            '${_shortDate(r['overtime_date'])} · ${r['hours'] ?? 0} hrs · ${_money(r['amount'])} (x${r['rate_multiplier'] ?? 1})',
+            '${_shortDate(r['overtime_date'])} • ${r['hours'] ?? 0} hrs • ${_money(r['amount'])} (x${r['rate_multiplier'] ?? 1})',
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
           if ((r['reason']?.toString() ?? '').isNotEmpty)
             Text(r['reason'].toString(),
                 style: const TextStyle(fontSize: 12)),
           if ((r['remarks']?.toString() ?? '').isNotEmpty)
-            Text('Remarks: ${r['remarks']}',
+            Text('${AppLocalizations.of(context).remarksLabel}: ${r['remarks']}',
                 style:
                     const TextStyle(fontSize: 12, color: Colors.black54)),
           if ((r['approver_name']?.toString() ?? '').isNotEmpty)
-            Text('Decided by ${r['approver_name']}',
+            Text(AppLocalizations.of(context).decidedByName('${r['approver_name']}'),
                 style:
                     const TextStyle(fontSize: 12, color: Colors.black54)),
           if (status == 'pending') ...[
@@ -233,8 +247,8 @@ class _OvertimeRequestsAdminPageState
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white),
                           )
-                        : const Text('Approve',
-                            style: TextStyle(color: Colors.white)),
+                        : Text(AppLocalizations.of(context).approveLabel,
+                            style: const TextStyle(color: Colors.white)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -245,8 +259,8 @@ class _OvertimeRequestsAdminPageState
                       side: const BorderSide(color: Colors.red),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                     ),
-                    child: const Text('Reject',
-                        style: TextStyle(color: Colors.red)),
+                    child: Text(AppLocalizations.of(context).rejectLabel,
+                        style: const TextStyle(color: Colors.red)),
                   ),
                 ),
               ],
@@ -268,17 +282,17 @@ class _OvertimeRequestsAdminPageState
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
             child: Text(
-              'Overtime Requests',
+              AppLocalizations.of(context).overtimeRequestsTitle,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Text(
-              'Employee overtime approve ya reject karein. Approve/Reject pending request par hi chalta hai.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              AppLocalizations.of(context).overtimeRequestsHint,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ),
           SizedBox(
@@ -286,21 +300,21 @@ class _OvertimeRequestsAdminPageState
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: _otFilters.entries
+              children: _otFilterKeys
                   .map(
-                    (e) => Padding(
+                    (key) => Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: Text(e.value),
-                        selected: _status == e.key,
+                        label: Text(_statusLabel(context, key)),
+                        selected: _status == key,
                         selectedColor: AppTheme.primaryColor,
                         labelStyle: TextStyle(
-                          color: _status == e.key
+                          color: _status == key
                               ? Colors.white
                               : Colors.black87,
                           fontWeight: FontWeight.w600,
                         ),
-                        onSelected: (_) => setState(() => _status = e.key),
+                        onSelected: (_) => setState(() => _status = key),
                       ),
                     ),
                   )
@@ -321,8 +335,8 @@ class _OvertimeRequestsAdminPageState
                       Center(
                         child: Text(
                           _status == 'pending'
-                              ? 'Koi pending overtime request nahi hai.'
-                              : 'Is filter me koi overtime request nahi hai.',
+                              ? AppLocalizations.of(context).noPendingOvertimeRequest
+                              : AppLocalizations.of(context).noOvertimeRequestInFilter,
                           style: const TextStyle(color: Colors.black54),
                         ),
                       ),
@@ -341,13 +355,13 @@ class _OvertimeRequestsAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).errorPrefix('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(overtimeRequestsProvider(_status)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],

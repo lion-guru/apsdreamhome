@@ -569,6 +569,18 @@ class AppLocalizations {
   String get attachmentLabel => _t('attachmentLabel');
   String get appliedOnLabel => _t('appliedOnLabel');
   String daysCount(Object count) { final v = '$count'; return _t('daysCount').replaceFirst('{count}', v).replaceFirst('{n}', v); }
+  String get overtimeRequestsLoadFailed => _t('overtimeRequestsLoadFailed');
+  String get overtimeRequestsTitle => _t('overtimeRequestsTitle');
+  String get overtimeRequestsHint => _t('overtimeRequestsHint');
+  String get overtimeApproveQuestion => _t('overtimeApproveQuestion');
+  String get overtimeRejectQuestion => _t('overtimeRejectQuestion');
+  String overtimeActionBody(String name, String hours, String amount, String action) =>
+      _t('overtimeActionBody').replaceFirst('{name}', name).replaceFirst('{hours}', hours).replaceFirst('{amount}', amount).replaceFirst('{action}', action);
+  String get remarksOptionalLabel => _t('remarksOptionalLabel');
+  String get remarksLabel => _t('remarksLabel');
+  String get noPendingOvertimeRequest => _t('noPendingOvertimeRequest');
+  String get noOvertimeRequestInFilter => _t('noOvertimeRequestInFilter');
+  String decidedByName(String name) => _t('decidedByName').replaceFirst('{name}', name);
   String get exportPartialTitle => _t('exportPartialTitle');
   String get exportPartialBody => _t('exportPartialBody');
   String get sharePartialLabel => _t('sharePartialLabel');
@@ -7152,6 +7164,18 @@ class AppLocalizations {
       'coverageLabel': 'Coverage',
       'attachmentLabel': 'Attachment',
       'appliedOnLabel': 'Applied',
+      'daysCount': '{count} day(s)',
+      'overtimeRequestsLoadFailed': 'Overtime requests could not be loaded',
+      'overtimeRequestsTitle': 'Overtime Requests',
+      'overtimeRequestsHint': 'Approve or reject employee overtime. Actions apply only to pending requests.',
+      'overtimeApproveQuestion': 'Approve overtime?',
+      'overtimeRejectQuestion': 'Reject overtime?',
+      'overtimeActionBody': '{name} overtime ({hours} hrs, {amount}) will be {action}.',
+      'remarksOptionalLabel': 'Remarks (optional)',
+      'remarksLabel': 'Remarks',
+      'noPendingOvertimeRequest': 'No pending overtime request.',
+      'noOvertimeRequestInFilter': 'No overtime request in this filter.',
+      'decidedByName': 'Decided by {name}',
       'exportPartialTitle': 'Export is partial',
       'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
       'sharePartialLabel': 'Share partial',
@@ -12955,6 +12979,18 @@ class AppLocalizations {
       'coverageLabel': 'कवरेज',
       'attachmentLabel': 'अटैचमेंट',
       'appliedOnLabel': 'आवेदन किया',
+      'daysCount': '{count} दिन',
+      'overtimeRequestsLoadFailed': 'ओवरटाइम अनुरोध लोड नहीं हो सके',
+      'overtimeRequestsTitle': 'ओवरटाइम अनुरोध',
+      'overtimeRequestsHint': 'कर्मचारी ओवरटाइम approve या reject करें। कार्रवाई सिर्फ़ pending अनुरोध पर लागू होती है।',
+      'overtimeApproveQuestion': 'ओवरटाइम अनुमोदित करें?',
+      'overtimeRejectQuestion': 'ओवरटाइम अस्वीकार करें?',
+      'overtimeActionBody': '{name} का ओवरटाइम ({hours} घंटे, {amount}) {action} होगा।',
+      'remarksOptionalLabel': 'टिप्पणी (वैकल्पिक)',
+      'remarksLabel': 'टिप्पणी',
+      'noPendingOvertimeRequest': 'कोई लंबित ओवरटाइम अनुरोध नहीं है।',
+      'noOvertimeRequestInFilter': 'इस फ़िल्टर में कोई ओवरटाइम अनुरोध नहीं है।',
+      'decidedByName': 'निर्णयकर्ता: {name}',
       'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
       'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
       'sharePartialLabel': 'आंशिक शेयर करें',
