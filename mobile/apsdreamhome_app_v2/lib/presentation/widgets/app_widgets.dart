@@ -25,49 +25,46 @@ class AppWidgets {
   }
 
   // Error Widget
-  static Widget errorWidget({
-    required String message,
-    VoidCallback? onRetry,
-  }) {
+  static Widget errorWidget({required String message, VoidCallback? onRetry}) {
     // Material wrap: these helpers render buttons and are used as page
     // bodies in many hosts — safe under any presentation route.
     return Material(
       type: MaterialType.transparency,
       child: Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.error_outline,
-              size: 64,
-              color: AppTheme.errorColor,
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Oops! Something went wrong',
-              style: AppTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: AppTheme.bodyMedium.copyWith(
-                color: AppTheme.textSecondaryLight,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.error_outline,
+                size: 64,
+                color: AppTheme.errorColor,
               ),
-            ),
-            if (onRetry != null) ...[
-              const SizedBox(height: 24),
-              ElevatedButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
+              const SizedBox(height: 16),
+              const Text(
+                'Oops! Something went wrong',
+                style: AppTheme.titleLarge,
               ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: AppTheme.bodyMedium.copyWith(
+                  color: AppTheme.textSecondaryLight,
+                ),
+              ),
+              if (onRetry != null) ...[
+                const SizedBox(height: 24),
+                ElevatedButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Retry'),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -83,41 +80,38 @@ class AppWidgets {
     return Material(
       type: MaterialType.transparency,
       child: Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon ?? Icons.inbox_outlined,
-              size: 80,
-              color: Colors.grey.shade300,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              title,
-              style: AppTheme.titleLarge.copyWith(
-                color: AppTheme.textPrimaryLight,
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon ?? Icons.inbox_outlined,
+                size: 80,
+                color: Colors.grey.shade300,
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: AppTheme.bodyMedium.copyWith(
-                color: AppTheme.textSecondaryLight,
-              ),
-            ),
-            if (onAction != null && actionLabel != null) ...[
               const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: onAction,
-                child: Text(actionLabel),
+              Text(
+                title,
+                style: AppTheme.titleLarge.copyWith(
+                  color: AppTheme.textPrimaryLight,
+                ),
               ),
+              const SizedBox(height: 8),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: AppTheme.bodyMedium.copyWith(
+                  color: AppTheme.textSecondaryLight,
+                ),
+              ),
+              if (onAction != null && actionLabel != null) ...[
+                const SizedBox(height: 24),
+                ElevatedButton(onPressed: onAction, child: Text(actionLabel)),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -148,7 +142,8 @@ class AppWidgets {
     // left theme-inherited light text washed out in Dark Mode).
     final Widget card = Builder(
       builder: (context) => Container(
-        margin: margin ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        margin:
+            margin ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: color ?? Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
@@ -174,20 +169,14 @@ class AppWidgets {
     );
 
     if (onTap != null) {
-      return GestureDetector(
-        onTap: onTap,
-        child: card,
-      );
+      return GestureDetector(onTap: onTap, child: card);
     }
 
     return card;
   }
 
   // Status Badge
-  static Widget statusBadge({
-    required String status,
-    Color? color,
-  }) {
+  static Widget statusBadge({required String status, Color? color}) {
     Color badgeColor;
     switch (status.toLowerCase()) {
       case 'active':
@@ -220,16 +209,23 @@ class AppWidgets {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: badgeColor.withValues(alpha: 0.1),
+        color: badgeColor.withValues(alpha: 0.88),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: badgeColor.withValues(alpha: 0.3)),
+        border: Border.all(color: badgeColor.withValues(alpha: 0.95)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Text(
         status.toUpperCase(),
-        style: TextStyle(
+        style: const TextStyle(
           fontSize: 10,
-          fontWeight: FontWeight.w600,
-          color: badgeColor,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
           letterSpacing: 0.5,
         ),
       ),
@@ -246,8 +242,8 @@ class AppWidgets {
     final formattedAmount = amount >= 10000000
         ? '$symbol${(amount / 10000000).toStringAsFixed(2)} Cr'
         : amount >= 100000
-            ? '$symbol${(amount / 100000).toStringAsFixed(2)} L'
-            : '$symbol${amount.toStringAsFixed(0)}';
+        ? '$symbol${(amount / 100000).toStringAsFixed(2)} L'
+        : '$symbol${amount.toStringAsFixed(0)}';
     const defaultStyle = TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.bold,
@@ -255,10 +251,7 @@ class AppWidgets {
     );
     final s = style ?? defaultStyle;
 
-    return Text(
-      formattedAmount,
-      style: s,
-    );
+    return Text(formattedAmount, style: s);
   }
 
   // Info Row
@@ -278,11 +271,7 @@ class AppWidgets {
               color: AppTheme.primaryColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(
-              icon,
-              size: 20,
-              color: AppTheme.primaryColor,
-            ),
+            child: Icon(icon, size: 20, color: AppTheme.primaryColor),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -291,10 +280,7 @@ class AppWidgets {
               children: [
                 Text(
                   label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey.shade500,
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -312,10 +298,7 @@ class AppWidgets {
     );
 
     if (onTap != null) {
-      return GestureDetector(
-        onTap: onTap,
-        child: row,
-      );
+      return GestureDetector(onTap: onTap, child: row);
     }
 
     return row;
@@ -463,12 +446,7 @@ class AppWidgets {
   }
 
   static void showErrorSnackBar(BuildContext context, String message) {
-    _showSnackBar(
-      context,
-      message,
-      AppTheme.errorColor,
-      Icons.error_outline,
-    );
+    _showSnackBar(context, message, AppTheme.errorColor, Icons.error_outline);
   }
 
   static void showWarningSnackBar(BuildContext context, String message) {
@@ -481,12 +459,7 @@ class AppWidgets {
   }
 
   static void showInfoSnackBar(BuildContext context, String message) {
-    _showSnackBar(
-      context,
-      message,
-      AppTheme.infoColor,
-      Icons.info_outline,
-    );
+    _showSnackBar(context, message, AppTheme.infoColor, Icons.info_outline);
   }
 
   static void _showSnackBar(
@@ -502,18 +475,13 @@ class AppWidgets {
             Icon(icon, color: Colors.white),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                message,
-                style: const TextStyle(color: Colors.white),
-              ),
+              child: Text(message, style: const TextStyle(color: Colors.white)),
             ),
           ],
         ),
         backgroundColor: color,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
         duration: const Duration(seconds: 3),
       ),
@@ -535,9 +503,7 @@ class AppWidgets {
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2E),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           title ?? 'Enter OTP',
           style: const TextStyle(color: Colors.white),
@@ -659,45 +625,41 @@ class AppWidgets {
     return Material(
       type: MaterialType.transparency,
       child: Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.wifi_off,
-              size: 80,
-              color: Colors.grey,
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'No Internet Connection',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimaryLight,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Please check your internet connection and try again.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: AppTheme.textSecondaryLight,
-              ),
-            ),
-            if (onRetry != null) ...[
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.wifi_off, size: 80, color: Colors.grey),
               const SizedBox(height: 24),
-              ElevatedButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
+              const Text(
+                'No Internet Connection',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.textPrimaryLight,
+                ),
               ),
+              const SizedBox(height: 8),
+              const Text(
+                'Please check your internet connection and try again.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppTheme.textSecondaryLight,
+                ),
+              ),
+              if (onRetry != null) ...[
+                const SizedBox(height: 24),
+                ElevatedButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Retry'),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
       ),
     );
   }
