@@ -88,6 +88,7 @@ class AppLocalizations {
 
   // Property pages
   String get previousLabel => _t('previousLabel');
+  String get nextLabel => _t('nextLabel');
   String get compareProperties => _t('compareProperties');
   String get addProperty => _t('addProperty');
   String get postProperty => _t('postProperty');
@@ -451,6 +452,17 @@ class AppLocalizations {
   String syncFailedWithError(String error) => _t('syncFailedWithError').replaceFirst('{error}', error);
   String clearSyncQueueFailedWithError(String error) => _t('clearSyncQueueFailedWithError').replaceFirst('{error}', error);
   String exportFailedWithError(String error) => _t('exportFailedWithError').replaceFirst('{error}', error);
+  String refreshFailedWithError(String error) => _t('refreshFailedWithError').replaceFirst('{error}', error);
+  String get exportPartialTitle => _t('exportPartialTitle');
+  String get exportPartialBody => _t('exportPartialBody');
+  String get sharePartialLabel => _t('sharePartialLabel');
+  String shareAppNotFoundCsvSaved(String path) => _t('shareAppNotFoundCsvSaved').replaceFirst('{path}', path);
+  String get exportCsvTooltip => _t('exportCsvTooltip');
+  String get openFullWorkflowOnWebsite => _t('openFullWorkflowOnWebsite');
+  String get searchEllipsis => _t('searchEllipsis');
+  String allFilterLabel(String label) => _t('allFilterLabel').replaceFirst('{label}', label);
+  String recordPageSummary(String total, String page, String pages) =>
+      _t('recordPageSummary').replaceFirst('{total}', total).replaceFirst('{page}', page).replaceFirst('{pages}', pages);
   String get systemHealth => _t('systemHealth');
   String get gotItLabel => _t('gotItLabel');
   String get addChecklistItem => _t('addChecklistItem');
@@ -6564,6 +6576,7 @@ class AppLocalizations {
       'holidayCalendar': 'Holiday Calendar',
       'halfDay': 'HALF DAY',
       'previousLabel': 'Previous',
+      'nextLabel': 'Next',
       'compareProperties': 'Compare Properties',
       'addProperty': 'Add Property',
       'postProperty': 'Post Property',
@@ -6919,6 +6932,16 @@ class AppLocalizations {
       'syncFailedWithError': 'Sync failed: {error}',
       'clearSyncQueueFailedWithError': 'Clear sync queue failed: {error}',
       'exportFailedWithError': 'Export failed: {error}',
+      'refreshFailedWithError': 'Refresh failed: {error}',
+      'exportPartialTitle': 'Export is partial',
+      'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
+      'sharePartialLabel': 'Share partial',
+      'shareAppNotFoundCsvSaved': 'No app found to share. CSV saved: {path}',
+      'exportCsvTooltip': 'Export CSV',
+      'openFullWorkflowOnWebsite': 'Open full workflow on website',
+      'searchEllipsis': 'Search...',
+      'allFilterLabel': 'All {label}',
+      'recordPageSummary': '{total} record(s) • page {page}/{pages}',
       'systemHealth': 'System Health',
       'gotItLabel': 'Got it',
       'addChecklistItem': 'Add checklist item',
@@ -12252,6 +12275,7 @@ class AppLocalizations {
       'holidayCalendar': 'छुट्टी कैलेंडर',
       'halfDay': 'आधा दिन',
       'previousLabel': 'पिछला',
+      'nextLabel': 'अगला',
       'compareProperties': 'प्रॉपर्टी तुलना',
       'addProperty': 'प्रॉपर्टी जोड़ें',
       'postProperty': 'प्रॉपर्टी पोस्ट करें',
@@ -12607,6 +12631,16 @@ class AppLocalizations {
       'syncFailedWithError': 'सिंक विफल: {error}',
       'clearSyncQueueFailedWithError': 'सिंक क्यू साफ़ करना विफल: {error}',
       'exportFailedWithError': 'एक्सपोर्ट विफल: {error}',
+      'refreshFailedWithError': 'रीफ़्रेश विफल: {error}',
+      'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
+      'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
+      'sharePartialLabel': 'आंशिक शेयर करें',
+      'shareAppNotFoundCsvSaved': 'शेयर करने के लिए कोई ऐप नहीं मिला। CSV सहेजी गई: {path}',
+      'exportCsvTooltip': 'CSV एक्सपोर्ट करें',
+      'openFullWorkflowOnWebsite': 'पूरा वर्कफ़्लो वेबसाइट पर खोलें',
+      'searchEllipsis': 'खोजें...',
+      'allFilterLabel': 'सभी {label}',
+      'recordPageSummary': '{total} रिकॉर्ड • पेज {page}/{pages}',
       'systemHealth': 'सिस्टम हेल्थ',
       'gotItLabel': 'समझ गया',
       'addChecklistItem': 'चेकलिस्ट आइटम जोड़ें',

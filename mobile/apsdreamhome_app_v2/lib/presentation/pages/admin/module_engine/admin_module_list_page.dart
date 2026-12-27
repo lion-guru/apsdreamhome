@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../core/localization/app_localizations.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -183,18 +184,16 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
       final proceed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Export partial hai'),
-          content: const Text(
-              '5000 se zyada rows hain - CSV me sirf pehle 5000 rows hain. '
-              'Filters narrow karein ya partial file share karein.'),
+          title: Text(AppLocalizations.of(context).exportPartialTitle),
+          content: Text(AppLocalizations.of(context).exportPartialBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(AppLocalizations.of(context).cancelLabel),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Share partial'),
+              child: Text(AppLocalizations.of(context).sharePartialLabel),
             ),
           ],
         ),
@@ -218,7 +217,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
       if (mounted && result.status == ShareResultStatus.unavailable) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Share karne ke liye app nahi mila. CSV saved: ${file.path}'),
+            content: Text(AppLocalizations.of(context).shareAppNotFoundCsvSaved(file.path)),
           ),
         );
       }
@@ -230,7 +229,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
   void _showExportError(Object e) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Export failed: $e'),
+        content: Text(AppLocalizations.of(context).exportFailedWithError('$e')),
         backgroundColor: Colors.red,
       ),
     );
@@ -246,7 +245,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
           title: schema?.label ?? widget.slug.replaceAll('-', ' '),
           subtitle: _result == null
               ? null
-              : '${_result!.total} record(s) · page ${_result!.page}/${_result!.pages}',
+              : AppLocalizations.of(context).recordPageSummary('${_result!.total}', '${_result!.page}', '${_result!.pages}'),
           webUrl: schema?.webUrl,
           onBack: () => context.pop(),
           trailing: Row(
@@ -254,7 +253,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
             children: [
               if (_result != null)
                 IconButton(
-                  tooltip: 'Export CSV',
+                  tooltip: AppLocalizations.of(context).exportCsvTooltip,
                   onPressed: _exporting ? null : _export,
                   icon: _exporting
                       ? const SizedBox(
@@ -266,7 +265,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
                 ),
               if ((schema?.webUrl ?? '').isNotEmpty)
                 IconButton(
-                  tooltip: 'Poora workflow website par kholein',
+                  tooltip: AppLocalizations.of(context).openFullWorkflowOnWebsite,
                   onPressed: _openWebDesk,
                   icon: const Icon(Icons.open_in_new, size: 20),
                 ),
@@ -312,7 +311,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
               controller: _searchController,
               onChanged: _onSearchChanged,
               decoration: InputDecoration(
-                hintText: 'Search...',
+                hintText: AppLocalizations.of(context).searchEllipsis,
                 prefixIcon: const Icon(Icons.search, size: 20),
                 isDense: true,
                 filled: true,
@@ -333,7 +332,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
               children: [
                 for (final filter in schema.filters.entries)
                   PopupMenuButton<String>(
-                    tooltip: 'Filter',
+                    tooltip: AppLocalizations.of(context).filterTooltip,
                     onSelected: (value) {
                       setState(() {
                         if (value == '__all__') {
@@ -348,7 +347,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
                     itemBuilder: (context) => [
                       PopupMenuItem(
                           value: '__all__',
-                          child: Text('All ${humanizeAdminKey(filter.key)}')),
+                          child: Text(AppLocalizations.of(context).allFilterLabel(humanizeAdminKey(filter.key)))),
                       for (final option in filter.value.entries)
                         PopupMenuItem(
                             value: option.key, child: Text(option.value)),
@@ -396,7 +395,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
                   child: FloatingActionButton.extended(
                     onPressed: _openCreate,
                     icon: const Icon(Icons.add),
-                    label: const Text('Create'),
+                    label: Text(AppLocalizations.of(context).createLabel),
                   ),
                 ),
             ],
@@ -476,7 +475,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              'Refresh failed: $_error',
+              AppLocalizations.of(context).refreshFailedWithError('$_error'),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 11, color: Color(0xFF991B1B)),
@@ -484,7 +483,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
           ),
           TextButton(
             onPressed: _loading ? null : _load,
-            child: const Text('Retry', style: TextStyle(fontSize: 11)),
+            child: Text(AppLocalizations.of(context).retryLabel, style: const TextStyle(fontSize: 11)),
           ),
         ],
       ),
@@ -582,7 +581,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
                     _load();
                   }
                 : null,
-            child: const Text('Previous'),
+            child: Text(AppLocalizations.of(context).previousLabel),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -598,7 +597,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
                     _load();
                   }
                 : null,
-            child: const Text('Next'),
+            child: Text(AppLocalizations.of(context).nextLabel),
           ),
         ],
       ),
