@@ -495,6 +495,12 @@ class AppLocalizations {
   String get fieldSite => _t('fieldSite');
   String get clientSite => _t('clientSite');
   String get selfieRequired => _t('selfieRequired');
+  String get agreementUpdate => _t('agreementUpdate');
+  String get stampDutyRupees => _t('stampDutyRupees');
+  String get regFeeRupees => _t('regFeeRupees');
+  String get notesInternal => _t('notesInternal');
+  String get searchAgreementHint => _t('searchAgreementHint');
+  String get noAgreementInFilter => _t('noAgreementInFilter');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6832,6 +6838,12 @@ class AppLocalizations {
       'fieldSite': 'Field Site',
       'clientSite': 'Client Site',
       'selfieRequired': 'Selfie required',
+      'agreementUpdate': 'Agreement update',
+      'stampDutyRupees': 'Stamp duty (₹)',
+      'regFeeRupees': 'Reg. fee (₹)',
+      'notesInternal': 'Notes (internal)',
+      'searchAgreementHint': 'Search agreement no, party or plot',
+      'noAgreementInFilter': 'No agreement in this filter.',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12393,6 +12405,12 @@ class AppLocalizations {
       'fieldSite': 'फील्ड साइट',
       'clientSite': 'क्लाइंट साइट',
       'selfieRequired': 'सेल्फी आवश्यक',
+      'agreementUpdate': 'एग्रीमेंट अपडेट',
+      'stampDutyRupees': 'स्टाम्प ड्यूटी (₹)',
+      'regFeeRupees': 'पंजीकरण शुल्क (₹)',
+      'notesInternal': 'नोट्स (आंतरिक)',
+      'searchAgreementHint': 'एग्रीमेंट नंबर, पार्टी या प्लॉट खोजें',
+      'noAgreementInFilter': 'इस फ़िल्टर में कोई एग्रीमेंट नहीं है।',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',

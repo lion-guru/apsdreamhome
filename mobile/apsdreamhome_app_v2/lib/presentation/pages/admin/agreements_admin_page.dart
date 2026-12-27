@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/localization/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,7 +98,7 @@ class _AgreementsAdminPageState extends ConsumerState<AgreementsAdminPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Agreement update'),
+        title: Text(AppLocalizations.of(context).agreementUpdate),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -144,8 +145,8 @@ class _AgreementsAdminPageState extends ConsumerState<AgreementsAdminPage> {
                     child: TextField(
                       controller: stampController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(
-                        labelText: 'Stamp duty (₹)',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).stampDutyRupees,
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -156,9 +157,9 @@ class _AgreementsAdminPageState extends ConsumerState<AgreementsAdminPage> {
                     child: TextField(
                       controller: feeController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(
-                        labelText: 'Reg. fee (₹)',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).regFeeRupees,
+                        border: const OutlineInputBorder(),
                         isDense: true,
                       ),
                     ),
@@ -170,9 +171,9 @@ class _AgreementsAdminPageState extends ConsumerState<AgreementsAdminPage> {
                 controller: notesController,
                 minLines: 2,
                 maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'Notes (internal)',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).notesInternal,
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -181,11 +182,11 @@ class _AgreementsAdminPageState extends ConsumerState<AgreementsAdminPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Save'),
+            child: Text(AppLocalizations.of(context).saveLabel),
           ),
         ],
       ),
@@ -301,7 +302,7 @@ class _AgreementsAdminPageState extends ConsumerState<AgreementsAdminPage> {
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Update Status'),
+                  : Text(AppLocalizations.of(context).updateStatus),
             ),
           ),
         ],
@@ -337,8 +338,8 @@ class _AgreementsAdminPageState extends ConsumerState<AgreementsAdminPage> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: TextField(
               controller: _searchController,
-              decoration: const InputDecoration(
-                hintText: 'Agreement no, party ya plot search',
+              decoration: InputDecoration(
+                hintText: AppLocalizations.of(context).searchAgreementHint,
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
                 isDense: true,
@@ -386,14 +387,14 @@ class _AgreementsAdminPageState extends ConsumerState<AgreementsAdminPage> {
                 if (list.isEmpty) {
                   return ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    children: const [
-                      SizedBox(height: 80),
-                      Icon(Icons.description_outlined,
+                    children: [
+                      const SizedBox(height: 80),
+                      const Icon(Icons.description_outlined,
                           size: 56, color: Colors.black38),
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
                       Center(
-                        child: Text('Is filter me koi agreement nahi hai.',
-                            style: TextStyle(color: Colors.black54)),
+                        child: Text(AppLocalizations.of(context).noAgreementInFilter,
+                            style: const TextStyle(color: Colors.black54)),
                       ),
                     ],
                   );
@@ -433,7 +434,7 @@ class _AgreementsAdminPageState extends ConsumerState<AgreementsAdminPage> {
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(agreementsProvider(_key)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
