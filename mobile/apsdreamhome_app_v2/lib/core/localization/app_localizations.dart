@@ -663,6 +663,26 @@ class AppLocalizations {
   String hotLeadsCount(String count) => _t('hotLeadsCount').replaceFirst('{count}', count);
   String bookingsTodayCount(String count) => _t('bookingsTodayCount').replaceFirst('{count}', count);
   String get awaitingApprovalLabel => _t('awaitingApprovalLabel');
+  String get accessDeniedAdminOnly => _t('accessDeniedAdminOnly');
+  String get adminPanelLabel => _t('adminPanelLabel');
+  String get searchMenuHint => _t('searchMenuHint');
+  String get moduleDirectoryLabel => _t('moduleDirectoryLabel');
+  String get globalSearchLabel => _t('globalSearchLabel');
+  String get searchEllipsis => _t('searchEllipsis');
+  String get profileLabel => _t('profileLabel');
+  String get settingsLabel => _t('settingsLabel');
+  String get dashboardLabel => _t('dashboardLabel');
+  String get bookingsLabel => _t('bookingsLabel');
+  String get reportsLabel => _t('reportsLabel');
+  String get coloniesLabel => _t('coloniesLabel');
+  String get plotsLabel => _t('plotsLabel');
+  String get employeesLabel => _t('employeesLabel');
+  String get gpsZonesLabel => _t('gpsZonesLabel');
+  String get commissionsLabel => _t('commissionsLabel');
+  String get payoutsLabel => _t('payoutsLabel');
+  String get accountsLabel => _t('accountsLabel');
+  String get siteVisitsLabel => _t('siteVisitsLabel');
+  String get customerHomeLabel => _t('customerHomeLabel');
   String get recentActivityTitle => _t('recentActivityTitle');
   String get unknownLeadLabel => _t('unknownLeadLabel');
   String get justNowLabel => _t('justNowLabel');
@@ -701,7 +721,6 @@ class AppLocalizations {
   String shareAppNotFoundCsvSaved(String path) => _t('shareAppNotFoundCsvSaved').replaceFirst('{path}', path);
   String get exportCsvTooltip => _t('exportCsvTooltip');
   String get openFullWorkflowOnWebsite => _t('openFullWorkflowOnWebsite');
-  String get searchEllipsis => _t('searchEllipsis');
   String allFilterLabel(String label) => _t('allFilterLabel').replaceFirst('{label}', label);
   String recordPageSummary(String total, String page, String pages) =>
       _t('recordPageSummary').replaceFirst('{total}', total).replaceFirst('{page}', page).replaceFirst('{pages}', pages);
@@ -816,7 +835,6 @@ class AppLocalizations {
   String get launchingLabel => _t('launchingLabel');
   String get upcomingLabel => _t('upcomingLabel');
   String get soldOutLabel => _t('soldOutLabel');
-  String get plotsLabel => _t('plotsLabel');
   String get addNewColony => _t('addNewColony');
   String get colonyAddFormWillOpenHere => _t('colonyAddFormWillOpenHere');
   String editOnWebAdminPanel(String name) => _t('editOnWebAdminPanel').replaceFirst('{name}', name);
@@ -7372,6 +7390,24 @@ class AppLocalizations {
       'hotLeadsCount': '{count} hot leads',
       'bookingsTodayCount': '{count} bookings today',
       'awaitingApprovalLabel': 'awaiting approval',
+      'accessDeniedAdminOnly': 'Access Denied - Admin Only',
+      'adminPanelLabel': 'Admin Panel',
+      'searchMenuHint': 'Search menu...',
+      'moduleDirectoryLabel': 'Module Directory',
+      'globalSearchLabel': 'Global search',
+      'profileLabel': 'Profile',
+      'settingsLabel': 'Settings',
+      'dashboardLabel': 'Dashboard',
+      'bookingsLabel': 'Bookings',
+      'reportsLabel': 'Reports',
+      'coloniesLabel': 'Colonies',
+      'employeesLabel': 'Employees',
+      'gpsZonesLabel': 'GPS Zones',
+      'commissionsLabel': 'Commissions',
+      'payoutsLabel': 'Payouts',
+      'accountsLabel': 'Accounts',
+      'siteVisitsLabel': 'Site Visits',
+      'customerHomeLabel': 'Customer Home',
       'recentActivityTitle': 'Recent Activity',
       'unknownLeadLabel': 'Unknown',
       'justNowLabel': 'Just now',
@@ -13302,6 +13338,24 @@ class AppLocalizations {
       'hotLeadsCount': '{count} हॉट लीड्स',
       'bookingsTodayCount': 'आज {count} बुकिंग',
       'awaitingApprovalLabel': 'अप्रूवल का इंतज़ार',
+      'accessDeniedAdminOnly': 'पहुंच अस्वीकृत - केवल एडमिन',
+      'adminPanelLabel': 'एडमिन पैनल',
+      'searchMenuHint': 'मेनू खोजें...',
+      'moduleDirectoryLabel': 'मॉड्यूल डायरेक्टरी',
+      'globalSearchLabel': 'ग्लोबल खोज',
+      'profileLabel': 'प्रोफ़ाइल',
+      'settingsLabel': 'सेटिंग्स',
+      'dashboardLabel': 'डैशबोर्ड',
+      'bookingsLabel': 'बुकिंग',
+      'reportsLabel': 'रिपोर्ट्स',
+      'coloniesLabel': 'कॉलोनियाँ',
+      'employeesLabel': 'कर्मचारी',
+      'gpsZonesLabel': 'GPS ज़ोन',
+      'commissionsLabel': 'कमीशन',
+      'payoutsLabel': 'पेआउट',
+      'accountsLabel': 'अकाउंट्स',
+      'siteVisitsLabel': 'साइट विज़िट',
+      'customerHomeLabel': 'कस्टमर होम',
       'recentActivityTitle': 'हाल की गतिविधि',
       'unknownLeadLabel': 'अज्ञात',
       'justNowLabel': 'अभी',

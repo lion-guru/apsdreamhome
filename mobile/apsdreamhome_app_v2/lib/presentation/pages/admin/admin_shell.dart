@@ -10,6 +10,7 @@ import '../../../data/models/user_model.dart';
 import '../../../data/services/admin_module_service.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../core/services/admin_menu_service.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Admin Shell - Main Layout for Admin Panel
 /// Uses AuthBridge (ValueNotifier) instead of Riverpod to avoid InheritedModel assertion.
@@ -72,8 +73,8 @@ class _AdminShellState extends State<AdminShell> {
         final isMobile = screenWidth < 768;
 
         if (user == null || !user.isAdmin) {
-          return const Scaffold(
-            body: Center(child: Text('Access Denied - Admin Only')),
+          return Scaffold(
+            body: Center(child: Text(AppLocalizations.of(context).accessDeniedAdminOnly)),
           );
         }
 
@@ -173,7 +174,7 @@ class _AdminShellState extends State<AdminShell> {
     if (!menuItems.any((e) => e['route'] == '/home')) {
       menuItems.add({
         'icon': Icons.home_outlined,
-        'label': 'Customer Home',
+        'label': AppLocalizations.current.customerHomeLabel,
         'route': '/home',
         // Lowercase like the synced web-menu sections ('settings');
         // a differently-cased duplicate rendered a second header.
@@ -185,7 +186,7 @@ class _AdminShellState extends State<AdminShell> {
     if (!menuItems.any((e) => e['route'] == '/admin/site-visits')) {
       menuItems.add({
         'icon': Icons.directions_car_outlined,
-        'label': 'Site Visits',
+        'label': AppLocalizations.current.siteVisitsLabel,
         'route': '/admin/site-visits',
         'section': 'operations',
       });
@@ -240,7 +241,7 @@ class _AdminShellState extends State<AdminShell> {
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        'Admin Panel',
+                        AppLocalizations.of(context).adminPanelLabel,
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.6),
                           fontSize: 12,
@@ -261,7 +262,7 @@ class _AdminShellState extends State<AdminShell> {
               onChanged: (v) => setState(() => _menuQuery = v),
               style: const TextStyle(color: Colors.white, fontSize: 13),
               decoration: InputDecoration(
-                hintText: 'Search menu...',
+                hintText: AppLocalizations.of(context).searchMenuHint,
                 hintStyle: TextStyle(
                     color: Colors.white.withValues(alpha: 0.4), fontSize: 12),
                 prefixIcon: Icon(Icons.search,
@@ -304,9 +305,9 @@ class _AdminShellState extends State<AdminShell> {
                         const Icon(Icons.widgets_outlined,
                             color: Colors.white, size: 20),
                         const SizedBox(width: 12),
-                        const Expanded(
-                          child: Text('Module Directory',
-                              style: TextStyle(
+                        Expanded(
+                          child: Text(AppLocalizations.of(context).moduleDirectoryLabel,
+                              style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13)),
@@ -558,7 +559,7 @@ class _AdminShellState extends State<AdminShell> {
               ),
             ),
             IconButton(
-              tooltip: 'Global search',
+              tooltip: AppLocalizations.of(context).globalSearchLabel,
               onPressed: () => context.push('/admin/search'),
               icon: const Icon(Icons.search, size: 22),
             ),
@@ -592,7 +593,7 @@ class _AdminShellState extends State<AdminShell> {
               height: 44,
               child: TextField(
                 decoration: InputDecoration(
-                  hintText: 'Search...',
+                  hintText: AppLocalizations.of(context).searchEllipsis,
                   prefixIcon: const Icon(Icons.search),
                   filled: true,
                   fillColor: Colors.grey.shade100,
@@ -632,23 +633,23 @@ class _AdminShellState extends State<AdminShell> {
               if (value == 'settings') context.push('/admin/settings');
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'profile',
                 child: Row(
                   children: [
-                    Icon(Icons.person_outline),
-                    SizedBox(width: 8),
-                    Text('Profile'),
+                    const Icon(Icons.person_outline),
+                    const SizedBox(width: 8),
+                    Text(AppLocalizations.of(context).profileLabel),
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'settings',
                 child: Row(
                   children: [
-                    Icon(Icons.settings_outlined),
-                    SizedBox(width: 8),
-                    Text('Settings'),
+                    const Icon(Icons.settings_outlined),
+                    const SizedBox(width: 8),
+                    Text(AppLocalizations.of(context).settingsLabel),
                   ],
                 ),
               ),
@@ -694,7 +695,7 @@ class _AdminShellState extends State<AdminShell> {
   List<Map<String, dynamic>> _getMenuItems(String subRole) {
     final dashboard = {
       'icon': Icons.dashboard_outlined,
-      'label': 'Dashboard',
+      'label': AppLocalizations.current.dashboardLabel,
       'route': '/admin',
     };
     final crm = {
@@ -704,62 +705,62 @@ class _AdminShellState extends State<AdminShell> {
     };
     final bookings = {
       'icon': Icons.book_online_outlined,
-      'label': 'Bookings',
+      'label': AppLocalizations.current.bookingsLabel,
       'route': '/admin/bookings',
     };
     final customers = {
       'icon': Icons.people_outline,
-      'label': 'Customers',
+      'label': AppLocalizations.current.customersLabel,
       'route': '/admin/customers',
     };
     final reports = {
       'icon': Icons.assessment_outlined,
-      'label': 'Reports',
+      'label': AppLocalizations.current.reportsLabel,
       'route': '/admin/reports',
     };
     final colonies = {
       'icon': Icons.location_city_outlined,
-      'label': 'Colonies',
+      'label': AppLocalizations.current.coloniesLabel,
       'route': '/admin/colonies',
     };
     final plots = {
       'icon': Icons.map_outlined,
-      'label': 'Plots',
+      'label': AppLocalizations.current.plotsLabel,
       'route': '/admin/plots',
     };
     final employees = {
       'icon': Icons.group_outlined,
-      'label': 'Employees',
+      'label': AppLocalizations.current.employeesLabel,
       'route': '/admin/employees',
     };
     final workZones = {
       'icon': Icons.my_location_outlined,
-      'label': 'GPS Zones',
+      'label': AppLocalizations.current.gpsZonesLabel,
       'route': '/admin/work-zones',
     };
     final commissions = {
       'icon': Icons.account_balance_wallet_outlined,
-      'label': 'Commissions',
+      'label': AppLocalizations.current.commissionsLabel,
       'route': '/admin/commissions',
     };
     final payouts = {
       'icon': Icons.payments_outlined,
-      'label': 'Payouts',
+      'label': AppLocalizations.current.payoutsLabel,
       'route': '/admin/payout-batches',
     };
     final accounts = {
       'icon': Icons.account_balance_outlined,
-      'label': 'Accounts',
+      'label': AppLocalizations.current.accountsLabel,
       'route': '/admin/accounts',
     };
     final settings = {
       'icon': Icons.settings_outlined,
-      'label': 'Settings',
+      'label': AppLocalizations.current.settingsLabel,
       'route': '/admin/settings',
     };
     final siteVisits = {
       'icon': Icons.directions_car_outlined,
-      'label': 'Site Visits',
+      'label': AppLocalizations.current.siteVisitsLabel,
       'route': '/admin/site-visits',
     };
     // Admins often need the buyer-facing app (check what customers
@@ -767,7 +768,7 @@ class _AdminShellState extends State<AdminShell> {
     // switch back from the admin shell before.
     final customerHome = {
       'icon': Icons.home_outlined,
-      'label': 'Customer Home',
+      'label': AppLocalizations.current.customerHomeLabel,
       'route': '/home',
     };
 
