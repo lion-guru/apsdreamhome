@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -16,7 +17,7 @@ final legalDisputesProvider =
   if (res['success'] == true && res['data'] is Map) {
     return Map<String, dynamic>.from(res['data'] as Map);
   }
-  throw Exception(res['error']?.toString() ?? 'Legal disputes load nahi hue');
+  throw Exception(res['error']?.toString() ?? AppLocalizations.current.legalDisputesLoadFailed);
 });
 
 final legalDisputeDetailProvider =
@@ -28,15 +29,15 @@ final legalDisputeDetailProvider =
   if (res['success'] == true && res['data'] is Map) {
     return Map<String, dynamic>.from(res['data'] as Map);
   }
-  throw Exception(res['error']?.toString() ?? 'Dispute detail load nahi hua');
+  throw Exception(res['error']?.toString() ?? AppLocalizations.current.legalDisputeDetailLoadFailed);
 });
 
-const _disputeStatuses = <String, String>{
-  'open': 'Open',
-  'in_progress': 'In Progress',
-  'resolved': 'Resolved',
-  'closed': 'Closed',
-};
+const _disputeStatusKeys = <String>[
+  'open',
+  'in_progress',
+  'resolved',
+  'closed',
+];
 
 class LegalDisputesAdminPage extends ConsumerStatefulWidget {
   const LegalDisputesAdminPage({super.key});
@@ -63,6 +64,22 @@ class _LegalDisputesAdminPageState
     );
   }
 
+  String _statusLabel(BuildContext context, String key) {
+    final l = AppLocalizations.of(context);
+    switch (key) {
+      case 'open':
+        return l.disputeOpenStatus;
+      case 'in_progress':
+        return l.disputeInProgressStatus;
+      case 'resolved':
+        return l.disputeResolvedStatus;
+      case 'closed':
+        return l.disputeClosedStatus;
+      default:
+        return key;
+    }
+  }
+
   Widget _statusChip(String status) {
     var bg = const Color(0xFFF1F5F9);
     var fg = const Color(0xFF475569);
@@ -80,7 +97,7 @@ class _LegalDisputesAdminPageState
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration:
           BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-      child: Text(status.toUpperCase().replaceAll('_', ' '),
+      child: Text(_statusLabel(context, status),
           style:
               TextStyle(fontSize: 10, color: fg, fontWeight: FontWeight.w700)),
     );
@@ -139,7 +156,7 @@ class _LegalDisputesAdminPageState
               ),
               const SizedBox(height: 4),
               Text(
-                '#$id · ${_shortDate(d['created_at'])}${assigned.isNotEmpty ? ' · Assigned: $assigned' : ' · Unassigned'}',
+                '#$id • ${_shortDate(d['created_at'])}${assigned.isNotEmpty ? ' • ${AppLocalizations.of(context).assignedToLabel(assigned)}' : ' • ${AppLocalizations.of(context).unassignedLabel}'}',
                 style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
               const SizedBox(height: 6),
@@ -162,17 +179,17 @@ class _LegalDisputesAdminPageState
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
             child: Text(
-              'Legal Disputes',
+              AppLocalizations.of(context).legalDisputesAdminTitle,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Text(
-              'Dispute board. Card tap karke status, assignee aur notes update karein.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              AppLocalizations.of(context).disputeBoardHint,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ),
           Expanded(
@@ -193,7 +210,11 @@ class _LegalDisputesAdminPageState
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                       child: Text(
-                        'Total: ${stats['total'] ?? 0} · Open: ${stats['open'] ?? 0} · Resolved: ${stats['resolved'] ?? 0}',
+                        AppLocalizations.of(context).totalOpenResolvedSummary(
+                          '${stats['total'] ?? 0}',
+                          '${stats['open'] ?? 0}',
+                          '${stats['resolved'] ?? 0}',
+                        ),
                         style: const TextStyle(
                             fontSize: 12, color: Colors.black54),
                       ),
@@ -205,14 +226,14 @@ class _LegalDisputesAdminPageState
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         children: [
                           'all',
-                          ..._disputeStatuses.keys,
+                          ..._disputeStatusKeys,
                         ]
                             .map((key) => Padding(
                                   padding: const EdgeInsets.only(right: 8),
                                   child: ChoiceChip(
                                     label: Text(key == 'all'
-                                        ? 'All'
-                                        : (_disputeStatuses[key] ?? key)),
+                                        ? AppLocalizations.of(context).allLabel
+                                        : _statusLabel(context, key)),
                                     selected: _filter == key,
                                     onSelected: (_) =>
                                         setState(() => _filter = key),
@@ -226,16 +247,16 @@ class _LegalDisputesAdminPageState
                           ? ListView(
                               physics:
                                   const AlwaysScrollableScrollPhysics(),
-                              children: const [
-                                SizedBox(height: 80),
-                                Icon(Icons.gavel_outlined,
+                              children: [
+                                const SizedBox(height: 80),
+                                const Icon(Icons.gavel_outlined,
                                     size: 56, color: Colors.black38),
-                                SizedBox(height: 12),
+                                const SizedBox(height: 12),
                                 Center(
                                   child: Text(
-                                    'Is filter me koi dispute nahi hai.',
+                                    AppLocalizations.of(context).noDisputeInFilter,
                                     style:
-                                        TextStyle(color: Colors.black54),
+                                        const TextStyle(color: Colors.black54),
                                   ),
                                 ),
                               ],
@@ -257,12 +278,12 @@ class _LegalDisputesAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).errorPrefix('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
                       onPressed: () => ref.invalidate(legalDisputesProvider),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
@@ -284,6 +305,21 @@ class _DisputeSheet extends ConsumerStatefulWidget {
 }
 
 class _DisputeSheetState extends ConsumerState<_DisputeSheet> {
+  String _statusLabel(BuildContext context, String key) {
+    final l = AppLocalizations.of(context);
+    switch (key) {
+      case 'open':
+        return l.disputeOpenStatus;
+      case 'in_progress':
+        return l.disputeInProgressStatus;
+      case 'resolved':
+        return l.disputeResolvedStatus;
+      case 'closed':
+        return l.disputeClosedStatus;
+      default:
+        return key;
+    }
+  }
   late final TextEditingController _notesController;
   String? _selectedStatus;
   int? _selectedAssignee;
@@ -341,7 +377,7 @@ class _DisputeSheetState extends ConsumerState<_DisputeSheet> {
       if (res['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['message']?.toString() ?? 'Updated'),
+            content: Text(res['message']?.toString() ?? AppLocalizations.of(context).updatedSuccess),
             backgroundColor: const Color(0xFF15803D),
           ),
         );
@@ -350,7 +386,7 @@ class _DisputeSheetState extends ConsumerState<_DisputeSheet> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['error']?.toString() ?? 'Update nahi hua'),
+            content: Text(res['error']?.toString() ?? AppLocalizations.of(context).updateFailedGeneric),
             backgroundColor: Colors.red,
           ),
         );
@@ -360,7 +396,7 @@ class _DisputeSheetState extends ConsumerState<_DisputeSheet> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Update nahi hua: $e'),
+            content: Text(AppLocalizations.of(context).updateFailedWithError('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -402,28 +438,28 @@ class _DisputeSheetState extends ConsumerState<_DisputeSheet> {
                       style: const TextStyle(
                           fontSize: 18, fontWeight: FontWeight.w800)),
                   Text(
-                    '#${widget.disputeId} · ${dispute['priority']?.toString() ?? ''} priority',
+                    '#${widget.disputeId} • ${AppLocalizations.of(context).disputePriorityLabel(dispute['priority']?.toString() ?? '')}',
                     style:
                         const TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                   const SizedBox(height: 12),
-                  _metaRow('Status', dispute['status']?.toString() ?? '-'),
-                  _metaRow('Assigned',
+                  _metaRow(AppLocalizations.of(context).statusLabel, _statusLabel(context, dispute['status']?.toString() ?? '-')),
+                  _metaRow(AppLocalizations.of(context).assignedToFieldLabel,
                       (dispute['assigned_name']?.toString() ?? '').isNotEmpty
                           ? dispute['assigned_name'].toString()
-                          : 'Unassigned'),
-                  _metaRow('Created',
+                          : AppLocalizations.of(context).unassignedLabel),
+                  _metaRow(AppLocalizations.of(context).createdLabel,
                       (dispute['created_at']?.toString() ?? '').split(' ').first),
                   if ((dispute['next_action_date']?.toString() ?? '')
                       .isNotEmpty)
                     _metaRow(
-                        'Next Action', dispute['next_action_date'].toString()),
+                        AppLocalizations.of(context).nextActionLabel, dispute['next_action_date'].toString()),
                   if ((dispute['resolved_at']?.toString() ?? '').isNotEmpty)
-                    _metaRow('Resolved',
+                    _metaRow(AppLocalizations.of(context).resolvedAtLabel,
                         dispute['resolved_at'].toString().split(' ').first),
                   if ((dispute['description']?.toString() ?? '').isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    const Text('Description',
+                    Text(AppLocalizations.of(context).descriptionLabel,
                         style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -435,7 +471,7 @@ class _DisputeSheetState extends ConsumerState<_DisputeSheet> {
                   if ((dispute['action_taken']?.toString() ?? '')
                       .isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    const Text('Action Taken',
+                    Text(AppLocalizations.of(context).actionTakenLabel,
                         style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -445,32 +481,32 @@ class _DisputeSheetState extends ConsumerState<_DisputeSheet> {
                         style: const TextStyle(fontSize: 14)),
                   ],
                   const SizedBox(height: 16),
-                  const Text('Update',
+                  Text(AppLocalizations.of(context).updateLabel,
                       style: TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: _disputeStatuses.entries
-                        .map((e) => ChoiceChip(
-                              label: Text(e.value),
-                              selected: _selectedStatus == e.key,
+                    children: _disputeStatusKeys
+                        .map((key) => ChoiceChip(
+                              label: Text(_statusLabel(context, key)),
+                              selected: _selectedStatus == key,
                               onSelected: (_) => setState(
-                                  () => _selectedStatus = e.key),
+                                  () => _selectedStatus = key),
                             ))
                         .toList(),
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<int?>(
                     initialValue: _selectedAssignee,
-                    decoration: const InputDecoration(
-                      labelText: 'Assigned to',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).assignedToFieldLabel,
+                      border: const OutlineInputBorder(),
                     ),
                     items: [
-                      const DropdownMenuItem<int?>(
-                          value: null, child: Text('Unassigned')),
+                      DropdownMenuItem<int?>(
+                          value: null, child: Text(AppLocalizations.of(context).unassignedLabel)),
                       for (final u in users)
                         DropdownMenuItem<int?>(
                           value: (u['id'] as num?)?.toInt(),
@@ -485,9 +521,9 @@ class _DisputeSheetState extends ConsumerState<_DisputeSheet> {
                     controller: _notesController,
                     minLines: 3,
                     maxLines: 6,
-                    decoration: const InputDecoration(
-                      labelText: 'Notes',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).notesLabel,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -502,7 +538,7 @@ class _DisputeSheetState extends ConsumerState<_DisputeSheet> {
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white),
                             )
-                          : const Text('Save Update'),
+                          : Text(AppLocalizations.of(context).saveUpdateLabel),
                     ),
                   ),
                 ],
@@ -513,7 +549,7 @@ class _DisputeSheetState extends ConsumerState<_DisputeSheet> {
               controller: scrollController,
               children: [
                 const SizedBox(height: 80),
-                Center(child: Text('Error: $e')),
+                Center(child: Text(AppLocalizations.of(context).errorPrefix('$e'))),
               ],
             ),
           ),

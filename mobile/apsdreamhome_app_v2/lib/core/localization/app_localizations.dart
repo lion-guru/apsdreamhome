@@ -602,6 +602,30 @@ class AppLocalizations {
   String get adminNotesInternal => _t('adminNotesInternal');
   String vendorPrefix(String vendor) => _t('vendorPrefix').replaceFirst('{vendor}', vendor);
   String createdPrefix(String date) => _t('createdPrefix').replaceFirst('{date}', date);
+  String get legalDisputesAdminTitle => _t('legalDisputesAdminTitle');
+  String get legalDisputesLoadFailed => _t('legalDisputesLoadFailed');
+  String get legalDisputeDetailLoadFailed => _t('legalDisputeDetailLoadFailed');
+  String get disputeBoardHint => _t('disputeBoardHint');
+  String totalOpenResolvedSummary(String total, String open, String resolved) =>
+      _t('totalOpenResolvedSummary')
+          .replaceFirst('{total}', total)
+          .replaceFirst('{open}', open)
+          .replaceFirst('{resolved}', resolved);
+  String get noDisputeInFilter => _t('noDisputeInFilter');
+  String get assignedToFieldLabel => _t('assignedToFieldLabel');
+  String get unassignedLabel => _t('unassignedLabel');
+  String disputePriorityLabel(String priority) => _t('disputePriorityLabel').replaceFirst('{priority}', priority);
+  String get actionTakenLabel => _t('actionTakenLabel');
+  String get resolvedAtLabel => _t('resolvedAtLabel');
+  String get saveUpdateLabel => _t('saveUpdateLabel');
+  String get updatedSuccess => _t('updatedSuccess');
+  String get updateFailedGeneric => _t('updateFailedGeneric');
+  String updateFailedWithError(String error) => _t('updateFailedWithError').replaceFirst('{error}', error);
+  String errorPrefix(String error) => _t('errorPrefix').replaceFirst('{error}', error);
+  String get disputeOpenStatus => _t('disputeOpenStatus');
+  String get disputeInProgressStatus => _t('disputeInProgressStatus');
+  String get disputeResolvedStatus => _t('disputeResolvedStatus');
+  String get disputeClosedStatus => _t('disputeClosedStatus');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -7046,6 +7070,26 @@ class AppLocalizations {
       'adminNotesInternal': 'Admin notes (internal)',
       'vendorPrefix': 'Vendor: {vendor}',
       'createdPrefix': 'Created: {date}',
+      'legalDisputesAdminTitle': 'Legal Disputes',
+      'legalDisputesLoadFailed': 'Legal disputes could not be loaded',
+      'legalDisputeDetailLoadFailed': 'Dispute detail could not be loaded',
+      'disputeBoardHint': 'Dispute board. Tap a card to update status, assignee and notes.',
+      'totalOpenResolvedSummary': 'Total: {total} • Open: {open} • Resolved: {resolved}',
+      'noDisputeInFilter': 'No dispute in this filter.',
+      'assignedToFieldLabel': 'Assigned to',
+      'unassignedLabel': 'Unassigned',
+      'disputePriorityLabel': '{priority} priority',
+      'actionTakenLabel': 'Action Taken',
+      'resolvedAtLabel': 'Resolved',
+      'saveUpdateLabel': 'Save Update',
+      'updatedSuccess': 'Updated',
+      'updateFailedGeneric': 'Update failed',
+      'updateFailedWithError': 'Update failed: {error}',
+      'errorPrefix': 'Error: {error}',
+      'disputeOpenStatus': 'Open',
+      'disputeInProgressStatus': 'In Progress',
+      'disputeResolvedStatus': 'Resolved',
+      'disputeClosedStatus': 'Closed',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12714,6 +12758,26 @@ class AppLocalizations {
       'adminNotesInternal': 'एडमिन नोट्स (आंतरिक)',
       'vendorPrefix': 'वेंडर: {vendor}',
       'createdPrefix': 'बनाया गया: {date}',
+      'legalDisputesAdminTitle': 'कानूनी विवाद',
+      'legalDisputesLoadFailed': 'कानूनी विवाद लोड नहीं हो सके',
+      'legalDisputeDetailLoadFailed': 'विवाद विवरण लोड नहीं हो सका',
+      'disputeBoardHint': 'विवाद बोर्ड। स्टेटस, असाइनी और नोट्स अपडेट करने के लिए कार्ड टैप करें।',
+      'totalOpenResolvedSummary': 'कुल: {total} • खुले: {open} • सुलझे: {resolved}',
+      'noDisputeInFilter': 'इस फ़िल्टर में कोई विवाद नहीं है।',
+      'assignedToFieldLabel': 'असाइन किया गया',
+      'unassignedLabel': 'असाइन नहीं',
+      'disputePriorityLabel': '{priority} प्राथमिकता',
+      'actionTakenLabel': 'की गई कार्रवाई',
+      'resolvedAtLabel': 'सुलझाया गया',
+      'saveUpdateLabel': 'अपडेट सहेजें',
+      'updatedSuccess': 'अपडेट हो गया',
+      'updateFailedGeneric': 'अपडेट नहीं हुआ',
+      'updateFailedWithError': 'अपडेट नहीं हुआ: {error}',
+      'errorPrefix': 'त्रुटि: {error}',
+      'disputeOpenStatus': 'खुला',
+      'disputeInProgressStatus': 'प्रगति में',
+      'disputeResolvedStatus': 'सुलझा हुआ',
+      'disputeClosedStatus': 'बंद',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
