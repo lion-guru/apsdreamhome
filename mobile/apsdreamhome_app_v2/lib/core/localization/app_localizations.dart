@@ -682,6 +682,30 @@ class AppLocalizations {
   String get payoutsLabel => _t('payoutsLabel');
   String get accountsLabel => _t('accountsLabel');
   String get siteVisitsLabel => _t('siteVisitsLabel');
+  String get accountsAndFinanceTitle => _t('accountsAndFinanceTitle');
+  String get accountsAndFinanceSubtitle => _t('accountsAndFinanceSubtitle');
+  String get todaysCollectionLabel => _t('todaysCollectionLabel');
+  String get pendingEmiLabel => _t('pendingEmiLabel');
+  String get thisMonthLabelShort => _t('thisMonthLabelShort');
+  String collectionsTabCount(String count) => _t('collectionsTabCount').replaceFirst('{count}', count);
+  String emiScheduleTabCount(String count) => _t('emiScheduleTabCount').replaceFirst('{count}', count);
+  String get overviewTabLabel => _t('overviewTabLabel');
+  String get noCollectionsRecordedToday => _t('noCollectionsRecordedToday');
+  String installmentWithBooking(String installment, String booking) => _t('installmentWithBooking').replaceFirst('{installment}', installment).replaceFirst('{booking}', booking);
+  String installmentWithCustomer(String installment, String customer) => _t('installmentWithCustomer').replaceFirst('{installment}', installment).replaceFirst('{customer}', customer);
+  String ofAmount(String amount) => _t('ofAmount').replaceFirst('{amount}', amount);
+  String get noPendingEmis => _t('noPendingEmis');
+  String dueOnLabel(String booking, String date) => _t('dueOnLabel').replaceFirst('{booking}', booking).replaceFirst('{date}', date);
+  String get overdueLabel => _t('overdueLabel');
+  String inDaysLabel(String days) => _t('inDaysLabel').replaceFirst('{days}', days);
+  String get financialSummaryTitle => _t('financialSummaryTitle');
+  String get totalBookingsValueLabel => _t('totalBookingsValueLabel');
+  String get collectedThisMonthLabel => _t('collectedThisMonthLabel');
+  String get pendingEmiAmountLabel => _t('pendingEmiAmountLabel');
+  String get totalOutstandingLabel => _t('totalOutstandingLabel');
+  String get activeEmisLabel => _t('activeEmisLabel');
+  String get overdueEmisLabel => _t('overdueEmisLabel');
+  String get totalVendorsLabel => _t('totalVendorsLabel');
   String get customerHomeLabel => _t('customerHomeLabel');
   String get recentActivityTitle => _t('recentActivityTitle');
   String get unknownLeadLabel => _t('unknownLeadLabel');
@@ -7407,6 +7431,30 @@ class AppLocalizations {
       'payoutsLabel': 'Payouts',
       'accountsLabel': 'Accounts',
       'siteVisitsLabel': 'Site Visits',
+      'accountsAndFinanceTitle': 'Accounts & Finance',
+      'accountsAndFinanceSubtitle': 'Manage payments, invoices, and financial records',
+      'todaysCollectionLabel': "Today's Collection",
+      'pendingEmiLabel': 'Pending EMI',
+      'thisMonthLabelShort': 'This Month',
+      'collectionsTabCount': 'Collections ({count})',
+      'emiScheduleTabCount': 'EMI Schedule ({count})',
+      'overviewTabLabel': 'Overview',
+      'noCollectionsRecordedToday': 'No collections recorded today',
+      'installmentWithBooking': 'Installment #{installment} • {booking}',
+      'installmentWithCustomer': 'Installment #{installment} • {customer}',
+      'ofAmount': 'of {amount}',
+      'noPendingEmis': 'No pending EMIs',
+      'dueOnLabel': '{booking} • Due: {date}',
+      'overdueLabel': 'OVERDUE',
+      'inDaysLabel': 'in {days} days',
+      'financialSummaryTitle': 'Financial Summary',
+      'totalBookingsValueLabel': 'Total Bookings Value',
+      'collectedThisMonthLabel': 'Collected This Month',
+      'pendingEmiAmountLabel': 'Pending EMI Amount',
+      'totalOutstandingLabel': 'Total Outstanding',
+      'activeEmisLabel': 'Active EMIs',
+      'overdueEmisLabel': 'Overdue EMIs',
+      'totalVendorsLabel': 'Total Vendors',
       'customerHomeLabel': 'Customer Home',
       'recentActivityTitle': 'Recent Activity',
       'unknownLeadLabel': 'Unknown',
@@ -13355,6 +13403,30 @@ class AppLocalizations {
       'payoutsLabel': 'पेआउट',
       'accountsLabel': 'अकाउंट्स',
       'siteVisitsLabel': 'साइट विज़िट',
+      'accountsAndFinanceTitle': 'अकाउंट्स और फाइनेंस',
+      'accountsAndFinanceSubtitle': 'भुगतान, इनवॉइस और वित्तीय रिकॉर्ड प्रबंधित करें',
+      'todaysCollectionLabel': 'आज का कलेक्शन',
+      'pendingEmiLabel': 'पेंडिंग EMI',
+      'thisMonthLabelShort': 'इस महीने',
+      'collectionsTabCount': 'कलेक्शन ({count})',
+      'emiScheduleTabCount': 'EMI शेड्यूल ({count})',
+      'overviewTabLabel': 'ओवरव्यू',
+      'noCollectionsRecordedToday': 'आज कोई कलेक्शन रिकॉर्ड नहीं हुआ',
+      'installmentWithBooking': 'किस्त #{installment} • {booking}',
+      'installmentWithCustomer': 'किस्त #{installment} • {customer}',
+      'ofAmount': '{amount} में से',
+      'noPendingEmis': 'कोई पेंडिंग EMI नहीं',
+      'dueOnLabel': '{booking} • देय: {date}',
+      'overdueLabel': 'ओवरड्यू',
+      'inDaysLabel': '{days} दिन में',
+      'financialSummaryTitle': 'वित्तीय सारांश',
+      'totalBookingsValueLabel': 'कुल बुकिंग मूल्य',
+      'collectedThisMonthLabel': 'इस महीने संग्रहित',
+      'pendingEmiAmountLabel': 'पेंडिंग EMI राशि',
+      'totalOutstandingLabel': 'कुल बकाया',
+      'activeEmisLabel': 'सक्रिय EMI',
+      'overdueEmisLabel': 'ओवरड्यू EMI',
+      'totalVendorsLabel': 'कुल वेंडर',
       'customerHomeLabel': 'कस्टमर होम',
       'recentActivityTitle': 'हाल की गतिविधि',
       'unknownLeadLabel': 'अज्ञात',

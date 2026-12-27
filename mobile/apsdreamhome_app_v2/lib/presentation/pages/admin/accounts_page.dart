@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../data/services/crm_service.dart';
+import '../../../core/localization/app_localizations.dart';
 
 class AccountsPage extends ConsumerStatefulWidget {
   const AccountsPage({super.key});
@@ -61,16 +62,16 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Accounts & Finance',
+                        AppLocalizations.of(context).accountsAndFinanceTitle,
                         style: TextStyle(
                           fontSize: ResponsiveHelper.fontSize(context, 24),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
-                        'Manage payments, invoices, and financial records',
-                        style: TextStyle(color: Colors.grey),
+                      Text(
+                        AppLocalizations.of(context).accountsAndFinanceSubtitle,
+                        style: const TextStyle(color: Colors.grey),
                       ),
                     ],
                   ),
@@ -94,25 +95,25 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
                   runSpacing: 8,
                   children: [
                     _buildStatCard(
-                      "Today's Collection",
+                      AppLocalizations.of(context).todaysCollectionLabel,
                       '₹${_fmt(s['todays_collection'] ?? 0)}',
                       Colors.green,
                       Icons.payments,
                     ),
                     _buildStatCard(
-                      'Pending EMI',
+                      AppLocalizations.of(context).pendingEmiLabel,
                       '₹${_fmt(s['pending_emi'] ?? 0)}',
                       Colors.orange,
                       Icons.schedule,
                     ),
                     _buildStatCard(
-                      'Outstanding',
+                      AppLocalizations.of(context).outstandingLabel,
                       '₹${_fmt(s['total_outstanding'] ?? 0)}',
                       Colors.red,
                       Icons.trending_down,
                     ),
                     _buildStatCard(
-                      'This Month',
+                      AppLocalizations.of(context).thisMonthLabelShort,
                       '₹${_fmt(s['collected_this_month'] ?? 0)}',
                       Colors.blue,
                       Icons.calendar_month,
@@ -145,12 +146,12 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
                       TabBar(
                         controller: _tabCtrl,
                         tabs: [
-                          Tab(text: 'Collections (${collections.length})'),
+                          Tab(text: AppLocalizations.of(context).collectionsTabCount('${collections.length}')),
                           Tab(
                             text:
-                                'EMI Schedule (${s['active_emi_count'] ?? 0})',
+                                AppLocalizations.of(context).emiScheduleTabCount('${s['active_emi_count'] ?? 0}'),
                           ),
-                          const Tab(text: 'Overview'),
+                          Tab(text: AppLocalizations.of(context).overviewTabLabel),
                         ],
                       ),
                       Expanded(
@@ -178,12 +179,12 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
                       color: Colors.red,
                     ),
                     const SizedBox(height: 12),
-                    Text('Error: $e'),
+                    Text('${AppLocalizations.of(context).errorLabel}: $e'),
                     const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(crmFinanceOverviewProvider),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ],
                 ),
@@ -199,15 +200,15 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
 
   Widget _buildCollections(List<dynamic> collections) {
     if (collections.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.payments_outlined, size: 64, color: Colors.grey),
-            SizedBox(height: 16),
+            const Icon(Icons.payments_outlined, size: 64, color: Colors.grey),
+            const SizedBox(height: 16),
             Text(
-              'No collections recorded today',
-              style: TextStyle(fontSize: 16, color: Colors.grey),
+              AppLocalizations.of(context).noCollectionsRecordedToday,
+              style: const TextStyle(fontSize: 16, color: Colors.grey),
             ),
           ],
         ),
@@ -233,7 +234,7 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
               child: const Icon(Icons.check_circle, color: Colors.green),
             ),
             title: Text(
-              'Installment #$installment — $booking',
+              AppLocalizations.of(context).installmentWithBooking('$installment', booking),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
@@ -253,7 +254,7 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
                 ),
                 if (emiAmt > paid)
                   Text(
-                    'of ₹${_fmt(emiAmt)}',
+                    AppLocalizations.of(context).ofAmount('₹${_fmt(emiAmt)}'),
                     style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
                   ),
               ],
@@ -266,15 +267,15 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
 
   Widget _buildEMISchedule(List<dynamic> emiSchedule) {
     if (emiSchedule.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.check_circle, size: 64, color: Colors.green),
-            SizedBox(height: 16),
+            const Icon(Icons.check_circle, size: 64, color: Colors.green),
+            const SizedBox(height: 16),
             Text(
-              'No pending EMIs',
-              style: TextStyle(fontSize: 16, color: Colors.grey),
+              AppLocalizations.of(context).noPendingEmis,
+              style: const TextStyle(fontSize: 16, color: Colors.grey),
             ),
           ],
         ),
@@ -307,11 +308,11 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
               ),
             ),
             title: Text(
-              'Installment #$installment — $customer',
+              AppLocalizations.of(context).installmentWithCustomer('$installment', customer),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
-              '$booking • Due: ${dueDate.length >= 10 ? dueDate.substring(0, 10) : dueDate}',
+              AppLocalizations.of(context).dueOnLabel(booking, dueDate.length >= 10 ? dueDate.substring(0, 10) : dueDate),
             ),
             trailing: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -326,13 +327,13 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
                   ),
                 ),
                 if (isOverdue)
-                  const Text(
-                    'OVERDUE',
-                    style: TextStyle(color: Colors.red, fontSize: 10),
+                  Text(
+                    AppLocalizations.of(context).overdueLabel,
+                    style: const TextStyle(color: Colors.red, fontSize: 10),
                   ),
                 if (!isOverdue && daysUntil > 0)
                   Text(
-                    'in $daysUntil days',
+                    AppLocalizations.of(context).inDaysLabel('$daysUntil'),
                     style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
                   ),
               ],
@@ -349,48 +350,48 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Financial Summary',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          Text(
+            AppLocalizations.of(context).financialSummaryTitle,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           _overviewRow(
-            'Total Bookings Value',
+            AppLocalizations.of(context).totalBookingsValueLabel,
             '₹${_fmt(s['total_bookings_value'] ?? 0)}',
             Colors.purple,
           ),
           _overviewRow(
-            'Collected This Month',
+            AppLocalizations.of(context).collectedThisMonthLabel,
             '₹${_fmt(s['collected_this_month'] ?? 0)}',
             Colors.green,
           ),
           _overviewRow(
-            "Today's Collection",
+            AppLocalizations.of(context).todaysCollectionLabel,
             '₹${_fmt(s['todays_collection'] ?? 0)}',
             Colors.blue,
           ),
           _overviewRow(
-            'Pending EMI Amount',
+            AppLocalizations.of(context).pendingEmiAmountLabel,
             '₹${_fmt(s['pending_emi'] ?? 0)}',
             Colors.orange,
           ),
           _overviewRow(
-            'Total Outstanding',
+            AppLocalizations.of(context).totalOutstandingLabel,
             '₹${_fmt(s['total_outstanding'] ?? 0)}',
             Colors.red,
           ),
           _overviewRow(
-            'Active EMIs',
+            AppLocalizations.of(context).activeEmisLabel,
             '${s['active_emi_count'] ?? 0}',
             Colors.teal,
           ),
           _overviewRow(
-            'Overdue EMIs',
+            AppLocalizations.of(context).overdueEmisLabel,
             '${s['overdue_emi_count'] ?? 0}',
             Colors.red,
           ),
           _overviewRow(
-            'Total Vendors',
+            AppLocalizations.of(context).totalVendorsLabel,
             '${s['total_vendors'] ?? 0}',
             Colors.indigo,
           ),
