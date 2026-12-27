@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/localization/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,7 +103,7 @@ class _UserPropertiesAdminPageState
                   '${p['name'] ?? 'Listing'} (${_money(p['price'])}) - status "$action" hoga. Owner ko email ja sakti hai agar listing me email hai.'),
               if (action == 'approve') ...[
                 const SizedBox(height: 6),
-                const Text('Approve par LEGAL title-verification request bhi ban jayegi (web jaisa).',
+                Text(AppLocalizations.of(context).approveCreatesLegalTitleVerification,
                     style: TextStyle(fontSize: 12)),
               ],
               const SizedBox(height: 12),
@@ -120,14 +121,14 @@ class _UserPropertiesAdminPageState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (isReject && notesController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Reason zaroori hai'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).reasonRequired),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -234,10 +235,10 @@ class _UserPropertiesAdminPageState
             '${p['property_type']?.toString() ?? ''} · ${p['listing_type']?.toString() ?? ''}${where.isNotEmpty ? ' · $where' : ''}',
             style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
-          Text('Submitted: ${_shortDate(p['created_at'])}',
+          Text(AppLocalizations.of(context).submittedLabel(_shortDate(p['created_at'])),
               style: const TextStyle(fontSize: 12, color: Colors.black54)),
           if (notes.isNotEmpty)
-            Text('Notes: $notes',
+            Text(AppLocalizations.of(context).notesPrefix(notes),
                 style:
                     const TextStyle(fontSize: 12, color: Colors.black54)),
           const SizedBox(height: 8),
@@ -248,7 +249,7 @@ class _UserPropertiesAdminPageState
               if (status != 'approved' && status != 'sold')
                 OutlinedButton(
                   onPressed: busy ? null : () => _act(p, 'verify'),
-                  child: const Text('Verify'),
+                  child: Text(AppLocalizations.of(context).verifyLabel),
                 ),
               if (status != 'approved' && status != 'sold')
                 ElevatedButton(
@@ -262,7 +263,7 @@ class _UserPropertiesAdminPageState
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: Colors.white),
                         )
-                      : const Text('Approve',
+                      : Text(AppLocalizations.of(context).approveLabel,
                           style: TextStyle(color: Colors.white)),
                 ),
               if (status != 'rejected' && status != 'sold')
@@ -270,13 +271,13 @@ class _UserPropertiesAdminPageState
                   onPressed: busy ? null : () => _act(p, 'reject'),
                   style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Colors.red)),
-                  child: const Text('Reject',
+                  child: Text(AppLocalizations.of(context).rejectLabel,
                       style: TextStyle(color: Colors.red)),
                 ),
               if (status == 'approved')
                 OutlinedButton(
                   onPressed: busy ? null : () => _act(p, 'mark_sold'),
-                  child: const Text('Mark Sold'),
+                  child: Text(AppLocalizations.of(context).markSold),
                 ),
             ],
           ),
@@ -314,8 +315,8 @@ class _UserPropertiesAdminPageState
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: TextField(
               controller: _searchController,
-              decoration: const InputDecoration(
-                hintText: 'Naam, phone, email ya address search',
+              decoration: InputDecoration(
+                hintText: AppLocalizations.of(context).searchNamePhoneEmailAddress,
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
                 isDense: true,
@@ -364,14 +365,14 @@ class _UserPropertiesAdminPageState
                 if (list.isEmpty) {
                   return ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    children: const [
-                      SizedBox(height: 80),
-                      Icon(Icons.villa_outlined,
+                    children: [
+                      const SizedBox(height: 80),
+                      const Icon(Icons.villa_outlined,
                           size: 56, color: Colors.black38),
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
                       Center(
-                        child: Text('Is filter me koi listing nahi hai.',
-                            style: TextStyle(color: Colors.black54)),
+                        child: Text(AppLocalizations.of(context).noListingInFilter,
+                            style: const TextStyle(color: Colors.black54)),
                       ),
                     ],
                   );
@@ -406,7 +407,7 @@ class _UserPropertiesAdminPageState
                     child: ElevatedButton(
                       onPressed: () => ref
                           .invalidate(userPropertiesAdminProvider(_key)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],

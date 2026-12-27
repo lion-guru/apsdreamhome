@@ -588,6 +588,12 @@ class AppLocalizations {
   String get threadLabel => _t('threadLabel');
   String get staffReplyHint => _t('staffReplyHint');
   String get changeStatus => _t('changeStatus');
+  String get approveCreatesLegalTitleVerification => _t('approveCreatesLegalTitleVerification');
+  String submittedLabel(String date) => _t('submittedLabel').replaceFirst('{date}', date);
+  String notesPrefix(String notes) => _t('notesPrefix').replaceFirst('{notes}', notes);
+  String get markSold => _t('markSold');
+  String get searchNamePhoneEmailAddress => _t('searchNamePhoneEmailAddress');
+  String get noListingInFilter => _t('noListingInFilter');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -7018,6 +7024,12 @@ class AppLocalizations {
       'threadLabel': 'Thread',
       'staffReplyHint': 'Staff reply...',
       'changeStatus': 'Change Status',
+      'approveCreatesLegalTitleVerification': 'Approving will also create a LEGAL title-verification request (same as web).',
+      'submittedLabel': 'Submitted: {date}',
+      'notesPrefix': 'Notes: {notes}',
+      'markSold': 'Mark Sold',
+      'searchNamePhoneEmailAddress': 'Search name, phone, email or address',
+      'noListingInFilter': 'No listing in this filter.',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12672,6 +12684,12 @@ class AppLocalizations {
       'threadLabel': 'थ्रेड',
       'staffReplyHint': 'स्टाफ जवाब...',
       'changeStatus': 'स्टेटस बदलें',
+      'approveCreatesLegalTitleVerification': 'Approve करने पर LEGAL title-verification request भी बन जाएगी (वेब जैसा)।',
+      'submittedLabel': 'सबमिट किया गया: {date}',
+      'notesPrefix': 'नोट्स: {notes}',
+      'markSold': 'सोल्ड मार्क करें',
+      'searchNamePhoneEmailAddress': 'नाम, फोन, ईमेल या पता खोजें',
+      'noListingInFilter': 'इस फ़िल्टर में कोई लिस्टिंग नहीं है।',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
