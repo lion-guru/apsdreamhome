@@ -548,6 +548,14 @@ class AppLocalizations {
   String get inReviewStatus => _t('inReviewStatus');
   String get respondedStatus => _t('respondedStatus');
   String get closedStatus => _t('closedStatus');
+  String get serviceEnquiriesLoadFailed => _t('serviceEnquiriesLoadFailed');
+  String get serviceEnquiriesTitle => _t('serviceEnquiriesTitle');
+  String get serviceEnquiriesHint => _t('serviceEnquiriesHint');
+  String get noServiceEnquiryInFilter => _t('noServiceEnquiryInFilter');
+  String get updateStatusNotes => _t('updateStatusNotes');
+  String get contactedStatus => _t('contactedStatus');
+  String get completedStatus => _t('completedStatus');
+  String get cancelledStatus => _t('cancelledStatus');
   String get exportPartialTitle => _t('exportPartialTitle');
   String get exportPartialBody => _t('exportPartialBody');
   String get sharePartialLabel => _t('sharePartialLabel');
@@ -7111,6 +7119,14 @@ class AppLocalizations {
       'inReviewStatus': 'In Review',
       'respondedStatus': 'Responded',
       'closedStatus': 'Closed',
+      'serviceEnquiriesLoadFailed': 'Service enquiries could not be loaded',
+      'serviceEnquiriesTitle': 'Service Enquiries',
+      'serviceEnquiriesHint': 'Customer service interests (home loan, legal, registry, interior, tax...). Manage status and notes here.',
+      'noServiceEnquiryInFilter': 'No service enquiry in this filter.',
+      'updateStatusNotes': 'Update Status / Notes',
+      'contactedStatus': 'Contacted',
+      'completedStatus': 'Completed',
+      'cancelledStatus': 'Cancelled',
       'exportPartialTitle': 'Export is partial',
       'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
       'sharePartialLabel': 'Share partial',
@@ -12895,6 +12911,14 @@ class AppLocalizations {
       'inReviewStatus': 'समीक्षा में',
       'respondedStatus': 'जवाब दिया',
       'closedStatus': 'बंद',
+      'serviceEnquiriesLoadFailed': 'सर्विस पूछताछ लोड नहीं हो सकी',
+      'serviceEnquiriesTitle': 'सर्विस पूछताछ',
+      'serviceEnquiriesHint': 'ग्राहक सर्विस रुचियाँ (होम लोन, कानूनी, रजिस्ट्री, इंटीरियर, टैक्स...)। स्टेटस और नोट्स यहाँ प्रबंधित करें।',
+      'noServiceEnquiryInFilter': 'इस फ़िल्टर में कोई सर्विस पूछताछ नहीं है।',
+      'updateStatusNotes': 'स्टेटस / नोट्स अपडेट करें',
+      'contactedStatus': 'संपर्क किया',
+      'completedStatus': 'पूर्ण',
+      'cancelledStatus': 'रद्द',
       'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
       'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
       'sharePartialLabel': 'आंशिक शेयर करें',

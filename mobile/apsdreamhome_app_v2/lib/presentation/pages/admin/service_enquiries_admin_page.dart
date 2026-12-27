@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/localization/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,14 +29,7 @@ final serviceInterestsProvider =
   throw Exception(res['error']?.toString() ?? 'Service enquiries load nahi hui');
 });
 
-const _siStatuses = <String, String>{
-  '': 'All',
-  'pending': 'Pending',
-  'contacted': 'Contacted',
-  'in_progress': 'In Progress',
-  'completed': 'Completed',
-  'cancelled': 'Cancelled',
-};
+const _siStatusKeys = <String>['', 'pending', 'contacted', 'in_progress', 'completed', 'cancelled'];
 
 class ServiceEnquiriesAdminPage extends ConsumerStatefulWidget {
   const ServiceEnquiriesAdminPage({super.key});
@@ -50,6 +44,24 @@ class _ServiceEnquiriesAdminPageState
   String _status = '';
   String _query = '';
   int? _busyId;
+
+  String _statusLabel(BuildContext context, String key) {
+    final l = AppLocalizations.of(context);
+    switch (key) {
+      case 'pending':
+        return l.pendingLabel;
+      case 'contacted':
+        return l.contactedStatus;
+      case 'in_progress':
+        return l.disputeInProgressStatus;
+      case 'completed':
+        return l.completedStatus;
+      case 'cancelled':
+        return l.cancelledStatus;
+      default:
+        return l.allLabel;
+    }
+  }
   final _searchController = TextEditingController();
   Timer? _debounce;
 
@@ -80,7 +92,7 @@ class _ServiceEnquiriesAdminPageState
   Future<void> _update(Map<String, dynamic> r) async {
     final id = (r['id'] as num?)?.toInt() ?? 0;
     var selected = (r['status']?.toString() ?? 'pending');
-    if (!_siStatuses.containsKey(selected) || selected.isEmpty) {
+    if (!_siStatusKeys.contains(selected) || selected.isEmpty) {
       selected = 'pending';
     }
     final notesController =
@@ -88,26 +100,26 @@ class _ServiceEnquiriesAdminPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Enquiry update karein'),
+        title: Text(AppLocalizations.of(context).enquiryUpdateTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${r['customer_name'] ?? 'Customer'} · ${r['service_type'] ?? ''}',
+              Text('${r['customer_name'] ?? AppLocalizations.of(context).visitorFallback} • ${r['service_type'] ?? ''}',
                   style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               StatefulBuilder(
                 builder: (context, setDialogState) => Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: _siStatuses.entries
-                      .where((e) => e.key.isNotEmpty)
-                      .map((e) => ChoiceChip(
-                            label: Text(e.value),
-                            selected: selected == e.key,
+                  children: _siStatusKeys
+                      .where((key) => key.isNotEmpty)
+                      .map((key) => ChoiceChip(
+                            label: Text(_statusLabel(context, key)),
+                            selected: selected == key,
                             onSelected: (_) =>
-                                setDialogState(() => selected = e.key),
+                                setDialogState(() => selected = key),
                           ))
                       .toList(),
                 ),
@@ -117,9 +129,9 @@ class _ServiceEnquiriesAdminPageState
                 controller: notesController,
                 minLines: 2,
                 maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'Notes',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).notesLabel,
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -128,11 +140,11 @@ class _ServiceEnquiriesAdminPageState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Save'),
+            child: Text(AppLocalizations.of(context).saveLabel),
           ),
         ],
       ),
@@ -148,14 +160,14 @@ class _ServiceEnquiriesAdminPageState
       final res = await api.post('/admin/service-interests/$id/status',
           data: {'status': selected, 'notes': notesController.text.trim()});
       if (res['success'] == true) {
-        _snack(res['message']?.toString() ?? 'Updated', ok: true);
+        _snack(res['message']?.toString() ?? AppLocalizations.of(context).updatedSuccess, ok: true);
         ref.invalidate(serviceInterestsProvider(_key));
       } else {
-        _snack(res['error']?.toString() ?? 'Update nahi hua', ok: false);
+        _snack(res['error']?.toString() ?? AppLocalizations.of(context).updateFailedGeneric, ok: false);
       }
     } catch (e) {
       AppLogger.error('Service interest update failed', e);
-      _snack('Update nahi hua: $e', ok: false);
+      _snack(AppLocalizations.of(context).updateFailedWithError('$e'), ok: false);
     } finally {
       if (mounted) setState(() => _busyId = null);
       notesController.dispose();
@@ -179,7 +191,7 @@ class _ServiceEnquiriesAdminPageState
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration:
           BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-      child: Text(status.toUpperCase().replaceAll('_', ' '),
+      child: Text(_statusLabel(context, status),
           style:
               TextStyle(fontSize: 10, color: fg, fontWeight: FontWeight.w700)),
     );
@@ -208,7 +220,7 @@ class _ServiceEnquiriesAdminPageState
                 child: Text(
                     (r['customer_name']?.toString() ?? '').isNotEmpty
                         ? r['customer_name'].toString()
-                        : 'Customer #$id',
+                        : '${AppLocalizations.of(context).visitorFallback} #$id',
                     style: const TextStyle(
                         fontSize: 15, fontWeight: FontWeight.w700)),
               ),
@@ -217,7 +229,7 @@ class _ServiceEnquiriesAdminPageState
           ),
           const SizedBox(height: 2),
           Text(
-            '${(r['service_type']?.toString() ?? '').replaceAll('_', ' ')} · ${(r['customer_phone']?.toString() ?? '').isNotEmpty ? r['customer_phone'] : r['customer_email'] ?? ''} · ${_shortDate(r['created_at'])}',
+            '${(r['service_type']?.toString() ?? '').replaceAll('_', ' ')} • ${(r['customer_phone']?.toString() ?? '').isNotEmpty ? r['customer_phone'] : r['customer_email'] ?? ''} • ${_shortDate(r['created_at'])}',
             style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
           if (notes.isNotEmpty)
@@ -236,7 +248,7 @@ class _ServiceEnquiriesAdminPageState
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Update Status / Notes'),
+                  : Text(AppLocalizations.of(context).updateStatusNotes),
             ),
           ),
         ],
@@ -255,25 +267,25 @@ class _ServiceEnquiriesAdminPageState
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
             child: Text(
-              'Service Enquiries',
+              AppLocalizations.of(context).serviceEnquiriesTitle,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Text(
-              'Customer service interests (home loan, legal, registry, interior, tax...). Status aur notes yahan se manage karein.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              AppLocalizations.of(context).serviceEnquiriesHint,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: TextField(
               controller: _searchController,
-              decoration: const InputDecoration(
-                hintText: 'Naam, phone ya email search',
+              decoration: InputDecoration(
+                hintText: AppLocalizations.of(context).searchNamePhoneEmail,
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
                 isDense: true,
@@ -291,21 +303,21 @@ class _ServiceEnquiriesAdminPageState
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: _siStatuses.entries
+              children: _siStatusKeys
                   .map(
-                    (e) => Padding(
+                    (key) => Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: Text(e.value),
-                        selected: _status == e.key,
+                        label: Text(_statusLabel(context, key)),
+                        selected: _status == key,
                         selectedColor: AppTheme.primaryColor,
                         labelStyle: TextStyle(
-                          color: _status == e.key
+                          color: _status == key
                               ? Colors.white
                               : Colors.black87,
                           fontWeight: FontWeight.w600,
                         ),
-                        onSelected: (_) => setState(() => _status = e.key),
+                        onSelected: (_) => setState(() => _status = key),
                       ),
                     ),
                   )
@@ -322,21 +334,21 @@ class _ServiceEnquiriesAdminPageState
                 if (list.isEmpty) {
                   return ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    children: const [
-                      SizedBox(height: 80),
-                      Icon(Icons.support_agent_outlined,
+                    children: [
+                      const SizedBox(height: 80),
+                      const Icon(Icons.support_agent_outlined,
                           size: 56, color: Colors.black38),
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
                       Center(
-                        child: Text('Is filter me koi service enquiry nahi hai.',
-                            style: TextStyle(color: Colors.black54)),
+                        child: Text(AppLocalizations.of(context).noServiceEnquiryInFilter,
+                            style: const TextStyle(color: Colors.black54)),
                       ),
                     ],
                   );
                 }
                 final countLine = counts.entries
-                    .map((e) => '${e.key.toString().replaceAll('_', ' ')}: ${e.value}')
-                    .join(' · ');
+                    .map((e) => '${_statusLabel(context, e.key.toString())}: ${e.value}')
+                    .join(' • ');
                 return ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -357,13 +369,13 @@ class _ServiceEnquiriesAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).errorPrefix('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(serviceInterestsProvider(_key)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
