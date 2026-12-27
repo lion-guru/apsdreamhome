@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../widgets/glass_card.dart';
 
 final _detailProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
@@ -23,11 +24,11 @@ class PayoutBatchDetailPage extends ConsumerWidget {
     final async = ref.watch(_detailProvider(batchId));
     return Scaffold(
       appBar: AppBar(
-        title: Text('Batch $batchId'),
+        title: Text(AppLocalizations.of(context).batchTitle(batchId)),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
-          IconButton(onPressed: () => _exportCsv(context), icon: const Icon(Icons.download), tooltip: 'Export CSV'),
+          IconButton(onPressed: () => _exportCsv(context), icon: const Icon(Icons.download), tooltip: AppLocalizations.of(context).exportCsv),
         ],
       ),
       body: async.when(
@@ -41,7 +42,7 @@ class PayoutBatchDetailPage extends ConsumerWidget {
   Widget _buildBody(BuildContext context, WidgetRef ref, Map<String, dynamic> data) {
     final batch = (data['batch'] as Map<String, dynamic>?) ?? {};
     final entries = (data['entries'] as List<dynamic>? ?? data['items'] as List<dynamic>? ?? []);
-    final name = batch['batch_name']?.toString() ?? 'Batch $batchId';
+    final name = batch['batch_name']?.toString() ?? AppLocalizations.of(context).batchTitle(batchId);
     final status = batch['status']?.toString() ?? '-';
     final total = double.tryParse('${batch['total_amount'] ?? ''}') ?? 0;
     final canExport = status == 'approved' || status == 'processing' || status == 'completed';
@@ -75,7 +76,7 @@ class PayoutBatchDetailPage extends ConsumerWidget {
                   child: ElevatedButton.icon(
                     onPressed: () => _exportCsv(context),
                     icon: const Icon(Icons.file_download),
-                    label: const Text('Export Bank CSV'),
+                    label: Text(AppLocalizations.of(context).exportBankCsv),
                     style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryColor, foregroundColor: Colors.white),
                   ),
                 ),
@@ -83,14 +84,14 @@ class PayoutBatchDetailPage extends ConsumerWidget {
             ]),
           ),
           const SizedBox(height: 16),
-          Text('Entries (${entries.length})', style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(AppLocalizations.of(context).entriesCount('${entries.length}'), style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           if (entries.isEmpty)
             GlassCard(
               opacity: 0.06,
               blur: 6,
               padding: const EdgeInsets.all(16),
-              child: Text('No entries in this batch.', style: TextStyle(color: Colors.grey.shade600)),
+              child: Text(AppLocalizations.of(context).noEntriesInBatch, style: TextStyle(color: Colors.grey.shade600)),
             )
           else
             for (final e in entries)
@@ -104,7 +105,7 @@ class PayoutBatchDetailPage extends ConsumerWidget {
   }
 
   Widget _entryCard(Map<String, dynamic> e) {
-    final name = e['beneficiary_name']?.toString() ?? e['user_name']?.toString() ?? 'Beneficiary ${e['beneficiary_user_id'] ?? ''}';
+    final name = e['beneficiary_name']?.toString() ?? e['user_name']?.toString() ?? AppLocalizations.current.beneficiaryLabel('${e['beneficiary_user_id'] ?? ''}');
     final net = double.tryParse('${e['net_amount'] ?? ''}') ?? 0;
     final st = e['status']?.toString() ?? 'pending';
     final utr = e['utr_number']?.toString() ?? e['payment_reference']?.toString() ?? '';
@@ -116,7 +117,7 @@ class PayoutBatchDetailPage extends ConsumerWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(name, style: const TextStyle(fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text('Net ₹${NumberFormat('#,##,###').format(net)} • $st${utr.isNotEmpty ? ' • $utr' : ''}', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+            Text('${AppLocalizations.current.netAmountLine('₹${NumberFormat('#,##,###').format(net)}', st)}${utr.isNotEmpty ? ' • $utr' : ''}', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
           ]),
         ),
         Container(
@@ -135,10 +136,10 @@ class PayoutBatchDetailPage extends ConsumerWidget {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
-        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Open: $url')));
+        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.current.openLinkUrl(url))));
       }
     } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Export failed: $e')));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.current.exportFailedWithError(e.toString()))));
     }
   }
 }

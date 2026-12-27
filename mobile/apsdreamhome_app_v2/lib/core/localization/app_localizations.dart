@@ -587,6 +587,11 @@ class AppLocalizations {
   String noMilestonesFor(String name) => _t('noMilestonesFor').replaceFirst('{name}', name);
   String milestoneSummary(String total, String done, String status) => _t('milestoneSummary').replaceFirst('{total}', total).replaceFirst('{done}', done).replaceFirst('{status}', status);
   String statusPercent(String status, String percent) => _t('statusPercent').replaceFirst('{status}', status).replaceFirst('{percent}', percent);
+  String batchTitle(String id) => _t('batchTitle').replaceFirst('{id}', id);
+  String get exportCsv => _t('exportCsv');
+  String get exportBankCsv => _t('exportBankCsv');
+  String netAmountLine(String amount, String status) => _t('netAmountLine').replaceFirst('{amount}', amount).replaceFirst('{status}', status);
+  String openLinkUrl(String url) => _t('openLinkUrl').replaceFirst('{url}', url);
   String get exportPartialTitle => _t('exportPartialTitle');
   String get exportPartialBody => _t('exportPartialBody');
   String get sharePartialLabel => _t('sharePartialLabel');
@@ -1316,7 +1321,9 @@ class AppLocalizations {
   String get noPaymentsYet => _t('noPaymentsYet');
   String get totalPaid => _t('totalPaid');
   String get paymentTransactions => _t('paymentTransactions');
-  String entriesCount(int n) => _t('entriesCount').replaceFirst('{n}', '$n');
+  String entriesCount(Object count) => _t('entriesCount').replaceAll('{n}', '$count').replaceAll('{count}', '$count');
+  String get noEntriesInBatch => _t('noEntriesInBatch');
+  String beneficiaryLabel(String id) => _t('beneficiaryLabel').replaceFirst('{id}', id);
   String get labelBooking => _t('labelBooking');
   String get labelMethod => _t('labelMethod');
   String get labelTxnId => _t('labelTxnId');
@@ -7188,6 +7195,11 @@ class AppLocalizations {
       'noMilestonesFor': 'No milestones for {name}',
       'milestoneSummary': '{total} milestones • {done} done{status}',
       'statusPercent': 'Status: {status} • {percent}',
+      'batchTitle': 'Batch {id}',
+      'exportCsv': 'Export CSV',
+      'exportBankCsv': 'Export Bank CSV',
+      'netAmountLine': 'Net {amount} • {status}',
+      'openLinkUrl': 'Open: {url}',
       'exportPartialTitle': 'Export is partial',
       'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
       'sharePartialLabel': 'Share partial',
@@ -7877,6 +7889,8 @@ class AppLocalizations {
       'totalPaid': 'Total Paid',
       'paymentTransactions': 'Payment Transactions',
       'entriesCount': '{n} entries',
+      'noEntriesInBatch': 'No entries in this batch.',
+      'beneficiaryLabel': 'Beneficiary {id}',
       'labelBooking': 'Booking',
       'labelMethod': 'Method',
       'labelTxnId': 'Txn ID',
@@ -13009,6 +13023,11 @@ class AppLocalizations {
       'noMilestonesFor': '{name} के लिए कोई माइलस्टोन नहीं',
       'milestoneSummary': '{total} माइलस्टोन • {done} पूरे{status}',
       'statusPercent': 'स्थिति: {status} • {percent}',
+      'batchTitle': 'बैच {id}',
+      'exportCsv': 'CSV एक्सपोर्ट करें',
+      'exportBankCsv': 'बैंक CSV एक्सपोर्ट करें',
+      'netAmountLine': 'नेट {amount} • {status}',
+      'openLinkUrl': 'खोलें: {url}',
       'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
       'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
       'sharePartialLabel': 'आंशिक शेयर करें',
@@ -13694,6 +13713,8 @@ class AppLocalizations {
       'totalPaid': 'कुल भुगतान',
       'paymentTransactions': 'भुगतान लेन-देन',
       'entriesCount': '{n} प्रविष्टियाँ',
+      'noEntriesInBatch': 'इस बैच में कोई एंट्री नहीं।',
+      'beneficiaryLabel': 'लाभार्थी {id}',
       'labelBooking': 'बुकिंग',
       'labelMethod': 'माध्यम',
       'labelTxnId': 'ट्रांजैक्शन ID',
