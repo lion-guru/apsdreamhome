@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Mobile admin desk for Salary Advances (web /admin/salary/advances):
 /// employee advance/loan queue with approve (pending -> active,
@@ -20,15 +21,15 @@ final salaryAdvancesProvider =
   if (res['success'] == true && res['data'] is Map) {
     return Map<String, dynamic>.from(res['data'] as Map);
   }
-  throw Exception(res['error']?.toString() ?? 'Salary advances load nahi hui');
+  throw Exception(res['error']?.toString() ?? AppLocalizations.current.salaryAdvancesLoadFailed);
 });
 
-const _advanceFilters = <String, String>{
-  '': 'All',
-  'pending': 'Pending',
-  'active': 'Active',
-  'rejected': 'Rejected',
-  'closed': 'Closed',
+Map<String, String> _advanceFilters(AppLocalizations l10n) => <String, String>{
+  '': l10n.statusAll,
+  'pending': l10n.statusPending,
+  'active': l10n.activeLabel,
+  'rejected': l10n.statusRejected,
+  'closed': l10n.statusClosed,
 };
 
 class SalaryAdvancesAdminPage extends ConsumerStatefulWidget {
@@ -70,14 +71,14 @@ class _SalaryAdvancesAdminPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(action == 'approve' ? 'Advance approve karein?' : 'Advance reject karein?'),
+        title: Text(action == 'approve' ? AppLocalizations.of(context).advanceApproveTitle : AppLocalizations.of(context).advanceRejectTitle),
         content: Text(action == 'approve'
-            ? '${adv['employee_name'] ?? 'Employee'} ka ${_money(adv['amount'])} advance active hoga aur payroll recovery start hogi.'
-            : '${adv['employee_name'] ?? 'Employee'} ka ${_money(adv['amount'])} advance reject hoga.'),
+            ? AppLocalizations.of(context).advanceApproveBody(adv['employee_name']?.toString() ?? AppLocalizations.of(context).memberLabel, _money(adv['amount']))
+            : AppLocalizations.of(context).advanceRejectBody(adv['employee_name']?.toString() ?? AppLocalizations.of(context).memberLabel, _money(adv['amount']))),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -85,7 +86,7 @@ class _SalaryAdvancesAdminPageState
               backgroundColor:
                   action == 'approve' ? const Color(0xFF15803D) : Colors.red,
             ),
-            child: Text(action == 'approve' ? 'Approve' : 'Reject',
+            child: Text(action == 'approve' ? AppLocalizations.of(context).approveLabel : AppLocalizations.of(context).rejectLabel,
                 style: const TextStyle(color: Colors.white)),
           ),
         ],
@@ -100,15 +101,15 @@ class _SalaryAdvancesAdminPageState
           await api.post('/admin/salary-advances/$id/$action', data: {});
       if (!mounted) return;
       if (res['success'] == true) {
-        _snack(res['message']?.toString() ?? 'Done', ok: true);
+        _snack(res['message']?.toString() ?? AppLocalizations.current.payoutActionSaved, ok: true);
         ref.invalidate(salaryAdvancesProvider(_status));
         ref.invalidate(salaryAdvancesProvider('pending'));
       } else {
-        _snack(res['error']?.toString() ?? 'Action nahi hua', ok: false);
+        _snack(res['error']?.toString() ?? AppLocalizations.current.contentActionFailed, ok: false);
       }
     } catch (e) {
       AppLogger.error('Salary advance action failed', e);
-      _snack('Action nahi hua: $e', ok: false);
+      _snack(AppLocalizations.current.contentActionFailedWithError(e.toString()), ok: false);
     } finally {
       if (mounted) setState(() => _busyId = null);
     }
@@ -162,12 +163,12 @@ class _SalaryAdvancesAdminPageState
                     Text(
                       (a['employee_name']?.toString() ?? '').isNotEmpty
                           ? a['employee_name'].toString()
-                          : 'Employee #${a['employee_id']}',
+                          : AppLocalizations.of(context).employeeFallbackId('${a['employee_id'] ?? ''}'),
                       style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w700),
                     ),
                     Text(
-                      '${a['advance_no']?.toString() ?? ''}${(a['employee_code']?.toString() ?? '').isNotEmpty ? ' · ${a['employee_code']}' : ''}',
+                      '${a['advance_no']?.toString() ?? ''}${(a['employee_code']?.toString() ?? '').isNotEmpty ? ' • ${a['employee_code']}' : ''}',
                       style: const TextStyle(
                           fontSize: 12, color: Colors.black54),
                     ),
@@ -184,7 +185,7 @@ class _SalaryAdvancesAdminPageState
                   fontWeight: FontWeight.w800,
                   color: Color(0xFF0B194C))),
           Text(
-            'EMI ${_money(a['emi_amount'])} · ${a['repay_months'] ?? 0} month(s) · ${a['interest_rate'] ?? 0}% interest',
+            AppLocalizations.of(context).advanceEmiLine(_money(a['emi_amount']), '${a['repay_months'] ?? 0}', '${a['interest_rate'] ?? 0}'),
             style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
           if ((a['reason']?.toString() ?? '').isNotEmpty)
@@ -194,10 +195,10 @@ class _SalaryAdvancesAdminPageState
                   style: const TextStyle(fontSize: 12)),
             ),
           if (a['start_month'] != null && a['start_year'] != null)
-            Text('Recovery from ${a['start_month']}/${a['start_year']}',
+            Text(AppLocalizations.of(context).advanceRecoveryFrom('${a['start_month']}', '${a['start_year']}'),
                 style:
                     const TextStyle(fontSize: 12, color: Colors.black54)),
-          Text('Requested: ${_shortDate(a['requested_at'])}',
+          Text(AppLocalizations.of(context).advanceRequestedOn(_shortDate(a['requested_at'])),
               style: const TextStyle(fontSize: 12, color: Colors.black54)),
           if (status == 'pending') ...[
             const SizedBox(height: 10),
@@ -217,8 +218,8 @@ class _SalaryAdvancesAdminPageState
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white),
                           )
-                        : const Text('Approve',
-                            style: TextStyle(color: Colors.white)),
+                        : Text(AppLocalizations.of(context).approveLabel,
+                            style: const TextStyle(color: Colors.white)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -229,8 +230,8 @@ class _SalaryAdvancesAdminPageState
                       side: const BorderSide(color: Colors.red),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                     ),
-                    child: const Text('Reject',
-                        style: TextStyle(color: Colors.red)),
+                    child: Text(AppLocalizations.of(context).rejectLabel,
+                        style: const TextStyle(color: Colors.red)),
                   ),
                 ),
               ],
@@ -252,17 +253,17 @@ class _SalaryAdvancesAdminPageState
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
             child: Text(
-              'Salary Advances',
+              AppLocalizations.of(context).salaryAdvancesTitle,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Text(
-              'Employee advance requests. Approve se payroll recovery start hoti hai; reject pending request band karta hai.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              AppLocalizations.of(context).salaryAdvancesSubtitle,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ),
           SizedBox(
@@ -270,7 +271,7 @@ class _SalaryAdvancesAdminPageState
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: _advanceFilters.entries
+              children: _advanceFilters(AppLocalizations.of(context)).entries
                   .map(
                     (e) => Padding(
                       padding: const EdgeInsets.only(right: 8),
@@ -306,10 +307,10 @@ class _SalaryAdvancesAdminPageState
                       const Icon(Icons.savings_outlined,
                           size: 56, color: Colors.black38),
                       const SizedBox(height: 12),
-                      const Center(
+                      Center(
                         child: Text(
-                          'Is filter me koi advance nahi hai.',
-                          style: TextStyle(color: Colors.black54),
+                          AppLocalizations.of(context).noSalaryAdvancesForFilter,
+                          style: const TextStyle(color: Colors.black54),
                         ),
                       ),
                     ],
@@ -324,9 +325,12 @@ class _SalaryAdvancesAdminPageState
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Text(
-                          'Total: ${summary['total'] ?? 0} · Pending: ${_money(summary['pending_amount'])} · Active: ${_money(summary['active_amount'])}',
-                          style: const TextStyle(
-                              fontSize: 12, color: Colors.black54),
+                          AppLocalizations.of(context).salaryAdvancesSummary(
+                            '${summary['total'] ?? 0}',
+                            _money(summary['pending_amount']),
+                            _money(summary['active_amount']),
+                          ),
+                          style: const TextStyle(fontSize: 12, color: Colors.black54),
                         ),
                       );
                     }
@@ -339,13 +343,13 @@ class _SalaryAdvancesAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text('${AppLocalizations.of(context).errorLabel}: $e')),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(salaryAdvancesProvider(_status)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],

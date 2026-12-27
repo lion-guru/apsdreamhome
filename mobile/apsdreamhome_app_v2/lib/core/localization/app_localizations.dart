@@ -731,6 +731,19 @@ class AppLocalizations {
   String get commissionRejectedMsg => _t('commissionRejectedMsg');
   String get commissionApprovedMsg => _t('commissionApprovedMsg');
   String get commissionUpdateFailed => _t('commissionUpdateFailed');
+  String get salaryAdvancesLoadFailed => _t('salaryAdvancesLoadFailed');
+  String get salaryAdvancesTitle => _t('salaryAdvancesTitle');
+  String get salaryAdvancesSubtitle => _t('salaryAdvancesSubtitle');
+  String get advanceApproveTitle => _t('advanceApproveTitle');
+  String get advanceRejectTitle => _t('advanceRejectTitle');
+  String advanceApproveBody(String employee, String amount) => _t('advanceApproveBody').replaceFirst('{employee}', employee).replaceFirst('{amount}', amount);
+  String advanceRejectBody(String employee, String amount) => _t('advanceRejectBody').replaceFirst('{employee}', employee).replaceFirst('{amount}', amount);
+  String get noSalaryAdvancesForFilter => _t('noSalaryAdvancesForFilter');
+  String salaryAdvancesSummary(String total, String pending, String active) => _t('salaryAdvancesSummary').replaceFirst('{total}', total).replaceFirst('{pending}', pending).replaceFirst('{active}', active);
+  String advanceEmiLine(String emi, String months, String rate) => _t('advanceEmiLine').replaceFirst('{emi}', emi).replaceFirst('{months}', months).replaceFirst('{rate}', rate);
+  String advanceRecoveryFrom(String month, String year) => _t('advanceRecoveryFrom').replaceFirst('{month}', month).replaceFirst('{year}', year);
+  String advanceRequestedOn(String date) => _t('advanceRequestedOn').replaceFirst('{date}', date);
+  String employeeFallbackId(String id) => _t('employeeFallbackId').replaceFirst('{id}', id);
   String get customerHomeLabel => _t('customerHomeLabel');
   String get recentActivityTitle => _t('recentActivityTitle');
   String get unknownLeadLabel => _t('unknownLeadLabel');
@@ -7505,6 +7518,19 @@ class AppLocalizations {
       'commissionRejectedMsg': 'Commission rejected',
       'commissionApprovedMsg': 'Commission approved',
       'commissionUpdateFailed': 'Could not update commission',
+      'salaryAdvancesLoadFailed': 'Could not load salary advances',
+      'salaryAdvancesTitle': 'Salary Advances',
+      'salaryAdvancesSubtitle': 'Employee advance requests. Approve starts payroll recovery; reject closes the pending request.',
+      'advanceApproveTitle': 'Approve advance?',
+      'advanceRejectTitle': 'Reject advance?',
+      'advanceApproveBody': '{employee} advance of {amount} will become active and payroll recovery will start.',
+      'advanceRejectBody': '{employee} advance of {amount} will be rejected.',
+      'noSalaryAdvancesForFilter': 'No advance in this filter.',
+      'salaryAdvancesSummary': 'Total: {total} • Pending: {pending} • Active: {active}',
+      'advanceEmiLine': 'EMI {emi} • {months} month(s) • {rate}% interest',
+      'advanceRecoveryFrom': 'Recovery from {month}/{year}',
+      'advanceRequestedOn': 'Requested: {date}',
+      'employeeFallbackId': 'Employee #{id}',
       'customerHomeLabel': 'Customer Home',
       'recentActivityTitle': 'Recent Activity',
       'unknownLeadLabel': 'Unknown',
@@ -13502,6 +13528,19 @@ class AppLocalizations {
       'commissionRejectedMsg': 'कमीशन रिजेक्ट हो गया',
       'commissionApprovedMsg': 'कमीशन अप्रूव हो गया',
       'commissionUpdateFailed': 'कमीशन अपडेट नहीं हो सका',
+      'salaryAdvancesLoadFailed': 'सैलरी एडवांस लोड नहीं हो सके',
+      'salaryAdvancesTitle': 'सैलरी एडवांस',
+      'salaryAdvancesSubtitle': 'कर्मचारी एडवांस अनुरोध। Approve से पेरोल रिकवरी शुरू होगी; Reject से पेंडिंग अनुरोध बंद होगा।',
+      'advanceApproveTitle': 'एडवांस अप्रूव करें?',
+      'advanceRejectTitle': 'एडवांस रिजेक्ट करें?',
+      'advanceApproveBody': '{employee} का {amount} एडवांस सक्रिय होगा और पेरोल रिकवरी शुरू होगी।',
+      'advanceRejectBody': '{employee} का {amount} एडवांस रिजेक्ट होगा।',
+      'noSalaryAdvancesForFilter': 'इस फ़िल्टर में कोई एडवांस नहीं है।',
+      'salaryAdvancesSummary': 'कुल: {total} • पेंडिंग: {pending} • सक्रिय: {active}',
+      'advanceEmiLine': 'EMI {emi} • {months} महीना • {rate}% ब्याज',
+      'advanceRecoveryFrom': '{month}/{year} से रिकवरी',
+      'advanceRequestedOn': 'अनुरोध: {date}',
+      'employeeFallbackId': 'कर्मचारी #{id}',
       'customerHomeLabel': 'कस्टमर होम',
       'recentActivityTitle': 'हाल की गतिविधि',
       'unknownLeadLabel': 'अज्ञात',
