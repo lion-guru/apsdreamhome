@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -50,14 +51,14 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
         setState(() {
           _error = response['error']?.toString() ??
               response['message']?.toString() ??
-              'Failed to load pending visits';
+              AppLocalizations.current.failedToLoadPendingVisits;
           _loading = false;
         });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = 'Failed to load pending visits: $e';
+        _error = AppLocalizations.current.failedToLoadPendingVisitsWithError('$e');
         _loading = false;
       });
     }
@@ -128,23 +129,23 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${visit['visitor_name'] ?? 'Visitor'} — ${_whenLabel(visit)}',
+                  '${visit['visitor_name'] ?? AppLocalizations.of(context).visitorFallback} • ${_whenLabel(visit)}',
                   style: TextStyle(color: Colors.grey[600], fontSize: 13),
                 ),
                 const SizedBox(height: 16),
                 if (execError != null)
                   Text(
-                    'Executives could not be loaded. Pull to retry.',
+                    AppLocalizations.of(context).executivesCouldNotBeLoaded,
                     style: TextStyle(color: Colors.red[600]),
                   )
                 else if (executives.isEmpty)
-                  const Text('No active executives available right now.')
+                  Text(AppLocalizations.of(context).noActiveExecutivesAvailable)
                 else
                   DropdownButtonFormField<String>(
                     initialValue: selectedExecId,
-                    decoration: const InputDecoration(
-                      labelText: 'Executive',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).executiveLabel,
+                      border: const OutlineInputBorder(),
                     ),
                     items: executives.map((e) {
                       final id = e['id']?.toString() ?? '';
@@ -162,18 +163,18 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: cabCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Cab details (optional)',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).cabDetailsOptional,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: pickupCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Pickup time (optional)',
-                    border: OutlineInputBorder(),
-                    hintText: 'e.g. 10:30 AM',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).pickupTimeOptional,
+                    border: const OutlineInputBorder(),
+                    hintText: AppLocalizations.of(context).pickupTimeHintExample,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -207,10 +208,10 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
                                 SnackBar(
                                   content: Text(
                                     ok
-                                        ? '${res['message']?.toString() ?? 'Executive assigned'}'
+                                        ? '${res['message']?.toString() ?? AppLocalizations.of(context).executiveAssignedSuccess}'
                                             '${apiStatus.isNotEmpty && apiStatus != 'WhatsApp template sent' ? '\n$apiStatus' : ''}'
                                         : (res['error']?.toString() ??
-                                            'Assignment failed'),
+                                            AppLocalizations.of(context).assignmentFailed),
                                   ),
                                   backgroundColor:
                                       ok ? Colors.green : Colors.red,
@@ -222,7 +223,7 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
                               if (!mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('Assignment failed: $e'),
+                                  content: Text(AppLocalizations.of(context).assignmentFailedWithError('$e')),
                                   backgroundColor: Colors.red,
                                 ),
                               );
@@ -230,7 +231,7 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
                           },
                     child: submitting
                         ? const CircularProgressIndicator(strokeWidth: 2)
-                        : const Text('Assign Visit'),
+                        : Text(AppLocalizations.of(context).assignVisit),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -245,7 +246,7 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
   }
 
   Widget _buildVisitCard(Map<String, dynamic> visit) {
-    final visitor = (visit['visitor_name'] ?? 'Valued Visitor').toString();
+    final visitor = (visit['visitor_name'] ?? AppLocalizations.current.empVisitValuedVisitor).toString();
     final colony = (visit['colony_name'] ?? '').toString();
     final plot = (visit['plot_number'] ?? '').toString();
     final phone = (visit['visitor_phone'] ?? '').toString();
@@ -283,9 +284,9 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
                     color: AppTheme.warningColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text(
-                    'UNASSIGNED',
-                    style: TextStyle(
+                  child: Text(
+                    AppLocalizations.of(context).unassignedLabel.toUpperCase(),
+                    style: const TextStyle(
                       color: AppTheme.warningColor,
                       fontWeight: FontWeight.w600,
                       fontSize: 11,
@@ -301,7 +302,7 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    [colony, if (plot.isNotEmpty) 'Plot $plot']
+                    [colony, if (plot.isNotEmpty) AppLocalizations.of(context).plotPrefix(plot)]
                         .where((s) => s.isNotEmpty)
                         .join(' · '),
                     style: TextStyle(fontFamily: 'Inter', color: Colors.grey[700], fontSize: 13),
@@ -336,7 +337,7 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
               child: ElevatedButton.icon(
                 onPressed: id.isEmpty ? null : () => _showAssignSheet(visit),
                 icon: const Icon(Icons.assignment_ind_outlined, size: 16),
-                label: const Text('Assign Executive'),
+                label: Text(AppLocalizations.of(context).assignExecutiveTitle),
               ),
             ),
           ],
@@ -349,7 +350,7 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Site Visit Dispatch'),
+        title: Text(AppLocalizations.of(context).siteVisitDispatchTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -370,7 +371,7 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
                           style: TextStyle(fontFamily: 'Inter', color: Colors.grey[700]),
                         ),
                         const SizedBox(height: 16),
-                        ElevatedButton(onPressed: _load, child: const Text('Retry')),
+                        ElevatedButton(onPressed: _load, child: Text(AppLocalizations.of(context).retryLabel)),
                       ],
                     ),
                   ),
@@ -381,9 +382,9 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                     children: [
-                      const Text(
-                        'Pending Dispatch',
-                        style: TextStyle(
+                      Text(
+                        AppLocalizations.of(context).pendingDispatchTitle,
+                        style: const TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
@@ -391,7 +392,7 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Upcoming visits without an executive — assign to coordinate pickup.',
+                        AppLocalizations.of(context).pendingDispatchHint,
                         style: TextStyle(fontFamily: 'Inter', color: Colors.grey[600], fontSize: 13),
                       ),
                       const SizedBox(height: 16),
@@ -402,9 +403,9 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
                             children: [
                               Icon(Icons.fact_check_outlined, size: 56, color: Colors.grey[400]),
                               const SizedBox(height: 12),
-                              const Text(
-                                'No pending visits',
-                                style: TextStyle(
+                              Text(
+                                AppLocalizations.of(context).noPendingVisits,
+                                style: const TextStyle(
                                   fontFamily: 'Inter',
                                   fontWeight: FontWeight.w600,
                                   fontSize: 16,
@@ -412,7 +413,7 @@ class _AdminSiteVisitsPageState extends ConsumerState<AdminSiteVisitsPage> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Every upcoming visit has an executive assigned.',
+                                AppLocalizations.of(context).noPendingVisitsHint,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(fontFamily: 'Inter', color: Colors.grey[600], fontSize: 13),
                               ),

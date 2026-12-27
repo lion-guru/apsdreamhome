@@ -463,6 +463,26 @@ class AppLocalizations {
   String get quantityRequired => _t('quantityRequired');
   String get usageLogged => _t('usageLogged');
   String logFailedWithError(String error) => _t('logFailedWithError').replaceFirst('{error}', error);
+  String get failedToLoadPendingVisits => _t('failedToLoadPendingVisits');
+  String failedToLoadPendingVisitsWithError(String error) => _t('failedToLoadPendingVisitsWithError').replaceFirst('{error}', error);
+  String get assignExecutiveTitle => _t('assignExecutiveTitle');
+  String get executivesCouldNotBeLoaded => _t('executivesCouldNotBeLoaded');
+  String get noActiveExecutivesAvailable => _t('noActiveExecutivesAvailable');
+  String get executiveLabel => _t('executiveLabel');
+  String get cabDetailsOptional => _t('cabDetailsOptional');
+  String get pickupTimeOptional => _t('pickupTimeOptional');
+  String get pickupTimeHintExample => _t('pickupTimeHintExample');
+  String get executiveAssignedSuccess => _t('executiveAssignedSuccess');
+  String get assignmentFailed => _t('assignmentFailed');
+  String assignmentFailedWithError(String error) => _t('assignmentFailedWithError').replaceFirst('{error}', error);
+  String get assignVisit => _t('assignVisit');
+  String get siteVisitDispatchTitle => _t('siteVisitDispatchTitle');
+  String get pendingDispatchTitle => _t('pendingDispatchTitle');
+  String get pendingDispatchHint => _t('pendingDispatchHint');
+  String get noPendingVisits => _t('noPendingVisits');
+  String get noPendingVisitsHint => _t('noPendingVisitsHint');
+  String get visitorFallback => _t('visitorFallback');
+  String plotPrefix(String plot) => _t('plotPrefix').replaceFirst('{plot}', plot);
   String get exportPartialTitle => _t('exportPartialTitle');
   String get exportPartialBody => _t('exportPartialBody');
   String get sharePartialLabel => _t('sharePartialLabel');
@@ -6953,6 +6973,26 @@ class AppLocalizations {
       'quantityRequired': 'Quantity *',
       'usageLogged': 'Usage logged',
       'logFailedWithError': 'Failed: {error}',
+      'failedToLoadPendingVisits': 'Failed to load pending visits',
+      'failedToLoadPendingVisitsWithError': 'Failed to load pending visits: {error}',
+      'assignExecutiveTitle': 'Assign Executive',
+      'executivesCouldNotBeLoaded': 'Executives could not be loaded. Pull to retry.',
+      'noActiveExecutivesAvailable': 'No active executives available right now.',
+      'executiveLabel': 'Executive',
+      'cabDetailsOptional': 'Cab details (optional)',
+      'pickupTimeOptional': 'Pickup time (optional)',
+      'pickupTimeHintExample': 'e.g. 10:30 AM',
+      'executiveAssignedSuccess': 'Executive assigned',
+      'assignmentFailed': 'Assignment failed',
+      'assignmentFailedWithError': 'Assignment failed: {error}',
+      'assignVisit': 'Assign Visit',
+      'siteVisitDispatchTitle': 'Site Visit Dispatch',
+      'pendingDispatchTitle': 'Pending Dispatch',
+      'pendingDispatchHint': 'Upcoming visits without an executive - assign to coordinate pickup.',
+      'noPendingVisits': 'No pending visits',
+      'noPendingVisitsHint': 'Every upcoming visit has an executive assigned.',
+      'visitorFallback': 'Visitor',
+      'plotPrefix': 'Plot {plot}',
       'exportPartialTitle': 'Export is partial',
       'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
       'sharePartialLabel': 'Share partial',
@@ -12662,6 +12702,26 @@ class AppLocalizations {
       'quantityRequired': 'मात्रा *',
       'usageLogged': 'उपयोग लॉग हो गया',
       'logFailedWithError': 'विफल: {error}',
+      'failedToLoadPendingVisits': 'लंबित विज़िट लोड नहीं हो सके',
+      'failedToLoadPendingVisitsWithError': 'लंबित विज़िट लोड नहीं हो सके: {error}',
+      'assignExecutiveTitle': 'एग्ज़ीक्यूटिव असाइन करें',
+      'executivesCouldNotBeLoaded': 'एग्ज़ीक्यूटिव लोड नहीं हो सके। फिर से कोशिश करने के लिए खींचें।',
+      'noActiveExecutivesAvailable': 'अभी कोई सक्रिय एग्ज़ीक्यूटिव उपलब्ध नहीं है।',
+      'executiveLabel': 'एग्ज़ीक्यूटिव',
+      'cabDetailsOptional': 'कैब विवरण (वैकल्पिक)',
+      'pickupTimeOptional': 'पिकअप समय (वैकल्पिक)',
+      'pickupTimeHintExample': 'जैसे 10:30 AM',
+      'executiveAssignedSuccess': 'एग्ज़ीक्यूटिव असाइन हो गया',
+      'assignmentFailed': 'असाइनमेंट विफल',
+      'assignmentFailedWithError': 'असाइनमेंट विफल: {error}',
+      'assignVisit': 'विज़िट असाइन करें',
+      'siteVisitDispatchTitle': 'साइट विज़िट डिस्पैच',
+      'pendingDispatchTitle': 'लंबित डिस्पैच',
+      'pendingDispatchHint': 'बिना एग्ज़ीक्यूटिव वाली आगामी विज़िट - पिकअप समन्वय के लिए असाइन करें।',
+      'noPendingVisits': 'कोई लंबित विज़िट नहीं',
+      'noPendingVisitsHint': 'हर आगामी विज़िट पर एग्ज़ीक्यूटिव असाइन है।',
+      'visitorFallback': 'विज़िटर',
+      'plotPrefix': 'प्लॉट {plot}',
       'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
       'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
       'sharePartialLabel': 'आंशिक शेयर करें',
