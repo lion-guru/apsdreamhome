@@ -76,23 +76,23 @@ class ARPlotOverlayPage extends ConsumerWidget {
           // Virtual Plot Boundaries
           ...List.generate(5, (index) => _buildVirtualPlot(index)),
 
-          // AR Instructions
-          const Positioned(
+                    // AR Instructions
+          Positioned(
             top: 100,
             left: 20,
             right: 20,
             child: GlassCard(
               child: Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.info_outline,
                     color: AppTheme.primaryColor,
                   ),
-                  SizedBox(width: 12),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Preview only — the AR camera is not active in this build. The boundaries below are illustrative, not real plots.',
-                      style: TextStyle(
+                      AppLocalizations.of(context).arPreviewDisclaimer,
+                      style: const TextStyle(
                         color: AppTheme.primaryColor,
                         fontWeight: FontWeight.w600,
                       ),
@@ -116,21 +116,29 @@ class ARPlotOverlayPage extends ConsumerWidget {
       const Offset(350, 380),
     ];
 
-    // Illustrative preview markers only — not real plots or statuses.
+    // Illustrative preview markers only - not real plots or statuses.
+    final l10n = AppLocalizations.current;
     final plotNames = [
-      'Preview 1',
-      'Preview 2',
-      'Preview 3',
-      'Preview 4',
-      'Preview 5'
+      '${l10n.previewLabel} 1',
+      '${l10n.previewLabel} 2',
+      '${l10n.previewLabel} 3',
+      '${l10n.previewLabel} 4',
+      '${l10n.previewLabel} 5'
     ];
-    final statuses = ['Preview', 'Preview', 'Preview', 'Preview', 'Preview'];
+    final statuses = [
+      l10n.previewLabel,
+      l10n.previewLabel,
+      l10n.previewLabel,
+      l10n.previewLabel,
+      l10n.previewLabel,
+    ];
+
     final colors = [
       Colors.green,
       Colors.orange,
       Colors.red,
       Colors.green,
-      Colors.grey
+      Colors.grey,
     ];
 
     return Positioned(
@@ -201,19 +209,19 @@ class ARPlotOverlayPage extends ConsumerWidget {
       child: Column(
         children: [
           // AR Toggle
-          const GlassCard(
-            padding: EdgeInsets.all(12),
+          GlassCard(
+            padding: const EdgeInsets.all(12),
             child: Column(
               children: [
-                Icon(
+                const Icon(
                   Icons.view_in_ar,
                   size: 24,
                   color: AppTheme.primaryColor,
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
-                  'AR OFF',
-                  style: TextStyle(
+                  AppLocalizations.of(context).arOffLabel,
+                  style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF757575),
@@ -237,7 +245,7 @@ class ARPlotOverlayPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Grid',
+                  AppLocalizations.of(context).gridLabel,
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
@@ -251,19 +259,19 @@ class ARPlotOverlayPage extends ConsumerWidget {
           const SizedBox(height: 12),
 
           // Distance Measure
-          const GlassCard(
-            padding: EdgeInsets.all(12),
+          GlassCard(
+            padding: const EdgeInsets.all(12),
             child: Column(
               children: [
-                Icon(
+                const Icon(
                   Icons.straighten,
                   size: 24,
                   color: Colors.blue,
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
-                  'Measure',
-                  style: TextStyle(
+                  AppLocalizations.of(context).measureLabel,
+                  style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     color: Colors.blue,
@@ -296,7 +304,7 @@ class ARPlotOverlayPage extends ConsumerWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'No plot selected',
+                  AppLocalizations.of(context).noPlotSelectedLabel,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: AppTheme.primaryColor,
@@ -305,9 +313,9 @@ class ARPlotOverlayPage extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 8),
-            const Text(
-              'This is an AR preview surface. Browse real colonies and plots to see actual sizes, prices and availability.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+            Text(
+              AppLocalizations.of(context).arPreviewSurfaceNote,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
             const SizedBox(height: 12),
             SizedBox(
@@ -330,9 +338,8 @@ class ARPlotOverlayPage extends ConsumerWidget {
 
   void _showPreviewNotice(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-            'AR preview only — capture, share and navigation arrive with the camera release.'),
+      SnackBar(
+        content: Text(AppLocalizations.of(context).arPreviewComingSoonNotice),
       ),
     );
   }
@@ -349,19 +356,19 @@ class ARPlotOverlayPage extends ConsumerWidget {
               child: InkWell(
                 onTap: () => _showPreviewNotice(context),
                 borderRadius: BorderRadius.circular(12),
-                child: const Padding(
-                  padding: EdgeInsets.all(16),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.camera_alt,
                         size: 24,
                         color: AppTheme.primaryColor,
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
-                        'Capture',
-                        style: TextStyle(
+                        AppLocalizations.of(context).captureLabel,
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: AppTheme.primaryColor,
@@ -379,19 +386,19 @@ class ARPlotOverlayPage extends ConsumerWidget {
               child: InkWell(
                 onTap: () => _showPreviewNotice(context),
                 borderRadius: BorderRadius.circular(12),
-                child: const Padding(
-                  padding: EdgeInsets.all(16),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.share,
                         size: 24,
                         color: Colors.green,
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
-                        'Share',
-                        style: TextStyle(
+                        AppLocalizations.of(context).shareLabel,
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: Colors.green,
@@ -409,19 +416,19 @@ class ARPlotOverlayPage extends ConsumerWidget {
               child: InkWell(
                 onTap: () => _showPreviewNotice(context),
                 borderRadius: BorderRadius.circular(12),
-                child: const Padding(
-                  padding: EdgeInsets.all(16),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.directions,
                         size: 24,
                         color: Colors.blue,
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
-                        'Navigate',
-                        style: TextStyle(
+                        AppLocalizations.of(context).navigateLabel,
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: Colors.blue,

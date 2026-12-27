@@ -807,6 +807,18 @@ class AppLocalizations {
   String get projectTypeRenovation => _t('projectTypeRenovation');
   String get projectTypeInfrastructure => _t('projectTypeInfrastructure');
   String get projectTypeTurnkey => _t('projectTypeTurnkey');
+
+  String get arPreviewDisclaimer => _t('arPreviewDisclaimer');
+  String get previewLabel => _t('previewLabel');
+  String get arOffLabel => _t('arOffLabel');
+  String get gridLabel => _t('gridLabel');
+  String get measureLabel => _t('measureLabel');
+  String get noPlotSelectedLabel => _t('noPlotSelectedLabel');
+  String get arPreviewSurfaceNote => _t('arPreviewSurfaceNote');
+  String get arPreviewComingSoonNotice => _t('arPreviewComingSoonNotice');
+  String get captureLabel => _t('captureLabel');
+  String get shareLabel => _t('shareLabel');
+  String get navigateLabel => _t('navigateLabel');
   String get customerHomeLabel => _t('customerHomeLabel');
   String get recentActivityTitle => _t('recentActivityTitle');
   String get unknownLeadLabel => _t('unknownLeadLabel');
@@ -7655,6 +7667,17 @@ class AppLocalizations {
       'projectTypeRenovation': 'Renovation',
       'projectTypeInfrastructure': 'Infrastructure',
       'projectTypeTurnkey': 'Turnkey',
+      'arPreviewDisclaimer': 'Preview only - the AR camera is not active in this build. The boundaries below are illustrative, not real plots.',
+      'previewLabel': 'Preview',
+      'arOffLabel': 'AR OFF',
+      'gridLabel': 'Grid',
+      'measureLabel': 'Measure',
+      'noPlotSelectedLabel': 'No plot selected',
+      'arPreviewSurfaceNote': 'This is an AR preview surface. Browse real colonies and plots to see actual sizes, prices and availability.',
+      'arPreviewComingSoonNotice': 'AR preview only - capture, share and navigation arrive with the camera release.',
+      'captureLabel': 'Capture',
+      'shareLabel': 'Share',
+      'navigateLabel': 'Navigate',
       'customerHomeLabel': 'Customer Home',
       'recentActivityTitle': 'Recent Activity',
       'unknownLeadLabel': 'Unknown',
@@ -13726,6 +13749,17 @@ class AppLocalizations {
       'projectTypeRenovation': 'रेनोवेशन',
       'projectTypeInfrastructure': 'इन्फ्रास्ट्रक्चर',
       'projectTypeTurnkey': 'टर्नकी',
+      'arPreviewDisclaimer': 'सिर्फ प्रीव्यू - इस बिल्ड में AR कैमरा सक्रिय नहीं है। नीचे दिख रही सीमाएँ सिर्फ उदाहरण हैं, असली प्लॉट नहीं।',
+      'previewLabel': 'प्रीव्यू',
+      'arOffLabel': 'AR बंद',
+      'gridLabel': 'ग्रिड',
+      'measureLabel': 'मापें',
+      'noPlotSelectedLabel': 'कोई प्लॉट चुना नहीं गया',
+      'arPreviewSurfaceNote': 'यह AR प्रीव्यू स्क्रीन है। असली साइज, कीमत और उपलब्धता देखने के लिए कॉलोनी और प्लॉट ब्राउज़ करें।',
+      'arPreviewComingSoonNotice': 'सिर्फ AR प्रीव्यू - कैप्चर, शेयर और नेविगेशन कैमरा रिलीज़ के साथ आएंगे।',
+      'captureLabel': 'कैप्चर',
+      'shareLabel': 'शेयर',
+      'navigateLabel': 'नेविगेट',
       'customerHomeLabel': 'कस्टमर होम',
       'recentActivityTitle': 'हाल की गतिविधि',
       'unknownLeadLabel': 'अज्ञात',
