@@ -30,7 +30,7 @@ System me Har Workflow (Process) 6 Layers me connected hota hai:
 
 #### 📍 Page Details:
 - **URL Route:** `/admin/farmers/create`
-- **View File:** [create.php](file:///c:/xampp/htdocs/apsdreamhome/app/views/admin/farmers/create.php)
+- **View File:** [create.php](file:///c:/xampp/htdocs/apsdreamhome/app/views/farmers_admin/create.php)
 - **Controller:** `FarmerAdminController::store()`
 - **Service:** `FarmerService::registerFarmerWithLand()`
 
@@ -218,7 +218,7 @@ System me Har Workflow (Process) 6 Layers me connected hota hai:
 
 | Module | URL Route | View File (.php) | Primary Controller | DB Table Linked | Post-Submit Destination |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Farmers** | `/admin/farmers/create` | `admin/farmers/create.php` | `FarmerAdminController` | `farmers`, `land_parcels` | `/admin/farmers/show/{id}` |
+| **Farmers** | `/admin/farmers/create` | `farmers_admin/create.php` | `FarmerAdminController` | `farmers`, `land_parcels` | `/admin/farmers/show/{id}` |
 | **Plots** | `/admin/plots/create` | `admin/plots/create.php` | `PlotManagementController` | `plots`, `colonies` | `/admin/colonies/view-map/{id}` |
 | **Bookings** | `/admin/bookings/create` | `admin/bookings/create.php` | `BookingController` | `bookings`, `payment_receipts`, `installments` | `/admin/bookings/receipt/{id}` |
 | **Associates**| `/associate/register` | `auth/associate_register.php` | `AssociateAuthController` | `users`, `associates`, `network_tree` | `/associate/dashboard` |
