@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
+import '../../../core/localization/app_localizations.dart';
 
 final _commissionsProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
@@ -65,7 +66,7 @@ class _CommissionApprovalsPageState
                 return _buildCommissionsList(filtered);
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
+              error: (e, _) => Center(child: Text('${AppLocalizations.of(context).errorLabel}: $e')),
             ),
           ),
         ],
@@ -83,14 +84,14 @@ class _CommissionApprovalsPageState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Commission Approvals',
+                  AppLocalizations.of(context).commissionApprovalsTitle,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Review agent commissions and payouts',
+                  AppLocalizations.of(context).commissionApprovalsSubtitle,
                   style: Theme.of(
                     context,
                   ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
@@ -101,7 +102,7 @@ class _CommissionApprovalsPageState
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(_commissionsProvider),
-            tooltip: 'Refresh',
+            tooltip: AppLocalizations.of(context).refreshLabel,
           ),
         ],
       ),
@@ -128,14 +129,14 @@ class _CommissionApprovalsPageState
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: Row(
             children: [
-              _buildStatCard('Total', '$total', Colors.blue),
+              _buildStatCard(AppLocalizations.of(context).totalLabel, '$total', Colors.blue),
               const SizedBox(width: 8),
-              _buildStatCard('Pending', '$pending', Colors.orange),
+              _buildStatCard(AppLocalizations.of(context).statusPending, '$pending', Colors.orange),
               const SizedBox(width: 8),
-              _buildStatCard('Approved', '$approved', Colors.green),
+              _buildStatCard(AppLocalizations.of(context).statusApproved, '$approved', Colors.green),
               const SizedBox(width: 8),
               _buildStatCard(
-                'Paid',
+                AppLocalizations.of(context).statusPaid,
                 '₹${_formatAmount(totalAmount)}',
                 Colors.purple,
               ),
@@ -188,15 +189,15 @@ class _CommissionApprovalsPageState
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         children: [
-          _buildFilterChip('All', 'all', 'status'),
-          _buildFilterChip('Pending', 'pending', 'status'),
-          _buildFilterChip('Approved', 'approved', 'status'),
-          _buildFilterChip('Paid', 'paid', 'status'),
+          _buildFilterChip(AppLocalizations.of(context).statusAll, 'all', 'status'),
+          _buildFilterChip(AppLocalizations.of(context).statusPending, 'pending', 'status'),
+          _buildFilterChip(AppLocalizations.of(context).statusApproved, 'approved', 'status'),
+          _buildFilterChip(AppLocalizations.of(context).statusPaid, 'paid', 'status'),
           const SizedBox(width: 12),
-          _buildFilterChip('Direct Sale', 'direct_sale', 'type'),
-          _buildFilterChip('Team Bonus', 'team_bonus', 'type'),
-          _buildFilterChip('Performance', 'performance_bonus', 'type'),
-          _buildFilterChip('Escrow', 'milestone_escrow', 'type'),
+          _buildFilterChip(AppLocalizations.of(context).filterDirectSale, 'direct_sale', 'type'),
+          _buildFilterChip(AppLocalizations.of(context).filterTeamBonus, 'team_bonus', 'type'),
+          _buildFilterChip(AppLocalizations.of(context).filterPerformanceBonus, 'performance_bonus', 'type'),
+          _buildFilterChip(AppLocalizations.of(context).filterEscrow, 'milestone_escrow', 'type'),
         ],
       ),
     );
@@ -243,12 +244,12 @@ class _CommissionApprovalsPageState
           ),
           const SizedBox(height: 16),
           Text(
-            'No commissions found',
+            AppLocalizations.of(context).noCommissionsFound,
             style: TextStyle(fontSize: 16, color: Colors.grey[600]),
           ),
           const SizedBox(height: 8),
           Text(
-            'Commissions will appear here once bookings are processed',
+            AppLocalizations.of(context).noCommissionsFoundHint,
             style: TextStyle(fontSize: 13, color: Colors.grey[500]),
           ),
         ],
@@ -362,7 +363,7 @@ class _CommissionApprovalsPageState
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Booking: $booking',
+                    AppLocalizations.of(context).bookingRefLabel(booking),
                     style: const TextStyle(fontSize: 13),
                   ),
                 ],
@@ -392,7 +393,7 @@ class _CommissionApprovalsPageState
                     onPressed: () =>
                         _handleCommissionAction(commission, 'rejected'),
                     icon: const Icon(Icons.close, size: 16),
-                    label: const Text('Reject'),
+                    label: Text(AppLocalizations.of(context).rejectLabel),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.red,
                     ),
@@ -402,7 +403,7 @@ class _CommissionApprovalsPageState
                     onPressed: () =>
                         _handleCommissionAction(commission, 'approved'),
                     icon: const Icon(Icons.check, size: 16),
-                    label: const Text('Approve'),
+                    label: Text(AppLocalizations.of(context).approveLabel),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green,
                       foregroundColor: Colors.white,
@@ -425,22 +426,25 @@ class _CommissionApprovalsPageState
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
-          action == 'rejected' ? 'Reject Commission?' : 'Approve Commission?',
+          action == 'rejected' ? AppLocalizations.of(context).rejectCommissionTitle : AppLocalizations.of(context).approveCommissionTitle,
         ),
         content: Text(
-          'Commission of ₹${_formatAmount(double.tryParse('${commission['amount'] ?? ''}') ?? 0)} for ${commission['agent_name'] ?? 'N/A'}',
+          AppLocalizations.of(context).commissionActionContent(
+            '₹${_formatAmount(double.tryParse('${commission['amount'] ?? ''}') ?? 0)}',
+            '${commission['agent_name'] ?? 'N/A'}',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(
               foregroundColor: action == 'rejected' ? Colors.red : Colors.green,
             ),
-            child: Text(action == 'rejected' ? 'Reject' : 'Approve'),
+            child: Text(action == 'rejected' ? AppLocalizations.of(context).rejectLabel : AppLocalizations.of(context).approveLabel),
           ),
         ],
       ),
@@ -459,7 +463,7 @@ class _CommissionApprovalsPageState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Commission ${action == 'rejected' ? 'rejected' : 'approved'}',
+              action == 'rejected' ? AppLocalizations.of(context).commissionRejectedMsg : AppLocalizations.of(context).commissionApprovedMsg,
             ),
           ),
         );
@@ -467,7 +471,7 @@ class _CommissionApprovalsPageState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              res['error']?.toString() ?? 'Could not update commission',
+              res['error']?.toString() ?? AppLocalizations.of(context).commissionUpdateFailed,
             ),
             backgroundColor: Colors.red,
           ),
@@ -477,7 +481,7 @@ class _CommissionApprovalsPageState
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Error: $e')));
+        ).showSnackBar(SnackBar(content: Text('${AppLocalizations.of(context).errorLabel}: $e')));
       }
     }
   }

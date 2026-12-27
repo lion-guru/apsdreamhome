@@ -715,6 +715,22 @@ class AppLocalizations {
   String get bookingRejectedMsg => _t('bookingRejectedMsg');
   String get bookingApprovedMsg => _t('bookingApprovedMsg');
   String get bookingStatusUpdateFailed => _t('bookingStatusUpdateFailed');
+  String get commissionApprovalsTitle => _t('commissionApprovalsTitle');
+  String get commissionApprovalsSubtitle => _t('commissionApprovalsSubtitle');
+  String get statusPaid => _t('statusPaid');
+  String get filterDirectSale => _t('filterDirectSale');
+  String get filterTeamBonus => _t('filterTeamBonus');
+  String get filterPerformanceBonus => _t('filterPerformanceBonus');
+  String get filterEscrow => _t('filterEscrow');
+  String get noCommissionsFound => _t('noCommissionsFound');
+  String get noCommissionsFoundHint => _t('noCommissionsFoundHint');
+  String bookingRefLabel(String booking) => _t('bookingRefLabel').replaceFirst('{booking}', booking);
+  String get rejectCommissionTitle => _t('rejectCommissionTitle');
+  String get approveCommissionTitle => _t('approveCommissionTitle');
+  String commissionActionContent(String amount, String agent) => _t('commissionActionContent').replaceFirst('{amount}', amount).replaceFirst('{agent}', agent);
+  String get commissionRejectedMsg => _t('commissionRejectedMsg');
+  String get commissionApprovedMsg => _t('commissionApprovedMsg');
+  String get commissionUpdateFailed => _t('commissionUpdateFailed');
   String get customerHomeLabel => _t('customerHomeLabel');
   String get recentActivityTitle => _t('recentActivityTitle');
   String get unknownLeadLabel => _t('unknownLeadLabel');
@@ -7473,6 +7489,22 @@ class AppLocalizations {
       'bookingRejectedMsg': 'Booking rejected',
       'bookingApprovedMsg': 'Booking approved',
       'bookingStatusUpdateFailed': 'Could not update booking status',
+      'commissionApprovalsTitle': 'Commission Approvals',
+      'commissionApprovalsSubtitle': 'Review agent commissions and payouts',
+      'statusPaid': 'Paid',
+      'filterDirectSale': 'Direct Sale',
+      'filterTeamBonus': 'Team Bonus',
+      'filterPerformanceBonus': 'Performance',
+      'filterEscrow': 'Escrow',
+      'noCommissionsFound': 'No commissions found',
+      'noCommissionsFoundHint': 'Commissions will appear here once bookings are processed',
+      'bookingRefLabel': 'Booking: {booking}',
+      'rejectCommissionTitle': 'Reject Commission?',
+      'approveCommissionTitle': 'Approve Commission?',
+      'commissionActionContent': 'Commission of {amount} for {agent}',
+      'commissionRejectedMsg': 'Commission rejected',
+      'commissionApprovedMsg': 'Commission approved',
+      'commissionUpdateFailed': 'Could not update commission',
       'customerHomeLabel': 'Customer Home',
       'recentActivityTitle': 'Recent Activity',
       'unknownLeadLabel': 'Unknown',
@@ -13454,6 +13486,22 @@ class AppLocalizations {
       'bookingRejectedMsg': 'बुकिंग रिजेक्ट हो गई',
       'bookingApprovedMsg': 'बुकिंग अप्रूव हो गई',
       'bookingStatusUpdateFailed': 'बुकिंग स्थिति अपडेट नहीं हो सकी',
+      'commissionApprovalsTitle': 'कमीशन अप्रूवल',
+      'commissionApprovalsSubtitle': 'एजेंट कमीशन और पेआउट की समीक्षा करें',
+      'statusPaid': 'भुगतान हुआ',
+      'filterDirectSale': 'डायरेक्ट सेल',
+      'filterTeamBonus': 'टीम बोनस',
+      'filterPerformanceBonus': 'परफॉर्मेंस',
+      'filterEscrow': 'एस्क्रो',
+      'noCommissionsFound': 'कोई कमीशन नहीं मिला',
+      'noCommissionsFoundHint': 'बुकिंग प्रोसेस होने के बाद कमीशन यहाँ दिखेंगे',
+      'bookingRefLabel': 'बुकिंग: {booking}',
+      'rejectCommissionTitle': 'कमीशन रिजेक्ट करें?',
+      'approveCommissionTitle': 'कमीशन अप्रूव करें?',
+      'commissionActionContent': '{agent} के लिए {amount} का कमीशन',
+      'commissionRejectedMsg': 'कमीशन रिजेक्ट हो गया',
+      'commissionApprovedMsg': 'कमीशन अप्रूव हो गया',
+      'commissionUpdateFailed': 'कमीशन अपडेट नहीं हो सका',
       'customerHomeLabel': 'कस्टमर होम',
       'recentActivityTitle': 'हाल की गतिविधि',
       'unknownLeadLabel': 'अज्ञात',
