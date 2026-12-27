@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -20,15 +21,10 @@ final leaveRequestsProvider =
     return Map<String, dynamic>.from(res['data'] as Map);
   }
   throw Exception(
-      res['error']?.toString() ?? 'Leave requests load nahi hui');
+      res['error']?.toString() ?? AppLocalizations.current.leaveRequestsLoadFailed);
 });
 
-const _leaveFilters = <String, String>{
-  '': 'All',
-  'pending': 'Pending',
-  'approved': 'Approved',
-  'rejected': 'Rejected',
-};
+const _leaveFilterKeys = <String>['', 'pending', 'approved', 'rejected'];
 
 class LeaveRequestsAdminPage extends ConsumerStatefulWidget {
   const LeaveRequestsAdminPage({super.key});
@@ -42,6 +38,20 @@ class _LeaveRequestsAdminPageState
     extends ConsumerState<LeaveRequestsAdminPage> {
   String _status = '';
   int? _busyId;
+
+  String _statusLabel(BuildContext context, String key) {
+    final l = AppLocalizations.of(context);
+    switch (key) {
+      case 'pending':
+        return l.pendingLabel;
+      case 'approved':
+        return l.approvedLabel;
+      case 'rejected':
+        return l.rejectedLabel;
+      default:
+        return l.allLabel;
+    }
+  }
 
   String _shortDate(dynamic v) {
     final s = v?.toString() ?? '';
@@ -66,30 +76,30 @@ class _LeaveRequestsAdminPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(action == 'approve' ? 'Leave approve karein?' : 'Leave reject karein?'),
+        title: Text(action == 'approve' ? AppLocalizations.of(context).leaveApproveQuestion : AppLocalizations.of(context).leaveRejectQuestion),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('$name ki leave ($action) hogi.'),
+              Text(AppLocalizations.of(context).leaveActionBody(name, action == 'approve' ? AppLocalizations.of(context).approveLabel.toLowerCase() : AppLocalizations.of(context).rejectLabel.toLowerCase())), 
               const SizedBox(height: 12),
               if (action == 'approve')
                 TextField(
                   controller: notesController,
                   maxLength: 500,
-                  decoration: const InputDecoration(
-                    labelText: 'Notes (optional)',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).approvalNoteOptional,
+                    border: const OutlineInputBorder(),
                   ),
                 )
               else
                 TextField(
                   controller: reasonController,
                   maxLength: 500,
-                  decoration: const InputDecoration(
-                    labelText: 'Rejection reason *',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).rejectionReasonRequiredLabel,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
             ],
@@ -98,15 +108,15 @@ class _LeaveRequestsAdminPageState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (action != 'approve' &&
                   reasonController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Reason zaroori hai'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).reasonRequired),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -119,7 +129,7 @@ class _LeaveRequestsAdminPageState
                   ? const Color(0xFF15803D)
                   : Colors.red,
             ),
-            child: Text(action == 'approve' ? 'Approve' : 'Reject',
+            child: Text(action == 'approve' ? AppLocalizations.of(context).approveLabel : AppLocalizations.of(context).rejectLabel,
                 style: const TextStyle(color: Colors.white)),
           ),
         ],
@@ -141,15 +151,15 @@ class _LeaveRequestsAdminPageState
               : {'reason': reasonController.text.trim()});
       if (!mounted) return;
       if (res['success'] == true) {
-        _snack(res['message']?.toString() ?? 'Done', ok: true);
+        _snack(res['message']?.toString() ?? AppLocalizations.of(context).updatedSuccess, ok: true);
         ref.invalidate(leaveRequestsProvider(_status));
         ref.invalidate(leaveRequestsProvider('pending'));
       } else {
-        _snack(res['error']?.toString() ?? 'Action save nahi hua', ok: false);
+        _snack(res['error']?.toString() ?? AppLocalizations.of(context).actionSaveFailed, ok: false);
       }
     } catch (e) {
       AppLogger.error('Leave action failed', e);
-      _snack('Action save nahi hua: $e', ok: false);
+      _snack(AppLocalizations.of(context).actionSaveFailedWithError('$e'), ok: false);
     } finally {
       if (mounted) setState(() => _busyId = null);
       reasonController.dispose();
@@ -171,7 +181,7 @@ class _LeaveRequestsAdminPageState
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration:
           BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-      child: Text(status.toUpperCase(),
+      child: Text(_statusLabel(context, status),
           style:
               TextStyle(fontSize: 10, color: fg, fontWeight: FontWeight.w700)),
     );
@@ -230,7 +240,7 @@ class _LeaveRequestsAdminPageState
                         style: const TextStyle(
                             fontSize: 15, fontWeight: FontWeight.w700)),
                     Text(
-                      '${l['leave_type_name']?.toString() ?? ''} · ${l['total_days'] ?? 0} day(s)',
+                      '${l['leave_type_name']?.toString() ?? ''} • ${AppLocalizations.of(context).daysCount((l['total_days'] as num?)?.toInt() ?? 0)}',
                       style: const TextStyle(
                           fontSize: 12, color: Colors.black54),
                     ),
@@ -241,15 +251,15 @@ class _LeaveRequestsAdminPageState
             ],
           ),
           const SizedBox(height: 8),
-          _row('Dates', start == end ? start : '$start → $end'),
+          _row(AppLocalizations.of(context).datesLabel, start == end ? start : '$start → $end'),
           if ((l['reason']?.toString() ?? '').isNotEmpty)
-            _row('Reason', l['reason'].toString()),
+            _row(AppLocalizations.of(context).reasonLabel, l['reason'].toString()),
           if ((l['work_coverage']?.toString() ?? '').isNotEmpty)
-            _row('Coverage', l['work_coverage'].toString()),
-          if (attachment.isNotEmpty) _row('Attachment', attachment),
-          if (approvedNotes.isNotEmpty) _row('Notes', approvedNotes),
-          if (rejection.isNotEmpty) _row('Rejected', rejection),
-          _row('Applied', _shortDate(l['created_at'])),
+            _row(AppLocalizations.of(context).coverageLabel, l['work_coverage'].toString()),
+          if (attachment.isNotEmpty) _row(AppLocalizations.of(context).attachmentLabel, attachment),
+          if (approvedNotes.isNotEmpty) _row(AppLocalizations.of(context).notesLabel, approvedNotes),
+          if (rejection.isNotEmpty) _row(AppLocalizations.of(context).rejectedLabel, rejection),
+          _row(AppLocalizations.of(context).appliedOnLabel, _shortDate(l['created_at'])),
           if (canAct) ...[
             const SizedBox(height: 10),
             Row(
@@ -268,8 +278,8 @@ class _LeaveRequestsAdminPageState
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white),
                           )
-                        : const Text('Approve',
-                            style: TextStyle(color: Colors.white)),
+                        : Text(AppLocalizations.of(context).approveLabel,
+                            style: const TextStyle(color: Colors.white)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -280,8 +290,8 @@ class _LeaveRequestsAdminPageState
                       side: const BorderSide(color: Colors.red),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                     ),
-                    child: const Text('Reject',
-                        style: TextStyle(color: Colors.red)),
+                    child: Text(AppLocalizations.of(context).rejectLabel,
+                        style: const TextStyle(color: Colors.red)),
                   ),
                 ),
               ],
@@ -303,17 +313,17 @@ class _LeaveRequestsAdminPageState
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
             child: Text(
-              'Leave Management',
+              AppLocalizations.of(context).leaveManagementTitle,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Text(
-              'Employee leave applications approve ya reject karein. Reject par reason zaroori hai.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              AppLocalizations.of(context).leaveManagementHint,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ),
           SizedBox(
@@ -321,21 +331,21 @@ class _LeaveRequestsAdminPageState
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: _leaveFilters.entries
+              children: _leaveFilterKeys
                   .map(
-                    (e) => Padding(
+                    (key) => Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: Text(e.value),
-                        selected: _status == e.key,
+                        label: Text(_statusLabel(context, key)),
+                        selected: _status == key,
                         selectedColor: AppTheme.primaryColor,
                         labelStyle: TextStyle(
-                          color: _status == e.key
+                          color: _status == key
                               ? Colors.white
                               : Colors.black87,
                           fontWeight: FontWeight.w600,
                         ),
-                        onSelected: (_) => setState(() => _status = e.key),
+                        onSelected: (_) => setState(() => _status = key),
                       ),
                     ),
                   )
@@ -359,8 +369,8 @@ class _LeaveRequestsAdminPageState
                       Center(
                         child: Text(
                           _status.isEmpty
-                              ? 'Koi leave application nahi hai.'
-                              : 'Is filter me koi leave nahi hai.',
+                              ? AppLocalizations.of(context).noLeaveApplication
+                              : AppLocalizations.of(context).noLeaveInFilter,
                           style: const TextStyle(color: Colors.black54),
                         ),
                       ),
@@ -379,13 +389,13 @@ class _LeaveRequestsAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).errorPrefix('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(leaveRequestsProvider(_status)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],

@@ -556,6 +556,19 @@ class AppLocalizations {
   String get contactedStatus => _t('contactedStatus');
   String get completedStatus => _t('completedStatus');
   String get cancelledStatus => _t('cancelledStatus');
+  String get leaveRequestsLoadFailed => _t('leaveRequestsLoadFailed');
+  String get leaveManagementTitle => _t('leaveManagementTitle');
+  String get leaveManagementHint => _t('leaveManagementHint');
+  String get leaveApproveQuestion => _t('leaveApproveQuestion');
+  String get leaveRejectQuestion => _t('leaveRejectQuestion');
+  String leaveActionBody(String name, String action) => _t('leaveActionBody').replaceFirst('{name}', name).replaceFirst('{action}', action);
+  String get noLeaveApplication => _t('noLeaveApplication');
+  String get noLeaveInFilter => _t('noLeaveInFilter');
+  String get datesLabel => _t('datesLabel');
+  String get coverageLabel => _t('coverageLabel');
+  String get attachmentLabel => _t('attachmentLabel');
+  String get appliedOnLabel => _t('appliedOnLabel');
+  String daysCount(Object count) { final v = '$count'; return _t('daysCount').replaceFirst('{count}', v).replaceFirst('{n}', v); }
   String get exportPartialTitle => _t('exportPartialTitle');
   String get exportPartialBody => _t('exportPartialBody');
   String get sharePartialLabel => _t('sharePartialLabel');
@@ -1786,7 +1799,7 @@ class AppLocalizations {
   String get invalidPdfFile => _t('invalidPdfFile');
   String overdueDays(String d) =>
       _t('overdueDays').replaceFirst('{d}', d);
-  String daysCount(String n) => _t('daysCount').replaceFirst('{n}', n);
+
   String dueWithDate(String d) => _t('dueWithDate').replaceFirst('{d}', d);
   String demandLetterShareText(String letter) =>
       _t('demandLetterShareText').replaceFirst('{l}', letter);
@@ -7127,6 +7140,18 @@ class AppLocalizations {
       'contactedStatus': 'Contacted',
       'completedStatus': 'Completed',
       'cancelledStatus': 'Cancelled',
+      'leaveRequestsLoadFailed': 'Leave requests could not be loaded',
+      'leaveManagementTitle': 'Leave Management',
+      'leaveManagementHint': 'Approve or reject employee leave applications. Reason is required on reject.',
+      'leaveApproveQuestion': 'Approve leave?',
+      'leaveRejectQuestion': 'Reject leave?',
+      'leaveActionBody': '{name} leave will be {action}.',
+      'noLeaveApplication': 'No leave application found.',
+      'noLeaveInFilter': 'No leave in this filter.',
+      'datesLabel': 'Dates',
+      'coverageLabel': 'Coverage',
+      'attachmentLabel': 'Attachment',
+      'appliedOnLabel': 'Applied',
       'exportPartialTitle': 'Export is partial',
       'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
       'sharePartialLabel': 'Share partial',
@@ -8261,7 +8286,6 @@ class AppLocalizations {
       'pdfDownloadFailed': 'PDF download failed. Please try again.',
       'invalidPdfFile': 'Invalid PDF file',
       'overdueDays': '{d} d overdue',
-      'daysCount': '{n} days',
       'dueWithDate': 'Due: {d}',
       'demandLetterShareText': 'Demand letter {l}',
       // EMI schedule
@@ -12919,6 +12943,18 @@ class AppLocalizations {
       'contactedStatus': 'संपर्क किया',
       'completedStatus': 'पूर्ण',
       'cancelledStatus': 'रद्द',
+      'leaveRequestsLoadFailed': 'छुट्टी अनुरोध लोड नहीं हो सके',
+      'leaveManagementTitle': 'छुट्टी प्रबंधन',
+      'leaveManagementHint': 'कर्मचारी छुट्टी आवेदनों को approve या reject करें। Reject पर कारण ज़रूरी है।',
+      'leaveApproveQuestion': 'छुट्टी अनुमोदित करें?',
+      'leaveRejectQuestion': 'छुट्टी अस्वीकार करें?',
+      'leaveActionBody': '{name} की छुट्टी {action} होगी।',
+      'noLeaveApplication': 'कोई छुट्टी आवेदन नहीं मिला।',
+      'noLeaveInFilter': 'इस फ़िल्टर में कोई छुट्टी नहीं है।',
+      'datesLabel': 'तिथियाँ',
+      'coverageLabel': 'कवरेज',
+      'attachmentLabel': 'अटैचमेंट',
+      'appliedOnLabel': 'आवेदन किया',
       'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
       'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
       'sharePartialLabel': 'आंशिक शेयर करें',
@@ -14050,7 +14086,6 @@ class AppLocalizations {
       'pdfDownloadFailed': 'PDF डाउनलोड नहीं हो सका। दोबारा कोशिश करें।',
       'invalidPdfFile': 'PDF फाइल सही नहीं है',
       'overdueDays': '{d} दिन ओवरड्यू',
-      'daysCount': '{n} दिन',
       'dueWithDate': 'देय: {d}',
       'demandLetterShareText': 'डिमांड लेटर {l}',
       // EMI schedule
