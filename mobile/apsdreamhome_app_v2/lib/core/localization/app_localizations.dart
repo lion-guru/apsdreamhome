@@ -581,6 +581,12 @@ class AppLocalizations {
   String get noPendingOvertimeRequest => _t('noPendingOvertimeRequest');
   String get noOvertimeRequestInFilter => _t('noOvertimeRequestInFilter');
   String decidedByName(String name) => _t('decidedByName').replaceFirst('{name}', name);
+  String get colonyProgressTitle => _t('colonyProgressTitle');
+  String get noColonies => _t('noColonies');
+  String get viewMilestones => _t('viewMilestones');
+  String noMilestonesFor(String name) => _t('noMilestonesFor').replaceFirst('{name}', name);
+  String milestoneSummary(String total, String done, String status) => _t('milestoneSummary').replaceFirst('{total}', total).replaceFirst('{done}', done).replaceFirst('{status}', status);
+  String statusPercent(String status, String percent) => _t('statusPercent').replaceFirst('{status}', status).replaceFirst('{percent}', percent);
   String get exportPartialTitle => _t('exportPartialTitle');
   String get exportPartialBody => _t('exportPartialBody');
   String get sharePartialLabel => _t('sharePartialLabel');
@@ -7176,6 +7182,12 @@ class AppLocalizations {
       'noPendingOvertimeRequest': 'No pending overtime request.',
       'noOvertimeRequestInFilter': 'No overtime request in this filter.',
       'decidedByName': 'Decided by {name}',
+      'colonyProgressTitle': 'Colony Progress',
+      'noColonies': 'No colonies',
+      'viewMilestones': 'View Milestones',
+      'noMilestonesFor': 'No milestones for {name}',
+      'milestoneSummary': '{total} milestones • {done} done{status}',
+      'statusPercent': 'Status: {status} • {percent}',
       'exportPartialTitle': 'Export is partial',
       'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
       'sharePartialLabel': 'Share partial',
@@ -12991,6 +13003,12 @@ class AppLocalizations {
       'noPendingOvertimeRequest': 'कोई लंबित ओवरटाइम अनुरोध नहीं है।',
       'noOvertimeRequestInFilter': 'इस फ़िल्टर में कोई ओवरटाइम अनुरोध नहीं है।',
       'decidedByName': 'निर्णयकर्ता: {name}',
+      'colonyProgressTitle': 'कॉलोनी प्रगति',
+      'noColonies': 'कोई कॉलोनी नहीं',
+      'viewMilestones': 'माइलस्टोन देखें',
+      'noMilestonesFor': '{name} के लिए कोई माइलस्टोन नहीं',
+      'milestoneSummary': '{total} माइलस्टोन • {done} पूरे{status}',
+      'statusPercent': 'स्थिति: {status} • {percent}',
       'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
       'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
       'sharePartialLabel': 'आंशिक शेयर करें',
