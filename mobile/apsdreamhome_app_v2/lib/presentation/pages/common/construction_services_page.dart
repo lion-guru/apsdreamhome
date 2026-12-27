@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/localization/app_localizations.dart';
 
 class ConstructionServicesPage extends StatefulWidget {
   const ConstructionServicesPage({super.key});
@@ -81,8 +82,8 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(ok
-                ? (data['message'] ?? 'Inquiry submitted successfully!').toString()
-                : 'Failed to submit. Please call 9277121112 directly.'),
+                ? (data['message'] ?? AppLocalizations.of(context).inquirySubmittedSuccess).toString()
+                : AppLocalizations.of(context).inquirySubmitFailedCall('9277121112')),
             backgroundColor: ok ? AppTheme.successColor : AppTheme.errorColor,
           ),
         );
@@ -100,8 +101,8 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
       if (mounted) {
         setState(() => _submitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to submit. Please call 9277121112 directly.'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).inquirySubmitFailedCall('9277121112')),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -154,7 +155,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
           Align(
             alignment: Alignment.centerLeft,
             child: Tooltip(
-              message: 'Back',
+              message: AppLocalizations.of(context).backLabel,
               child: GestureDetector(
                 onTap: () => context.pop(),
                 child: Container(
@@ -200,7 +201,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
               colors: [Colors.white, Color(0xFF5EEAD4)],
             ).createShader(bounds),
             child: Text(
-              'Construction Services',
+              AppLocalizations.of(context).constructionServicesTitle,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -211,7 +212,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Residential, commercial & turnkey construction — residential, commercial & turnkey solutions',
+            AppLocalizations.of(context).constructionServicesSubtitle,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white70),
             textAlign: TextAlign.center,
           ),
@@ -219,11 +220,11 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _statChip('30+', 'Projects'),
+              _statChip('30+', AppLocalizations.of(context).projectsStatLabel),
               const SizedBox(width: 12),
-              _statChip('6', 'Active Colonies'),
+              _statChip('6', AppLocalizations.of(context).activeColoniesStatLabel),
               const SizedBox(width: 12),
-              _statChip('24/7', 'Support'),
+              _statChip('24/7', AppLocalizations.of(context).supportStatLabel),
             ],
           ),
         ],
@@ -254,9 +255,9 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Our Services', style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+          Text(AppLocalizations.of(context).ourServicesTitle, style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          const Text('Expert construction services tailored to your needs', style: TextStyle(color: Colors.white70, fontSize: 14)),
+          Text(AppLocalizations.of(context).ourServicesSubtitle, style: const TextStyle(color: Colors.white70, fontSize: 14)),
           const SizedBox(height: 20),
           GridView.builder(
             shrinkWrap: true,
@@ -299,7 +300,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      svc['title']?.toString() ?? 'Service',
+                      svc['title']?.toString() ?? AppLocalizations.of(context).serviceFallbackLabel,
                       style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 14),
                       textAlign: TextAlign.center,
                     ),
@@ -347,16 +348,16 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Our Process', style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+          Text(AppLocalizations.of(context).ourProcessTitle, style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          const Text('Streamlined construction from concept to completion', style: TextStyle(color: Colors.white70, fontSize: 14)),
+          Text(AppLocalizations.of(context).ourProcessSubtitle, style: const TextStyle(color: Colors.white70, fontSize: 14)),
           const SizedBox(height: 20),
           Row(
             children: [
-              _processStep('1', 'Consultation', 'Understand requirements & site analysis'),
-              _processStep('2', 'Planning', 'Design, approvals & budget finalization'),
-              _processStep('3', 'Execution', 'Quality construction with supervision'),
-              _processStep('4', 'Handover', 'Final inspection & documentation'),
+              _processStep('1', AppLocalizations.of(context).processConsultationTitle, AppLocalizations.of(context).processConsultationDesc),
+              _processStep('2', AppLocalizations.of(context).processPlanningTitle, AppLocalizations.of(context).processPlanningDesc),
+              _processStep('3', AppLocalizations.of(context).processExecutionTitle, AppLocalizations.of(context).processExecutionDesc),
+              _processStep('4', AppLocalizations.of(context).processHandoverTitle, AppLocalizations.of(context).processHandoverDesc),
             ],
           ),
         ],
@@ -394,9 +395,9 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Recent Projects', style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+          Text(AppLocalizations.of(context).recentProjectsTitle, style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          const Text('Showcasing our completed construction projects', style: TextStyle(color: Colors.white70, fontSize: 14)),
+          Text(AppLocalizations.of(context).recentProjectsSubtitle, style: const TextStyle(color: Colors.white70, fontSize: 14)),
           const SizedBox(height: 20),
           SizedBox(
             height: 220,
@@ -436,7 +437,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                (p['status']?.toString() ?? 'In Progress').toUpperCase(),
+                                (p['status']?.toString() ?? AppLocalizations.of(context).inProgressLabel).toUpperCase(),
                                 style: TextStyle(
                                   color: p['status'] == 'completed' ? AppTheme.successColor : AppTheme.warningColor,
                                   fontSize: 10,
@@ -446,7 +447,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              p['site_name']?.toString() ?? 'Construction Project',
+                              p['site_name']?.toString() ?? AppLocalizations.of(context).constructionProjectFallback,
                               style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 14),
                             ),
                             const SizedBox(height: 4),
@@ -487,9 +488,9 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Get a Free Quote', style: AppTheme.titleLarge.copyWith(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700)),
+            Text(AppLocalizations.of(context).getFreeQuoteTitle, style: AppTheme.titleLarge.copyWith(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            const Text('Fill the form and our team will contact you within 24 hours', style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 13)),
+            Text(AppLocalizations.of(context).getFreeQuoteSubtitle, style: const TextStyle(color: AppTheme.textSecondaryLight, fontSize: 13)),
             const SizedBox(height: 20),
             Form(
               key: _formKey,
@@ -500,19 +501,19 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
                       Expanded(
                         child: _buildField(
                           controller: _nameController,
-                          label: 'Full Name *',
+                          label: '${AppLocalizations.of(context).fullNameLabel} *',
                           icon: Icons.person_outline_rounded,
-                          validator: (v) => v?.trim().isEmpty == true ? 'Required' : null,
+                          validator: (v) => v?.trim().isEmpty == true ? AppLocalizations.of(context).requiredField : null,
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildField(
                           controller: _phoneController,
-                          label: 'Phone *',
+                          label: '${AppLocalizations.of(context).phoneLabel} *',
                           icon: Icons.phone_outlined,
                           keyboardType: TextInputType.phone,
-                          validator: (v) => v?.trim().isEmpty == true ? 'Required' : null,
+                          validator: (v) => v?.trim().isEmpty == true ? AppLocalizations.of(context).requiredField : null,
                         ),
                       ),
                     ],
@@ -523,7 +524,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
                       Expanded(
                         child: _buildField(
                           controller: _emailController,
-                          label: 'Email',
+                          label: AppLocalizations.of(context).emailLabel,
                           icon: Icons.email_outlined,
                           keyboardType: TextInputType.emailAddress,
                         ),
@@ -532,9 +533,9 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
                       Expanded(
                         child: _buildField(
                           controller: _locationController,
-                          label: 'Location *',
+                          label: '${AppLocalizations.of(context).locationLabel} *',
                           icon: Icons.location_on_outlined,
-                          validator: (v) => v?.trim().isEmpty == true ? 'Required' : null,
+                          validator: (v) => v?.trim().isEmpty == true ? AppLocalizations.of(context).requiredField : null,
                         ),
                       ),
                     ],
@@ -549,7 +550,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
                       Expanded(
                         child: _buildField(
                           controller: _budgetController,
-                          label: 'Budget (₹)',
+                          label: AppLocalizations.of(context).budgetRupeeLabel,
                           icon: Icons.currency_rupee_rounded,
                           keyboardType: TextInputType.number,
                         ),
@@ -559,10 +560,10 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
                   const SizedBox(height: 14),
                   _buildField(
                     controller: _messageController,
-                    label: 'Project Details',
+                    label: AppLocalizations.of(context).projectDetailsLabel,
                     icon: Icons.description_outlined,
                     maxLines: 4,
-                    validator: (v) => v?.trim().isEmpty == true ? 'Required' : null,
+                    validator: (v) => v?.trim().isEmpty == true ? AppLocalizations.of(context).requiredField : null,
                   ),
                   const SizedBox(height: 20),
                   SizedBox(
@@ -578,12 +579,12 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
                       ),
                       child: _submitting
                           ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.primaryColor))
-                          : const Row(
+                          : Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.send_rounded, size: 20),
-                                SizedBox(width: 8),
-                                Text('Submit Inquiry', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                                const Icon(Icons.send_rounded, size: 20),
+                                const SizedBox(width: 8),
+                                Text(AppLocalizations.of(context).submitInquiryLabel, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                               ],
                             ),
                     ),
@@ -632,7 +633,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
       dropdownColor: Colors.white,
       icon: Icon(Icons.arrow_drop_down_rounded, color: Colors.black.withValues(alpha: 0.5)),
       decoration: InputDecoration(
-        labelText: 'Project Type *',
+        labelText: '${AppLocalizations.of(context).projectTypeLabel} *',
         labelStyle: TextStyle(color: Colors.black.withValues(alpha: 0.6)),
         prefixIcon: Icon(Icons.category_outlined, color: Colors.black.withValues(alpha: 0.5), size: 20),
         filled: true,
@@ -648,13 +649,22 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
         'infrastructure',
         'turnkey',
       ].map((type) {
+        final l10n = AppLocalizations.of(context);
+        final label = switch (type) {
+          'residential' => l10n.projectTypeResidential,
+          'commercial' => l10n.projectTypeCommercial,
+          'renovation' => l10n.projectTypeRenovation,
+          'infrastructure' => l10n.projectTypeInfrastructure,
+          'turnkey' => l10n.projectTypeTurnkey,
+          _ => type.toUpperCase(),
+        };
         return DropdownMenuItem(
           value: type,
-          child: Text(type.toUpperCase(), style: const TextStyle(color: AppTheme.textPrimaryLight)),
+          child: Text(label, style: const TextStyle(color: AppTheme.textPrimaryLight)),
         );
       }).toList(),
       onChanged: (v) => setState(() => _selectedType = v!),
-      validator: (v) => v == null ? 'Required' : null,
+      validator: (v) => v == null ? AppLocalizations.of(context).requiredField : null,
     );
   }
 
@@ -670,15 +680,15 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
             Row(
               children: [
                 Expanded(
-                  child: _contactItem(Icons.phone_rounded, 'Call Us', '9277121112', () => _launchPhone()),
+                  child: _contactItem(Icons.phone_rounded, AppLocalizations.of(context).callUsLabel, '9277121112', () => _launchPhone()),
                 ),
                 Container(width: 1, height: 40, color: Colors.black.withValues(alpha: 0.12)),
                 Expanded(
-                  child: _contactItem(Icons.email_rounded, 'Email', 'info@apsdreamhome.com', () => _launchEmail()),
+                  child: _contactItem(Icons.email_rounded, AppLocalizations.of(context).emailLabel, 'info@apsdreamhome.com', () => _launchEmail()),
                 ),
                 Container(width: 1, height: 40, color: Colors.black.withValues(alpha: 0.12)),
                 Expanded(
-                  child: _contactItem(Icons.location_on_rounded, 'Office', 'Gorakhpur, UP', null),
+                  child: _contactItem(Icons.location_on_rounded, AppLocalizations.of(context).officeLabel, 'Gorakhpur, UP', null),
                 ),
               ],
             ),
@@ -689,7 +699,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
               child: ElevatedButton.icon(
                 onPressed: () => _launchPhone(),
                 icon: const Icon(Icons.phone_rounded, size: 20),
-                label: const Text('Call Now', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                label: Text(AppLocalizations.of(context).callNowLabel, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.warningColor,
                   foregroundColor: Colors.white,

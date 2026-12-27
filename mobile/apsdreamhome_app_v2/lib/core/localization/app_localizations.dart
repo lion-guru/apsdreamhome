@@ -768,6 +768,45 @@ class AppLocalizations {
   String get testErrorReportingSubtitle => _t('testErrorReportingSubtitle');
   String get testErrorLoggedMessage => _t('testErrorLoggedMessage');
   String get infoLabel => _t('infoLabel');
+
+  String get backLabel => _t('backLabel');
+  String get constructionServicesTitle => _t('constructionServicesTitle');
+  String get constructionServicesSubtitle => _t('constructionServicesSubtitle');
+  String get projectsStatLabel => _t('projectsStatLabel');
+  String get activeColoniesStatLabel => _t('activeColoniesStatLabel');
+  String get supportStatLabel => _t('supportStatLabel');
+  String get ourServicesTitle => _t('ourServicesTitle');
+  String get ourServicesSubtitle => _t('ourServicesSubtitle');
+  String get serviceFallbackLabel => _t('serviceFallbackLabel');
+  String get ourProcessTitle => _t('ourProcessTitle');
+  String get ourProcessSubtitle => _t('ourProcessSubtitle');
+  String get processConsultationTitle => _t('processConsultationTitle');
+  String get processConsultationDesc => _t('processConsultationDesc');
+  String get processPlanningTitle => _t('processPlanningTitle');
+  String get processPlanningDesc => _t('processPlanningDesc');
+  String get processExecutionTitle => _t('processExecutionTitle');
+  String get processExecutionDesc => _t('processExecutionDesc');
+  String get processHandoverTitle => _t('processHandoverTitle');
+  String get processHandoverDesc => _t('processHandoverDesc');
+  String get recentProjectsTitle => _t('recentProjectsTitle');
+  String get recentProjectsSubtitle => _t('recentProjectsSubtitle');
+  String get inProgressLabel => _t('inProgressLabel');
+  String get constructionProjectFallback => _t('constructionProjectFallback');
+  String get getFreeQuoteTitle => _t('getFreeQuoteTitle');
+  String get getFreeQuoteSubtitle => _t('getFreeQuoteSubtitle');
+  String get budgetRupeeLabel => _t('budgetRupeeLabel');
+  String get projectDetailsLabel => _t('projectDetailsLabel');
+  String get projectTypeLabel => _t('projectTypeLabel');
+  String get submitInquiryLabel => _t('submitInquiryLabel');
+  String get inquirySubmittedSuccess => _t('inquirySubmittedSuccess');
+  String inquirySubmitFailedCall(String phone) => _t('inquirySubmitFailedCall').replaceFirst('{phone}', phone);
+  String get callUsLabel => _t('callUsLabel');
+  String get callNowLabel => _t('callNowLabel');
+  String get projectTypeResidential => _t('projectTypeResidential');
+  String get projectTypeCommercial => _t('projectTypeCommercial');
+  String get projectTypeRenovation => _t('projectTypeRenovation');
+  String get projectTypeInfrastructure => _t('projectTypeInfrastructure');
+  String get projectTypeTurnkey => _t('projectTypeTurnkey');
   String get customerHomeLabel => _t('customerHomeLabel');
   String get recentActivityTitle => _t('recentActivityTitle');
   String get unknownLeadLabel => _t('unknownLeadLabel');
@@ -7578,6 +7617,44 @@ class AppLocalizations {
       'testErrorReportingSubtitle': 'Simulate an error to test crash handling',
       'testErrorLoggedMessage': 'Test error logged! Check console.',
       'infoLabel': 'Info',
+      'backLabel': 'Back',
+      'constructionServicesTitle': 'Construction Services',
+      'constructionServicesSubtitle': 'Residential, commercial & turnkey construction - residential, commercial & turnkey solutions',
+      'projectsStatLabel': 'Projects',
+      'activeColoniesStatLabel': 'Active Colonies',
+      'supportStatLabel': 'Support',
+      'ourServicesTitle': 'Our Services',
+      'ourServicesSubtitle': 'Expert construction services tailored to your needs',
+      'serviceFallbackLabel': 'Service',
+      'ourProcessTitle': 'Our Process',
+      'ourProcessSubtitle': 'Streamlined construction from concept to completion',
+      'processConsultationTitle': 'Consultation',
+      'processConsultationDesc': 'Understand requirements & site analysis',
+      'processPlanningTitle': 'Planning',
+      'processPlanningDesc': 'Design, approvals & budget finalization',
+      'processExecutionTitle': 'Execution',
+      'processExecutionDesc': 'Quality construction with supervision',
+      'processHandoverTitle': 'Handover',
+      'processHandoverDesc': 'Final inspection & documentation',
+      'recentProjectsTitle': 'Recent Projects',
+      'recentProjectsSubtitle': 'Showcasing our completed construction projects',
+      'inProgressLabel': 'In Progress',
+      'constructionProjectFallback': 'Construction Project',
+      'getFreeQuoteTitle': 'Get a Free Quote',
+      'getFreeQuoteSubtitle': 'Fill the form and our team will contact you within 24 hours',
+      'budgetRupeeLabel': 'Budget (₹)',
+      'projectDetailsLabel': 'Project Details',
+      'projectTypeLabel': 'Project Type',
+      'submitInquiryLabel': 'Submit Inquiry',
+      'inquirySubmittedSuccess': 'Inquiry submitted successfully!',
+      'inquirySubmitFailedCall': 'Failed to submit. Please call {phone} directly.',
+      'callUsLabel': 'Call Us',
+      'callNowLabel': 'Call Now',
+      'projectTypeResidential': 'Residential',
+      'projectTypeCommercial': 'Commercial',
+      'projectTypeRenovation': 'Renovation',
+      'projectTypeInfrastructure': 'Infrastructure',
+      'projectTypeTurnkey': 'Turnkey',
       'customerHomeLabel': 'Customer Home',
       'recentActivityTitle': 'Recent Activity',
       'unknownLeadLabel': 'Unknown',
@@ -13611,6 +13688,44 @@ class AppLocalizations {
       'testErrorReportingSubtitle': 'क्रैश हैंडलिंग टेस्ट करने के लिए एरर सिमुलेट करें',
       'testErrorLoggedMessage': 'टेस्ट एरर लॉग हो गया! कंसोल देखें।',
       'infoLabel': 'जानकारी',
+      'backLabel': 'वापस',
+      'constructionServicesTitle': 'कंस्ट्रक्शन सेवाएँ',
+      'constructionServicesSubtitle': 'रेज़िडेंशियल, कमर्शियल और टर्नकी कंस्ट्रक्शन - आपकी ज़रूरत के अनुसार समाधान',
+      'projectsStatLabel': 'प्रोजेक्ट्स',
+      'activeColoniesStatLabel': 'सक्रिय कॉलोनियाँ',
+      'supportStatLabel': 'सपोर्ट',
+      'ourServicesTitle': 'हमारी सेवाएँ',
+      'ourServicesSubtitle': 'आपकी ज़रूरत के अनुसार विशेषज्ञ कंस्ट्रक्शन सेवाएँ',
+      'serviceFallbackLabel': 'सेवा',
+      'ourProcessTitle': 'हमारी प्रक्रिया',
+      'ourProcessSubtitle': 'कॉन्सेप्ट से पूरा होने तक सरल कंस्ट्रक्शन प्रक्रिया',
+      'processConsultationTitle': 'परामर्श',
+      'processConsultationDesc': 'ज़रूरतें समझना और साइट विश्लेषण',
+      'processPlanningTitle': 'प्लानिंग',
+      'processPlanningDesc': 'डिज़ाइन, अप्रूवल और बजट फाइनल करना',
+      'processExecutionTitle': 'एक्ज़ीक्यूशन',
+      'processExecutionDesc': 'सुपरविज़न के साथ गुणवत्तापूर्ण निर्माण',
+      'processHandoverTitle': 'हैंडओवर',
+      'processHandoverDesc': 'अंतिम निरीक्षण और दस्तावेज़',
+      'recentProjectsTitle': 'हाल के प्रोजेक्ट्स',
+      'recentProjectsSubtitle': 'हमारे पूरे किए गए कंस्ट्रक्शन प्रोजेक्ट्स',
+      'inProgressLabel': 'प्रगति में',
+      'constructionProjectFallback': 'कंस्ट्रक्शन प्रोजेक्ट',
+      'getFreeQuoteTitle': 'मुफ़्त कोट पाएं',
+      'getFreeQuoteSubtitle': 'फ़ॉर्म भरें और हमारी टीम 24 घंटे में आपसे संपर्क करेगी',
+      'budgetRupeeLabel': 'बजट (₹)',
+      'projectDetailsLabel': 'प्रोजेक्ट विवरण',
+      'projectTypeLabel': 'प्रोजेक्ट प्रकार',
+      'submitInquiryLabel': 'पूछताछ भेजें',
+      'inquirySubmittedSuccess': 'पूछताछ सफलतापूर्वक भेज दी गई!',
+      'inquirySubmitFailedCall': 'भेज नहीं पाए। कृपया सीधे {phone} पर कॉल करें।',
+      'callUsLabel': 'हमें कॉल करें',
+      'callNowLabel': 'अभी कॉल करें',
+      'projectTypeResidential': 'रेज़िडेंशियल',
+      'projectTypeCommercial': 'कमर्शियल',
+      'projectTypeRenovation': 'रेनोवेशन',
+      'projectTypeInfrastructure': 'इन्फ्रास्ट्रक्चर',
+      'projectTypeTurnkey': 'टर्नकी',
       'customerHomeLabel': 'कस्टमर होम',
       'recentActivityTitle': 'हाल की गतिविधि',
       'unknownLeadLabel': 'अज्ञात',
