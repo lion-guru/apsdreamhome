@@ -196,7 +196,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
   Future<Position?> _getCurrentPosition({bool silent = false}) async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      if (!silent) setState(() => _error = 'Location services are disabled');
+      if (!silent) setState(() => _error = AppLocalizations.current.locationServicesDisabled);
       return null;
     }
 
@@ -204,12 +204,12 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
-        if (!silent) setState(() => _error = 'Location permission denied');
+        if (!silent) setState(() => _error = AppLocalizations.current.locationPermissionDenied);
         return null;
       }
     }
     if (permission == LocationPermission.deniedForever) {
-      if (!silent) setState(() => _error = 'Location permission permanently denied');
+      if (!silent) setState(() => _error = AppLocalizations.current.locationPermissionPermanentlyDenied);
       return null;
     }
 
@@ -223,7 +223,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
         ),
       );
     } catch (e) {
-      if (!silent) setState(() => _error = 'Could not get current location');
+      if (!silent) setState(() => _error = AppLocalizations.current.couldNotGetCurrentLocation);
       return null;
     }
   }
@@ -260,7 +260,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
       });
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Could not open camera — please try again');
+        setState(() => _error = AppLocalizations.current.couldNotOpenCameraTryAgain);
       }
     }
   }
@@ -304,8 +304,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
       }
       if (selfieNeeded && _selfieBase64 == null) {
         setState(
-          () => _error =
-              'Selfie required for this zone — take a selfie to punch in',
+          () => _error = AppLocalizations.current.selfieRequiredTakeToPunchIn,
         );
         return;
       }
@@ -332,7 +331,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
           final msg = (response['data'] ?? const {})['message'] as String?;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(msg ?? 'Punch-in recorded!'),
+              content: Text(msg ?? AppLocalizations.of(context).punchInRecorded),
               backgroundColor: status == 'valid'
                   ? AppTheme.successColor
                   : AppTheme.warningColor,
@@ -341,7 +340,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
         }
       } else {
         setState(() =>
-            _error = (response['error'] ?? response['message'] ?? 'Failed to punch in').toString());
+            _error = (response['error'] ?? response['message'] ?? AppLocalizations.current.failedToPunchIn).toString());
       }
     } catch (e) {
       setState(() => _error = AppLocalizations.current.genericErrorWithDetails('$e'));
@@ -371,7 +370,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
         await _refresh();
       } else {
         setState(() =>
-            _error = (response['error'] ?? response['message'] ?? 'Failed to punch out').toString());
+            _error = (response['error'] ?? response['message'] ?? AppLocalizations.current.failedToPunchOut).toString());
       }
     } catch (e) {
       setState(() => _error = AppLocalizations.current.genericErrorWithDetails('$e'));
@@ -392,7 +391,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
       (z) => (z['zone_type'] ?? z['type'])?.toString() == 'office',
       orElse: () => const <String, dynamic>{},
     );
-    final officeName = office['name']?.toString() ?? 'Office';
+    final officeName = office['name']?.toString() ?? AppLocalizations.of(context).officeFallbackLabel;
     final officeRadius = office['radius_m']?.toString() ?? '150';
     final officeSelfie = _zoneSelfieRequired(office);
 
@@ -433,7 +432,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  _isPunchedIn ? 'Checked In' : 'Not Checked In',
+                  _isPunchedIn ? AppLocalizations.of(context).checkedInLabel : AppLocalizations.of(context).notCheckedInLabel,
                   style: const TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 24,
@@ -444,21 +443,21 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                 if (_todayRecord != null) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'In: ${_todayRecord!['check_in_at'] ?? 'N/A'}',
+                    AppLocalizations.of(context).punchInTimeLabel((_todayRecord!['check_in_at'] ?? 'N/A').toString()),
                     style: const TextStyle(fontFamily: 'Inter', color: Colors.white70),
                   ),
                   if (_status != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'Status: $_status',
+                      AppLocalizations.of(context).statusWithValue(_status ?? ''),
                       style: const TextStyle(fontFamily: 'Inter', color: Colors.white70, fontSize: 12),
                     ),
                   ],
                   if (_isPunchedIn) ...[
                     const SizedBox(height: 4),
-                    const Text(
-                      'Field position auto-sends every 5 min while this screen stays open',
-                      style: TextStyle(fontFamily: 'Inter', color: Colors.white70, fontSize: 12),
+                    Text(
+                      AppLocalizations.of(context).fieldPositionAutoSendsNote,
+                      style: const TextStyle(fontFamily: 'Inter', color: Colors.white70, fontSize: 12),
                     ),
                   ],
                 ],
@@ -500,7 +499,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
           if (_distanceFromNearest != null) ...[
             const SizedBox(height: 8),
             Text(
-              'Distance from ${_nearestZoneName ?? 'zone'}: ${_distanceFromNearest}m',
+              AppLocalizations.of(context).distanceFromZone(_nearestZoneName ?? 'zone', _distanceFromNearest ?? ''),
               style: TextStyle(fontFamily: 'Inter', color: Colors.grey.shade700),
             ),
           ],
@@ -530,8 +529,8 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                       Expanded(
                         child: Text(
                           _selfieBase64 == null
-                              ? 'Selfie required for this zone'
-                              : 'Selfie captured',
+                              ? AppLocalizations.of(context).selfieRequiredForThisZone
+                              : AppLocalizations.of(context).selfieCapturedLabel,
                           style: const TextStyle(
                             fontFamily: 'Inter',
                             fontWeight: FontWeight.w600,
@@ -555,7 +554,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                     onPressed: _isLoading ? null : _captureSelfie,
                     icon: const Icon(Icons.camera_alt),
                     label: Text(
-                      _selfieBase64 == null ? 'Take selfie' : 'Retake selfie',
+                      _selfieBase64 == null ? AppLocalizations.of(context).takeSelfieLabel : AppLocalizations.of(context).retakeSelfieLabel,
                     ),
                   ),
                 ],
@@ -580,7 +579,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
               child: _isLoading
                   ? const CircularProgressIndicator(color: Colors.white)
                   : Text(
-                      _isPunchedIn ? 'PUNCH OUT' : 'PUNCH IN',
+                      _isPunchedIn ? AppLocalizations.of(context).punchOutAction : AppLocalizations.of(context).punchInAction,
                       style: const TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 16,
@@ -603,9 +602,9 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Office Location',
-                  style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600),
+                Text(
+                  AppLocalizations.of(context).officeLocationLabel,
+                  style: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -613,7 +612,9 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                   style: TextStyle(fontFamily: 'Inter', color: Colors.grey.shade700),
                 ),
                 Text(
-                  'Radius: ${officeRadius}m${officeSelfie ? ' · Selfie required' : ''}',
+                  officeSelfie
+                      ? AppLocalizations.of(context).radiusMetersSelfieRequired(officeRadius)
+                      : AppLocalizations.of(context).radiusMeters(officeRadius),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     color: Colors.grey.shade600,
@@ -624,9 +625,9 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                 if (_zones.length > 1) ...[
                   const Divider(),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Field sites',
-                    style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 12),
+                  Text(
+                    AppLocalizations.of(context).fieldSitesLabel,
+                    style: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 12),
                   ),
                   const SizedBox(height: 4),
                   for (final z in _zones.where(
@@ -640,14 +641,16 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              '${z['name']} — ${z['radius_m']}m${_zoneSelfieRequired(z) ? ' · selfie' : ''}',
+                              _zoneSelfieRequired(z)
+                                  ? AppLocalizations.of(context).zoneRadiusSelfieLabel('${z['name']}', '${z['radius_m']}')
+                                  : AppLocalizations.of(context).zoneRadiusLabel('${z['name']}', '${z['radius_m']}'),
                               style: TextStyle(
                                 fontFamily: 'Inter',
                                 fontSize: 11,
                                 color: Colors.grey.shade700,
                               ),
                             ),
-                          ),
+                            ),
                         ],
                       ),
                     ),

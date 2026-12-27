@@ -845,6 +845,34 @@ class AppLocalizations {
   String get boostLabel => _t('boostLabel');
   String monthsAgoShort(Object months) => _t('monthsAgoShort').replaceFirst('{n}', '$months').replaceFirst('{count}', '$months');
   String yearsAgoShort(Object years) => _t('yearsAgoShort').replaceFirst('{n}', '$years').replaceFirst('{count}', '$years');
+
+  String get locationServicesDisabled => _t('locationServicesDisabled');
+  String get locationPermissionDenied => _t('locationPermissionDenied');
+  String get locationPermissionPermanentlyDenied => _t('locationPermissionPermanentlyDenied');
+  String get couldNotGetCurrentLocation => _t('couldNotGetCurrentLocation');
+  String get couldNotOpenCameraTryAgain => _t('couldNotOpenCameraTryAgain');
+  String get selfieRequiredTakeToPunchIn => _t('selfieRequiredTakeToPunchIn');
+  String get punchInRecorded => _t('punchInRecorded');
+  String get failedToPunchIn => _t('failedToPunchIn');
+  String get failedToPunchOut => _t('failedToPunchOut');
+  String get checkedInLabel => _t('checkedInLabel');
+  String get notCheckedInLabel => _t('notCheckedInLabel');
+  String punchInTimeLabel(String time) => _t('punchInTimeLabel').replaceFirst('{time}', time);
+  String get fieldPositionAutoSendsNote => _t('fieldPositionAutoSendsNote');
+  String distanceFromZone(String zone, String meters) => _t('distanceFromZone').replaceFirst('{zone}', zone).replaceFirst('{meters}', meters);
+  String get selfieRequiredForThisZone => _t('selfieRequiredForThisZone');
+  String get selfieCapturedLabel => _t('selfieCapturedLabel');
+  String get takeSelfieLabel => _t('takeSelfieLabel');
+  String get retakeSelfieLabel => _t('retakeSelfieLabel');
+  String get punchOutAction => _t('punchOutAction');
+  String get punchInAction => _t('punchInAction');
+  String get officeLocationLabel => _t('officeLocationLabel');
+  String get officeFallbackLabel => _t('officeFallbackLabel');
+  String radiusMeters(String meters) => _t('radiusMeters').replaceFirst('{meters}', meters);
+  String radiusMetersSelfieRequired(String meters) => _t('radiusMetersSelfieRequired').replaceFirst('{meters}', meters);
+  String get fieldSitesLabel => _t('fieldSitesLabel');
+  String zoneRadiusLabel(String name, String meters) => _t('zoneRadiusLabel').replaceFirst('{name}', name).replaceFirst('{meters}', meters);
+  String zoneRadiusSelfieLabel(String name, String meters) => _t('zoneRadiusSelfieLabel').replaceFirst('{name}', name).replaceFirst('{meters}', meters);
   String get customerHomeLabel => _t('customerHomeLabel');
   String get recentActivityTitle => _t('recentActivityTitle');
   String get unknownLeadLabel => _t('unknownLeadLabel');
@@ -7729,6 +7757,33 @@ class AppLocalizations {
       'boostLabel': 'Boost',
       'monthsAgoShort': '{n}mo ago',
       'yearsAgoShort': '{n}y ago',
+      'locationServicesDisabled': 'Location services are disabled',
+      'locationPermissionDenied': 'Location permission denied',
+      'locationPermissionPermanentlyDenied': 'Location permission permanently denied',
+      'couldNotGetCurrentLocation': 'Could not get current location',
+      'couldNotOpenCameraTryAgain': 'Could not open camera - please try again',
+      'selfieRequiredTakeToPunchIn': 'Selfie required for this zone - take a selfie to punch in',
+      'punchInRecorded': 'Punch-in recorded!',
+      'failedToPunchIn': 'Failed to punch in',
+      'failedToPunchOut': 'Failed to punch out',
+      'checkedInLabel': 'Checked In',
+      'notCheckedInLabel': 'Not Checked In',
+      'punchInTimeLabel': 'In: {time}',
+      'fieldPositionAutoSendsNote': 'Field position auto-sends every 5 min while this screen stays open',
+      'distanceFromZone': 'Distance from {zone}: {meters}m',
+      'selfieRequiredForThisZone': 'Selfie required for this zone',
+      'selfieCapturedLabel': 'Selfie captured',
+      'takeSelfieLabel': 'Take selfie',
+      'retakeSelfieLabel': 'Retake selfie',
+      'punchOutAction': 'PUNCH OUT',
+      'punchInAction': 'PUNCH IN',
+      'officeLocationLabel': 'Office Location',
+      'officeFallbackLabel': 'Office',
+      'radiusMeters': 'Radius: {meters}m',
+      'radiusMetersSelfieRequired': 'Radius: {meters}m - Selfie required',
+      'fieldSitesLabel': 'Field sites',
+      'zoneRadiusLabel': '{name} - {meters}m',
+      'zoneRadiusSelfieLabel': '{name} - {meters}m - selfie',
       'customerHomeLabel': 'Customer Home',
       'recentActivityTitle': 'Recent Activity',
       'unknownLeadLabel': 'Unknown',
@@ -13836,6 +13891,33 @@ class AppLocalizations {
       'boostLabel': 'बूस्ट',
       'monthsAgoShort': '{n} महीने पहले',
       'yearsAgoShort': '{n} साल पहले',
+      'locationServicesDisabled': 'लोकेशन सेवाएँ बंद हैं',
+      'locationPermissionDenied': 'लोकेशन अनुमति नहीं मिली',
+      'locationPermissionPermanentlyDenied': 'लोकेशन अनुमति हमेशा के लिए अस्वीकार कर दी गई',
+      'couldNotGetCurrentLocation': 'वर्तमान लोकेशन नहीं मिल सकी',
+      'couldNotOpenCameraTryAgain': 'कैमरा नहीं खुल सका - कृपया फिर कोशिश करें',
+      'selfieRequiredTakeToPunchIn': 'इस ज़ोन के लिए सेल्फी ज़रूरी है - पंच इन करने के लिए सेल्फी लें',
+      'punchInRecorded': 'पंच-इन रिकॉर्ड हो गया!',
+      'failedToPunchIn': 'पंच इन नहीं हो सका',
+      'failedToPunchOut': 'पंच आउट नहीं हो सका',
+      'checkedInLabel': 'चेक इन हो गया',
+      'notCheckedInLabel': 'चेक इन नहीं हुआ',
+      'punchInTimeLabel': 'इन: {time}',
+      'fieldPositionAutoSendsNote': 'इस स्क्रीन के खुले रहने पर फील्ड पोज़िशन हर 5 मिनट में अपने आप भेजी जाती है',
+      'distanceFromZone': '{zone} से दूरी: {meters}m',
+      'selfieRequiredForThisZone': 'इस ज़ोन के लिए सेल्फी ज़रूरी है',
+      'selfieCapturedLabel': 'सेल्फी कैप्चर हो गई',
+      'takeSelfieLabel': 'सेल्फी लें',
+      'retakeSelfieLabel': 'फिर से सेल्फी लें',
+      'punchOutAction': 'पंच आउट',
+      'punchInAction': 'पंच इन',
+      'officeLocationLabel': 'ऑफिस लोकेशन',
+      'officeFallbackLabel': 'ऑफिस',
+      'radiusMeters': 'रेडियस: {meters}m',
+      'radiusMetersSelfieRequired': 'रेडियस: {meters}m - सेल्फी ज़रूरी',
+      'fieldSitesLabel': 'फील्ड साइट्स',
+      'zoneRadiusLabel': '{name} - {meters}m',
+      'zoneRadiusSelfieLabel': '{name} - {meters}m - सेल्फी',
       'customerHomeLabel': 'कस्टमर होम',
       'recentActivityTitle': 'हाल की गतिविधि',
       'unknownLeadLabel': 'अज्ञात',
