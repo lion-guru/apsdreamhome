@@ -873,6 +873,23 @@ class AppLocalizations {
   String get fieldSitesLabel => _t('fieldSitesLabel');
   String zoneRadiusLabel(String name, String meters) => _t('zoneRadiusLabel').replaceFirst('{name}', name).replaceFirst('{meters}', meters);
   String zoneRadiusSelfieLabel(String name, String meters) => _t('zoneRadiusSelfieLabel').replaceFirst('{name}', name).replaceFirst('{meters}', meters);
+
+  String get statusValidLabel => _t('statusValidLabel');
+  String get outOfZoneLabel => _t('outOfZoneLabel');
+  String get mockGpsLabel => _t('mockGpsLabel');
+  String get reviewRequiredLabel => _t('reviewRequiredLabel');
+  String get recordedStatusLabel => _t('recordedStatusLabel');
+  String hoursWorkedLabel(String hours) => _t('hoursWorkedLabel').replaceFirst('{hours}', hours);
+  String minutesWorkedLabel(String minutes) => _t('minutesWorkedLabel').replaceFirst('{minutes}', minutes);
+  String get noAttendanceRecordsYet => _t('noAttendanceRecordsYet');
+  String get attendanceHistoryEmptyMessage => _t('attendanceHistoryEmptyMessage');
+  String punchOutTimeLabel(String time) => _t('punchOutTimeLabel').replaceFirst('{time}', time);
+  String get presentLabel => _t('presentLabel');
+  String get absentLabel => _t('absentLabel');
+  String get halfDayLabel => _t('halfDayLabel');
+  String get lateLabel => _t('lateLabel');
+  String get hoursShortLabel => _t('hoursShortLabel');
+  String get otShortLabel => _t('otShortLabel');
   String get customerHomeLabel => _t('customerHomeLabel');
   String get recentActivityTitle => _t('recentActivityTitle');
   String get unknownLeadLabel => _t('unknownLeadLabel');
@@ -7784,6 +7801,22 @@ class AppLocalizations {
       'fieldSitesLabel': 'Field sites',
       'zoneRadiusLabel': '{name} - {meters}m',
       'zoneRadiusSelfieLabel': '{name} - {meters}m - selfie',
+      'statusValidLabel': 'Valid',
+      'outOfZoneLabel': 'Out of Zone',
+      'mockGpsLabel': 'Mock GPS',
+      'reviewRequiredLabel': 'Review Required',
+      'recordedStatusLabel': 'Recorded',
+      'hoursWorkedLabel': '{hours}h worked',
+      'minutesWorkedLabel': '{minutes} min worked',
+      'noAttendanceRecordsYet': 'No attendance records yet',
+      'attendanceHistoryEmptyMessage': 'Your check-ins will appear here once you punch in from the Attendance tab.',
+      'punchOutTimeLabel': 'Out: {time}',
+      'presentLabel': 'Present',
+      'absentLabel': 'Absent',
+      'halfDayLabel': 'Half day',
+      'lateLabel': 'Late',
+      'hoursShortLabel': 'Hours',
+      'otShortLabel': 'OT',
       'customerHomeLabel': 'Customer Home',
       'recentActivityTitle': 'Recent Activity',
       'unknownLeadLabel': 'Unknown',
@@ -13918,6 +13951,22 @@ class AppLocalizations {
       'fieldSitesLabel': 'फील्ड साइट्स',
       'zoneRadiusLabel': '{name} - {meters}m',
       'zoneRadiusSelfieLabel': '{name} - {meters}m - सेल्फी',
+      'statusValidLabel': 'मान्य',
+      'outOfZoneLabel': 'ज़ोन से बाहर',
+      'mockGpsLabel': 'मॉक GPS',
+      'reviewRequiredLabel': 'समीक्षा ज़रूरी',
+      'recordedStatusLabel': 'रिकॉर्ड किया गया',
+      'hoursWorkedLabel': '{hours} घंटे काम',
+      'minutesWorkedLabel': '{minutes} मिनट काम',
+      'noAttendanceRecordsYet': 'अभी कोई अटेंडेंस रिकॉर्ड नहीं',
+      'attendanceHistoryEmptyMessage': 'Attendance टैब से पंच इन करने के बाद आपकी चेक-इन यहाँ दिखेंगी।',
+      'punchOutTimeLabel': 'आउट: {time}',
+      'presentLabel': 'उपस्थित',
+      'absentLabel': 'अनुपस्थित',
+      'halfDayLabel': 'हाफ डे',
+      'lateLabel': 'लेट',
+      'hoursShortLabel': 'घंटे',
+      'otShortLabel': 'OT',
       'customerHomeLabel': 'कस्टमर होम',
       'recentActivityTitle': 'हाल की गतिविधि',
       'unknownLeadLabel': 'अज्ञात',

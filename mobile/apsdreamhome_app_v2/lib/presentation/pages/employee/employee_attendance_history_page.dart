@@ -80,21 +80,22 @@ class _EmployeeAttendanceHistoryPageState
       d == null ? '—' : DateFormat('hh:mm a').format(d);
 
   String _statusLabel(String s) {
+    final l10n = AppLocalizations.current;
     switch (s) {
       case 'valid':
-        return 'Valid';
+        return l10n.statusValidLabel;
       case 'out_of_zone':
-        return 'Out of Zone';
+        return l10n.outOfZoneLabel;
       case 'mock_gps':
-        return 'Mock GPS';
+        return l10n.mockGpsLabel;
       case 'review_required':
-        return 'Review Required';
+        return l10n.reviewRequiredLabel;
       case 'approved':
-        return 'Approved';
+        return l10n.statusApproved;
       case 'rejected':
-        return 'Rejected';
+        return l10n.statusRejected;
       default:
-        return s.isEmpty ? 'Recorded' : s.replaceAll('_', ' ');
+        return s.isEmpty ? l10n.recordedStatusLabel : s.replaceAll('_', ' ');
     }
   }
 
@@ -118,14 +119,15 @@ class _EmployeeAttendanceHistoryPageState
   String _hoursText(Map<String, dynamic> r) {
     final inAt = _parse(r['check_in_at']?.toString());
     final outAt = _parse(r['check_out_at']?.toString());
-    if (inAt == null) return '—';
-    if (outAt == null) return 'In progress';
+    if (inAt == null) return '-';
+    final l10n = AppLocalizations.current;
+    if (outAt == null) return l10n.inProgressLabel;
     final mins = outAt.difference(inAt).inMinutes;
-    if (mins < 0) return '—';
+    if (mins < 0) return '-';
     final h = mins / 60;
     return h >= 1
-        ? '${h.toStringAsFixed(1)}h worked'
-        : '$mins min worked';
+        ? l10n.hoursWorkedLabel(h.toStringAsFixed(1))
+        : l10n.minutesWorkedLabel('$mins');
   }
 
   @override
@@ -154,27 +156,27 @@ class _EmployeeAttendanceHistoryPageState
       );
     }
     if (_records.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.calendar_month_outlined,
+              const Icon(Icons.calendar_month_outlined,
                   size: 56, color: Color(0xFFBDBDBD)),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               Text(
-                'No attendance records yet',
-                style: TextStyle(
+                AppLocalizations.of(context).noAttendanceRecordsYet,
+                style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.textPrimaryLight),
               ),
-              SizedBox(height: 6),
+              const SizedBox(height: 6),
               Text(
-                'Your check-ins will appear here once you punch in from the Attendance tab.',
+                AppLocalizations.of(context).attendanceHistoryEmptyMessage,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                     fontSize: 13, color: AppTheme.textSecondaryLight),
               ),
             ],
@@ -246,7 +248,7 @@ class _EmployeeAttendanceHistoryPageState
                         size: 16, color: Color(0xFF9E9E9E)),
                     const SizedBox(width: 6),
                     Text(
-                      'In: ${_fmtTime(_parse(r['check_in_at']?.toString()))}',
+                      AppLocalizations.of(context).punchInTimeLabel(_fmtTime(_parse(r['check_in_at']?.toString()))),
                       style: const TextStyle(
                           fontSize: 13, color: AppTheme.textPrimaryLight),
                     ),
@@ -255,7 +257,7 @@ class _EmployeeAttendanceHistoryPageState
                         size: 16, color: Color(0xFF9E9E9E)),
                     const SizedBox(width: 6),
                     Text(
-                      'Out: ${_fmtTime(_parse(r['check_out_at']?.toString()))}',
+                      AppLocalizations.of(context).punchOutTimeLabel(_fmtTime(_parse(r['check_out_at']?.toString()))),
                       style: const TextStyle(
                           fontSize: 13, color: AppTheme.textPrimaryLight),
                     ),
@@ -327,12 +329,12 @@ class _EmployeeAttendanceHistoryPageState
         spacing: 8,
         runSpacing: 8,
         children: [
-          chip('Present', v('present')),
-          chip('Absent', v('absent')),
-          chip('Half day', v('half_day')),
-          chip('Late', v('late')),
-          chip('Hours', v('total_hours')),
-          chip('OT', v('total_overtime')),
+          chip(AppLocalizations.of(context).presentLabel, v('present')),
+          chip(AppLocalizations.of(context).absentLabel, v('absent')),
+          chip(AppLocalizations.of(context).halfDayLabel, v('half_day')),
+          chip(AppLocalizations.of(context).lateLabel, v('late')),
+          chip(AppLocalizations.of(context).hoursShortLabel, v('total_hours')),
+          chip(AppLocalizations.of(context).otShortLabel, v('total_overtime')),
         ],
       ),
     );
