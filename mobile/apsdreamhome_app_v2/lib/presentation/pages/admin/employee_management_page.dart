@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -82,7 +83,7 @@ class _EmployeeManagementPageState
                 OutlinedButton.icon(
                   onPressed: () => ref.invalidate(crmAdminEmployeesProvider),
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Refresh'),
+                  label: Text(AppLocalizations.of(context).refresh),
                 ),
               ],
             ),
@@ -149,7 +150,7 @@ class _EmployeeManagementPageState
                   child: TextField(
                     controller: _searchCtrl,
                     decoration: InputDecoration(
-                      hintText: 'Search employees...',
+                      hintText: AppLocalizations.of(context).searchEmployeesHint,
                       prefixIcon: const Icon(Icons.search),
                       filled: true,
                       fillColor: Colors.grey.shade100,
@@ -170,7 +171,7 @@ class _EmployeeManagementPageState
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: _selectedRole,
-                    hint: const Text('Role'),
+                    hint: Text(AppLocalizations.of(context).roleColumn),
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: Colors.grey.shade100,
@@ -179,16 +180,16 @@ class _EmployeeManagementPageState
                         borderSide: BorderSide.none,
                       ),
                     ),
-                    items: const [
-                      DropdownMenuItem(value: null, child: Text('All Roles')),
+                    items: [
+                      DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).allRoles)),
                       DropdownMenuItem(
                         value: 'employee',
-                        child: Text('Employee'),
+                        child: Text(AppLocalizations.of(context).employeeRoleLabel),
                       ),
-                      DropdownMenuItem(value: 'agent', child: Text('Agent')),
+                      DropdownMenuItem(value: 'agent', child: Text(AppLocalizations.of(context).agentRoleLabel)),
                       DropdownMenuItem(
                         value: 'associate',
-                        child: Text('Associate'),
+                        child: Text(AppLocalizations.of(context).associateRoleLabel),
                       ),
                     ],
                     onChanged: (v) => setState(() {
@@ -201,7 +202,7 @@ class _EmployeeManagementPageState
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: _selectedStatus,
-                    hint: const Text('Status'),
+                    hint: Text(AppLocalizations.of(context).statusLabel),
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: Colors.grey.shade100,
@@ -210,12 +211,12 @@ class _EmployeeManagementPageState
                         borderSide: BorderSide.none,
                       ),
                     ),
-                    items: const [
-                      DropdownMenuItem(value: null, child: Text('All Status')),
-                      DropdownMenuItem(value: 'active', child: Text('Active')),
+                    items: [
+                      DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).allStatus)),
+                      DropdownMenuItem(value: 'active', child: Text(AppLocalizations.of(context).activeLabel)),
                       DropdownMenuItem(
                         value: 'inactive',
-                        child: Text('Inactive'),
+                        child: Text(AppLocalizations.of(context).inactiveLabel),
                       ),
                     ],
                     onChanged: (v) => setState(() {
@@ -261,12 +262,12 @@ class _EmployeeManagementPageState
                       color: Colors.red,
                     ),
                     const SizedBox(height: 12),
-                    Text('Error loading employees: $e'),
+                    Text(AppLocalizations.of(context).errorLoadingEmployeesWithError('$e')),
                     const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(crmAdminEmployeesProvider),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ],
                 ),
@@ -325,14 +326,14 @@ class _EmployeeManagementPageState
       ),
       child: SingleChildScrollView(
         child: DataTable(
-          columns: const [
-            DataColumn(label: Text('Employee')),
-            DataColumn(label: Text('Role')),
-            DataColumn(label: Text('Department')),
-            DataColumn(label: Text('Contact')),
-            DataColumn(label: Text('Status')),
-            DataColumn(label: Text('Joined')),
-            DataColumn(label: Text('Actions')),
+          columns: [
+            DataColumn(label: Text(AppLocalizations.of(context).employeeColumn)),
+            DataColumn(label: Text(AppLocalizations.of(context).roleColumn)),
+            DataColumn(label: Text(AppLocalizations.of(context).departmentColumn)),
+            DataColumn(label: Text(AppLocalizations.of(context).contactColumn)),
+            DataColumn(label: Text(AppLocalizations.of(context).statusLabel)),
+            DataColumn(label: Text(AppLocalizations.of(context).joinedColumn)),
+            DataColumn(label: Text(AppLocalizations.of(context).actionsLabel)),
           ],
           rows: employees.map((e) {
             final emp = Map<String, dynamic>.from(e as Map);

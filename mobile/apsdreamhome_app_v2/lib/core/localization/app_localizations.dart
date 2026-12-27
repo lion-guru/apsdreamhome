@@ -528,6 +528,19 @@ class AppLocalizations {
   String get noLineItems => _t('noLineItems');
   String get approvalWorkflow => _t('approvalWorkflow');
   String get noWorkflowLevels => _t('noWorkflowLevels');
+  String get searchEmployeesHint => _t('searchEmployeesHint');
+  String get allRoles => _t('allRoles');
+  String get employeeRoleLabel => _t('employeeRoleLabel');
+  String get agentRoleLabel => _t('agentRoleLabel');
+  String get associateRoleLabel => _t('associateRoleLabel');
+  String get allStatus => _t('allStatus');
+  String get inactiveLabel => _t('inactiveLabel');
+  String errorLoadingEmployeesWithError(String error) => _t('errorLoadingEmployeesWithError').replaceFirst('{error}', error);
+  String get employeeColumn => _t('employeeColumn');
+  String get roleColumn => _t('roleColumn');
+  String get departmentColumn => _t('departmentColumn');
+  String get contactColumn => _t('contactColumn');
+  String get joinedColumn => _t('joinedColumn');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6898,6 +6911,19 @@ class AppLocalizations {
       'noLineItems': 'No line items',
       'approvalWorkflow': 'Approval Workflow',
       'noWorkflowLevels': 'No workflow levels',
+      'searchEmployeesHint': 'Search employees...',
+      'allRoles': 'All Roles',
+      'employeeRoleLabel': 'Employee',
+      'agentRoleLabel': 'Agent',
+      'associateRoleLabel': 'Associate',
+      'allStatus': 'All Status',
+      'inactiveLabel': 'Inactive',
+      'errorLoadingEmployeesWithError': 'Error loading employees: {error}',
+      'employeeColumn': 'Employee',
+      'roleColumn': 'Role',
+      'departmentColumn': 'Department',
+      'contactColumn': 'Contact',
+      'joinedColumn': 'Joined',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12492,6 +12518,19 @@ class AppLocalizations {
       'noLineItems': 'कोई लाइन आइटम नहीं',
       'approvalWorkflow': 'स्वीकृति वर्कफ़्लो',
       'noWorkflowLevels': 'कोई वर्कफ़्लो स्तर नहीं',
+      'searchEmployeesHint': 'कर्मचारी खोजें...',
+      'allRoles': 'सभी भूमिकाएँ',
+      'employeeRoleLabel': 'कर्मचारी',
+      'agentRoleLabel': 'एजेंट',
+      'associateRoleLabel': 'एसोसिएट',
+      'allStatus': 'सभी स्थिति',
+      'inactiveLabel': 'निष्क्रिय',
+      'errorLoadingEmployeesWithError': 'कर्मचारी लोड करने में त्रुटि: {error}',
+      'employeeColumn': 'कर्मचारी',
+      'roleColumn': 'भूमिका',
+      'departmentColumn': 'विभाग',
+      'contactColumn': 'संपर्क',
+      'joinedColumn': 'जॉइन किया',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',

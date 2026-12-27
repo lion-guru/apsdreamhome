@@ -101,6 +101,7 @@ Harness built-ins (not project files, do not re-create): `explore` (read-only se
 
 ## 9b. Scheduler
 - Automation `aut_23318852f001OQnEqc8xDiAUmH` runs `php scripts/agentic_loop.php` every 6 hours (Asia/Kolkata). One low-risk task per run; preflight/postflight gates; allowlist + rollback. No commits, DB writes, deploys or money paths.
+- Agentic ops scripts (local, no DB/model writes): `scripts/agentic_discovery.php` (work-discovery draft), `scripts/agentic_issue_finder.php` (read-only marker scan), `scripts/agentic_status_report.php` (latest/dashboard report), `scripts/register_agentic_loop_task.ps1` (Windows Task Scheduler install/uninstall for loop; runners in `scripts/run_agentic_*.cmd`).
 - `docs/ai-team/BACKLOG.md` is the only task intake; `docs/ai-team/AUTONOMOUS_LOG.md` is the compact run log.
 - Do not create a second scheduler or a second backlog.
 
