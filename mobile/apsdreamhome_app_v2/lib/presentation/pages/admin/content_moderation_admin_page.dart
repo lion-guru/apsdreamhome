@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Mobile admin desk for content moderation: user-submitted news and
 /// blog posts wait as drafts; publish moves them to the public feeds,
@@ -17,7 +18,7 @@ final contentModerationProvider =
   if (res['success'] == true && res['data'] is Map) {
     return Map<String, dynamic>.from(res['data'] as Map);
   }
-  throw Exception(res['error']?.toString() ?? 'Moderation data load nahi hua');
+  throw Exception(res['error']?.toString() ?? AppLocalizations.current.contentModerationLoadFailed);
 });
 
 class ContentModerationAdminPage extends ConsumerStatefulWidget {
@@ -51,18 +52,18 @@ class _ContentModerationAdminPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(action == 'publish' ? 'Publish karein?' : 'Archive karein?'),
+        title: Text(action == 'publish' ? AppLocalizations.of(context).publishConfirmTitle : AppLocalizations.of(context).archiveConfirmTitle),
         content: Text(action == 'publish'
-            ? 'Item public feed me chala jayega (news par published_at stamp hoga).'
-            : 'Item archived ho jayega - public feed se hat jayega.'),
+            ? AppLocalizations.of(context).publishConfirmBody
+            : AppLocalizations.of(context).archiveConfirmBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(action == 'publish' ? 'Publish' : 'Archive'),
+            child: Text(action == 'publish' ? AppLocalizations.of(context).publishActionLabel : AppLocalizations.of(context).archiveActionLabel),
           ),
         ],
       ),
@@ -75,14 +76,14 @@ class _ContentModerationAdminPageState
       final res = await api.post('/admin/content-moderation/$kind/$id/action',
           data: {'action': action});
       if (res['success'] == true) {
-        _snack(res['message']?.toString() ?? 'Done', ok: true);
+        _snack(res['message']?.toString() ?? AppLocalizations.current.payoutActionSaved, ok: true);
         ref.invalidate(contentModerationProvider);
       } else {
-        _snack(res['error']?.toString() ?? 'Action nahi hua', ok: false);
+        _snack(res['error']?.toString() ?? AppLocalizations.current.contentActionFailed, ok: false);
       }
     } catch (e) {
       AppLogger.error('Content moderation action failed', e);
-      _snack('Action nahi hua: $e', ok: false);
+      _snack(AppLocalizations.current.contentActionFailedWithError(e.toString()), ok: false);
     } finally {
       if (mounted) setState(() => _busyKey = null);
     }
@@ -158,8 +159,8 @@ class _ContentModerationAdminPageState
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: Colors.white),
                         )
-                      : const Text('Publish',
-                          style: TextStyle(color: Colors.white, fontSize: 12)),
+                      : Text(AppLocalizations.of(context).publishActionLabel,
+                          style: const TextStyle(color: Colors.white, fontSize: 12)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -169,7 +170,7 @@ class _ContentModerationAdminPageState
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                   ),
-                  child: const Text('Archive', style: TextStyle(fontSize: 12)),
+                  child: Text(AppLocalizations.of(context).archiveActionLabel, style: const TextStyle(fontSize: 12)),
                 ),
               ),
             ],
@@ -190,17 +191,17 @@ class _ContentModerationAdminPageState
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
             child: Text(
-              'Content Moderation',
+              AppLocalizations.of(context).contentModerationTitle,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Text(
-              'User-submitted news aur blog drafts: publish karne par public feed me jayenge, archive se hat jayenge.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              AppLocalizations.of(context).contentModerationSubtitle,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ),
           Expanded(
@@ -216,13 +217,13 @@ class _ContentModerationAdminPageState
                 if (news.isEmpty && blog.isEmpty) {
                   return ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    children: const [
-                      SizedBox(height: 80),
-                      Icon(Icons.inbox_outlined, size: 56, color: Colors.black38),
-                      SizedBox(height: 12),
+                    children: [
+                      const SizedBox(height: 80),
+                      const Icon(Icons.inbox_outlined, size: 56, color: Colors.black38),
+                      const SizedBox(height: 12),
                       Center(
-                        child: Text('Koi pending draft nahi hai.',
-                            style: TextStyle(color: Colors.black54)),
+                        child: Text(AppLocalizations.of(context).noPendingDrafts,
+                            style: const TextStyle(color: Colors.black54)),
                       ),
                     ],
                   );
@@ -234,9 +235,13 @@ class _ContentModerationAdminPageState
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Text(
-                        'News: ${counts['news_draft'] ?? 0} draft · ${counts['news_published'] ?? 0} published · Blog: ${counts['blog_draft'] ?? 0} draft · ${counts['blog_published'] ?? 0} published',
-                        style: const TextStyle(
-                            fontSize: 12, color: Colors.black54),
+                        AppLocalizations.of(context).contentModerationCounts(
+                          '${counts['news_draft'] ?? 0}',
+                          '${counts['news_published'] ?? 0}',
+                          '${counts['blog_draft'] ?? 0}',
+                          '${counts['blog_published'] ?? 0}',
+                        ),
+                        style: const TextStyle(fontSize: 12, color: Colors.black54),
                       ),
                     ),
                     for (final r in news) _itemCard('news', r),
@@ -249,7 +254,7 @@ class _ContentModerationAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text('${AppLocalizations.of(context).errorLabel}: $e')),
                 ],
               ),
             ),

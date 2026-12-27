@@ -637,6 +637,19 @@ class AppLocalizations {
   String get exportReportViaWebAdminPanel => _t('exportReportViaWebAdminPanel');
   String get exportLabel => _t('exportLabel');
   String reportDetailsOnWeb(String title) => _t('reportDetailsOnWeb').replaceFirst('{title}', title);
+  String get contentModerationLoadFailed => _t('contentModerationLoadFailed');
+  String get publishConfirmTitle => _t('publishConfirmTitle');
+  String get archiveConfirmTitle => _t('archiveConfirmTitle');
+  String get publishConfirmBody => _t('publishConfirmBody');
+  String get archiveConfirmBody => _t('archiveConfirmBody');
+  String get publishActionLabel => _t('publishActionLabel');
+  String get archiveActionLabel => _t('archiveActionLabel');
+  String get contentActionFailed => _t('contentActionFailed');
+  String contentActionFailedWithError(String error) => _t('contentActionFailedWithError').replaceFirst('{error}', error);
+  String get contentModerationTitle => _t('contentModerationTitle');
+  String get contentModerationSubtitle => _t('contentModerationSubtitle');
+  String get noPendingDrafts => _t('noPendingDrafts');
+  String contentModerationCounts(String newsDraft, String newsPublished, String blogDraft, String blogPublished) => _t('contentModerationCounts').replaceFirst('{newsDraft}', newsDraft).replaceFirst('{newsPublished}', newsPublished).replaceFirst('{blogDraft}', blogDraft).replaceFirst('{blogPublished}', blogPublished);
   String get salesReportTitle => _t('salesReportTitle');
   String get salesReportSubtitle => _t('salesReportSubtitle');
   String get bookingReportTitle => _t('bookingReportTitle');
@@ -7312,6 +7325,19 @@ class AppLocalizations {
       'exportReportViaWebAdminPanel': 'Export report via web admin panel',
       'exportLabel': 'Export',
       'reportDetailsOnWeb': '{title} — Details available on web admin panel',
+      'contentModerationLoadFailed': 'Could not load moderation data',
+      'publishConfirmTitle': 'Publish this item?',
+      'archiveConfirmTitle': 'Archive this item?',
+      'publishConfirmBody': 'The item will go to the public feed (news will get a published_at stamp).',
+      'archiveConfirmBody': 'The item will be archived and removed from the public feed.',
+      'publishActionLabel': 'Publish',
+      'archiveActionLabel': 'Archive',
+      'contentActionFailed': 'Action failed',
+      'contentActionFailedWithError': 'Action failed: {error}',
+      'contentModerationTitle': 'Content Moderation',
+      'contentModerationSubtitle': 'User-submitted news and blog drafts: publish to make them public, archive to hide them.',
+      'noPendingDrafts': 'No pending drafts.',
+      'contentModerationCounts': 'News: {newsDraft} draft • {newsPublished} published • Blog: {blogDraft} draft • {blogPublished} published',
       'salesReportTitle': 'Sales Report',
       'salesReportSubtitle': 'Monthly sales performance',
       'bookingReportTitle': 'Booking Report',
@@ -13208,6 +13234,19 @@ class AppLocalizations {
       'exportReportViaWebAdminPanel': 'वेब एडमिन पैनल से रिपोर्ट एक्सपोर्ट करें',
       'exportLabel': 'एक्सपोर्ट',
       'reportDetailsOnWeb': '{title} — विवरण वेब एडमिन पैनल पर उपलब्ध है',
+      'contentModerationLoadFailed': 'मॉडरेशन डेटा लोड नहीं हो सका',
+      'publishConfirmTitle': 'इस आइटम को पब्लिश करें?',
+      'archiveConfirmTitle': 'इस आइटम को आर्काइव करें?',
+      'publishConfirmBody': 'आइटम पब्लिक फ़ीड में चला जाएगा (न्यूज़ पर published_at स्टैम्प लगेगा)।',
+      'archiveConfirmBody': 'आइटम आर्काइव हो जाएगा और पब्लिक फ़ीड से हट जाएगा।',
+      'publishActionLabel': 'पब्लिश',
+      'archiveActionLabel': 'आर्काइव',
+      'contentActionFailed': 'एक्शन नहीं हो सका',
+      'contentActionFailedWithError': 'एक्शन नहीं हो सका: {error}',
+      'contentModerationTitle': 'कंटेंट मॉडरेशन',
+      'contentModerationSubtitle': 'यूज़र-सबमिटेड न्यूज़ और ब्लॉग ड्राफ्ट: पब्लिश करने पर पब्लिक फ़ीड में जाएंगे, आर्काइव से हट जाएंगे।',
+      'noPendingDrafts': 'कोई पेंडिंग ड्राफ्ट नहीं है।',
+      'contentModerationCounts': 'न्यूज़: {newsDraft} ड्राफ्ट • {newsPublished} पब्लिश्ड • ब्लॉग: {blogDraft} ड्राफ्ट • {blogPublished} पब्लिश्ड',
       'salesReportTitle': 'सेल्स रिपोर्ट',
       'salesReportSubtitle': 'मासिक बिक्री प्रदर्शन',
       'bookingReportTitle': 'बुकिंग रिपोर्ट',
