@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -22,15 +23,10 @@ final commissionRecalculationsProvider =
   if (res['success'] == true && res['data'] is Map) {
     return Map<String, dynamic>.from(res['data'] as Map);
   }
-  throw Exception(res['error']?.toString() ?? 'Recalculations load nahi hui');
+  throw Exception(res['error']?.toString() ?? AppLocalizations.current.commissionRecalculationsLoadFailed);
 });
 
-const _recalcFilters = <String, String>{
-  'pending': 'Pending',
-  'applied': 'Applied',
-  'rejected': 'Rejected',
-  '': 'All',
-};
+const _recalcFilterKeys = <String>['pending', 'applied', 'rejected', ''];
 
 class CommissionRecalculationsAdminPage extends ConsumerStatefulWidget {
   const CommissionRecalculationsAdminPage({super.key});
@@ -45,6 +41,20 @@ class _CommissionRecalculationsAdminPageState
   String _status = 'pending';
   int? _busyId;
   final _moneyFmt = NumberFormat('#,##0', 'en_IN');
+
+  String _filterLabel(BuildContext context, String key) {
+    final l = AppLocalizations.of(context);
+    switch (key) {
+      case 'pending':
+        return l.pendingLabel;
+      case 'applied':
+        return l.appliedLabel;
+      case 'rejected':
+        return l.rejectedLabel;
+      default:
+        return l.allLabel;
+    }
+  }
 
   String _money(dynamic v) {
     final n = (v is num) ? v.toDouble() : (double.tryParse('$v') ?? 0);
@@ -73,22 +83,22 @@ class _CommissionRecalculationsAdminPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(isApprove ? 'Recalculation approve karein?' : 'Recalculation reject karein?'),
+        title: Text(isApprove ? AppLocalizations.of(context).recalcApproveQuestion : AppLocalizations.of(context).recalcRejectQuestion),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(isApprove
-                  ? 'Ye MONEY action hai: naya pending ledger entry banega (${_money(r['new_amount'])}), original (${_money(r['original_amount'])}) supersede hoga aur request applied mark hogi. Ek hi transaction me hota hai.'
-                  : 'Request reject ho jayegi. Ledger me koi change nahi hoga.'),
+                  ? AppLocalizations.of(context).recalcApproveMoneyBody(_money(r['new_amount']), _money(r['original_amount']))
+                  : AppLocalizations.of(context).recalcRejectBody),
               const SizedBox(height: 12),
               TextField(
                 controller: notesController,
                 maxLength: 500,
-                decoration: const InputDecoration(
-                  labelText: 'Admin notes (optional)',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).adminNotesOptional,
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -97,14 +107,14 @@ class _CommissionRecalculationsAdminPageState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: ElevatedButton.styleFrom(
               backgroundColor: isApprove ? const Color(0xFF15803D) : Colors.red,
             ),
-            child: Text(isApprove ? 'Approve & Apply' : 'Reject',
+            child: Text(isApprove ? AppLocalizations.of(context).approveAndApplyLabel : AppLocalizations.of(context).rejectLabel,
                 style: const TextStyle(color: Colors.white)),
           ),
         ],
@@ -124,15 +134,15 @@ class _CommissionRecalculationsAdminPageState
       });
       if (!mounted) return;
       if (res['success'] == true) {
-        _snack(res['message']?.toString() ?? 'Done', ok: true);
+        _snack(res['message']?.toString() ?? AppLocalizations.of(context).updatedSuccess, ok: true);
         ref.invalidate(commissionRecalculationsProvider(_status));
         ref.invalidate(commissionRecalculationsProvider('pending'));
       } else {
-        _snack(res['error']?.toString() ?? 'Action nahi hua', ok: false);
+        _snack(res['error']?.toString() ?? AppLocalizations.of(context).actionFailedGeneric, ok: false);
       }
     } catch (e) {
       AppLogger.error('Recalculation action failed', e);
-      _snack('Action nahi hua: $e', ok: false);
+      _snack(AppLocalizations.of(context).actionFailedWithError('$e'), ok: false);
     } finally {
       if (mounted) setState(() => _busyId = null);
       notesController.dispose();
@@ -180,7 +190,7 @@ class _CommissionRecalculationsAdminPageState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text('Recalc #$id · Ledger #${r['original_ledger_id']}',
+                child: Text(AppLocalizations.of(context).recalcLedgerLabel('$id', '${r['original_ledger_id']}'),
                     style: const TextStyle(
                         fontSize: 15, fontWeight: FontWeight.w700)),
               ),
@@ -202,10 +212,10 @@ class _CommissionRecalculationsAdminPageState
             Text(r['reason'].toString(),
                 style: const TextStyle(fontSize: 12)),
           if (notes.isNotEmpty)
-            Text('Notes: $notes',
+            Text(AppLocalizations.of(context).notesPrefix(notes),
                 style:
                     const TextStyle(fontSize: 12, color: Colors.black54)),
-          Text('Requested: ${_shortDate(r['created_at'])}',
+          Text('${AppLocalizations.of(context).requestedDateLabel}: ${_shortDate(r['created_at'])}',
               style: const TextStyle(fontSize: 12, color: Colors.black54)),
           if (status == 'pending') ...[
             const SizedBox(height: 10),
@@ -225,8 +235,8 @@ class _CommissionRecalculationsAdminPageState
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white),
                           )
-                        : const Text('Approve & Apply',
-                            style: TextStyle(color: Colors.white)),
+                        : Text(AppLocalizations.of(context).approveAndApplyLabel,
+                            style: const TextStyle(color: Colors.white)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -237,8 +247,8 @@ class _CommissionRecalculationsAdminPageState
                       side: const BorderSide(color: Colors.red),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                     ),
-                    child: const Text('Reject',
-                        style: TextStyle(color: Colors.red)),
+                    child: Text(AppLocalizations.of(context).rejectLabel,
+                        style: const TextStyle(color: Colors.red)),
                   ),
                 ),
               ],
@@ -261,17 +271,17 @@ class _CommissionRecalculationsAdminPageState
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
             child: Text(
-              'Commission Recalculations',
+              AppLocalizations.of(context).commissionRecalculationsTitle,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Text(
-              'Retroactive commission requests. Approve ek money write hai (naya ledger entry + original supersede) — confirm dialog me amount verify karein.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              AppLocalizations.of(context).commissionRecalculationsHint,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ),
           SizedBox(
@@ -279,21 +289,21 @@ class _CommissionRecalculationsAdminPageState
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: _recalcFilters.entries
+              children: _recalcFilterKeys
                   .map(
-                    (e) => Padding(
+                    (key) => Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: Text(e.value),
-                        selected: _status == e.key,
+                        label: Text(_filterLabel(context, key)),
+                        selected: _status == key,
                         selectedColor: AppTheme.primaryColor,
                         labelStyle: TextStyle(
-                          color: _status == e.key
+                          color: _status == key
                               ? Colors.white
                               : Colors.black87,
                           fontWeight: FontWeight.w600,
                         ),
-                        onSelected: (_) => setState(() => _status = e.key),
+                        onSelected: (_) => setState(() => _status = key),
                       ),
                     ),
                   )
@@ -317,8 +327,8 @@ class _CommissionRecalculationsAdminPageState
                       Center(
                         child: Text(
                           _status == 'pending'
-                              ? 'Koi pending recalculation nahi hai.'
-                              : 'Is filter me koi recalculation nahi hai.',
+                              ? AppLocalizations.of(context).noPendingRecalculation
+                              : AppLocalizations.of(context).noRecalculationInFilter,
                           style: const TextStyle(color: Colors.black54),
                         ),
                       ),
@@ -337,13 +347,13 @@ class _CommissionRecalculationsAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).errorPrefix('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
                       onPressed: () => ref
                           .invalidate(commissionRecalculationsProvider(_status)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],

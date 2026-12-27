@@ -497,6 +497,25 @@ class AppLocalizations {
   String get requestedDateLabel => _t('requestedDateLabel');
   String get decidedByLabel => _t('decidedByLabel');
   String get dateLabel => _t('dateLabel');
+  String get commissionRecalculationsLoadFailed => _t('commissionRecalculationsLoadFailed');
+  String get commissionRecalculationsTitle => _t('commissionRecalculationsTitle');
+  String get commissionRecalculationsHint => _t('commissionRecalculationsHint');
+  String get recalcApproveQuestion => _t('recalcApproveQuestion');
+  String get recalcRejectQuestion => _t('recalcRejectQuestion');
+  String recalcApproveMoneyBody(String newAmount, String originalAmount) =>
+      _t('recalcApproveMoneyBody')
+          .replaceFirst('{newAmount}', newAmount)
+          .replaceFirst('{originalAmount}', originalAmount);
+  String get recalcRejectBody => _t('recalcRejectBody');
+  String get adminNotesOptional => _t('adminNotesOptional');
+  String get approveAndApplyLabel => _t('approveAndApplyLabel');
+  String get actionFailedGeneric => _t('actionFailedGeneric');
+  String actionFailedWithError(String error) => _t('actionFailedWithError').replaceFirst('{error}', error);
+  String recalcLedgerLabel(String recalcId, String ledgerId) =>
+      _t('recalcLedgerLabel').replaceFirst('{recalcId}', recalcId).replaceFirst('{ledgerId}', ledgerId);
+  String get noPendingRecalculation => _t('noPendingRecalculation');
+  String get noRecalculationInFilter => _t('noRecalculationInFilter');
+  String get rejectedLabel => _t('rejectedLabel');
   String get exportPartialTitle => _t('exportPartialTitle');
   String get exportPartialBody => _t('exportPartialBody');
   String get sharePartialLabel => _t('sharePartialLabel');
@@ -7021,6 +7040,21 @@ class AppLocalizations {
       'requestedDateLabel': 'Requested',
       'decidedByLabel': 'Decided By',
       'dateLabel': 'Date',
+      'commissionRecalculationsLoadFailed': 'Commission recalculations could not be loaded',
+      'commissionRecalculationsTitle': 'Commission Recalculations',
+      'commissionRecalculationsHint': 'Retroactive commission requests. Approve is a money write (new ledger entry + original superseded) - verify the amount in the confirmation dialog.',
+      'recalcApproveQuestion': 'Approve recalculation?',
+      'recalcRejectQuestion': 'Reject recalculation?',
+      'recalcApproveMoneyBody': 'This is a MONEY action: a new pending ledger entry will be created ({newAmount}), the original ({originalAmount}) will be superseded, and the request will be marked applied. This happens in one transaction.',
+      'recalcRejectBody': 'The request will be rejected. No ledger change will be made.',
+      'adminNotesOptional': 'Admin notes (optional)',
+      'approveAndApplyLabel': 'Approve & Apply',
+      'actionFailedGeneric': 'Action failed',
+      'actionFailedWithError': 'Action failed: {error}',
+      'recalcLedgerLabel': 'Recalc #{recalcId} • Ledger #{ledgerId}',
+      'noPendingRecalculation': 'No pending recalculation.',
+      'noRecalculationInFilter': 'No recalculation in this filter.',
+      'rejectedLabel': 'Rejected',
       'exportPartialTitle': 'Export is partial',
       'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
       'sharePartialLabel': 'Share partial',
@@ -12764,6 +12798,21 @@ class AppLocalizations {
       'requestedDateLabel': 'अनुरोधित',
       'decidedByLabel': 'निर्णयकर्ता',
       'dateLabel': 'तिथि',
+      'commissionRecalculationsLoadFailed': 'कमीशन पुनर्गणना लोड नहीं हो सकी',
+      'commissionRecalculationsTitle': 'कमीशन पुनर्गणना',
+      'commissionRecalculationsHint': 'रेट्रोएक्टिव कमीशन अनुरोध। Approve एक मनी राइट है (नई लेजर एंट्री + मूल supersede) - पुष्टि डायलॉग में राशि जाँचें।',
+      'recalcApproveQuestion': 'पुनर्गणना अनुमोदित करें?',
+      'recalcRejectQuestion': 'पुनर्गणना अस्वीकार करें?',
+      'recalcApproveMoneyBody': 'यह MONEY एक्शन है: नई pending लेजर एंट्री बनेगी ({newAmount}), मूल ({originalAmount}) supersede होगा और अनुरोध applied मार्क होगा। यह एक ही ट्रांज़ैक्शन में होगा।',
+      'recalcRejectBody': 'अनुरोध अस्वीकार हो जाएगा। लेजर में कोई बदलाव नहीं होगा।',
+      'adminNotesOptional': 'एडमिन नोट्स (वैकल्पिक)',
+      'approveAndApplyLabel': 'अनुमोदित करें और लागू करें',
+      'actionFailedGeneric': 'कार्रवाई विफल',
+      'actionFailedWithError': 'कार्रवाई विफल: {error}',
+      'recalcLedgerLabel': 'रीकैल्क #{recalcId} • लेजर #{ledgerId}',
+      'noPendingRecalculation': 'कोई लंबित पुनर्गणना नहीं है।',
+      'noRecalculationInFilter': 'इस फ़िल्टर में कोई पुनर्गणना नहीं है।',
+      'rejectedLabel': 'अस्वीकृत',
       'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
       'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
       'sharePartialLabel': 'आंशिक शेयर करें',
