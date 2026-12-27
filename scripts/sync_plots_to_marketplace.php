@@ -122,11 +122,12 @@ foreach ($plots as $plot) {
         $price = 99999999.99;
     }
     
-    // Build title and description
-    $title = "{$plotType} Plot {$plot['plot_number']} in {$colonyName}";
+    // Build title and description (capitalize the type label for copy quality)
+    $plotTypeLabel = ucfirst($plotType ?? 'residential');
+    $title = "{$plotTypeLabel} Plot {$plot['plot_number']} in {$colonyName}";
     if ($plot['block']) $title .= " (Block {$plot['block']})";
     
-    $desc = "{$plotType} plot in {$colonyName}";
+    $desc = "{$plotTypeLabel} plot in {$colonyName}";
     if ($plot['area_sqft']) $desc .= ", Area: " . number_format($plot['area_sqft'], 2) . " sqft";
     if ($plot['facing']) $desc .= ", Facing: {$plot['facing']}";
     if ($plot['corner_plot']) $desc .= ", Corner Plot";
