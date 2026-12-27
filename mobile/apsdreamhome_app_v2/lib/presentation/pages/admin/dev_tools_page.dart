@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/logger.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Developer Tools Page
 /// For admins to seed demo data, clear data, etc.
@@ -26,7 +27,7 @@ class DevToolsPage extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'These tools are for development only. Use with caution on production data.',
+                        AppLocalizations.of(context).devToolsWarning,
                         style: TextStyle(color: Colors.orange.shade700),
                       ),
                     ),
@@ -39,23 +40,23 @@ class DevToolsPage extends ConsumerWidget {
 
             // Data Seeding Section
             Text(
-              'Data Seeding',
+              AppLocalizations.of(context).dataSeedingTitle,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Seed demo data for testing purposes.',
-              style: TextStyle(color: Colors.grey),
+            Text(
+              AppLocalizations.of(context).dataSeedingSubtitle,
+              style: const TextStyle(color: Colors.grey),
             ),
             const SizedBox(height: 16),
 
             _buildActionCard(
               context,
               icon: Icons.playlist_add,
-              title: 'Seed All Demo Data',
-              subtitle: 'Creates colonies, users, leads, listings, agents',
+              title: AppLocalizations.of(context).seedAllDemoDataTitle,
+              subtitle: AppLocalizations.of(context).seedAllDemoDataSubtitle,
               color: Colors.blue,
-              onTap: () => _showInfo(context, 'Data seeding is handled by the PHP backend. Use the admin panel web interface.'),
+              onTap: () => _showInfo(context, AppLocalizations.of(context).devBackendDataSeedingInfo),
             ),
 
             const SizedBox(height: 12),
@@ -63,40 +64,40 @@ class DevToolsPage extends ConsumerWidget {
             _buildActionCard(
               context,
               icon: Icons.add_circle_outline,
-              title: 'Seed Specific Data',
-              subtitle: 'Choose which data to seed',
+              title: AppLocalizations.of(context).seedSpecificDataTitle,
+              subtitle: AppLocalizations.of(context).seedSpecificDataSubtitle,
               color: Colors.green,
-              onTap: () => _showInfo(context, 'Data seeding is handled by the PHP backend. Use the admin panel web interface.'),
+              onTap: () => _showInfo(context, AppLocalizations.of(context).devBackendDataSeedingInfo),
             ),
 
             const SizedBox(height: 32),
 
             // Data Management Section
             Text(
-              'Data Management',
+              AppLocalizations.of(context).dataManagementTitle,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Manage existing data. Be careful!',
-              style: TextStyle(color: Colors.grey),
+            Text(
+              AppLocalizations.of(context).dataManagementSubtitle,
+              style: const TextStyle(color: Colors.grey),
             ),
             const SizedBox(height: 16),
 
             _buildActionCard(
               context,
               icon: Icons.delete_forever,
-              title: 'Clear All Demo Data',
-              subtitle: 'Deletes all seeded data (colonies, leads, etc.)',
+              title: AppLocalizations.of(context).clearAllDemoDataTitle,
+              subtitle: AppLocalizations.of(context).clearAllDemoDataSubtitle,
               color: Colors.red,
-              onTap: () => _showInfo(context, 'Data management is handled by the PHP backend. Use the admin panel web interface.'),
+              onTap: () => _showInfo(context, AppLocalizations.of(context).devBackendDataManagementInfo),
             ),
 
             const SizedBox(height: 32),
 
             // App Info Section
             Text(
-              'App Information',
+              AppLocalizations.of(context).appInformationTitle,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
@@ -104,12 +105,12 @@ class DevToolsPage extends ConsumerWidget {
             _buildInfoCard(
               context,
               icon: Icons.info,
-              title: 'Build Info',
+              title: AppLocalizations.of(context).buildInfoTitle,
               content: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildInfoRow('Version', '2.0.0'),
-                  _buildInfoRow('Build', 'Release'),
+                  _buildInfoRow(AppLocalizations.of(context).versionLabel, '2.0.0'),
+                  _buildInfoRow(AppLocalizations.of(context).buildLabel, 'Release'),
                   _buildInfoRow('Flutter', '3.44.2'),
                   _buildInfoRow('Dart', '3.12.2'),
                 ],
@@ -121,7 +122,7 @@ class DevToolsPage extends ConsumerWidget {
             _buildInfoCard(
               context,
               icon: Icons.storage,
-              title: 'Backend Tables',
+              title: AppLocalizations.of(context).backendTablesTitle,
               content: const Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -142,7 +143,7 @@ class DevToolsPage extends ConsumerWidget {
 
             // Testing Section
             Text(
-              'Testing Tools',
+              AppLocalizations.of(context).testingToolsTitle,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
@@ -150,15 +151,15 @@ class DevToolsPage extends ConsumerWidget {
             _buildActionCard(
               context,
               icon: Icons.bug_report,
-              title: 'Test Error Reporting',
-              subtitle: 'Simulate an error to test crash handling',
+              title: AppLocalizations.of(context).testErrorReportingTitle,
+              subtitle: AppLocalizations.of(context).testErrorReportingSubtitle,
               color: Colors.orange,
               onTap: () {
                 try {
                   throw Exception('Test error from DevTools');
                 } catch (e, stackTrace) {
                   AppLogger.error('Test error', e, stackTrace);
-                  _showSuccess(context, 'Test error logged! Check console.');
+                  _showSuccess(context, AppLocalizations.of(context).testErrorLoggedMessage);
                 }
               },
             ),
@@ -272,7 +273,7 @@ class DevToolsPage extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Info'),
+        title: Text(AppLocalizations.of(context).infoLabel),
         content: Text(message),
         actions: [
           TextButton(

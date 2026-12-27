@@ -744,6 +744,30 @@ class AppLocalizations {
   String advanceRecoveryFrom(String month, String year) => _t('advanceRecoveryFrom').replaceFirst('{month}', month).replaceFirst('{year}', year);
   String advanceRequestedOn(String date) => _t('advanceRequestedOn').replaceFirst('{date}', date);
   String employeeFallbackId(String id) => _t('employeeFallbackId').replaceFirst('{id}', id);
+
+  String get devToolsWarning => _t('devToolsWarning');
+  String get dataSeedingTitle => _t('dataSeedingTitle');
+  String get dataSeedingSubtitle => _t('dataSeedingSubtitle');
+  String get seedAllDemoDataTitle => _t('seedAllDemoDataTitle');
+  String get seedAllDemoDataSubtitle => _t('seedAllDemoDataSubtitle');
+  String get seedSpecificDataTitle => _t('seedSpecificDataTitle');
+  String get seedSpecificDataSubtitle => _t('seedSpecificDataSubtitle');
+  String get dataManagementTitle => _t('dataManagementTitle');
+  String get dataManagementSubtitle => _t('dataManagementSubtitle');
+  String get clearAllDemoDataTitle => _t('clearAllDemoDataTitle');
+  String get clearAllDemoDataSubtitle => _t('clearAllDemoDataSubtitle');
+  String get devBackendDataSeedingInfo => _t('devBackendDataSeedingInfo');
+  String get devBackendDataManagementInfo => _t('devBackendDataManagementInfo');
+  String get appInformationTitle => _t('appInformationTitle');
+  String get buildInfoTitle => _t('buildInfoTitle');
+  String get versionLabel => _t('versionLabel');
+  String get buildLabel => _t('buildLabel');
+  String get backendTablesTitle => _t('backendTablesTitle');
+  String get testingToolsTitle => _t('testingToolsTitle');
+  String get testErrorReportingTitle => _t('testErrorReportingTitle');
+  String get testErrorReportingSubtitle => _t('testErrorReportingSubtitle');
+  String get testErrorLoggedMessage => _t('testErrorLoggedMessage');
+  String get infoLabel => _t('infoLabel');
   String get customerHomeLabel => _t('customerHomeLabel');
   String get recentActivityTitle => _t('recentActivityTitle');
   String get unknownLeadLabel => _t('unknownLeadLabel');
@@ -7531,6 +7555,29 @@ class AppLocalizations {
       'advanceRecoveryFrom': 'Recovery from {month}/{year}',
       'advanceRequestedOn': 'Requested: {date}',
       'employeeFallbackId': 'Employee #{id}',
+      'devToolsWarning': 'These tools are for development only. Use with caution on production data.',
+      'dataSeedingTitle': 'Data Seeding',
+      'dataSeedingSubtitle': 'Seed demo data for testing purposes.',
+      'seedAllDemoDataTitle': 'Seed All Demo Data',
+      'seedAllDemoDataSubtitle': 'Creates colonies, users, leads, listings, agents',
+      'seedSpecificDataTitle': 'Seed Specific Data',
+      'seedSpecificDataSubtitle': 'Choose which data to seed',
+      'dataManagementTitle': 'Data Management',
+      'dataManagementSubtitle': 'Manage existing data. Be careful!',
+      'clearAllDemoDataTitle': 'Clear All Demo Data',
+      'clearAllDemoDataSubtitle': 'Deletes all seeded data (colonies, leads, etc.)',
+      'devBackendDataSeedingInfo': 'Data seeding is handled by the PHP backend. Use the admin panel web interface.',
+      'devBackendDataManagementInfo': 'Data management is handled by the PHP backend. Use the admin panel web interface.',
+      'appInformationTitle': 'App Information',
+      'buildInfoTitle': 'Build Info',
+      'versionLabel': 'Version',
+      'buildLabel': 'Build',
+      'backendTablesTitle': 'Backend Tables',
+      'testingToolsTitle': 'Testing Tools',
+      'testErrorReportingTitle': 'Test Error Reporting',
+      'testErrorReportingSubtitle': 'Simulate an error to test crash handling',
+      'testErrorLoggedMessage': 'Test error logged! Check console.',
+      'infoLabel': 'Info',
       'customerHomeLabel': 'Customer Home',
       'recentActivityTitle': 'Recent Activity',
       'unknownLeadLabel': 'Unknown',
@@ -13541,6 +13588,29 @@ class AppLocalizations {
       'advanceRecoveryFrom': '{month}/{year} से रिकवरी',
       'advanceRequestedOn': 'अनुरोध: {date}',
       'employeeFallbackId': 'कर्मचारी #{id}',
+      'devToolsWarning': 'ये टूल्स सिर्फ डेवलपमेंट के लिए हैं। प्रोडक्शन डेटा पर सावधानी से इस्तेमाल करें।',
+      'dataSeedingTitle': 'डेटा सीडिंग',
+      'dataSeedingSubtitle': 'टेस्टिंग के लिए डेमो डेटा सीड करें।',
+      'seedAllDemoDataTitle': 'सारा डेमो डेटा सीड करें',
+      'seedAllDemoDataSubtitle': 'कॉलोनी, यूज़र, लीड, लिस्टिंग, एजेंट बनाता है',
+      'seedSpecificDataTitle': 'चुना हुआ डेटा सीड करें',
+      'seedSpecificDataSubtitle': 'चुनें कौन सा डेटा सीड करना है',
+      'dataManagementTitle': 'डेटा मैनेजमेंट',
+      'dataManagementSubtitle': 'मौजूदा डेटा मैनेज करें। सावधान रहें!',
+      'clearAllDemoDataTitle': 'सारा डेमो डेटा हटाएँ',
+      'clearAllDemoDataSubtitle': 'सारा सीड किया डेटा हटाता है (कॉलोनी, लीड आदि)',
+      'devBackendDataSeedingInfo': 'डेटा सीडिंग PHP बैकएंड से होती है। एडमिन पैनल वेब इंटरफ़ेस इस्तेमाल करें।',
+      'devBackendDataManagementInfo': 'डेटा मैनेजमेंट PHP बैकएंड से होता है। एडमिन पैनल वेब इंटरफ़ेस इस्तेमाल करें।',
+      'appInformationTitle': 'ऐप जानकारी',
+      'buildInfoTitle': 'बिल्ड जानकारी',
+      'versionLabel': 'वर्ज़न',
+      'buildLabel': 'बिल्ड',
+      'backendTablesTitle': 'बैकएंड टेबल',
+      'testingToolsTitle': 'टेस्टिंग टूल्स',
+      'testErrorReportingTitle': 'एरर रिपोर्टिंग टेस्ट करें',
+      'testErrorReportingSubtitle': 'क्रैश हैंडलिंग टेस्ट करने के लिए एरर सिमुलेट करें',
+      'testErrorLoggedMessage': 'टेस्ट एरर लॉग हो गया! कंसोल देखें।',
+      'infoLabel': 'जानकारी',
       'customerHomeLabel': 'कस्टमर होम',
       'recentActivityTitle': 'हाल की गतिविधि',
       'unknownLeadLabel': 'अज्ञात',
