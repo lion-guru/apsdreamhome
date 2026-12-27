@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod/legacy.dart';
 
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/booking_status_labels.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
@@ -192,30 +193,6 @@ class AgentBookingsPage extends ConsumerWidget {
         return l10n.statusClosed;
       default:
         return l10n.filterAll;
-    }
-  }
-
-  /// Localized, human-readable label for a plot_bookings.status value.
-  /// Never falls back to the raw enum string (copy-quality rule).
-  String _bookingStatusLabel(AppLocalizations l10n, String status) {
-    switch (status) {
-      case 'pending':
-        return l10n.pendingStatus;
-      case 'token_paid':
-      case 'agreement_signed':
-      case 'emi_active':
-      case 'partially_paid':
-        return l10n.activeLabel;
-      case 'fully_paid':
-      case 'registration_done':
-        return l10n.statusCompleted;
-      case 'cancelled':
-      case 'defaulted':
-        return l10n.statusCancelled;
-      case 'transferred':
-        return l10n.statusClosed;
-      default:
-        return 'Unknown';
     }
   }
 
@@ -548,7 +525,7 @@ class AgentBookingsPage extends ConsumerWidget {
                       children: [
                         Icon(statusIcon, color: statusColor, size: 12),
                         const SizedBox(width: 4),
-                        Text(_bookingStatusLabel(l10n, status),
+                        Text(bookingStatusLabel(l10n, status),
                             style: TextStyle(
                                 color: statusColor,
                                 fontWeight: FontWeight.w700,

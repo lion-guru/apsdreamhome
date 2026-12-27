@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/booking_status_labels.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/app_widgets.dart';
 import '../../../core/services/api_service.dart';
@@ -470,7 +471,7 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage>
         break;
       default:
         color = Colors.grey;
-        label = status.toUpperCase();
+        label = bookingStatusLabel(l10n, status);
     }
 
     return Container(

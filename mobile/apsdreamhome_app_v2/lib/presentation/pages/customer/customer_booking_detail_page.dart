@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/booking_status_labels.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -127,7 +128,7 @@ class _CustomerBookingDetailPageState extends State<CustomerBookingDetailPage> {
                             const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                             color: bg, borderRadius: BorderRadius.circular(20)),
-                        child: Text(status.toUpperCase().replaceAll('_', ' '),
+                        child: Text(bookingStatusLabel(l10n, status),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                                 fontSize: 11,

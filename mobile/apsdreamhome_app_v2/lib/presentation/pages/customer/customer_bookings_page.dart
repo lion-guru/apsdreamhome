@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/booking_status_labels.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 import '../../../core/services/api_service.dart';
@@ -103,7 +104,7 @@ class CustomerBookingsPage extends ConsumerWidget {
                       l10n.bookingHash('${booking['id'] ?? ''}'),
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
-                    _buildStatusChip(booking['status']?.toString() ?? 'pending'),
+                    _buildStatusChip(l10n, booking['status']?.toString() ?? 'pending'),
                   ],
                 ),
                 const Divider(height: 24),
@@ -204,7 +205,7 @@ class CustomerBookingsPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatusChip(String status) {
+  Widget _buildStatusChip(AppLocalizations l10n, String status) {
     Color color = Colors.orange;
     if (status == 'confirmed' || status == 'completed') color = Colors.green;
     if (status == 'cancelled') color = Colors.red;
@@ -217,7 +218,7 @@ class CustomerBookingsPage extends ConsumerWidget {
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Text(
-        status.toUpperCase(),
+        bookingStatusLabel(l10n, status),
         style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold),
       ),
     );
