@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -132,7 +133,7 @@ class _GrievancesAdminPageState extends ConsumerState<GrievancesAdminPage> {
                 style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
               if (assignee.isNotEmpty)
-                Text('Assigned: $assignee',
+                Text(AppLocalizations.of(context).assignedToLabel(assignee),
                     style: const TextStyle(
                         fontSize: 12, color: Colors.black54)),
             ],
@@ -201,14 +202,14 @@ class _GrievancesAdminPageState extends ConsumerState<GrievancesAdminPage> {
                 if (list.isEmpty) {
                   return ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    children: const [
-                      SizedBox(height: 80),
-                      Icon(Icons.support_outlined,
+                    children: [
+                      const SizedBox(height: 80),
+                      const Icon(Icons.support_outlined,
                           size: 56, color: Colors.black38),
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
                       Center(
-                        child: Text('Is filter me koi grievance nahi hai.',
-                            style: TextStyle(color: Colors.black54)),
+                        child: Text(AppLocalizations.of(context).noGrievanceInFilter,
+                            style: const TextStyle(color: Colors.black54)),
                       ),
                     ],
                   );
@@ -242,7 +243,7 @@ class _GrievancesAdminPageState extends ConsumerState<GrievancesAdminPage> {
                   Center(
                     child: ElevatedButton(
                       onPressed: () => ref.invalidate(grievancesProvider(_key)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
@@ -341,7 +342,7 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Status update'),
+        title: Text(AppLocalizations.of(context).statusUpdateTitle),
         content: StatefulBuilder(
           builder: (context, setDialogState) => Wrap(
             spacing: 8,
@@ -359,11 +360,11 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Save'),
+            child: Text(AppLocalizations.of(context).saveLabel),
           ),
         ],
       ),
@@ -377,7 +378,7 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
     final picked = await showDialog<int>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        title: const Text('Assignee chunein'),
+        title: Text(AppLocalizations.of(context).chooseAssigneeTitle),
         children: [
           for (final a in assignees)
             SimpleDialogOption(
@@ -454,7 +455,7 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
                     _metaRow('Resolved', _shortDateTime(g['resolved_at'])),
                   if ((g['description']?.toString() ?? '').isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    const Text('Description',
+                    Text(AppLocalizations.of(context).descriptionHeading,
                         style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -471,7 +472,7 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
                           onPressed:
                               _busy ? null : () => _statusDialog(status),
                           icon: const Icon(Icons.flag_outlined, size: 18),
-                          label: const Text('Update Status'),
+                          label: Text(AppLocalizations.of(context).updateStatus),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -479,18 +480,18 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
                         child: OutlinedButton.icon(
                           onPressed: _busy ? null : () => _assignDialog(assignees),
                           icon: const Icon(Icons.person_add_outlined, size: 18),
-                          label: const Text('Assign'),
+                          label: Text(AppLocalizations.of(context).assignLabel),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  const Text('Comments',
+                  Text(AppLocalizations.of(context).commentsLabel,
                       style: TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   if (comments.isEmpty)
-                    const Text('No comments yet',
+                    Text(AppLocalizations.of(context).noCommentsYet,
                         style: TextStyle(color: Colors.black54))
                   else
                     for (final c in comments)
@@ -531,7 +532,7 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
                                 decoration: BoxDecoration(
                                     color: const Color(0xFFFEF3C7),
                                     borderRadius: BorderRadius.circular(20)),
-                                child: const Text('INTERNAL',
+                                child: Text(AppLocalizations.of(context).internalLabel,
                                     style: TextStyle(
                                         fontSize: 10,
                                         color: Color(0xFF92400E),
@@ -546,8 +547,8 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
                     controller: _commentController,
                     minLines: 2,
                     maxLines: 4,
-                    decoration: const InputDecoration(
-                      labelText: 'Add a comment...',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).addCommentHint,
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -562,7 +563,7 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: _busy ? null : _addComment,
-                      child: const Text('Add Comment'),
+                      child: Text(AppLocalizations.of(context).addComment),
                     ),
                   ),
                 ],

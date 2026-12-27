@@ -566,6 +566,11 @@ class AppLocalizations {
   String get addNewColony => _t('addNewColony');
   String get colonyAddFormWillOpenHere => _t('colonyAddFormWillOpenHere');
   String editOnWebAdminPanel(String name) => _t('editOnWebAdminPanel').replaceFirst('{name}', name);
+  String get noGrievanceInFilter => _t('noGrievanceInFilter');
+  String get statusUpdateTitle => _t('statusUpdateTitle');
+  String get chooseAssigneeTitle => _t('chooseAssigneeTitle');
+  String get commentsLabel => _t('commentsLabel');
+  String assignedToLabel(String assignee) => _t('assignedToLabel').replaceFirst('{assignee}', assignee);
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6974,6 +6979,11 @@ class AppLocalizations {
       'addNewColony': 'Add New Colony',
       'colonyAddFormWillOpenHere': 'Colony add form will open here',
       'editOnWebAdminPanel': 'Edit "{name}" on web admin panel',
+      'noGrievanceInFilter': 'No grievance in this filter.',
+      'statusUpdateTitle': 'Status update',
+      'chooseAssigneeTitle': 'Choose assignee',
+      'commentsLabel': 'Comments',
+      'assignedToLabel': 'Assigned: {assignee}',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12606,6 +12616,11 @@ class AppLocalizations {
       'addNewColony': 'नई कॉलोनी जोड़ें',
       'colonyAddFormWillOpenHere': 'कॉलोनी जोड़ने का फॉर्म यहाँ खुलेगा',
       'editOnWebAdminPanel': '"{name}" को वेब एडमिन पैनल पर संपादित करें',
+      'noGrievanceInFilter': 'इस फ़िल्टर में कोई शिकायत नहीं है।',
+      'statusUpdateTitle': 'स्टेटस अपडेट',
+      'chooseAssigneeTitle': 'असाइनी चुनें',
+      'commentsLabel': 'कमेंट्स',
+      'assignedToLabel': 'असाइन किया गया: {assignee}',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
