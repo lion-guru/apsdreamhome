@@ -557,6 +557,15 @@ class AppLocalizations {
   String get bestPractices => _t('bestPractices');
   String get newLabel => _t('newLabel');
   String get contactedLabel => _t('contactedLabel');
+  String get addColony => _t('addColony');
+  String get allStates => _t('allStates');
+  String get launchingLabel => _t('launchingLabel');
+  String get upcomingLabel => _t('upcomingLabel');
+  String get soldOutLabel => _t('soldOutLabel');
+  String get plotsLabel => _t('plotsLabel');
+  String get addNewColony => _t('addNewColony');
+  String get colonyAddFormWillOpenHere => _t('colonyAddFormWillOpenHere');
+  String editOnWebAdminPanel(String name) => _t('editOnWebAdminPanel').replaceFirst('{name}', name);
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6956,6 +6965,15 @@ class AppLocalizations {
       'bestPractices': 'Best Practices',
       'newLabel': 'New',
       'contactedLabel': 'Contacted',
+      'addColony': 'Add Colony',
+      'allStates': 'All States',
+      'launchingLabel': 'Launching',
+      'upcomingLabel': 'Upcoming',
+      'soldOutLabel': 'Sold Out',
+      'plotsLabel': 'Plots',
+      'addNewColony': 'Add New Colony',
+      'colonyAddFormWillOpenHere': 'Colony add form will open here',
+      'editOnWebAdminPanel': 'Edit "{name}" on web admin panel',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12579,6 +12597,15 @@ class AppLocalizations {
       'bestPractices': 'सर्वोत्तम प्रथाएँ',
       'newLabel': 'नया',
       'contactedLabel': 'संपर्क किया गया',
+      'addColony': 'कॉलोनी जोड़ें',
+      'allStates': 'सभी राज्य',
+      'launchingLabel': 'लॉन्चिंग',
+      'upcomingLabel': 'आगामी',
+      'soldOutLabel': 'सोल्ड आउट',
+      'plotsLabel': 'प्लॉट',
+      'addNewColony': 'नई कॉलोनी जोड़ें',
+      'colonyAddFormWillOpenHere': 'कॉलोनी जोड़ने का फॉर्म यहाँ खुलेगा',
+      'editOnWebAdminPanel': '"{name}" को वेब एडमिन पैनल पर संपादित करें',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',

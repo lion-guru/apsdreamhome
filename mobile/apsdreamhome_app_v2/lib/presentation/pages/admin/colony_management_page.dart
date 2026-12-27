@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -94,7 +95,7 @@ class _ColonyManagementPageState extends ConsumerState<ColonyManagementPage> {
             child: FloatingActionButton.extended(
               onPressed: () => _showAddColonyDialog(),
               icon: const Icon(Icons.add),
-              label: const Text('Add Colony'),
+              label: Text(AppLocalizations.of(context).addColony),
             ),
           ),
         ],
@@ -259,7 +260,7 @@ class _ColonyManagementPageState extends ConsumerState<ColonyManagementPage> {
           TextField(
             onChanged: (value) => setState(() => _searchQuery = value),
             decoration: InputDecoration(
-              hintText: 'Search colonies...',
+              hintText: AppLocalizations.of(context).searchColoniesHint,
               prefixIcon: const Icon(Icons.search),
               filled: true,
               fillColor: Colors.grey.shade100,
@@ -295,14 +296,14 @@ class _ColonyManagementPageState extends ConsumerState<ColonyManagementPage> {
                       borderSide: BorderSide.none,
                     ),
                   ),
-                  items: const [
-                    DropdownMenuItem(value: null, child: Text('All States')),
-                    DropdownMenuItem(
+                  items: [
+                    DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).allStates)),
+                    const DropdownMenuItem(
                       value: 'Uttar Pradesh',
                       child: Text('Uttar Pradesh'),
                     ),
-                    DropdownMenuItem(value: 'Bihar', child: Text('Bihar')),
-                    DropdownMenuItem(
+                    const DropdownMenuItem(value: 'Bihar', child: Text('Bihar')),
+                    const DropdownMenuItem(
                       value: 'Madhya Pradesh',
                       child: Text('Madhya Pradesh'),
                     ),
@@ -316,8 +317,8 @@ class _ColonyManagementPageState extends ConsumerState<ColonyManagementPage> {
                 child: DropdownButtonFormField<String>(
                   initialValue: _selectedStatus,
                   isExpanded: true,
-                  hint: const Text(
-                    'All Status',
+                  hint: Text(
+                    AppLocalizations.of(context).allStatus,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -334,17 +335,17 @@ class _ColonyManagementPageState extends ConsumerState<ColonyManagementPage> {
                       borderSide: BorderSide.none,
                     ),
                   ),
-                  items: const [
-                    DropdownMenuItem(value: null, child: Text('All Status')),
-                    DropdownMenuItem(value: 'active', child: Text('Active')),
+                  items: [
+                    DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).allStatus)),
+                    DropdownMenuItem(value: 'active', child: Text(AppLocalizations.of(context).activeLabel)),
                     DropdownMenuItem(
                       value: 'launching',
-                      child: Text('Launching'),
+                      child: Text(AppLocalizations.of(context).launchingLabel),
                     ),
-                    DropdownMenuItem(value: 'upcoming', child: Text('Upcoming')),
+                    DropdownMenuItem(value: 'upcoming', child: Text(AppLocalizations.of(context).upcomingLabel)),
                     DropdownMenuItem(
                       value: 'sold_out',
-                      child: Text('Sold Out'),
+                      child: Text(AppLocalizations.of(context).soldOutLabel),
                     ),
                   ],
                   onChanged: (value) =>
@@ -528,7 +529,7 @@ class _ColonyManagementPageState extends ConsumerState<ColonyManagementPage> {
                       child: OutlinedButton.icon(
                         onPressed: () => _showEditColonyDialog(colony),
                         icon: const Icon(Icons.edit, size: 16),
-                        label: const Text('Edit'),
+                        label: Text(AppLocalizations.of(context).editLabel),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -536,7 +537,7 @@ class _ColonyManagementPageState extends ConsumerState<ColonyManagementPage> {
                       child: ElevatedButton.icon(
                         onPressed: () => _showManagePlots(colony),
                         icon: const Icon(Icons.map, size: 16),
-                        label: const Text('Plots'),
+                        label: Text(AppLocalizations.of(context).plotsLabel),
                       ),
                     ),
                   ],
@@ -608,16 +609,16 @@ class _ColonyManagementPageState extends ConsumerState<ColonyManagementPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Add New Colony'),
-        content: const Text('Colony add form will open here'),
+        title: Text(AppLocalizations.of(context).addNewColony),
+        content: Text(AppLocalizations.of(context).colonyAddFormWillOpenHere),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Save'),
+            child: Text(AppLocalizations.of(context).saveLabel),
           ),
         ],
       ),
@@ -630,7 +631,7 @@ class _ColonyManagementPageState extends ConsumerState<ColonyManagementPage> {
     );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Edit "${colony.name}" on web admin panel'),
+        content: Text(AppLocalizations.of(context).editOnWebAdminPanel(colony.name)),
         action: SnackBarAction(
           label: 'Open Web',
           onPressed: () async {
