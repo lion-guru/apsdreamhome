@@ -596,6 +596,12 @@ class AppLocalizations {
   String get noListingInFilter => _t('noListingInFilter');
   String get statusChangeQuestion => _t('statusChangeQuestion');
   String get followUpLabel => _t('followUpLabel');
+  String get updateRequest => _t('updateRequest');
+  String currentStatus(String status) => _t('currentStatus').replaceFirst('{status}', status);
+  String get noVendor => _t('noVendor');
+  String get adminNotesInternal => _t('adminNotesInternal');
+  String vendorPrefix(String vendor) => _t('vendorPrefix').replaceFirst('{vendor}', vendor);
+  String createdPrefix(String date) => _t('createdPrefix').replaceFirst('{date}', date);
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -7034,6 +7040,12 @@ class AppLocalizations {
       'noListingInFilter': 'No listing in this filter.',
       'statusChangeQuestion': 'Change status?',
       'followUpLabel': 'Follow-up',
+      'updateRequest': 'Update request',
+      'currentStatus': 'Current: {status}',
+      'noVendor': 'No vendor',
+      'adminNotesInternal': 'Admin notes (internal)',
+      'vendorPrefix': 'Vendor: {vendor}',
+      'createdPrefix': 'Created: {date}',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12696,6 +12708,12 @@ class AppLocalizations {
       'noListingInFilter': 'इस फ़िल्टर में कोई लिस्टिंग नहीं है।',
       'statusChangeQuestion': 'स्टेटस बदलें?',
       'followUpLabel': 'फॉलो-अप',
+      'updateRequest': 'अनुरोध अपडेट करें',
+      'currentStatus': 'वर्तमान: {status}',
+      'noVendor': 'कोई वेंडर नहीं',
+      'adminNotesInternal': 'एडमिन नोट्स (आंतरिक)',
+      'vendorPrefix': 'वेंडर: {vendor}',
+      'createdPrefix': 'बनाया गया: {date}',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',

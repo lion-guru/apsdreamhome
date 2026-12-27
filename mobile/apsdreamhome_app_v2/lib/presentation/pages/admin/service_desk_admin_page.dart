@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -128,13 +129,13 @@ class _ServiceDeskAdminPageState extends ConsumerState<ServiceDeskAdminPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Update request'),
+        title: Text(AppLocalizations.of(context).updateRequest),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Current: ${r['status']}'),
+              Text(AppLocalizations.of(context).currentStatus('${r['status']}')),
               const SizedBox(height: 8),
               StatefulBuilder(
                 builder: (context, setDialogState) => Wrap(
@@ -154,13 +155,13 @@ class _ServiceDeskAdminPageState extends ConsumerState<ServiceDeskAdminPage> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<int?>(
                   initialValue: vendorId,
-                  decoration: const InputDecoration(
-                    labelText: 'Assign vendor',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).assignVendor,
                     border: OutlineInputBorder(),
                   ),
                   items: [
-                    const DropdownMenuItem<int?>(
-                        value: null, child: Text('No vendor')),
+                    DropdownMenuItem<int?>(
+                        value: null, child: Text(AppLocalizations.of(context).noVendor)),
                     for (final v in vendors)
                       DropdownMenuItem<int?>(
                         value: (v['id'] as num?)?.toInt(),
@@ -179,8 +180,8 @@ class _ServiceDeskAdminPageState extends ConsumerState<ServiceDeskAdminPage> {
                 maxLength: 1000,
                 minLines: 2,
                 maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'Admin notes (internal)',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).adminNotesInternal,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -190,11 +191,11 @@ class _ServiceDeskAdminPageState extends ConsumerState<ServiceDeskAdminPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Save'),
+            child: Text(AppLocalizations.of(context).saveLabel),
           ),
         ],
       ),
@@ -304,12 +305,12 @@ class _ServiceDeskAdminPageState extends ConsumerState<ServiceDeskAdminPage> {
                   style: const TextStyle(fontSize: 12)),
             ),
           if (vendor.isNotEmpty)
-            Text('Vendor: $vendor',
+            Text(AppLocalizations.of(context).vendorPrefix(vendor),
                 style: const TextStyle(fontSize: 12, color: Colors.black54)),
           if (notes.isNotEmpty)
-            Text('Notes: $notes',
+            Text(AppLocalizations.of(context).notesPrefix(notes),
                 style: const TextStyle(fontSize: 12, color: Colors.black54)),
-          Text('Created: ${_shortDate(r['created_at'])}',
+          Text(AppLocalizations.of(context).createdPrefix(_shortDate(r['created_at'])),
               style: const TextStyle(fontSize: 12, color: Colors.black54)),
           const SizedBox(height: 8),
           SizedBox(
@@ -427,7 +428,7 @@ class _ServiceDeskAdminPageState extends ConsumerState<ServiceDeskAdminPage> {
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(serviceDeskProvider(_service)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
