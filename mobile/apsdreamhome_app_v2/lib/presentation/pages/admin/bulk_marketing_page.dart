@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../../core/localization/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 
@@ -139,7 +140,7 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Campaign name is required')),
+        SnackBar(content: Text(AppLocalizations.of(context).campaignNameRequired)),
       );
       return;
     }
@@ -163,8 +164,8 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
       });
       if (response['success'] == true) {
         messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Draft campaign saved. Nothing has been sent to any customer.'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).draftCampaignSaved),
             backgroundColor: Colors.green,
           ),
         );
@@ -179,7 +180,7 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
       }
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(content: Text('Could not save draft: $e'), backgroundColor: Colors.red),
+        SnackBar(content: Text(AppLocalizations.of(context).couldNotSaveDraftWithError('$e')), backgroundColor: Colors.red),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -342,13 +343,13 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
             if (templates.isNotEmpty) ...[
               DropdownButtonFormField<int?>(
                 initialValue: _selectedTemplateId,
-                decoration: const InputDecoration(
-                  labelText: 'Template (optional)',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).templateOptional,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
                 items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text('Write message manually')),
+                  DropdownMenuItem<int?>(value: null, child: Text(AppLocalizations.of(context).writeMessageManually)),
                   ...templates.map((t) => DropdownMenuItem<int?>(
                         value: int.tryParse('${t['id']}'),
                         child: Text((t['name'] ?? 'Template').toString(),
@@ -396,15 +397,15 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: _statusFilter,
-                    decoration: const InputDecoration(
-                      labelText: 'Lead status',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).leadStatusLabel,
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
-                    items: const [
-                      DropdownMenuItem(value: 'all', child: Text('All statuses')),
-                      DropdownMenuItem(value: 'new', child: Text('New')),
-                      DropdownMenuItem(value: 'contacted', child: Text('Contacted')),
+                    items: [
+                      DropdownMenuItem(value: 'all', child: Text(AppLocalizations.of(context).allStatuses)),
+                      DropdownMenuItem(value: 'new', child: Text(AppLocalizations.of(context).newLabel)),
+                      DropdownMenuItem(value: 'contacted', child: Text(AppLocalizations.of(context).contactedLabel)),
                     ],
                     onChanged: (v) {
                       if (v != null) {
@@ -418,19 +419,19 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: _sourceFilter,
-                    decoration: const InputDecoration(
-                      labelText: 'Lead source',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).leadSourceLabel,
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
-                    items: const [
-                      DropdownMenuItem(value: 'all', child: Text('All sources')),
-                      DropdownMenuItem(value: 'website', child: Text('Website')),
-                      DropdownMenuItem(value: 'phone', child: Text('Phone')),
-                      DropdownMenuItem(value: 'email', child: Text('Email')),
-                      DropdownMenuItem(value: 'referral', child: Text('Referral')),
-                      DropdownMenuItem(value: 'social', child: Text('Social')),
-                      DropdownMenuItem(value: 'campaign', child: Text('Campaign')),
+                    items: [
+                      DropdownMenuItem(value: 'all', child: Text(AppLocalizations.of(context).allSources)),
+                      DropdownMenuItem(value: 'website', child: Text(AppLocalizations.of(context).websiteLabel)),
+                      DropdownMenuItem(value: 'phone', child: Text(AppLocalizations.of(context).phoneLabel)),
+                      DropdownMenuItem(value: 'email', child: Text(AppLocalizations.of(context).emailLabel)),
+                      DropdownMenuItem(value: 'referral', child: Text(AppLocalizations.of(context).referralLabel)),
+                      DropdownMenuItem(value: 'social', child: Text(AppLocalizations.of(context).socialLabel)),
+                      DropdownMenuItem(value: 'campaign', child: Text(AppLocalizations.of(context).campaignLabel)),
                     ],
                     onChanged: (v) {
                       if (v != null) {
@@ -458,7 +459,7 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
                 TextButton.icon(
                   onPressed: _loadingCount ? null : _loadAudienceCount,
                   icon: const Icon(Icons.refresh, size: 16),
-                  label: const Text('Recount'),
+                  label: Text(AppLocalizations.of(context).recountLabel),
                 ),
               ],
             ),
@@ -509,9 +510,9 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
             if (_loadingDrafts)
               const Center(child: CircularProgressIndicator())
             else if (_drafts.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Text('No campaigns yet. Saved drafts will appear here.'),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Text(AppLocalizations.of(context).noCampaignsYetDrafts),
               )
             else
               ..._drafts.take(10).map((c) => ListTile(
@@ -537,12 +538,12 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.lightbulb, color: Colors.blue),
-                SizedBox(width: 8),
-                Text('Best Practices',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                const Icon(Icons.lightbulb, color: Colors.blue),
+                const SizedBox(width: 8),
+                Text(AppLocalizations.of(context).bestPractices,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
               ],
             ),
             const SizedBox(height: 12),
