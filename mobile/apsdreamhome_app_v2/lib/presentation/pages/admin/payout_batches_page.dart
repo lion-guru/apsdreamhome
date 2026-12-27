@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../widgets/glass_card.dart';
 
 final _batchesProvider = FutureProvider<List<dynamic>>((ref) async {
@@ -24,7 +25,7 @@ class PayoutBatchesPage extends ConsumerWidget {
     final async = ref.watch(_batchesProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Payout Batches'),
+        title: Text(AppLocalizations.of(context).payoutBatchesTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -43,14 +44,14 @@ class PayoutBatchesPage extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
-        error: (e, _) => _error(ref, e.toString()),
+        error: (e, _) => _error(context, ref, e.toString()),
       ),
     );
   }
 
   Widget _card(BuildContext context, Map<String, dynamic> b) {
     final id = b['id']?.toString() ?? '';
-    final name = b['batch_name']?.toString() ?? 'Batch $id';
+    final name = b['batch_name']?.toString() ?? AppLocalizations.of(context).batchTitle(id);
     final status = b['status']?.toString() ?? 'draft';
     final total = double.tryParse('${b['total_amount'] ?? ''}') ?? 0;
     final entries = int.tryParse('${b['total_entries'] ?? ''}') ?? 0;
@@ -82,7 +83,7 @@ class PayoutBatchesPage extends ConsumerWidget {
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(name, style: const TextStyle(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
-              Text('ID $id • $entries entries${created.isNotEmpty ? ' • ${created.split(' ').first}' : ''}', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+              Text(AppLocalizations.of(context).payoutBatchMeta(id, AppLocalizations.of(context).entriesCount(entries), created.isNotEmpty ? ' • ${created.split(' ').first}' : ''), style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
             ])),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -104,22 +105,22 @@ class PayoutBatchesPage extends ConsumerWidget {
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(Icons.receipt_long, size: 56, color: Colors.grey.shade400),
           const SizedBox(height: 12),
-          const Text('No payout batches'),
+          Text(AppLocalizations.of(context).noPayoutBatches),
           const SizedBox(height: 12),
-          ElevatedButton(onPressed: () => ref.invalidate(_batchesProvider), child: const Text('Refresh')),
+          ElevatedButton(onPressed: () => ref.invalidate(_batchesProvider), child: Text(AppLocalizations.of(context).refreshLabel)),
         ]),
       ),
     );
   }
 
-  Widget _error(WidgetRef ref, String e) {
+  Widget _error(BuildContext context, WidgetRef ref, String e) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Text(e, textAlign: TextAlign.center),
           const SizedBox(height: 12),
-          ElevatedButton(onPressed: () => ref.invalidate(_batchesProvider), child: const Text('Retry')),
+          ElevatedButton(onPressed: () => ref.invalidate(_batchesProvider), child: Text(AppLocalizations.of(context).retryLabel)),
         ]),
       ),
     );

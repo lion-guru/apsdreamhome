@@ -592,6 +592,9 @@ class AppLocalizations {
   String get exportBankCsv => _t('exportBankCsv');
   String netAmountLine(String amount, String status) => _t('netAmountLine').replaceFirst('{amount}', amount).replaceFirst('{status}', status);
   String openLinkUrl(String url) => _t('openLinkUrl').replaceFirst('{url}', url);
+  String get payoutBatchesTitle => _t('payoutBatchesTitle');
+  String get noPayoutBatches => _t('noPayoutBatches');
+  String payoutBatchMeta(String id, String entries, String dateSuffix) => _t('payoutBatchMeta').replaceFirst('{id}', id).replaceFirst('{entries}', entries).replaceFirst('{dateSuffix}', dateSuffix);
   String get exportPartialTitle => _t('exportPartialTitle');
   String get exportPartialBody => _t('exportPartialBody');
   String get sharePartialLabel => _t('sharePartialLabel');
@@ -7200,6 +7203,9 @@ class AppLocalizations {
       'exportBankCsv': 'Export Bank CSV',
       'netAmountLine': 'Net {amount} • {status}',
       'openLinkUrl': 'Open: {url}',
+      'payoutBatchesTitle': 'Payout Batches',
+      'noPayoutBatches': 'No payout batches',
+      'payoutBatchMeta': 'ID {id} • {entries}{dateSuffix}',
       'exportPartialTitle': 'Export is partial',
       'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
       'sharePartialLabel': 'Share partial',
@@ -13028,6 +13034,9 @@ class AppLocalizations {
       'exportBankCsv': 'बैंक CSV एक्सपोर्ट करें',
       'netAmountLine': 'नेट {amount} • {status}',
       'openLinkUrl': 'खोलें: {url}',
+      'payoutBatchesTitle': 'पेआउट बैच',
+      'noPayoutBatches': 'कोई पेआउट बैच नहीं',
+      'payoutBatchMeta': 'ID {id} • {entries}{dateSuffix}',
       'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
       'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
       'sharePartialLabel': 'आंशिक शेयर करें',
