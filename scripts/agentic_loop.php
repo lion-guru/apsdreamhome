@@ -107,17 +107,37 @@ function blockedIds(string $tmp): array
     return $ids;
 }
 
+function isOwnerGatedTitle(string $title): bool
+{
+    $t = strtolower($title);
+    $needles = [
+        'play console', 'upload to play', 'aab upload', 'owner console', 'owner-console',
+        'deploy to production', 'production deploy', 'live dialing', 'twilio credential',
+        'run --execute', 'owner sign-off', 'real deploy', 'windows service', 'task scheduler verification',
+    ];
+    foreach ($needles as $n) {
+        if (strpos($t, $n) !== false) return true;
+    }
+    return false;
+}
+
 function pickTaskFromFile(string $backlog, array $blocked): ?array
 {
     foreach (statusLines($backlog) as $line) {
         if (!preg_match('/^\|\s*(A\d+)\s*\|([^|]*)\|\s*(\w+)\s*\|([^|]*)\|\s*(\w+)\s*\|/', $line, $m)) continue;
         $id = strtoupper(trim($m[1]));
+        $title = trim($m[2]);
         if (isset($blocked[$id])) continue;
         if (strtolower(trim($m[5])) !== 'ready' || strtolower(trim($m[3])) !== 'low') continue;
+        if (isOwnerGatedTitle($title)) {
+            echo "SKIP_OWNER_GATED {$id}\n";
+            updateBacklogStatus($backlog, $line, 'blocked');
+            continue;
+        }
         $files = array_values(array_filter(array_map('trim', explode(',', trim($m[4]))), fn($v) => $v !== ''));
         return [
             'id' => trim($m[1]),
-            'title' => trim($m[2]),
+            'title' => $title,
             'files' => $files,
             'line' => $line,
             'source' => $backlog,
@@ -149,6 +169,17 @@ function writeArtifact(string $dir, string $name, string $content): void
     @file_put_contents($dir . '/' . $name, $content);
 }
 
+function heartbeat(string $tmp, string $stage, string $task = '', array $extra = []): void
+{
+    $payload = array_merge([
+        'at' => date('c'),
+        'stage' => $stage,
+        'task' => $task,
+        'pid' => getmypid(),
+    ], $extra);
+    @file_put_contents($tmp . '/agentic_heartbeat.json', json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+}
+
 function updateBacklogStatus(string $backlog, string $line, string $status): void
 {
     $text = @file_get_contents($backlog);
@@ -174,6 +205,7 @@ $summary = [
     'dry_run' => $dryRun,
     'result' => 'unknown',
 ];
+heartbeat($tmp, 'start', '', ['run_id' => $runId, 'run_dir' => $runDir]);
 
 function writeLatest(string $tmp, array $summary): void
 {
@@ -235,6 +267,7 @@ $runDir = $runDirTask;
 $summary['task'] = $task['id'];
 $summary['title'] = $task['title'];
 $summary['allowlist'] = $task['files'];
+heartbeat($tmp, 'task_picked', $task['id'], ['run_dir' => $runDir]);
 echo "TASK {$task['id']}: {$task['title']}\n";
 
 // ---- 2. Preflight --------------------------------------------------------
@@ -251,6 +284,7 @@ if (!gatesOk($pre)) {
     exit(1);
 }
 echo "PREFLIGHT OK\n";
+heartbeat($tmp, 'preflight_ok', $task['id']);
 
 [$b1, $beforeRaw] = run('git status --porcelain', 60);
 $before = array_values(array_filter(explode("\n", $beforeRaw), fn($l) => trim($l) !== ''));
@@ -308,6 +342,7 @@ file_put_contents($briefFile, $brief);
 writeArtifact($runDir, 'brief.txt', $brief);
 
 // ---- 4. Architect plan (read-only) --------------------------------------
+heartbeat($tmp, 'plan_start', $task['id'], ['model' => $model]);
 [$ac, $plan] = run('opencode run --archived --agent architect --model ' . escapeshellarg($model)
     . ' -f ' . escapeshellarg($briefFile) . ' "Read the attached brief and output the minimal plan only. Do not edit files."', 600);
 file_put_contents($planFile, $plan);
@@ -325,6 +360,7 @@ if (stripos($plan, 'BLOCKED') !== false) {
     exit(0);
 }
 echo "PLAN BYTES " . strlen($plan) . "\n";
+heartbeat($tmp, 'plan_done', $task['id'], ['plan_bytes' => strlen($plan)]);
 
 if ($dryRun) {
     echo "DRY_RUN - plan generated, build skipped\n";
@@ -339,11 +375,13 @@ if ($dryRun) {
 }
 
 // ---- 5. Build (bounded by allowlist) ------------------------------------
+heartbeat($tmp, 'build_start', $task['id'], ['model' => $model]);
 [$bc, $build] = run('opencode run --archived --agent build --model ' . escapeshellarg($model)
     . ' -f ' . escapeshellarg($planFile) . ' -f ' . escapeshellarg($briefFile)
     . ' "Implement ONLY the attached plan within the allowlist. No commits, no DB writes, no new files."', 900);
 writeArtifact($runDir, 'build.txt', $build);
 echo "BUILD BYTES " . strlen($build) . "\n";
+heartbeat($tmp, 'build_done', $task['id'], ['build_bytes' => strlen($build)]);
 
 // ---- 6. Postflight + scope enforcement ----------------------------------
 [$qc, $post] = run(escapeshellarg($php) . ' scripts/local_offload.php', 300);

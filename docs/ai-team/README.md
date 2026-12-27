@@ -29,9 +29,13 @@ The main (`build`) agent still does the implementation. These agents advise and 
 
 ## One rule before you add anything
 
-Read `docs/ai-team/SYSTEM_MAP.md` first. It lists every credential, script, agent, command and config we already have. If something there does the job, **extend it** — no duplicate scripts, no conflicting owners, no second credential store.
+Read `docs/ai-team/SYSTEM_MAP.md` first. It lists every credential, script, agent, command and config we already have. If something there does the job, **extend it** - no duplicate scripts, no conflicting owners, no second credential store.
 
-`scripts/local_llm.ps1` calls Ollama (`qwen2.5-coder:1.5b`) directly for narrow text-only first passes — zero API tokens, slow, no tools. Real coding, tools and decisions stay with the main agent.
+`scripts/local_llm.ps1` calls Ollama (`qwen2.5-coder:1.5b`) directly for narrow text-only first passes - zero API tokens, slow, no tools. Real coding, tools and decisions stay with the main agent.
+
+## Local agentic loop
+
+See `docs/ai-team/AGENTIC_SYSTEM.md` for the Windows-scheduled agentic loop, watchdog, discovery, dashboard, and morning-check command.
 
 ## Why the files are split
 

@@ -15,33 +15,44 @@ $out[] = '';
 
 // 1) Backlog readiness
 $backlog = $root . '/docs/ai-team/BACKLOG.md';
+$fuel = $root . '/docs/ai-team/BACKLOG_FUEL.md';
 $ready = 0; $blocked = 0; $failed = 0; $readyLines = [];
-if (is_file($backlog)) {
-    foreach (file($backlog) ?: [] as $line) {
-        if (preg_match('/^\|\s*(A\d+)\s*\|([^|]*)\|\s*(\w+)\s*\|([^|]*)\|\s*(ready|blocked|failed)\s*\|/i', $line, $m)) {
+foreach ([$backlog, $fuel] as $bf) {
+    if (!is_file($bf)) continue;
+    foreach (file($bf) ?: [] as $line) {
+        if (preg_match('/^\|\s*([AF]\d+)\s*\|([^|]*)\|\s*(\w+)\s*\|([^|]*)\|\s*(ready|blocked|failed|done|skipped)\s*\|/i', $line, $m)) {
             $status = strtolower(trim($m[5]));
-            if ($status === 'ready') { $ready++; $readyLines[] = trim($m[1]) . ': ' . trim($m[2]); }
+            $id = trim($m[1]);
+            $title = trim($m[2]);
+            if ($status === 'ready') { $ready++; $readyLines[] = $id . ': ' . substr($title, 0, 120); }
             if ($status === 'blocked') $blocked++;
             if ($status === 'failed') $failed++;
         }
     }
 }
 $out[] = '## Backlog';
-$out[] = "- ready=$ready blocked=$blocked failed=$failed";
+$out[] = "- ready=$ready blocked=$blocked failed=$failed (includes BACKLOG_FUEL.md)";
 if ($readyLines) foreach (array_slice($readyLines, 0, 10) as $l) $out[] = "- READY: $l";
-if ($ready === 0) $out[] = '- ACTION: add 5-10 low-risk allowlisted ready tasks (docs/audit/safe refactor).';
+if ($ready === 0) $out[] = '- ACTION: add 3-10 low-risk allowlisted ready tasks (docs/audit/safe refactor).';
 $out[] = '';
 
-// 2) Latest agentic run
+// 2) Latest agentic run / watchdog
 $latest = $tmp . '/agentic_latest.json';
 if (is_file($latest)) {
     $j = json_decode((string)file_get_contents($latest), true);
     if (is_array($j)) {
         $out[] = '## Last agentic run';
         $out[] = '- task=' . ($j['task'] ?? 'none') . ' result=' . ($j['result'] ?? 'unknown') . ' gates=' . ($j['gates_post'] ?? $j['gates_pre'] ?? 'n/a');
-        $out[] = '- note=' . ($j['note'] ?? '');
+        $out[] = '- note=' . substr((string)($j['note'] ?? ''), 0, 220);
         if (($j['result'] ?? '') === 'ai_unavailable') $out[] = '- ACTION: model quota/account unavailable; use local deterministic tasks or fix OpenCode model/quota.';
         if (($j['result'] ?? '') === 'blocked') $out[] = '- ACTION: task was no-op/blocked; replace with clearer allowlisted task.';
+    }
+}
+$wd = $tmp . '/agentic_watchdog.json';
+if (is_file($wd)) {
+    $w = json_decode((string)file_get_contents($wd), true);
+    if (is_array($w)) {
+        $out[] = '- watchdog=' . ($w['status'] ?? 'unknown') . ' | ' . ($w['reason'] ?? '');
     }
 }
 $out[] = '';
@@ -51,10 +62,10 @@ $log = $root . '/logs/php_error.log';
 $sigs = [];
 if (is_file($log)) {
     $lines = @file($log, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
-    $tail = array_slice($lines, -400);
+    $tail = array_slice($lines, -500);
     foreach ($tail as $line) {
-        if (preg_match('/(SQLSTATE\[[^\]]+\]|Fatal error:|Uncaught |TypeError:|Too few arguments|Undefined array key|Call to undefined method)/', $line, $m)) {
-            $key = substr(trim($m[1]), 0, 80);
+        if (preg_match('/(SQLSTATE\[[^\]]+\]|Fatal error:|Uncaught |TypeError:|Too few arguments|Undefined array key|Call to undefined method|Stack trace:)/', $line, $m)) {
+            $key = substr(trim($m[1]), 0, 100);
             $sigs[$key] = ($sigs[$key] ?? 0) + 1;
         }
     }
@@ -62,7 +73,7 @@ if (is_file($log)) {
 }
 $out[] = '## Recent error signatures (tail scan)';
 if (!$sigs) $out[] = '- none detected in tail scan (or log missing)';
-foreach (array_slice($sigs, 0, 8, true) as $k => $v) $out[] = "- $v x $k";
+foreach (array_slice($sigs, 0, 10, true) as $k => $v) $out[] = "- $v x $k";
 $out[] = '';
 
 // 4) Dirty worktree risk
@@ -74,13 +85,50 @@ $out[] = '- dirty_entries=' . count($git);
 if (count($git) > 0) $out[] = '- ACTION: parallel dirty worktree present; loop will skip allowlisted-dirty tasks. Commit/clean by owner flow only.';
 $out[] = '';
 
-// 5) Suggested next safe tasks
+// 5) Broken local markdown links in key docs (actionable, read-only)
+$out[] = '## Doc link integrity (key docs)';
+$docsToCheck = [
+    'docs/STATUS_REPORT.md','docs/TESTING_REPORT.md','docs/USER_MANUAL.md',
+    'docs/VOICE_CALLING_SETUP.md','docs/WHATSAPP_WEB_SETUP.md','docs/DEPLOYMENT.md',
+    'docs/ai-team/README.md','docs/ai-team/SYSTEM_MAP.md','docs/ai-team/TESTING.md','docs/ai-team/RULES.md','docs/ai-team/AGENTIC_SYSTEM.md'
+];
+$brokenTotal = 0;
+foreach ($docsToCheck as $rel) {
+    $f = $root . '/' . str_replace('/', DIRECTORY_SEPARATOR, $rel);
+    if (!is_file($f)) { $out[] = "- MISSING_DOC: $rel"; $brokenTotal++; continue; }
+    $c = (string)file_get_contents($f);
+    if (!preg_match_all('/\]\(([^)]+)\)/', $c, $m)) continue;
+    $missing = [];
+    foreach ($m[1] as $t) {
+        $t = trim($t);
+        if ($t === '' || preg_match('/^(https?:|mailto:|#|tel:)/i', $t)) continue;
+        $t = preg_replace('/#.*$/', '', $t);
+        $t = preg_replace('/\?.*$/', '', $t);
+        if ($t === '') continue;
+        $p = dirname($f) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $t);
+        if (!file_exists($p)) $missing[] = $t;
+    }
+    $missing = array_values(array_unique($missing));
+    if ($missing) {
+        $brokenTotal += count($missing);
+        $out[] = "- BROKEN_LINKS: $rel => " . implode(', ', array_slice($missing, 0, 5));
+    }
+}
+if ($brokenTotal === 0) $out[] = '- OK: no missing local link targets in checked docs.';
+$out[] = '';
+
+// 6) Suggested next safe tasks / draft fuel
 $out[] = '## Suggested next safe tasks (owner review)';
+$drafts = [];
 if ($ready === 0) {
     $out[] = '- Add docs-only backlog rows with clear allowlists (DEBUGGING/SYSTEM_MAP/DOCS_INDEX consistency).';
+    $drafts[] = ['id'=>'F_DRAFT_DOCS', 'title'=>'Verify local markdown links in docs/ai-team/README.md and fix only broken links if any.', 'allow'=>'docs/ai-team/README.md'];
 }
 if (!empty($sigs)) {
     $out[] = '- Pick ONE top recurring signature and create a low-risk reproduction+fix task with allowlist.';
+}
+if ($brokenTotal > 0) {
+    $out[] = '- Fix broken doc links found above (docs-only, tight allowlist).';
 }
 $out[] = '- Run browser smoke on key pages (home, login, admin dashboard, customer dashboard) and record evidence screenshots/report.';
 $out[] = '- Verify mobile API critical endpoints with existing smoke scripts (read-only).';
@@ -88,4 +136,16 @@ $out[] = '';
 
 $report = implode(PHP_EOL, $out) . PHP_EOL;
 file_put_contents($tmp . '/agentic_discovery.md', $report);
+file_put_contents($tmp . '/agentic_discovery_latest.md', $report);
+file_put_contents($tmp . '/agentic_discovery.json', json_encode([
+    'at' => date('c'),
+    'ready' => $ready,
+    'blocked' => $blocked,
+    'failed' => $failed,
+    'dirty_entries' => count($git),
+    'broken_doc_links' => $brokenTotal,
+    'top_signatures' => array_slice($sigs, 0, 10, true),
+    'ready_items' => array_slice($readyLines, 0, 10),
+    'drafts' => $drafts,
+], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 echo $report;
