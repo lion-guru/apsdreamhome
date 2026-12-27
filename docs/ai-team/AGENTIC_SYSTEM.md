@@ -64,6 +64,10 @@ Only if confirmed hung (same PID, no new artifacts/heartbeat for long time):
 schtasks /End /TN APS-Agentic-Dev-Loop
 Stop-Process -Id <PID> -Force
 ```
+Or use the safe helper (shows PID, asks `YES` before kill):
+```cmd
+scripts\run_agentic_unstick.cmd
+```
 Then rerun manually:
 ```cmd
 scripts\run_agentic_loop_task.cmd
