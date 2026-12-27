@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../data/models/admin_module_models.dart';
 import '../../../../data/services/admin_module_service.dart';
 import 'admin_module_widgets.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Native record detail for an Admin Module Engine module, with the
 /// registry-whitelisted actions (if any). Actions are explicit buttons -
@@ -147,17 +148,19 @@ class _AdminModuleDetailPageState extends State<AdminModuleDetailPage> {
         builder: (dialogContext) => AlertDialog(
           title: Text('${action.label}?'),
           content: Text(
-            'Yeh action record #${widget.id} par lagega: '
-            '${action.options[value] ?? value}.',
+            AppLocalizations.of(context).adminActionConfirmBody(
+              '${widget.id}',
+              action.options[value] ?? value,
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(AppLocalizations.of(context).cancelLabel),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Confirm'),
+              child: Text(AppLocalizations.of(context).confirmLabel),
             ),
           ],
         ),
@@ -178,7 +181,7 @@ class _AdminModuleDetailPageState extends State<AdminModuleDetailPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Action failed: $e'),
+          content: Text(AppLocalizations.current.actionFailedWithError(e.toString())),
           backgroundColor: Colors.red,
         ),
       );
@@ -191,7 +194,7 @@ class _AdminModuleDetailPageState extends State<AdminModuleDetailPage> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(res['message']?.toString() ?? 'Action done'),
+        content: Text(res['message']?.toString() ?? AppLocalizations.current.actionDoneLabel),
         backgroundColor: const Color(0xFF15803D),
       ),
     );
@@ -239,7 +242,7 @@ class _AdminModuleDetailPageState extends State<AdminModuleDetailPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.of(context).closeLabel),
           ),
         ],
       ),
@@ -285,7 +288,7 @@ class _AdminModuleDetailPageState extends State<AdminModuleDetailPage> {
           trailing: (schema?.webUrl ?? '').isEmpty
               ? null
               : IconButton(
-                  tooltip: 'Website par kholein',
+                  tooltip: AppLocalizations.of(context).openOnWebsiteLabel,
                   onPressed: _openWebDesk,
                   icon: const Icon(Icons.open_in_new, size: 20),
                 ),
@@ -302,10 +305,9 @@ class _AdminModuleDetailPageState extends State<AdminModuleDetailPage> {
     }
     final result = _result;
     if (result == null) {
-      return const AdminModuleEmptyState(
-        title: 'Record nahi mila',
-        message:
-            'Ho sakta hai record delete ho gaya ho ya aapko iski permission na ho.',
+      return AdminModuleEmptyState(
+        title: AppLocalizations.of(context).recordNotFoundTitle,
+        message: AppLocalizations.of(context).recordNotFoundMessage,
         icon: Icons.search_off,
       );
     }
@@ -350,14 +352,14 @@ class _AdminModuleDetailPageState extends State<AdminModuleDetailPage> {
             OutlinedButton.icon(
               onPressed: _openEdit,
               icon: const Icon(Icons.edit_outlined, size: 18),
-              label: const Text('Edit'),
+              label: Text(AppLocalizations.of(context).editLabel),
             ),
           ],
           if (schema.actions.isNotEmpty) ...[
             const SizedBox(height: 16),
-            const Text(
-              'Actions',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            Text(
+              AppLocalizations.of(context).actionsLabel,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -419,7 +421,7 @@ class _AdminModuleDetailPageState extends State<AdminModuleDetailPage> {
             OutlinedButton.icon(
               onPressed: _openWebDesk,
               icon: const Icon(Icons.open_in_new, size: 18),
-              label: const Text('Poora workflow website par kholein'),
+              label: Text(AppLocalizations.of(context).openOnWebsiteLabel),
             ),
           ],
         ],

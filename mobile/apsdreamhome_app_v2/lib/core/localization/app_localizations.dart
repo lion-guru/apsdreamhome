@@ -650,6 +650,12 @@ class AppLocalizations {
   String get contentModerationSubtitle => _t('contentModerationSubtitle');
   String get noPendingDrafts => _t('noPendingDrafts');
   String contentModerationCounts(String newsDraft, String newsPublished, String blogDraft, String blogPublished) => _t('contentModerationCounts').replaceFirst('{newsDraft}', newsDraft).replaceFirst('{newsPublished}', newsPublished).replaceFirst('{blogDraft}', blogDraft).replaceFirst('{blogPublished}', blogPublished);
+  String get openOnWebsiteLabel => _t('openOnWebsiteLabel');
+  String get recordNotFoundTitle => _t('recordNotFoundTitle');
+  String get recordNotFoundMessage => _t('recordNotFoundMessage');
+  String adminActionConfirmBody(String id, String value) => _t('adminActionConfirmBody').replaceFirst('{id}', id).replaceFirst('{value}', value);
+  String get confirmLabel => _t('confirmLabel');
+  String get actionDoneLabel => _t('actionDoneLabel');
   String get salesReportTitle => _t('salesReportTitle');
   String get salesReportSubtitle => _t('salesReportSubtitle');
   String get bookingReportTitle => _t('bookingReportTitle');
@@ -7338,6 +7344,12 @@ class AppLocalizations {
       'contentModerationSubtitle': 'User-submitted news and blog drafts: publish to make them public, archive to hide them.',
       'noPendingDrafts': 'No pending drafts.',
       'contentModerationCounts': 'News: {newsDraft} draft • {newsPublished} published • Blog: {blogDraft} draft • {blogPublished} published',
+      'openOnWebsiteLabel': 'Open on website',
+      'recordNotFoundTitle': 'Record not found',
+      'recordNotFoundMessage': 'The record may have been deleted or you may not have permission to view it.',
+      'adminActionConfirmBody': 'This action will apply to record #{id}: {value}.',
+      'confirmLabel': 'Confirm',
+      'actionDoneLabel': 'Action completed',
       'salesReportTitle': 'Sales Report',
       'salesReportSubtitle': 'Monthly sales performance',
       'bookingReportTitle': 'Booking Report',
@@ -13247,6 +13259,12 @@ class AppLocalizations {
       'contentModerationSubtitle': 'यूज़र-सबमिटेड न्यूज़ और ब्लॉग ड्राफ्ट: पब्लिश करने पर पब्लिक फ़ीड में जाएंगे, आर्काइव से हट जाएंगे।',
       'noPendingDrafts': 'कोई पेंडिंग ड्राफ्ट नहीं है।',
       'contentModerationCounts': 'न्यूज़: {newsDraft} ड्राफ्ट • {newsPublished} पब्लिश्ड • ब्लॉग: {blogDraft} ड्राफ्ट • {blogPublished} पब्लिश्ड',
+      'openOnWebsiteLabel': 'वेबसाइट पर खोलें',
+      'recordNotFoundTitle': 'रिकॉर्ड नहीं मिला',
+      'recordNotFoundMessage': 'हो सकता है रिकॉर्ड हट गया हो या आपको इसे देखने की अनुमति न हो।',
+      'adminActionConfirmBody': 'यह एक्शन रिकॉर्ड #{id} पर लागू होगा: {value}।',
+      'confirmLabel': 'कन्फर्म करें',
+      'actionDoneLabel': 'एक्शन पूरा हुआ',
       'salesReportTitle': 'सेल्स रिपोर्ट',
       'salesReportSubtitle': 'मासिक बिक्री प्रदर्शन',
       'bookingReportTitle': 'बुकिंग रिपोर्ट',
