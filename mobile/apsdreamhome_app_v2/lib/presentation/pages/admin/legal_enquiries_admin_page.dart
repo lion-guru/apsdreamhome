@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -21,12 +22,7 @@ final legalEnquiriesProvider =
   throw Exception(res['error']?.toString() ?? 'Legal enquiries load nahi hui');
 });
 
-const _legalEnquiryStatuses = <String, String>{
-  'pending': 'Pending',
-  'in_review': 'In Review',
-  'responded': 'Responded',
-  'closed': 'Closed',
-};
+const _legalEnquiryStatusKeys = <String>['pending', 'in_review', 'responded', 'closed'];
 
 class LegalEnquiriesAdminPage extends ConsumerStatefulWidget {
   const LegalEnquiriesAdminPage({super.key});
@@ -40,6 +36,22 @@ class _LegalEnquiriesAdminPageState
     extends ConsumerState<LegalEnquiriesAdminPage> {
   String _filter = 'all';
   int? _busyId;
+
+  String _statusLabel(BuildContext context, String key) {
+    final l = AppLocalizations.of(context);
+    switch (key) {
+      case 'pending':
+        return l.pendingLabel;
+      case 'in_review':
+        return l.inReviewStatus;
+      case 'responded':
+        return l.respondedStatus;
+      case 'closed':
+        return l.closedStatus;
+      default:
+        return key;
+    }
+  }
 
   String _shortDate(dynamic v) {
     final s = v?.toString() ?? '';
@@ -60,7 +72,7 @@ class _LegalEnquiriesAdminPageState
     final id = (e['id'] as num?)?.toInt() ?? 0;
     final next = (e['next_statuses'] as List?)?.cast<String>() ?? const <String>[];
     if (next.isEmpty) {
-      _snack('Ye enquiry closed hai - koi transition nahi.', ok: false);
+      _snack(AppLocalizations.of(context).enquiryClosedNoTransition, ok: false);
       return;
     }
     String selected = next.first;
@@ -69,13 +81,13 @@ class _LegalEnquiriesAdminPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Enquiry update karein'),
+        title: Text(AppLocalizations.of(context).enquiryUpdateTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Current: ${_legalEnquiryStatuses[e['status']] ?? e['status']}'),
+              Text(AppLocalizations.of(context).currentStatus(_statusLabel(context, '${e['status']}'))),
               const SizedBox(height: 8),
               StatefulBuilder(
                 builder: (context, setDialogState) => Wrap(
@@ -84,7 +96,7 @@ class _LegalEnquiriesAdminPageState
                   children: next
                       .map((s) => ChoiceChip(
                             label: Text(
-                                _legalEnquiryStatuses[s] ?? s),
+_statusLabel(context, s)),
                             selected: selected == s,
                             onSelected: (_) =>
                                 setDialogState(() => selected = s),
@@ -98,9 +110,9 @@ class _LegalEnquiriesAdminPageState
                 maxLength: 1000,
                 minLines: 2,
                 maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'Admin notes (internal)',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).adminNotesInternal,
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -109,11 +121,11 @@ class _LegalEnquiriesAdminPageState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Save'),
+            child: Text(AppLocalizations.of(context).saveLabel),
           ),
         ],
       ),
@@ -131,14 +143,14 @@ class _LegalEnquiriesAdminPageState
         'admin_notes': notesController.text.trim(),
       });
       if (res['success'] == true) {
-        _snack(res['message']?.toString() ?? 'Updated', ok: true);
+        _snack(res['message']?.toString() ?? AppLocalizations.of(context).updatedSuccess, ok: true);
         ref.invalidate(legalEnquiriesProvider);
       } else {
-        _snack(res['error']?.toString() ?? 'Update nahi hua', ok: false);
+        _snack(res['error']?.toString() ?? AppLocalizations.of(context).updateFailedGeneric, ok: false);
       }
     } catch (err) {
       AppLogger.error('Legal enquiry update failed', err);
-      _snack('Update nahi hua: $err', ok: false);
+      _snack(AppLocalizations.of(context).updateFailedWithError('$err'), ok: false);
     } finally {
       if (mounted) setState(() => _busyId = null);
       notesController.dispose();
@@ -162,7 +174,7 @@ class _LegalEnquiriesAdminPageState
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration:
           BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-      child: Text(status.toUpperCase().replaceAll('_', ' '),
+      child: Text(_statusLabel(context, status),
           style:
               TextStyle(fontSize: 10, color: fg, fontWeight: FontWeight.w700)),
     );
@@ -199,7 +211,7 @@ class _LegalEnquiriesAdminPageState
           ),
           const SizedBox(height: 2),
           Text(
-            '${e['service_title']?.toString() ?? ''} · ${e['customer_name']?.toString() ?? ''} · ${_shortDate(e['created_at'])}',
+            '${e['service_title']?.toString() ?? ''} • ${e['customer_name']?.toString() ?? ''} • ${_shortDate(e['created_at'])}',
             style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
           if ((e['message']?.toString() ?? '').isNotEmpty) ...[
@@ -210,11 +222,11 @@ class _LegalEnquiriesAdminPageState
                 style: const TextStyle(fontSize: 13)),
           ],
           if ((e['preferred_date']?.toString() ?? '').isNotEmpty)
-            Text('Preferred: ${_shortDate(e['preferred_date'])}',
+            Text('${AppLocalizations.of(context).preferredDateLabel}: ${_shortDate(e['preferred_date'])}',
                 style:
                     const TextStyle(fontSize: 12, color: Colors.black54)),
           if (notes.isNotEmpty)
-            Text('Notes: $notes',
+            Text(AppLocalizations.of(context).notesPrefix(notes),
                 style:
                     const TextStyle(fontSize: 12, color: Colors.black54)),
           const SizedBox(height: 8),
@@ -229,8 +241,8 @@ class _LegalEnquiriesAdminPageState
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Text(next.isEmpty
-                      ? 'Closed'
-                      : 'Update (${next.map((s) => _legalEnquiryStatuses[s] ?? s).join(' / ')})'),
+                      ? AppLocalizations.of(context).closedStatus
+                      : AppLocalizations.of(context).updateWithStatuses(next.map((s) => _statusLabel(context, s)).join(' / '))),
             ),
           ),
         ],
@@ -249,17 +261,17 @@ class _LegalEnquiriesAdminPageState
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
             child: Text(
-              'Legal Enquiries',
+              AppLocalizations.of(context).legalEnquiriesTitle,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Text(
-              'Enquiry tracking desk: status aur internal notes record hote hain. Legal advice system generate nahi karta.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              AppLocalizations.of(context).legalEnquiriesHint,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ),
           Expanded(
@@ -278,7 +290,7 @@ class _LegalEnquiriesAdminPageState
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                       child: Text(
-                        'Pending: ${byStatus['pending'] ?? 0} · In review: ${byStatus['in_review'] ?? 0} · Responded: ${byStatus['responded'] ?? 0} · Closed: ${byStatus['closed'] ?? 0}',
+                        '${AppLocalizations.of(context).pendingLabel}: ${byStatus['pending'] ?? 0} • ${AppLocalizations.of(context).inReviewStatus}: ${byStatus['in_review'] ?? 0} • ${AppLocalizations.of(context).respondedStatus}: ${byStatus['responded'] ?? 0} • ${AppLocalizations.of(context).closedStatus}: ${byStatus['closed'] ?? 0}',
                         style: const TextStyle(
                             fontSize: 12, color: Colors.black54),
                       ),
@@ -288,21 +300,21 @@ class _LegalEnquiriesAdminPageState
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(horizontal: 16),
-                        children: [('all', 'All'), for (final e in _legalEnquiryStatuses.entries) (e.key, e.value)]
-                            .map((e) => Padding(
+                        children: ['all', ..._legalEnquiryStatusKeys]
+                            .map((key) => Padding(
                                   padding: const EdgeInsets.only(right: 8),
                                   child: ChoiceChip(
-                                    label: Text(e.$2),
-                                    selected: _filter == e.$1,
+                                    label: Text(key == 'all' ? AppLocalizations.of(context).allLabel : _statusLabel(context, key)),
+                                    selected: _filter == key,
                                     selectedColor: AppTheme.primaryColor,
                                     labelStyle: TextStyle(
-                                      color: _filter == e.$1
+                                      color: _filter == key
                                           ? Colors.white
                                           : Colors.black87,
                                       fontWeight: FontWeight.w600,
                                     ),
                                     onSelected: (_) =>
-                                        setState(() => _filter = e.$1),
+                                        setState(() => _filter = key),
                                   ),
                                 ))
                             .toList(),
@@ -313,16 +325,16 @@ class _LegalEnquiriesAdminPageState
                           ? ListView(
                               physics:
                                   const AlwaysScrollableScrollPhysics(),
-                              children: const [
-                                SizedBox(height: 80),
-                                Icon(Icons.gavel_outlined,
+                              children: [
+                                const SizedBox(height: 80),
+                                const Icon(Icons.gavel_outlined,
                                     size: 56, color: Colors.black38),
-                                SizedBox(height: 12),
+                                const SizedBox(height: 12),
                                 Center(
                                   child: Text(
-                                    'Is filter me koi legal enquiry nahi hai.',
+                                    AppLocalizations.of(context).noLegalEnquiryInFilter,
                                     style:
-                                        TextStyle(color: Colors.black54),
+                                        const TextStyle(color: Colors.black54),
                                   ),
                                 ),
                               ],
@@ -345,13 +357,13 @@ class _LegalEnquiriesAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).errorPrefix('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(legalEnquiriesProvider),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],

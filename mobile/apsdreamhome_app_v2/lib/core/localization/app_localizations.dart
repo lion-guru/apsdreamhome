@@ -537,6 +537,17 @@ class AppLocalizations {
   String get documentsLabel => _t('documentsLabel');
   String documentsCountWebDesk(int count) => _t('documentsCountWebDesk').replaceFirst('{count}', '$count');
   String decidedByWithDate(String name, String date) => _t('decidedByWithDate').replaceFirst('{name}', name).replaceFirst('{date}', date);
+  String get legalEnquiriesLoadFailed => _t('legalEnquiriesLoadFailed');
+  String get legalEnquiriesTitle => _t('legalEnquiriesTitle');
+  String get legalEnquiriesHint => _t('legalEnquiriesHint');
+  String get enquiryUpdateTitle => _t('enquiryUpdateTitle');
+  String get enquiryClosedNoTransition => _t('enquiryClosedNoTransition');
+  String get noLegalEnquiryInFilter => _t('noLegalEnquiryInFilter');
+  String get preferredDateLabel => _t('preferredDateLabel');
+  String updateWithStatuses(String statuses) => _t('updateWithStatuses').replaceFirst('{statuses}', statuses);
+  String get inReviewStatus => _t('inReviewStatus');
+  String get respondedStatus => _t('respondedStatus');
+  String get closedStatus => _t('closedStatus');
   String get exportPartialTitle => _t('exportPartialTitle');
   String get exportPartialBody => _t('exportPartialBody');
   String get sharePartialLabel => _t('sharePartialLabel');
@@ -7089,6 +7100,17 @@ class AppLocalizations {
       'noKycRequestInFilter': 'No request in this filter.',
       'documentsCountWebDesk': '{count} file(s) attached (view on web desk)',
       'decidedByWithDate': '{name} ({date})',
+      'legalEnquiriesLoadFailed': 'Legal enquiries could not be loaded',
+      'legalEnquiriesTitle': 'Legal Enquiries',
+      'legalEnquiriesHint': 'Enquiry tracking desk: status and internal notes are recorded. The system does not generate legal advice.',
+      'enquiryUpdateTitle': 'Update enquiry',
+      'enquiryClosedNoTransition': 'This enquiry is closed - no transition available.',
+      'noLegalEnquiryInFilter': 'No legal enquiry in this filter.',
+      'preferredDateLabel': 'Preferred',
+      'updateWithStatuses': 'Update ({statuses})',
+      'inReviewStatus': 'In Review',
+      'respondedStatus': 'Responded',
+      'closedStatus': 'Closed',
       'exportPartialTitle': 'Export is partial',
       'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
       'sharePartialLabel': 'Share partial',
@@ -12862,6 +12884,17 @@ class AppLocalizations {
       'noKycRequestInFilter': 'इस फ़िल्टर में कोई अनुरोध नहीं है।',
       'documentsCountWebDesk': '{count} फ़ाइल(ें) लगी हैं (वेब डेस्क पर देखें)',
       'decidedByWithDate': '{name} ({date})',
+      'legalEnquiriesLoadFailed': 'कानूनी पूछताछ लोड नहीं हो सकी',
+      'legalEnquiriesTitle': 'कानूनी पूछताछ',
+      'legalEnquiriesHint': 'पूछताछ ट्रैकिंग डेस्क: स्टेटस और आंतरिक नोट्स दर्ज होते हैं। सिस्टम कानूनी सलाह नहीं बनाता।',
+      'enquiryUpdateTitle': 'पूछताछ अपडेट करें',
+      'enquiryClosedNoTransition': 'यह पूछताछ बंद है - कोई ट्रांज़िशन उपलब्ध नहीं।',
+      'noLegalEnquiryInFilter': 'इस फ़िल्टर में कोई कानूनी पूछताछ नहीं है।',
+      'preferredDateLabel': 'पसंदीदा',
+      'updateWithStatuses': 'अपडेट ({statuses})',
+      'inReviewStatus': 'समीक्षा में',
+      'respondedStatus': 'जवाब दिया',
+      'closedStatus': 'बंद',
       'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
       'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
       'sharePartialLabel': 'आंशिक शेयर करें',
