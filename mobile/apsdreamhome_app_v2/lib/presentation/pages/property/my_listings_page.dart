@@ -9,6 +9,7 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
 import '../customer/post_property_page.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Provider to fetch user's posted properties
 final myListingsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
@@ -45,17 +46,16 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete listing?'),
-        content: Text(
-            '“$title” permanently delete ho jayegi. Buyers ko ye dikhna band ho jayegi.'),
+        title: Text(AppLocalizations.of(ctx).deleteListingTitle),
+        content: Text(AppLocalizations.of(ctx).deleteListingBody(title)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+              child: Text(AppLocalizations.of(ctx).cancelLabel)),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Delete'),
+            child: Text(AppLocalizations.of(ctx).deleteLabel),
           ),
         ],
       ),
@@ -66,15 +66,15 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
       final res = await api.delete('/properties/owner-listing/$id');
       if (!mounted) return;
       if (res['success'] == true) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Listing deleted'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).listingDeletedMessage),
           backgroundColor: Colors.green,
         ));
         ref.invalidate(myListingsProvider);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['error']?.toString() ?? 'Could not delete listing'),
+            content: Text(res['error']?.toString() ?? AppLocalizations.of(context).couldNotDeleteListing),
             backgroundColor: Colors.red,
           ),
         );
@@ -82,7 +82,7 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not delete: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).couldNotDeleteWithError(e.toString())), backgroundColor: Colors.red),
         );
       }
     }
@@ -100,7 +100,7 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
     return Scaffold(
       backgroundColor: const Color(0xFF0f172a),
       appBar: AppBar(
-        title: const Text('My Listings'),
+        title: Text(AppLocalizations.of(context).myListingsTitle),
         backgroundColor: const Color(0xFF0f172a),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -110,7 +110,7 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
               child: Padding(
                 padding: const EdgeInsets.only(right: 16),
                 child: Text(
-                  '${listings.length} total',
+                  AppLocalizations.of(context).totalCount('${listings.length}'),
                   style: const TextStyle(color: Colors.white54, fontSize: 14),
                 ),
               ),
@@ -155,9 +155,9 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
             children: [
               const Icon(Icons.error_outline, size: 48, color: Colors.red),
               const SizedBox(height: 12),
-              const Text(
-                'Failed to load listings',
-                style: TextStyle(color: Colors.white70, fontSize: 16),
+              Text(
+                AppLocalizations.of(context).failedToLoadListings,
+                style: const TextStyle(color: Colors.white70, fontSize: 16),
               ),
               const SizedBox(height: 16),
               ElevatedButton(
@@ -166,7 +166,7 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
                   backgroundColor: AppTheme.accentColor,
                   foregroundColor: Colors.black,
                 ),
-                child: const Text('Retry'),
+                child: Text(AppLocalizations.of(context).retryLabel),
               ),
             ],
           ),
@@ -184,9 +184,9 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
           backgroundColor: AppTheme.accentColor,
           foregroundColor: Colors.black,
           icon: const Icon(Icons.add),
-          label: const Text(
-            'Post Property',
-            style: TextStyle(fontWeight: FontWeight.w600),
+          label: Text(
+            AppLocalizations.of(context).postProperty,
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
       ),
@@ -197,7 +197,7 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
     return Scaffold(
       backgroundColor: const Color(0xFF0f172a),
       appBar: AppBar(
-        title: const Text('My Listings'),
+        title: Text(AppLocalizations.of(context).myListingsTitle),
         backgroundColor: const Color(0xFF0f172a),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -223,19 +223,19 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
                       color: AppTheme.accentColor,
                     ),
                     const SizedBox(height: 20),
-                    const Text(
-                      'Login Required',
-                      style: TextStyle(
+                    Text(
+                      AppLocalizations.of(context).loginRequiredTitle,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Please login to view and manage your property listings',
+                    Text(
+                      AppLocalizations.of(context).loginToManageListingsMessage,
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white54, fontSize: 14),
+                      style: const TextStyle(color: Colors.white54, fontSize: 14),
                     ),
                     const SizedBox(height: 28),
                     SizedBox(
@@ -250,9 +250,9 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
-                          'Login',
-                          style: TextStyle(
+                        child: Text(
+                          AppLocalizations.of(context).loginLabel,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
@@ -291,19 +291,19 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
                     color: Colors.white38,
                   ),
                   const SizedBox(height: 20),
-                  const Text(
-                    'No Listings Yet',
-                    style: TextStyle(
+                  Text(
+                    AppLocalizations.of(context).noListingsYetTitle,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'You haven\'t posted any properties yet.\nStart listing your properties to reach thousands of buyers.',
+                  Text(
+                    AppLocalizations.of(context).noListingsYetMessage,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white54, fontSize: 14),
+                    style: const TextStyle(color: Colors.white54, fontSize: 14),
                   ),
                   const SizedBox(height: 28),
                   SizedBox(
@@ -311,9 +311,9 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
                     child: ElevatedButton.icon(
                       onPressed: () => context.push('/post-property'),
                       icon: const Icon(Icons.add),
-                      label: const Text(
-                        'Post Your First Property',
-                        style: TextStyle(
+                      label: Text(
+                        AppLocalizations.of(context).postYourFirstProperty,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -347,22 +347,23 @@ class _ListingCard extends StatelessWidget {
 
   String _timeAgo(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return '';
+    final l10n = AppLocalizations.current;
     try {
       final date = DateTime.parse(dateStr);
       final diff = DateTime.now().difference(date);
-      if (diff.inDays > 365) return '${(diff.inDays / 365).floor()}y ago';
-      if (diff.inDays > 30) return '${(diff.inDays / 30).floor()}mo ago';
-      if (diff.inDays > 0) return '${diff.inDays}d ago';
-      if (diff.inHours > 0) return '${diff.inHours}h ago';
-      if (diff.inMinutes > 0) return '${diff.inMinutes}m ago';
-      return 'Just now';
+      if (diff.inDays > 365) return l10n.yearsAgoShort((diff.inDays / 365).floor());
+      if (diff.inDays > 30) return l10n.monthsAgoShort((diff.inDays / 30).floor());
+      if (diff.inDays > 0) return l10n.daysAgoShort(diff.inDays);
+      if (diff.inHours > 0) return l10n.hoursAgoShort(diff.inHours);
+      if (diff.inMinutes > 0) return l10n.minutesAgoShort(diff.inMinutes);
+      return l10n.justNow;
     } catch (_) {
       return '';
     }
   }
 
   String _formatPrice(dynamic price) {
-    if (price == null) return 'Price on request';
+    if (price == null) return AppLocalizations.current.priceOnRequest;
     final p = double.tryParse(price.toString()) ?? 0;
     if (p >= 10000000) return '\u20B9${(p / 10000000).toStringAsFixed(2)} Cr';
     if (p >= 100000) return '\u20B9${(p / 100000).toStringAsFixed(2)} L';
@@ -372,7 +373,7 @@ class _ListingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = listing['title']?.toString() ?? 'Untitled Property';
+    final title = listing['title']?.toString() ?? AppLocalizations.of(context).untitledProperty;
     final location = listing['location']?.toString() ??
         listing['address']?.toString() ??
         '';
@@ -554,33 +555,33 @@ class _ListingCard extends StatelessWidget {
                   runSpacing: 6,
                   children: [
                     if (isFeatured)
-                      const _Badge(
-                        label: 'Featured',
-                        color: Color(0xFFf59e0b),
+                      _Badge(
+                        label: AppLocalizations.of(context).featuredLabel,
+                        color: const Color(0xFFf59e0b),
                         icon: Icons.trending_up,
                       ),
                     if (isPremium)
-                      const _Badge(
-                        label: 'Premium',
-                        color: Color(0xFF8b5cf6),
+                      _Badge(
+                        label: AppLocalizations.of(context).premiumLabel,
+                        color: const Color(0xFF8b5cf6),
                         icon: Icons.star,
                       ),
                     if (isUrgent)
-                      const _Badge(
-                        label: 'Urgent',
-                        color: Color(0xFFef4444),
+                      _Badge(
+                        label: AppLocalizations.of(context).urgentLabel,
+                        color: const Color(0xFFef4444),
                         icon: Icons.priority_high,
                       ),
                     if (boostActive)
                       _Badge(
-                        label:
-                            'Boosted till ${boostExpires.day}/${boostExpires.month}/${boostExpires.year}',
+                        label: AppLocalizations.of(context).boostedTillLabel(
+                            '${boostExpires.day}/${boostExpires.month}/${boostExpires.year}'),
                         color: const Color(0xFF0ea5e9),
                         icon: Icons.rocket_launch_outlined,
                       ),
                     if (inquiries > 0)
                       _Badge(
-                        label: '$inquiries inquiries',
+                        label: AppLocalizations.of(context).inquiriesCountLabel('$inquiries'),
                         color: const Color(0xFF22c55e),
                         icon: Icons.chat_bubble_outline_rounded,
                       ),
@@ -592,21 +593,21 @@ class _ListingCard extends StatelessWidget {
                   children: [
                     if (createdAt != null)
                       Text(
-                        'Posted ${_timeAgo(createdAt)}',
+                        AppLocalizations.of(context).postedTimeAgo(_timeAgo(createdAt)),
                         style: const TextStyle(
                             color: Colors.white38, fontSize: 12),
                       ),
                     const Spacer(),
                     if (onEdit != null)
                       IconButton(
-                        tooltip: 'Edit listing',
+                        tooltip: AppLocalizations.of(context).editListingTooltip,
                         onPressed: onEdit,
                         icon: const Icon(Icons.edit_outlined,
                             size: 19, color: Colors.white70),
                       ),
                     if (onDelete != null)
                       IconButton(
-                        tooltip: 'Delete listing',
+                        tooltip: AppLocalizations.of(context).deleteListingTooltip,
                         onPressed: onDelete,
                         icon: const Icon(Icons.delete_outline_rounded,
                             size: 19, color: Colors.redAccent),
@@ -620,9 +621,9 @@ class _ListingCard extends StatelessWidget {
                       },
                       icon: const Icon(Icons.rocket_launch_outlined,
                           size: 16, color: AppTheme.accentColor),
-                      label: const Text(
-                        'Boost',
-                        style: TextStyle(
+                      label: Text(
+                        AppLocalizations.of(context).boostLabel,
+                        style: const TextStyle(
                           color: AppTheme.accentColor,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,

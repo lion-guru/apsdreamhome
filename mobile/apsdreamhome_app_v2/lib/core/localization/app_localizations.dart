@@ -819,6 +819,32 @@ class AppLocalizations {
   String get captureLabel => _t('captureLabel');
   String get shareLabel => _t('shareLabel');
   String get navigateLabel => _t('navigateLabel');
+
+  String get deleteListingTitle => _t('deleteListingTitle');
+  String deleteListingBody(String title) => _t('deleteListingBody').replaceFirst('{title}', title);
+  String get listingDeletedMessage => _t('listingDeletedMessage');
+  String get couldNotDeleteListing => _t('couldNotDeleteListing');
+  String couldNotDeleteWithError(String error) => _t('couldNotDeleteWithError').replaceFirst('{error}', error);
+  String get myListingsTitle => _t('myListingsTitle');
+  String totalCount(String count) => _t('totalCount').replaceFirst('{count}', count);
+  String get failedToLoadListings => _t('failedToLoadListings');
+  String get loginRequiredTitle => _t('loginRequiredTitle');
+  String get loginToManageListingsMessage => _t('loginToManageListingsMessage');
+  String get loginLabel => _t('loginLabel');
+  String get noListingsYetTitle => _t('noListingsYetTitle');
+  String get noListingsYetMessage => _t('noListingsYetMessage');
+  String get postYourFirstProperty => _t('postYourFirstProperty');
+  String get priceOnRequest => _t('priceOnRequest');
+  String get premiumLabel => _t('premiumLabel');
+  String get urgentLabel => _t('urgentLabel');
+  String boostedTillLabel(String date) => _t('boostedTillLabel').replaceFirst('{date}', date);
+  String inquiriesCountLabel(String count) => _t('inquiriesCountLabel').replaceFirst('{count}', count);
+  String postedTimeAgo(String time) => _t('postedTimeAgo').replaceFirst('{time}', time);
+  String get editListingTooltip => _t('editListingTooltip');
+  String get deleteListingTooltip => _t('deleteListingTooltip');
+  String get boostLabel => _t('boostLabel');
+  String monthsAgoShort(Object months) => _t('monthsAgoShort').replaceFirst('{n}', '$months').replaceFirst('{count}', '$months');
+  String yearsAgoShort(Object years) => _t('yearsAgoShort').replaceFirst('{n}', '$years').replaceFirst('{count}', '$years');
   String get customerHomeLabel => _t('customerHomeLabel');
   String get recentActivityTitle => _t('recentActivityTitle');
   String get unknownLeadLabel => _t('unknownLeadLabel');
@@ -7678,6 +7704,31 @@ class AppLocalizations {
       'captureLabel': 'Capture',
       'shareLabel': 'Share',
       'navigateLabel': 'Navigate',
+      'deleteListingTitle': 'Delete listing?',
+      'deleteListingBody': '"{title}" will be permanently deleted. Buyers will no longer see it.',
+      'listingDeletedMessage': 'Listing deleted',
+      'couldNotDeleteListing': 'Could not delete listing',
+      'couldNotDeleteWithError': 'Could not delete: {error}',
+      'myListingsTitle': 'My Listings',
+      'totalCount': '{count} total',
+      'failedToLoadListings': 'Failed to load listings',
+      'loginRequiredTitle': 'Login Required',
+      'loginToManageListingsMessage': 'Please login to view and manage your property listings',
+      'loginLabel': 'Login',
+      'noListingsYetTitle': 'No Listings Yet',
+      'noListingsYetMessage': "You haven't posted any properties yet.\nStart listing your properties to reach thousands of buyers.",
+      'postYourFirstProperty': 'Post Your First Property',
+      'priceOnRequest': 'Price on request',
+      'premiumLabel': 'Premium',
+      'urgentLabel': 'Urgent',
+      'boostedTillLabel': 'Boosted till {date}',
+      'inquiriesCountLabel': '{count} inquiries',
+      'postedTimeAgo': 'Posted {time}',
+      'editListingTooltip': 'Edit listing',
+      'deleteListingTooltip': 'Delete listing',
+      'boostLabel': 'Boost',
+      'monthsAgoShort': '{n}mo ago',
+      'yearsAgoShort': '{n}y ago',
       'customerHomeLabel': 'Customer Home',
       'recentActivityTitle': 'Recent Activity',
       'unknownLeadLabel': 'Unknown',
@@ -13760,6 +13811,31 @@ class AppLocalizations {
       'captureLabel': 'कैप्चर',
       'shareLabel': 'शेयर',
       'navigateLabel': 'नेविगेट',
+      'deleteListingTitle': 'लिस्टिंग हटाएँ?',
+      'deleteListingBody': '"{title}" हमेशा के लिए हट जाएगी। खरीदारों को यह दिखना बंद हो जाएगी।',
+      'listingDeletedMessage': 'लिस्टिंग हट गई',
+      'couldNotDeleteListing': 'लिस्टिंग हट नहीं सकी',
+      'couldNotDeleteWithError': 'हटा नहीं सके: {error}',
+      'myListingsTitle': 'मेरी लिस्टिंग',
+      'totalCount': '{count} कुल',
+      'failedToLoadListings': 'लिस्टिंग लोड नहीं हो सकीं',
+      'loginRequiredTitle': 'लॉगिन ज़रूरी है',
+      'loginToManageListingsMessage': 'अपनी प्रॉपर्टी लिस्टिंग देखने और मैनेज करने के लिए लॉगिन करें',
+      'loginLabel': 'लॉगिन',
+      'noListingsYetTitle': 'अभी कोई लिस्टिंग नहीं',
+      'noListingsYetMessage': 'आपने अभी तक कोई प्रॉपर्टी पोस्ट नहीं की है।\nहज़ारों खरीदारों तक पहुँचने के लिए अपनी प्रॉपर्टी लिस्ट करना शुरू करें।',
+      'postYourFirstProperty': 'अपनी पहली प्रॉपर्टी पोस्ट करें',
+      'priceOnRequest': 'कीमत अनुरोध पर',
+      'premiumLabel': 'प्रीमियम',
+      'urgentLabel': 'अर्जेंट',
+      'boostedTillLabel': '{date} तक बूस्टेड',
+      'inquiriesCountLabel': '{count} पूछताछ',
+      'postedTimeAgo': '{time} पोस्ट किया',
+      'editListingTooltip': 'लिस्टिंग संपादित करें',
+      'deleteListingTooltip': 'लिस्टिंग हटाएँ',
+      'boostLabel': 'बूस्ट',
+      'monthsAgoShort': '{n} महीने पहले',
+      'yearsAgoShort': '{n} साल पहले',
       'customerHomeLabel': 'कस्टमर होम',
       'recentActivityTitle': 'हाल की गतिविधि',
       'unknownLeadLabel': 'अज्ञात',
