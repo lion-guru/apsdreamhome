@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/localization/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,7 +121,7 @@ class _AdminWorkZonesPageState extends ConsumerState<AdminWorkZonesPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('GPS Work Zones',
+                              Text(AppLocalizations.of(context).gpsWorkZones,
                                   style: TextStyle(
                                       fontSize: ResponsiveHelper.fontSize(context, 20),
                                       fontWeight: FontWeight.bold,
@@ -134,7 +135,7 @@ class _AdminWorkZonesPageState extends ConsumerState<AdminWorkZonesPage> {
                         FilledButton.icon(
                           onPressed: () => _editZone(),
                           icon: const Icon(Icons.add),
-                          label: const Text('Add Zone'),
+                          label: Text(AppLocalizations.of(context).addZone),
                         ),
                       ],
                     ),
@@ -151,10 +152,10 @@ class _AdminWorkZonesPageState extends ConsumerState<AdminWorkZonesPage> {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Center(
-                        child: Text('No zones configured.\nAdd the office zone to enable geofenced attendance.',
+                      child: Center(
+                        child: Text(AppLocalizations.of(context).noZonesConfiguredHint,
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontFamily: 'Inter', color: Colors.grey)),
+                            style: const TextStyle(fontFamily: 'Inter', color: Colors.grey)),
                       ),
                     ),
                   for (final zone in _zones)
@@ -241,7 +242,7 @@ class _AdminWorkZonesPageState extends ConsumerState<AdminWorkZonesPage> {
                               FilledButton.icon(
                                 onPressed: _busy ? null : () => _editZone(zone),
                                 icon: const Icon(Icons.edit, size: 16),
-                                label: const Text('Edit'),
+                                label: Text(AppLocalizations.of(context).editLabel),
                               ),
                             ],
                           ),
@@ -269,7 +270,7 @@ class _AdminWorkZonesPageState extends ConsumerState<AdminWorkZonesPage> {
           ElevatedButton.icon(
             onPressed: _load,
             icon: const Icon(Icons.refresh, size: 16),
-            label: const Text('Retry'),
+            label: Text(AppLocalizations.of(context).retryLabel),
           ),
         ],
       ),
@@ -466,8 +467,8 @@ class _ZoneFormDialogState extends ConsumerState<_ZoneFormDialog> {
               ),
             TextField(
               controller: _name,
-              decoration: const InputDecoration(
-                labelText: 'Name',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).nameLabel,
                 hintText: 'e.g. Kunraghat Office',
                 border: OutlineInputBorder(),
               ),
@@ -475,14 +476,14 @@ class _ZoneFormDialogState extends ConsumerState<_ZoneFormDialog> {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _type,
-              decoration: const InputDecoration(
-                labelText: 'Zone Type',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).zoneType,
                 border: OutlineInputBorder(),
               ),
-              items: const [
-                DropdownMenuItem(value: 'office', child: Text('Office')),
-                DropdownMenuItem(value: 'site', child: Text('Field Site')),
-                DropdownMenuItem(value: 'client_site', child: Text('Client Site')),
+              items: [
+                DropdownMenuItem(value: 'office', child: Text(AppLocalizations.of(context).officeLabel)),
+                DropdownMenuItem(value: 'site', child: Text(AppLocalizations.of(context).fieldSite)),
+                DropdownMenuItem(value: 'client_site', child: Text(AppLocalizations.of(context).clientSite)),
               ],
               onChanged: (v) => setState(() => _type = v ?? 'site'),
             ),
@@ -493,8 +494,8 @@ class _ZoneFormDialogState extends ConsumerState<_ZoneFormDialog> {
                   child: TextField(
                     controller: _lat,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Latitude',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).latitudeLabel,
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -504,8 +505,8 @@ class _ZoneFormDialogState extends ConsumerState<_ZoneFormDialog> {
                   child: TextField(
                     controller: _lng,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Longitude',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).longitudeLabel,
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -527,8 +528,8 @@ class _ZoneFormDialogState extends ConsumerState<_ZoneFormDialog> {
                   child: TextField(
                     controller: _radius,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Radius (metres)',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).radiusMetres,
                       hintText: '150',
                       border: OutlineInputBorder(),
                     ),
@@ -538,7 +539,7 @@ class _ZoneFormDialogState extends ConsumerState<_ZoneFormDialog> {
                 Expanded(
                   child: SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Selfie required', style: TextStyle(fontSize: 13, fontFamily: 'Inter')),
+                    title: Text(AppLocalizations.of(context).selfieRequired, style: const TextStyle(fontSize: 13, fontFamily: 'Inter')),
                     value: _selfie,
                     onChanged: (v) => setState(() => _selfie = v),
                   ),
@@ -551,7 +552,7 @@ class _ZoneFormDialogState extends ConsumerState<_ZoneFormDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(AppLocalizations.of(context).cancelLabel),
         ),
         FilledButton(
           onPressed: _saving ? null : _save,

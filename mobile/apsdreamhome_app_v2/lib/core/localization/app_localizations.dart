@@ -482,6 +482,19 @@ class AppLocalizations {
   String get passwordRequiredLabel => _t('passwordRequiredLabel');
   String get cityLabel => _t('cityLabel');
   String get createUser => _t('createUser');
+  String get gpsWorkZones => _t('gpsWorkZones');
+  String get addZone => _t('addZone');
+  String get noZonesConfiguredHint => _t('noZonesConfiguredHint');
+  String get editLabel => _t('editLabel');
+  String get nameLabel => _t('nameLabel');
+  String get latitudeLabel => _t('latitudeLabel');
+  String get longitudeLabel => _t('longitudeLabel');
+  String get radiusMetres => _t('radiusMetres');
+  String get zoneType => _t('zoneType');
+  String get officeLabel => _t('officeLabel');
+  String get fieldSite => _t('fieldSite');
+  String get clientSite => _t('clientSite');
+  String get selfieRequired => _t('selfieRequired');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6806,6 +6819,19 @@ class AppLocalizations {
       'passwordRequiredLabel': 'Password *',
       'cityLabel': 'City',
       'createUser': 'Create user',
+      'gpsWorkZones': 'GPS Work Zones',
+      'addZone': 'Add Zone',
+      'noZonesConfiguredHint': 'No zones configured.\nAdd the office zone to enable geofenced attendance.',
+      'editLabel': 'Edit',
+      'nameLabel': 'Name',
+      'latitudeLabel': 'Latitude',
+      'longitudeLabel': 'Longitude',
+      'radiusMetres': 'Radius (metres)',
+      'zoneType': 'Zone Type',
+      'officeLabel': 'Office',
+      'fieldSite': 'Field Site',
+      'clientSite': 'Client Site',
+      'selfieRequired': 'Selfie required',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12354,6 +12380,19 @@ class AppLocalizations {
       'passwordRequiredLabel': 'पासवर्ड *',
       'cityLabel': 'शहर',
       'createUser': 'उपयोगकर्ता बनाएं',
+      'gpsWorkZones': 'GPS वर्क ज़ोन',
+      'addZone': 'ज़ोन जोड़ें',
+      'noZonesConfiguredHint': 'कोई ज़ोन कॉन्फ़िगर नहीं है।\nजियोफेंस्ड अटेंडेंस सक्षम करने के लिए ऑफिस ज़ोन जोड़ें।',
+      'editLabel': 'संपादित करें',
+      'nameLabel': 'नाम',
+      'latitudeLabel': 'अक्षांश',
+      'longitudeLabel': 'देशांतर',
+      'radiusMetres': 'रेडियस (मीटर)',
+      'zoneType': 'ज़ोन प्रकार',
+      'officeLabel': 'ऑफिस',
+      'fieldSite': 'फील्ड साइट',
+      'clientSite': 'क्लाइंट साइट',
+      'selfieRequired': 'सेल्फी आवश्यक',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
