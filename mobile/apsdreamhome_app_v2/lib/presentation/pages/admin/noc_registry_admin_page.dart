@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -149,8 +150,8 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
               TextField(
                 controller: reasonController,
                 maxLength: 500,
-                decoration: const InputDecoration(
-                  labelText: 'Rejection reason *',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).rejectionReasonRequired,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -160,14 +161,14 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (action == 'reject' && reasonController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Reason zaroori hai'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).reasonRequired),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -223,7 +224,7 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Registry status: $newStatus?'),
+        title: Text(AppLocalizations.of(context).registryStatusQuestion(newStatus)),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -236,8 +237,8 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
               TextField(
                 controller: notesController,
                 maxLength: 500,
-                decoration: const InputDecoration(
-                  labelText: 'Notes',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).notesLabel,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -245,8 +246,8 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                 TextField(
                   controller: regNoController,
                   maxLength: 100,
-                  decoration: const InputDecoration(
-                    labelText: 'Registration number',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).registrationNumberLabel,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -256,11 +257,11 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Confirm'),
+            child: Text(AppLocalizations.of(context).confirmAction),
           ),
         ],
       ),
@@ -354,7 +355,7 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
             Text(n['purpose'].toString(),
                 style: const TextStyle(fontSize: 12)),
           if (reject.isNotEmpty)
-            Text('Rejected: $reject',
+            Text(AppLocalizations.of(context).rejectedPrefix(reject),
                 style: const TextStyle(
                     fontSize: 12, color: Color(0xFF991B1B))),
           const SizedBox(height: 8),
@@ -367,7 +368,7 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                   onPressed: () => _nocAction(n, 'approve'),
                   style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF15803D)),
-                  child: const Text('Approve',
+                  child: Text(AppLocalizations.of(context).approveLabel,
                       style: TextStyle(color: Colors.white)),
                 ),
               if (status != 'approved' && status != 'rejected')
@@ -375,13 +376,13 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                   onPressed: () => _nocAction(n, 'reject'),
                   style:
                       OutlinedButton.styleFrom(side: const BorderSide(color: Colors.red)),
-                  child: const Text('Reject',
+                  child: Text(AppLocalizations.of(context).rejectLabel,
                       style: TextStyle(color: Colors.red)),
                 ),
               if (status == 'rejected')
                 OutlinedButton(
                   onPressed: () => _nocAction(n, 'reprocess'),
-                  child: const Text('Reprocess'),
+                  child: Text(AppLocalizations.of(context).reprocessLabel),
                 ),
             ],
           ),
@@ -422,7 +423,7 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
             style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
           if ((r['registration_no']?.toString() ?? '').isNotEmpty)
-            Text('Reg No: ${r['registration_no']}',
+            Text(AppLocalizations.of(context).regNoPrefix('${r['registration_no']}'),
                 style: const TextStyle(fontSize: 12)),
           if ((r['notes']?.toString() ?? '').isNotEmpty)
             Text(r['notes'].toString(),
@@ -509,13 +510,13 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                         if (list.isEmpty) {
                           return ListView(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            children: const [
-                              SizedBox(height: 60),
-                              Icon(Icons.description_outlined,
+                            children: [
+                              const SizedBox(height: 60),
+                              const Icon(Icons.description_outlined,
                                   size: 48, color: Colors.black38),
-                              SizedBox(height: 10),
+                              const SizedBox(height: 10),
                               Center(
-                                child: Text('Koi NOC request nahi hai.',
+                                child: Text(AppLocalizations.of(context).noNocRequest,
                                     style:
                                         TextStyle(color: Colors.black54)),
                               ),
@@ -581,13 +582,13 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                         if (list.isEmpty) {
                           return ListView(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            children: const [
-                              SizedBox(height: 60),
-                              Icon(Icons.how_to_reg_outlined,
+                            children: [
+                              const SizedBox(height: 60),
+                              const Icon(Icons.how_to_reg_outlined,
                                   size: 48, color: Colors.black38),
-                              SizedBox(height: 10),
+                              const SizedBox(height: 10),
                               Center(
-                                child: Text('Koi registry nahi hai.',
+                                child: Text(AppLocalizations.of(context).noRegistryFound,
                                     style:
                                         TextStyle(color: Colors.black54)),
                               ),

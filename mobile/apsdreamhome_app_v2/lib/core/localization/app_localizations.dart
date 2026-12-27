@@ -571,6 +571,14 @@ class AppLocalizations {
   String get chooseAssigneeTitle => _t('chooseAssigneeTitle');
   String get commentsLabel => _t('commentsLabel');
   String assignedToLabel(String assignee) => _t('assignedToLabel').replaceFirst('{assignee}', assignee);
+  String get rejectionReasonRequired => _t('rejectionReasonRequired');
+  String registryStatusQuestion(String status) => _t('registryStatusQuestion').replaceFirst('{status}', status);
+  String get registrationNumberLabel => _t('registrationNumberLabel');
+  String get reprocessLabel => _t('reprocessLabel');
+  String get noNocRequest => _t('noNocRequest');
+  String get noRegistryFound => _t('noRegistryFound');
+  String regNoPrefix(String regNo) => _t('regNoPrefix').replaceFirst('{regNo}', regNo);
+  String rejectedPrefix(String reason) => _t('rejectedPrefix').replaceFirst('{reason}', reason);
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6984,6 +6992,14 @@ class AppLocalizations {
       'chooseAssigneeTitle': 'Choose assignee',
       'commentsLabel': 'Comments',
       'assignedToLabel': 'Assigned: {assignee}',
+      'rejectionReasonRequired': 'Rejection reason *',
+      'registryStatusQuestion': 'Registry status: {status}?',
+      'registrationNumberLabel': 'Registration number',
+      'reprocessLabel': 'Reprocess',
+      'noNocRequest': 'No NOC request found.',
+      'noRegistryFound': 'No registry found.',
+      'regNoPrefix': 'Reg No: {regNo}',
+      'rejectedPrefix': 'Rejected: {reason}',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12621,6 +12637,14 @@ class AppLocalizations {
       'chooseAssigneeTitle': 'असाइनी चुनें',
       'commentsLabel': 'कमेंट्स',
       'assignedToLabel': 'असाइन किया गया: {assignee}',
+      'rejectionReasonRequired': 'अस्वीकृति कारण *',
+      'registryStatusQuestion': 'रजिस्ट्री स्थिति: {status}?',
+      'registrationNumberLabel': 'पंजीकरण संख्या',
+      'reprocessLabel': 'पुनः प्रक्रिया करें',
+      'noNocRequest': 'कोई NOC अनुरोध नहीं मिला।',
+      'noRegistryFound': 'कोई रजिस्ट्री नहीं मिली।',
+      'regNoPrefix': 'पंजीकरण संख्या: {regNo}',
+      'rejectedPrefix': 'अस्वीकृत: {reason}',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
