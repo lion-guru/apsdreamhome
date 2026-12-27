@@ -706,6 +706,15 @@ class AppLocalizations {
   String get activeEmisLabel => _t('activeEmisLabel');
   String get overdueEmisLabel => _t('overdueEmisLabel');
   String get totalVendorsLabel => _t('totalVendorsLabel');
+  String get bookingApprovalsTitle => _t('bookingApprovalsTitle');
+  String get bookingApprovalsSubtitle => _t('bookingApprovalsSubtitle');
+  String plotNumberLabel(String plot) => _t('plotNumberLabel').replaceFirst('{plot}', plot);
+  String get rejectBookingTitle => _t('rejectBookingTitle');
+  String get approveBookingTitle => _t('approveBookingTitle');
+  String bookingActionContent(String plot, String customer) => _t('bookingActionContent').replaceFirst('{plot}', plot).replaceFirst('{customer}', customer);
+  String get bookingRejectedMsg => _t('bookingRejectedMsg');
+  String get bookingApprovedMsg => _t('bookingApprovedMsg');
+  String get bookingStatusUpdateFailed => _t('bookingStatusUpdateFailed');
   String get customerHomeLabel => _t('customerHomeLabel');
   String get recentActivityTitle => _t('recentActivityTitle');
   String get unknownLeadLabel => _t('unknownLeadLabel');
@@ -7455,6 +7464,15 @@ class AppLocalizations {
       'activeEmisLabel': 'Active EMIs',
       'overdueEmisLabel': 'Overdue EMIs',
       'totalVendorsLabel': 'Total Vendors',
+      'bookingApprovalsTitle': 'Booking Approvals',
+      'bookingApprovalsSubtitle': 'Review and manage plot bookings',
+      'plotNumberLabel': 'Plot {plot}',
+      'rejectBookingTitle': 'Reject Booking?',
+      'approveBookingTitle': 'Approve Booking?',
+      'bookingActionContent': 'Booking for {plot} by {customer}',
+      'bookingRejectedMsg': 'Booking rejected',
+      'bookingApprovedMsg': 'Booking approved',
+      'bookingStatusUpdateFailed': 'Could not update booking status',
       'customerHomeLabel': 'Customer Home',
       'recentActivityTitle': 'Recent Activity',
       'unknownLeadLabel': 'Unknown',
@@ -13427,6 +13445,15 @@ class AppLocalizations {
       'activeEmisLabel': 'सक्रिय EMI',
       'overdueEmisLabel': 'ओवरड्यू EMI',
       'totalVendorsLabel': 'कुल वेंडर',
+      'bookingApprovalsTitle': 'बुकिंग अप्रूवल',
+      'bookingApprovalsSubtitle': 'प्लॉट बुकिंग की समीक्षा और प्रबंधन करें',
+      'plotNumberLabel': 'प्लॉट {plot}',
+      'rejectBookingTitle': 'बुकिंग रिजेक्ट करें?',
+      'approveBookingTitle': 'बुकिंग अप्रूव करें?',
+      'bookingActionContent': '{customer} द्वारा {plot} की बुकिंग',
+      'bookingRejectedMsg': 'बुकिंग रिजेक्ट हो गई',
+      'bookingApprovedMsg': 'बुकिंग अप्रूव हो गई',
+      'bookingStatusUpdateFailed': 'बुकिंग स्थिति अपडेट नहीं हो सकी',
       'customerHomeLabel': 'कस्टमर होम',
       'recentActivityTitle': 'हाल की गतिविधि',
       'unknownLeadLabel': 'अज्ञात',

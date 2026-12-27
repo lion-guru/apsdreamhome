@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
+import '../../../core/localization/app_localizations.dart';
 
 final _bookingsProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
@@ -82,7 +83,7 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
                 return _buildBookingsList(filtered);
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
+              error: (e, _) => Center(child: Text('${AppLocalizations.of(context).errorLabel}: $e')),
             ),
           ),
         ],
@@ -100,14 +101,14 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Booking Approvals',
+                  AppLocalizations.of(context).bookingApprovalsTitle,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Review and manage plot bookings',
+                  AppLocalizations.of(context).bookingApprovalsSubtitle,
                   style: Theme.of(
                     context,
                   ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
@@ -118,7 +119,7 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(_bookingsProvider),
-            tooltip: 'Refresh',
+            tooltip: AppLocalizations.of(context).refreshLabel,
           ),
         ],
       ),
@@ -147,10 +148,10 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _buildStatCard('Total', '$total', Colors.blue),
-              _buildStatCard('Pending', '$pending', Colors.orange),
-              _buildStatCard('Active', '$active', Colors.green),
-              _buildStatCard('Completed', '$completed', Colors.purple),
+              _buildStatCard(AppLocalizations.of(context).totalLabel, '$total', Colors.blue),
+              _buildStatCard(AppLocalizations.of(context).statusPending, '$pending', Colors.orange),
+              _buildStatCard(AppLocalizations.of(context).activeLabel, '$active', Colors.green),
+              _buildStatCard(AppLocalizations.of(context).statusCompleted, '$completed', Colors.purple),
             ],
           ),
         );
@@ -200,12 +201,13 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
       'completed',
       'cancelled',
     ];
+    final l10n = AppLocalizations.of(context);
     final labels = {
-      'all': 'All',
-      'pending': 'Pending',
-      'confirmed': 'Confirmed',
-      'completed': 'Completed',
-      'cancelled': 'Cancelled',
+      'all': l10n.statusAll,
+      'pending': l10n.statusPending,
+      'confirmed': l10n.statusConfirmed,
+      'completed': l10n.statusCompleted,
+      'cancelled': l10n.statusCancelled,
     };
     return SizedBox(
       height: 48,
@@ -245,12 +247,12 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
           Icon(Icons.event_busy, size: 64, color: Colors.grey[400]),
           const SizedBox(height: 16),
           Text(
-            'No bookings found',
+            AppLocalizations.of(context).noBookingsFound,
             style: TextStyle(fontSize: 16, color: Colors.grey[600]),
           ),
           const SizedBox(height: 8),
           Text(
-            'Try adjusting your filters',
+            AppLocalizations.of(context).tryAdjustingFilters,
             style: TextStyle(fontSize: 13, color: Colors.grey[500]),
           ),
         ],
@@ -343,7 +345,7 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
                   color: Colors.grey[600],
                 ),
                 const SizedBox(width: 8),
-                Text('Plot $plot', style: const TextStyle(fontSize: 14)),
+                Text(AppLocalizations.of(context).plotNumberLabel(plot), style: const TextStyle(fontSize: 14)),
                 if (colony.isNotEmpty) ...[
                   const SizedBox(width: 8),
                   Container(
@@ -385,7 +387,7 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
                   OutlinedButton.icon(
                     onPressed: () => _handleBookingAction(booking, 'rejected'),
                     icon: const Icon(Icons.close, size: 16),
-                    label: const Text('Reject'),
+                    label: Text(AppLocalizations.of(context).rejectLabel),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.red,
                     ),
@@ -395,7 +397,7 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
                     onPressed: () =>
                         _handleBookingAction(booking, 'emi_active'),
                     icon: const Icon(Icons.check, size: 16),
-                    label: const Text('Approve'),
+                    label: Text(AppLocalizations.of(context).approveLabel),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green,
                       foregroundColor: Colors.white,
@@ -418,15 +420,18 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
-          newStatus == 'rejected' ? 'Reject Booking?' : 'Approve Booking?',
+          newStatus == 'rejected' ? AppLocalizations.of(context).rejectBookingTitle : AppLocalizations.of(context).approveBookingTitle,
         ),
         content: Text(
-          'Booking for ${booking['plot_number']} by ${booking['customer_name'] ?? 'N/A'}',
+          AppLocalizations.of(context).bookingActionContent(
+            '${booking['plot_number'] ?? 'N/A'}',
+            '${booking['customer_name'] ?? 'N/A'}',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -435,7 +440,7 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
                   ? Colors.red
                   : Colors.green,
             ),
-            child: Text(newStatus == 'rejected' ? 'Reject' : 'Approve'),
+            child: Text(newStatus == 'rejected' ? AppLocalizations.of(context).rejectLabel : AppLocalizations.of(context).approveLabel),
           ),
         ],
       ),
@@ -454,7 +459,7 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Booking ${newStatus == 'rejected' ? 'rejected' : 'approved'}',
+              newStatus == 'rejected' ? AppLocalizations.of(context).bookingRejectedMsg : AppLocalizations.of(context).bookingApprovedMsg,
             ),
           ),
         );
@@ -462,7 +467,7 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              res['error']?.toString() ?? 'Could not update booking status',
+              res['error']?.toString() ?? AppLocalizations.of(context).bookingStatusUpdateFailed,
             ),
             backgroundColor: Colors.red,
           ),
