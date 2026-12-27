@@ -100,8 +100,9 @@ Harness built-ins (not project files, do not re-create): `explore` (read-only se
 - 2026-12-06 addendum: Phase 6 Operations & SaaS audit — `docs/PHASE6_OPERATIONS_AUDIT.md` (2026-12-06 — per-page load/render verdicts, re-verify before acting); registered in `docs/DOCS_INDEX.md` / `docs/DOC_STATUS.md`.
 
 ## 9b. Scheduler
-- Automation `aut_23318852f001OQnEqc8xDiAUmH` runs `php scripts/agentic_loop.php` every 6 hours (Asia/Kolkata). One low-risk task per run; preflight/postflight gates; allowlist + rollback. No commits, DB writes, deploys or money paths.
-- Agentic ops scripts (local, no DB/model writes): `scripts/agentic_discovery.php` (work-discovery draft), `scripts/agentic_issue_finder.php` (read-only marker scan), `scripts/agentic_status_report.php` (latest/dashboard report), `scripts/register_agentic_loop_task.ps1` (Windows Task Scheduler install/uninstall for loop; runners in `scripts/run_agentic_*.cmd`).
+- Primary (durable): Windows Task Scheduler `APS-Agentic-Dev-Loop` runs `php scripts/agentic_loop.php` every 30 minutes + at logon (`scripts/run_agentic_loop_task.cmd`). One low-risk task per run; preflight/postflight gates; allowlist + rollback. No commits, DB writes, deploys or money paths.
+- Supporting scheduled reports (local, read-only): `APS-Agentic-Discovery` every 2 hours (`scripts/agentic_discovery.php`), `APS-Agentic-Issue-Finder` daily 07:30 (`scripts/agentic_issue_finder.php`), `APS-Agentic-Smoke-QA` daily 09:00 (`testing/production_smoke_runner.php`), `APS-Agentic-Status-Report` daily 08:30 (`scripts/agentic_status_report.php`).
+- OpenCode automation can nudge only while the authorizing session is alive; Task Scheduler is the durable owner for unattended runs.
 - `docs/ai-team/BACKLOG.md` is the only task intake; `docs/ai-team/AUTONOMOUS_LOG.md` is the compact run log.
 - Do not create a second scheduler or a second backlog.
 
