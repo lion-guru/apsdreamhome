@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/localization/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -184,7 +185,7 @@ class _ExpenseClaimsAdminPageState
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12)),
               const SizedBox(height: 4),
-              const Text('Tap karke items, workflow aur actions dekhein',
+              Text(AppLocalizations.of(context).tapToViewItemsWorkflowActions,
                   style: TextStyle(fontSize: 11, color: Color(0xFF0B194C))),
             ],
           ),
@@ -221,8 +222,8 @@ class _ExpenseClaimsAdminPageState
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: TextField(
               controller: _searchController,
-              decoration: const InputDecoration(
-                hintText: 'Claim number ya description search karein',
+              decoration: InputDecoration(
+                hintText: AppLocalizations.of(context).searchClaimNumberOrDescription,
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
                 isDense: true,
@@ -312,7 +313,7 @@ class _ExpenseClaimsAdminPageState
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(expenseClaimsProvider(_key)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
@@ -410,15 +411,15 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (decision == 'reject' &&
                   commentsController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Reason zaroori hai'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).reasonRequired),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -468,7 +469,7 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Claim paid mark karein?'),
+        title: Text(AppLocalizations.of(context).markClaimPaidQuestion),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,16 +480,16 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
             TextField(
               controller: refController,
               maxLength: 100,
-              decoration: const InputDecoration(
-                labelText: 'Payment reference *',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).paymentReferenceRequired,
                 border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               initialValue: mode,
-              decoration: const InputDecoration(
-                labelText: 'Payment mode',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).paymentMode,
                 border: OutlineInputBorder(),
               ),
               items: const ['bank_transfer', 'cash', 'upi', 'wallet', 'other']
@@ -505,14 +506,14 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (refController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Payment reference zaroori hai'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).paymentReferenceRequiredMsg),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -520,7 +521,7 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
               }
               Navigator.of(dialogContext).pop(true);
             },
-            child: const Text('Mark Paid'),
+            child: Text(AppLocalizations.of(context).markPaid),
           ),
         ],
       ),
@@ -603,12 +604,12 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
                     _metaRow('Payment Ref',
                         '${claim['payment_ref']} (${claim['payment_mode']})'),
                   const SizedBox(height: 12),
-                  const Text('Items',
+                  Text(AppLocalizations.of(context).itemsLabel,
                       style: TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 6),
                   if (items.isEmpty)
-                    const Text('No line items',
+                    Text(AppLocalizations.of(context).noLineItems,
                         style: TextStyle(color: Colors.black54))
                   else
                     for (final it in items)
@@ -630,12 +631,12 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
                         ),
                       ),
                   const SizedBox(height: 12),
-                  const Text('Approval Workflow',
+                  Text(AppLocalizations.of(context).approvalWorkflow,
                       style: TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 6),
                   if (workflow.isEmpty)
-                    const Text('No workflow levels',
+                    Text(AppLocalizations.of(context).noWorkflowLevels,
                         style: TextStyle(color: Colors.black54))
                   else
                     for (final w in workflow)
@@ -681,7 +682,7 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
                               backgroundColor: const Color(0xFF15803D),
                               padding: const EdgeInsets.symmetric(vertical: 10),
                             ),
-                            child: const Text('Approve',
+                            child: Text(AppLocalizations.of(context).approveLabel,
                                 style: TextStyle(color: Colors.white)),
                           ),
                         ),
@@ -693,7 +694,7 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
                               side: const BorderSide(color: Colors.red),
                               padding: const EdgeInsets.symmetric(vertical: 10),
                             ),
-                            child: const Text('Reject',
+                            child: Text(AppLocalizations.of(context).rejectLabel,
                                 style: TextStyle(color: Colors.red)),
                           ),
                         ),
@@ -706,7 +707,7 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
                       child: ElevatedButton.icon(
                         onPressed: _busy ? null : _payDialog,
                         icon: const Icon(Icons.payments_outlined, size: 18),
-                        label: const Text('Mark Paid'),
+                        label: Text(AppLocalizations.of(context).markPaid),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF111827),
                           padding: const EdgeInsets.symmetric(vertical: 10),

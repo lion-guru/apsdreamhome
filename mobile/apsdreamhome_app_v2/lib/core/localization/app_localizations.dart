@@ -517,6 +517,17 @@ class AppLocalizations {
   String get createLabel => _t('createLabel');
   String get campaignCreatedSuccessfully => _t('campaignCreatedSuccessfully');
   String failedToCreateCampaignWithError(String error) => _t('failedToCreateCampaignWithError').replaceFirst('{error}', error);
+  String get tapToViewItemsWorkflowActions => _t('tapToViewItemsWorkflowActions');
+  String get searchClaimNumberOrDescription => _t('searchClaimNumberOrDescription');
+  String get markClaimPaidQuestion => _t('markClaimPaidQuestion');
+  String get paymentReferenceRequired => _t('paymentReferenceRequired');
+  String get paymentMode => _t('paymentMode');
+  String get paymentReferenceRequiredMsg => _t('paymentReferenceRequiredMsg');
+  String get markPaid => _t('markPaid');
+  String get itemsLabel => _t('itemsLabel');
+  String get noLineItems => _t('noLineItems');
+  String get approvalWorkflow => _t('approvalWorkflow');
+  String get noWorkflowLevels => _t('noWorkflowLevels');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6876,6 +6887,17 @@ class AppLocalizations {
       'createLabel': 'Create',
       'campaignCreatedSuccessfully': 'Campaign created successfully',
       'failedToCreateCampaignWithError': 'Failed to create campaign: {error}',
+      'tapToViewItemsWorkflowActions': 'Tap to view items, workflow and actions',
+      'searchClaimNumberOrDescription': 'Search claim number or description',
+      'markClaimPaidQuestion': 'Mark claim as paid?',
+      'paymentReferenceRequired': 'Payment reference *',
+      'paymentMode': 'Payment mode',
+      'paymentReferenceRequiredMsg': 'Payment reference is required',
+      'markPaid': 'Mark Paid',
+      'itemsLabel': 'Items',
+      'noLineItems': 'No line items',
+      'approvalWorkflow': 'Approval Workflow',
+      'noWorkflowLevels': 'No workflow levels',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12459,6 +12481,17 @@ class AppLocalizations {
       'createLabel': 'बनाएं',
       'campaignCreatedSuccessfully': 'कैंपेन सफलतापूर्वक बनाया गया',
       'failedToCreateCampaignWithError': 'कैंपेन नहीं बन सका: {error}',
+      'tapToViewItemsWorkflowActions': 'आइटम, वर्कफ़्लो और कार्रवाई देखने के लिए टैप करें',
+      'searchClaimNumberOrDescription': 'क्लेम नंबर या विवरण खोजें',
+      'markClaimPaidQuestion': 'क्लेम को भुगतान किया गया मार्क करें?',
+      'paymentReferenceRequired': 'भुगतान संदर्भ *',
+      'paymentMode': 'भुगतान मोड',
+      'paymentReferenceRequiredMsg': 'भुगतान संदर्भ आवश्यक है',
+      'markPaid': 'भुगतान किया गया मार्क करें',
+      'itemsLabel': 'आइटम',
+      'noLineItems': 'कोई लाइन आइटम नहीं',
+      'approvalWorkflow': 'स्वीकृति वर्कफ़्लो',
+      'noWorkflowLevels': 'कोई वर्कफ़्लो स्तर नहीं',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
