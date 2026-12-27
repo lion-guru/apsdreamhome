@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/api_service.dart';
@@ -47,7 +48,7 @@ class _CampaignManagementPageState
             child: FloatingActionButton.extended(
               onPressed: () => _showCreateCampaignDialog(),
               icon: const Icon(Icons.add),
-              label: const Text('New Campaign'),
+              label: Text(AppLocalizations.of(context).newCampaign),
             ),
           ),
         ],
@@ -217,11 +218,11 @@ class _CampaignManagementPageState
                   ),
                 ),
                 SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'all', label: Text('All')),
-                    ButtonSegment(value: 'active', label: Text('Active')),
-                    ButtonSegment(value: 'completed', label: Text('Completed')),
-                    ButtonSegment(value: 'draft', label: Text('Draft')),
+                  segments: [
+                    ButtonSegment(value: 'all', label: Text(AppLocalizations.of(context).allLabel)),
+                    ButtonSegment(value: 'active', label: Text(AppLocalizations.of(context).activeLabel)),
+                    ButtonSegment(value: 'completed', label: Text(AppLocalizations.of(context).completedLabel)),
+                    ButtonSegment(value: 'draft', label: Text(AppLocalizations.of(context).draftLabel)),
                   ],
                   selected: {_filterStatus},
                   onSelectionChanged: (value) {
@@ -298,7 +299,7 @@ class _CampaignManagementPageState
           ElevatedButton.icon(
             onPressed: () => ref.invalidate(_campaignsProvider),
             icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
+            label: Text(AppLocalizations.of(context).retryLabel),
           ),
         ],
       ),
@@ -467,54 +468,54 @@ class _CampaignManagementPageState
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Create New Campaign'),
+          title: Text(AppLocalizations.of(context).createNewCampaign),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Campaign Name',
-                    hintText: 'e.g., Summer Offer 2026',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).campaignNameLabel,
+                    hintText: AppLocalizations.of(context).campaignNameHint,
                   ),
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
                   initialValue: selectedType,
-                  decoration: const InputDecoration(labelText: 'Campaign Type'),
-                  items: const [
-                    DropdownMenuItem(
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).campaignTypeLabel),
+                  items: [
+                    const DropdownMenuItem(
                       value: 'google_ads',
                       child: Text('Google Ads'),
                     ),
-                    DropdownMenuItem(
+                    const DropdownMenuItem(
                       value: 'facebook_ads',
                       child: Text('Facebook Ads'),
                     ),
-                    DropdownMenuItem(
+                    const DropdownMenuItem(
                       value: 'instagram_ads',
                       child: Text('Instagram Ads'),
                     ),
-                    DropdownMenuItem(
+                    const DropdownMenuItem(
                       value: 'whatsapp_broadcast',
                       child: Text('WhatsApp'),
                     ),
                     DropdownMenuItem(
                       value: 'sms_blast',
-                      child: Text('SMS Blast'),
+                      child: Text(AppLocalizations.of(context).smsBlast),
                     ),
                     DropdownMenuItem(
                       value: 'email_blast',
-                      child: Text('Email Blast'),
+                      child: Text(AppLocalizations.of(context).emailBlast),
                     ),
                     DropdownMenuItem(
                       value: 'referral',
-                      child: Text('Referral'),
+                      child: Text(AppLocalizations.of(context).referralLabel),
                     ),
-                    DropdownMenuItem(value: 'organic', child: Text('Organic')),
-                    DropdownMenuItem(value: 'event', child: Text('Event')),
-                    DropdownMenuItem(value: 'other', child: Text('Other')),
+                    DropdownMenuItem(value: 'organic', child: Text(AppLocalizations.of(context).organicLabel)),
+                    DropdownMenuItem(value: 'event', child: Text(AppLocalizations.of(context).eventLabel)),
+                    DropdownMenuItem(value: 'other', child: Text(AppLocalizations.of(context).otherLabel)),
                   ],
                   onChanged: (v) =>
                       setDialogState(() => selectedType = v ?? 'other'),
@@ -522,8 +523,8 @@ class _CampaignManagementPageState
                 const SizedBox(height: 16),
                 TextField(
                   controller: budgetController,
-                  decoration: const InputDecoration(
-                    labelText: 'Budget (₹)',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).budgetRupees,
                     hintText: '25000',
                   ),
                   keyboardType: TextInputType.number,
@@ -534,14 +535,14 @@ class _CampaignManagementPageState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text(AppLocalizations.of(context).cancelLabel),
             ),
             ElevatedButton(
               onPressed: () async {
                 if (nameController.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Please enter a campaign name'),
+                    SnackBar(
+                      content: Text(AppLocalizations.of(context).pleaseEnterCampaignName),
                     ),
                   );
                   return;
@@ -553,7 +554,7 @@ class _CampaignManagementPageState
                   double.tryParse(budgetController.text) ?? 0,
                 );
               },
-              child: const Text('Create'),
+              child: Text(AppLocalizations.of(context).createLabel),
             ),
           ],
         ),
@@ -576,8 +577,8 @@ class _CampaignManagementPageState
         ref.invalidate(_campaignsProvider);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Campaign created successfully'),
+            SnackBar(
+              content: Text(AppLocalizations.of(context).campaignCreatedSuccessfully),
               backgroundColor: Colors.green,
             ),
           );
@@ -588,7 +589,7 @@ class _CampaignManagementPageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to create campaign: $e'),
+            content: Text(AppLocalizations.of(context).failedToCreateCampaignWithError('$e')),
             backgroundColor: Colors.red,
           ),
         );

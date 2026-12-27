@@ -501,6 +501,22 @@ class AppLocalizations {
   String get notesInternal => _t('notesInternal');
   String get searchAgreementHint => _t('searchAgreementHint');
   String get noAgreementInFilter => _t('noAgreementInFilter');
+  String get newCampaign => _t('newCampaign');
+  String get draftLabel => _t('draftLabel');
+  String get createNewCampaign => _t('createNewCampaign');
+  String get campaignNameLabel => _t('campaignNameLabel');
+  String get campaignNameHint => _t('campaignNameHint');
+  String get campaignTypeLabel => _t('campaignTypeLabel');
+  String get smsBlast => _t('smsBlast');
+  String get emailBlast => _t('emailBlast');
+  String get referralLabel => _t('referralLabel');
+  String get organicLabel => _t('organicLabel');
+  String get eventLabel => _t('eventLabel');
+  String get budgetRupees => _t('budgetRupees');
+  String get pleaseEnterCampaignName => _t('pleaseEnterCampaignName');
+  String get createLabel => _t('createLabel');
+  String get campaignCreatedSuccessfully => _t('campaignCreatedSuccessfully');
+  String failedToCreateCampaignWithError(String error) => _t('failedToCreateCampaignWithError').replaceFirst('{error}', error);
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6844,6 +6860,22 @@ class AppLocalizations {
       'notesInternal': 'Notes (internal)',
       'searchAgreementHint': 'Search agreement no, party or plot',
       'noAgreementInFilter': 'No agreement in this filter.',
+      'newCampaign': 'New Campaign',
+      'draftLabel': 'Draft',
+      'createNewCampaign': 'Create New Campaign',
+      'campaignNameLabel': 'Campaign Name',
+      'campaignNameHint': 'e.g., Summer Offer 2026',
+      'campaignTypeLabel': 'Campaign Type',
+      'smsBlast': 'SMS Blast',
+      'emailBlast': 'Email Blast',
+      'referralLabel': 'Referral',
+      'organicLabel': 'Organic',
+      'eventLabel': 'Event',
+      'budgetRupees': 'Budget (₹)',
+      'pleaseEnterCampaignName': 'Please enter a campaign name',
+      'createLabel': 'Create',
+      'campaignCreatedSuccessfully': 'Campaign created successfully',
+      'failedToCreateCampaignWithError': 'Failed to create campaign: {error}',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12411,6 +12443,22 @@ class AppLocalizations {
       'notesInternal': 'नोट्स (आंतरिक)',
       'searchAgreementHint': 'एग्रीमेंट नंबर, पार्टी या प्लॉट खोजें',
       'noAgreementInFilter': 'इस फ़िल्टर में कोई एग्रीमेंट नहीं है।',
+      'newCampaign': 'नया कैंपेन',
+      'draftLabel': 'ड्राफ्ट',
+      'createNewCampaign': 'नया कैंपेन बनाएं',
+      'campaignNameLabel': 'कैंपेन नाम',
+      'campaignNameHint': 'जैसे, समर ऑफर 2026',
+      'campaignTypeLabel': 'कैंपेन प्रकार',
+      'smsBlast': 'SMS ब्लास्ट',
+      'emailBlast': 'ईमेल ब्लास्ट',
+      'referralLabel': 'रेफरल',
+      'organicLabel': 'ऑर्गेनिक',
+      'eventLabel': 'इवेंट',
+      'budgetRupees': 'बजट (₹)',
+      'pleaseEnterCampaignName': 'कृपया कैंपेन नाम दर्ज करें',
+      'createLabel': 'बनाएं',
+      'campaignCreatedSuccessfully': 'कैंपेन सफलतापूर्वक बनाया गया',
+      'failedToCreateCampaignWithError': 'कैंपेन नहीं बन सका: {error}',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
