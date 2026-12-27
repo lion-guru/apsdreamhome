@@ -94,10 +94,25 @@ function gateSummary(string $text): string
 
 function statusLines(string $path): array { return is_file($path) ? file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : []; }
 
-function pickTask(string $backlog): ?array
+function blockedIds(string $tmp): array
+{
+    $f = $tmp . '/agentic_blocked_ids.txt';
+    if (!is_file($f)) return [];
+    $ids = [];
+    foreach (file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#')) continue;
+        if (preg_match('/\b(A\d+)\b/i', $line, $m)) $ids[strtoupper($m[1])] = true;
+    }
+    return $ids;
+}
+
+function pickTaskFromFile(string $backlog, array $blocked): ?array
 {
     foreach (statusLines($backlog) as $line) {
         if (!preg_match('/^\|\s*(A\d+)\s*\|([^|]*)\|\s*(\w+)\s*\|([^|]*)\|\s*(\w+)\s*\|/', $line, $m)) continue;
+        $id = strtoupper(trim($m[1]));
+        if (isset($blocked[$id])) continue;
         if (strtolower(trim($m[5])) !== 'ready' || strtolower(trim($m[3])) !== 'low') continue;
         $files = array_values(array_filter(array_map('trim', explode(',', trim($m[4]))), fn($v) => $v !== ''));
         return [
@@ -105,7 +120,18 @@ function pickTask(string $backlog): ?array
             'title' => trim($m[2]),
             'files' => $files,
             'line' => $line,
+            'source' => $backlog,
         ];
+    }
+    return null;
+}
+
+function pickTask(array $backlogs, array $blocked): ?array
+{
+    foreach ($backlogs as $backlog) {
+        if (!is_file($backlog)) continue;
+        $task = pickTaskFromFile($backlog, $blocked);
+        if ($task) return $task;
     }
     return null;
 }
@@ -163,10 +189,12 @@ function writeLatest(string $tmp, array $summary): void
 }
 
 $backlog = $root . '/docs/ai-team/BACKLOG.md';
+$fuelBacklog = $root . '/docs/ai-team/BACKLOG_FUEL.md';
 $log = $root . '/docs/ai-team/AUTONOMOUS_LOG.md';
+$blocked = blockedIds($tmp);
 
 // ---- 1. Pick one ready, low-risk task -----------------------------------
-$task = pickTask($backlog);
+$task = pickTask([$backlog, $fuelBacklog], $blocked);
 if (!$task) {
     echo "NO_READY_TASK - asking the coordinator to propose one...\n";
     $cbrief = "No ready low-risk task exists. Read docs/ai-team/BACKLOG.md, AUTONOMOUS_LOG.md, "
@@ -241,15 +269,20 @@ if ($dirtyAllowlisted) {
     $summary['finished_at'] = date('c');
     $summary['note'] = 'allowlisted files already dirty before run';
     appendLog($log, $task['id'], 'skipped', gateSummary($pre), 0, 'allowlisted files already dirty before run: ' . implode(', ', $dirtyAllowlisted));
-    updateBacklogStatus($backlog, $task['line'], 'skipped');
+    updateBacklogStatus($task['source'] ?? $backlog, $task['line'], 'skipped');
     writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     writeLatest($tmp, $summary);
     exit(0);
 }
 
 // ---- 2b. AI account failover (unattended runs must not die on a dead key) --
-[$gc, $gout] = run('pwsh -NoProfile -File scripts\\opencode_quota_guard.ps1', 120);
+[$gc, $gout] = run('pwsh -NoProfile -File scripts\\opencode_quota_guard.ps1', 180);
 writeArtifact($runDir, 'quota_guard.txt', $gout);
+if (preg_match('/WORKING_MODEL=([^\s]+)/', $gout, $mm)) {
+    $model = trim($mm[1]);
+    $summary['model'] = $model;
+    echo "MODEL_SELECTED {$model}\n";
+}
 if ($gc === 2) {
     echo "AI_BOTH_ACCOUNTS_DEAD - no model work this run\n";
     $summary['result'] = 'ai_unavailable';
@@ -286,7 +319,7 @@ if (stripos($plan, 'BLOCKED') !== false) {
     $summary['finished_at'] = date('c');
     $summary['note'] = 'agent reported BLOCKED';
     appendLog($log, $task['id'], 'skipped', gateSummary($pre), 0, 'agent reported BLOCKED');
-    updateBacklogStatus($backlog, $task['line'], 'skipped');
+    updateBacklogStatus($task['source'] ?? $backlog, $task['line'], 'skipped');
     writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     writeLatest($tmp, $summary);
     exit(0);
@@ -371,7 +404,7 @@ if ($outside) {
 }
 
 appendLog($log, $task['id'], $result, $gates, count($newDirty), $note);
-updateBacklogStatus($backlog, $task['line'], $result);
+updateBacklogStatus($task['source'] ?? $backlog, $task['line'], $result);
 
 $summary['result'] = $result;
 $summary['gates_pre'] = gateSummary($pre);

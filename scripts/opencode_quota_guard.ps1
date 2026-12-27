@@ -43,16 +43,18 @@ function Matrix {
 
 Write-Host '=== OpenCode quota guard (keys masked) ===' -ForegroundColor Cyan
 $first = Matrix 'current account'
+$working = ($first.GetEnumerator() | Where-Object { $_.Value -eq 'OK' } | Select-Object -First 1).Key
 if ($Status) {
     $envState = if ([System.Environment]::GetEnvironmentVariable('OPENCODE_API_KEY','User')) { 'SET (stale shadow risk)' } else { 'absent (good)' }
     Write-Host ("  OPENCODE_API_KEY User scope : {0}" -f $envState)
-    if ($first.Values -contains 'OK') { exit 0 } else { exit 2 }
+    if ($working) { Write-Host "WORKING_MODEL=$working" -ForegroundColor Green; exit 0 } else { exit 2 }
 }
-if ($first.Values -contains 'OK') { Write-Host 'Working model found — no sweep needed.' -ForegroundColor Green; exit 0 }
+if ($working) { Write-Host "Working model found - no sweep needed." -ForegroundColor Green; Write-Host "WORKING_MODEL=$working"; exit 0 }
 
 Write-Host 'No working model on this account — sweeping credential to the other account...' -ForegroundColor Yellow
 & $switcher
 $second = Matrix 'after sweep'
-if ($second.Values -contains 'OK') { Write-Host 'Failover successful — coding can continue.' -ForegroundColor Green; exit 0 }
+$working2 = ($second.GetEnumerator() | Where-Object { $_.Value -eq 'OK' } | Select-Object -First 1).Key
+if ($working2) { Write-Host 'Failover successful - coding can continue.' -ForegroundColor Green; Write-Host "WORKING_MODEL=$working2"; exit 0 }
 Write-Host 'BOTH accounts exhausted for all listed models. Wait for quota reset or connect another provider.' -ForegroundColor Red
 exit 2
