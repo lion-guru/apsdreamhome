@@ -541,6 +541,22 @@ class AppLocalizations {
   String get departmentColumn => _t('departmentColumn');
   String get contactColumn => _t('contactColumn');
   String get joinedColumn => _t('joinedColumn');
+  String get campaignNameRequired => _t('campaignNameRequired');
+  String get draftCampaignSaved => _t('draftCampaignSaved');
+  String couldNotSaveDraftWithError(String error) => _t('couldNotSaveDraftWithError').replaceFirst('{error}', error);
+  String get templateOptional => _t('templateOptional');
+  String get writeMessageManually => _t('writeMessageManually');
+  String get leadStatusLabel => _t('leadStatusLabel');
+  String get allStatuses => _t('allStatuses');
+  String get leadSourceLabel => _t('leadSourceLabel');
+  String get allSources => _t('allSources');
+  String get socialLabel => _t('socialLabel');
+  String get campaignLabel => _t('campaignLabel');
+  String get recountLabel => _t('recountLabel');
+  String get noCampaignsYetDrafts => _t('noCampaignsYetDrafts');
+  String get bestPractices => _t('bestPractices');
+  String get newLabel => _t('newLabel');
+  String get contactedLabel => _t('contactedLabel');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6924,6 +6940,22 @@ class AppLocalizations {
       'departmentColumn': 'Department',
       'contactColumn': 'Contact',
       'joinedColumn': 'Joined',
+      'campaignNameRequired': 'Campaign name is required',
+      'draftCampaignSaved': 'Draft campaign saved. Nothing has been sent to any customer.',
+      'couldNotSaveDraftWithError': 'Could not save draft: {error}',
+      'templateOptional': 'Template (optional)',
+      'writeMessageManually': 'Write message manually',
+      'leadStatusLabel': 'Lead status',
+      'allStatuses': 'All statuses',
+      'leadSourceLabel': 'Lead source',
+      'allSources': 'All sources',
+      'socialLabel': 'Social',
+      'campaignLabel': 'Campaign',
+      'recountLabel': 'Recount',
+      'noCampaignsYetDrafts': 'No campaigns yet. Saved drafts will appear here.',
+      'bestPractices': 'Best Practices',
+      'newLabel': 'New',
+      'contactedLabel': 'Contacted',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12531,6 +12563,22 @@ class AppLocalizations {
       'departmentColumn': 'विभाग',
       'contactColumn': 'संपर्क',
       'joinedColumn': 'जॉइन किया',
+      'campaignNameRequired': 'कैंपेन नाम आवश्यक है',
+      'draftCampaignSaved': 'ड्राफ्ट कैंपेन सेव हो गया। किसी भी ग्राहक को कुछ नहीं भेजा गया है।',
+      'couldNotSaveDraftWithError': 'ड्राफ्ट सेव नहीं हो सका: {error}',
+      'templateOptional': 'टेम्पलेट (वैकल्पिक)',
+      'writeMessageManually': 'मैसेज मैन्युअली लिखें',
+      'leadStatusLabel': 'लीड स्थिति',
+      'allStatuses': 'सभी स्थितियाँ',
+      'leadSourceLabel': 'लीड स्रोत',
+      'allSources': 'सभी स्रोत',
+      'socialLabel': 'सोशल',
+      'campaignLabel': 'कैंपेन',
+      'recountLabel': 'फिर से गिनें',
+      'noCampaignsYetDrafts': 'अभी तक कोई कैंपेन नहीं। सेव किए गए ड्राफ्ट यहाँ दिखेंगे।',
+      'bestPractices': 'सर्वोत्तम प्रथाएँ',
+      'newLabel': 'नया',
+      'contactedLabel': 'संपर्क किया गया',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
