@@ -423,6 +423,7 @@ class AppLocalizations {
   String get titleLabel => _t('titleLabel');
   String get draftContent => _t('draftContent');
   String get reasonOptional => _t('reasonOptional');
+  String get actionSaveFailed => _t('actionSaveFailed');
   String actionSaveFailedWithError(String error) => _t('actionSaveFailedWithError').replaceFirst('{error}', error);
   String get newLegalDraft => _t('newLegalDraft');
   String get targetLivePageRequired => _t('targetLivePageRequired');
@@ -483,6 +484,19 @@ class AppLocalizations {
   String get noPendingVisitsHint => _t('noPendingVisitsHint');
   String get visitorFallback => _t('visitorFallback');
   String plotPrefix(String plot) => _t('plotPrefix').replaceFirst('{plot}', plot);
+  String get assignmentApprovalsLoadFailed => _t('assignmentApprovalsLoadFailed');
+  String get assignmentApprovalsTitle => _t('assignmentApprovalsTitle');
+  String get assignmentApprovalsHint => _t('assignmentApprovalsHint');
+  String get noAssignmentApprovalRequests => _t('noAssignmentApprovalRequests');
+  String assignmentActionQuestion(String action) => _t('assignmentActionQuestion').replaceFirst('{action}', action);
+  String assignmentApproveBody(String name) => _t('assignmentApproveBody').replaceFirst('{name}', name);
+  String assignmentRejectBody(String name) => _t('assignmentRejectBody').replaceFirst('{name}', name);
+  String get currentAssigneeLabel => _t('currentAssigneeLabel');
+  String get requestedAssigneeLabel => _t('requestedAssigneeLabel');
+  String get requestedByLabel => _t('requestedByLabel');
+  String get requestedDateLabel => _t('requestedDateLabel');
+  String get decidedByLabel => _t('decidedByLabel');
+  String get dateLabel => _t('dateLabel');
   String get exportPartialTitle => _t('exportPartialTitle');
   String get exportPartialBody => _t('exportPartialBody');
   String get sharePartialLabel => _t('sharePartialLabel');
@@ -6933,6 +6947,7 @@ class AppLocalizations {
       'titleLabel': 'Title',
       'draftContent': 'Draft content',
       'reasonOptional': 'Reason (optional)',
+      'actionSaveFailed': 'Could not save action',
       'actionSaveFailedWithError': 'Could not save action: {error}',
       'newLegalDraft': 'New legal draft',
       'targetLivePageRequired': 'Target live page *',
@@ -6993,6 +7008,19 @@ class AppLocalizations {
       'noPendingVisitsHint': 'Every upcoming visit has an executive assigned.',
       'visitorFallback': 'Visitor',
       'plotPrefix': 'Plot {plot}',
+      'assignmentApprovalsLoadFailed': 'Assignment approvals could not be loaded',
+      'assignmentApprovalsTitle': 'Assignment Approvals',
+      'assignmentApprovalsHint': 'Lead reassignments pending approval. Approve executes the assignment; reject records the rejection.',
+      'noAssignmentApprovalRequests': 'No assignment approval requests.',
+      'assignmentActionQuestion': 'Assignment {action}?',
+      'assignmentApproveBody': '{name} assignment request will be approved. The lead will be assigned to the requested assignee.',
+      'assignmentRejectBody': '{name} assignment request will be rejected. Reason is required.',
+      'currentAssigneeLabel': 'Current Assignee',
+      'requestedAssigneeLabel': 'Requested Assignee',
+      'requestedByLabel': 'Requested By',
+      'requestedDateLabel': 'Requested',
+      'decidedByLabel': 'Decided By',
+      'dateLabel': 'Date',
       'exportPartialTitle': 'Export is partial',
       'exportPartialBody': 'There are more than 5000 rows - the CSV contains only the first 5000 rows. Narrow filters or share the partial file.',
       'sharePartialLabel': 'Share partial',
@@ -12662,6 +12690,7 @@ class AppLocalizations {
       'titleLabel': 'शीर्षक',
       'draftContent': 'ड्राफ्ट सामग्री',
       'reasonOptional': 'कारण (वैकल्पिक)',
+      'actionSaveFailed': 'कार्रवाई सहेजी नहीं जा सकी',
       'actionSaveFailedWithError': 'कार्रवाई सेव नहीं हो सकी: {error}',
       'newLegalDraft': 'नया कानूनी ड्राफ्ट',
       'targetLivePageRequired': 'लक्षित लाइव पेज *',
@@ -12722,6 +12751,19 @@ class AppLocalizations {
       'noPendingVisitsHint': 'हर आगामी विज़िट पर एग्ज़ीक्यूटिव असाइन है।',
       'visitorFallback': 'विज़िटर',
       'plotPrefix': 'प्लॉट {plot}',
+      'assignmentApprovalsLoadFailed': 'असाइनमेंट अनुमोदन लोड नहीं हो सके',
+      'assignmentApprovalsTitle': 'असाइनमेंट अनुमोदन',
+      'assignmentApprovalsHint': 'अनुमोदन के लिए लंबित लीड री-असाइनमेंट। Approve असाइनमेंट लागू करेगा; Reject अस्वीकृति दर्ज करेगा।',
+      'noAssignmentApprovalRequests': 'कोई असाइनमेंट अनुमोदन अनुरोध नहीं।',
+      'assignmentActionQuestion': 'असाइनमेंट {action}?',
+      'assignmentApproveBody': '{name} का असाइनमेंट अनुरोध अनुमोदित होगा। लीड अनुरोधित असाइनी को असाइन हो जाएगी।',
+      'assignmentRejectBody': '{name} का असाइनमेंट अनुरोध अस्वीकार होगा। कारण देना ज़रूरी है।',
+      'currentAssigneeLabel': 'वर्तमान असाइनी',
+      'requestedAssigneeLabel': 'अनुरोधित असाइनी',
+      'requestedByLabel': 'अनुरोधकर्ता',
+      'requestedDateLabel': 'अनुरोधित',
+      'decidedByLabel': 'निर्णयकर्ता',
+      'dateLabel': 'तिथि',
       'exportPartialTitle': 'एक्सपोर्ट आंशिक है',
       'exportPartialBody': '5000 से ज़्यादा पंक्तियाँ हैं - CSV में सिर्फ़ पहली 5000 पंक्तियाँ हैं। फ़िल्टर संकरे करें या आंशिक फ़ाइल शेयर करें।',
       'sharePartialLabel': 'आंशिक शेयर करें',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -14,7 +15,7 @@ final assignmentApprovalsProvider =
     return Map<String, dynamic>.from(res['data'] as Map);
   }
   throw Exception(
-      res['error']?.toString() ?? 'Assignment approvals load nahi hui');
+      res['error']?.toString() ?? AppLocalizations.current.assignmentApprovalsLoadFailed);
 });
 
 class AssignmentApprovalsAdminPage extends ConsumerStatefulWidget {
@@ -57,10 +58,11 @@ class _AssignmentApprovalsAdminPageState
 
   String _actionCopy(Map<String, dynamic> item, String action) {
     final leadName = item['lead_name']?.toString() ?? 'Lead';
+    final l = AppLocalizations.of(context);
     if (action == 'approve') {
-      return '$leadName ki assignment request approve hoga. Lead requested assignee par assign ho jayega.';
+      return l.assignmentApproveBody(leadName);
     }
-    return '$leadName ki assignment request reject hoga. Reason bhejna zaroori hai.';
+    return l.assignmentRejectBody(leadName);
   }
 
   Future<void> _act(Map<String, dynamic> item, String action) async {
@@ -69,7 +71,7 @@ class _AssignmentApprovalsAdminPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Assignment $action?'),
+        title: Text(AppLocalizations.of(context).assignmentActionQuestion(action)), 
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,7 +83,7 @@ class _AssignmentApprovalsAdminPageState
               maxLength: 500,
               decoration: InputDecoration(
                 labelText:
-                    action == 'approve' ? 'Note (optional)' : 'Reason *',
+                    action == 'approve' ? AppLocalizations.of(context).approvalNoteOptional : AppLocalizations.of(context).reasonRequired,
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -90,15 +92,15 @@ class _AssignmentApprovalsAdminPageState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () {
               if (action != 'approve' &&
                   noteController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(
-                  const SnackBar(
-                    content: Text('Reason zaroori hai'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).reasonRequired),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -112,7 +114,7 @@ class _AssignmentApprovalsAdminPageState
                   : const Color(0xFF15803D),
             ),
             child: Text(
-              action == 'approve' ? 'Approve' : 'Reject',
+              action == 'approve' ? AppLocalizations.of(context).approveLabel : AppLocalizations.of(context).rejectLabel,
               style: const TextStyle(color: Colors.white),
             ),
           ),
@@ -137,7 +139,7 @@ class _AssignmentApprovalsAdminPageState
       if (res['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['message']?.toString() ?? 'Done'),
+            content: Text(res['message']?.toString() ?? AppLocalizations.of(context).updatedSuccess),
             backgroundColor: const Color(0xFF15803D),
           ),
         );
@@ -145,7 +147,7 @@ class _AssignmentApprovalsAdminPageState
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['error']?.toString() ?? 'Action save nahi hua'),
+            content: Text(res['error']?.toString() ?? AppLocalizations.of(context).actionSaveFailed),
             backgroundColor: Colors.red,
           ),
         );
@@ -155,7 +157,7 @@ class _AssignmentApprovalsAdminPageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Action save nahi hui: $e'),
+            content: Text(AppLocalizations.of(context).actionSaveFailedWithError('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -207,8 +209,8 @@ class _AssignmentApprovalsAdminPageState
                 decoration: BoxDecoration(
                     color: const Color(0xFFFEF3C7),
                     borderRadius: BorderRadius.circular(20)),
-                child: const Text('PENDING',
-                    style: TextStyle(
+                child: Text(AppLocalizations.of(context).pendingLabel.toUpperCase(),
+                    style: const TextStyle(
                         fontSize: 10,
                         color: Color(0xFF92400E),
                         fontWeight: FontWeight.w700)),
@@ -216,11 +218,11 @@ class _AssignmentApprovalsAdminPageState
             ],
           ),
           const SizedBox(height: 8),
-          _row('Current Assignee', fromName),
-          _row('Requested Assignee', toName),
-          _row('Requested By', requester),
-          _row('Reason', reason),
-          _row('Requested', _shortDate(r['created_at'])),
+          _row(AppLocalizations.of(context).currentAssigneeLabel, fromName),
+          _row(AppLocalizations.of(context).requestedAssigneeLabel, toName),
+          _row(AppLocalizations.of(context).requestedByLabel, requester),
+          _row(AppLocalizations.of(context).reasonLabel, reason),
+          _row(AppLocalizations.of(context).requestedDateLabel, _shortDate(r['created_at'])),
           if (canAct) ...[
             const SizedBox(height: 12),
             Row(
@@ -236,7 +238,7 @@ class _AssignmentApprovalsAdminPageState
                                 strokeWidth: 2, color: Colors.white),
                           )
                         : const Icon(Icons.check, color: Colors.white, size: 18),
-                    label: const Text('Approve', style: TextStyle(color: Colors.white)),
+                    label: Text(AppLocalizations.of(context).approveLabel, style: const TextStyle(color: Colors.white)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF15803D),
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -248,7 +250,7 @@ class _AssignmentApprovalsAdminPageState
                   child: OutlinedButton.icon(
                     onPressed: busy ? null : () => _act(r, 'reject'),
                     icon: const Icon(Icons.close, color: Colors.red, size: 18),
-                    label: const Text('Reject', style: TextStyle(color: Colors.red)),
+                    label: Text(AppLocalizations.of(context).rejectLabel, style: const TextStyle(color: Colors.red)),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Colors.red),
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -318,10 +320,10 @@ class _AssignmentApprovalsAdminPageState
             ],
           ),
           const SizedBox(height: 8),
-          _row('Requested By', requester),
-          _row('Reason', reason),
-          if (decidedBy.isNotEmpty) _row('Decided By', decidedBy),
-          _row('Date', _shortDate(r['created_at'])),
+          _row(AppLocalizations.of(context).requestedByLabel, requester),
+          _row(AppLocalizations.of(context).reasonLabel, reason),
+          if (decidedBy.isNotEmpty) _row(AppLocalizations.of(context).decidedByLabel, decidedBy),
+          _row(AppLocalizations.of(context).dateLabel, _shortDate(r['created_at'])),
         ],
       ),
     );
@@ -338,17 +340,17 @@ class _AssignmentApprovalsAdminPageState
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
             child: Text(
-              'Assignment Approvals',
+              AppLocalizations.of(context).assignmentApprovalsTitle,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Text(
-              'Lead reassignments pending approval. Approve executes the assignment; reject records the rejection.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              AppLocalizations.of(context).assignmentApprovalsHint,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ),
           Expanded(
@@ -368,10 +370,10 @@ class _AssignmentApprovalsAdminPageState
                       const Icon(Icons.task_alt_outlined,
                           size: 56, color: Colors.black38),
                       const SizedBox(height: 12),
-                      const Center(
+                      Center(
                         child: Text(
-                          'No assignment approval requests.',
-                          style: TextStyle(color: Colors.black54),
+                          AppLocalizations.of(context).noAssignmentApprovalRequests,
+                          style: const TextStyle(color: Colors.black54),
                         ),
                       ),
                     ],
@@ -392,13 +394,13 @@ class _AssignmentApprovalsAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).errorPrefix('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(assignmentApprovalsProvider),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
