@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/localization/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -204,12 +205,12 @@ class _SupportTicketsAdminPageState
                 children: [
                   _statusChip(status),
                   if (assigned.isNotEmpty)
-                    Text('Assigned: $assigned',
+                    Text(AppLocalizations.of(context).assignedToLabel(assigned),
                         style: const TextStyle(fontSize: 11)),
                   Text('${t['reply_count'] ?? 0} replies',
                       style: const TextStyle(fontSize: 11, color: Colors.black54)),
                   if (overdue)
-                    const Text('SLA OVERDUE',
+                    Text(AppLocalizations.of(context).slaOverdue,
                         style: TextStyle(
                             fontSize: 10,
                             color: Colors.red,
@@ -251,8 +252,8 @@ class _SupportTicketsAdminPageState
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: TextField(
               controller: _searchController,
-              decoration: const InputDecoration(
-                hintText: 'Subject ya ticket number search karein',
+              decoration: InputDecoration(
+                hintText: AppLocalizations.of(context).searchSubjectOrTicketNumber,
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
                 isDense: true,
@@ -341,7 +342,7 @@ class _SupportTicketsAdminPageState
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Center(
-                          child: Text('Showing ${tickets.length} of $total',
+                          child: Text(AppLocalizations.of(context).showingCountOfTotal(tickets.length, total),
                               style: const TextStyle(
                                   fontSize: 12, color: Colors.black54)),
                         ),
@@ -362,7 +363,7 @@ class _SupportTicketsAdminPageState
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(supportTicketsProvider(_key)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
@@ -471,11 +472,11 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
     final picked = await showDialog<Object?>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        title: const Text('Ticket assign karein'),
+        title: Text(AppLocalizations.of(context).assignTicketTitle),
         children: [
           SimpleDialogOption(
             onPressed: () => Navigator.of(dialogContext).pop('__unassign__'),
-            child: const Text('Unassign',
+            child: Text(AppLocalizations.of(context).unassignLabel,
                 style: TextStyle(color: Colors.red)),
           ),
           for (final s in staff)
@@ -563,7 +564,7 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
                     _metaRow('Customer Rating',
                         '${ticket['satisfaction_rating']} / 5'),
                   const SizedBox(height: 8),
-                  const Text('Message',
+                  Text(AppLocalizations.of(context).messageLabelSimple,
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -574,9 +575,9 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      const Expanded(
-                        child: Text('Thread',
-                            style: TextStyle(
+                      Expanded(
+                        child: Text(AppLocalizations.of(context).threadLabel,
+                            style: const TextStyle(
                                 fontSize: 15, fontWeight: FontWeight.w800)),
                       ),
                       OutlinedButton.icon(
@@ -584,7 +585,7 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
                             ? null
                             : () => _assignDialog(staff, assignedTo),
                         icon: const Icon(Icons.person_add_outlined, size: 16),
-                        label: const Text('Assign'),
+                        label: Text(AppLocalizations.of(context).assignLabel),
                       ),
                     ],
                   ),
@@ -629,8 +630,8 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
                       controller: _replyController,
                       minLines: 2,
                       maxLines: 5,
-                      decoration: const InputDecoration(
-                        labelText: 'Staff reply...',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).staffReplyHint,
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -639,7 +640,7 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: _busy ? null : _reply,
-                        child: const Text('Send Reply'),
+                        child: Text(AppLocalizations.of(context).sendReply),
                       ),
                     ),
                   ] else
@@ -647,7 +648,7 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
                         'Resolved/closed ticket par reply band hai (web parity).',
                         style: TextStyle(color: Colors.black54)),
                   const SizedBox(height: 16),
-                  const Text('Change Status',
+                  Text(AppLocalizations.of(context).changeStatus,
                       style: TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),

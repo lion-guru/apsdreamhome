@@ -579,6 +579,15 @@ class AppLocalizations {
   String get noRegistryFound => _t('noRegistryFound');
   String regNoPrefix(String regNo) => _t('regNoPrefix').replaceFirst('{regNo}', regNo);
   String rejectedPrefix(String reason) => _t('rejectedPrefix').replaceFirst('{reason}', reason);
+  String get slaOverdue => _t('slaOverdue');
+  String get searchSubjectOrTicketNumber => _t('searchSubjectOrTicketNumber');
+  String showingCountOfTotal(int shown, int total) => _t('showingCountOfTotal').replaceFirst('{shown}', '$shown').replaceFirst('{total}', '$total');
+  String get assignTicketTitle => _t('assignTicketTitle');
+  String get unassignLabel => _t('unassignLabel');
+  String get messageLabelSimple => _t('messageLabelSimple');
+  String get threadLabel => _t('threadLabel');
+  String get staffReplyHint => _t('staffReplyHint');
+  String get changeStatus => _t('changeStatus');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -7000,6 +7009,15 @@ class AppLocalizations {
       'noRegistryFound': 'No registry found.',
       'regNoPrefix': 'Reg No: {regNo}',
       'rejectedPrefix': 'Rejected: {reason}',
+      'slaOverdue': 'SLA OVERDUE',
+      'searchSubjectOrTicketNumber': 'Search subject or ticket number',
+      'showingCountOfTotal': 'Showing {shown} of {total}',
+      'assignTicketTitle': 'Assign ticket',
+      'unassignLabel': 'Unassign',
+      'messageLabelSimple': 'Message',
+      'threadLabel': 'Thread',
+      'staffReplyHint': 'Staff reply...',
+      'changeStatus': 'Change Status',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12645,6 +12663,15 @@ class AppLocalizations {
       'noRegistryFound': 'कोई रजिस्ट्री नहीं मिली।',
       'regNoPrefix': 'पंजीकरण संख्या: {regNo}',
       'rejectedPrefix': 'अस्वीकृत: {reason}',
+      'slaOverdue': 'SLA ओवरड्यू',
+      'searchSubjectOrTicketNumber': 'विषय या टिकट नंबर खोजें',
+      'showingCountOfTotal': '{total} में से {shown} दिखा रहे हैं',
+      'assignTicketTitle': 'टिकट असाइन करें',
+      'unassignLabel': 'अनअसाइन करें',
+      'messageLabelSimple': 'संदेश',
+      'threadLabel': 'थ्रेड',
+      'staffReplyHint': 'स्टाफ जवाब...',
+      'changeStatus': 'स्टेटस बदलें',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',
