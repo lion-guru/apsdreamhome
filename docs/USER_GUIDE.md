@@ -412,7 +412,7 @@ To change language:
 
 ## Privacy, Security & Your Rights
 
-We take your privacy seriously. Highlights from our [Privacy Policy](/privacy):
+We take your privacy seriously. Highlights from our [Privacy Policy](https://apsdreamhome.com/privacy):
 
 - **HTTPS-only** – all data is encrypted in transit (TLS 1.3).
 - **bcrypt + Argon2id** password hashing – we never store plaintext passwords.
@@ -440,7 +440,7 @@ No. Buyers see your name + photo, but your phone and email are **masked** until 
 
 ### Q4. How are commissions calculated for associates?
 
-Associates earn a **base commission** on every successful sale, plus **MLM rank bonuses**. Full breakdown is in the [Associate Manual](/docs/ASSOCIATE_MANUAL.md).
+Associates earn a **base commission** on every successful sale, plus **MLM rank bonuses**. Full breakdown is in the [Commission Breakdown](COMMISSION_BREAKDOWN_1LAKH.md).
 
 ### Q5. Can I post the same property multiple times?
 
@@ -472,7 +472,7 @@ Currently we serve **Uttar Pradesh, Bihar, MP, Rajasthan, Maharashtra, Delhi, an
 
 ### Q11. Need more help?
 
-See our [User Guide](/docs/USER_GUIDE.md) or use the **Live Chat** widget in the bottom-right of every page.
+See our [User Guide](USER_GUIDE.md) or use the **Live Chat** widget in the bottom-right of every page.
 
 ---
 
