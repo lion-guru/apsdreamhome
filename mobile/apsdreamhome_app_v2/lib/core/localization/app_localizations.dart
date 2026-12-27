@@ -594,6 +594,8 @@ class AppLocalizations {
   String get markSold => _t('markSold');
   String get searchNamePhoneEmailAddress => _t('searchNamePhoneEmailAddress');
   String get noListingInFilter => _t('noListingInFilter');
+  String get statusChangeQuestion => _t('statusChangeQuestion');
+  String get followUpLabel => _t('followUpLabel');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -7030,6 +7032,8 @@ class AppLocalizations {
       'markSold': 'Mark Sold',
       'searchNamePhoneEmailAddress': 'Search name, phone, email or address',
       'noListingInFilter': 'No listing in this filter.',
+      'statusChangeQuestion': 'Change status?',
+      'followUpLabel': 'Follow-up',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12690,6 +12694,8 @@ class AppLocalizations {
       'markSold': 'सोल्ड मार्क करें',
       'searchNamePhoneEmailAddress': 'नाम, फोन, ईमेल या पता खोजें',
       'noListingInFilter': 'इस फ़िल्टर में कोई लिस्टिंग नहीं है।',
+      'statusChangeQuestion': 'स्टेटस बदलें?',
+      'followUpLabel': 'फॉलो-अप',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/localization/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,7 +91,7 @@ class _InquiriesAdminPageState extends ConsumerState<InquiriesAdminPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Action save nahi hua: $e'),
+              content: Text(AppLocalizations.of(context).actionSaveFailedWithError('$e')),
               backgroundColor: Colors.red),
         );
       }
@@ -104,20 +105,20 @@ class _InquiriesAdminPageState extends ConsumerState<InquiriesAdminPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Status badlein?'),
+        title: Text(AppLocalizations.of(context).statusChangeQuestion),
         content: Text(
             '${item['name'] ?? 'Enquiry'} ka status "$status" ho jayega.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF0B194C)),
             child:
-                const Text('Confirm', style: TextStyle(color: Colors.white)),
+                Text(AppLocalizations.of(context).confirmAction, style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -232,7 +233,7 @@ class _InquiriesAdminPageState extends ConsumerState<InquiriesAdminPage> {
                     child: ElevatedButton(
                       onPressed: () =>
                           ref.invalidate(inquiriesProvider(_status)),
-                      child: const Text('Retry'),
+                      child: Text(AppLocalizations.of(context).retryLabel),
                     ),
                   ),
                 ],
@@ -361,7 +362,7 @@ class _InquiriesAdminPageState extends ConsumerState<InquiriesAdminPage> {
                         : () => _postAction(
                             id, {'action': 'followup'}, 'Follow-up recorded'),
                     icon: const Icon(Icons.done_all, size: 18),
-                    label: const Text('Follow-up'),
+                    label: Text(AppLocalizations.of(context).followUpLabel),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -369,7 +370,7 @@ class _InquiriesAdminPageState extends ConsumerState<InquiriesAdminPage> {
                   child: OutlinedButton.icon(
                     onPressed: busy ? null : () => _assign(r),
                     icon: const Icon(Icons.person_add_alt, size: 18),
-                    label: const Text('Assign'),
+                    label: Text(AppLocalizations.of(context).assignLabel),
                   ),
                 ),
               ],
@@ -474,7 +475,7 @@ class _AssigneePickerDialogState extends State<_AssigneePickerDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Assign Karein'),
+      title: Text(AppLocalizations.of(context).assignRequestTitle),
       content: SizedBox(
         width: 340,
         child: Column(
@@ -484,8 +485,8 @@ class _AssigneePickerDialogState extends State<_AssigneePickerDialog> {
             TextField(
               controller: _searchController,
               onChanged: _onChanged,
-              decoration: const InputDecoration(
-                labelText: 'Naam / phone / email search karein',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).searchNamePhoneEmail,
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
               ),
@@ -497,10 +498,10 @@ class _AssigneePickerDialogState extends State<_AssigneePickerDialog> {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (_searched && _results.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('Koi user nahi mila is search me.',
-                    style: TextStyle(color: Colors.black54)),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(AppLocalizations.of(context).noUserFound,
+                    style: const TextStyle(color: Colors.black54)),
               )
             else
               Flexible(
@@ -533,7 +534,7 @@ class _AssigneePickerDialogState extends State<_AssigneePickerDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(null),
-          child: const Text('Cancel'),
+          child: Text(AppLocalizations.of(context).cancelLabel),
         ),
       ],
     );
