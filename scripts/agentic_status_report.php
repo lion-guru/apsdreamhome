@@ -81,6 +81,7 @@ $watchdogJson = is_file($tmp . '/agentic_watchdog.json') ? (json_decode((string)
 $watchdogStatus = strtoupper((string)($watchdogJson['status'] ?? 'unknown'));
 $watchdogReason = (string)($watchdogJson['reason'] ?? '');
 $discovery = is_file($tmp . '/agentic_discovery_latest.md') ? trim((string)file_get_contents($tmp . '/agentic_discovery_latest.md')) : 'No discovery report yet.';
+$discoveryJson = is_file($tmp . '/agentic_discovery.json') ? (json_decode((string)file_get_contents($tmp . '/agentic_discovery.json'), true) ?: []) : [];
 $modelGuard = is_file($tmp . '/opencode_quota_guard.json') ? (json_decode((string)file_get_contents($tmp . '/opencode_quota_guard.json'), true) ?: []) : [];
 $modelLine = '';
 if ($modelGuard) {
@@ -91,6 +92,15 @@ if ($modelGuard) {
 
 $out[] = 'WATCHDOG: ' . $watchdogStatus . ($watchdogReason ? ' | ' . $watchdogReason : '');
 if ($modelLine !== '') $out[] = 'MODEL_GUARD: ' . $modelLine;
+$actions = [];
+if (in_array($watchdogStatus, ['STALE', 'SUSPECT_STUCK', 'UNKNOWN'], true)) $actions[] = 'WATCHDOG ' . $watchdogStatus . ': ' . ($watchdogReason ?: 'check watchdog report');
+else $actions[] = 'WATCHDOG OK: no stale/stuck loop detected';
+$readyCount = (int)($discoveryJson['ready'] ?? $ready);
+$actions[] = $readyCount > 0 ? ('BACKLOG READY=' . $readyCount . ': loop has safe work to pick') : 'BACKLOG READY=0: add 1-2 low-risk allowlisted tasks';
+$actions[] = 'LAST RUN: task=' . ($latestData['task'] ?? 'none') . ' result=' . ($latestData['result'] ?? 'unknown') . ' (' . substr((string)($latestData['note'] ?? ''), 0, 100) . ')';
+$out[] = '';
+$out[] = 'TOP ACTIONS:';
+foreach (array_slice($actions, 0, 3) as $i => $a) $out[] = '  ' . ($i + 1) . '. ' . $a;
 $report = implode(PHP_EOL, $out) . PHP_EOL;
 echo $report;
 @file_put_contents($tmp . '/agentic_status_report.txt', $report);
@@ -114,14 +124,18 @@ if (is_array($latestData)) {
 }
 $bannerColor = '#1a7f37';
 if (in_array($watchdogStatus, ['STALE', 'SUSPECT_STUCK', 'UNKNOWN'], true)) $bannerColor = '#b42318';
-$banner = '<div style="padding:10px 12px;border:1px solid ' . $bannerColor . ';color:' . $bannerColor . ';font-weight:bold;margin:10px 0;">WATCHDOG: ' . $esc($watchdogStatus) . ($watchdogReason ? ' — ' . $esc($watchdogReason) : '') . '</div>';
+$banner = '<div style="padding:10px 12px;border:1px solid ' . $bannerColor . ';color:' . $bannerColor . ';font-weight:bold;margin:10px 0;">WATCHDOG: ' . $esc($watchdogStatus) . ($watchdogReason ? ' - ' . $esc($watchdogReason) : '') . '</div>';
 $modelHtml = $modelLine ? '<p><b>Model guard:</b> ' . $esc($modelLine) . '</p>' : '';
+$actionsHtml = '<h2>Top actions</h2><ol>';
+foreach (array_slice($actions, 0, 3) as $a) $actionsHtml .= '<li>' . $esc($a) . '</li>';
+$actionsHtml .= '</ol>';
 $html = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="300"><title>APS Agentic Dashboard</title>'
     . '<style>body{font-family:Arial,sans-serif;margin:24px;line-height:1.4} table{border-collapse:collapse;margin:8px 0;max-width:1200px} th,td{border:1px solid #ccc;padding:6px 8px;vertical-align:top} pre{background:#f7f7f7;padding:12px;border:1px solid #ddd;overflow:auto;white-space:pre-wrap} .muted{color:#555}</style></head><body>'
     . '<h1>APS Agentic Dashboard</h1>'
     . '<p class="muted">Generated: ' . $esc(date('Y-m-d H:i:s')) . ' | Local report only (no DB, no model) | auto-refresh 5 min</p>'
     . $banner
     . $modelHtml
+    . $actionsHtml
     . '<h2>Backlog</h2><p>ready=' . $ready . ' done=' . $done . ' failed=' . $failed . ' skipped=' . $skipped . ' blocked=' . $blocked . ' | dirty_files=' . count($git) . '</p>'
     . '<h2>Latest run</h2>' . $latestHtml
     . '<h2>Recent runs</h2><table><tr><th>Finished</th><th>Task</th><th>Result</th><th>Gates</th><th>Note</th></tr>' . ($rows ?: '<tr><td colspan="5">No runs yet</td></tr>') . '</table>'

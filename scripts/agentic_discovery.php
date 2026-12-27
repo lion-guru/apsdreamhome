@@ -99,14 +99,36 @@ foreach ($docsToCheck as $rel) {
     $c = (string)file_get_contents($f);
     if (!preg_match_all('/\]\(([^)]+)\)/', $c, $m)) continue;
     $missing = [];
-    foreach ($m[1] as $t) {
-        $t = trim($t);
-        if ($t === '' || preg_match('/^(https?:|mailto:|#|tel:)/i', $t)) continue;
+    foreach ($m[1] as $raw) {
+        $t = trim($raw);
+        if ($t === '' || preg_match('/^(https?:|mailto:|#|tel:|data:)/i', $t)) continue;
         $t = preg_replace('/#.*$/', '', $t);
         $t = preg_replace('/\?.*$/', '', $t);
         if ($t === '') continue;
+
+        // file:///C:/path or file:///c:/path -> local path
+        if (preg_match('#^file:///([A-Za-z]:/.+)$#', $t, $fm)) {
+            $p = str_replace('/', DIRECTORY_SEPARATOR, $fm[1]);
+            if (!file_exists($p)) $missing[] = $raw;
+            continue;
+        }
+        // Windows absolute path (C:\ or C:/)
+        if (preg_match('#^[A-Za-z]:[\\\\/]#', $t)) {
+            $p = str_replace('/', DIRECTORY_SEPARATOR, $t);
+            if (!file_exists($p)) $missing[] = $raw;
+            continue;
+        }
+        // Absolute web route (/privacy, /admin/...) - not a local doc file target.
+        if (strpos($t, '/') === 0) {
+            $rootCandidate = $root . str_replace('/', DIRECTORY_SEPARATOR, $t);
+            $docCandidate = $root . DIRECTORY_SEPARATOR . 'docs' . str_replace('/', DIRECTORY_SEPARATOR, $t);
+            if (file_exists($rootCandidate) || file_exists($docCandidate)) continue;
+            // treat as web route (do not flag as broken local markdown file)
+            continue;
+        }
+
         $p = dirname($f) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $t);
-        if (!file_exists($p)) $missing[] = $t;
+        if (!file_exists($p)) $missing[] = $raw;
     }
     $missing = array_values(array_unique($missing));
     if ($missing) {
@@ -115,6 +137,22 @@ foreach ($docsToCheck as $rel) {
     }
 }
 if ($brokenTotal === 0) $out[] = '- OK: no missing local link targets in checked docs.';
+$out[] = '';
+
+// 5b) Model guard / quota status (local, no network)
+$out[] = '## Model guard';
+$quotaFile = $tmp . '/opencode_quota_guard.json';
+$quota = is_file($quotaFile) ? (json_decode((string)file_get_contents($quotaFile), true) ?: []) : [];
+$okModels = [];
+if (!$quota) {
+    $out[] = '- missing/unreadable: storage/app/tmp/opencode_quota_guard.json';
+} else {
+    foreach (($quota['models'] ?? []) as $m => $info) {
+        if (($info['status'] ?? '') === 'ok') $okModels[] = $m;
+    }
+    $out[] = '- working_model=' . ($quota['working_model'] ?? 'none');
+    $out[] = '- models_ok=' . ($okModels ? implode(', ', $okModels) : 'none');
+}
 $out[] = '';
 
 // 6) Suggested next safe tasks / draft fuel
@@ -147,5 +185,9 @@ file_put_contents($tmp . '/agentic_discovery.json', json_encode([
     'top_signatures' => array_slice($sigs, 0, 10, true),
     'ready_items' => array_slice($readyLines, 0, 10),
     'drafts' => $drafts,
+    'model_guard' => [
+        'working_model' => $quota['working_model'] ?? null,
+        'models_ok' => $okModels,
+    ],
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 echo $report;

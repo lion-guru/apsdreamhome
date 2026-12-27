@@ -107,6 +107,42 @@ function blockedIds(string $tmp): array
     return $ids;
 }
 
+function noteTaskOutcome(string $tmp, string $taskId, string $result, string $note): void
+{
+    $taskId = strtoupper(trim($taskId));
+    if ($taskId === '') return;
+    $f = $tmp . '/agentic_task_history.json';
+    $j = is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: []) : [];
+    if (!is_array($j)) $j = [];
+    $bad = in_array($result, ['blocked', 'ai_unavailable', 'failed', 'blocked_no_allowlist', 'blocked_by_agent', 'preflight_failed', 'aborted'], true);
+    $good = in_array($result, ['done'], true);
+    $entry = is_array($j[$taskId] ?? null) ? $j[$taskId] : ['bad_streak' => 0, 'last_result' => '', 'last_at' => '', 'reasons' => []];
+    if ($good) {
+        $entry['bad_streak'] = 0;
+        $entry['reasons'] = [];
+    } elseif ($bad) {
+        $entry['bad_streak'] = (int)($entry['bad_streak'] ?? 0) + 1;
+        $reasons = is_array($entry['reasons'] ?? null) ? $entry['reasons'] : [];
+        $reasons[] = date('c') . ' ' . $result . ': ' . substr($note, 0, 120);
+        $entry['reasons'] = array_slice($reasons, -5);
+    }
+    // skipped_dirty_allowlist is neutral (parallel churn) - no streak change
+    $entry['last_result'] = $result;
+    $entry['last_at'] = date('c');
+    $j[$taskId] = $entry;
+    @file_put_contents($f, json_encode($j, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+    if (($entry['bad_streak'] ?? 0) >= 3) {
+        $bf = $tmp . '/agentic_blocked_ids.txt';
+        $existing = is_file($bf) ? (string)file_get_contents($bf) : "# Agentic blocked task IDs (one per line)\n";
+        if (!preg_match('/\b' . preg_quote($taskId, '/') . '\b/i', $existing)) {
+            $line = $taskId . '  # auto-blocked after ' . $entry['bad_streak'] . ' bad runs; last=' . $result . ' (' . date('Y-m-d H:i:s') . ')';
+            @file_put_contents($bf, rtrim($existing) . "\n" . $line . "\n");
+            echo "AUTO_BLOCKED {$taskId} after {$entry['bad_streak']} bad runs\n";
+        }
+    }
+}
+
 function isOwnerGatedTitle(string $title): bool
 {
     $t = strtolower($title);
@@ -205,6 +241,23 @@ $summary = [
     'dry_run' => $dryRun,
     'result' => 'unknown',
 ];
+$__agenticFinal = false;
+register_shutdown_function(function () use (&$__agenticFinal, &$summary, &$runDir, $tmp) {
+    if ($__agenticFinal) return;
+    $err = error_get_last();
+    $fatal = $err && in_array($err['type'] ?? 0, [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true);
+    if (($summary['result'] ?? 'unknown') === 'unknown' || $fatal) {
+        $summary['result'] = 'aborted';
+        $summary['finished_at'] = $summary['finished_at'] ?? date('c');
+        $summary['note'] = $summary['note'] ?? 'abnormal exit/shutdown before final summary';
+        if ($fatal) $summary['fatal_error'] = ($err['message'] ?? '') . ' @' . ($err['file'] ?? '') . ':' . ($err['line'] ?? 0);
+        if (is_dir($runDir)) {
+            @file_put_contents($runDir . '/summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        }
+        $__agenticFinal = true;
+        writeLatest($tmp, $summary);
+    }
+});
 heartbeat($tmp, 'start', '', ['run_id' => $runId, 'run_dir' => $runDir]);
 
 function writeLatest(string $tmp, array $summary): void
@@ -218,6 +271,12 @@ function writeLatest(string $tmp, array $summary): void
         . ' | dry_run=' . (!empty($summary['dry_run']) ? 'yes' : 'no')
         . ' | note=' . substr((string)($summary['note'] ?? ''), 0, 180);
     @file_put_contents($tmp . '/agentic_latest.txt', $line . "\n");
+
+    $taskId = (string)($summary['task'] ?? '');
+    $result = (string)($summary['result'] ?? '');
+    if ($taskId !== '' && $result !== '' && $result !== 'unknown') {
+        noteTaskOutcome($tmp, $taskId, $result, (string)($summary['note'] ?? ''));
+    }
 }
 
 $backlog = $root . '/docs/ai-team/BACKLOG.md';
@@ -244,6 +303,7 @@ if (!$task) {
         $summary['finished_at'] = date('c');
         $summary['note'] = 'no ready low-risk task after coordinator pass';
         writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        $__agenticFinal = true;
         writeLatest($tmp, $summary);
         @rename($runDir, $runsDir . '/' . $runId . '_no_task');
         exit(0);
@@ -257,6 +317,7 @@ if (!$task['files']) {
     $summary['finished_at'] = date('c');
     $summary['note'] = 'task has no allowlist';
     writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    $__agenticFinal = true;
     writeLatest($tmp, $summary);
     exit(1);
 }
@@ -280,6 +341,7 @@ if (!gatesOk($pre)) {
     $summary['finished_at'] = date('c');
     $summary['note'] = 'preflight gates red';
     writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    $__agenticFinal = true;
     writeLatest($tmp, $summary);
     exit(1);
 }
@@ -305,6 +367,7 @@ if ($dirtyAllowlisted) {
     appendLog($log, $task['id'], 'skipped', gateSummary($pre), 0, 'allowlisted files already dirty before run: ' . implode(', ', $dirtyAllowlisted));
     updateBacklogStatus($task['source'] ?? $backlog, $task['line'], 'skipped');
     writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    $__agenticFinal = true;
     writeLatest($tmp, $summary);
     exit(0);
 }
@@ -324,6 +387,7 @@ if ($gc === 2) {
     $summary['finished_at'] = date('c');
     $summary['note'] = 'AI accounts unavailable (quota guard exit 2)';
     writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    $__agenticFinal = true;
     writeLatest($tmp, $summary);
     exit(0);
 }
@@ -356,6 +420,7 @@ if (stripos($plan, 'BLOCKED') !== false) {
     appendLog($log, $task['id'], 'skipped', gateSummary($pre), 0, 'agent reported BLOCKED');
     updateBacklogStatus($task['source'] ?? $backlog, $task['line'], 'skipped');
     writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    $__agenticFinal = true;
     writeLatest($tmp, $summary);
     exit(0);
 }
@@ -369,6 +434,7 @@ if ($dryRun) {
     $summary['finished_at'] = date('c');
     $summary['note'] = 'dry-run: preflight+plan only, no build';
     writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    $__agenticFinal = true;
     writeLatest($tmp, $summary);
     echo "SUMMARY " . json_encode(['task' => $task['id'], 'result' => 'dry_run', 'gates' => gateSummary($pre), 'plan_bytes' => strlen($plan)], JSON_UNESCAPED_SLASHES) . "\n";
     exit(0);
@@ -454,6 +520,7 @@ $summary['rolled_back'] = $rolledBack;
 $summary['note'] = $note;
 $summary['finished_at'] = date('c');
 writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+$__agenticFinal = true;
 writeLatest($tmp, $summary);
 
 echo "RESULT {$result}\n";
