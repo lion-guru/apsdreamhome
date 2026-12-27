@@ -914,6 +914,22 @@ class AppLocalizations {
   String get investmentSection80E => _t('investmentSection80E');
   String get investmentSection80G => _t('investmentSection80G');
   String get investmentSection80TTA => _t('investmentSection80TTA');
+
+  String get couldNotLoadTraining => _t('couldNotLoadTraining');
+  String get courseFallbackLabel => _t('courseFallbackLabel');
+  String get enrolledMessage => _t('enrolledMessage');
+  String get moduleMarkedComplete => _t('moduleMarkedComplete');
+  String durationHoursLabel(String hours) => _t('durationHoursLabel').replaceFirst('{hours}', hours);
+  String get noCourseDescription => _t('noCourseDescription');
+  String get courseModulesTitle => _t('courseModulesTitle');
+  String get courseModulesHint => _t('courseModulesHint');
+  String get noModuleContentInCourse => _t('noModuleContentInCourse');
+  String moduleFallbackLabel(String id) => _t('moduleFallbackLabel').replaceFirst('{id}', id);
+  String get myLearningTitle => _t('myLearningTitle');
+  String percentComplete(String percent) => _t('percentComplete').replaceFirst('{percent}', percent);
+  String trainingDueLabel(String date) => _t('trainingDueLabel').replaceFirst('{date}', date);
+  String get availableCoursesTitle => _t('availableCoursesTitle');
+  String get noTrainingCoursesPublished => _t('noTrainingCoursesPublished');
   String get customerHomeLabel => _t('customerHomeLabel');
   String get recentActivityTitle => _t('recentActivityTitle');
   String get unknownLeadLabel => _t('unknownLeadLabel');
@@ -7864,6 +7880,21 @@ class AppLocalizations {
       'investmentSection80E': '80E - Education loan interest',
       'investmentSection80G': '80G - Donations',
       'investmentSection80TTA': '80TTA - Savings interest',
+      'couldNotLoadTraining': 'Could not load training. Please retry.',
+      'courseFallbackLabel': 'Course',
+      'enrolledMessage': 'Enrolled',
+      'moduleMarkedComplete': 'Module marked complete',
+      'durationHoursLabel': '{hours} hours',
+      'noCourseDescription': 'No course description.',
+      'courseModulesTitle': 'Course modules',
+      'courseModulesHint': 'Tap a module to mark it complete (progress is saved on the server).',
+      'noModuleContentInCourse': 'This course does not have any module content yet.',
+      'moduleFallbackLabel': 'Module {id}',
+      'myLearningTitle': 'My Learning',
+      'percentComplete': '{percent}% complete',
+      'trainingDueLabel': 'due {date}',
+      'availableCoursesTitle': 'Available Courses',
+      'noTrainingCoursesPublished': 'No training courses are published yet.',
       'customerHomeLabel': 'Customer Home',
       'recentActivityTitle': 'Recent Activity',
       'unknownLeadLabel': 'Unknown',
@@ -14037,6 +14068,21 @@ class AppLocalizations {
       'investmentSection80E': '80E - शिक्षा ऋण ब्याज',
       'investmentSection80G': '80G - दान',
       'investmentSection80TTA': '80TTA - बचत ब्याज',
+      'couldNotLoadTraining': 'ट्रेनिंग लोड नहीं हो सकी। कृपया फिर कोशिश करें।',
+      'courseFallbackLabel': 'कोर्स',
+      'enrolledMessage': 'एनरोल हो गए',
+      'moduleMarkedComplete': 'मॉड्यूल पूरा मार्क हो गया',
+      'durationHoursLabel': '{hours} घंटे',
+      'noCourseDescription': 'कोर्स का विवरण उपलब्ध नहीं है।',
+      'courseModulesTitle': 'कोर्स मॉड्यूल',
+      'courseModulesHint': 'मॉड्यूल पूरा मार्क करने के लिए टैप करें (प्रोग्रेस सर्वर पर सेव होती है)।',
+      'noModuleContentInCourse': 'इस कोर्स में अभी कोई मॉड्यूल कंटेंट नहीं है।',
+      'moduleFallbackLabel': 'मॉड्यूल {id}',
+      'myLearningTitle': 'मेरी लर्निंग',
+      'percentComplete': '{percent}% पूरा',
+      'trainingDueLabel': 'ड्यू {date}',
+      'availableCoursesTitle': 'उपलब्ध कोर्स',
+      'noTrainingCoursesPublished': 'अभी कोई ट्रेनिंग कोर्स प्रकाशित नहीं है।',
       'customerHomeLabel': 'कस्टमर होम',
       'recentActivityTitle': 'हाल की गतिविधि',
       'unknownLeadLabel': 'अज्ञात',

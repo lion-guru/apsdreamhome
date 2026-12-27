@@ -54,14 +54,14 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = 'Could not load training. Please retry.';
+        _error = AppLocalizations.current.couldNotLoadTraining;
         _loading = false;
       });
     }
   }
 
   String _courseTitle(Map<String, dynamic> c) =>
-      firstValue(c, const ['course_title', 'title'], fallback: 'Course');
+      firstValue(c, const ['course_title', 'title'], fallback: AppLocalizations.current.courseFallbackLabel);
 
   Future<void> _openCourse(Map<String, dynamic> course) async {
     final id = int.tryParse('${course['id'] ?? ''}');
@@ -109,7 +109,7 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
               navigator.pop();
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('${res['message'] ?? 'Enrolled'}'),
+                  content: Text('${res['message'] ?? AppLocalizations.current.enrolledMessage}'),
                   backgroundColor: AppTheme.successColor,
                 ),
               );
@@ -140,7 +140,7 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
               navigator.pop();
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('${res['message'] ?? 'Module marked complete'}'),
+                  content: Text('${res['message'] ?? AppLocalizations.current.moduleMarkedComplete}'),
                   backgroundColor: AppTheme.successColor,
                 ),
               );
@@ -170,14 +170,14 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
                 Text(
                   [
                     titleCase(category),
-                    if (duration.isNotEmpty) '$duration hours',
-                  ].where((e) => e.isNotEmpty).join(' · '),
+                    if (duration.isNotEmpty) AppLocalizations.of(context).durationHoursLabel(duration),
+                  ].where((e) => e.isNotEmpty).join(' • '),
                   style: const TextStyle(
                       fontSize: 11, color: AppTheme.textSecondaryLight),
                 ),
               const SizedBox(height: 8),
               Text(
-                description.isEmpty ? 'No course description.' : description,
+                description.isEmpty ? AppLocalizations.of(context).noCourseDescription : description,
                 style: const TextStyle(
                     fontSize: 12.5, color: AppTheme.textPrimaryLight),
               ),
@@ -195,25 +195,25 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
                 ),
               ),
               const Divider(height: 28),
-              const Text(
-                'Course modules',
-                style: TextStyle(
+              Text(
+                AppLocalizations.of(context).courseModulesTitle,
+                style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.textPrimaryLight,
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Module tap karke complete mark karein (progress server par save hota hai).',
-                style: TextStyle(
+              Text(
+                AppLocalizations.of(context).courseModulesHint,
+                style: const TextStyle(
                     fontSize: 11, color: AppTheme.textSecondaryLight),
               ),
               const SizedBox(height: 8),
               if (contents.isEmpty)
-                const Text(
-                  'Is course me abhi koi module content nahi hai.',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.of(context).noModuleContentInCourse,
+                  style: const TextStyle(
                       fontSize: 12, color: AppTheme.textSecondaryLight),
                 )
               else
@@ -226,7 +226,7 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
                           child: Text(
                             firstValue(item,
                                 const ['title', 'content_title', 'name'],
-                                fallback: 'Module ${item['id'] ?? ''}'),
+                                fallback: AppLocalizations.of(context).moduleFallbackLabel('${item['id'] ?? ''}')),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -268,9 +268,9 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
         padding: const EdgeInsets.all(16),
         children: [
           if (_progress.isNotEmpty) ...[
-            const Text(
-              'My Learning',
-              style: TextStyle(
+            Text(
+              AppLocalizations.of(context).myLearningTitle,
+              style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.textPrimaryLight,
@@ -289,7 +289,7 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
                         Expanded(
                           child: Text(
                             firstValue(p, const ['course_title'],
-                                fallback: 'Course'),
+                                fallback: AppLocalizations.of(context).courseFallbackLabel),
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -310,8 +310,8 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${progress.toStringAsFixed(0)}% complete'
-                      '${'${p['due_date'] ?? ''}'.isEmpty ? '' : ' · due ${formatDay(p['due_date'])}'}',
+                      AppLocalizations.of(context).percentComplete(progress.toStringAsFixed(0)) +
+                          ('${p['due_date'] ?? ''}'.isEmpty ? '' : ' • ${AppLocalizations.of(context).trainingDueLabel(formatDay(p['due_date']))}'),
                       style: const TextStyle(
                           fontSize: 11, color: AppTheme.textSecondaryLight),
                     ),
@@ -321,9 +321,9 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
             }),
             const SizedBox(height: 12),
           ],
-          const Text(
-            'Available Courses',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).availableCoursesTitle,
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: AppTheme.textPrimaryLight,
@@ -331,11 +331,11 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
           ),
           const SizedBox(height: 8),
           if (_courses.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'No training courses are published yet.',
-                style: TextStyle(color: AppTheme.textSecondaryLight),
+                AppLocalizations.of(context).noTrainingCoursesPublished,
+                style: const TextStyle(color: AppTheme.textSecondaryLight),
               ),
             )
           else
@@ -377,8 +377,8 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
                           Text(
                             [
                               titleCase(category),
-                              if (duration.isNotEmpty) '$duration hours',
-                            ].where((e) => e.isNotEmpty).join(' · '),
+                              if (duration.isNotEmpty) AppLocalizations.of(context).durationHoursLabel(duration),
+                            ].where((e) => e.isNotEmpty).join(' • '),
                             style: const TextStyle(
                               fontSize: 11,
                               color: AppTheme.textSecondaryLight,
