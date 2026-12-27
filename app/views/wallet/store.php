@@ -8,7 +8,7 @@ $base = BASE_URL ?? ('/' . trim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/'));
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($page_title ?? ''); ?></title>
-    <link rel="icon" type="image/png" href="<?= $base ?>/app/views/admin/assets/img/favicon.png">
+    <link rel="icon" type="image/png" href="<?= $base ?>/public/assets/images/favicon-32.png">
     <link href="<?= BASE_URL ?>/assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/assets/fonts/google/inter.css" rel="stylesheet">

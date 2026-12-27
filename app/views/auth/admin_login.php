@@ -18,7 +18,7 @@ if (session_status() === PHP_SESSION_NONE) @session_start();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo __('auth_admin_login_title', 'Admin Login'); ?></title>
-    <link rel="icon" type="image/png" href="<?= BASE_URL ?>/app/views/admin/assets/img/favicon.png">
+    <link rel="icon" type="image/png" href="<?= BASE_URL ?>/public/assets/images/favicon-32.png">
     
     <!-- Bootstrap 5 -->
     <link href="<?= BASE_URL ?>/assets/css/bootstrap.min.css" rel="stylesheet">
