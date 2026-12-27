@@ -477,6 +477,11 @@ class AppLocalizations {
   String get memberOwnReferralCodeHint => _t('memberOwnReferralCodeHint');
   String get newSponsorCodeRequired => _t('newSponsorCodeRequired');
   String get auditNoteOptional => _t('auditNoteOptional');
+  String get roleRequiredLabel => _t('roleRequiredLabel');
+  String get fullNameRequiredLabel => _t('fullNameRequiredLabel');
+  String get passwordRequiredLabel => _t('passwordRequiredLabel');
+  String get cityLabel => _t('cityLabel');
+  String get createUser => _t('createUser');
   String get onlineLabel => _t('onlineLabel');
   String get aiChatsLabel => _t('aiChatsLabel');
   String get leadsScoredLabel => _t('leadsScoredLabel');
@@ -6796,6 +6801,11 @@ class AppLocalizations {
       'memberOwnReferralCodeHint': "Member's own referral code",
       'newSponsorCodeRequired': 'New Sponsor Code *',
       'auditNoteOptional': 'Note (optional, will go to audit)',
+      'roleRequiredLabel': 'Role *',
+      'fullNameRequiredLabel': 'Full name *',
+      'passwordRequiredLabel': 'Password *',
+      'cityLabel': 'City',
+      'createUser': 'Create user',
       'onlineLabel': 'ONLINE',
       'aiChatsLabel': 'AI Chats',
       'leadsScoredLabel': 'Leads Scored',
@@ -12339,6 +12349,11 @@ class AppLocalizations {
       'memberOwnReferralCodeHint': 'मेंबर का अपना रेफरल कोड',
       'newSponsorCodeRequired': 'नया स्पॉन्सर कोड *',
       'auditNoteOptional': 'नोट (वैकल्पिक, ऑडिट में जाएगा)',
+      'roleRequiredLabel': 'भूमिका *',
+      'fullNameRequiredLabel': 'पूरा नाम *',
+      'passwordRequiredLabel': 'पासवर्ड *',
+      'cityLabel': 'शहर',
+      'createUser': 'उपयोगकर्ता बनाएं',
       'onlineLabel': 'ऑनलाइन',
       'aiChatsLabel': 'AI चैट',
       'leadsScoredLabel': 'स्कोर की गई लीड्स',

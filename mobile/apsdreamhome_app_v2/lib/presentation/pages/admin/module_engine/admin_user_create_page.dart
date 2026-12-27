@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
@@ -229,8 +230,8 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
             key: const ValueKey('field-role'),
             initialValue: _role,
             isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Role *',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).roleRequiredLabel,
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -255,8 +256,8 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
             key: const ValueKey('field-name'),
             controller: _nameController,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Full name *',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).fullNameRequiredLabel,
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -268,8 +269,8 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
             key: const ValueKey('field-email'),
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: 'Email *',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).emailRequiredLabel,
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -285,8 +286,8 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
               FilteringTextInputFormatter.digitsOnly,
               LengthLimitingTextInputFormatter(10),
             ],
-            decoration: const InputDecoration(
-              labelText: 'Phone *',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).phoneRequiredLabel,
               hintText: '10-digit mobile number',
               border: OutlineInputBorder(),
               isDense: true,
@@ -300,7 +301,7 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
             controller: _passwordController,
             obscureText: _obscurePassword,
             decoration: InputDecoration(
-              labelText: 'Password *',
+              labelText: AppLocalizations.of(context).passwordRequiredLabel,
               helperText: _passwordStrength.isEmpty
                   ? 'Minimum 6 characters'
                   : 'Minimum 6 characters · Strength: $_passwordStrength',
@@ -330,8 +331,8 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
             key: const ValueKey('field-city'),
             controller: _cityController,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'City',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).cityLabel,
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -353,7 +354,7 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Create user'),
+                  : Text(AppLocalizations.of(context).createUser),
             ),
           ),
         ],
