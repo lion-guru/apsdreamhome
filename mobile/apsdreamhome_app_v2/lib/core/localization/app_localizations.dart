@@ -1525,6 +1525,17 @@ class AppLocalizations {
   String get confidenceLabel => _t('confidenceLabel');
   String get satisfactionLabel => _t('satisfactionLabel');
   String get chatWithAi => _t('chatWithAi');
+
+  String get voiceInputNotAvailable => _t('voiceInputNotAvailable');
+  String get voiceResponsesOn => _t('voiceResponsesOn');
+  String get voiceResponsesOff => _t('voiceResponsesOff');
+  String get chatClearedMessage => _t('chatClearedMessage');
+  String get clearChatLabel => _t('clearChatLabel');
+  String askingAboutLabel(String label) => _t('askingAboutLabel').replaceFirst('{label}', label);
+  String get clearContextLabel => _t('clearContextLabel');
+  String get askAiHint => _t('askAiHint');
+  String get stopVoiceInputLabel => _t('stopVoiceInputLabel');
+  String get voiceInputHindiLabel => _t('voiceInputHindiLabel');
   String get scoreLeadAction => _t('scoreLeadAction');
   String get analyzePropertyAction => _t('analyzePropertyAction');
   String get noAnalyticsDataYet => _t('noAnalyticsDataYet');
@@ -8835,6 +8846,16 @@ class AppLocalizations {
       'confidenceLabel': 'Confidence',
       'satisfactionLabel': 'Satisfaction',
       'chatWithAi': 'Chat with AI',
+      'voiceInputNotAvailable': 'Voice input not available',
+      'voiceResponsesOn': 'Voice responses on',
+      'voiceResponsesOff': 'Voice responses off',
+      'chatClearedMessage': 'Chat cleared. How can I help you?',
+      'clearChatLabel': 'Clear Chat',
+      'askingAboutLabel': 'Asking about: {label}',
+      'clearContextLabel': 'Clear context',
+      'askAiHint': 'Ask about plots, bookings, EMI, site visits...',
+      'stopVoiceInputLabel': 'Stop voice input',
+      'voiceInputHindiLabel': 'Voice input (Hindi)',
       'scoreLeadAction': 'Score Lead',
       'analyzePropertyAction': 'Analyze Property',
       'noAnalyticsDataYet': 'No analytics data yet',
@@ -15372,6 +15393,16 @@ class AppLocalizations {
       'confidenceLabel': 'विश्वास',
       'satisfactionLabel': 'संतुष्टि',
       'chatWithAi': 'AI से चैट करें',
+      'voiceInputNotAvailable': 'वॉइस इनपुट उपलब्ध नहीं',
+      'voiceResponsesOn': 'वॉइस जवाब चालू',
+      'voiceResponsesOff': 'वॉइस जवाब बंद',
+      'chatClearedMessage': 'चैट साफ़ हो गई। मैं आपकी कैसे मदद करूँ?',
+      'clearChatLabel': 'चैट साफ़ करें',
+      'askingAboutLabel': 'इसके बारे में पूछ रहे हैं: {label}',
+      'clearContextLabel': 'संदर्भ हटाएँ',
+      'askAiHint': 'प्लॉट, बुकिंग, EMI, साइट विज़िट के बारे में पूछें...',
+      'stopVoiceInputLabel': 'वॉइस इनपुट रोकें',
+      'voiceInputHindiLabel': 'वॉइस इनपुट (हिंदी)',
       'scoreLeadAction': 'लीड स्कोर करें',
       'analyzePropertyAction': 'प्रॉपर्टी विश्लेषण',
       'noAnalyticsDataYet': 'अभी तक कोई एनालिटिक्स डेटा नहीं',

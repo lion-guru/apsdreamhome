@@ -5,6 +5,7 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/utils/logger.dart';
@@ -247,7 +248,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
     if (!available) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Voice input not available')),
+          SnackBar(content: Text(AppLocalizations.of(context).voiceInputNotAvailable)),
         );
       }
       return;
@@ -360,7 +361,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                 _tts.stop();
               }
             },
-            tooltip: _voiceEnabled ? 'Voice responses on' : 'Voice responses off',
+            tooltip: _voiceEnabled ? AppLocalizations.of(context).voiceResponsesOn : AppLocalizations.of(context).voiceResponsesOff,
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
@@ -370,12 +371,12 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                 _hasConnectionIssue = false;
                 _messages.add(_ChatMessage(
                   role: 'assistant',
-                  content: 'Chat cleared. How can I help you?',
+                  content: AppLocalizations.of(context).chatClearedMessage,
                   timestamp: DateTime.now(),
                 ));
               });
             },
-            tooltip: 'Clear Chat',
+            tooltip: AppLocalizations.of(context).clearChatLabel,
           ),
         ],
         elevation: 0,
@@ -447,14 +448,14 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Asking about: $_ctxLabel',
+                      AppLocalizations.of(context).askingAboutLabel(_ctxLabel ?? ''),
                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF0B194C)),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 18),
-                    tooltip: 'Clear context',
+                    tooltip: AppLocalizations.of(context).clearContextLabel,
                     onPressed: () => setState(() {
                       _ctxType = null;
                       _ctxId = null;
@@ -557,7 +558,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                       maxLines: null,
                       textCapitalization: TextCapitalization.sentences,
                       decoration: InputDecoration(
-                        hintText: 'Ask about plots, bookings, EMI, site visits...',
+                        hintText: AppLocalizations.of(context).askAiHint,
                         hintStyle: TextStyle(
                           color: Colors.grey.shade400,
                           fontSize: 14,
@@ -576,7 +577,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                 IconButton(
                   icon: Icon(_isListening ? Icons.mic : Icons.mic_none, size: 20),
                   onPressed: _isLoading ? null : _toggleVoice,
-                  tooltip: _isListening ? 'Stop voice input' : 'Voice input (Hindi)',
+                  tooltip: _isListening ? AppLocalizations.of(context).stopVoiceInputLabel : AppLocalizations.of(context).voiceInputHindiLabel,
                   style: IconButton.styleFrom(
                     backgroundColor: _isListening ? Colors.red.shade100 : Colors.grey.shade100,
                     foregroundColor: _isListening ? Colors.red : const Color(0xFF0B194C),
