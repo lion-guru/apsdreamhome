@@ -1046,6 +1046,22 @@ class AppLocalizations {
   String get phaseOneLabel => _t('phaseOneLabel');
   String get comingSoonLabel => _t('comingSoonLabel');
 
+  String overtimeDetailTitle(String id) => _t('overtimeDetailTitle').replaceFirst('{id}', id);
+  String get hoursLabel => _t('hoursLabel');
+  String get approvedByLabel => _t('approvedByLabel');
+  String get approvedOnLabel => _t('approvedOnLabel');
+  String get overtimeDateLabel => _t('overtimeDateLabel');
+  String overtimeHoursMaxLabel(String max) => _t('overtimeHoursMaxLabel').replaceFirst('{max}', max);
+  String get enterValidHours => _t('enterValidHours');
+  String policyAllowsUpToHours(String max) => _t('policyAllowsUpToHours').replaceFirst('{max}', max);
+  String get reasonRequiredLabel => _t('reasonRequiredLabel');
+  String get reasonIsRequired => _t('reasonIsRequired');
+  String weekdayMultiplierLabel(String v) => _t('weekdayMultiplierLabel').replaceFirst('{v}', v);
+  String weekendMultiplierLabel(String v) => _t('weekendMultiplierLabel').replaceFirst('{v}', v);
+  String maxHoursPerMonthLabel(String v) => _t('maxHoursPerMonthLabel').replaceFirst('{v}', v);
+  String get myOvertimeRequestsTitle => _t('myOvertimeRequestsTitle');
+  String get noOvertimeRequestsYet => _t('noOvertimeRequestsYet');
+
   String get generateForm16Title => _t('generateForm16Title');
   String generateForm16Message(String year) => _t('generateForm16Message').replaceFirst('{year}', year);
 
@@ -8170,6 +8186,21 @@ class AppLocalizations {
       'languageComingSoonMessage': 'The app interface is currently in English only. {name} translation is coming soon.',
       'phaseOneLabel': 'Phase 1',
       'comingSoonLabel': 'Coming soon',
+      'overtimeDetailTitle': 'Overtime #{id}',
+      'hoursLabel': 'Hours',
+      'approvedByLabel': 'Approved by',
+      'approvedOnLabel': 'Approved on',
+      'overtimeDateLabel': 'Overtime date',
+      'overtimeHoursMaxLabel': 'Hours (max {max} per day) *',
+      'enterValidHours': 'Enter valid hours',
+      'policyAllowsUpToHours': 'Policy allows up to {max} h/day',
+      'reasonRequiredLabel': 'Reason *',
+      'reasonIsRequired': 'Reason is required',
+      'weekdayMultiplierLabel': 'Weekday {v}x',
+      'weekendMultiplierLabel': 'Weekend {v}x',
+      'maxHoursPerMonthLabel': 'Max {v}h/month',
+      'myOvertimeRequestsTitle': 'My Overtime Requests',
+      'noOvertimeRequestsYet': 'No overtime requests yet.',
       'generateForm16Title': 'Generate Form 16?',
       'generateForm16Message': 'A Form 16 PDF will be generated for {year} from your salary data. This can take a moment.',
       'reportIssueForAsset': 'Report Issue - {asset}',
@@ -14515,6 +14546,21 @@ class AppLocalizations {
       'languageComingSoonMessage': 'ऐप इंटरफ़ेस अभी केवल अंग्रेज़ी में है। {name} अनुवाद जल्द आ रहा है।',
       'phaseOneLabel': 'चरण 1',
       'comingSoonLabel': 'जल्द आ रहा है',
+      'overtimeDetailTitle': 'ओवरटाइम #{id}',
+      'hoursLabel': 'घंटे',
+      'approvedByLabel': 'द्वारा स्वीकृत',
+      'approvedOnLabel': 'स्वीकृति तिथि',
+      'overtimeDateLabel': 'ओवरटाइम तिथि',
+      'overtimeHoursMaxLabel': 'घंटे (प्रति दिन अधिकतम {max}) *',
+      'enterValidHours': 'मान्य घंटे दर्ज करें',
+      'policyAllowsUpToHours': 'नीति में प्रति दिन अधिकतम {max} घंटे की अनुमति है',
+      'reasonRequiredLabel': 'कारण *',
+      'reasonIsRequired': 'कारण आवश्यक है',
+      'weekdayMultiplierLabel': 'कार्यदिवस {v}x',
+      'weekendMultiplierLabel': 'सप्ताहांत {v}x',
+      'maxHoursPerMonthLabel': 'अधिकतम {v}घं/माह',
+      'myOvertimeRequestsTitle': 'मेरे ओवरटाइम अनुरोध',
+      'noOvertimeRequestsYet': 'अभी कोई ओवरटाइम अनुरोध नहीं।',
       'generateForm16Title': 'Form 16 जनरेट करें?',
       'generateForm16Message': 'आपके वेतन डेटा से {year} के लिए Form 16 PDF जनरेट किया जाएगा। इसमें थोड़ा समय लग सकता है।',
       'reportIssueForAsset': 'समस्या रिपोर्ट करें - {asset}',

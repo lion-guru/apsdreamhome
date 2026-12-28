@@ -69,9 +69,10 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
       // Detail unavailable: fall back to the list row.
     }
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
     showSelfServiceSheet(
       context,
-      title: 'Overtime #${detail['id'] ?? id}',
+      title: l10n.overtimeDetailTitle('${detail['id'] ?? id}'),
       builder: (ctx) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -88,20 +89,20 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
           ),
           const SizedBox(height: 12),
           DetailRow(
-              label: 'Hours', value: firstValue(detail, const ['hours'])),
+              label: l10n.hoursLabel, value: firstValue(detail, const ['hours'])),
           DetailRow(
-              label: 'Date',
+              label: l10n.dateLabel,
               value: formatDay(detail['overtime_date'] ?? detail['date'])),
           DetailRow(
-              label: 'Reason', value: firstValue(detail, const ['reason'])),
+              label: l10n.reasonLabel, value: firstValue(detail, const ['reason'])),
           DetailRow(
-              label: 'Approved by',
+              label: l10n.approvedByLabel,
               value: firstValue(detail, const ['approver_name', 'approved_by_name'])),
           DetailRow(
-              label: 'Approved on',
+              label: l10n.approvedOnLabel,
               value: formatDateTime(detail['approved_at'])),
           DetailRow(
-              label: 'Remarks',
+              label: l10n.remarksLabel,
               value: firstValue(detail, const ['remarks', 'rejection_reason'])),
         ],
       ),
@@ -117,9 +118,10 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
     final maxHours =
         double.tryParse('${_policy['max_hours_per_day'] ?? ''}') ?? 4;
 
+    final l10n = AppLocalizations.of(context);
     await showSelfServiceSheet(
       context,
-      title: 'Request Overtime',
+      title: l10n.requestOvertime,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
           Future<void> pickDate() async {
@@ -187,7 +189,7 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
                 InkWell(
                   onTap: pickDate,
                   child: InputDecorator(
-                    decoration: selfServiceFieldDecoration('Overtime date'),
+                    decoration: selfServiceFieldDecoration(l10n.overtimeDateLabel),
                     child: Text(DateFormat('d MMM yyyy').format(date)),
                   ),
                 ),
@@ -197,11 +199,11 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: selfServiceFieldDecoration(
-                      'Hours (max $maxHours per day) *'),
+                      l10n.overtimeHoursMaxLabel('$maxHours')),
                   validator: (v) {
                     final n = double.tryParse(v ?? '');
-                    if (n == null || n <= 0) return 'Enter valid hours';
-                    if (n > maxHours) return 'Policy allows up to $maxHours h/day';
+                    if (n == null || n <= 0) return l10n.enterValidHours;
+                    if (n > maxHours) return l10n.policyAllowsUpToHours('$maxHours');
                     return null;
                   },
                 ),
@@ -209,9 +211,9 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
                 TextFormField(
                   controller: reasonCtrl,
                   maxLines: 3,
-                  decoration: selfServiceFieldDecoration('Reason *'),
+                  decoration: selfServiceFieldDecoration(l10n.reasonRequiredLabel),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Reason is required'
+                      ? l10n.reasonIsRequired
                       : null,
                 ),
                 const SizedBox(height: 16),
@@ -244,6 +246,7 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (_loading) {
       return const Center(
         child: CircularProgressIndicator(color: AppTheme.primaryColor),
@@ -271,10 +274,10 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
                   Expanded(
                     child: Text(
                       [
-                        if (weekdayMult != null) 'Weekday ${weekdayMult}x',
-                        if (weekendMult != null) 'Weekend ${weekendMult}x',
-                        if (maxMonth != null) 'Max ${maxMonth}h/month',
-                      ].join(' · '),
+                        if (weekdayMult != null) l10n.weekdayMultiplierLabel('$weekdayMult'),
+                        if (weekendMult != null) l10n.weekendMultiplierLabel('$weekendMult'),
+                        if (maxMonth != null) l10n.maxHoursPerMonthLabel('$maxMonth'),
+                      ].join(' • '),
                       style: const TextStyle(
                           fontSize: 11.5, color: AppTheme.textSecondaryLight),
                     ),
@@ -297,9 +300,9 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'My Overtime Requests',
-            style: TextStyle(
+          Text(
+            l10n.myOvertimeRequestsTitle,
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: AppTheme.textPrimaryLight,
@@ -307,11 +310,11 @@ class _EmployeeOvertimePageState extends State<EmployeeOvertimePage> {
           ),
           const SizedBox(height: 8),
           if (_requests.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'No overtime requests yet.',
-                style: TextStyle(color: AppTheme.textSecondaryLight),
+                l10n.noOvertimeRequestsYet,
+                style: const TextStyle(color: AppTheme.textSecondaryLight),
               ),
             )
           else
