@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../data/services/crm_service.dart';
@@ -89,9 +90,9 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
         _buildStatsGrid(),
         const SizedBox(height: 8),
         _buildQuickActionsGrid(context),
-        AppWidgets.sectionHeader(title: 'Pending Approvals', onSeeAll: () => context.push('/admin/bookings')),
+        AppWidgets.sectionHeader(title: AppLocalizations.of(context).pendingApprovalsTitle, onSeeAll: () => context.push('/admin/bookings')),
         _buildPendingApprovals(context),
-        AppWidgets.sectionHeader(title: 'Recent Activity', onSeeAll: () {}),
+        AppWidgets.sectionHeader(title: AppLocalizations.of(context).recentActivity, onSeeAll: () {}),
         _buildRecentActivity(),
       ],
     );
@@ -100,25 +101,25 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
   Widget _buildStatsGrid() {
     final stats = [
       {
-        'title': 'Total Users',
+        'title': AppLocalizations.of(context).totalUsersLabel,
         'value': '${_stats['total_users'] ?? 0}',
         'icon': Icons.people_outline,
         'color': AppTheme.primaryColor,
       },
       {
-        'title': 'Associates',
+        'title': AppLocalizations.of(context).associatesLabel,
         'value': '${_stats['active_associates'] ?? 0}',
         'icon': Icons.group_outlined,
         'color': AppTheme.secondaryColor,
       },
       {
-        'title': 'Bookings Today',
+        'title': AppLocalizations.of(context).bookingsTodayLabel,
         'value': '${_stats['bookings_today'] ?? 0}',
         'icon': Icons.bookmark_outline,
         'color': AppTheme.successColor,
       },
       {
-        'title': 'Revenue',
+        'title': AppLocalizations.of(context).revenueLabel,
         'value': _formatCurrency(_stats['total_revenue'] ?? 0),
         'icon': Icons.payments_outlined,
         'color': AppTheme.warningColor,
@@ -220,7 +221,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Management', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+          Text(AppLocalizations.of(context).managementTitle, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 16),
           GridView.builder(
             shrinkWrap: true,
@@ -516,7 +517,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${a['subject'] ?? type ?? 'Activity'}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text('${a['subject'] ?? type ?? AppLocalizations.of(context).activityFallbackLabel}', style: const TextStyle(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 2),
                     Text(
                       '${a['lead_name'] ?? ''} — ${a['body'] ?? ''}',

@@ -1163,6 +1163,12 @@ class AppLocalizations {
   String get navTasksLabel => _t('navTasksLabel');
   String get navAttendanceLabel => _t('navAttendanceLabel');
 
+  String get pendingApprovalsTitle => _t('pendingApprovalsTitle');
+  String get managementTitle => _t('managementTitle');
+  String get associatesLabel => _t('associatesLabel');
+  String get bookingsTodayLabel => _t('bookingsTodayLabel');
+  String get activityFallbackLabel => _t('activityFallbackLabel');
+
   String overtimeDetailTitle(String id) => _t('overtimeDetailTitle').replaceFirst('{id}', id);
   String get hoursLabel => _t('hoursLabel');
   String get approvedByLabel => _t('approvedByLabel');
@@ -8408,6 +8414,11 @@ class AppLocalizations {
       'menuBadgeLabel': 'MENU',
       'navTasksLabel': 'Tasks',
       'navAttendanceLabel': 'Attendance',
+      'pendingApprovalsTitle': 'Pending Approvals',
+      'managementTitle': 'Management',
+      'associatesLabel': 'Associates',
+      'bookingsTodayLabel': 'Bookings Today',
+      'activityFallbackLabel': 'Activity',
       'overtimeDetailTitle': 'Overtime #{id}',
       'hoursLabel': 'Hours',
       'approvedByLabel': 'Approved by',
@@ -14873,6 +14884,11 @@ class AppLocalizations {
       'menuBadgeLabel': 'मेनू',
       'navTasksLabel': 'कार्य',
       'navAttendanceLabel': 'उपस्थिति',
+      'pendingApprovalsTitle': 'लंबित स्वीकृतियाँ',
+      'managementTitle': 'प्रबंधन',
+      'associatesLabel': 'एसोसिएट्स',
+      'bookingsTodayLabel': 'आज की बुकिंग',
+      'activityFallbackLabel': 'गतिविधि',
       'overtimeDetailTitle': 'ओवरटाइम #{id}',
       'hoursLabel': 'घंटे',
       'approvedByLabel': 'द्वारा स्वीकृत',
