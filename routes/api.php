@@ -386,13 +386,7 @@ $router->delete('/api/v2/mobile/user/saved-searches/{id}', 'Api\MobileCustomerLi
 $router->get('/api/v2/mobile/whatsapp/templates', 'App\Http\Controllers\WhatsAppTemplateController@mobileList')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // ============================================================
-// MOBILE API V2 — User Notifications
-// ============================================================
-$router->get('/api/v2/mobile/user/notifications', 'Api\MobileUserApiController@getCustomerNotifications')->middleware('App\Http\Middleware\ApiAuthMiddleware');
-$router->post('/api/v2/mobile/user/notifications/read', 'Api\MobileUserApiController@markNotificationsRead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
-
-// ============================================================
-// MOBILE API V2 — User Notifications
+// MOBILE API V2 - User Notifications
 // ============================================================
 $router->get('/api/v2/mobile/user/notifications', 'Api\MobileUserApiController@getCustomerNotifications')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/user/notifications/read', 'Api\MobileUserApiController@markNotificationsRead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
