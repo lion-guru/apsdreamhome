@@ -48,7 +48,7 @@ class _EmployeeTaxRegimePageState extends State<EmployeeTaxRegimePage> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = 'Could not load your tax regime. Please retry.';
+        _error = AppLocalizations.current.couldNotLoadTaxRegime;
         _loading = false;
       });
     }
@@ -57,11 +57,9 @@ class _EmployeeTaxRegimePageState extends State<EmployeeTaxRegimePage> {
   Future<void> _save() async {
     final ok = await confirmSelfServiceAction(
       context,
-      title: 'Switch tax regime?',
-      message: 'Your regime will be set to ${_selected.toUpperCase()} for '
-          'financial year ${DateTime.now().year}. Payroll uses this for TDS '
-          'calculation.',
-      confirmLabel: 'Save regime',
+      title: AppLocalizations.of(context).switchTaxRegimeTitle,
+      message: AppLocalizations.of(context).switchTaxRegimeBody(_selected.toUpperCase(), '${DateTime.now().year}'),
+      confirmLabel: AppLocalizations.of(context).saveRegimeLabel,
     );
     if (!ok || !mounted) return;
     setState(() => _saving = true);
@@ -77,19 +75,19 @@ class _EmployeeTaxRegimePageState extends State<EmployeeTaxRegimePage> {
       if (res['success'] == true) {
         showSelfServiceSnack(
           context,
-          '${res['message'] ?? 'Tax regime updated'}',
+          '${res['message'] ?? AppLocalizations.of(context).taxRegimeUpdated}',
         );
         await _load();
       } else {
         showSelfServiceSnack(
           context,
-          '${res['message'] ?? res['error'] ?? 'Could not save regime.'}',
+          '${res['message'] ?? res['error'] ?? AppLocalizations.of(context).couldNotSaveRegime}',
           success: false,
         );
       }
     } catch (e) {
       if (!mounted) return;
-      showSelfServiceSnack(context, 'Could not save regime. $e',
+      showSelfServiceSnack(context, AppLocalizations.of(context).couldNotSaveRegimeWithError(e.toString()),
           success: false);
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -123,14 +121,14 @@ class _EmployeeTaxRegimePageState extends State<EmployeeTaxRegimePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Current regime',
-                        style: TextStyle(
+                      Text(
+                        AppLocalizations.of(context).currentRegimeLabel,
+                        style: const TextStyle(
                             fontSize: 11,
                             color: AppTheme.textSecondaryLight),
                       ),
                       Text(
-                        current.isEmpty ? 'Not set yet' : '$current regime',
+                        current.isEmpty ? AppLocalizations.of(context).notSetYetLabel : AppLocalizations.of(context).currentRegimeValue(current),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -150,24 +148,23 @@ class _EmployeeTaxRegimePageState extends State<EmployeeTaxRegimePage> {
           ),
           const SizedBox(height: 12),
           _RegimeOption(
-            title: 'Old regime',
-            subtitle: 'Higher slabs but 80C, 80D, HRA and other deductions apply',
+            title: AppLocalizations.of(context).oldRegimeTitle,
+            subtitle: AppLocalizations.of(context).oldRegimeSubtitle,
             selected: _selected == 'old',
             onTap: () => setState(() => _selected = 'old'),
           ),
           const SizedBox(height: 10),
           _RegimeOption(
-            title: 'New regime',
-            subtitle: 'Lower slabs with most deductions withdrawn',
+            title: AppLocalizations.of(context).newRegimeTitle,
+            subtitle: AppLocalizations.of(context).newRegimeSubtitle,
             selected: _selected == 'new',
             onTap: () => setState(() => _selected = 'new'),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'The regime applies to the current financial year as recorded by HRMS. '
-            'Ask the finance desk to change past years.',
+          Text(
+            AppLocalizations.of(context).taxRegimeNote,
             style:
-                TextStyle(fontSize: 11, color: AppTheme.textSecondaryLight),
+                const TextStyle(fontSize: 11, color: AppTheme.textSecondaryLight),
           ),
           const SizedBox(height: 16),
           SizedBox(

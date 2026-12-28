@@ -962,6 +962,22 @@ class AppLocalizations {
   String get amountRequiredRupeeLabel => _t('amountRequiredRupeeLabel');
   String get enterAmountAboveZero => _t('enterAmountAboveZero');
 
+  String get couldNotLoadTaxRegime => _t('couldNotLoadTaxRegime');
+  String get switchTaxRegimeTitle => _t('switchTaxRegimeTitle');
+  String switchTaxRegimeBody(String regime, String year) => _t('switchTaxRegimeBody').replaceFirst('{regime}', regime).replaceFirst('{year}', year);
+  String get saveRegimeLabel => _t('saveRegimeLabel');
+  String get taxRegimeUpdated => _t('taxRegimeUpdated');
+  String get couldNotSaveRegime => _t('couldNotSaveRegime');
+  String couldNotSaveRegimeWithError(String error) => _t('couldNotSaveRegimeWithError').replaceFirst('{error}', error);
+  String get currentRegimeLabel => _t('currentRegimeLabel');
+  String get notSetYetLabel => _t('notSetYetLabel');
+  String currentRegimeValue(String regime) => _t('currentRegimeValue').replaceFirst('{regime}', regime);
+  String get oldRegimeTitle => _t('oldRegimeTitle');
+  String get oldRegimeSubtitle => _t('oldRegimeSubtitle');
+  String get newRegimeTitle => _t('newRegimeTitle');
+  String get newRegimeSubtitle => _t('newRegimeSubtitle');
+  String get taxRegimeNote => _t('taxRegimeNote');
+
   String get filtersLabel => _t('filtersLabel');
   String get applyFiltersLabel => _t('applyFiltersLabel');
   String get directFromOwnerLabel => _t('directFromOwnerLabel');
@@ -7976,6 +7992,21 @@ class AppLocalizations {
       'describeExpenseValidation': 'Describe the expense',
       'amountRequiredRupeeLabel': 'Amount (₹) *',
       'enterAmountAboveZero': 'Enter an amount above 0',
+      'couldNotLoadTaxRegime': 'Could not load your tax regime. Please retry.',
+      'switchTaxRegimeTitle': 'Switch tax regime?',
+      'switchTaxRegimeBody': 'Your regime will be set to {regime} for financial year {year}. Payroll uses this for TDS calculation.',
+      'saveRegimeLabel': 'Save regime',
+      'taxRegimeUpdated': 'Tax regime updated',
+      'couldNotSaveRegime': 'Could not save regime.',
+      'couldNotSaveRegimeWithError': 'Could not save regime. {error}',
+      'currentRegimeLabel': 'Current regime',
+      'notSetYetLabel': 'Not set yet',
+      'currentRegimeValue': '{regime} regime',
+      'oldRegimeTitle': 'Old regime',
+      'oldRegimeSubtitle': 'Higher slabs but 80C, 80D, HRA and other deductions apply',
+      'newRegimeTitle': 'New regime',
+      'newRegimeSubtitle': 'Lower slabs with most deductions withdrawn',
+      'taxRegimeNote': 'The regime applies to the current financial year as recorded by HRMS. Ask the finance desk to change past years.',
       'filtersLabel': 'Filters',
       'applyFiltersLabel': 'Apply Filters',
       'directFromOwnerLabel': 'Direct from Owner',
@@ -14214,6 +14245,21 @@ class AppLocalizations {
       'describeExpenseValidation': 'खर्च का विवरण लिखें',
       'amountRequiredRupeeLabel': 'रकम (₹) *',
       'enterAmountAboveZero': '0 से ज्यादा रकम दर्ज करें',
+      'couldNotLoadTaxRegime': 'आपका टैक्स रेजीम लोड नहीं हो सका। कृपया फिर कोशिश करें।',
+      'switchTaxRegimeTitle': 'टैक्स रेजीम बदलें?',
+      'switchTaxRegimeBody': 'आपका रेजीम वित्तीय वर्ष {year} के लिए {regime} सेट होगा। पेरोल TDS गणना के लिए इसे उपयोग करता है।',
+      'saveRegimeLabel': 'रेजीम सेव करें',
+      'taxRegimeUpdated': 'टैक्स रेजीम अपडेट हो गया',
+      'couldNotSaveRegime': 'रेजीम सेव नहीं हो सका।',
+      'couldNotSaveRegimeWithError': 'रेजीम सेव नहीं हो सका। {error}',
+      'currentRegimeLabel': 'वर्तमान रेजीम',
+      'notSetYetLabel': 'अभी सेट नहीं',
+      'currentRegimeValue': '{regime} रेजीम',
+      'oldRegimeTitle': 'पुराना रेजीम',
+      'oldRegimeSubtitle': 'ऊँचे स्लैब लेकिन 80C, 80D, HRA और अन्य कटौतियाँ लागू',
+      'newRegimeTitle': 'नया रेजीम',
+      'newRegimeSubtitle': 'कम स्लैब, अधिकांश कटौतियाँ लागू नहीं',
+      'taxRegimeNote': 'रेजीम HRMS में दर्ज वर्तमान वित्तीय वर्ष पर लागू होता है। पिछले वर्षों के लिए फाइनेंस डेस्क से संपर्क करें।',
       'filtersLabel': 'फ़िल्टर',
       'applyFiltersLabel': 'फ़िल्टर लागू करें',
       'directFromOwnerLabel': 'सीधे मालिक से',
