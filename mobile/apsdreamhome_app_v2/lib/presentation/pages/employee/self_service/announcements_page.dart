@@ -157,9 +157,8 @@ class _EmployeeAnnouncementsPageState extends State<EmployeeAnnouncementsPage> {
       return refreshableEmptyState(
         onRefresh: _load,
         icon: Icons.campaign_outlined,
-        title: 'No announcements',
-        message:
-            'Company announcements for your department will appear here.',
+        title: AppLocalizations.of(context).noAnnouncementsTitle,
+        message: AppLocalizations.of(context).noAnnouncementsMessage,
       );
     }
     return RefreshIndicator(
@@ -257,7 +256,7 @@ class _EmployeeAnnouncementsPageState extends State<EmployeeAnnouncementsPage> {
                   )
                 else if (unread)
                   IconButton(
-                    tooltip: 'Mark as read',
+                    tooltip: AppLocalizations.of(context).markAsRead,
                     onPressed: () => _markRead(item),
                     icon: const Icon(Icons.done, size: 18),
                   ),

@@ -83,6 +83,9 @@ class AppLocalizations {
   String get saveTaxRegime => _t('saveTaxRegime');
   String get pinnedLabel => _t('pinnedLabel');
   String get markAsRead => _t('markAsRead');
+
+  String get noAnnouncementsTitle => _t('noAnnouncementsTitle');
+  String get noAnnouncementsMessage => _t('noAnnouncementsMessage');
   String get holidayCalendar => _t('holidayCalendar');
   String get halfDay => _t('halfDay');
 
@@ -7493,6 +7496,8 @@ class AppLocalizations {
       'saveTaxRegime': 'Save Tax Regime',
       'pinnedLabel': 'Pinned',
       'markAsRead': 'Mark as read',
+      'noAnnouncementsTitle': 'No announcements',
+      'noAnnouncementsMessage': 'Company announcements for your department will appear here.',
       'holidayCalendar': 'Holiday Calendar',
       'halfDay': 'HALF DAY',
       'previousLabel': 'Previous',
@@ -14067,6 +14072,8 @@ class AppLocalizations {
       'saveTaxRegime': 'टैक्स रिजीम सहेजें',
       'pinnedLabel': 'पिन किया गया',
       'markAsRead': 'पढ़ा हुआ मार्क करें',
+      'noAnnouncementsTitle': 'कोई घोषणा नहीं',
+      'noAnnouncementsMessage': 'आपके विभाग के लिए कंपनी घोषणाएँ यहाँ दिखाई देंगी।',
       'holidayCalendar': 'छुट्टी कैलेंडर',
       'halfDay': 'आधा दिन',
       'previousLabel': 'पिछला',
