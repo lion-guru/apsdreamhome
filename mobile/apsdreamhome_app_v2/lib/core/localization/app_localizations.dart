@@ -1100,6 +1100,16 @@ class AppLocalizations {
 
   String get assignedToDeskLabel => _t('assignedToDeskLabel');
 
+  String shiftSwapDetailTitle(String id) => _t('shiftSwapDetailTitle').replaceFirst('{id}', id);
+  String get requesterLabel => _t('requesterLabel');
+  String get targetLabel => _t('targetLabel');
+  String get myShiftLabel => _t('myShiftLabel');
+  String get theirShiftLabel => _t('theirShiftLabel');
+  String get rejectionReasonLabel => _t('rejectionReasonLabel');
+  String get noShiftSwapRequestsYet => _t('noShiftSwapRequestsYet');
+  String get employeeFallbackLabel => _t('employeeFallbackLabel');
+  String youAreTheRoleLabel(String role) => _t('youAreTheRoleLabel').replaceFirst('{role}', role);
+
   String overtimeDetailTitle(String id) => _t('overtimeDetailTitle').replaceFirst('{id}', id);
   String get hoursLabel => _t('hoursLabel');
   String get approvedByLabel => _t('approvedByLabel');
@@ -8289,6 +8299,15 @@ class AppLocalizations {
       'resolvedOnLabel': 'Resolved on',
       'resolutionLabel': 'Resolution',
       'assignedToDeskLabel': 'Assigned to',
+      'shiftSwapDetailTitle': 'Shift Swap #{id}',
+      'requesterLabel': 'Requester',
+      'targetLabel': 'Target',
+      'myShiftLabel': 'My shift',
+      'theirShiftLabel': 'Their shift',
+      'rejectionReasonLabel': 'Rejection reason',
+      'noShiftSwapRequestsYet': 'No shift swap requests yet.',
+      'employeeFallbackLabel': 'Employee',
+      'youAreTheRoleLabel': 'you are the {role}',
       'overtimeDetailTitle': 'Overtime #{id}',
       'hoursLabel': 'Hours',
       'approvedByLabel': 'Approved by',
@@ -14698,6 +14717,15 @@ class AppLocalizations {
       'resolvedOnLabel': 'समाधान तिथि',
       'resolutionLabel': 'समाधान',
       'assignedToDeskLabel': 'असाइन किया गया',
+      'shiftSwapDetailTitle': 'शिफ्ट स्वैप #{id}',
+      'requesterLabel': 'अनुरोधकर्ता',
+      'targetLabel': 'लक्षित व्यक्ति',
+      'myShiftLabel': 'मेरी शिफ्ट',
+      'theirShiftLabel': 'उनकी शिफ्ट',
+      'rejectionReasonLabel': 'अस्वीकृति कारण',
+      'noShiftSwapRequestsYet': 'अभी कोई शिफ्ट स्वैप अनुरोध नहीं।',
+      'employeeFallbackLabel': 'कर्मचारी',
+      'youAreTheRoleLabel': 'आप {role} हैं',
       'overtimeDetailTitle': 'ओवरटाइम #{id}',
       'hoursLabel': 'घंटे',
       'approvedByLabel': 'द्वारा स्वीकृत',

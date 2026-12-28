@@ -68,9 +68,10 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
     final isTarget = '${item['role'] ?? ''}' == 'target' &&
         status.toLowerCase() == 'pending';
 
+    final l10n = AppLocalizations.of(context);
     showSelfServiceSheet(
       context,
-      title: 'Shift Swap #${detail['id'] ?? id}',
+      title: l10n.shiftSwapDetailTitle('${detail['id'] ?? id}'),
       builder: (ctx) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -87,26 +88,26 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
           ),
           const SizedBox(height: 12),
           DetailRow(
-              label: 'Requester',
+              label: l10n.requesterLabel,
               value: firstValue(detail, const ['requester_name'])),
           DetailRow(
-              label: 'Target',
+              label: l10n.targetLabel,
               value: firstValue(detail, const ['target_name'])),
           DetailRow(
-              label: 'My shift',
+              label: l10n.myShiftLabel,
               value: _shiftLine(detail['requester_shift_start'],
                   detail['requester_shift_end'])),
           DetailRow(
-              label: 'Their shift',
+              label: l10n.theirShiftLabel,
               value: _shiftLine(detail['target_shift_start'],
                   detail['target_shift_end'])),
           DetailRow(
-              label: 'Reason', value: firstValue(detail, const ['reason'])),
+              label: l10n.reasonLabel, value: firstValue(detail, const ['reason'])),
           DetailRow(
-              label: 'Requested on',
+              label: l10n.requestedOnLabel,
               value: formatDateTime(detail['requested_at'])),
           DetailRow(
-              label: 'Rejection reason',
+              label: l10n.rejectionReasonLabel,
               value: firstValue(detail, const ['rejection_reason'])),
           if (isTarget) ...[
             const SizedBox(height: 12),
@@ -359,11 +360,11 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
           ),
           const SizedBox(height: 16),
           if (_swaps.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'No shift swap requests yet.',
-                style: TextStyle(color: AppTheme.textSecondaryLight),
+                AppLocalizations.of(context).noShiftSwapRequestsYet,
+                style: const TextStyle(color: AppTheme.textSecondaryLight),
               ),
             )
           else
@@ -389,8 +390,8 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${firstValue(s, const ['requester_name'], fallback: 'Employee')} ↔ '
-                            '${firstValue(s, const ['target_name'], fallback: 'Employee')}',
+                            '${firstValue(s, const ['requester_name'], fallback: AppLocalizations.of(context).employeeFallbackLabel)} → '
+                            '${firstValue(s, const ['target_name'], fallback: AppLocalizations.of(context).employeeFallbackLabel)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -401,8 +402,8 @@ class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${formatDay(s['swap_date'])}'
-                            '${role.isEmpty ? '' : ' · you are the $role'}',
+                                                        '${formatDay(s['swap_date'])}'
+                            '${role.isEmpty ? '' : ' • ${AppLocalizations.of(context).youAreTheRoleLabel(role)}'}',
                             style: const TextStyle(
                               fontSize: 11,
                               color: AppTheme.textSecondaryLight,
