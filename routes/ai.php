@@ -98,8 +98,5 @@ $router->post('/admin/sponsor-change-requests/{id}/decide', 'App\\Http\\Controll
 $router->post('/admin/sponsor-change-requests/admin-transfer', 'App\\Http\\Controllers\\Admin\\SponsorChangeController@adminTransfer');
 $router->get('/admin/sponsor-change-requests/export', 'App\\Http\\Controllers\\Admin\\SponsorChangeController@export');
 
-// AI Training
-$router->get('/admin/ai-training', 'App\\Http\\Controllers\\Admin\\AdminAIController@training');
-
 // AI Dashboard
 $router->get('/ai-dashboard', 'App\\Http\\Controllers\\AIDashboardController@index');

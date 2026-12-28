@@ -79,7 +79,6 @@ $router->post('/employee/inquiries/{id}/status', 'Employee\\EmployeeController@u
 $router->post('/employee/inquiries/{id}/followup', 'Employee\\EmployeeController@addInquiryFollowup');
 
 // Employee Dashboard & other
-$router->get('/employee/dashboard', 'Employee\\EmployeeController@dashboard');
 $router->get('/employee/attendance', 'Employee\\EmployeeController@attendance');
 $router->get('/employee/leaves', 'Employee\\EmployeeController@leaves');
 $router->get('/employee/payslips', 'Employee\\EmployeeController@payslips');
