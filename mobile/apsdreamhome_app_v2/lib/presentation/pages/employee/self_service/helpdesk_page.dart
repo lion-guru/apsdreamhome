@@ -180,7 +180,7 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
               ),
               const SizedBox(height: 10),
               Text(
-                firstValue(ticket, const ['subject'], fallback: 'Ticket'),
+                firstValue(ticket, const ['subject'], fallback: AppLocalizations.of(context).ticketFallbackLabel),
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -195,7 +195,7 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
               ),
               const SizedBox(height: 14),
               Text(
-                'Conversation (${comments.length})',
+                AppLocalizations.of(context).conversationCountLabel('${comments.length}'),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -204,9 +204,9 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
               ),
               const SizedBox(height: 8),
               if (comments.isEmpty)
-                const Text(
-                  'No replies yet.',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.of(context).noRepliesYet,
+                  style: const TextStyle(
                       fontSize: 12, color: AppTheme.textSecondaryLight),
                 )
               else
@@ -310,9 +310,10 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
     final formKey = GlobalKey<FormState>();
     bool submitting = false;
 
+    final l10n = AppLocalizations.of(context);
     await showSelfServiceSheet(
       context,
-      title: 'New Helpdesk Ticket',
+      title: l10n.newHelpdeskTicketTitle,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
           Future<void> submit() async {
@@ -336,7 +337,8 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
-                        '${res['message'] ?? 'Ticket created'}${res['ticket_number'] != null ? ' · ${res['ticket_number']}' : ''}'),
+                      '${res['message'] ?? l10n.ticketCreatedMessage}${res['ticket_number'] != null ? ' • ${res['ticket_number']}' : ''}',
+                    ),
                     backgroundColor: AppTheme.successColor,
                   ),
                 );
@@ -346,7 +348,7 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
-                      '${res['message'] ?? res['error'] ?? 'Could not create ticket.'}',
+                      '${res['message'] ?? res['error'] ?? l10n.couldNotSubmitRequest}',
                     ),
                     backgroundColor: AppTheme.errorColor,
                   ),
@@ -371,7 +373,7 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
               children: [
                 DropdownButtonFormField<String>(
                   initialValue: category,
-                  decoration: selfServiceFieldDecoration('Category'),
+                  decoration: selfServiceFieldDecoration(l10n.categoryLabel),
                   items: _categories.entries
                       .map((e) => DropdownMenuItem(
                           value: e.key, child: Text(e.value)))
@@ -381,24 +383,24 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: subjectCtrl,
-                  decoration: selfServiceFieldDecoration('Subject *'),
+                  decoration: selfServiceFieldDecoration(l10n.subjectRequiredLabel),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Subject is required'
+                      ? l10n.subjectIsRequiredValidation
                       : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: descCtrl,
                   maxLines: 4,
-                  decoration: selfServiceFieldDecoration('Description *'),
+                  decoration: selfServiceFieldDecoration(l10n.descriptionRequiredLabel),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Description is required'
+                      ? l10n.descriptionIsRequiredValidation
                       : null,
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: priority,
-                  decoration: selfServiceFieldDecoration('Priority'),
+                  decoration: selfServiceFieldDecoration(l10n.priorityLabel),
                   items: _priorities
                       .map((p) => DropdownMenuItem(
                           value: p, child: Text(titleCase(p))))
@@ -465,11 +467,11 @@ class _EmployeeHelpdeskPageState extends State<EmployeeHelpdeskPage> {
           ),
           const SizedBox(height: 16),
           if (_tickets.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'No tickets yet. Raise one and the HR/IT desk will pick it up.',
-                style: TextStyle(color: AppTheme.textSecondaryLight),
+                AppLocalizations.of(context).noTicketsYetMessage,
+                style: const TextStyle(color: AppTheme.textSecondaryLight),
               ),
             )
           else

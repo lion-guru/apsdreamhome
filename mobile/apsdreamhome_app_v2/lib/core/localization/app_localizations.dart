@@ -1076,6 +1076,17 @@ class AppLocalizations {
   String get myAdvancesAndLoansTitle => _t('myAdvancesAndLoansTitle');
   String get noAdvancesOrLoansYet => _t('noAdvancesOrLoansYet');
 
+  String get newHelpdeskTicketTitle => _t('newHelpdeskTicketTitle');
+  String get ticketCreatedMessage => _t('ticketCreatedMessage');
+  String get subjectRequiredLabel => _t('subjectRequiredLabel');
+  String get subjectIsRequiredValidation => _t('subjectIsRequiredValidation');
+  String get descriptionRequiredLabel => _t('descriptionRequiredLabel');
+  String get descriptionIsRequiredValidation => _t('descriptionIsRequiredValidation');
+  String get noRepliesYet => _t('noRepliesYet');
+  String conversationCountLabel(String count) => _t('conversationCountLabel').replaceFirst('{count}', count);
+  String get noTicketsYetMessage => _t('noTicketsYetMessage');
+  String get ticketFallbackLabel => _t('ticketFallbackLabel');
+
   String overtimeDetailTitle(String id) => _t('overtimeDetailTitle').replaceFirst('{id}', id);
   String get hoursLabel => _t('hoursLabel');
   String get approvedByLabel => _t('approvedByLabel');
@@ -8244,6 +8255,16 @@ class AppLocalizations {
       'emiDueLine': '{amount} due {date}',
       'myAdvancesAndLoansTitle': 'My Advances & Loans',
       'noAdvancesOrLoansYet': 'No advances or loans yet.',
+      'newHelpdeskTicketTitle': 'New Helpdesk Ticket',
+      'ticketCreatedMessage': 'Ticket created',
+      'subjectRequiredLabel': 'Subject *',
+      'subjectIsRequiredValidation': 'Subject is required',
+      'descriptionRequiredLabel': 'Description *',
+      'descriptionIsRequiredValidation': 'Description is required',
+      'noRepliesYet': 'No replies yet.',
+      'conversationCountLabel': 'Conversation ({count})',
+      'noTicketsYetMessage': 'No tickets yet. Raise one and the HR/IT desk will pick it up.',
+      'ticketFallbackLabel': 'Ticket',
       'overtimeDetailTitle': 'Overtime #{id}',
       'hoursLabel': 'Hours',
       'approvedByLabel': 'Approved by',
@@ -14632,6 +14653,16 @@ class AppLocalizations {
       'emiDueLine': '{amount} देय {date}',
       'myAdvancesAndLoansTitle': 'मेरे एडवांस और लोन',
       'noAdvancesOrLoansYet': 'अभी कोई एडवांस या लोन नहीं।',
+      'newHelpdeskTicketTitle': 'नया हेल्पडेस्क टिकट',
+      'ticketCreatedMessage': 'टिकट बन गया',
+      'subjectRequiredLabel': 'विषय *',
+      'subjectIsRequiredValidation': 'विषय आवश्यक है',
+      'descriptionRequiredLabel': 'विवरण *',
+      'descriptionIsRequiredValidation': 'विवरण आवश्यक है',
+      'noRepliesYet': 'अभी कोई जवाब नहीं।',
+      'conversationCountLabel': 'बातचीत ({count})',
+      'noTicketsYetMessage': 'अभी कोई टिकट नहीं। एक बनाएं और HR/IT डेस्क उसे देखेगा।',
+      'ticketFallbackLabel': 'टिकट',
       'overtimeDetailTitle': 'ओवरटाइम #{id}',
       'hoursLabel': 'घंटे',
       'approvedByLabel': 'द्वारा स्वीकृत',
