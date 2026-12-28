@@ -35,6 +35,38 @@ class ColonyDetailPage extends ConsumerWidget {
     SharePlus.instance.share(ShareParams(text: message, subject: colony.name));
   }
 
+  Future<void> _launchExternalUrl(
+    BuildContext context,
+    String? rawUrl, {
+    String? unavailableMessage,
+  }) async {
+    final value = (rawUrl ?? '').trim();
+    final uri = Uri.tryParse(value);
+    final isHttp = uri != null && (uri.scheme == 'http' || uri.scheme == 'https');
+    if (!isHttp) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(unavailableMessage ?? 'Link unavailable')),
+        );
+      }
+      return;
+    }
+    try {
+      final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!ok && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(unavailableMessage ?? 'Could not open link')),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(unavailableMessage ?? 'Could not open link')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -448,9 +480,9 @@ class ColonyDetailPage extends ConsumerWidget {
                         ),
                         const SizedBox(height: 12),
                         GestureDetector(
-                          onTap: () => launchUrl(
-                            Uri.parse(colony.youtubeVideoUrl!),
-                            mode: LaunchMode.externalApplication,
+                          onTap: () => _launchExternalUrl(
+                            context,
+                            colony.youtubeVideoUrl,
                           ),
                           child: Container(
                             height: 200,
@@ -482,9 +514,9 @@ class ColonyDetailPage extends ConsumerWidget {
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton.icon(
-                            onPressed: () => launchUrl(
-                              Uri.parse(colony.virtualTourUrl!),
-                              mode: LaunchMode.externalApplication,
+                            onPressed: () => _launchExternalUrl(
+                              context,
+                              colony.virtualTourUrl,
                             ),
                             icon: const Icon(Icons.view_in_ar),
                             label: Text(l10n.exploreVirtualTour),
@@ -509,9 +541,10 @@ class ColonyDetailPage extends ConsumerWidget {
                           context,
                           icon: Icons.picture_as_pdf,
                           title: l10n.downloadBrochure,
-                          onTap: () => launchUrl(
-                            Uri.parse(colony.brochurePath!),
-                            mode: LaunchMode.externalApplication,
+                          onTap: () => _launchExternalUrl(
+                            context,
+                            colony.brochurePath,
+                            unavailableMessage: l10n.invalidPdfFile,
                           ),
                         ),
                         const SizedBox(height: 24),
@@ -528,9 +561,9 @@ class ColonyDetailPage extends ConsumerWidget {
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton.icon(
-                            onPressed: () => launchUrl(
-                              Uri.parse(colony.directionsUrl!),
-                              mode: LaunchMode.externalApplication,
+                            onPressed: () => _launchExternalUrl(
+                              context,
+                              colony.directionsUrl,
                             ),
                             icon: const Icon(Icons.directions),
                             label: Text(l10n.getDirections),
