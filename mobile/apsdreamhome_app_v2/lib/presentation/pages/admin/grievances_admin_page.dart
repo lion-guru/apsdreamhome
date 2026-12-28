@@ -238,7 +238,7 @@ class _GrievancesAdminPageState extends ConsumerState<GrievancesAdminPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
@@ -456,7 +456,7 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
                   if ((g['description']?.toString() ?? '').isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Text(AppLocalizations.of(context).descriptionHeading,
-                        style: TextStyle(
+                        style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: Colors.black54)),
@@ -487,12 +487,12 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
                   ),
                   const SizedBox(height: 20),
                   Text(AppLocalizations.of(context).commentsLabel,
-                      style: TextStyle(
+                      style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   if (comments.isEmpty)
                     Text(AppLocalizations.of(context).noCommentsYet,
-                        style: TextStyle(color: Colors.black54))
+                        style: const TextStyle(color: Colors.black54))
                   else
                     for (final c in comments)
                       Container(
@@ -533,7 +533,7 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
                                     color: const Color(0xFFFEF3C7),
                                     borderRadius: BorderRadius.circular(20)),
                                 child: Text(AppLocalizations.of(context).internalLabel,
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                         fontSize: 10,
                                         color: Color(0xFF92400E),
                                         fontWeight: FontWeight.w700)),
@@ -549,7 +549,7 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
                     maxLines: 4,
                     decoration: InputDecoration(
                       labelText: AppLocalizations.of(context).addCommentHint,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   CheckboxListTile(
@@ -574,7 +574,7 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
               controller: scrollController,
               children: [
                 const SizedBox(height: 80),
-                Center(child: Text('Error: $e')),
+                Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
               ],
             ),
           ),

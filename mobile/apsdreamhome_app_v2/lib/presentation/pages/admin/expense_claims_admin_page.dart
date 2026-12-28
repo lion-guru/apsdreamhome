@@ -186,7 +186,7 @@ class _ExpenseClaimsAdminPageState
                     style: const TextStyle(fontSize: 12)),
               const SizedBox(height: 4),
               Text(AppLocalizations.of(context).tapToViewItemsWorkflowActions,
-                  style: TextStyle(fontSize: 11, color: Color(0xFF0B194C))),
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF0B194C))),
             ],
           ),
         ),
@@ -224,8 +224,8 @@ class _ExpenseClaimsAdminPageState
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: AppLocalizations.of(context).searchClaimNumberOrDescription,
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.search),
+                border: const OutlineInputBorder(),
                 isDense: true,
               ),
               onChanged: _onSearchChanged,
@@ -307,7 +307,7 @@ class _ExpenseClaimsAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
@@ -482,7 +482,7 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
               maxLength: 100,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context).paymentReferenceRequired,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 10),
@@ -490,7 +490,7 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
               initialValue: mode,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context).paymentMode,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
               items: const ['bank_transfer', 'cash', 'upi', 'wallet', 'other']
                   .map((m) => DropdownMenuItem<String>(
@@ -605,12 +605,12 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
                         '${claim['payment_ref']} (${claim['payment_mode']})'),
                   const SizedBox(height: 12),
                   Text(AppLocalizations.of(context).itemsLabel,
-                      style: TextStyle(
+                      style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 6),
                   if (items.isEmpty)
                     Text(AppLocalizations.of(context).noLineItems,
-                        style: TextStyle(color: Colors.black54))
+                        style: const TextStyle(color: Colors.black54))
                   else
                     for (final it in items)
                       Padding(
@@ -632,12 +632,12 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
                       ),
                   const SizedBox(height: 12),
                   Text(AppLocalizations.of(context).approvalWorkflow,
-                      style: TextStyle(
+                      style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 6),
                   if (workflow.isEmpty)
                     Text(AppLocalizations.of(context).noWorkflowLevels,
-                        style: TextStyle(color: Colors.black54))
+                        style: const TextStyle(color: Colors.black54))
                   else
                     for (final w in workflow)
                       Padding(
@@ -683,7 +683,7 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
                               padding: const EdgeInsets.symmetric(vertical: 10),
                             ),
                             child: Text(AppLocalizations.of(context).approveLabel,
-                                style: TextStyle(color: Colors.white)),
+                                style: const TextStyle(color: Colors.white)),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -695,7 +695,7 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
                               padding: const EdgeInsets.symmetric(vertical: 10),
                             ),
                             child: Text(AppLocalizations.of(context).rejectLabel,
-                                style: TextStyle(color: Colors.red)),
+                                style: const TextStyle(color: Colors.red)),
                           ),
                         ),
                       ],
@@ -723,7 +723,7 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
               controller: scrollController,
               children: [
                 const SizedBox(height: 80),
-                Center(child: Text('Error: $e')),
+                Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
               ],
             ),
           ),
