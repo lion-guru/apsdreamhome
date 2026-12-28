@@ -299,8 +299,9 @@ class BookingLifecycleService
                     $autopilot = new \App\Services\Communication\OutboundAutopilotService();
                     $settings = $autopilot->getSettings($associateForOutreach);
                     if (!empty($settings['enabled']) && !empty($settings['consent_at'])) {
-                        $stmt = $this->db->prepare("SELECT phone, full_name, name FROM customers WHERE id = ? LIMIT 1");
-                        $stmt->execute([$customerId]);
+                        $tidCust = $this->tid();
+                        $stmt = $this->db->prepare("SELECT phone, name FROM users WHERE id = ?" . ($tidCust ? " AND tenant_id = ?" : "") . " LIMIT 1");
+                        $stmt->execute($tidCust ? [(int)$customerId, $tidCust] : [(int)$customerId]);
                         $cust = $stmt->fetch(\PDO::FETCH_ASSOC) ?: [];
                         $phone = preg_replace('/\D+/', '', (string)($cust['phone'] ?? ''));
                         if (strlen($phone) >= 10) {
