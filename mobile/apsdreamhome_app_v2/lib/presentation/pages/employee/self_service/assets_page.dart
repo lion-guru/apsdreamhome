@@ -61,10 +61,11 @@ class _EmployeeAssetsPageState extends State<EmployeeAssetsPage> {
     final issueCtrl = TextEditingController();
     final formKey = GlobalKey<FormState>();
     bool submitting = false;
+    final l10n = AppLocalizations.of(context);
 
     await showSelfServiceSheet(
       context,
-      title: 'Report Issue — ${_assetName(asset)}',
+      title: l10n.reportIssueForAsset(_assetName(asset)),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
           Future<void> submit() async {
@@ -85,7 +86,7 @@ class _EmployeeAssetsPageState extends State<EmployeeAssetsPage> {
                 navigator.pop();
                 messenger.showSnackBar(
                   SnackBar(
-                    content: Text('${res['message'] ?? 'Issue reported'}'),
+                    content: Text('${res['message'] ?? l10n.issueReportedMessage}'),
                     backgroundColor: AppTheme.successColor,
                   ),
                 );
@@ -95,7 +96,7 @@ class _EmployeeAssetsPageState extends State<EmployeeAssetsPage> {
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
-                      '${res['message'] ?? res['error'] ?? 'Could not report issue.'}',
+                      '${res['message'] ?? res['error'] ?? l10n.couldNotReportIssueFallback}',
                     ),
                     backgroundColor: AppTheme.errorColor,
                   ),
@@ -119,19 +120,19 @@ class _EmployeeAssetsPageState extends State<EmployeeAssetsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 DetailRow(
-                    label: 'Asset tag',
+                    label: l10n.assetTagLabel,
                     value: firstValue(asset, const ['asset_tag'])),
                 DetailRow(
-                    label: 'Assigned on',
+                    label: l10n.assignedOnLabel,
                     value: formatDay(asset['assigned_date'])),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: issueCtrl,
                   maxLines: 3,
                   decoration: selfServiceFieldDecoration(
-                      'What is wrong with it? *'),
+                      l10n.whatIsWrongWithItLabel),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Describe the issue'
+                      ? l10n.describeTheIssueValidation
                       : null,
                 ),
                 const SizedBox(height: 16),
@@ -176,9 +177,9 @@ class _EmployeeAssetsPageState extends State<EmployeeAssetsPage> {
       return refreshableEmptyState(
         onRefresh: _load,
         icon: Icons.devices_other_outlined,
-        title: 'No assets assigned',
+        title: AppLocalizations.current.noAssetsAssignedTitle,
         message:
-            'Laptops, phones and other company assets assigned to you will appear here.',
+            AppLocalizations.current.noAssetsAssignedMessage,
       );
     }
     return RefreshIndicator(

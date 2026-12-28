@@ -1046,6 +1046,16 @@ class AppLocalizations {
   String get phaseOneLabel => _t('phaseOneLabel');
   String get comingSoonLabel => _t('comingSoonLabel');
 
+  String reportIssueForAsset(String asset) => _t('reportIssueForAsset').replaceFirst('{asset}', asset);
+  String get issueReportedMessage => _t('issueReportedMessage');
+  String get couldNotReportIssueFallback => _t('couldNotReportIssueFallback');
+  String get assetTagLabel => _t('assetTagLabel');
+  String get assignedOnLabel => _t('assignedOnLabel');
+  String get whatIsWrongWithItLabel => _t('whatIsWrongWithItLabel');
+  String get describeTheIssueValidation => _t('describeTheIssueValidation');
+  String get noAssetsAssignedTitle => _t('noAssetsAssignedTitle');
+  String get noAssetsAssignedMessage => _t('noAssetsAssignedMessage');
+
   String get couldNotLoadTaxRegime => _t('couldNotLoadTaxRegime');
   String get switchTaxRegimeTitle => _t('switchTaxRegimeTitle');
   String switchTaxRegimeBody(String regime, String year) => _t('switchTaxRegimeBody').replaceFirst('{regime}', regime).replaceFirst('{year}', year);
@@ -8157,6 +8167,15 @@ class AppLocalizations {
       'languageComingSoonMessage': 'The app interface is currently in English only. {name} translation is coming soon.',
       'phaseOneLabel': 'Phase 1',
       'comingSoonLabel': 'Coming soon',
+      'reportIssueForAsset': 'Report Issue - {asset}',
+      'issueReportedMessage': 'Issue reported',
+      'couldNotReportIssueFallback': 'Could not report issue.',
+      'assetTagLabel': 'Asset tag',
+      'assignedOnLabel': 'Assigned on',
+      'whatIsWrongWithItLabel': 'What is wrong with it? *',
+      'describeTheIssueValidation': 'Describe the issue',
+      'noAssetsAssignedTitle': 'No assets assigned',
+      'noAssetsAssignedMessage': 'Laptops, phones and other company assets assigned to you will appear here.',
       'couldNotLoadTaxRegime': 'Could not load your tax regime. Please retry.',
       'switchTaxRegimeTitle': 'Switch tax regime?',
       'switchTaxRegimeBody': 'Your regime will be set to {regime} for financial year {year}. Payroll uses this for TDS calculation.',
@@ -14491,6 +14510,15 @@ class AppLocalizations {
       'languageComingSoonMessage': 'ऐप इंटरफ़ेस अभी केवल अंग्रेज़ी में है। {name} अनुवाद जल्द आ रहा है।',
       'phaseOneLabel': 'चरण 1',
       'comingSoonLabel': 'जल्द आ रहा है',
+      'reportIssueForAsset': 'समस्या रिपोर्ट करें - {asset}',
+      'issueReportedMessage': 'समस्या रिपोर्ट की गई',
+      'couldNotReportIssueFallback': 'समस्या रिपोर्ट नहीं हो सकी।',
+      'assetTagLabel': 'एसेट टैग',
+      'assignedOnLabel': 'असाइन तिथि',
+      'whatIsWrongWithItLabel': 'इसमें क्या समस्या है? *',
+      'describeTheIssueValidation': 'समस्या बताएं',
+      'noAssetsAssignedTitle': 'कोई एसेट असाइन नहीं',
+      'noAssetsAssignedMessage': 'आपको असाइन किए गए लैपटॉप, फ़ोन और अन्य कंपनी एसेट यहाँ दिखेंगे।',
       'couldNotLoadTaxRegime': 'आपका टैक्स रेजीम लोड नहीं हो सका। कृपया फिर कोशिश करें।',
       'switchTaxRegimeTitle': 'टैक्स रेजीम बदलें?',
       'switchTaxRegimeBody': 'आपका रेजीम वित्तीय वर्ष {year} के लिए {regime} सेट होगा। पेरोल TDS गणना के लिए इसे उपयोग करता है।',
