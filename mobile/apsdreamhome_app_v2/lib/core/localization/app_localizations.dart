@@ -929,6 +929,39 @@ class AppLocalizations {
   String percentComplete(String percent) => _t('percentComplete').replaceFirst('{percent}', percent);
   String trainingDueLabel(String date) => _t('trainingDueLabel').replaceFirst('{date}', date);
 
+  String get couldNotLoadExpenseClaimsRetry => _t('couldNotLoadExpenseClaimsRetry');
+  String get expenseFallbackLabel => _t('expenseFallbackLabel');
+  String get claimDateLabel => _t('claimDateLabel');
+  String get submittedOnLabel => _t('submittedOnLabel');
+  String get itemsAndApprovalTrailLoadFailed => _t('itemsAndApprovalTrailLoadFailed');
+  String itemsCountLabel(String count) => _t('itemsCountLabel').replaceFirst('{count}', count);
+  String get noItemsOnThisClaim => _t('noItemsOnThisClaim');
+  String get approvalTrailLabel => _t('approvalTrailLabel');
+  String gstAmountLabel(String amount) => _t('gstAmountLabel').replaceFirst('{amount}', amount);
+  String get approverFallbackLabel => _t('approverFallbackLabel');
+  String delegatedToLabel(String name) => _t('delegatedToLabel').replaceFirst('{name}', name);
+  String get couldNotLoadExpenseCategoriesRetry => _t('couldNotLoadExpenseCategoriesRetry');
+  String get noExpenseCategoriesAvailable => _t('noExpenseCategoriesAvailable');
+  String get noExpenseClaimsTitle => _t('noExpenseClaimsTitle');
+  String get noExpenseClaimsMessage => _t('noExpenseClaimsMessage');
+  String myClaimsCount(String count) => _t('myClaimsCount').replaceFirst('{count}', count);
+  String get addAtLeastOneExpenseItem => _t('addAtLeastOneExpenseItem');
+  String get expenseClaimSubmitted => _t('expenseClaimSubmitted');
+  String get couldNotSubmitClaim => _t('couldNotSubmitClaim');
+  String get expenseCategoryRequiredLabel => _t('expenseCategoryRequiredLabel');
+  String get categoryFallbackLabel => _t('categoryFallbackLabel');
+  String get chooseCategoryValidation => _t('chooseCategoryValidation');
+  String get claimDateRequiredLabel => _t('claimDateRequiredLabel');
+  String get claimDescriptionOptionalLabel => _t('claimDescriptionOptionalLabel');
+  String get expenseItemsRequiredLabel => _t('expenseItemsRequiredLabel');
+  String expenseItemNumber(String number) => _t('expenseItemNumber').replaceFirst('{number}', number);
+  String get removeItemTooltip => _t('removeItemTooltip');
+  String get expenseDateRequiredLabel => _t('expenseDateRequiredLabel');
+  String get itemDescriptionRequiredLabel => _t('itemDescriptionRequiredLabel');
+  String get describeExpenseValidation => _t('describeExpenseValidation');
+  String get amountRequiredRupeeLabel => _t('amountRequiredRupeeLabel');
+  String get enterAmountAboveZero => _t('enterAmountAboveZero');
+
   String get filtersLabel => _t('filtersLabel');
   String get applyFiltersLabel => _t('applyFiltersLabel');
   String get directFromOwnerLabel => _t('directFromOwnerLabel');
@@ -7911,6 +7944,38 @@ class AppLocalizations {
       'myLearningTitle': 'My Learning',
       'percentComplete': '{percent}% complete',
       'trainingDueLabel': 'due {date}',
+      'couldNotLoadExpenseClaimsRetry': 'Could not load expense claims. Please retry.',
+      'expenseFallbackLabel': 'Expense',
+      'claimDateLabel': 'Claim date',
+      'submittedOnLabel': 'Submitted on',
+      'itemsAndApprovalTrailLoadFailed': 'Items and approval trail could not be loaded. Pull to refresh and try again.',
+      'itemsCountLabel': 'Items ({count})',
+      'noItemsOnThisClaim': 'No items on this claim.',
+      'approvalTrailLabel': 'Approval Trail',
+      'gstAmountLabel': 'GST {amount}',
+      'approverFallbackLabel': 'Approver',
+      'delegatedToLabel': 'Delegated to {name}',
+      'couldNotLoadExpenseCategoriesRetry': 'Could not load expense categories. Please retry.',
+      'noExpenseCategoriesAvailable': 'No expense categories are available right now.',
+      'noExpenseClaimsTitle': 'No expense claims',
+      'noExpenseClaimsMessage': 'Claims you submit for reimbursement will appear here with their approval status.',
+      'myClaimsCount': 'My Claims ({count})',
+      'addAtLeastOneExpenseItem': 'Add at least one expense item.',
+      'expenseClaimSubmitted': 'Expense claim submitted',
+      'couldNotSubmitClaim': 'Could not submit the claim.',
+      'expenseCategoryRequiredLabel': 'Expense category *',
+      'categoryFallbackLabel': 'Category',
+      'chooseCategoryValidation': 'Choose a category',
+      'claimDateRequiredLabel': 'Claim date *',
+      'claimDescriptionOptionalLabel': 'Claim description (optional)',
+      'expenseItemsRequiredLabel': 'Expense items *',
+      'expenseItemNumber': 'Item {number}',
+      'removeItemTooltip': 'Remove item',
+      'expenseDateRequiredLabel': 'Expense date *',
+      'itemDescriptionRequiredLabel': 'Item description *',
+      'describeExpenseValidation': 'Describe the expense',
+      'amountRequiredRupeeLabel': 'Amount (₹) *',
+      'enterAmountAboveZero': 'Enter an amount above 0',
       'filtersLabel': 'Filters',
       'applyFiltersLabel': 'Apply Filters',
       'directFromOwnerLabel': 'Direct from Owner',
@@ -14117,6 +14182,38 @@ class AppLocalizations {
       'myLearningTitle': 'मेरी लर्निंग',
       'percentComplete': '{percent}% पूरा',
       'trainingDueLabel': 'ड्यू {date}',
+      'couldNotLoadExpenseClaimsRetry': 'खर्च क्लेम लोड नहीं हो सके। कृपया फिर कोशिश करें।',
+      'expenseFallbackLabel': 'खर्च',
+      'claimDateLabel': 'क्लेम तारीख',
+      'submittedOnLabel': 'सबमिट किया',
+      'itemsAndApprovalTrailLoadFailed': 'आइटम और अप्रूवल ट्रेल लोड नहीं हो सके। रीफ्रेश करके फिर कोशिश करें।',
+      'itemsCountLabel': 'आइटम ({count})',
+      'noItemsOnThisClaim': 'इस क्लेम में कोई आइटम नहीं है।',
+      'approvalTrailLabel': 'अप्रूवल ट्रेल',
+      'gstAmountLabel': 'GST {amount}',
+      'approverFallbackLabel': 'अप्रूवर',
+      'delegatedToLabel': '{name} को सौंपा गया',
+      'couldNotLoadExpenseCategoriesRetry': 'खर्च श्रेणियाँ लोड नहीं हो सकीं। कृपया फिर कोशिश करें।',
+      'noExpenseCategoriesAvailable': 'अभी कोई खर्च श्रेणी उपलब्ध नहीं है।',
+      'noExpenseClaimsTitle': 'कोई खर्च क्लेम नहीं',
+      'noExpenseClaimsMessage': 'रीइम्बर्समेंट के लिए भेजे गए आपके क्लेम यहाँ उनकी अप्रूवल स्थिति के साथ दिखेंगे।',
+      'myClaimsCount': 'मेरे क्लेम ({count})',
+      'addAtLeastOneExpenseItem': 'कम से कम एक खर्च आइटम जोड़ें।',
+      'expenseClaimSubmitted': 'खर्च क्लेम सबमिट हो गया',
+      'couldNotSubmitClaim': 'क्लेम सबमिट नहीं हो सका।',
+      'expenseCategoryRequiredLabel': 'खर्च श्रेणी *',
+      'categoryFallbackLabel': 'श्रेणी',
+      'chooseCategoryValidation': 'एक श्रेणी चुनें',
+      'claimDateRequiredLabel': 'क्लेम तारीख *',
+      'claimDescriptionOptionalLabel': 'क्लेम विवरण (वैकल्पिक)',
+      'expenseItemsRequiredLabel': 'खर्च आइटम *',
+      'expenseItemNumber': 'आइटम {number}',
+      'removeItemTooltip': 'आइटम हटाएँ',
+      'expenseDateRequiredLabel': 'खर्च तारीख *',
+      'itemDescriptionRequiredLabel': 'आइटम विवरण *',
+      'describeExpenseValidation': 'खर्च का विवरण लिखें',
+      'amountRequiredRupeeLabel': 'रकम (₹) *',
+      'enterAmountAboveZero': '0 से ज्यादा रकम दर्ज करें',
       'filtersLabel': 'फ़िल्टर',
       'applyFiltersLabel': 'फ़िल्टर लागू करें',
       'directFromOwnerLabel': 'सीधे मालिक से',

@@ -48,7 +48,7 @@ class _EmployeeExpensesPageState extends State<EmployeeExpensesPage> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = 'Could not load expense claims. Please retry.';
+        _error = AppLocalizations.current.couldNotLoadExpenseClaimsRetry;
         _loading = false;
       });
     }
@@ -85,7 +85,7 @@ class _EmployeeExpensesPageState extends State<EmployeeExpensesPage> {
               Expanded(
                 child: Text(
                   firstValue(detail, const ['category_name', 'category'],
-                      fallback: 'Expense'),
+                      fallback: AppLocalizations.of(context).expenseFallbackLabel),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -105,27 +105,27 @@ class _EmployeeExpensesPageState extends State<EmployeeExpensesPage> {
             ],
           ),
           const SizedBox(height: 12),
-          DetailRow(label: 'Claim date', value: formatDay(detail['claim_date'])),
+          DetailRow(label: AppLocalizations.of(context).claimDateLabel, value: formatDay(detail['claim_date'])),
           DetailRow(
-              label: 'Submitted on',
+              label: AppLocalizations.of(context).submittedOnLabel,
               value: formatDateTime(detail['submitted_at'])),
           DetailRow(
               label: 'GST', value: _positive(detail['gst_amount']) ? moneyInr(detail['gst_amount']) : ''),
           DetailRow(
-              label: 'Description',
+              label: AppLocalizations.of(context).descriptionLabel,
               value: firstValue(detail, const ['description'])),
           if (!detailLoaded)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'Items and approval trail could not be loaded. Pull to refresh and try again.',
-                style: TextStyle(
+                AppLocalizations.of(context).itemsAndApprovalTrailLoadFailed,
+                style: const TextStyle(
                     fontSize: 11, color: AppTheme.textSecondaryLight),
               ),
             ),
           const SizedBox(height: 4),
           Text(
-            'Items (${items.length})',
+            AppLocalizations.of(context).itemsCountLabel('${items.length}'),
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -134,18 +134,18 @@ class _EmployeeExpensesPageState extends State<EmployeeExpensesPage> {
           ),
           const SizedBox(height: 8),
           if (items.isEmpty)
-            const Text(
-              'No items on this claim.',
+            Text(
+              AppLocalizations.of(context).noItemsOnThisClaim,
               style:
-                  TextStyle(fontSize: 12, color: AppTheme.textSecondaryLight),
+                  const TextStyle(fontSize: 12, color: AppTheme.textSecondaryLight),
             )
           else
             ...items.map(_itemCard),
           if (workflow.isNotEmpty) ...[
             const SizedBox(height: 8),
-            const Text(
-              'Approval Trail',
-              style: TextStyle(
+            Text(
+              AppLocalizations.of(context).approvalTrailLabel,
+              style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.textPrimaryLight,
@@ -206,7 +206,7 @@ class _EmployeeExpensesPageState extends State<EmployeeExpensesPage> {
               ),
               if (gst > 0)
                 Text(
-                  'GST ${moneyInr(gst)}',
+                  AppLocalizations.of(context).gstAmountLabel(moneyInr(gst)),
                   style: const TextStyle(
                       fontSize: 10, color: AppTheme.textSecondaryLight),
                 ),
@@ -221,7 +221,7 @@ class _EmployeeExpensesPageState extends State<EmployeeExpensesPage> {
     final status = firstValue(step, const ['status']);
     final color = statusColor(status);
     final approver =
-        firstValue(step, const ['approver_name'], fallback: 'Approver');
+        firstValue(step, const ['approver_name'], fallback: AppLocalizations.current.approverFallbackLabel);
     final role = titleCase(firstValue(step, const ['approver_role']));
     final delegated = firstValue(step, const ['delegated_name']);
     final comments = firstValue(step, const ['comments']);
@@ -280,7 +280,7 @@ class _EmployeeExpensesPageState extends State<EmployeeExpensesPage> {
                 ),
                 if (delegated.isNotEmpty)
                   Text(
-                    'Delegated to $delegated',
+                    AppLocalizations.of(context).delegatedToLabel(delegated),
                     style: const TextStyle(
                         fontSize: 10.5, color: AppTheme.textSecondaryLight),
                   ),
@@ -313,7 +313,7 @@ class _EmployeeExpensesPageState extends State<EmployeeExpensesPage> {
         if (!mounted) return;
         showSelfServiceSnack(
           context,
-          'Could not load expense categories. Please retry.',
+          AppLocalizations.of(context).couldNotLoadExpenseCategoriesRetry,
           success: false,
         );
         return;
@@ -323,14 +323,14 @@ class _EmployeeExpensesPageState extends State<EmployeeExpensesPage> {
     if (_categories.isEmpty) {
       showSelfServiceSnack(
         context,
-        'No expense categories are available right now.',
+        AppLocalizations.of(context).noExpenseCategoriesAvailable,
         success: false,
       );
       return;
     }
     await showSelfServiceSheet(
       context,
-      title: 'New Expense Claim',
+      title: AppLocalizations.of(context).newExpenseClaim,
       builder: (ctx) => _ExpenseClaimForm(
         api: _api,
         categories: _categories,
@@ -373,15 +373,14 @@ class _EmployeeExpensesPageState extends State<EmployeeExpensesPage> {
           ),
           const SizedBox(height: 16),
           if (_claims.isEmpty)
-            const SelfServiceEmptyView(
+            SelfServiceEmptyView(
               icon: Icons.receipt_long_outlined,
-              title: 'No expense claims',
-              message:
-                  'Claims you submit for reimbursement will appear here with their approval status.',
+              title: AppLocalizations.of(context).noExpenseClaimsTitle,
+              message: AppLocalizations.of(context).noExpenseClaimsMessage,
             )
           else ...[
             Text(
-              'My Claims (${_claims.length})',
+              AppLocalizations.of(context).myClaimsCount('${_claims.length}'),
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
@@ -430,8 +429,8 @@ class _EmployeeExpensesPageState extends State<EmployeeExpensesPage> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${firstValue(claim, const ['category_name', 'category'], fallback: 'Expense')}'
-                  ' · ${formatDay(claim['claim_date'] ?? claim['created_at'])}',
+                  '${firstValue(claim, const ['category_name', 'category'], fallback: AppLocalizations.of(context).expenseFallbackLabel)}'
+                  ' • ${formatDay(claim['claim_date'] ?? claim['created_at'])}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -559,7 +558,7 @@ class _ExpenseClaimFormState extends State<_ExpenseClaimForm> {
     setState(() => _serverError = null);
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_items.isEmpty) {
-      setState(() => _serverError = 'Add at least one expense item.');
+      setState(() => _serverError = AppLocalizations.current.addAtLeastOneExpenseItem);
       return;
     }
     setState(() => _submitting = true);
@@ -583,14 +582,14 @@ class _ExpenseClaimFormState extends State<_ExpenseClaimForm> {
         Navigator.of(context).pop();
         final claimNumber = '${res['claim_number'] ?? ''}';
         widget.onSubmitted(
-          '${res['message'] ?? 'Expense claim submitted'}'
-          '${claimNumber.isEmpty ? '' : ' · $claimNumber'}',
+          '${res['message'] ?? AppLocalizations.current.expenseClaimSubmitted}'
+          '${claimNumber.isEmpty ? '' : ' - $claimNumber'}',
         );
       } else {
         setState(() {
           _submitting = false;
           _serverError =
-              '${res['error'] ?? res['message'] ?? 'Could not submit the claim.'}';
+              '${res['error'] ?? res['message'] ?? AppLocalizations.current.couldNotSubmitClaim}';
         });
       }
     } catch (e) {
@@ -612,13 +611,13 @@ class _ExpenseClaimFormState extends State<_ExpenseClaimForm> {
           DropdownButtonFormField<int>(
             key: const Key('expense-category'),
             initialValue: _categoryId,
-            decoration: selfServiceFieldDecoration('Expense category *'),
+            decoration: selfServiceFieldDecoration(AppLocalizations.of(context).expenseCategoryRequiredLabel),
             items: widget.categories
                 .map(
                   (category) => DropdownMenuItem<int>(
                     value: int.tryParse('${category['id'] ?? ''}'),
                     child: Text(
-                      firstValue(category, const ['name'], fallback: 'Category'),
+                      firstValue(category, const ['name'], fallback: AppLocalizations.of(context).categoryFallbackLabel),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -627,14 +626,14 @@ class _ExpenseClaimFormState extends State<_ExpenseClaimForm> {
                 .where((item) => item.value != null)
                 .toList(),
             onChanged: (value) => setState(() => _categoryId = value),
-            validator: (value) => value == null ? 'Choose a category' : null,
+            validator: (value) => value == null ? AppLocalizations.of(context).chooseCategoryValidation : null,
           ),
           const SizedBox(height: 12),
           TextFormField(
             key: const Key('expense-claim-date'),
             controller: _claimDateCtrl,
             readOnly: true,
-            decoration: selfServiceFieldDecoration('Claim date *'),
+            decoration: selfServiceFieldDecoration(AppLocalizations.of(context).claimDateRequiredLabel),
             onTap: () => _pickDate(
               initial: _claimDate,
               onPicked: (picked) => setState(() {
@@ -649,15 +648,15 @@ class _ExpenseClaimFormState extends State<_ExpenseClaimForm> {
             controller: _descriptionCtrl,
             maxLines: 2,
             decoration:
-                selfServiceFieldDecoration('Claim description (optional)'),
+                selfServiceFieldDecoration(AppLocalizations.of(context).claimDescriptionOptionalLabel),
           ),
           const SizedBox(height: 16),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Expense items *',
-                  style: TextStyle(
+                  AppLocalizations.of(context).expenseItemsRequiredLabel,
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.textPrimaryLight,
@@ -729,7 +728,7 @@ class _ExpenseClaimFormState extends State<_ExpenseClaimForm> {
             children: [
               Expanded(
                 child: Text(
-                  'Item ${index + 1}',
+                  AppLocalizations.of(context).expenseItemNumber('${index + 1}'),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -739,7 +738,7 @@ class _ExpenseClaimFormState extends State<_ExpenseClaimForm> {
               ),
               if (_items.length > 1)
                 IconButton(
-                  tooltip: 'Remove item',
+                  tooltip: AppLocalizations.of(context).removeItemTooltip,
                   onPressed: () => _removeItem(index),
                   icon: const Icon(Icons.delete_outline, size: 18),
                 ),
@@ -749,7 +748,7 @@ class _ExpenseClaimFormState extends State<_ExpenseClaimForm> {
             key: Key('expense-item-date-$index'),
             controller: item.dateCtrl,
             readOnly: true,
-            decoration: selfServiceFieldDecoration('Expense date *'),
+            decoration: selfServiceFieldDecoration(AppLocalizations.of(context).expenseDateRequiredLabel),
             onTap: () => _pickDate(
               initial: item.date,
               onPicked: (picked) => setState(() {
@@ -762,9 +761,9 @@ class _ExpenseClaimFormState extends State<_ExpenseClaimForm> {
           TextFormField(
             key: Key('expense-item-desc-$index'),
             controller: item.descriptionCtrl,
-            decoration: selfServiceFieldDecoration('Item description *'),
+            decoration: selfServiceFieldDecoration(AppLocalizations.of(context).itemDescriptionRequiredLabel),
             validator: (value) => (value == null || value.trim().isEmpty)
-                ? 'Describe the expense'
+                ? AppLocalizations.of(context).describeExpenseValidation
                 : null,
           ),
           const SizedBox(height: 8),
@@ -772,11 +771,11 @@ class _ExpenseClaimFormState extends State<_ExpenseClaimForm> {
             key: Key('expense-item-amount-$index'),
             controller: item.amountCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: selfServiceFieldDecoration('Amount (₹) *'),
+            decoration: selfServiceFieldDecoration(AppLocalizations.of(context).amountRequiredRupeeLabel),
             validator: (value) {
               final amount = double.tryParse(value ?? '');
               return (amount == null || amount <= 0)
-                  ? 'Enter an amount above 0'
+                  ? AppLocalizations.of(context).enterAmountAboveZero
                   : null;
             },
           ),
