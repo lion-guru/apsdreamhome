@@ -147,7 +147,7 @@ class _AgreementsAdminPageState extends ConsumerState<AgreementsAdminPage> {
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context).stampDutyRupees,
-                        border: OutlineInputBorder(),
+                        border: const OutlineInputBorder(),
                         isDense: true,
                       ),
                     ),
@@ -340,8 +340,8 @@ class _AgreementsAdminPageState extends ConsumerState<AgreementsAdminPage> {
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: AppLocalizations.of(context).searchAgreementHint,
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.search),
+                border: const OutlineInputBorder(),
                 isDense: true,
               ),
               onChanged: (v) {
@@ -428,7 +428,7 @@ class _AgreementsAdminPageState extends ConsumerState<AgreementsAdminPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(

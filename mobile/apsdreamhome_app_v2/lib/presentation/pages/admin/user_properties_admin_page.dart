@@ -104,7 +104,7 @@ class _UserPropertiesAdminPageState
               if (action == 'approve') ...[
                 const SizedBox(height: 6),
                 Text(AppLocalizations.of(context).approveCreatesLegalTitleVerification,
-                    style: TextStyle(fontSize: 12)),
+                    style: const TextStyle(fontSize: 12)),
               ],
               const SizedBox(height: 12),
               TextField(
@@ -264,7 +264,7 @@ class _UserPropertiesAdminPageState
                               strokeWidth: 2, color: Colors.white),
                         )
                       : Text(AppLocalizations.of(context).approveLabel,
-                          style: TextStyle(color: Colors.white)),
+                          style: const TextStyle(color: Colors.white)),
                 ),
               if (status != 'rejected' && status != 'sold')
                 OutlinedButton(
@@ -272,7 +272,7 @@ class _UserPropertiesAdminPageState
                   style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Colors.red)),
                   child: Text(AppLocalizations.of(context).rejectLabel,
-                      style: TextStyle(color: Colors.red)),
+                      style: const TextStyle(color: Colors.red)),
                 ),
               if (status == 'approved')
                 OutlinedButton(
@@ -317,8 +317,8 @@ class _UserPropertiesAdminPageState
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: AppLocalizations.of(context).searchNamePhoneEmailAddress,
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.search),
+                border: const OutlineInputBorder(),
                 isDense: true,
               ),
               onChanged: (v) {
@@ -401,7 +401,7 @@ class _UserPropertiesAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(

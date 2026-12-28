@@ -227,7 +227,7 @@ class _InquiriesAdminPageState extends ConsumerState<InquiriesAdminPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
@@ -346,7 +346,7 @@ class _InquiriesAdminPageState extends ConsumerState<InquiriesAdminPage> {
                 if (phone.isNotEmpty)
                   IconButton(
                     icon: const Icon(Icons.phone, color: Color(0xFF15803D)),
-                    tooltip: 'Call karein',
+                    tooltip: AppLocalizations.of(context).callLabel,
                     onPressed: () async {
                       final uri =
                           Uri.parse('tel:${phone.replaceAll(' ', '')}');
@@ -487,8 +487,8 @@ class _AssigneePickerDialogState extends State<_AssigneePickerDialog> {
               onChanged: _onChanged,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context).searchNamePhoneEmail,
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.search),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 10),

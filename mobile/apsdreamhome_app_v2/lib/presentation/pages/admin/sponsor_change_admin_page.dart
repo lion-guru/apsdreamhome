@@ -81,7 +81,7 @@ class _SponsorChangeAdminPageState
               maxLength: 500,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context).reviewNoteOptional,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
           ],
@@ -251,7 +251,7 @@ class _SponsorChangeAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
@@ -416,7 +416,7 @@ class _SponsorChangeAdminPageState
                           )
                         : const Icon(Icons.check, color: Colors.white, size: 18),
                     label: Text(AppLocalizations.of(context).approveLabel,
-                        style: TextStyle(color: Colors.white)),
+                        style: const TextStyle(color: Colors.white)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF15803D),
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -429,7 +429,7 @@ class _SponsorChangeAdminPageState
                     onPressed: busy ? null : () => _decide(r, false),
                     icon: const Icon(Icons.close, color: Colors.red, size: 18),
                     label: Text(AppLocalizations.of(context).rejectLabel,
-                        style: TextStyle(color: Colors.red)),
+                        style: const TextStyle(color: Colors.red)),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Colors.red),
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -610,8 +610,8 @@ class _AdminTransferDialogState extends State<_AdminTransferDialog> {
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context).memberCodeRequired,
                 hintText: AppLocalizations.of(context).memberOwnReferralCodeHint,
-                prefixIcon: Icon(Icons.person_outline),
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.person_outline),
+                border: const OutlineInputBorder(),
               ),
             ),
             if (_lookupLine('member') != null) _lookupLine('member')!,
@@ -622,8 +622,8 @@ class _AdminTransferDialogState extends State<_AdminTransferDialog> {
               onChanged: (v) => _onCodeChanged('sponsor', v),
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context).newSponsorCodeRequired,
-                prefixIcon: Icon(Icons.card_giftcard_outlined),
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.card_giftcard_outlined),
+                border: const OutlineInputBorder(),
               ),
             ),
             if (_lookupLine('sponsor') != null) _lookupLine('sponsor')!,
@@ -632,7 +632,7 @@ class _AdminTransferDialogState extends State<_AdminTransferDialog> {
               controller: _noteController,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context).auditNoteOptional,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
           ],

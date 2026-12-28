@@ -157,7 +157,7 @@ class _ServiceDeskAdminPageState extends ConsumerState<ServiceDeskAdminPage> {
                   initialValue: vendorId,
                   decoration: InputDecoration(
                     labelText: AppLocalizations.of(context).assignVendor,
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                   items: [
                     DropdownMenuItem<int?>(
@@ -182,7 +182,7 @@ class _ServiceDeskAdminPageState extends ConsumerState<ServiceDeskAdminPage> {
                 maxLines: 4,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).adminNotesInternal,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -422,7 +422,7 @@ class _ServiceDeskAdminPageState extends ConsumerState<ServiceDeskAdminPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
