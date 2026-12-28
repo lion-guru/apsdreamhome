@@ -232,7 +232,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
         return _buildPaymentMethodTile(
           icon: _getAppIcon(app.packageName),
           name: app.name,
-          subtitle: 'Pay via UPI',
+          subtitle: AppLocalizations.of(context).payViaUpi,
           isSelected: isSelected,
           onTap: () => ref.read(paymentProvider.notifier).selectMethod(method),
         );
