@@ -1039,6 +1039,13 @@ class AppLocalizations {
   String get selfServiceAdminPanelLabel => _t('selfServiceAdminPanelLabel');
   String get selfServiceAdminPanelSubtitle => _t('selfServiceAdminPanelSubtitle');
 
+  String get interfaceLanguageLabel => _t('interfaceLanguageLabel');
+  String get currentLanguageLabel => _t('currentLanguageLabel');
+  String languageUpdatedTo(String name) => _t('languageUpdatedTo').replaceFirst('{name}', name);
+  String languageComingSoonMessage(String name) => _t('languageComingSoonMessage').replaceFirst('{name}', name);
+  String get phaseOneLabel => _t('phaseOneLabel');
+  String get comingSoonLabel => _t('comingSoonLabel');
+
   String get couldNotLoadTaxRegime => _t('couldNotLoadTaxRegime');
   String get switchTaxRegimeTitle => _t('switchTaxRegimeTitle');
   String switchTaxRegimeBody(String regime, String year) => _t('switchTaxRegimeBody').replaceFirst('{regime}', regime).replaceFirst('{year}', year);
@@ -8144,6 +8151,12 @@ class AppLocalizations {
       'selfServiceTelecallingDeskSubtitle': 'Calling dashboard',
       'selfServiceAdminPanelLabel': 'Admin Panel',
       'selfServiceAdminPanelSubtitle': 'Full company control',
+      'interfaceLanguageLabel': 'Interface Language',
+      'currentLanguageLabel': 'Current Language',
+      'languageUpdatedTo': 'Language updated to {name}',
+      'languageComingSoonMessage': 'The app interface is currently in English only. {name} translation is coming soon.',
+      'phaseOneLabel': 'Phase 1',
+      'comingSoonLabel': 'Coming soon',
       'couldNotLoadTaxRegime': 'Could not load your tax regime. Please retry.',
       'switchTaxRegimeTitle': 'Switch tax regime?',
       'switchTaxRegimeBody': 'Your regime will be set to {regime} for financial year {year}. Payroll uses this for TDS calculation.',
@@ -14472,6 +14485,12 @@ class AppLocalizations {
       'selfServiceTelecallingDeskSubtitle': 'कॉलिंग डैशबोर्ड',
       'selfServiceAdminPanelLabel': 'एडमिन पैनल',
       'selfServiceAdminPanelSubtitle': 'पूरे कंपनी का नियंत्रण',
+      'interfaceLanguageLabel': 'इंटरफ़ेस भाषा',
+      'currentLanguageLabel': 'वर्तमान भाषा',
+      'languageUpdatedTo': 'भाषा बदलकर {name} कर दी गई',
+      'languageComingSoonMessage': 'ऐप इंटरफ़ेस अभी केवल अंग्रेज़ी में है। {name} अनुवाद जल्द आ रहा है।',
+      'phaseOneLabel': 'चरण 1',
+      'comingSoonLabel': 'जल्द आ रहा है',
       'couldNotLoadTaxRegime': 'आपका टैक्स रेजीम लोड नहीं हो सका। कृपया फिर कोशिश करें।',
       'switchTaxRegimeTitle': 'टैक्स रेजीम बदलें?',
       'switchTaxRegimeBody': 'आपका रेजीम वित्तीय वर्ष {year} के लिए {regime} सेट होगा। पेरोल TDS गणना के लिए इसे उपयोग करता है।',

@@ -23,7 +23,7 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
       'code': 'en',
       'name': 'English',
       'nativeName': 'English',
-      'flag': '🇬🇧',
+      'flag': '🇮🇳',
     },
     {
       'code': 'hi',
@@ -96,7 +96,7 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Language updated to ${_getLanguageName(code)}',
+          AppLocalizations.of(context).languageUpdatedTo(_getLanguageName(code)),
         ),
         backgroundColor: AppTheme.successColor,
         behavior: SnackBarBehavior.floating,
@@ -123,7 +123,7 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: AppLocalizations.of(context).backLabel,
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => context.pop(),
         ),
@@ -139,7 +139,7 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
                   const SizedBox(height: 16),
                   _buildCurrentLanguageCard(),
                   const SizedBox(height: 20),
-                  _buildSectionHeader('Interface Language'),
+                  _buildSectionHeader(AppLocalizations.of(context).interfaceLanguageLabel),
                   const SizedBox(height: 8),
                   _buildLanguageList(),
                   const SizedBox(height: 20),
@@ -185,9 +185,9 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Current Language',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.of(context).currentLanguageLabel,
+                  style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -292,7 +292,7 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
           : () => ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    'The app interface is currently in English only. $name translation is coming soon.',
+                    AppLocalizations.of(context).languageComingSoonMessage(name),
                   ),
                   behavior: SnackBarBehavior.floating,
                   duration: const Duration(seconds: 3),
@@ -329,8 +329,10 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
                   const SizedBox(height: 2),
                   Text(
                     isAvailable
-                        ? (isPartial ? '$nativeName · Phase 1' : nativeName)
-                        : '$nativeName · Coming soon',
+                        ? (isPartial
+                            ? '$nativeName • ${AppLocalizations.of(context).phaseOneLabel}'
+                            : nativeName)
+                        : '$nativeName • ${AppLocalizations.of(context).comingSoonLabel}',
                     style: TextStyle(
                       fontSize: 13,
                       color: Colors.grey.shade500,
