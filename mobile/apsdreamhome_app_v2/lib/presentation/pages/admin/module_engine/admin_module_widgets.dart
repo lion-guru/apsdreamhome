@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/app_localizations.dart';
+
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../data/models/admin_module_models.dart';
@@ -101,7 +103,7 @@ class AdminModuleErrorState extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Text(
-              'Load nahi hua: $error',
+              AppLocalizations.of(context).loadFailedWithError('$error'),
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.black54, fontSize: 12),
             ),
@@ -112,7 +114,7 @@ class AdminModuleErrorState extends StatelessWidget {
           child: ElevatedButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh, size: 18),
-            label: const Text('Retry'),
+            label: Text(AppLocalizations.of(context).retryLabel),
           ),
         ),
       ],

@@ -1150,6 +1150,8 @@ class AppLocalizations {
   String get noMobileEditableFieldsForRecord => _t('noMobileEditableFieldsForRecord');
   String get dateFormatYyyyMmDd => _t('dateFormatYyyyMmDd');
 
+  String loadFailedWithError(String error) => _t('loadFailedWithError').replaceFirst('{error}', error);
+
   String overtimeDetailTitle(String id) => _t('overtimeDetailTitle').replaceFirst('{id}', id);
   String get hoursLabel => _t('hoursLabel');
   String get approvedByLabel => _t('approvedByLabel');
@@ -8384,6 +8386,7 @@ class AppLocalizations {
       'noCreatePermissionForModule': 'You do not have create permission for this module.',
       'noMobileEditableFieldsForRecord': 'No mobile-editable field was found for this record.',
       'dateFormatYyyyMmDd': 'YYYY-MM-DD',
+      'loadFailedWithError': 'Could not load: {error}',
       'overtimeDetailTitle': 'Overtime #{id}',
       'hoursLabel': 'Hours',
       'approvedByLabel': 'Approved by',
@@ -14838,6 +14841,7 @@ class AppLocalizations {
       'noCreatePermissionForModule': 'इस मॉड्यूल में create की अनुमति नहीं है।',
       'noMobileEditableFieldsForRecord': 'इस रिकॉर्ड में मोबाइल से संपादन योग्य कोई फ़ील्ड नहीं मिला।',
       'dateFormatYyyyMmDd': 'YYYY-MM-DD',
+      'loadFailedWithError': 'लोड नहीं हो सका: {error}',
       'overtimeDetailTitle': 'ओवरटाइम #{id}',
       'hoursLabel': 'घंटे',
       'approvedByLabel': 'द्वारा स्वीकृत',
