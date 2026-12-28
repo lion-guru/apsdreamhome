@@ -1046,6 +1046,18 @@ class AppLocalizations {
   String get phaseOneLabel => _t('phaseOneLabel');
   String get comingSoonLabel => _t('comingSoonLabel');
 
+  String get leaveTypeLabel => _t('leaveTypeLabel');
+  String get leaveFallbackLabel => _t('leaveFallbackLabel');
+  String daysToEncashMaxLabel(String max) => _t('daysToEncashMaxLabel').replaceFirst('{max}', max);
+  String get enterValidDays => _t('enterValidDays');
+  String maxDaysPerRequestLabel(String max) => _t('maxDaysPerRequestLabel').replaceFirst('{max}', max);
+  String get hrVerifiesEncashmentNote => _t('hrVerifiesEncashmentNote');
+  String get eligibleForEncashment => _t('eligibleForEncashment');
+  String get notEligibleRightNow => _t('notEligibleRightNow');
+  String encashPolicySummary(String total, String max, String keep) => _t('encashPolicySummary').replaceFirst('{total}', total).replaceFirst('{max}', max).replaceFirst('{keep}', keep);
+  String get encashableBalancesTitle => _t('encashableBalancesTitle');
+  String get noEncashableLeaveTypes => _t('noEncashableLeaveTypes');
+
   String overtimeDetailTitle(String id) => _t('overtimeDetailTitle').replaceFirst('{id}', id);
   String get hoursLabel => _t('hoursLabel');
   String get approvedByLabel => _t('approvedByLabel');
@@ -8186,6 +8198,17 @@ class AppLocalizations {
       'languageComingSoonMessage': 'The app interface is currently in English only. {name} translation is coming soon.',
       'phaseOneLabel': 'Phase 1',
       'comingSoonLabel': 'Coming soon',
+      'leaveTypeLabel': 'Leave type',
+      'leaveFallbackLabel': 'Leave',
+      'daysToEncashMaxLabel': 'Days to encash (max {max})',
+      'enterValidDays': 'Enter valid days',
+      'maxDaysPerRequestLabel': 'Max {max} days per request',
+      'hrVerifiesEncashmentNote': 'HR verifies your balance and approves every encashment.',
+      'eligibleForEncashment': 'Eligible for encashment',
+      'notEligibleRightNow': 'Not eligible right now',
+      'encashPolicySummary': 'Total encashable: {total} days • Max {max} per request • Keep at least {keep} days',
+      'encashableBalancesTitle': 'Encashable Balances',
+      'noEncashableLeaveTypes': 'No encashable leave types are configured for your role.',
       'overtimeDetailTitle': 'Overtime #{id}',
       'hoursLabel': 'Hours',
       'approvedByLabel': 'Approved by',
@@ -14546,6 +14569,17 @@ class AppLocalizations {
       'languageComingSoonMessage': 'ऐप इंटरफ़ेस अभी केवल अंग्रेज़ी में है। {name} अनुवाद जल्द आ रहा है।',
       'phaseOneLabel': 'चरण 1',
       'comingSoonLabel': 'जल्द आ रहा है',
+      'leaveTypeLabel': 'छुट्टी का प्रकार',
+      'leaveFallbackLabel': 'छुट्टी',
+      'daysToEncashMaxLabel': 'एनकैश करने के दिन (अधिकतम {max})',
+      'enterValidDays': 'मान्य दिन दर्ज करें',
+      'maxDaysPerRequestLabel': 'प्रति अनुरोध अधिकतम {max} दिन',
+      'hrVerifiesEncashmentNote': 'HR आपका बैलेंस सत्यापित करता है और हर एनकैशमेंट स्वीकृत करता है।',
+      'eligibleForEncashment': 'एनकैशमेंट के लिए पात्र',
+      'notEligibleRightNow': 'अभी पात्र नहीं',
+      'encashPolicySummary': 'कुल एनकैश योग्य: {total} दिन • प्रति अनुरोध अधिकतम {max} • कम से कम {keep} दिन रखें',
+      'encashableBalancesTitle': 'एनकैश योग्य बैलेंस',
+      'noEncashableLeaveTypes': 'आपकी भूमिका के लिए कोई एनकैश योग्य छुट्टी प्रकार कॉन्फ़िगर नहीं है।',
       'overtimeDetailTitle': 'ओवरटाइम #{id}',
       'hoursLabel': 'घंटे',
       'approvedByLabel': 'द्वारा स्वीकृत',

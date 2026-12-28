@@ -70,9 +70,10 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
     final maxDays =
         double.tryParse('${_policy['max_encashable_per_request'] ?? ''}') ?? 15;
 
+    final l10n = AppLocalizations.of(context);
     await showSelfServiceSheet(
       context,
-      title: 'Encash Leave',
+      title: l10n.encashLeave,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
           Future<void> submit() async {
@@ -129,12 +130,12 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
               children: [
                 DropdownButtonFormField<int>(
                   initialValue: leaveTypeId,
-                  decoration: selfServiceFieldDecoration('Leave type'),
+                  decoration: selfServiceFieldDecoration(l10n.leaveTypeLabel),
                   items: balances.map((b) {
                     return DropdownMenuItem<int>(
                       value: int.tryParse('${b['leave_type_id'] ?? ''}'),
                       child: Text(
-                        '${b['leave_type_name'] ?? 'Leave'} (${b['remaining_days'] ?? 0} days)',
+                        '${b['leave_type_name'] ?? l10n.leaveFallbackLabel} (${l10n.daysCount('${b['remaining_days'] ?? 0}')})',
                       ),
                     );
                   }).toList(),
@@ -145,18 +146,18 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
                   controller: daysCtrl,
                   keyboardType: TextInputType.number,
                   decoration:
-                      selfServiceFieldDecoration('Days to encash (max $maxDays)'),
+                      selfServiceFieldDecoration(l10n.daysToEncashMaxLabel('$maxDays')),
                   validator: (v) {
                     final n = int.tryParse(v ?? '');
-                    if (n == null || n <= 0) return 'Enter valid days';
-                    if (n > maxDays) return 'Max $maxDays days per request';
+                    if (n == null || n <= 0) return l10n.enterValidDays;
+                    if (n > maxDays) return l10n.maxDaysPerRequestLabel('$maxDays');
                     return null;
                   },
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'HR verifies your balance and approves every encashment.',
-                  style: TextStyle(
+                Text(
+                  l10n.hrVerifiesEncashmentNote,
+                  style: const TextStyle(
                       fontSize: 11, color: AppTheme.textSecondaryLight),
                 ),
                 const SizedBox(height: 16),
@@ -189,6 +190,7 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (_loading) {
       return const Center(
         child: CircularProgressIndicator(color: AppTheme.primaryColor),
@@ -222,8 +224,8 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
                     const SizedBox(width: 8),
                     Text(
                       _eligible
-                          ? 'Eligible for encashment'
-                          : 'Not eligible right now',
+                          ? l10n.eligibleForEncashment
+                          : l10n.notEligibleRightNow,
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -236,9 +238,11 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
                 Text(
                   '${_policy['message'] ?? ''}'.trim().isNotEmpty
                       ? '${_policy['message']}'
-                      : 'Total encashable: ${_policy['total_encashable_days'] ?? 0} days · '
-                          'Max ${_policy['max_encashable_per_request'] ?? '-'} per request · '
-                          'Keep at least ${_policy['min_balance_to_keep'] ?? 0} days',
+                      : l10n.encashPolicySummary(
+                          '${_policy['total_encashable_days'] ?? 0}',
+                          '${_policy['max_encashable_per_request'] ?? '-'}',
+                          '${_policy['min_balance_to_keep'] ?? 0}',
+                        ),
                   style: const TextStyle(
                       fontSize: 12, color: AppTheme.textSecondaryLight),
                 ),
@@ -260,9 +264,9 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Encashable Balances',
-            style: TextStyle(
+          Text(
+            l10n.encashableBalancesTitle,
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: AppTheme.textPrimaryLight,
@@ -270,11 +274,11 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
           ),
           const SizedBox(height: 8),
           if (balances.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'No encashable leave types are configured for your role.',
-                style: TextStyle(color: AppTheme.textSecondaryLight),
+                l10n.noEncashableLeaveTypes,
+                style: const TextStyle(color: AppTheme.textSecondaryLight),
               ),
             )
           else
@@ -284,7 +288,7 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${b['leave_type_name'] ?? b['leave_type_code'] ?? 'Leave'}',
+                        '${b['leave_type_name'] ?? b['leave_type_code'] ?? l10n.leaveFallbackLabel}',
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -293,7 +297,7 @@ class _EmployeeEncashmentPageState extends State<EmployeeEncashmentPage> {
                       ),
                     ),
                     Text(
-                      '${b['remaining_days'] ?? 0} days',
+                      l10n.daysCount('${b['remaining_days'] ?? 0}'),
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
