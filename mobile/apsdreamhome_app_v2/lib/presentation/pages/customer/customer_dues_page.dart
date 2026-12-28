@@ -102,7 +102,7 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
       if (!mounted) return;
       if (res['success'] != true) {
         throw Exception(
-            res['error']?.toString() ?? 'Could not load property tax dues');
+            res['error']?.toString() ?? AppLocalizations.current.couldNotLoadPropertyTaxDues);
       }
       final data = (res['data'] as Map?)?.cast<String, dynamic>() ??
           const <String, dynamic>{};
@@ -120,7 +120,7 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
       if (!mounted) return;
       if (res['success'] != true) {
         throw Exception(
-            res['error']?.toString() ?? 'Could not load maintenance dues');
+            res['error']?.toString() ?? AppLocalizations.current.couldNotLoadMaintenanceDues);
       }
       final data = (res['data'] as Map?)?.cast<String, dynamic>() ??
           const <String, dynamic>{};
@@ -136,9 +136,9 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text(
-          'My Dues',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        title: Text(
+          AppLocalizations.of(context).myDuesTitle,
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         backgroundColor: Colors.white,
         foregroundColor: AppTheme.primaryColor,
@@ -148,9 +148,9 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
           labelColor: AppTheme.primaryColor,
           unselectedLabelColor: Colors.black54,
           indicatorColor: AppTheme.goldColor,
-          tabs: const [
-            Tab(text: 'Property Tax'),
-            Tab(text: 'Maintenance'),
+          tabs: [
+            Tab(text: AppLocalizations.of(context).propertyTaxTab),
+            Tab(text: AppLocalizations.of(context).maintenanceTab),
           ],
         ),
       ),
@@ -233,26 +233,25 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
       children: [
         _totalsCard([
           _TotalStat(
-              'Assessed', parseDouble(totals['assessed']), Colors.white),
+              AppLocalizations.current.assessedLabel, parseDouble(totals['assessed']), Colors.white),
           _TotalStat(
-              'Paid', parseDouble(totals['paid']), const Color(0xFF6EE7B7)),
-          _TotalStat('Outstanding', parseDouble(totals['outstanding']),
+              AppLocalizations.current.paidLabel, parseDouble(totals['paid']), const Color(0xFF6EE7B7)),
+          _TotalStat(AppLocalizations.current.outstandingLabel, parseDouble(totals['outstanding']),
               AppTheme.goldColor),
         ]),
         const SizedBox(height: 16),
         if (assessments.isEmpty)
           _emptyCard(
-            'No property tax bills yet',
-            'Assessments appear here once a property tax bill is raised '
-                'against your booked plot.',
+            AppLocalizations.current.noPropertyTaxBillsYet,
+            AppLocalizations.current.noPropertyTaxBillsHint,
           )
         else
           ...assessments.map(_taxBillCard),
         if (payments.isNotEmpty) ...[
           const SizedBox(height: 8),
-          const Text(
-            'Payment receipts',
-            style: TextStyle(
+          Text(
+            AppLocalizations.current.paymentReceiptsTitle,
+            style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: AppTheme.primaryColor,
@@ -271,13 +270,15 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
     final colony = _text(row['colony_name']);
     final plot = _text(row['plot_number']);
     final block = _text(row['block']);
+    final l10n = AppLocalizations.current;
     final where = [
       if (colony.isNotEmpty) colony,
-      if (plot.isNotEmpty) 'Plot $plot${block.isNotEmpty ? ' ($block)' : ''}',
+      if (plot.isNotEmpty)
+        (block.isNotEmpty ? l10n.plotWithBlock(plot, block) : l10n.plotWithNumber(plot)),
     ].join(' • ');
 
     return _billCard(
-      title: year.isEmpty ? 'Property tax bill' : 'Assessment year $year',
+      title: year.isEmpty ? l10n.propertyTaxBillTitle : l10n.assessmentYearTitle(year),
       subtitle: where,
       amount: parseDouble(row['total_due']),
       paid: parseDouble(row['paid_amount']),
@@ -293,11 +294,12 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
     final mode = _text(row['payment_mode']);
     final colony = _text(row['colony_name']);
     final plot = _text(row['plot_number']);
+    final l10n = AppLocalizations.current;
     final meta = [
       if (date.isNotEmpty) date,
       if (mode.isNotEmpty) mode.toUpperCase(),
       if (colony.isNotEmpty) colony,
-      if (plot.isNotEmpty) 'Plot $plot',
+      if (plot.isNotEmpty) l10n.plotWithNumber(plot),
     ].join(' • ');
 
     return Container(
@@ -318,7 +320,7 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  receipt.isEmpty ? 'Tax payment' : 'Receipt $receipt',
+                  receipt.isEmpty ? AppLocalizations.current.taxPaymentLabel : AppLocalizations.current.receiptNumberLabel(receipt),
                   style: const TextStyle(
                       fontSize: 13, fontWeight: FontWeight.w700),
                 ),
@@ -361,17 +363,16 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
       padding: const EdgeInsets.all(16),
       children: [
         _totalsCard([
-          _TotalStat('Outstanding', parseDouble(totals['outstanding']),
+          _TotalStat(AppLocalizations.current.outstandingLabel, parseDouble(totals['outstanding']),
               AppTheme.goldColor),
           _TotalStat(
-              'Paid', parseDouble(totals['paid_total']), const Color(0xFF6EE7B7)),
+              AppLocalizations.current.paidLabel, parseDouble(totals['paid_total']), const Color(0xFF6EE7B7)),
         ]),
         const SizedBox(height: 16),
         if (dues.isEmpty)
           _emptyCard(
-            'No maintenance bills yet',
-            'Society bills appear here after the maintenance desk '
-                'generates them for your booking.',
+            AppLocalizations.current.noMaintenanceBillsYet,
+            AppLocalizations.current.noMaintenanceBillsHint,
           )
         else
           ...dues.map(_societyBillCard),
@@ -383,12 +384,13 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
   Widget _societyBillCard(Map<String, dynamic> row) {
     final colony = _text(row['colony_name']);
     final plot = _text(row['plot_number']);
+    final l10n = AppLocalizations.current;
 
     return _billCard(
       title: _periodLabel(row),
       subtitle: [
         if (colony.isNotEmpty) colony,
-        if (plot.isNotEmpty) 'Plot $plot',
+        if (plot.isNotEmpty) l10n.plotWithNumber(plot),
       ].join(' • '),
       amount: parseDouble(row['total_due']),
       paid: parseDouble(row['paid_amount']),
@@ -401,18 +403,13 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
   String _periodLabel(Map<String, dynamic> row) {
     final month = _text(row['bill_month']);
     final year = _text(row['bill_year']);
-    if (month.isEmpty) return year.isEmpty ? 'Maintenance bill' : year;
+    final l10n = AppLocalizations.current;
+    if (month.isEmpty) return year.isEmpty ? l10n.maintenanceBillTitle : year;
     final match = RegExp(r'^(\d{4})-(\d{1,2})$').firstMatch(month);
     if (match != null) {
-      const names = [
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-      ];
-      final index = int.parse(match.group(2)!) - 1;
-      final label = index >= 0 && index < names.length
-          ? names[index]
-          : match.group(2)!;
-      return '$label ${match.group(1)}';
+      final m = int.parse(match.group(2)!);
+      final label = l10n.newsMonthShort(m);
+      return '${label.isEmpty ? match.group(2)! : label} ${match.group(1)}';
     }
     if (year.isEmpty || month.contains(year)) return month;
     return '$month $year';
@@ -520,14 +517,14 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
           const Divider(height: 20),
           Row(
             children: [
-              Expanded(child: _amountColumn('Amount', amount)),
+              Expanded(child: _amountColumn(AppLocalizations.current.amountLabel, amount)),
               Expanded(
-                child: _amountColumn('Paid', paid,
+                child: _amountColumn(AppLocalizations.current.paidLabel, paid,
                     color: AppTheme.successColor),
               ),
               if (balance != null)
                 Expanded(
-                  child: _amountColumn('Balance', balance,
+                  child: _amountColumn(AppLocalizations.current.balanceLabel, balance,
                       color: balance > 0
                           ? AppTheme.warningColor
                           : AppTheme.successColor),
@@ -542,7 +539,7 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
                     size: 13, color: Colors.black45),
                 const SizedBox(width: 4),
                 Text(
-                  'Due: $dueDate',
+                  AppLocalizations.current.dueDateLabelShort(dueDate),
                   style:
                       const TextStyle(fontSize: 10.5, color: Colors.black45),
                 ),
@@ -606,7 +603,7 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        s.isEmpty ? 'UNKNOWN' : s.toUpperCase(),
+        s.isEmpty ? AppLocalizations.current.unknownStatusLabel : s.toUpperCase(),
         style: TextStyle(
           fontSize: 9.5,
           fontWeight: FontWeight.w800,
@@ -645,18 +642,18 @@ class _CustomerDuesPageState extends State<CustomerDuesPage>
   }
 
   Widget _paymentDeskNote() {
-    return const Padding(
-      padding: EdgeInsets.only(top: 10, bottom: 4),
+    final l10n = AppLocalizations.current;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, size: 14, color: Colors.black45),
-          SizedBox(width: 6),
+          const Icon(Icons.info_outline, size: 14, color: Colors.black45),
+          const SizedBox(width: 6),
           Expanded(
             child: Text(
-              'Payments stay on the payment desk. Pay or record a payment '
-              'from the web payment desk or the Maintenance Dues screen.',
-              style: TextStyle(fontSize: 11, color: Colors.black45),
+              l10n.duesPaymentDeskNote,
+              style: const TextStyle(fontSize: 11, color: Colors.black45),
             ),
           ),
         ],

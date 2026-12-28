@@ -962,6 +962,29 @@ class AppLocalizations {
   String get amountRequiredRupeeLabel => _t('amountRequiredRupeeLabel');
   String get enterAmountAboveZero => _t('enterAmountAboveZero');
 
+  String get couldNotLoadPropertyTaxDues => _t('couldNotLoadPropertyTaxDues');
+  String get couldNotLoadMaintenanceDues => _t('couldNotLoadMaintenanceDues');
+  String get myDuesTitle => _t('myDuesTitle');
+  String get propertyTaxTab => _t('propertyTaxTab');
+  String get maintenanceTab => _t('maintenanceTab');
+  String get assessedLabel => _t('assessedLabel');
+  String get paidLabel => _t('paidLabel');
+  String get noPropertyTaxBillsYet => _t('noPropertyTaxBillsYet');
+  String get noPropertyTaxBillsHint => _t('noPropertyTaxBillsHint');
+  String get paymentReceiptsTitle => _t('paymentReceiptsTitle');
+  String get propertyTaxBillTitle => _t('propertyTaxBillTitle');
+  String assessmentYearTitle(String year) => _t('assessmentYearTitle').replaceFirst('{year}', year);
+  String plotWithBlock(String plot, String block) => _t('plotWithBlock').replaceFirst('{plot}', plot).replaceFirst('{block}', block);
+  String get taxPaymentLabel => _t('taxPaymentLabel');
+  String receiptNumberLabel(String number) => _t('receiptNumberLabel').replaceFirst('{number}', number);
+  String get noMaintenanceBillsYet => _t('noMaintenanceBillsYet');
+  String get noMaintenanceBillsHint => _t('noMaintenanceBillsHint');
+  String get maintenanceBillTitle => _t('maintenanceBillTitle');
+  String get balanceLabel => _t('balanceLabel');
+  String dueDateLabelShort(String date) => _t('dueDateLabelShort').replaceFirst('{date}', date);
+  String get unknownStatusLabel => _t('unknownStatusLabel');
+  String get duesPaymentDeskNote => _t('duesPaymentDeskNote');
+
   String get couldNotLoadTaxRegime => _t('couldNotLoadTaxRegime');
   String get switchTaxRegimeTitle => _t('switchTaxRegimeTitle');
   String switchTaxRegimeBody(String regime, String year) => _t('switchTaxRegimeBody').replaceFirst('{regime}', regime).replaceFirst('{year}', year);
@@ -7992,6 +8015,28 @@ class AppLocalizations {
       'describeExpenseValidation': 'Describe the expense',
       'amountRequiredRupeeLabel': 'Amount (₹) *',
       'enterAmountAboveZero': 'Enter an amount above 0',
+      'couldNotLoadPropertyTaxDues': 'Could not load property tax dues',
+      'couldNotLoadMaintenanceDues': 'Could not load maintenance dues',
+      'myDuesTitle': 'My Dues',
+      'propertyTaxTab': 'Property Tax',
+      'maintenanceTab': 'Maintenance',
+      'assessedLabel': 'Assessed',
+      'paidLabel': 'Paid',
+      'noPropertyTaxBillsYet': 'No property tax bills yet',
+      'noPropertyTaxBillsHint': 'Assessments appear here once a property tax bill is raised against your booked plot.',
+      'paymentReceiptsTitle': 'Payment receipts',
+      'propertyTaxBillTitle': 'Property tax bill',
+      'assessmentYearTitle': 'Assessment year {year}',
+      'plotWithBlock': 'Plot {plot} ({block})',
+      'taxPaymentLabel': 'Tax payment',
+      'receiptNumberLabel': 'Receipt {number}',
+      'noMaintenanceBillsYet': 'No maintenance bills yet',
+      'noMaintenanceBillsHint': 'Society bills appear here after the maintenance desk generates them for your booking.',
+      'maintenanceBillTitle': 'Maintenance bill',
+      'balanceLabel': 'Balance',
+      'dueDateLabelShort': 'Due: {date}',
+      'unknownStatusLabel': 'UNKNOWN',
+      'duesPaymentDeskNote': 'Payments stay on the payment desk. Pay or record a payment from the web payment desk or the Maintenance Dues screen.',
       'couldNotLoadTaxRegime': 'Could not load your tax regime. Please retry.',
       'switchTaxRegimeTitle': 'Switch tax regime?',
       'switchTaxRegimeBody': 'Your regime will be set to {regime} for financial year {year}. Payroll uses this for TDS calculation.',
@@ -14245,6 +14290,28 @@ class AppLocalizations {
       'describeExpenseValidation': 'खर्च का विवरण लिखें',
       'amountRequiredRupeeLabel': 'रकम (₹) *',
       'enterAmountAboveZero': '0 से ज्यादा रकम दर्ज करें',
+      'couldNotLoadPropertyTaxDues': 'प्रॉपर्टी टैक्स बकाया लोड नहीं हो सका',
+      'couldNotLoadMaintenanceDues': 'मेंटेनेंस बकाया लोड नहीं हो सका',
+      'myDuesTitle': 'मेरे बकाया',
+      'propertyTaxTab': 'प्रॉपर्टी टैक्स',
+      'maintenanceTab': 'मेंटेनेंस',
+      'assessedLabel': 'निर्धारित',
+      'paidLabel': 'भुगतान किया',
+      'noPropertyTaxBillsYet': 'अभी कोई प्रॉपर्टी टैक्स बिल नहीं',
+      'noPropertyTaxBillsHint': 'आपके बुक्ड प्लॉट पर प्रॉपर्टी टैक्स बिल बनने के बाद असेसमेंट यहाँ दिखेंगे।',
+      'paymentReceiptsTitle': 'भुगतान रसीदें',
+      'propertyTaxBillTitle': 'प्रॉपर्टी टैक्स बिल',
+      'assessmentYearTitle': 'असेसमेंट वर्ष {year}',
+      'plotWithBlock': 'प्लॉट {plot} ({block})',
+      'taxPaymentLabel': 'टैक्स भुगतान',
+      'receiptNumberLabel': 'रसीद {number}',
+      'noMaintenanceBillsYet': 'अभी कोई मेंटेनेंस बिल नहीं',
+      'noMaintenanceBillsHint': 'मेंटेनेंस डेस्क द्वारा आपकी बुकिंग के लिए बिल बनने के बाद सोसायटी बिल यहाँ दिखेंगे।',
+      'maintenanceBillTitle': 'मेंटेनेंस बिल',
+      'balanceLabel': 'बकाया',
+      'dueDateLabelShort': 'देय: {date}',
+      'unknownStatusLabel': 'अज्ञात',
+      'duesPaymentDeskNote': 'भुगतान पेमेंट डेस्क पर ही होता है। वेब पेमेंट डेस्क या Maintenance Dues स्क्रीन से भुगतान करें या रिकॉर्ड करें।',
       'couldNotLoadTaxRegime': 'आपका टैक्स रेजीम लोड नहीं हो सका। कृपया फिर कोशिश करें।',
       'switchTaxRegimeTitle': 'टैक्स रेजीम बदलें?',
       'switchTaxRegimeBody': 'आपका रेजीम वित्तीय वर्ष {year} के लिए {regime} सेट होगा। पेरोल TDS गणना के लिए इसे उपयोग करता है।',
