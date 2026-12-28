@@ -651,6 +651,10 @@ html.dark-mode .erp-board-row{border-bottom-color:#334155}
                 <div class="qa-icon"><i class="fas fa-calculator"></i></div>
                 <div class="qa-text"><div class="qa-title">CA / Accounts AI</div><div class="qa-desc">GST/commission/payout/EMI pending checks (advisory)</div></div>
                 <i class="fas fa-chevron-right qa-arrow"></i>
+            </a>            <a href="<?= BASE_URL ?>/admin/owner-actions" class="erp-quick-action">
+                <div class="qa-icon"><i class="fas fa-clipboard-check"></i></div>
+                <div class="qa-text"><div class="qa-title">Owner Action Center</div><div class="qa-desc">RERA/GST/Play Console/SMTP/Twilio/Scheduler pending items</div></div>
+                <i class="fas fa-chevron-right qa-arrow"></i>
             </a>
         </div>
     </div>
