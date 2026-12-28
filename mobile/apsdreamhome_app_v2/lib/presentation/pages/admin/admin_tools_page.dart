@@ -241,7 +241,7 @@ class AdminToolsPage extends ConsumerWidget {
               );
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stack) => Text('Error: ${error.toString()}'),
+            error: (error, stack) => Text(AppLocalizations.of(context).genericErrorWithDetails(error.toString())),
           ),
         ],
       ),
