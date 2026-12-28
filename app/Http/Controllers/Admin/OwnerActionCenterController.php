@@ -74,11 +74,18 @@ class OwnerActionCenterController extends AdminController
             'owner' => 'Owner',
         ];
 
+        $cron = $this->lastCronRun();
+        $cronDetail = 'Confirm APS_DailyBackup / APS_MasterCron / related tasks Last Run Time and Last Run Result in Task Scheduler UI. Code-side cron tasks 64-67 are wired and dry-run-safe.';
+        if ($cron !== null) {
+            $cronDetail .= ' Last log evidence: ' . $cron['summary'] . '.';
+        } else {
+            $cronDetail .= ' No master_cron.log evidence found.';
+        }
         $items[] = [
             'title' => 'Windows Task Scheduler final verification',
-            'status' => 'manual',
-            'detail' => 'Confirm APS_DailyBackup / APS_MasterCron / related tasks Last Run Time and Last Run Result in Task Scheduler UI. Code-side cron tasks 64-67 are wired and dry-run-safe.',
-            'action' => '#',
+            'status' => $cron !== null ? 'review' : 'manual',
+            'detail' => $cronDetail,
+            'action' => '/admin/owner-actions',
             'owner' => 'Owner',
         ];
 
@@ -120,5 +127,43 @@ class OwnerActionCenterController extends AdminController
         } catch (\Throwable $e) {
             return 0;
         }
+    }
+
+    /**
+     * @return array{summary:string,timestamp:string,mode:string,tasks:int,errors:int,elapsed:float}|null
+     */
+    private function lastCronRun(): ?array
+    {
+        $file = dirname(__DIR__, 4) . '/storage/logs/master_cron.log';
+        if (!is_file($file) || !is_readable($file)) {
+            return null;
+        }
+        $lines = @file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        if (!is_array($lines) || empty($lines)) {
+            return null;
+        }
+        $line = (string) end($lines);
+        $pos = strpos($line, ' | ');
+        $jsonPart = $pos !== false ? substr($line, strpos($line, ' | ', $pos + 1) + 3) : '';
+        $data = json_decode($jsonPart, true);
+        if (!is_array($data)) {
+            // fallback: try whole line after second pipe
+            $parts = explode(' | ', $line, 3);
+            $data = isset($parts[2]) ? json_decode($parts[2], true) : null;
+        }
+        if (!is_array($data)) {
+            return ['summary' => substr($line, 0, 180), 'timestamp' => '', 'mode' => '', 'tasks' => 0, 'errors' => 0, 'elapsed' => 0.0];
+        }
+        $ts = (string) ($data['timestamp'] ?? '');
+        $mode = (string) ($data['mode'] ?? '');
+        $tasks = (int) ($data['tasks'] ?? 0);
+        $errors = (int) ($data['errors'] ?? 0);
+        $elapsed = (float) ($data['elapsed'] ?? 0);
+        $legal = $data['results']['legal_pending_reminder']['found'] ?? null;
+        $summary = $ts . ' mode=' . $mode . ' tasks=' . $tasks . ' errors=' . $errors . ' elapsed=' . $elapsed . 's';
+        if ($legal !== null) {
+            $summary .= ' legal_pending_found=' . (int) $legal;
+        }
+        return ['summary' => $summary, 'timestamp' => $ts, 'mode' => $mode, 'tasks' => $tasks, 'errors' => $errors, 'elapsed' => $elapsed];
     }
 }
