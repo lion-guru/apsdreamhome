@@ -322,9 +322,9 @@ class _PropertyMarketplacePageState
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'Filters',
-                            style: TextStyle(
+                          Text(
+                            AppLocalizations.of(context).filtersLabel,
+                            style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                             ),
@@ -491,9 +491,9 @@ class _PropertyMarketplacePageState
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
-                              child: const Text(
-                                'Apply Filters',
-                                style: TextStyle(
+                              child: Text(
+                                AppLocalizations.of(context).applyFiltersLabel,
+                                style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -579,30 +579,30 @@ class _PropertyMarketplacePageState
                 ),
               ),
               const SizedBox(width: 6),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Direct from Owner',
-                      style: TextStyle(
+                      AppLocalizations.of(context).directFromOwnerLabel,
+                      style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: Color(0xFFEA580C),
                       ),
                     ),
                     Text(
-                      'Verified owner listings - no broker angle',
-                      style: TextStyle(fontSize: 10, color: Colors.grey),
+                      AppLocalizations.of(context).verifiedOwnerListingsNoBroker,
+                      style: const TextStyle(fontSize: 10, color: Colors.grey),
                     ),
                   ],
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.only(right: 12),
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
                 child: Text(
-                  'swipe →',
-                  style: TextStyle(fontSize: 10, color: Colors.grey),
+                  AppLocalizations.of(context).swipeLabel,
+                  style: const TextStyle(fontSize: 10, color: Colors.grey),
                 ),
               ),
             ],
@@ -655,9 +655,9 @@ class _PropertyMarketplacePageState
                       color: const Color(0xFFEA580C),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: const Text(
-                      'OWNER LISTING',
-                      style: TextStyle(
+                    child: Text(
+                      AppLocalizations.of(context).ownerListingBadge,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 8.5,
                         fontWeight: FontWeight.w800,
@@ -667,9 +667,9 @@ class _PropertyMarketplacePageState
                   ),
                   const Spacer(),
                   if (p.isUrgent)
-                    const Text(
-                      'URGENT',
-                      style: TextStyle(
+                    Text(
+                      AppLocalizations.of(context).urgentLabelCaps,
+                      style: const TextStyle(
                         color: Color(0xFFE11D48),
                         fontSize: 9,
                         fontWeight: FontWeight.w800,
@@ -763,16 +763,16 @@ class _PropertyMarketplacePageState
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      '$count ${count == 1 ? 'property' : 'properties'} selected',
+                      AppLocalizations.of(context).selectedPropertiesCount(count),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const Text(
-                      'Tap to compare side by side',
-                      style: TextStyle(color: Color(0xFF94a3b8), fontSize: 11),
+                    Text(
+                      AppLocalizations.of(context).tapToCompareSideBySide,
+                      style: const TextStyle(color: Color(0xFF94a3b8), fontSize: 11),
                     ),
                   ],
                 ),
@@ -786,9 +786,9 @@ class _PropertyMarketplacePageState
                   color: const Color(0xFFf59e0b),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Text(
-                  'Compare',
-                  style: TextStyle(
+                child: Text(
+                  AppLocalizations.of(context).compareLabel,
+                  style: const TextStyle(
                     color: Color(0xFF0f172a),
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -862,12 +862,12 @@ class _PropertyMarketplacePageState
             IconButton(
               icon: const Icon(Icons.search, color: Colors.white),
               onPressed: _toggleSearch,
-              tooltip: 'Search',
+              tooltip: AppLocalizations.of(context).searchTooltip,
             ),
           IconButton(
             icon: const Icon(Icons.tune, color: Colors.white),
             onPressed: _showFilterSheet,
-            tooltip: 'Filters',
+            tooltip: AppLocalizations.of(context).filtersLabel,
           ),
           if (!_showSearchBar)
             IconButton(
@@ -876,7 +876,7 @@ class _PropertyMarketplacePageState
                 color: Colors.white,
               ),
               onPressed: () => setState(() => _isGridView = !_isGridView),
-              tooltip: _isGridView ? 'List view' : 'Grid view',
+              tooltip: _isGridView ? AppLocalizations.of(context).listViewTooltip : AppLocalizations.of(context).gridViewTooltip,
             ),
         ],
       ),
@@ -920,7 +920,7 @@ class _PropertyMarketplacePageState
             children: [
               Expanded(
                 child: Text(
-                  'Showing ${_properties.length} properties',
+                  AppLocalizations.of(context).showingPropertiesCount('${_properties.length}'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
@@ -961,7 +961,7 @@ class _PropertyMarketplacePageState
                         ),
                         const SizedBox(width: 3),
                         Text(
-                          'Clear ($_activeFilterCount)',
+                          AppLocalizations.of(context).clearFiltersWithCount('$_activeFilterCount'),
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -1194,14 +1194,14 @@ class _PropertyMarketplacePageState
                         color: AppTheme.successColor,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.verified, color: Colors.white, size: 11),
-                          SizedBox(width: 3),
+                          const Icon(Icons.verified, color: Colors.white, size: 11),
+                          const SizedBox(width: 3),
                           Text(
-                            'Verified',
-                            style: TextStyle(
+                            AppLocalizations.of(context).verifiedLabel,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 9,
                               fontWeight: FontWeight.w600,
@@ -1489,14 +1489,14 @@ class _PropertyMarketplacePageState
                         color: AppTheme.successColor,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.verified, color: Colors.white, size: 11),
-                          SizedBox(width: 3),
+                          const Icon(Icons.verified, color: Colors.white, size: 11),
+                          const SizedBox(width: 3),
                           Text(
-                            'Verified',
-                            style: TextStyle(
+                            AppLocalizations.of(context).verifiedLabel,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 9,
                               fontWeight: FontWeight.w600,
@@ -1596,7 +1596,7 @@ class _PropertyMarketplacePageState
                           ),
                         ),
                         Text(
-                          'By ${property.ownerName}',
+                          AppLocalizations.of(context).listedByOwner(property.ownerName),
                           style: TextStyle(
                             fontSize: 11,
                             color: Colors.grey.shade500,

@@ -928,6 +928,24 @@ class AppLocalizations {
   String get myLearningTitle => _t('myLearningTitle');
   String percentComplete(String percent) => _t('percentComplete').replaceFirst('{percent}', percent);
   String trainingDueLabel(String date) => _t('trainingDueLabel').replaceFirst('{date}', date);
+
+  String get filtersLabel => _t('filtersLabel');
+  String get applyFiltersLabel => _t('applyFiltersLabel');
+  String get directFromOwnerLabel => _t('directFromOwnerLabel');
+  String get verifiedOwnerListingsNoBroker => _t('verifiedOwnerListingsNoBroker');
+  String get swipeLabel => _t('swipeLabel');
+  String get ownerListingBadge => _t('ownerListingBadge');
+  String get urgentLabelCaps => _t('urgentLabelCaps');
+  String selectedPropertiesCount(int count) => _t(count == 1 ? 'selectedPropertyCount' : 'selectedPropertiesCount').replaceFirst('{count}', '$count');
+  String get tapToCompareSideBySide => _t('tapToCompareSideBySide');
+  String get compareLabel => _t('compareLabel');
+  String get searchTooltip => _t('searchTooltip');
+  String get listViewTooltip => _t('listViewTooltip');
+  String get gridViewTooltip => _t('gridViewTooltip');
+  String showingPropertiesCount(String count) => _t('showingPropertiesCount').replaceFirst('{count}', count);
+  String clearFiltersWithCount(String count) => _t('clearFiltersWithCount').replaceFirst('{count}', count);
+  String get verifiedLabel => _t('verifiedLabel');
+  String listedByOwner(String name) => _t('listedByOwner').replaceFirst('{name}', name);
   String get availableCoursesTitle => _t('availableCoursesTitle');
   String get noTrainingCoursesPublished => _t('noTrainingCoursesPublished');
   String get customerHomeLabel => _t('customerHomeLabel');
@@ -7893,6 +7911,24 @@ class AppLocalizations {
       'myLearningTitle': 'My Learning',
       'percentComplete': '{percent}% complete',
       'trainingDueLabel': 'due {date}',
+      'filtersLabel': 'Filters',
+      'applyFiltersLabel': 'Apply Filters',
+      'directFromOwnerLabel': 'Direct from Owner',
+      'verifiedOwnerListingsNoBroker': 'Verified owner listings - no broker angle',
+      'swipeLabel': 'swipe →',
+      'ownerListingBadge': 'OWNER LISTING',
+      'urgentLabelCaps': 'URGENT',
+      'selectedPropertyCount': '{count} property selected',
+      'selectedPropertiesCount': '{count} properties selected',
+      'tapToCompareSideBySide': 'Tap to compare side by side',
+      'compareLabel': 'Compare',
+      'searchTooltip': 'Search',
+      'listViewTooltip': 'List view',
+      'gridViewTooltip': 'Grid view',
+      'showingPropertiesCount': 'Showing {count} properties',
+      'clearFiltersWithCount': 'Clear ({count})',
+      'verifiedLabel': 'Verified',
+      'listedByOwner': 'By {name}',
       'availableCoursesTitle': 'Available Courses',
       'noTrainingCoursesPublished': 'No training courses are published yet.',
       'customerHomeLabel': 'Customer Home',
@@ -14081,6 +14117,24 @@ class AppLocalizations {
       'myLearningTitle': 'मेरी लर्निंग',
       'percentComplete': '{percent}% पूरा',
       'trainingDueLabel': 'ड्यू {date}',
+      'filtersLabel': 'फ़िल्टर',
+      'applyFiltersLabel': 'फ़िल्टर लागू करें',
+      'directFromOwnerLabel': 'सीधे मालिक से',
+      'verifiedOwnerListingsNoBroker': 'सत्यापित मालिक लिस्टिंग - कोई ब्रोकर एंगल नहीं',
+      'swipeLabel': 'स्वाइप →',
+      'ownerListingBadge': 'मालिक लिस्टिंग',
+      'urgentLabelCaps': 'जरूरी',
+      'selectedPropertyCount': '{count} प्रॉपर्टी चुनी गई',
+      'selectedPropertiesCount': '{count} प्रॉपर्टीज़ चुनी गईं',
+      'tapToCompareSideBySide': 'साथ-साथ तुलना के लिए टैप करें',
+      'compareLabel': 'तुलना करें',
+      'searchTooltip': 'खोजें',
+      'listViewTooltip': 'लिस्ट व्यू',
+      'gridViewTooltip': 'ग्रिड व्यू',
+      'showingPropertiesCount': '{count} प्रॉपर्टीज़ दिख रही हैं',
+      'clearFiltersWithCount': 'साफ़ करें ({count})',
+      'verifiedLabel': 'सत्यापित',
+      'listedByOwner': '{name} द्वारा',
       'availableCoursesTitle': 'उपलब्ध कोर्स',
       'noTrainingCoursesPublished': 'अभी कोई ट्रेनिंग कोर्स प्रकाशित नहीं है।',
       'customerHomeLabel': 'कस्टमर होम',
