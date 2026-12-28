@@ -1546,6 +1546,11 @@ class AppLocalizations {
   String askingAboutLabel(String label) => _t('askingAboutLabel').replaceFirst('{label}', label);
   String get clearContextLabel => _t('clearContextLabel');
   String get askAiHint => _t('askAiHint');
+
+  String get askAiAboutThisProperty => _t('askAiAboutThisProperty');
+  String get shareViaWhatsApp => _t('shareViaWhatsApp');
+  String get noIncentiveDataTitle => _t('noIncentiveDataTitle');
+  String get noIncentiveDataSubtitle => _t('noIncentiveDataSubtitle');
   String get stopVoiceInputLabel => _t('stopVoiceInputLabel');
   String get voiceInputHindiLabel => _t('voiceInputHindiLabel');
 
@@ -8901,6 +8906,10 @@ class AppLocalizations {
       'askingAboutLabel': 'Asking about: {label}',
       'clearContextLabel': 'Clear context',
       'askAiHint': 'Ask about plots, bookings, EMI, site visits...',
+      'askAiAboutThisProperty': 'Ask AI about this property',
+      'shareViaWhatsApp': 'Share via WhatsApp',
+      'noIncentiveDataTitle': 'No Incentive Data',
+      'noIncentiveDataSubtitle': 'Reach your monthly rank targets to earn extra rewards!',
       'stopVoiceInputLabel': 'Stop voice input',
       'voiceInputHindiLabel': 'Voice input (Hindi)',
       'aiQPrice': 'What is its price?',
@@ -15481,6 +15490,10 @@ class AppLocalizations {
       'askingAboutLabel': 'इसके बारे में पूछ रहे हैं: {label}',
       'clearContextLabel': 'संदर्भ हटाएँ',
       'askAiHint': 'प्लॉट, बुकिंग, EMI, साइट विज़िट के बारे में पूछें...',
+      'askAiAboutThisProperty': 'इस प्रॉपर्टी के बारे में AI से पूछें',
+      'shareViaWhatsApp': 'WhatsApp पर शेयर करें',
+      'noIncentiveDataTitle': 'कोई इंसेंटिव डेटा नहीं',
+      'noIncentiveDataSubtitle': 'अतिरिक्त रिवॉर्ड पाने के लिए अपने मासिक रैंक लक्ष्य पूरे करें!',
       'stopVoiceInputLabel': 'वॉइस इनपुट रोकें',
       'voiceInputHindiLabel': 'वॉइस इनपुट (हिंदी)',
       'aiQPrice': 'इसकी कीमत क्या है?',

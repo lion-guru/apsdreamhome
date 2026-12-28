@@ -31,11 +31,10 @@ class IncentiveDashboardPage extends ConsumerWidget {
         child: incentivesAsync.when(
           data: (incentives) {
             if (incentives.isEmpty) {
-              return const Center(
+              return Center(
                 child: EmptyStateWidget(
-                  title: 'No Incentive Data',
-                  subtitle:
-                      'Reach your monthly rank targets to earn extra rewards!',
+                  title: AppLocalizations.of(context).noIncentiveDataTitle,
+                  subtitle: AppLocalizations.of(context).noIncentiveDataSubtitle,
                 ),
               );
             }

@@ -268,13 +268,13 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                 );
               },
               icon: const Icon(Icons.auto_awesome, color: Colors.white),
-              tooltip: 'Ask AI about this property',
+              tooltip: AppLocalizations.of(context).askAiAboutThisProperty,
             ),
             if (_referralCode.isNotEmpty)
               IconButton(
                 onPressed: _shareViaWhatsApp,
                 icon: const Icon(Icons.share, color: Colors.white),
-                tooltip: 'Share via WhatsApp',
+                tooltip: AppLocalizations.of(context).shareViaWhatsApp,
               ),
           ],
         ),
