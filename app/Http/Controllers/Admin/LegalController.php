@@ -135,8 +135,25 @@ class LegalController extends AdminController
     public function deadlines()
     {
         $this->requireAdmin();
+        $type = trim((string) ($_GET['type'] ?? ''));
+        $allowedTypes = ['rera', 'noc', 'gda_authority', 'filing', 'hearing', 'documentation', 'compliance', 'other'];
+        if (!in_array($type, $allowedTypes, true)) {
+            $type = '';
+        }
         try {
-            $stmt = $this->db->query("SELECT d.*, u.name as assigned_name FROM legal_deadlines d LEFT JOIN users u ON d.assigned_to = u.id ORDER BY d.deadline_date ASC");
+            $tid = (int) $this->tenantId();
+            $where = 'WHERE 1=1';
+            $params = [];
+            if ($tid > 1) {
+                $where .= ' AND d.tenant_id = ?';
+                $params[] = $tid;
+            }
+            if ($type !== '') {
+                $where .= ' AND d.legal_type = ?';
+                $params[] = $type;
+            }
+            $stmt = $this->db->prepare("SELECT d.*, u.name as assigned_name FROM legal_deadlines d LEFT JOIN users u ON d.assigned_to = u.id {$where} ORDER BY d.deadline_date ASC");
+            $stmt->execute($params);
             $deadlines = $stmt->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
             $deadlines = [];
@@ -163,7 +180,8 @@ class LegalController extends AdminController
             'users' => $users,
             'total' => $total,
             'overdue' => $overdue,
-            'upcoming' => $upcoming
+            'upcoming' => $upcoming,
+            'selected_type' => $type,
         ]);
     }
 

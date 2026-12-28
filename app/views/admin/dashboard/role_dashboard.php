@@ -144,6 +144,7 @@ if ($role === 'associate') {
                             ['icon' => 'fas fa-file-invoice-dollar', 'color' => '#f59e0b', 'label' => 'Invoices', 'url' => '/admin/invoices'],
                             ['icon' => 'fas fa-key', 'color' => '#ef4444', 'label' => 'Rent Income', 'url' => '/admin/rental-listings/income'],
                             ['icon' => 'fas fa-coins', 'color' => '#16a34a', 'label' => 'Monetization', 'url' => '/admin/monetization'],
+                            ['icon' => 'fas fa-calculator', 'color' => '#0ea5e9', 'label' => 'CA AI Desk', 'url' => '/admin/accounts/ai-desk'],
                         ],
                         in_array($role, ['senior_developer', 'developer', 'it_manager']) => [
                             ['icon' => 'fas fa-laptop-code', 'color' => '#3b82f6', 'label' => 'IT Dashboard', 'url' => '/admin/dashboard/it'],
@@ -177,6 +178,7 @@ if ($role === 'associate') {
                             ['icon' => 'fas fa-key', 'color' => '#ef4444', 'label' => 'Rent Income', 'url' => '/admin/rental-listings/income'],
                             ['icon' => 'fas fa-scale-balanced', 'color' => '#dc2626', 'label' => 'Legal AI Desk', 'url' => '/admin/legal/ai-desk'],
                             ['icon' => 'fas fa-coins', 'color' => '#16a34a', 'label' => 'Monetization', 'url' => '/admin/monetization'],
+                            ['icon' => 'fas fa-calculator', 'color' => '#0ea5e9', 'label' => 'CA AI Desk', 'url' => '/admin/accounts/ai-desk'],
                         ],
                     };
                     foreach ($quickActions as $action): ?>

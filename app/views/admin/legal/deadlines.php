@@ -73,7 +73,16 @@ $weekLater = date('Y-m-d', strtotime('+7 days'));
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white py-3">
-                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>All Deadlines</h5>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h5 class="mb-0"><i class="fas fa-list me-2"></i>All Deadlines</h5>
+                        <div class="d-flex gap-1 flex-wrap">
+                            <?php $selectedType = $selected_type ?? ''; $base = defined('BASE_URL') ? rtrim((string)BASE_URL,'/') : ''; ?>
+                            <a class="btn btn-sm <?= $selectedType==='' ? 'btn-primary' : 'btn-outline-secondary' ?>" href="<?= htmlspecialchars($base.'/admin/legal/deadlines',ENT_QUOTES,'UTF-8') ?>">All</a>
+                            <a class="btn btn-sm <?= $selectedType==='gda_authority' ? 'btn-primary' : 'btn-outline-secondary' ?>" href="<?= htmlspecialchars($base.'/admin/legal/deadlines?type=gda_authority',ENT_QUOTES,'UTF-8') ?>">GDA/Authority</a>
+                            <a class="btn btn-sm <?= $selectedType==='rera' ? 'btn-primary' : 'btn-outline-secondary' ?>" href="<?= htmlspecialchars($base.'/admin/legal/deadlines?type=rera',ENT_QUOTES,'UTF-8') ?>">RERA</a>
+                            <a class="btn btn-sm <?= $selectedType==='noc' ? 'btn-primary' : 'btn-outline-secondary' ?>" href="<?= htmlspecialchars($base.'/admin/legal/deadlines?type=noc',ENT_QUOTES,'UTF-8') ?>">NOC</a>
+                        </div>
+                    </div>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">

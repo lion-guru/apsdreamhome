@@ -647,6 +647,10 @@ html.dark-mode .erp-board-row{border-bottom-color:#334155}
                 <div class="qa-icon"><i class="fas fa-coins"></i></div>
                 <div class="qa-text"><div class="qa-title">Monetization</div><div class="qa-desc"><?= !empty($s['monetization_commission_configured']) ? 'Rental commission configured: ' . htmlspecialchars((string)$s['monetization_commission_percent'], ENT_QUOTES, 'UTF-8') . '%' : 'Not configured — owner decision needed' ?></div></div>
                 <i class="fas fa-chevron-right qa-arrow"></i>
+            </a>            <a href="<?= BASE_URL ?>/admin/accounts/ai-desk" class="erp-quick-action<?= empty($s['monetization_commission_configured']) ? ' erp-quick-action--alert' : '' ?>">
+                <div class="qa-icon"><i class="fas fa-calculator"></i></div>
+                <div class="qa-text"><div class="qa-title">CA / Accounts AI</div><div class="qa-desc">GST/commission/payout/EMI pending checks (advisory)</div></div>
+                <i class="fas fa-chevron-right qa-arrow"></i>
             </a>
         </div>
     </div>
