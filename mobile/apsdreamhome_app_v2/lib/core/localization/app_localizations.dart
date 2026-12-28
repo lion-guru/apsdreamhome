@@ -1732,6 +1732,19 @@ class AppLocalizations {
   String get pleaseEnterPhoneNumber => _t('pleaseEnterPhoneNumber');
   String get callEnded => _t('callEnded');
   String get aiVoiceCallTitle => _t('aiVoiceCallTitle');
+
+  String get muteLabel => _t('muteLabel');
+  String get unmuteLabel => _t('unmuteLabel');
+  String get speakerLabel => _t('speakerLabel');
+  String get aiVoiceCallsSubtitle => _t('aiVoiceCallsSubtitle');
+  String get callStatusIdle => _t('callStatusIdle');
+  String get callStatusConnecting => _t('callStatusConnecting');
+  String get callStatusConnected => _t('callStatusConnected');
+  String get callStatusFailed => _t('callStatusFailed');
+  String get callStatusError => _t('callStatusError');
+  String get callStatusEnded => _t('callStatusEnded');
+  String get voiceProviderConfigNote => _t('voiceProviderConfigNote');
+  String get voiceCallsConfigNote => _t('voiceCallsConfigNote');
   String get startCall => _t('startCall');
   String get endCallAction => _t('endCallAction');
   String get congratulationsTitle => _t('congratulationsTitle');
@@ -9059,6 +9072,18 @@ class AppLocalizations {
       'pleaseEnterPhoneNumber': 'Please enter phone number',
       'callEnded': 'Call ended',
       'aiVoiceCallTitle': 'AI Voice Call',
+      'muteLabel': 'Mute',
+      'unmuteLabel': 'Unmute',
+      'speakerLabel': 'Speaker',
+      'aiVoiceCallsSubtitle': 'AI-powered voice calls with real-time transcription',
+      'callStatusIdle': 'Idle',
+      'callStatusConnecting': 'Connecting...',
+      'callStatusConnected': 'Connected',
+      'callStatusFailed': 'Failed',
+      'callStatusError': 'Error',
+      'callStatusEnded': 'Ended',
+      'voiceProviderConfigNote': 'The Twilio/Exotel provider is selected dynamically from your Twilio connection. Configure credentials at /admin/service-configs',
+      'voiceCallsConfigNote': 'Note: Voice calls require provider credentials (Exotel/Twilio). Configure in admin panel at /admin/service-configs',
       'startCall': 'Start Call',
       'endCallAction': 'End',
       'congratulationsTitle': 'Congratulations!',
@@ -15621,6 +15646,18 @@ class AppLocalizations {
       'pleaseEnterPhoneNumber': 'कृपया फोन नंबर दर्ज करें',
       'callEnded': 'कॉल समाप्त हुई',
       'aiVoiceCallTitle': 'AI वॉइस कॉल',
+      'muteLabel': 'म्यूट',
+      'unmuteLabel': 'अनम्यूट',
+      'speakerLabel': 'स्पीकर',
+      'aiVoiceCallsSubtitle': 'रीयल-टाइम ट्रांसक्रिप्शन के साथ AI-पावर्ड वॉइस कॉल',
+      'callStatusIdle': 'निष्क्रिय',
+      'callStatusConnecting': 'कनेक्ट हो रहा है...',
+      'callStatusConnected': 'कनेक्टेड',
+      'callStatusFailed': 'विफल',
+      'callStatusError': 'त्रुटि',
+      'callStatusEnded': 'समाप्त',
+      'voiceProviderConfigNote': 'Twilio/Exotel प्रदाता आपके Twilio कनेक्शन से डायनामिक रूप से चुना जाता है। क्रेडेंशियल /admin/service-configs पर कॉन्फ़िगर करें',
+      'voiceCallsConfigNote': 'नोट: वॉइस कॉल के लिए प्रदाता क्रेडेंशियल (Exotel/Twilio) चाहिए। एडमिन पैनल में /admin/service-configs पर कॉन्फ़िगर करें',
       'startCall': 'कॉल शुरू करें',
       'endCallAction': 'समाप्त करें',
       'congratulationsTitle': 'बधाई हो!',

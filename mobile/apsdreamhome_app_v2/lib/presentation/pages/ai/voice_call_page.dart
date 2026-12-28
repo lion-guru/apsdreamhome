@@ -22,13 +22,32 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
   bool _isSpeakerOn = false;
 
   final TextEditingController _phoneController = TextEditingController();
-  String _callStatus = 'Idle';
+  String _callStatus = 'idle';
   String? _activeSessionId;
 
   @override
   void dispose() {
     _phoneController.dispose();
     super.dispose();
+  }
+
+  String _localizedCallStatus(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    switch (_callStatus) {
+      case 'connecting':
+        return l10n.callStatusConnecting;
+      case 'connected':
+        return l10n.callStatusConnected;
+      case 'failed':
+        return l10n.callStatusFailed;
+      case 'error':
+        return l10n.callStatusError;
+      case 'ended':
+        return l10n.callStatusEnded;
+      case 'idle':
+      default:
+        return l10n.callStatusIdle;
+    }
   }
 
   Future<void> _startCall() async {
@@ -41,7 +60,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
 
     setState(() {
       _isInCall = true;
-      _callStatus = 'Connecting...';
+      _callStatus = 'connecting';
     });
 
     try {
@@ -58,13 +77,13 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
 
       if (mounted && response.data['success'] == true) {
         setState(() {
-          _callStatus = 'Connected';
+          _callStatus = 'connected';
           _activeSessionId = response.data['session_id'] as String?;
         });
       } else {
         setState(() {
           _isInCall = false;
-          _callStatus = 'Failed';
+          _callStatus = 'failed';
         });
         final err = response.data['error'] as String? ?? 'Call failed';
         if (!mounted) return;
@@ -78,7 +97,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
     } catch (e) {
       setState(() {
         _isInCall = false;
-        _callStatus = 'Error';
+        _callStatus = 'error';
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -93,7 +112,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
     _activeSessionId = null;
     setState(() {
       _isInCall = false;
-      _callStatus = 'Ended';
+      _callStatus = 'ended';
       _isMuted = false;
     });
 
@@ -177,7 +196,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      _callStatus,
+                      _localizedCallStatus(context),
                       style: const TextStyle(
                           fontSize: 14, color: Color(0xFF0B194C)),
                     ),
@@ -187,7 +206,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
                       children: [
                         _buildCallButton(
                           icon: _isMuted ? Icons.mic_off : Icons.mic,
-                          label: _isMuted ? 'Unmute' : 'Mute',
+                          label: _isMuted ? AppLocalizations.of(context).unmuteLabel : AppLocalizations.of(context).muteLabel,
                           onTap: _toggleMute,
                           isActive: _isMuted,
                         ),
@@ -198,7 +217,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
                           icon: _isSpeakerOn
                               ? Icons.volume_down
                               : Icons.volume_up,
-                          label: 'Speaker',
+                          label: AppLocalizations.of(context).speakerLabel,
                           onTap: _toggleSpeaker,
                           isActive: _isSpeakerOn,
                         ),
@@ -214,17 +233,17 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
                 color: Color(0xFF0B194C),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'AI Voice Call',
-                style: TextStyle(
+              Text(
+                AppLocalizations.of(context).aiVoiceCallTitle,
+                style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF0B194C)),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'AI-powered voice calls with real-time transcription',
-                style: TextStyle(fontSize: 14, color: Colors.grey),
+              Text(
+                AppLocalizations.of(context).aiVoiceCallsSubtitle,
+                style: const TextStyle(fontSize: 14, color: Colors.grey),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
@@ -237,9 +256,9 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Phone Number',
-                        style: TextStyle(
+                      Text(
+                        AppLocalizations.of(context).phoneNumberLabel,
+                        style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: Color(0xFF0B194C)),
@@ -265,9 +284,9 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'The Twilio/Exotel provider is selected dynamically from your Twilio connection. Configure credentials at /admin/service-configs',
-                        style: TextStyle(
+                      Text(
+                        AppLocalizations.of(context).voiceProviderConfigNote,
+                        style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: Color(0xFF0B194C)),
@@ -298,11 +317,11 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Text(
-                  'Note: Voice calls require provider credentials (Exotel/Twilio). Configure in admin panel at /admin/service-configs',
-                  style: TextStyle(
+                  AppLocalizations.of(context).voiceCallsConfigNote,
+                  style: const TextStyle(
                       fontSize: 11,
                       color: Colors.grey,
                       fontStyle: FontStyle.italic),
