@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../data/models/user_model.dart';
@@ -160,67 +161,189 @@ const List<SelfServiceGroup> selfServiceGroups = [
 class SelfServiceHubPage extends StatelessWidget {
   const SelfServiceHubPage({super.key});
 
+  static List<SelfServiceGroup> localizedGroups(AppLocalizations l10n) {
+    return [
+      SelfServiceGroup(
+        title: l10n.selfServiceMoneyTitle,
+        caption: l10n.selfServiceMoneyCaption,
+        tiles: [
+          SelfServiceTile(
+            label: l10n.selfServiceAdvancesLabel,
+            subtitle: l10n.selfServiceAdvancesSubtitle,
+            icon: Icons.savings_outlined,
+            route: '/employee/self-service/advances',
+          ),
+          SelfServiceTile(
+            label: l10n.selfServiceExpensesLabel,
+            subtitle: l10n.selfServiceExpensesSubtitle,
+            icon: Icons.receipt_long_outlined,
+            route: '/employee/self-service/expenses',
+          ),
+          SelfServiceTile(
+            label: l10n.selfServiceOvertimeLabel,
+            subtitle: l10n.selfServiceOvertimeSubtitle,
+            icon: Icons.more_time_outlined,
+            route: '/employee/self-service/overtime',
+          ),
+          SelfServiceTile(
+            label: l10n.selfServiceEncashmentLabel,
+            subtitle: l10n.selfServiceEncashmentSubtitle,
+            icon: Icons.paid_outlined,
+            route: '/employee/self-service/encashment',
+          ),
+        ],
+      ),
+      SelfServiceGroup(
+        title: l10n.selfServiceWorkTitle,
+        caption: l10n.selfServiceWorkCaption,
+        tiles: [
+          SelfServiceTile(
+            label: l10n.selfServiceShiftSwapsLabel,
+            subtitle: l10n.selfServiceShiftSwapsSubtitle,
+            icon: Icons.swap_horiz,
+            route: '/employee/self-service/shift-swaps',
+          ),
+          SelfServiceTile(
+            label: l10n.selfServiceHelpdeskLabel,
+            subtitle: l10n.selfServiceHelpdeskSubtitle,
+            icon: Icons.support_agent_outlined,
+            route: '/employee/self-service/helpdesk',
+          ),
+          SelfServiceTile(
+            label: l10n.selfServiceGrievancesLabel,
+            subtitle: l10n.selfServiceGrievancesSubtitle,
+            icon: Icons.gavel_outlined,
+            route: '/employee/self-service/grievances',
+          ),
+          SelfServiceTile(
+            label: l10n.selfServiceTrainingLabel,
+            subtitle: l10n.selfServiceTrainingSubtitle,
+            icon: Icons.school_outlined,
+            route: '/employee/self-service/training',
+          ),
+          SelfServiceTile(
+            label: l10n.selfServiceAssetsLabel,
+            subtitle: l10n.selfServiceAssetsSubtitle,
+            icon: Icons.devices_other_outlined,
+            route: '/employee/self-service/assets',
+          ),
+          SelfServiceTile(
+            label: l10n.selfServiceAnnouncementsLabel,
+            subtitle: l10n.selfServiceAnnouncementsSubtitle,
+            icon: Icons.campaign_outlined,
+            route: '/employee/self-service/announcements',
+          ),
+          SelfServiceTile(
+            label: l10n.selfServicePerformanceLabel,
+            subtitle: l10n.selfServicePerformanceSubtitle,
+            icon: Icons.track_changes_outlined,
+            route: '/employee/self-service/performance',
+          ),
+          SelfServiceTile(
+            label: l10n.selfServiceHolidaysLabel,
+            subtitle: l10n.selfServiceHolidaysSubtitle,
+            icon: Icons.event_outlined,
+            route: '/employee/self-service/holidays',
+          ),
+        ],
+      ),
+      SelfServiceGroup(
+        title: l10n.selfServiceTaxDocsTitle,
+        caption: l10n.selfServiceTaxDocsCaption,
+        tiles: [
+          SelfServiceTile(
+            label: l10n.selfServiceTaxRegimeLabel,
+            subtitle: l10n.selfServiceTaxRegimeSubtitle,
+            icon: Icons.account_balance_outlined,
+            route: '/employee/self-service/tax-regime',
+          ),
+          SelfServiceTile(
+            label: l10n.selfServiceInvestmentDeclarationLabel,
+            subtitle: l10n.selfServiceInvestmentDeclarationSubtitle,
+            icon: Icons.trending_up,
+            route: '/employee/self-service/investment-declaration',
+          ),
+          SelfServiceTile(
+            label: l10n.selfServiceForm16Label,
+            subtitle: l10n.selfServiceForm16Subtitle,
+            icon: Icons.description_outlined,
+            route: '/employee/self-service/form16',
+          ),
+          SelfServiceTile(
+            label: l10n.selfServiceDocumentsLabel,
+            subtitle: l10n.selfServiceDocumentsSubtitle,
+            icon: Icons.folder_outlined,
+            route: '/employee/self-service/documents',
+          ),
+        ],
+      ),
+    ];
+  }
+
   /// Role/department-aware entries. Every employee gets the shared work desks;
   /// team leads get team attendance, telecalling staff their calling desk and
   /// admin-power roles the full admin panel. Routes are existing app routes.
-  static SelfServiceGroup? roleGroupFor(User? user) {
+  static SelfServiceGroup? roleGroupFor(User? user, {AppLocalizations? l10n}) {
     if (user == null) return null;
     final role = (user.role ?? user.rank).toLowerCase();
     final tiles = <SelfServiceTile>[
-      const SelfServiceTile(
-        label: 'My Tasks',
-        subtitle: 'Assigned work',
+      SelfServiceTile(
+        label: l10n?.selfServiceMyTasksLabel ?? 'My Tasks',
+        subtitle: l10n?.selfServiceMyTasksSubtitle ?? 'Assigned work',
         icon: Icons.task_alt,
         route: '/employee/tasks',
       ),
-      const SelfServiceTile(
+      SelfServiceTile(
         label: 'CRM',
-        subtitle: 'Leads and customers',
+        subtitle: l10n?.selfServiceCrmSubtitle ?? 'Leads and customers',
         icon: Icons.campaign_outlined,
         route: '/employee/crm',
       ),
-      const SelfServiceTile(
-        label: 'Site Visits',
-        subtitle: 'Visits and dispatch',
+      SelfServiceTile(
+        label: l10n?.selfServiceSiteVisitsLabel ?? 'Site Visits',
+        subtitle: l10n?.selfServiceSiteVisitsSubtitle ?? 'Visits and dispatch',
         icon: Icons.directions_car_outlined,
         route: '/employee/site-visits',
       ),
       if (role.contains('lead') || role.contains('manager'))
-        const SelfServiceTile(
-          label: 'Team Attendance',
-          subtitle: 'Your team today',
+        SelfServiceTile(
+          label: l10n?.selfServiceTeamAttendanceLabel ?? 'Team Attendance',
+          subtitle: l10n?.selfServiceTeamAttendanceSubtitle ?? 'Your team today',
           icon: Icons.groups_outlined,
           route: '/employee/team-attendance',
         ),
       if (role.contains('telecall'))
-        const SelfServiceTile(
-          label: 'Telecalling Desk',
-          subtitle: 'Calling dashboard',
+        SelfServiceTile(
+          label: l10n?.selfServiceTelecallingDeskLabel ?? 'Telecalling Desk',
+          subtitle: l10n?.selfServiceTelecallingDeskSubtitle ?? 'Calling dashboard',
           icon: Icons.phone_in_talk_outlined,
           route: '/telecaller/dashboard',
         ),
       if (user.isAdmin)
-        const SelfServiceTile(
-          label: 'Admin Panel',
-          subtitle: 'Full company control',
+        SelfServiceTile(
+          label: l10n?.selfServiceAdminPanelLabel ?? 'Admin Panel',
+          subtitle: l10n?.selfServiceAdminPanelSubtitle ?? 'Full company control',
           icon: Icons.admin_panel_settings_outlined,
           route: '/admin',
         ),
     ];
     if (tiles.isEmpty) return null;
+    final roleLabel = role.replaceAll('_', ' ');
     return SelfServiceGroup(
-      title: 'Your Role',
-      caption: 'Desks for your department (${role.replaceAll('_', ' ')})',
+      title: l10n?.selfServiceYourRoleTitle ?? 'Your Role',
+      caption: l10n?.selfServiceRoleCaption(roleLabel) ??
+          'Desks for your department ($roleLabel)',
       tiles: tiles,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final user = AuthBridge.instance.currentUser.value;
-    final roleGroup = roleGroupFor(user);
+    final roleGroup = roleGroupFor(user, l10n: l10n);
     final groups = [
-      ...selfServiceGroups,
+      ...localizedGroups(l10n),
       ?roleGroup,
     ];
     return ListView(
@@ -234,16 +357,16 @@ class SelfServiceHubPage extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(16),
           ),
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(Icons.work_outline, color: Colors.white, size: 20),
-                  SizedBox(width: 8),
+                  const Icon(Icons.work_outline, color: Colors.white, size: 20),
+                  const SizedBox(width: 8),
                   Text(
-                    'Self Service',
-                    style: TextStyle(
+                    l10n.selfServiceHubTitle,
+                    style: const TextStyle(
                       fontFamily: 'Inter',
                       color: Colors.white,
                       fontSize: 18,
@@ -252,10 +375,10 @@ class SelfServiceHubPage extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: 6),
+              const SizedBox(height: 6),
               Text(
-                'Advances, shifts, tax documents and workplace support in one place.',
-                style: TextStyle(color: Colors.white70, fontSize: 12),
+                l10n.selfServiceHubSubtitle,
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
             ],
           ),

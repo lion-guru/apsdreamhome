@@ -985,6 +985,60 @@ class AppLocalizations {
   String get unknownStatusLabel => _t('unknownStatusLabel');
   String get duesPaymentDeskNote => _t('duesPaymentDeskNote');
 
+  String get selfServiceHubTitle => _t('selfServiceHubTitle');
+  String get selfServiceHubSubtitle => _t('selfServiceHubSubtitle');
+  String get selfServiceMoneyTitle => _t('selfServiceMoneyTitle');
+  String get selfServiceMoneyCaption => _t('selfServiceMoneyCaption');
+  String get selfServiceWorkTitle => _t('selfServiceWorkTitle');
+  String get selfServiceWorkCaption => _t('selfServiceWorkCaption');
+  String get selfServiceTaxDocsTitle => _t('selfServiceTaxDocsTitle');
+  String get selfServiceTaxDocsCaption => _t('selfServiceTaxDocsCaption');
+  String get selfServiceYourRoleTitle => _t('selfServiceYourRoleTitle');
+  String selfServiceRoleCaption(String role) => _t('selfServiceRoleCaption').replaceFirst('{role}', role);
+  String get selfServiceAdvancesLabel => _t('selfServiceAdvancesLabel');
+  String get selfServiceAdvancesSubtitle => _t('selfServiceAdvancesSubtitle');
+  String get selfServiceExpensesLabel => _t('selfServiceExpensesLabel');
+  String get selfServiceExpensesSubtitle => _t('selfServiceExpensesSubtitle');
+  String get selfServiceOvertimeLabel => _t('selfServiceOvertimeLabel');
+  String get selfServiceOvertimeSubtitle => _t('selfServiceOvertimeSubtitle');
+  String get selfServiceEncashmentLabel => _t('selfServiceEncashmentLabel');
+  String get selfServiceEncashmentSubtitle => _t('selfServiceEncashmentSubtitle');
+  String get selfServiceShiftSwapsLabel => _t('selfServiceShiftSwapsLabel');
+  String get selfServiceShiftSwapsSubtitle => _t('selfServiceShiftSwapsSubtitle');
+  String get selfServiceHelpdeskLabel => _t('selfServiceHelpdeskLabel');
+  String get selfServiceHelpdeskSubtitle => _t('selfServiceHelpdeskSubtitle');
+  String get selfServiceGrievancesLabel => _t('selfServiceGrievancesLabel');
+  String get selfServiceGrievancesSubtitle => _t('selfServiceGrievancesSubtitle');
+  String get selfServiceTrainingLabel => _t('selfServiceTrainingLabel');
+  String get selfServiceTrainingSubtitle => _t('selfServiceTrainingSubtitle');
+  String get selfServiceAssetsLabel => _t('selfServiceAssetsLabel');
+  String get selfServiceAssetsSubtitle => _t('selfServiceAssetsSubtitle');
+  String get selfServiceAnnouncementsLabel => _t('selfServiceAnnouncementsLabel');
+  String get selfServiceAnnouncementsSubtitle => _t('selfServiceAnnouncementsSubtitle');
+  String get selfServicePerformanceLabel => _t('selfServicePerformanceLabel');
+  String get selfServicePerformanceSubtitle => _t('selfServicePerformanceSubtitle');
+  String get selfServiceHolidaysLabel => _t('selfServiceHolidaysLabel');
+  String get selfServiceHolidaysSubtitle => _t('selfServiceHolidaysSubtitle');
+  String get selfServiceTaxRegimeLabel => _t('selfServiceTaxRegimeLabel');
+  String get selfServiceTaxRegimeSubtitle => _t('selfServiceTaxRegimeSubtitle');
+  String get selfServiceInvestmentDeclarationLabel => _t('selfServiceInvestmentDeclarationLabel');
+  String get selfServiceInvestmentDeclarationSubtitle => _t('selfServiceInvestmentDeclarationSubtitle');
+  String get selfServiceForm16Label => _t('selfServiceForm16Label');
+  String get selfServiceForm16Subtitle => _t('selfServiceForm16Subtitle');
+  String get selfServiceDocumentsLabel => _t('selfServiceDocumentsLabel');
+  String get selfServiceDocumentsSubtitle => _t('selfServiceDocumentsSubtitle');
+  String get selfServiceMyTasksLabel => _t('selfServiceMyTasksLabel');
+  String get selfServiceMyTasksSubtitle => _t('selfServiceMyTasksSubtitle');
+  String get selfServiceCrmSubtitle => _t('selfServiceCrmSubtitle');
+  String get selfServiceSiteVisitsLabel => _t('selfServiceSiteVisitsLabel');
+  String get selfServiceSiteVisitsSubtitle => _t('selfServiceSiteVisitsSubtitle');
+  String get selfServiceTeamAttendanceLabel => _t('selfServiceTeamAttendanceLabel');
+  String get selfServiceTeamAttendanceSubtitle => _t('selfServiceTeamAttendanceSubtitle');
+  String get selfServiceTelecallingDeskLabel => _t('selfServiceTelecallingDeskLabel');
+  String get selfServiceTelecallingDeskSubtitle => _t('selfServiceTelecallingDeskSubtitle');
+  String get selfServiceAdminPanelLabel => _t('selfServiceAdminPanelLabel');
+  String get selfServiceAdminPanelSubtitle => _t('selfServiceAdminPanelSubtitle');
+
   String get couldNotLoadTaxRegime => _t('couldNotLoadTaxRegime');
   String get switchTaxRegimeTitle => _t('switchTaxRegimeTitle');
   String switchTaxRegimeBody(String regime, String year) => _t('switchTaxRegimeBody').replaceFirst('{regime}', regime).replaceFirst('{year}', year);
@@ -8037,6 +8091,59 @@ class AppLocalizations {
       'dueDateLabelShort': 'Due: {date}',
       'unknownStatusLabel': 'UNKNOWN',
       'duesPaymentDeskNote': 'Payments stay on the payment desk. Pay or record a payment from the web payment desk or the Maintenance Dues screen.',
+      'selfServiceHubTitle': 'Self Service',
+      'selfServiceHubSubtitle': 'Advances, shifts, tax documents and workplace support in one place.',
+      'selfServiceMoneyTitle': 'Money',
+      'selfServiceMoneyCaption': 'Advances, expenses, overtime and leave encashment',
+      'selfServiceWorkTitle': 'Work',
+      'selfServiceWorkCaption': 'Shifts, support and workplace requests',
+      'selfServiceTaxDocsTitle': 'Tax & Docs',
+      'selfServiceTaxDocsCaption': 'Regime, investments and Form 16',
+      'selfServiceYourRoleTitle': 'Your Role',
+      'selfServiceRoleCaption': 'Desks for your department ({role})',
+      'selfServiceAdvancesLabel': 'Advances',
+      'selfServiceAdvancesSubtitle': 'Salary advance or loan',
+      'selfServiceExpensesLabel': 'Expenses',
+      'selfServiceExpensesSubtitle': 'Claim reimbursements',
+      'selfServiceOvertimeLabel': 'Overtime',
+      'selfServiceOvertimeSubtitle': 'Apply and track OT',
+      'selfServiceEncashmentLabel': 'Encashment',
+      'selfServiceEncashmentSubtitle': 'Encash earned leave',
+      'selfServiceShiftSwapsLabel': 'Shift Swaps',
+      'selfServiceShiftSwapsSubtitle': 'Request or respond',
+      'selfServiceHelpdeskLabel': 'Helpdesk',
+      'selfServiceHelpdeskSubtitle': 'IT, HR, finance tickets',
+      'selfServiceGrievancesLabel': 'Grievances',
+      'selfServiceGrievancesSubtitle': 'Raise and track concerns',
+      'selfServiceTrainingLabel': 'Training',
+      'selfServiceTrainingSubtitle': 'Courses and progress',
+      'selfServiceAssetsLabel': 'Assets',
+      'selfServiceAssetsSubtitle': 'Assigned items & issues',
+      'selfServiceAnnouncementsLabel': 'Announcements',
+      'selfServiceAnnouncementsSubtitle': 'Company updates',
+      'selfServicePerformanceLabel': 'Performance',
+      'selfServicePerformanceSubtitle': 'Goals and checkpoints',
+      'selfServiceHolidaysLabel': 'Holidays',
+      'selfServiceHolidaysSubtitle': 'Company holiday calendar',
+      'selfServiceTaxRegimeLabel': 'Tax Regime',
+      'selfServiceTaxRegimeSubtitle': 'Old vs new regime',
+      'selfServiceInvestmentDeclarationLabel': 'Investment Declaration',
+      'selfServiceInvestmentDeclarationSubtitle': '80C, 80D, HRA and more',
+      'selfServiceForm16Label': 'Form 16',
+      'selfServiceForm16Subtitle': 'Generate and download',
+      'selfServiceDocumentsLabel': 'Documents',
+      'selfServiceDocumentsSubtitle': 'Your documents locker',
+      'selfServiceMyTasksLabel': 'My Tasks',
+      'selfServiceMyTasksSubtitle': 'Assigned work',
+      'selfServiceCrmSubtitle': 'Leads and customers',
+      'selfServiceSiteVisitsLabel': 'Site Visits',
+      'selfServiceSiteVisitsSubtitle': 'Visits and dispatch',
+      'selfServiceTeamAttendanceLabel': 'Team Attendance',
+      'selfServiceTeamAttendanceSubtitle': 'Your team today',
+      'selfServiceTelecallingDeskLabel': 'Telecalling Desk',
+      'selfServiceTelecallingDeskSubtitle': 'Calling dashboard',
+      'selfServiceAdminPanelLabel': 'Admin Panel',
+      'selfServiceAdminPanelSubtitle': 'Full company control',
       'couldNotLoadTaxRegime': 'Could not load your tax regime. Please retry.',
       'switchTaxRegimeTitle': 'Switch tax regime?',
       'switchTaxRegimeBody': 'Your regime will be set to {regime} for financial year {year}. Payroll uses this for TDS calculation.',
@@ -14312,6 +14419,59 @@ class AppLocalizations {
       'dueDateLabelShort': 'देय: {date}',
       'unknownStatusLabel': 'अज्ञात',
       'duesPaymentDeskNote': 'भुगतान पेमेंट डेस्क पर ही होता है। वेब पेमेंट डेस्क या Maintenance Dues स्क्रीन से भुगतान करें या रिकॉर्ड करें।',
+      'selfServiceHubTitle': 'सेल्फ सर्विस',
+      'selfServiceHubSubtitle': 'एडवांस, शिफ्ट, टैक्स दस्तावेज़ और वर्कप्लेस सपोर्ट एक ही जगह।',
+      'selfServiceMoneyTitle': 'पैसे',
+      'selfServiceMoneyCaption': 'एडवांस, खर्च, ओवरटाइम और लीव एनकैशमेंट',
+      'selfServiceWorkTitle': 'काम',
+      'selfServiceWorkCaption': 'शिफ्ट, सपोर्ट और वर्कप्लेस अनुरोध',
+      'selfServiceTaxDocsTitle': 'टैक्स और दस्तावेज़',
+      'selfServiceTaxDocsCaption': 'रेजिम, निवेश और Form 16',
+      'selfServiceYourRoleTitle': 'आपकी भूमिका',
+      'selfServiceRoleCaption': 'आपके विभाग के डेस्क ({role})',
+      'selfServiceAdvancesLabel': 'एडवांस',
+      'selfServiceAdvancesSubtitle': 'सैलरी एडवांस या लोन',
+      'selfServiceExpensesLabel': 'खर्च',
+      'selfServiceExpensesSubtitle': 'रिइम्बर्समेंट क्लेम करें',
+      'selfServiceOvertimeLabel': 'ओवरटाइम',
+      'selfServiceOvertimeSubtitle': 'OT के लिए आवेदन करें और ट्रैक करें',
+      'selfServiceEncashmentLabel': 'एनकैशमेंट',
+      'selfServiceEncashmentSubtitle': 'अर्जित छुट्टी एनकैश करें',
+      'selfServiceShiftSwapsLabel': 'शिफ्ट स्वैप',
+      'selfServiceShiftSwapsSubtitle': 'अनुरोध करें या जवाब दें',
+      'selfServiceHelpdeskLabel': 'हेल्पडेस्क',
+      'selfServiceHelpdeskSubtitle': 'IT, HR, फाइनेंस टिकट',
+      'selfServiceGrievancesLabel': 'शिकायतें',
+      'selfServiceGrievancesSubtitle': 'चिंताएँ दर्ज करें और ट्रैक करें',
+      'selfServiceTrainingLabel': 'ट्रेनिंग',
+      'selfServiceTrainingSubtitle': 'कोर्स और प्रगति',
+      'selfServiceAssetsLabel': 'एसेट्स',
+      'selfServiceAssetsSubtitle': 'असाइन किए आइटम और समस्याएँ',
+      'selfServiceAnnouncementsLabel': 'घोषणाएँ',
+      'selfServiceAnnouncementsSubtitle': 'कंपनी अपडेट',
+      'selfServicePerformanceLabel': 'परफॉर्मेंस',
+      'selfServicePerformanceSubtitle': 'लक्ष्य और चेकपॉइंट',
+      'selfServiceHolidaysLabel': 'छुट्टियाँ',
+      'selfServiceHolidaysSubtitle': 'कंपनी हॉलिडे कैलेंडर',
+      'selfServiceTaxRegimeLabel': 'टैक्स रेजिम',
+      'selfServiceTaxRegimeSubtitle': 'पुरानी vs नई रेजिम',
+      'selfServiceInvestmentDeclarationLabel': 'निवेश घोषणा',
+      'selfServiceInvestmentDeclarationSubtitle': '80C, 80D, HRA और अधिक',
+      'selfServiceForm16Label': 'Form 16',
+      'selfServiceForm16Subtitle': 'जनरेट और डाउनलोड करें',
+      'selfServiceDocumentsLabel': 'दस्तावेज़',
+      'selfServiceDocumentsSubtitle': 'आपके दस्तावेज़ लॉकर',
+      'selfServiceMyTasksLabel': 'मेरे कार्य',
+      'selfServiceMyTasksSubtitle': 'असाइन किया गया काम',
+      'selfServiceCrmSubtitle': 'लीड और ग्राहक',
+      'selfServiceSiteVisitsLabel': 'साइट विज़िट',
+      'selfServiceSiteVisitsSubtitle': 'विज़िट और डिस्पैच',
+      'selfServiceTeamAttendanceLabel': 'टीम उपस्थिति',
+      'selfServiceTeamAttendanceSubtitle': 'आज आपकी टीम',
+      'selfServiceTelecallingDeskLabel': 'टेलीकॉलिंग डेस्क',
+      'selfServiceTelecallingDeskSubtitle': 'कॉलिंग डैशबोर्ड',
+      'selfServiceAdminPanelLabel': 'एडमिन पैनल',
+      'selfServiceAdminPanelSubtitle': 'पूरे कंपनी का नियंत्रण',
       'couldNotLoadTaxRegime': 'आपका टैक्स रेजीम लोड नहीं हो सका। कृपया फिर कोशिश करें।',
       'switchTaxRegimeTitle': 'टैक्स रेजीम बदलें?',
       'switchTaxRegimeBody': 'आपका रेजीम वित्तीय वर्ष {year} के लिए {regime} सेट होगा। पेरोल TDS गणना के लिए इसे उपयोग करता है।',
