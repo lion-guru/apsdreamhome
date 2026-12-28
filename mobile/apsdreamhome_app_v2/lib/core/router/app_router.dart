@@ -428,7 +428,10 @@ class FabRouteObserver extends NavigatorObserver {
     if (route is PopupRoute<dynamic>) {
       popupCount = (popupCount + (pushed ? 1 : -1)).clamp(0, 100);
     }
-    fabRouteTick.value++;
+    // Defer notifier update: observer callbacks can fire during build/layout.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      fabRouteTick.value++;
+    });
   }
 
   @override
