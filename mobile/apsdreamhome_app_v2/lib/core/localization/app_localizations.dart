@@ -1151,6 +1151,14 @@ class AppLocalizations {
   String get dateFormatYyyyMmDd => _t('dateFormatYyyyMmDd');
 
   String loadFailedWithError(String error) => _t('loadFailedWithError').replaceFirst('{error}', error);
+  String get nativeScreenNotRegisteredMessage => _t('nativeScreenNotRegisteredMessage');
+  String get searchSectionHint => _t('searchSectionHint');
+  String get sectionEmptyTitle => _t('sectionEmptyTitle');
+  String get sectionNoPermissionMessage => _t('sectionNoPermissionMessage');
+  String get menuLoadFailedMessage => _t('menuLoadFailedMessage');
+  String sectionSummaryCounts(String shown, String native, String menuOnly) => _t('sectionSummaryCounts').replaceFirst('{shown}', shown).replaceFirst('{native}', native).replaceFirst('{menuOnly}', menuOnly);
+  String get nativeBadgeLabel => _t('nativeBadgeLabel');
+  String get menuBadgeLabel => _t('menuBadgeLabel');
 
   String overtimeDetailTitle(String id) => _t('overtimeDetailTitle').replaceFirst('{id}', id);
   String get hoursLabel => _t('hoursLabel');
@@ -8387,6 +8395,14 @@ class AppLocalizations {
       'noMobileEditableFieldsForRecord': 'No mobile-editable field was found for this record.',
       'dateFormatYyyyMmDd': 'YYYY-MM-DD',
       'loadFailedWithError': 'Could not load: {error}',
+      'nativeScreenNotRegisteredMessage': 'This screen does not have a native data view registered yet. The full workflow is available on the website desk.',
+      'searchSectionHint': 'Search section...',
+      'sectionEmptyTitle': 'Nothing in this section',
+      'sectionNoPermissionMessage': 'Your role does not have menu permission for this section.',
+      'menuLoadFailedMessage': 'Menu could not be loaded (offline or no permission).',
+      'sectionSummaryCounts': '{shown} shown • {native} native • {menuOnly} menu-only',
+      'nativeBadgeLabel': 'NATIVE',
+      'menuBadgeLabel': 'MENU',
       'overtimeDetailTitle': 'Overtime #{id}',
       'hoursLabel': 'Hours',
       'approvedByLabel': 'Approved by',
@@ -14842,6 +14858,14 @@ class AppLocalizations {
       'noMobileEditableFieldsForRecord': 'इस रिकॉर्ड में मोबाइल से संपादन योग्य कोई फ़ील्ड नहीं मिला।',
       'dateFormatYyyyMmDd': 'YYYY-MM-DD',
       'loadFailedWithError': 'लोड नहीं हो सका: {error}',
+      'nativeScreenNotRegisteredMessage': 'इस स्क्रीन का नेटिव डेटा व्यू अभी रजिस्टर नहीं हुआ है। पूरा वर्कफ़्लो वेबसाइट डेस्क पर उपलब्ध है।',
+      'searchSectionHint': 'सेक्शन खोजें...',
+      'sectionEmptyTitle': 'इस सेक्शन में कुछ नहीं',
+      'sectionNoPermissionMessage': 'आपकी भूमिका के पास इस सेक्शन की मेनू अनुमति नहीं है।',
+      'menuLoadFailedMessage': 'मेनू लोड नहीं हो सका (ऑफ़लाइन या अनुमति नहीं)।',
+      'sectionSummaryCounts': '{shown} दिखाए गए • {native} नेटिव • {menuOnly} केवल-मेनू',
+      'nativeBadgeLabel': 'नेटिव',
+      'menuBadgeLabel': 'मेनू',
       'overtimeDetailTitle': 'ओवरटाइम #{id}',
       'hoursLabel': 'घंटे',
       'approvedByLabel': 'द्वारा स्वीकृत',

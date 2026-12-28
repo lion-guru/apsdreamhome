@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/services/admin_menu_service.dart';
 import '../../../../data/models/admin_module_models.dart';
 import '../../../../data/services/admin_module_service.dart';
@@ -117,10 +118,9 @@ class _AdminSectionHubPageState extends State<AdminSectionHubPage> {
                 style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Is screen ka native data view abhi register nahi hua hai. '
-                'Poora workflow website desk par available hai.',
-                style: TextStyle(fontSize: 12, color: Colors.black87),
+              Text(
+                AppLocalizations.of(context).nativeScreenNotRegisteredMessage,
+                style: const TextStyle(fontSize: 12, color: Colors.black87),
               ),
               const SizedBox(height: 14),
               FilledButton.icon(
@@ -131,7 +131,7 @@ class _AdminSectionHubPageState extends State<AdminSectionHubPage> {
                   }
                 },
                 icon: const Icon(Icons.open_in_new, size: 18),
-                label: const Text('Website par kholein'),
+                label: Text(AppLocalizations.of(context).openOnWebsiteLabel),
               ),
             ],
           ),
@@ -172,7 +172,7 @@ class _AdminSectionHubPageState extends State<AdminSectionHubPage> {
           child: TextField(
             onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
             decoration: InputDecoration(
-              hintText: 'Search section...',
+              hintText: AppLocalizations.of(context).searchSectionHint,
               prefixIcon: const Icon(Icons.search, size: 20),
               isDense: true,
               filled: true,
@@ -196,21 +196,20 @@ class _AdminSectionHubPageState extends State<AdminSectionHubPage> {
     }
     if (_entries == null) {
       return AdminModuleErrorState(
-        error: 'Menu load nahi hua (offline ya permission).',
+        error: AppLocalizations.of(context).menuLoadFailedMessage,
         onRetry: _load,
       );
     }
     if (entries.isEmpty) {
       return _query.isEmpty
-          ? const AdminModuleEmptyState(
-              title: 'Is section me kuch nahi',
-              message:
-                  'Aapke role ke paas is section ki koi menu permission nahi hai.',
+          ? AdminModuleEmptyState(
+              title: AppLocalizations.of(context).sectionEmptyTitle,
+              message: AppLocalizations.of(context).sectionNoPermissionMessage,
               icon: Icons.lock_outline,
             )
-          : const AdminModuleEmptyState(
-              title: 'Kuch nahi mila',
-              message: 'Search clear karke dobara try karein.',
+          : AdminModuleEmptyState(
+              title: AppLocalizations.of(context).noModuleFoundTitle,
+              message: AppLocalizations.of(context).clearSearchAndTryAgain,
               icon: Icons.search_off,
             );
     }
@@ -252,7 +251,9 @@ class _AdminSectionHubPageState extends State<AdminSectionHubPage> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    native ? 'NATIVE' : 'MENU',
+                    native
+                        ? AppLocalizations.of(context).nativeBadgeLabel
+                        : AppLocalizations.of(context).menuBadgeLabel,
                     style: TextStyle(
                       fontSize: 8,
                       fontWeight: FontWeight.w700,
