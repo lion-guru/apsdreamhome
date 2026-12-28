@@ -1160,6 +1160,9 @@ class AppLocalizations {
   String get nativeBadgeLabel => _t('nativeBadgeLabel');
   String get menuBadgeLabel => _t('menuBadgeLabel');
 
+  String get navTasksLabel => _t('navTasksLabel');
+  String get navAttendanceLabel => _t('navAttendanceLabel');
+
   String overtimeDetailTitle(String id) => _t('overtimeDetailTitle').replaceFirst('{id}', id);
   String get hoursLabel => _t('hoursLabel');
   String get approvedByLabel => _t('approvedByLabel');
@@ -8403,6 +8406,8 @@ class AppLocalizations {
       'sectionSummaryCounts': '{shown} shown • {native} native • {menuOnly} menu-only',
       'nativeBadgeLabel': 'NATIVE',
       'menuBadgeLabel': 'MENU',
+      'navTasksLabel': 'Tasks',
+      'navAttendanceLabel': 'Attendance',
       'overtimeDetailTitle': 'Overtime #{id}',
       'hoursLabel': 'Hours',
       'approvedByLabel': 'Approved by',
@@ -14866,6 +14871,8 @@ class AppLocalizations {
       'sectionSummaryCounts': '{shown} दिखाए गए • {native} नेटिव • {menuOnly} केवल-मेनू',
       'nativeBadgeLabel': 'नेटिव',
       'menuBadgeLabel': 'मेनू',
+      'navTasksLabel': 'कार्य',
+      'navAttendanceLabel': 'उपस्थिति',
       'overtimeDetailTitle': 'ओवरटाइम #{id}',
       'hoursLabel': 'घंटे',
       'approvedByLabel': 'द्वारा स्वीकृत',

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/services/auth_service.dart';
@@ -135,26 +136,26 @@ class _EmployeeShellState extends State<EmployeeShell> {
             unselectedItemColor: Colors.grey.shade500,
             selectedFontSize: 11,
             unselectedFontSize: 11,
-            items: const [
+            items: [
               BottomNavigationBarItem(
-                icon: Icon(Icons.dashboard_outlined),
-                activeIcon: Icon(Icons.dashboard),
-                label: 'Home',
+                icon: const Icon(Icons.dashboard_outlined),
+                activeIcon: const Icon(Icons.dashboard),
+                label: AppLocalizations.of(context).navHome,
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.task_outlined),
-                activeIcon: Icon(Icons.task),
-                label: 'Tasks',
+                icon: const Icon(Icons.task_outlined),
+                activeIcon: const Icon(Icons.task),
+                label: AppLocalizations.of(context).navTasksLabel,
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.fingerprint),
-                activeIcon: Icon(Icons.fingerprint),
-                label: 'Attendance',
+                icon: const Icon(Icons.fingerprint),
+                activeIcon: const Icon(Icons.fingerprint),
+                label: AppLocalizations.of(context).navAttendanceLabel,
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.person_outline),
-                activeIcon: Icon(Icons.person),
-                label: 'Profile',
+                icon: const Icon(Icons.person_outline),
+                activeIcon: const Icon(Icons.person),
+                label: AppLocalizations.of(context).navProfile,
               ),
             ],
           ),
