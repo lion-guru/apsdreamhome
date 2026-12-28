@@ -87,6 +87,9 @@ class AppLocalizations {
   String get noAnnouncementsTitle => _t('noAnnouncementsTitle');
   String get noAnnouncementsMessage => _t('noAnnouncementsMessage');
   String get holidayCalendar => _t('holidayCalendar');
+
+  String get noHolidaysTitle => _t('noHolidaysTitle');
+  String noHolidaysMessage(String year) => _t('noHolidaysMessage').replaceFirst('{year}', year);
   String get halfDay => _t('halfDay');
 
   // Property pages
@@ -7499,6 +7502,8 @@ class AppLocalizations {
       'noAnnouncementsTitle': 'No announcements',
       'noAnnouncementsMessage': 'Company announcements for your department will appear here.',
       'holidayCalendar': 'Holiday Calendar',
+      'noHolidaysTitle': 'No holidays',
+      'noHolidaysMessage': 'No holiday calendar entry for {year}.',
       'halfDay': 'HALF DAY',
       'previousLabel': 'Previous',
       'nextLabel': 'Next',
@@ -14075,6 +14080,8 @@ class AppLocalizations {
       'noAnnouncementsTitle': 'कोई घोषणा नहीं',
       'noAnnouncementsMessage': 'आपके विभाग के लिए कंपनी घोषणाएँ यहाँ दिखाई देंगी।',
       'holidayCalendar': 'छुट्टी कैलेंडर',
+      'noHolidaysTitle': 'कोई छुट्टी नहीं',
+      'noHolidaysMessage': '{year} के लिए कोई हॉलिडे कैलेंडर एंट्री नहीं है।',
       'halfDay': 'आधा दिन',
       'previousLabel': 'पिछला',
       'nextLabel': 'अगला',

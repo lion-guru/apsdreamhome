@@ -47,7 +47,7 @@ class _EmployeeHolidaysPageState extends State<EmployeeHolidaysPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = '$e';
+        _error = AppLocalizations.current.genericErrorWithDetails('$e');
         _loading = false;
       });
     }
@@ -114,8 +114,8 @@ class _EmployeeHolidaysPageState extends State<EmployeeHolidaysPage> {
     }
     if (_holidays.isEmpty) {
       return SelfServiceEmptyView(
-        title: 'No holidays',
-        message: '$_year ke liye koi holiday calendar entry nahi hai.',
+        title: AppLocalizations.of(context).noHolidaysTitle,
+        message: AppLocalizations.of(context).noHolidaysMessage('$_year'),
         icon: Icons.event_busy_outlined,
       );
     }
