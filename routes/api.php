@@ -265,11 +265,6 @@ $router->post('/api/ai/routing/rebalance', 'Api\SmartRoutingController@rebalance
     ->middleware(applyRateLimit('api.default'))
     ->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
-// Voice Assistant
-$router->post('/api/voice-assistant/query', 'Api\VoiceAssistantController@query')
-    ->middleware(applyRateLimit('api.default'));
-$router->get('/api/voice-assistant', 'Api\VoiceAssistantController@index')
-    ->middleware(applyRateLimit('api.default'));
 $router->get('/api/v2/mobile/sync', 'Api\MobileSyncApiController@syncProperties')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/leads', 'Api\CRMController@createLead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/leads/batch-sync', 'Api\MobileSyncApiController@batchSyncLeads')->middleware('App\Http\Middleware\ApiAuthMiddleware');
@@ -514,10 +509,6 @@ $router->post('/api/v2/mobile/self-service/shift-swaps/request', 'Api\MobileUser
 $router->get('/api/v2/mobile/self-service/shift-swaps/{id}', 'Api\MobileUserApiController@getShiftSwapDetail')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/self-service/shift-swaps/{id}/respond', 'Api\MobileUserApiController@respondShiftSwap')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
-// Announcements
-$router->get('/api/v2/mobile/self-service/announcements', 'Api\MobileUserApiController@getAnnouncements')->middleware('App\Http\Middleware\ApiAuthMiddleware');
-$router->post('/api/v2/mobile/self-service/announcements/{id}/read', 'Api\MobileUserApiController@markAnnouncementRead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
-
 // Gratuity & F&F
 $router->get('/api/v2/mobile/gratuity/calculator', 'Api\MobileUserApiController@gratuityCalculator')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/gratuity/report', 'Api\MobileUserApiController@gratuityReport')->middleware('App\Http\Middleware\ApiAuthMiddleware');
@@ -526,9 +517,6 @@ $router->post('/api/v2/mobile/fnf/calculator', 'Api\MobileUserApiController@fnfC
 $router->post('/api/v2/mobile/fnf/process', 'Api\MobileUserApiController@fnfProcess')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // ============================================================
-// Attendance
-$router->get('/api/v2/mobile/self-service/attendance', 'Api\MobileUserApiController@getAttendance')->middleware('App\Http\Middleware\ApiAuthMiddleware');
-$router->get('/api/v2/mobile/self-service/attendance/stats', 'Api\MobileUserApiController@getAttendanceStats')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // ============================================================
 // MOBILE API V2 — FCM Token Registration
@@ -1915,8 +1903,6 @@ $router->post('/api/v2/mobile/colony-pipeline/pricing-plan/activate/{colonyId}/{
 $router->post('/api/v2/mobile/colony-pipeline/pricing-plan/apply/{colonyId}/{planId}', 'Api\MobileAdminApiController@colonyPipelineApplyPricingPlan')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/colony-pipeline/pricing-plan/history/{colonyId}', 'Api\MobileAdminApiController@colonyPipelinePricingPlanHistory')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/colony-pipeline/pricing-plan/applications/{colonyId}', 'Api\MobileAdminApiController@colonyPipelinePricingPlanApplications')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
-$router->get('/api/v2/mobile/colony-pipeline/map/{colonyId}', 'Api\MobileAdminApiController@colonyPipelineMap')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
-$router->get('/api/v2/mobile/colony-pipeline/map/geojson/{colonyId}', 'Api\MobileAdminApiController@colonyPipelineMapGeoJson')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Marketplace Mobile API ---
 $router->get('/api/v2/mobile/marketplace/saved-properties', 'Api\MobileUserApiController@getSavedProperties')->middleware('App\Http\Middleware\ApiAuthMiddleware');
