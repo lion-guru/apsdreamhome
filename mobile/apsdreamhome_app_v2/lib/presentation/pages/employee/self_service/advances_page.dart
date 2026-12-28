@@ -67,9 +67,10 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
       }
     }
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
     showSelfServiceSheet(
       context,
-      title: 'Advance #${detail['id'] ?? id}',
+      title: l10n.advanceDetailTitle('${detail['id'] ?? id}'),
       builder: (ctx) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -86,29 +87,29 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
           ),
           const SizedBox(height: 12),
           DetailRow(
-              label: 'Amount',
+              label: l10n.amountLabel,
               value: moneyInr(detail['amount'] ?? detail['principal'])),
           DetailRow(
-              label: 'Installments',
+              label: l10n.installmentsLabel,
               value: firstValue(detail, const ['installments'])),
-          DetailRow(label: 'EMI', value: _emiText(detail['emi_amount'])),
+          DetailRow(label: l10n.emiLabel, value: _emiText(detail['emi_amount'])),
           DetailRow(
-              label: 'Interest rate',
+              label: l10n.interestRateLabel,
               value: firstValue(detail, const ['interest_rate'])),
           DetailRow(
-              label: 'Requested on', value: formatDateTime(detail['requested_at'])),
+              label: l10n.requestedOnLabel, value: formatDateTime(detail['requested_at'])),
           DetailRow(
-              label: 'Approved on', value: formatDateTime(detail['approved_at'])),
+              label: l10n.approvedOnLabel, value: formatDateTime(detail['approved_at'])),
           DetailRow(
-              label: 'Disbursed on',
+              label: l10n.disbursedOnLabel,
               value: formatDateTime(detail['disbursed_at'])),
           DetailRow(
-              label: 'Outstanding',
+              label: l10n.outstandingLabel,
               value: _hasValue(detail['outstanding_amount'])
                   ? moneyInr(detail['outstanding_amount'])
                   : ''),
           DetailRow(
-              label: 'Reason', value: firstValue(detail, const ['reason', 'purpose'])),
+              label: l10n.reasonLabel, value: firstValue(detail, const ['reason', 'purpose'])),
         ],
       ),
     );
@@ -127,9 +128,10 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
     final formKey = GlobalKey<FormState>();
     bool submitting = false;
 
+    final l10n = AppLocalizations.of(context);
     await showSelfServiceSheet(
       context,
-      title: 'Apply for Advance / Loan',
+      title: l10n.applyForAdvanceOrLoanTitle,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
           Future<void> submit() async {
@@ -189,7 +191,7 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
               children: [
                 DropdownButtonFormField<String>(
                   initialValue: type,
-                  decoration: selfServiceFieldDecoration('Type'),
+                  decoration: selfServiceFieldDecoration(l10n.typeLabel),
                   items: [
                     DropdownMenuItem(value: 'advance', child: Text(AppLocalizations.current.salaryAdvance)),
                     DropdownMenuItem(value: 'loan', child: Text(AppLocalizations.current.loanEmi)),
@@ -201,10 +203,10 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
                   controller: amountCtrl,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: selfServiceFieldDecoration('Amount (₹) *'),
+                  decoration: selfServiceFieldDecoration(l10n.amountRupeeRequiredLabel),
                   validator: (v) {
                     final n = double.tryParse(v ?? '');
-                    return (n == null || n <= 0) ? 'Enter a valid amount' : null;
+                    return (n == null || n <= 0) ? l10n.enterValidAmount : null;
                   },
                 ),
                 if (type == 'loan') ...[
@@ -227,13 +229,13 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: selfServiceFieldDecoration(
-                        'Interest rate % (optional)'),
+                        l10n.interestRateOptionalLabel),
                   ),
                 ],
                 const SizedBox(height: 8),
-                const Text(
-                  'HR reviews every request. One pending or approved advance is allowed at a time.',
-                  style: TextStyle(
+                Text(
+                  l10n.hrReviewsAdvanceNote,
+                  style: const TextStyle(
                       fontSize: 11, color: AppTheme.textSecondaryLight),
                 ),
                 const SizedBox(height: 16),
@@ -266,6 +268,7 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (_loading) {
       return const Center(
         child: CircularProgressIndicator(color: AppTheme.primaryColor),
@@ -295,9 +298,9 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
           ),
           const SizedBox(height: 16),
           if (_repayments.isNotEmpty) ...[
-            const Text(
-              'Pending Repayments',
-              style: TextStyle(
+            Text(
+              l10n.pendingRepaymentsTitle,
+              style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.textPrimaryLight,
@@ -313,7 +316,7 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        '${moneyInr(r['emi_amount'] ?? r['amount'])} due ${formatDay(r['due_date'])}',
+                        l10n.emiDueLine(moneyInr(r['emi_amount'] ?? r['amount']), formatDay(r['due_date'])),
                         style: const TextStyle(fontSize: 12),
                       ),
                     ),
@@ -324,9 +327,9 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
             ),
             const SizedBox(height: 8),
           ],
-          const Text(
-            'My Advances & Loans',
-            style: TextStyle(
+          Text(
+            l10n.myAdvancesAndLoansTitle,
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: AppTheme.textPrimaryLight,
@@ -334,11 +337,11 @@ class _EmployeeAdvancesPageState extends State<EmployeeAdvancesPage> {
           ),
           const SizedBox(height: 8),
           if (_advances.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'No advances or loans yet.',
-                style: TextStyle(color: AppTheme.textSecondaryLight),
+                l10n.noAdvancesOrLoansYet,
+                style: const TextStyle(color: AppTheme.textSecondaryLight),
               ),
             )
           else

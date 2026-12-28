@@ -1058,6 +1058,24 @@ class AppLocalizations {
   String get encashableBalancesTitle => _t('encashableBalancesTitle');
   String get noEncashableLeaveTypes => _t('noEncashableLeaveTypes');
 
+  String advanceDetailTitle(String id) => _t('advanceDetailTitle').replaceFirst('{id}', id);
+  String get installmentsLabel => _t('installmentsLabel');
+  String get emiLabel => _t('emiLabel');
+  String get interestRateLabel => _t('interestRateLabel');
+  String get requestedOnLabel => _t('requestedOnLabel');
+  String get disbursedOnLabel => _t('disbursedOnLabel');
+  String get applyForAdvanceOrLoanTitle => _t('applyForAdvanceOrLoanTitle');
+  String get typeLabel => _t('typeLabel');
+  String get amountRupeeRequiredLabel => _t('amountRupeeRequiredLabel');
+  String get installmentsRangeLabel => _t('installmentsRangeLabel');
+  String get loansNeedInstallmentsValidation => _t('loansNeedInstallmentsValidation');
+  String get interestRateOptionalLabel => _t('interestRateOptionalLabel');
+  String get hrReviewsAdvanceNote => _t('hrReviewsAdvanceNote');
+  String get pendingRepaymentsTitle => _t('pendingRepaymentsTitle');
+  String emiDueLine(String amount, String date) => _t('emiDueLine').replaceFirst('{amount}', amount).replaceFirst('{date}', date);
+  String get myAdvancesAndLoansTitle => _t('myAdvancesAndLoansTitle');
+  String get noAdvancesOrLoansYet => _t('noAdvancesOrLoansYet');
+
   String overtimeDetailTitle(String id) => _t('overtimeDetailTitle').replaceFirst('{id}', id);
   String get hoursLabel => _t('hoursLabel');
   String get approvedByLabel => _t('approvedByLabel');
@@ -8209,6 +8227,23 @@ class AppLocalizations {
       'encashPolicySummary': 'Total encashable: {total} days • Max {max} per request • Keep at least {keep} days',
       'encashableBalancesTitle': 'Encashable Balances',
       'noEncashableLeaveTypes': 'No encashable leave types are configured for your role.',
+      'advanceDetailTitle': 'Advance #{id}',
+      'installmentsLabel': 'Installments',
+      'emiLabel': 'EMI',
+      'interestRateLabel': 'Interest rate',
+      'requestedOnLabel': 'Requested on',
+      'disbursedOnLabel': 'Disbursed on',
+      'applyForAdvanceOrLoanTitle': 'Apply for Advance / Loan',
+      'typeLabel': 'Type',
+      'amountRupeeRequiredLabel': 'Amount (₹) *',
+      'installmentsRangeLabel': 'Installments (2-24) *',
+      'loansNeedInstallmentsValidation': 'Loans need 2-24 installments',
+      'interestRateOptionalLabel': 'Interest rate % (optional)',
+      'hrReviewsAdvanceNote': 'HR reviews every request. One pending or approved advance is allowed at a time.',
+      'pendingRepaymentsTitle': 'Pending Repayments',
+      'emiDueLine': '{amount} due {date}',
+      'myAdvancesAndLoansTitle': 'My Advances & Loans',
+      'noAdvancesOrLoansYet': 'No advances or loans yet.',
       'overtimeDetailTitle': 'Overtime #{id}',
       'hoursLabel': 'Hours',
       'approvedByLabel': 'Approved by',
@@ -14580,6 +14615,23 @@ class AppLocalizations {
       'encashPolicySummary': 'कुल एनकैश योग्य: {total} दिन • प्रति अनुरोध अधिकतम {max} • कम से कम {keep} दिन रखें',
       'encashableBalancesTitle': 'एनकैश योग्य बैलेंस',
       'noEncashableLeaveTypes': 'आपकी भूमिका के लिए कोई एनकैश योग्य छुट्टी प्रकार कॉन्फ़िगर नहीं है।',
+      'advanceDetailTitle': 'एडवांस #{id}',
+      'installmentsLabel': 'किस्तें',
+      'emiLabel': 'EMI',
+      'interestRateLabel': 'ब्याज दर',
+      'requestedOnLabel': 'अनुरोध तिथि',
+      'disbursedOnLabel': 'वितरण तिथि',
+      'applyForAdvanceOrLoanTitle': 'एडवांस / लोन के लिए आवेदन करें',
+      'typeLabel': 'प्रकार',
+      'amountRupeeRequiredLabel': 'राशि (₹) *',
+      'installmentsRangeLabel': 'किस्तें (2-24) *',
+      'loansNeedInstallmentsValidation': 'लोन के लिए 2-24 किस्तें जरूरी हैं',
+      'interestRateOptionalLabel': 'ब्याज दर % (वैकल्पिक)',
+      'hrReviewsAdvanceNote': 'HR हर अनुरोध की समीक्षा करता है। एक समय में एक पेंडिंग या स्वीकृत एडवांस ही मान्य है।',
+      'pendingRepaymentsTitle': 'लंबित पुनर्भुगतान',
+      'emiDueLine': '{amount} देय {date}',
+      'myAdvancesAndLoansTitle': 'मेरे एडवांस और लोन',
+      'noAdvancesOrLoansYet': 'अभी कोई एडवांस या लोन नहीं।',
       'overtimeDetailTitle': 'ओवरटाइम #{id}',
       'hoursLabel': 'घंटे',
       'approvedByLabel': 'द्वारा स्वीकृत',
