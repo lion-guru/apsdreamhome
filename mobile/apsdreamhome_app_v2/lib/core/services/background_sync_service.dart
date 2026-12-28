@@ -1,7 +1,7 @@
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter/foundation.dart';
-import '../constants/app_constants.dart';
 import '../services/api_service.dart';
+import '../services/base_url_resolver.dart';
 import '../services/database_helper.dart';
 import '../services/sync_service.dart';
 
@@ -72,8 +72,10 @@ class BackgroundSyncService {
   static Future<bool> _syncEmiTracker() async {
     try {
       final api = ApiService();
-      AppConstants.initBaseUrl();
-      
+      // Background isolate starts fresh: re-probe local PC vs build URL.
+      await BaseUrlResolver.resolve();
+      await api.initialize();
+
       // Check if we have a valid token
       final token = await api.getToken();
       if (token == null) return false;
@@ -90,8 +92,10 @@ class BackgroundSyncService {
   static Future<bool> _syncAllData() async {
     try {
       final api = ApiService();
-      AppConstants.initBaseUrl();
-      
+      // Background isolate starts fresh: re-probe local PC vs build URL.
+      await BaseUrlResolver.resolve();
+      await api.initialize();
+
       final token = await api.getToken();
       if (token == null) return false;
 
@@ -115,7 +119,8 @@ class BackgroundSyncService {
   /// initialized locally first. Returns false honestly on failure.
   static Future<bool> _drainSyncQueue() async {
     try {
-      AppConstants.initBaseUrl();
+      // Background isolate starts fresh: re-probe local PC vs build URL.
+      await BaseUrlResolver.resolve();
       await ApiService().initialize();
       await DatabaseHelper().database;
 

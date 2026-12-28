@@ -11,6 +11,7 @@ import 'firebase_options.dart';
 import 'core/constants/app_constants.dart';
 import 'core/utils/logger.dart';
 import 'core/services/api_service.dart';
+import 'core/services/base_url_resolver.dart';
 import 'core/services/database_helper.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/background_sync_service.dart';
@@ -92,6 +93,11 @@ void main() async {
     // Initialize base URL from --dart-define or platform detection
     AppConstants.initBaseUrl();
 
+    // Auto-switch: probe the local PC XAMPP (same LAN → zero ngrok quota).
+    // Started here but awaited just before ApiService.initialize() so it
+    // runs in parallel with the Firebase init below.
+    final baseUrlReady = BaseUrlResolver.resolve();
+
     // Initialize Firebase
     try {
       await Firebase.initializeApp(
@@ -106,6 +112,12 @@ void main() async {
     try {
       final apiService = ApiService();
       final dbHelper = DatabaseHelper();
+      try {
+        await baseUrlReady;
+      } catch (_) {
+        // Resolver never rethrows; belt-and-suspenders so a probe failure
+        // can never block API init (build URL is always a valid fallback).
+      }
       await apiService.initialize();
       await dbHelper.database;
 

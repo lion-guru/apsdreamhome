@@ -132,6 +132,29 @@ flutter {
     source '../..'
 }
 
+// The Flutter tool regenerates src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+// from .flutter-plugins-dependencies on every build/pub get. Because integration_test is a
+// dev_dependency, its registration gets written into the registrant, but its Android package
+// is NOT on the app compile classpath — javac then dies with
+//   "package dev.flutter.plugins.integration_test does not exist".
+// integration_test is only ever used by `flutter test`, never by the APK, so strip the
+// registration right before compilation. Idempotent: no-op if the line is already absent.
+tasks.withType(JavaCompile).configureEach { compileTask ->
+    compileTask.doFirst {
+        def registrant = file('src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java')
+        if (registrant.exists()) {
+            def text = registrant.getText('UTF-8')
+            def cleaned = text.replaceAll(
+                /(?s)\s*try\s*\{\s*flutterEngine\.getPlugins\(\)\.add\(new dev\.flutter\.plugins\.integration_test\.IntegrationTestPlugin\(\)\);\s*\} catch \(Exception e\) \{\s*Log\.e\(TAG, "Error registering plugin integration_test[^"]*", e\);\s*\}/,
+                '')
+            if (cleaned != text) {
+                registrant.write(cleaned, 'UTF-8')
+                println 'build.gradle: stripped integration_test from GeneratedPluginRegistrant.java'
+            }
+        }
+    }
+}
+
 dependencies {
     // S453: AndroidX Activity is required for Flutter edge-to-edge enablement.
     // Keep this version compatible with compileSdk 36 / AGP 8.x / Java 17.

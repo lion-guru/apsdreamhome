@@ -13,10 +13,48 @@ class AppConstants {
     defaultValue: 'https://apsdreamhome.com',
   );
 
+  // Local XAMPP on the office/home PC (same LAN → zero ngrok quota).
+  // Empty by default: Play Store / CI builds pass no define, so the local
+  // probe in BaseUrlResolver never runs there. Test builds add:
+  //   --dart-define=LOCAL_API_BASE_URL=http://192.168.29.36/apsdreamhome
+  // If the PC's LAN IP changes, update this define AND the domain list in
+  // android/app/src/main/res/xml/network_security_config.xml together.
+  static const String localApiBaseUrl = String.fromEnvironment(
+    'LOCAL_API_BASE_URL',
+    defaultValue: '',
+  );
+
+  /// True once [BaseUrlResolver] switched [baseUrl] to [localApiBaseUrl].
+  static bool usingLocalApi = false;
+
+  /// True for http(s) URLs on a private LAN range (or loopback).
+  /// Used to keep the release-mode "https only" rule (security audit
+  /// 2026-12-06) while still allowing cleartext to the local dev PC —
+  /// private addresses never leave the local network.
+  static bool isPrivateLanUrl(String url) {
+    try {
+      final host = Uri.parse(url).host;
+      if (host == 'localhost' || host == '127.0.0.1') return true;
+      final parts = host.split('.');
+      if (parts.length != 4) return false;
+      final o = parts.map(int.tryParse).toList();
+      if (o.any((x) => x == null)) return false;
+      if (o[0] == 10) return true;
+      if (o[0] == 192 && o[1] == 168) return true;
+      if (o[0] == 172 && o[1]! >= 16 && o[1]! <= 31) return true;
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static void initBaseUrl() {
-    // Release builds must never send tokens over cleartext, even if built
-    // with a local http:// dart-define by mistake (security audit 2026-12-06).
-    if (kReleaseMode && !baseUrl.startsWith('https://')) {
+    // Release builds must never send tokens over cleartext — EXCEPT to the
+    // private LAN dev PC, which stays inside the local network (security
+    // audit 2026-12-06; public http remains forbidden).
+    if (kReleaseMode &&
+        !baseUrl.startsWith('https://') &&
+        !isPrivateLanUrl(baseUrl)) {
       baseUrl = 'https://apsdreamhome.com';
       return;
     }

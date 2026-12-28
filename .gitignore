@@ -203,6 +203,9 @@ mobile/**/*.jpg
 
 # XML UI files (design artifacts)
 mobile/**/*.xml
+# ...but the Android network security configs are source files required to
+# build (AndroidManifest references @xml/network_security_config).
+!mobile/apsdreamhome_app_v2/android/**/res/xml/network_security_config.xml
 
 # Build artifacts in mobile
 mobile/**/.cxx/
