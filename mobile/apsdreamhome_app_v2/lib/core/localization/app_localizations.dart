@@ -657,6 +657,7 @@ class AppLocalizations {
   String get timeRangeMonth => _t('timeRangeMonth');
   String get timeRangeYear => _t('timeRangeYear');
   String get totalUsersLabel => _t('totalUsersLabel');
+  String get usersLabel => _t('usersLabel');
   String get revenueLabel => _t('revenueLabel');
   String get totalLeadsLabel => _t('totalLeadsLabel');
   String get pendingCommissionsLabel => _t('pendingCommissionsLabel');
@@ -1168,6 +1169,72 @@ class AppLocalizations {
   String get associatesLabel => _t('associatesLabel');
   String get bookingsTodayLabel => _t('bookingsTodayLabel');
   String get activityFallbackLabel => _t('activityFallbackLabel');
+
+  String get manageColoniesSubtitle => _t('manageColoniesSubtitle');
+  String get updatePlotStatusSubtitle => _t('updatePlotStatusSubtitle');
+  String get approveBookingsSubtitle => _t('approveBookingsSubtitle');
+  String get manageLeadsSubtitle => _t('manageLeadsSubtitle');
+  String get manageUsersSubtitle => _t('manageUsersSubtitle');
+  String get campaignsSubtitle => _t('campaignsSubtitle');
+  String get marketingTitle => _t('marketingTitle');
+  String get sponsorChangesTitle => _t('sponsorChangesTitle');
+  String get teamTransfersSubtitle => _t('teamTransfersSubtitle');
+  String get withdrawalsQueueSubtitle => _t('withdrawalsQueueSubtitle');
+  String get enquiriesTitle => _t('enquiriesTitle');
+  String get inboundLeadsDeskSubtitle => _t('inboundLeadsDeskSubtitle');
+  String get identityVerificationSubtitle => _t('identityVerificationSubtitle');
+  String get reassignmentQueueSubtitle => _t('reassignmentQueueSubtitle');
+  String get legalApprovalTitle => _t('legalApprovalTitle');
+  String get legalDraftWorkflowSubtitle => _t('legalDraftWorkflowSubtitle');
+  String get departmentRequestsTitle => _t('departmentRequestsTitle');
+  String get crossDeptQueueSubtitle => _t('crossDeptQueueSubtitle');
+  String get jobApplicationsTitle => _t('jobApplicationsTitle');
+  String get atsApplicationsSubtitle => _t('atsApplicationsSubtitle');
+  String get disbursementsTitle => _t('disbursementsTitle');
+  String get contractorPaymentsSubtitle => _t('contractorPaymentsSubtitle');
+  String get approveLeaveRequestsSubtitle => _t('approveLeaveRequestsSubtitle');
+  String get supportTicketsTitle => _t('supportTicketsTitle');
+  String get customerTicketDeskSubtitle => _t('customerTicketDeskSubtitle');
+  String get advanceApprovalsSubtitle => _t('advanceApprovalsSubtitle');
+  String get approveOvertimeSubtitle => _t('approveOvertimeSubtitle');
+  String get legalDisputesTitle => _t('legalDisputesTitle');
+  String get disputeBoardSubtitle => _t('disputeBoardSubtitle');
+  String get employeeGrievanceDeskSubtitle => _t('employeeGrievanceDeskSubtitle');
+  String get recalculationsTitle => _t('recalculationsTitle');
+  String get commissionRecalcQueueSubtitle => _t('commissionRecalcQueueSubtitle');
+  String get nocRegistryTitle => _t('nocRegistryTitle');
+  String get nocRegistrySubtitle => _t('nocRegistrySubtitle');
+  String get enquiryTrackingDeskSubtitle => _t('enquiryTrackingDeskSubtitle');
+  String get userResalePropertiesTitle => _t('userResalePropertiesTitle');
+  String get ownerListingModerationSubtitle => _t('ownerListingModerationSubtitle');
+  String get serviceInterestsDeskSubtitle => _t('serviceInterestsDeskSubtitle');
+  String get possessionHandoverTitle => _t('possessionHandoverTitle');
+  String get checklistDefectsSubtitle => _t('checklistDefectsSubtitle');
+  String get newsBlogDraftsSubtitle => _t('newsBlogDraftsSubtitle');
+  String get agreementsTitle => _t('agreementsTitle');
+  String get agreementStatusDeskSubtitle => _t('agreementStatusDeskSubtitle');
+  String get serviceDesksTitle => _t('serviceDesksTitle');
+  String get serviceDesksSubtitle => _t('serviceDesksSubtitle');
+  String get allAdminModulesSearchSubtitle => _t('allAdminModulesSearchSubtitle');
+  String get allNativeAdminScreensSubtitle => _t('allNativeAdminScreensSubtitle');
+
+  String get expenseClaimsTitle => _t('expenseClaimsTitle');
+  String get reimbursementApprovalsSubtitle => _t('reimbursementApprovalsSubtitle');
+  String get hotLeadsTitle => _t('hotLeadsTitle');
+  String hotLeadsNeedAttentionSubtitle(String count) => _t('hotLeadsNeedAttentionSubtitle').replaceFirst('{count}', count);
+  String get commissionPayoutsTitle => _t('commissionPayoutsTitle');
+  String pendingCommissionRecordsSubtitle(String count) => _t('pendingCommissionRecordsSubtitle').replaceFirst('{count}', count);
+  String pendingTeamTransferRequestsSubtitle(String count) => _t('pendingTeamTransferRequestsSubtitle').replaceFirst('{count}', count);
+  String pendingWithdrawalRequestsSubtitle(String count) => _t('pendingWithdrawalRequestsSubtitle').replaceFirst('{count}', count);
+  String get newEnquiriesTitle => _t('newEnquiriesTitle');
+  String newInquiriesToReviewSubtitle(String count) => _t('newInquiriesToReviewSubtitle').replaceFirst('{count}', count);
+  String pendingIdentityVerificationsSubtitle(String count) => _t('pendingIdentityVerificationsSubtitle').replaceFirst('{count}', count);
+  String pendingReassignmentRequestsSubtitle(String count) => _t('pendingReassignmentRequestsSubtitle').replaceFirst('{count}', count);
+  String itemsPendingLegalReviewSubtitle(String count) => _t('itemsPendingLegalReviewSubtitle').replaceFirst('{count}', count);
+  String crossDeptRequestsPendingSubtitle(String count) => _t('crossDeptRequestsPendingSubtitle').replaceFirst('{count}', count);
+  String newApplicationsToReviewSubtitle(String count) => _t('newApplicationsToReviewSubtitle').replaceFirst('{count}', count);
+  String disbursementsInApprovalQueueSubtitle(String count) => _t('disbursementsInApprovalQueueSubtitle').replaceFirst('{count}', count);
+  String activeColoniesPlotsSubtitle(String colonies, String plots) => _t('activeColoniesPlotsSubtitle').replaceFirst('{colonies}', colonies).replaceFirst('{plots}', plots);
 
   String overtimeDetailTitle(String id) => _t('overtimeDetailTitle').replaceFirst('{id}', id);
   String get hoursLabel => _t('hoursLabel');
@@ -7935,6 +8002,7 @@ class AppLocalizations {
       'timeRangeMonth': 'Month',
       'timeRangeYear': 'Year',
       'totalUsersLabel': 'Total Users',
+      'usersLabel': 'Users',
       'revenueLabel': 'Revenue',
       'totalLeadsLabel': 'Total Leads',
       'pendingCommissionsLabel': 'Pending Commissions',
@@ -8419,6 +8487,70 @@ class AppLocalizations {
       'associatesLabel': 'Associates',
       'bookingsTodayLabel': 'Bookings Today',
       'activityFallbackLabel': 'Activity',
+      'manageColoniesSubtitle': 'Manage colonies',
+      'updatePlotStatusSubtitle': 'Update plot status',
+      'approveBookingsSubtitle': 'Approve bookings',
+      'manageLeadsSubtitle': 'Manage leads',
+      'manageUsersSubtitle': 'Manage users',
+      'campaignsSubtitle': 'Campaigns',
+      'marketingTitle': 'Marketing',
+      'sponsorChangesTitle': 'Sponsor Changes',
+      'teamTransfersSubtitle': 'Team transfers',
+      'withdrawalsQueueSubtitle': 'Withdrawals queue',
+      'enquiriesTitle': 'Enquiries',
+      'inboundLeadsDeskSubtitle': 'Inbound leads desk',
+      'identityVerificationSubtitle': 'Identity verification',
+      'reassignmentQueueSubtitle': 'Reassignment queue',
+      'legalApprovalTitle': 'Legal Approval',
+      'legalDraftWorkflowSubtitle': 'Legal draft workflow',
+      'departmentRequestsTitle': 'Department Requests',
+      'crossDeptQueueSubtitle': 'Cross-dept queue',
+      'jobApplicationsTitle': 'Job Applications',
+      'atsApplicationsSubtitle': 'ATS applications',
+      'disbursementsTitle': 'Disbursements',
+      'contractorPaymentsSubtitle': 'Contractor payments',
+      'approveLeaveRequestsSubtitle': 'Approve leave requests',
+      'supportTicketsTitle': 'Support Tickets',
+      'customerTicketDeskSubtitle': 'Customer ticket desk',
+      'advanceApprovalsSubtitle': 'Advance approvals',
+      'approveOvertimeSubtitle': 'Approve overtime',
+      'legalDisputesTitle': 'Legal Disputes',
+      'disputeBoardSubtitle': 'Dispute board',
+      'employeeGrievanceDeskSubtitle': 'Employee grievance desk',
+      'recalculationsTitle': 'Recalculations',
+      'commissionRecalcQueueSubtitle': 'Commission recalc queue',
+      'nocRegistryTitle': 'NOC & Registry',
+      'nocRegistrySubtitle': 'NOC approvals + registry',
+      'enquiryTrackingDeskSubtitle': 'Enquiry tracking desk',
+      'userResalePropertiesTitle': 'User & Resale Properties',
+      'ownerListingModerationSubtitle': 'Owner listing moderation',
+      'serviceInterestsDeskSubtitle': 'Service interests desk',
+      'possessionHandoverTitle': 'Possession Handover',
+      'checklistDefectsSubtitle': 'Checklist + defects',
+      'newsBlogDraftsSubtitle': 'News + blog drafts',
+      'agreementsTitle': 'Agreements',
+      'agreementStatusDeskSubtitle': 'Agreement status desk',
+      'serviceDesksTitle': 'Service Desks',
+      'serviceDesksSubtitle': 'Rental, moving, insurance +3',
+      'allAdminModulesSearchSubtitle': 'Search across all admin modules',
+      'allNativeAdminScreensSubtitle': 'All native admin screens',
+      'expenseClaimsTitle': 'Expense Claims',
+      'reimbursementApprovalsSubtitle': 'Reimbursement approvals',
+      'hotLeadsTitle': 'Hot Leads',
+      'hotLeadsNeedAttentionSubtitle': '{count} high-priority leads need attention',
+      'commissionPayoutsTitle': 'Commission Payouts',
+      'pendingCommissionRecordsSubtitle': '{count} pending commission records',
+      'pendingTeamTransferRequestsSubtitle': '{count} pending team transfer request(s)',
+      'pendingWithdrawalRequestsSubtitle': '{count} pending withdrawal request(s)',
+      'newEnquiriesTitle': 'New Enquiries',
+      'newInquiriesToReviewSubtitle': '{count} new enquiries to review',
+      'pendingIdentityVerificationsSubtitle': '{count} pending identity verification(s)',
+      'pendingReassignmentRequestsSubtitle': '{count} pending reassignment request(s)',
+      'itemsPendingLegalReviewSubtitle': '{count} item(s) pending legal review',
+      'crossDeptRequestsPendingSubtitle': '{count} cross-dept request(s) pending',
+      'newApplicationsToReviewSubtitle': '{count} new application(s) to review',
+      'disbursementsInApprovalQueueSubtitle': '{count} disbursement(s) in approval queue',
+      'activeColoniesPlotsSubtitle': '{colonies} active colonies, {plots} plots',
       'overtimeDetailTitle': 'Overtime #{id}',
       'hoursLabel': 'Hours',
       'approvedByLabel': 'Approved by',
@@ -14245,7 +14377,6 @@ class AppLocalizations {
       'visitorFallback': 'विज़िटर',
       'plotPrefix': 'प्लॉट {plot}',
       'assignmentApprovalsLoadFailed': 'असाइनमेंट अनुमोदन लोड नहीं हो सके',
-      'assignmentApprovalsTitle': 'असाइनमेंट अनुमोदन',
       'assignmentApprovalsHint': 'अनुमोदन के लिए लंबित लीड री-असाइनमेंट। Approve असाइनमेंट लागू करेगा; Reject अस्वीकृति दर्ज करेगा।',
       'noAssignmentApprovalRequests': 'कोई असाइनमेंट अनुमोदन अनुरोध नहीं।',
       'assignmentActionQuestion': 'असाइनमेंट {action}?',
@@ -14274,7 +14405,6 @@ class AppLocalizations {
       'approvedLabel': 'अनुमोदित',
       'rejectedLabel': 'अस्वीकृत',
       'kycRequestsLoadFailed': 'KYC अनुरोध लोड नहीं हो सके',
-      'kycRequestsTitle': 'KYC अनुरोध',
       'kycRequestsHint': 'PAN/Aadhaar मास्क्ड दिखते हैं (आख़िरी 4 अंक)। पूरी दस्तावेज़ इमेज सिर्फ़ वेब डेस्क पर खुलती हैं - यहाँ सिर्फ़ approve/reject होता है।',
       'kycApproveQuestion': 'KYC अनुमोदित करें?',
       'kycRejectQuestion': 'KYC अस्वीकार करें?',
@@ -14288,7 +14418,6 @@ class AppLocalizations {
       'documentsCountWebDesk': '{count} फ़ाइल(ें) लगी हैं (वेब डेस्क पर देखें)',
       'decidedByWithDate': '{name} ({date})',
       'legalEnquiriesLoadFailed': 'कानूनी पूछताछ लोड नहीं हो सकी',
-      'legalEnquiriesTitle': 'कानूनी पूछताछ',
       'legalEnquiriesHint': 'पूछताछ ट्रैकिंग डेस्क: स्टेटस और आंतरिक नोट्स दर्ज होते हैं। सिस्टम कानूनी सलाह नहीं बनाता।',
       'enquiryUpdateTitle': 'पूछताछ अपडेट करें',
       'enquiryClosedNoTransition': 'यह पूछताछ बंद है - कोई ट्रांज़िशन उपलब्ध नहीं।',
@@ -14299,7 +14428,6 @@ class AppLocalizations {
       'respondedStatus': 'जवाब दिया',
       'closedStatus': 'बंद',
       'serviceEnquiriesLoadFailed': 'सर्विस पूछताछ लोड नहीं हो सकी',
-      'serviceEnquiriesTitle': 'सर्विस पूछताछ',
       'serviceEnquiriesHint': 'ग्राहक सर्विस रुचियाँ (होम लोन, कानूनी, रजिस्ट्री, इंटीरियर, टैक्स...)। स्टेटस और नोट्स यहाँ प्रबंधित करें।',
       'noServiceEnquiryInFilter': 'इस फ़िल्टर में कोई सर्विस पूछताछ नहीं है।',
       'updateStatusNotes': 'स्टेटस / नोट्स अपडेट करें',
@@ -14307,7 +14435,6 @@ class AppLocalizations {
       'completedStatus': 'पूर्ण',
       'cancelledStatus': 'रद्द',
       'leaveRequestsLoadFailed': 'छुट्टी अनुरोध लोड नहीं हो सके',
-      'leaveManagementTitle': 'छुट्टी प्रबंधन',
       'leaveManagementHint': 'कर्मचारी छुट्टी आवेदनों को approve या reject करें। Reject पर कारण ज़रूरी है।',
       'leaveApproveQuestion': 'छुट्टी अनुमोदित करें?',
       'leaveRejectQuestion': 'छुट्टी अस्वीकार करें?',
@@ -14320,7 +14447,6 @@ class AppLocalizations {
       'appliedOnLabel': 'आवेदन किया',
       'daysCount': '{count} दिन',
       'overtimeRequestsLoadFailed': 'ओवरटाइम अनुरोध लोड नहीं हो सके',
-      'overtimeRequestsTitle': 'ओवरटाइम अनुरोध',
       'overtimeRequestsHint': 'कर्मचारी ओवरटाइम approve या reject करें। कार्रवाई सिर्फ़ pending अनुरोध पर लागू होती है।',
       'overtimeApproveQuestion': 'ओवरटाइम अनुमोदित करें?',
       'overtimeRejectQuestion': 'ओवरटाइम अस्वीकार करें?',
@@ -14345,7 +14471,6 @@ class AppLocalizations {
       'noPayoutBatches': 'कोई पेआउट बैच नहीं',
       'payoutBatchMeta': 'ID {id} • {entries}{dateSuffix}',
       'payoutRequestsLoadFailed': 'पेआउट रिक्वेस्ट लोड नहीं हो सकी',
-      'payoutRequestsTitle': 'पेआउट रिक्वेस्ट',
       'payoutRequestsSubtitle': 'मेंबर की रेफरल विदड्रॉल रिक्वेस्ट। क्रम रखें: Approve → Processing → Complete; पैसा भेजने के बाद ही Complete करें।',
       'noPendingPayoutRequest': 'कोई पेंडिंग पेआउट रिक्वेस्ट नहीं है।',
       'noPayoutRequestForFilter': 'इस फ़िल्टर में कोई रिक्वेस्ट नहीं है।',
@@ -14394,7 +14519,6 @@ class AppLocalizations {
       'archiveActionLabel': 'आर्काइव',
       'contentActionFailed': 'एक्शन नहीं हो सका',
       'contentActionFailedWithError': 'एक्शन नहीं हो सका: {error}',
-      'contentModerationTitle': 'कंटेंट मॉडरेशन',
       'contentModerationSubtitle': 'यूज़र-सबमिटेड न्यूज़ और ब्लॉग ड्राफ्ट: पब्लिश करने पर पब्लिक फ़ीड में जाएंगे, आर्काइव से हट जाएंगे।',
       'noPendingDrafts': 'कोई पेंडिंग ड्राफ्ट नहीं है।',
       'contentModerationCounts': 'न्यूज़: {newsDraft} ड्राफ्ट • {newsPublished} पब्लिश्ड • ब्लॉग: {blogDraft} ड्राफ्ट • {blogPublished} पब्लिश्ड',
@@ -14405,6 +14529,7 @@ class AppLocalizations {
       'timeRangeMonth': 'महीना',
       'timeRangeYear': 'साल',
       'totalUsersLabel': 'कुल यूज़र',
+      'usersLabel': 'उपयोगकर्ता',
       'revenueLabel': 'रेवेन्यू',
       'totalLeadsLabel': 'कुल लीड्स',
       'pendingCommissionsLabel': 'पेंडिंग कमीशन',
@@ -14478,7 +14603,6 @@ class AppLocalizations {
       'commissionApprovedMsg': 'कमीशन अप्रूव हो गया',
       'commissionUpdateFailed': 'कमीशन अपडेट नहीं हो सका',
       'salaryAdvancesLoadFailed': 'सैलरी एडवांस लोड नहीं हो सके',
-      'salaryAdvancesTitle': 'सैलरी एडवांस',
       'salaryAdvancesSubtitle': 'कर्मचारी एडवांस अनुरोध। Approve से पेरोल रिकवरी शुरू होगी; Reject से पेंडिंग अनुरोध बंद होगा।',
       'advanceApproveTitle': 'एडवांस अप्रूव करें?',
       'advanceRejectTitle': 'एडवांस रिजेक्ट करें?',
@@ -14889,6 +15013,79 @@ class AppLocalizations {
       'associatesLabel': 'एसोसिएट्स',
       'bookingsTodayLabel': 'आज की बुकिंग',
       'activityFallbackLabel': 'गतिविधि',
+      'manageColoniesSubtitle': 'कॉलोनियाँ प्रबंधित करें',
+      'updatePlotStatusSubtitle': 'प्लॉट स्थिति अपडेट करें',
+      'approveBookingsSubtitle': 'बुकिंग स्वीकृत करें',
+      'manageLeadsSubtitle': 'लीड प्रबंधित करें',
+      'manageUsersSubtitle': 'यूज़र प्रबंधित करें',
+      'campaignsSubtitle': 'कैंपेन',
+      'marketingTitle': 'मार्केटिंग',
+      'sponsorChangesTitle': 'स्पॉन्सर परिवर्तन',
+      'teamTransfersSubtitle': 'टीम ट्रांसफ़र',
+      'withdrawalsQueueSubtitle': 'निकासी कतार',
+      'enquiriesTitle': 'पूछताछ',
+      'inboundLeadsDeskSubtitle': 'इनबाउंड लीड डेस्क',
+      'identityVerificationSubtitle': 'पहचान सत्यापन',
+      'reassignmentQueueSubtitle': 'रीअसाइनमेंट कतार',
+      'legalApprovalTitle': 'कानूनी स्वीकृति',
+      'legalDraftWorkflowSubtitle': 'कानूनी ड्राफ्ट वर्कफ़्लो',
+      'departmentRequestsTitle': 'विभाग अनुरोध',
+      'crossDeptQueueSubtitle': 'क्रॉस-डिपार्टमेंट कतार',
+      'jobApplicationsTitle': 'नौकरी आवेदन',
+      'atsApplicationsSubtitle': 'ATS आवेदन',
+      'disbursementsTitle': 'वितरण',
+      'contractorPaymentsSubtitle': 'ठेकेदार भुगतान',
+      'approveLeaveRequestsSubtitle': 'छुट्टी अनुरोध स्वीकृत करें',
+      'supportTicketsTitle': 'सपोर्ट टिकट',
+      'customerTicketDeskSubtitle': 'ग्राहक टिकट डेस्क',
+      'advanceApprovalsSubtitle': 'एडवांस स्वीकृतियाँ',
+      'approveOvertimeSubtitle': 'ओवरटाइम स्वीकृत करें',
+      'legalDisputesTitle': 'कानूनी विवाद',
+      'disputeBoardSubtitle': 'विवाद बोर्ड',
+      'employeeGrievanceDeskSubtitle': 'कर्मचारी शिकायत डेस्क',
+      'recalculationsTitle': 'पुनर्गणना',
+      'commissionRecalcQueueSubtitle': 'कमीशन पुनर्गणना कतार',
+      'nocRegistryTitle': 'NOC और रजिस्ट्री',
+      'nocRegistrySubtitle': 'NOC स्वीकृति + रजिस्ट्री',
+      'enquiryTrackingDeskSubtitle': 'पूछताछ ट्रैकिंग डेस्क',
+      'userResalePropertiesTitle': 'यूज़र और रीसेल प्रॉपर्टीज़',
+      'ownerListingModerationSubtitle': 'ओनर लिस्टिंग मॉडरेशन',
+      'serviceInterestsDeskSubtitle': 'सेवा रुचि डेस्क',
+      'possessionHandoverTitle': 'कब्जा हैंडओवर',
+      'checklistDefectsSubtitle': 'चेकलिस्ट + दोष',
+      'newsBlogDraftsSubtitle': 'न्यूज़ + ब्लॉग ड्राफ्ट',
+      'agreementsTitle': 'एग्रीमेंट',
+      'agreementStatusDeskSubtitle': 'एग्रीमेंट स्थिति डेस्क',
+      'serviceDesksTitle': 'सेवा डेस्क',
+      'serviceDesksSubtitle': 'रेंटल, मूविंग, इंश्योरेंस +3',
+      'allAdminModulesSearchSubtitle': 'सभी एडमिन मॉड्यूल में खोजें',
+      'allNativeAdminScreensSubtitle': 'सभी नेटिव एडमिन स्क्रीन',
+      'assignmentApprovalsTitle': 'असाइनमेंट अनुमोदन',
+      'kycRequestsTitle': 'KYC अनुरोध',
+      'legalEnquiriesTitle': 'कानूनी पूछताछ',
+      'serviceEnquiriesTitle': 'सर्विस पूछताछ',
+      'leaveManagementTitle': 'छुट्टी प्रबंधन',
+      'overtimeRequestsTitle': 'ओवरटाइम अनुरोध',
+      'payoutRequestsTitle': 'पेआउट रिक्वेस्ट',
+      'contentModerationTitle': 'कंटेंट मॉडरेशन',
+      'salaryAdvancesTitle': 'सैलरी एडवांस',
+      'expenseClaimsTitle': 'खर्च दावे',
+      'reimbursementApprovalsSubtitle': 'रिइम्बर्समेंट स्वीकृतियाँ',
+      'hotLeadsTitle': 'हॉट लीड',
+      'hotLeadsNeedAttentionSubtitle': '{count} उच्च-प्राथमिकता लीड पर ध्यान चाहिए',
+      'commissionPayoutsTitle': 'कमीशन पेआउट',
+      'pendingCommissionRecordsSubtitle': '{count} लंबित कमीशन रिकॉर्ड',
+      'pendingTeamTransferRequestsSubtitle': '{count} लंबित टीम ट्रांसफ़र अनुरोध',
+      'pendingWithdrawalRequestsSubtitle': '{count} लंबित निकासी अनुरोध',
+      'newEnquiriesTitle': 'नई पूछताछ',
+      'newInquiriesToReviewSubtitle': '{count} नई पूछताछ देखें',
+      'pendingIdentityVerificationsSubtitle': '{count} लंबित पहचान सत्यापन',
+      'pendingReassignmentRequestsSubtitle': '{count} लंबित रीअसाइनमेंट अनुरोध',
+      'itemsPendingLegalReviewSubtitle': '{count} आइटम कानूनी समीक्षा के लिए लंबित',
+      'crossDeptRequestsPendingSubtitle': '{count} क्रॉस-डिपार्टमेंट अनुरोध लंबित',
+      'newApplicationsToReviewSubtitle': '{count} नए आवेदन समीक्षा के लिए',
+      'disbursementsInApprovalQueueSubtitle': '{count} वितरण स्वीकृति कतार में',
+      'activeColoniesPlotsSubtitle': '{colonies} सक्रिय कॉलोनियाँ, {plots} प्लॉट',
       'overtimeDetailTitle': 'ओवरटाइम #{id}',
       'hoursLabel': 'घंटे',
       'approvedByLabel': 'द्वारा स्वीकृत',
