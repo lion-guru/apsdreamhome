@@ -1302,6 +1302,7 @@ class AppLocalizations {
   String get noTrainingCoursesPublished => _t('noTrainingCoursesPublished');
   String get customerHomeLabel => _t('customerHomeLabel');
   String get recentActivityTitle => _t('recentActivityTitle');
+  String get noRecentActivityEmpty => _t('noRecentActivityEmpty');
   String get unknownLeadLabel => _t('unknownLeadLabel');
   String get justNowLabel => _t('justNowLabel');
   String get recordNotFoundTitle => _t('recordNotFoundTitle');
@@ -8614,6 +8615,7 @@ class AppLocalizations {
       'noTrainingCoursesPublished': 'No training courses are published yet.',
       'customerHomeLabel': 'Customer Home',
       'recentActivityTitle': 'Recent Activity',
+      'noRecentActivityEmpty': 'No recent activity',
       'unknownLeadLabel': 'Unknown',
       'justNowLabel': 'Just now',
       'recordNotFoundTitle': 'Record not found',
@@ -15149,6 +15151,7 @@ class AppLocalizations {
       'noTrainingCoursesPublished': 'अभी कोई ट्रेनिंग कोर्स प्रकाशित नहीं है।',
       'customerHomeLabel': 'कस्टमर होम',
       'recentActivityTitle': 'हाल की गतिविधि',
+      'noRecentActivityEmpty': 'कोई हालिया गतिविधि नहीं',
       'unknownLeadLabel': 'अज्ञात',
       'justNowLabel': 'अभी',
 

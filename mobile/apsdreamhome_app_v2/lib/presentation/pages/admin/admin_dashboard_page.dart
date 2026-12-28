@@ -461,7 +461,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
           child: Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Text('No recent activity', style: TextStyle(color: Colors.grey.shade500)),
+              child: Text(AppLocalizations.of(context).noRecentActivityEmpty, style: TextStyle(color: Colors.grey.shade500)),
             ),
           ),
         ),
