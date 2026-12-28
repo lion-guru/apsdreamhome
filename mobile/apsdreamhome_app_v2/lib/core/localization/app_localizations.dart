@@ -1046,6 +1046,9 @@ class AppLocalizations {
   String get phaseOneLabel => _t('phaseOneLabel');
   String get comingSoonLabel => _t('comingSoonLabel');
 
+  String get generateForm16Title => _t('generateForm16Title');
+  String generateForm16Message(String year) => _t('generateForm16Message').replaceFirst('{year}', year);
+
   String reportIssueForAsset(String asset) => _t('reportIssueForAsset').replaceFirst('{asset}', asset);
   String get issueReportedMessage => _t('issueReportedMessage');
   String get couldNotReportIssueFallback => _t('couldNotReportIssueFallback');
@@ -8167,6 +8170,8 @@ class AppLocalizations {
       'languageComingSoonMessage': 'The app interface is currently in English only. {name} translation is coming soon.',
       'phaseOneLabel': 'Phase 1',
       'comingSoonLabel': 'Coming soon',
+      'generateForm16Title': 'Generate Form 16?',
+      'generateForm16Message': 'A Form 16 PDF will be generated for {year} from your salary data. This can take a moment.',
       'reportIssueForAsset': 'Report Issue - {asset}',
       'issueReportedMessage': 'Issue reported',
       'couldNotReportIssueFallback': 'Could not report issue.',
@@ -14510,6 +14515,8 @@ class AppLocalizations {
       'languageComingSoonMessage': 'ऐप इंटरफ़ेस अभी केवल अंग्रेज़ी में है। {name} अनुवाद जल्द आ रहा है।',
       'phaseOneLabel': 'चरण 1',
       'comingSoonLabel': 'जल्द आ रहा है',
+      'generateForm16Title': 'Form 16 जनरेट करें?',
+      'generateForm16Message': 'आपके वेतन डेटा से {year} के लिए Form 16 PDF जनरेट किया जाएगा। इसमें थोड़ा समय लग सकता है।',
       'reportIssueForAsset': 'समस्या रिपोर्ट करें - {asset}',
       'issueReportedMessage': 'समस्या रिपोर्ट की गई',
       'couldNotReportIssueFallback': 'समस्या रिपोर्ट नहीं हो सकी।',

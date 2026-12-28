@@ -61,11 +61,9 @@ class _EmployeeForm16PageState extends State<EmployeeForm16Page> {
   Future<void> _generate() async {
     final ok = await confirmSelfServiceAction(
       context,
-      title: 'Generate Form 16?',
-      message:
-          'A Form 16 PDF will be generated for $_year from your salary data. '
-          'This can take a moment.',
-      confirmLabel: 'Generate',
+      title: AppLocalizations.of(context).generateForm16Title,
+      message: AppLocalizations.of(context).generateForm16Message('$_year'),
+      confirmLabel: AppLocalizations.of(context).generateLabel,
     );
     if (!ok || !mounted) return;
     setState(() => _busy = true);
@@ -313,7 +311,7 @@ class _EmployeeForm16PageState extends State<EmployeeForm16Page> {
                       )
                     else
                       IconButton(
-                        tooltip: 'Download',
+                        tooltip: AppLocalizations.of(context).downloadAction,
                         onPressed: () => _download(year),
                         icon: const Icon(Icons.download_rounded,
                             color: AppTheme.primaryColor),
