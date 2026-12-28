@@ -47,6 +47,7 @@ $badge = static function (string $p): string {
             ['label' => 'Docs expiring (30 days)', 'value' => $summary['documents_expiring'] ?? 0, 'color' => 'warning text-dark'],
             ['label' => 'NOC pending', 'value' => $summary['noc_pending'] ?? 0, 'color' => 'secondary'],
             ['label' => 'Builder applications pending', 'value' => $summary['builder_pending'] ?? 0, 'color' => 'secondary'],
+            ['label' => 'GDA/Authority deadlines (due)', 'value' => $summary['gda_authority_pending'] ?? 0, 'color' => 'warning text-dark'],
         ];
         foreach ($cards as $c): ?>
         <div class="col-md-3 col-sm-6">

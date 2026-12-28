@@ -25,7 +25,10 @@ class LegalAiDeskController extends AdminController
 
         $overdueDeadlines = array_values(array_filter($deadlines, static fn($r) => ($r['_bucket'] ?? '') === 'overdue'));
         $dueSoonDeadlines = array_values(array_filter($deadlines, static fn($r) => ($r['_bucket'] ?? '') === 'due_soon'));
+        $gdaPending = array_values(array_filter($deadlines, static fn($r) => in_array(strtolower((string)($r['legal_type'] ?? '')), ['gda_authority','gda','authority'], true) && ($r['_bucket'] ?? '') !== 'other'));
+        $reraDeadlines = array_values(array_filter($deadlines, static fn($r) => strtolower((string)($r['legal_type'] ?? '')) === 'rera' && ($r['_bucket'] ?? '') !== 'other'));
 
+        $gdaPending = array_values(array_filter($deadlines, static fn($r) => in_array(strtolower((string)($r['legal_type'] ?? '')), ['gda_authority','gda','authority'], true) && ($r['_bucket'] ?? '') !== 'other'));
         $summary = [
             'missing_rera_colonies' => count($missingReraColonies),
             'rera_applications_pending' => count($reraPending),
@@ -34,6 +37,7 @@ class LegalAiDeskController extends AdminController
             'documents_expiring' => count($expiringDocs),
             'noc_pending' => count($pendingNocs),
             'builder_pending' => count($pendingBuilders),
+            'gda_authority_pending' => count($gdaPending),
         ];
         $summary['total_pending'] = array_sum($summary);
 
@@ -223,7 +227,10 @@ class LegalAiDeskController extends AdminController
         if ($summary['total_pending'] === 0) {
             $s[] = ['priority' => 'low', 'title' => 'No pending legal items detected', 'body' => 'No pending items were detected by current rules. Still run periodic legal desk review for GDA/authority notices, court dates, and physical file verification.'];
         }
-        $s[] = ['priority' => 'medium', 'title' => 'GDA / authority follow-up', 'body' => 'If any colony/project needs GDA/LDA/development-authority approval, add it as a legal deadline with authority name, file number, due date, and assignee so it appears in reminders.'];
+        if ((int)($summary['gda_authority_pending'] ?? 0) > 0) {
+            $s[] = ['priority' => 'high', 'title' => 'GDA/Authority deadlines pending', 'body' => 'GDA/LDA/development-authority deadlines are due/overdue. Open Legal Deadlines filter (GDA/Authority) and assign owner + next action with proof.'];
+        }
+                $s[] = ['priority' => 'medium', 'title' => 'GDA / authority follow-up', 'body' => 'If any colony/project needs GDA/LDA/development-authority approval, add it as a legal deadline with authority name, file number, due date, and assignee so it appears in reminders.'];
         return $s;
     }
 }
