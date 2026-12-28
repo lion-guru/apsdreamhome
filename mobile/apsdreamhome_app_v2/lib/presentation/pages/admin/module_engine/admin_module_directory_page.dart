@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/services/admin_menu_service.dart';
 import '../../../../data/models/admin_module_models.dart';
 import '../../../../data/services/admin_module_service.dart';
@@ -89,7 +90,7 @@ class _AdminModuleDirectoryPageState extends State<AdminModuleDirectoryPage> {
             autofocus: false,
             onChanged: (v) => setState(() => _query = v.trim()),
             decoration: InputDecoration(
-              hintText: 'Search modules (e.g. leads, payroll, blog)...',
+              hintText: AppLocalizations.of(context).searchModulesHint,
               prefixIcon: const Icon(Icons.search, size: 20),
               isDense: true,
               filled: true,
@@ -133,14 +134,14 @@ class _AdminModuleDirectoryPageState extends State<AdminModuleDirectoryPage> {
     }
     if (_modules == null) {
       return AdminModuleErrorState(
-        error: 'Module catalog load nahi hui (offline ya permission).',
+        error: AppLocalizations.of(context).moduleCatalogLoadFailed,
         onRetry: _load,
       );
     }
     if (grouped.isEmpty) {
-      return const AdminModuleEmptyState(
-        title: 'Koi module nahi mila',
-        message: 'Search clear karke dobara try karein.',
+      return AdminModuleEmptyState(
+        title: AppLocalizations.of(context).noModuleFoundTitle,
+        message: AppLocalizations.of(context).clearSearchAndTryAgain,
         icon: Icons.search_off,
       );
     }
@@ -181,7 +182,7 @@ class _AdminModuleDirectoryPageState extends State<AdminModuleDirectoryPage> {
                         style: const TextStyle(
                             fontSize: 13, fontWeight: FontWeight.w600)),
                     subtitle: Text(
-                      module.readOnlyReason ?? 'Native data screen',
+                      module.readOnlyReason ?? AppLocalizations.of(context).nativeDataScreen,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 10),
@@ -198,7 +199,7 @@ class _AdminModuleDirectoryPageState extends State<AdminModuleDirectoryPage> {
                               color: const Color(0xFFDCFCE7),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: Text('${module.actionCount} actions',
+                            child: Text(AppLocalizations.of(context).actionsCountLabel('${module.actionCount}'),
                                 style: const TextStyle(
                                     fontSize: 9,
                                     color: Color(0xFF166534),

@@ -1110,6 +1110,17 @@ class AppLocalizations {
   String get employeeFallbackLabel => _t('employeeFallbackLabel');
   String youAreTheRoleLabel(String role) => _t('youAreTheRoleLabel').replaceFirst('{role}', role);
 
+  String get moduleDirectoryTitle => _t('moduleDirectoryTitle');
+  String get loadFailedLabel => _t('loadFailedLabel');
+  String get loadingLabel => _t('loadingLabel');
+  String modulesSectionsCount(String modules, String sections) => _t('modulesSectionsCount').replaceFirst('{modules}', modules).replaceFirst('{sections}', sections);
+  String get searchModulesHint => _t('searchModulesHint');
+  String get noModuleFoundTitle => _t('noModuleFoundTitle');
+  String get clearSearchAndTryAgain => _t('clearSearchAndTryAgain');
+  String get moduleCatalogLoadFailed => _t('moduleCatalogLoadFailed');
+  String get nativeDataScreen => _t('nativeDataScreen');
+  String actionsCountLabel(String count) => _t('actionsCountLabel').replaceFirst('{count}', count);
+
   String overtimeDetailTitle(String id) => _t('overtimeDetailTitle').replaceFirst('{id}', id);
   String get hoursLabel => _t('hoursLabel');
   String get approvedByLabel => _t('approvedByLabel');
@@ -8308,6 +8319,16 @@ class AppLocalizations {
       'noShiftSwapRequestsYet': 'No shift swap requests yet.',
       'employeeFallbackLabel': 'Employee',
       'youAreTheRoleLabel': 'you are the {role}',
+      'moduleDirectoryTitle': 'Module Directory',
+      'loadFailedLabel': 'Load failed',
+      'loadingLabel': 'Loading...',
+      'modulesSectionsCount': '{modules} modules • {sections} sections',
+      'searchModulesHint': 'Search modules (e.g. leads, payroll, blog)...',
+      'noModuleFoundTitle': 'No module found',
+      'clearSearchAndTryAgain': 'Clear search and try again.',
+      'moduleCatalogLoadFailed': 'Module catalog could not be loaded (offline or no permission).',
+      'nativeDataScreen': 'Native data screen',
+      'actionsCountLabel': '{count} actions',
       'overtimeDetailTitle': 'Overtime #{id}',
       'hoursLabel': 'Hours',
       'approvedByLabel': 'Approved by',
@@ -14726,6 +14747,16 @@ class AppLocalizations {
       'noShiftSwapRequestsYet': 'अभी कोई शिफ्ट स्वैप अनुरोध नहीं।',
       'employeeFallbackLabel': 'कर्मचारी',
       'youAreTheRoleLabel': 'आप {role} हैं',
+      'moduleDirectoryTitle': 'मॉड्यूल डायरेक्टरी',
+      'loadFailedLabel': 'लोड विफल',
+      'loadingLabel': 'लोड हो रहा है...',
+      'modulesSectionsCount': '{modules} मॉड्यूल • {sections} सेक्शन',
+      'searchModulesHint': 'मॉड्यूल खोजें (जैसे leads, payroll, blog)...',
+      'noModuleFoundTitle': 'कोई मॉड्यूल नहीं मिला',
+      'clearSearchAndTryAgain': 'खोज साफ़ करें और फिर से कोशिश करें।',
+      'moduleCatalogLoadFailed': 'मॉड्यूल कैटलॉग लोड नहीं हो सका (ऑफ़लाइन या अनुमति नहीं)।',
+      'nativeDataScreen': 'नेटिव डेटा स्क्रीन',
+      'actionsCountLabel': '{count} एक्शन',
       'overtimeDetailTitle': 'ओवरटाइम #{id}',
       'hoursLabel': 'घंटे',
       'approvedByLabel': 'द्वारा स्वीकृत',
