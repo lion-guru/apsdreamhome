@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../data/models/admin_module_models.dart';
 import '../../../../data/services/admin_module_service.dart';
 import 'admin_module_widgets.dart';
@@ -135,33 +136,33 @@ class _AdminModuleFormPageState extends State<AdminModuleFormPage> {
   String? _validateField(AdminModuleFormField field, String? raw) {
     final value = (raw ?? '').trim();
     if (field.required && value.isEmpty) {
-      return '${field.label} is required';
+      return AppLocalizations.current.fieldIsRequired(field.label);
     }
     if (value.isNotEmpty) {
       switch (field.type) {
         case 'email':
           if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
-            return 'Valid email daalein';
+            return AppLocalizations.current.enterValidEmail;
           }
         case 'int':
           final number = int.tryParse(value);
-          if (number == null) return 'Number daalein';
+          if (number == null) return AppLocalizations.current.enterNumberLabel;
           if (field.min != null && number < field.min!) {
-            return 'Minimum ${field.min}';
+            return AppLocalizations.current.minimumValueLabel('${field.min}');
           }
           if (field.max != null && number > field.max!) {
-            return 'Maximum ${field.max}';
+            return AppLocalizations.current.maximumValueLabel('${field.max}');
           }
         case 'date':
           if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) {
-            return 'Date YYYY-MM-DD format me daalein';
+            return AppLocalizations.current.dateFormatYmdHint;
           }
         default:
           if (field.min != null && value.length < field.min!) {
-            return 'Minimum ${field.min} characters';
+            return AppLocalizations.current.minimumCharactersLabel('${field.min}');
           }
           if (field.max != null && value.length > field.max!) {
-            return 'Maximum ${field.max} characters';
+            return AppLocalizations.current.maximumCharactersLabel('${field.max}');
           }
       }
     }
@@ -241,7 +242,7 @@ class _AdminModuleFormPageState extends State<AdminModuleFormPage> {
       setState(() => _submitting = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Save failed: $e'),
+          content: Text(AppLocalizations.current.saveFailedWithError('$e')),
           backgroundColor: Colors.red,
         ),
       );
@@ -273,7 +274,9 @@ class _AdminModuleFormPageState extends State<AdminModuleFormPage> {
       children: [
         AdminModuleHeader(
           title: label.isNotEmpty ? label : widget.slug.replaceAll('-', ' '),
-          subtitle: widget.isEdit ? 'Edit record #${widget.id}' : 'Create record',
+          subtitle: widget.isEdit
+              ? AppLocalizations.of(context).editRecordNumber('${widget.id}')
+              : AppLocalizations.of(context).createRecordTitle,
           onBack: () => context.pop(),
         ),
         Expanded(child: _body()),
@@ -416,7 +419,7 @@ class _AdminModuleFormPageState extends State<AdminModuleFormPage> {
           controller: _controllers[field.name],
           keyboardType: TextInputType.datetime,
           decoration: decoration.copyWith(
-            hintText: 'YYYY-MM-DD',
+            hintText: AppLocalizations.of(context).dateFormatYyyyMmDd,
             suffixIcon: IconButton(
               tooltip: 'Pick date',
               icon: const Icon(Icons.calendar_today_outlined, size: 18),

@@ -1132,6 +1132,24 @@ class AppLocalizations {
   String get nothingFoundTitle => _t('nothingFoundTitle');
   String nothingFoundInModulesMessage(String query, String modules) => _t('nothingFoundInModulesMessage').replaceFirst('{query}', query).replaceFirst('{modules}', modules);
 
+  String fieldIsRequired(String field) => _t('fieldIsRequired').replaceFirst('{field}', field);
+  String get enterNumberLabel => _t('enterNumberLabel');
+  String minimumValueLabel(String min) => _t('minimumValueLabel').replaceFirst('{min}', min);
+  String maximumValueLabel(String max) => _t('maximumValueLabel').replaceFirst('{max}', max);
+  String get dateFormatYmdHint => _t('dateFormatYmdHint');
+  String minimumCharactersLabel(String min) => _t('minimumCharactersLabel').replaceFirst('{min}', min);
+  String maximumCharactersLabel(String max) => _t('maximumCharactersLabel').replaceFirst('{max}', max);
+  String editRecordNumber(String id) => _t('editRecordNumber').replaceFirst('{id}', id);
+  String get createRecordTitle => _t('createRecordTitle');
+  String get formNotFoundTitle => _t('formNotFoundTitle');
+  String get noPermissionTitle => _t('noPermissionTitle');
+  String get noEditableFieldTitle => _t('noEditableFieldTitle');
+
+  String get couldNotLoadFormConfiguration => _t('couldNotLoadFormConfiguration');
+  String get noCreatePermissionForModule => _t('noCreatePermissionForModule');
+  String get noMobileEditableFieldsForRecord => _t('noMobileEditableFieldsForRecord');
+  String get dateFormatYyyyMmDd => _t('dateFormatYyyyMmDd');
+
   String overtimeDetailTitle(String id) => _t('overtimeDetailTitle').replaceFirst('{id}', id);
   String get hoursLabel => _t('hoursLabel');
   String get approvedByLabel => _t('approvedByLabel');
@@ -8350,6 +8368,22 @@ class AppLocalizations {
       'catalogLoadFailedMessage': 'Catalog could not be loaded (offline or no permission).',
       'nothingFoundTitle': 'Nothing found',
       'nothingFoundInModulesMessage': 'No record found for "{query}" in {modules} searched modules.',
+      'fieldIsRequired': '{field} is required',
+      'enterNumberLabel': 'Enter a number',
+      'minimumValueLabel': 'Minimum {min}',
+      'maximumValueLabel': 'Maximum {max}',
+      'dateFormatYmdHint': 'Enter date in YYYY-MM-DD format',
+      'minimumCharactersLabel': 'Minimum {min} characters',
+      'maximumCharactersLabel': 'Maximum {max} characters',
+      'editRecordNumber': 'Edit record #{id}',
+      'createRecordTitle': 'Create record',
+      'formNotFoundTitle': 'Form not found',
+      'noPermissionTitle': 'No permission',
+      'noEditableFieldTitle': 'No editable field',
+      'couldNotLoadFormConfiguration': 'Form configuration could not be loaded.',
+      'noCreatePermissionForModule': 'You do not have create permission for this module.',
+      'noMobileEditableFieldsForRecord': 'No mobile-editable field was found for this record.',
+      'dateFormatYyyyMmDd': 'YYYY-MM-DD',
       'overtimeDetailTitle': 'Overtime #{id}',
       'hoursLabel': 'Hours',
       'approvedByLabel': 'Approved by',
@@ -14788,6 +14822,22 @@ class AppLocalizations {
       'catalogLoadFailedMessage': 'कैटलॉग लोड नहीं हो सका (ऑफ़लाइन या अनुमति नहीं)।',
       'nothingFoundTitle': 'कुछ नहीं मिला',
       'nothingFoundInModulesMessage': '"{query}" के लिए खोजे गए {modules} मॉड्यूल में कोई रिकॉर्ड नहीं मिला।',
+      'fieldIsRequired': '{field} आवश्यक है',
+      'enterNumberLabel': 'नंबर दर्ज करें',
+      'minimumValueLabel': 'न्यूनतम {min}',
+      'maximumValueLabel': 'अधिकतम {max}',
+      'dateFormatYmdHint': 'तिथि YYYY-MM-DD फ़ॉर्मेट में दर्ज करें',
+      'minimumCharactersLabel': 'न्यूनतम {min} अक्षर',
+      'maximumCharactersLabel': 'अधिकतम {max} अक्षर',
+      'editRecordNumber': 'रिकॉर्ड #{id} संपादित करें',
+      'createRecordTitle': 'रिकॉर्ड बनाएं',
+      'formNotFoundTitle': 'फॉर्म नहीं मिला',
+      'noPermissionTitle': 'अनुमति नहीं है',
+      'noEditableFieldTitle': 'कोई संपादन योग्य फ़ील्ड नहीं',
+      'couldNotLoadFormConfiguration': 'फॉर्म कॉन्फ़िगरेशन लोड नहीं हो सका।',
+      'noCreatePermissionForModule': 'इस मॉड्यूल में create की अनुमति नहीं है।',
+      'noMobileEditableFieldsForRecord': 'इस रिकॉर्ड में मोबाइल से संपादन योग्य कोई फ़ील्ड नहीं मिला।',
+      'dateFormatYyyyMmDd': 'YYYY-MM-DD',
       'overtimeDetailTitle': 'ओवरटाइम #{id}',
       'hoursLabel': 'घंटे',
       'approvedByLabel': 'द्वारा स्वीकृत',
