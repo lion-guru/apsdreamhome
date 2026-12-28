@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../data/models/admin_module_models.dart';
 import '../../../../data/services/admin_module_service.dart';
 import 'admin_module_widgets.dart';
@@ -127,7 +128,7 @@ class _AdminGlobalSearchPageState extends State<AdminGlobalSearchPage> {
             textInputAction: TextInputAction.search,
             onSubmitted: (v) => _search(v.trim()),
             decoration: InputDecoration(
-              hintText: 'Naam, phone, booking number, invoice...',
+              hintText: AppLocalizations.of(context).globalSearchHint,
               prefixIcon: const Icon(Icons.search, size: 20),
               suffixIcon: _controller.text.isEmpty
                   ? null
@@ -158,23 +159,22 @@ class _AdminGlobalSearchPageState extends State<AdminGlobalSearchPage> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_query.length < 2) {
-      return const AdminModuleEmptyState(
-        title: 'Sab kuch ek jagah search karein',
-        message:
-            'Leads, bookings, users, colonies, invoices, tickets... kam se kam 2 akshar likhein.',
+      return AdminModuleEmptyState(
+        title: AppLocalizations.of(context).searchEverythingTitle,
+        message: AppLocalizations.of(context).searchEverythingMessage,
         icon: Icons.manage_search,
       );
     }
     if (_catalogFailed) {
       return AdminModuleErrorState(
-        error: 'Catalog load nahi hua (offline ya permission).',
+        error: AppLocalizations.of(context).catalogLoadFailedMessage,
         onRetry: () => _search(_query),
       );
     }
     if (_groups.isEmpty) {
       return AdminModuleEmptyState(
-        title: 'Kuch nahi mila',
-        message: '"$_query" ke liye searched $_searchedModules modules me koi record nahi mila.',
+        title: AppLocalizations.of(context).nothingFoundTitle,
+        message: AppLocalizations.of(context).nothingFoundInModulesMessage(_query, '$_searchedModules'),
         icon: Icons.search_off,
       );
     }

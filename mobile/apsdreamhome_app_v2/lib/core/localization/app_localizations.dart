@@ -1121,6 +1121,17 @@ class AppLocalizations {
   String get nativeDataScreen => _t('nativeDataScreen');
   String actionsCountLabel(String count) => _t('actionsCountLabel').replaceFirst('{count}', count);
 
+  String get globalSearchTitle => _t('globalSearchTitle');
+  String get typeAtLeastTwoChars => _t('typeAtLeastTwoChars');
+  String searchingModulesCount(String count) => _t('searchingModulesCount').replaceFirst('{count}', count);
+  String modulesSearchedResultsCount(String modules, String results) => _t('modulesSearchedResultsCount').replaceFirst('{modules}', modules).replaceFirst('{results}', results);
+  String get globalSearchHint => _t('globalSearchHint');
+  String get searchEverythingTitle => _t('searchEverythingTitle');
+  String get searchEverythingMessage => _t('searchEverythingMessage');
+  String get catalogLoadFailedMessage => _t('catalogLoadFailedMessage');
+  String get nothingFoundTitle => _t('nothingFoundTitle');
+  String nothingFoundInModulesMessage(String query, String modules) => _t('nothingFoundInModulesMessage').replaceFirst('{query}', query).replaceFirst('{modules}', modules);
+
   String overtimeDetailTitle(String id) => _t('overtimeDetailTitle').replaceFirst('{id}', id);
   String get hoursLabel => _t('hoursLabel');
   String get approvedByLabel => _t('approvedByLabel');
@@ -8329,6 +8340,16 @@ class AppLocalizations {
       'moduleCatalogLoadFailed': 'Module catalog could not be loaded (offline or no permission).',
       'nativeDataScreen': 'Native data screen',
       'actionsCountLabel': '{count} actions',
+      'globalSearchTitle': 'Global Search',
+      'typeAtLeastTwoChars': 'Type at least 2 characters',
+      'searchingModulesCount': 'Searching {count} modules...',
+      'modulesSearchedResultsCount': '{modules} modules searched • {results} result(s)',
+      'globalSearchHint': 'Name, phone, booking number, invoice...',
+      'searchEverythingTitle': 'Search everything in one place',
+      'searchEverythingMessage': 'Leads, bookings, users, colonies, invoices, tickets... type at least 2 characters.',
+      'catalogLoadFailedMessage': 'Catalog could not be loaded (offline or no permission).',
+      'nothingFoundTitle': 'Nothing found',
+      'nothingFoundInModulesMessage': 'No record found for "{query}" in {modules} searched modules.',
       'overtimeDetailTitle': 'Overtime #{id}',
       'hoursLabel': 'Hours',
       'approvedByLabel': 'Approved by',
@@ -14757,6 +14778,16 @@ class AppLocalizations {
       'moduleCatalogLoadFailed': 'मॉड्यूल कैटलॉग लोड नहीं हो सका (ऑफ़लाइन या अनुमति नहीं)।',
       'nativeDataScreen': 'नेटिव डेटा स्क्रीन',
       'actionsCountLabel': '{count} एक्शन',
+      'globalSearchTitle': 'ग्लोबल सर्च',
+      'typeAtLeastTwoChars': 'कम से कम 2 अक्षर लिखें',
+      'searchingModulesCount': '{count} मॉड्यूल खोजे जा रहे हैं...',
+      'modulesSearchedResultsCount': '{modules} मॉड्यूल खोजे गए • {results} परिणाम',
+      'globalSearchHint': 'नाम, फोन, बुकिंग नंबर, इनवॉइस...',
+      'searchEverythingTitle': 'सब कुछ एक जगह खोजें',
+      'searchEverythingMessage': 'लीड, बुकिंग, यूज़र, कॉलोनी, इनवॉइस, टिकट... कम से कम 2 अक्षर लिखें।',
+      'catalogLoadFailedMessage': 'कैटलॉग लोड नहीं हो सका (ऑफ़लाइन या अनुमति नहीं)।',
+      'nothingFoundTitle': 'कुछ नहीं मिला',
+      'nothingFoundInModulesMessage': '"{query}" के लिए खोजे गए {modules} मॉड्यूल में कोई रिकॉर्ड नहीं मिला।',
       'overtimeDetailTitle': 'ओवरटाइम #{id}',
       'hoursLabel': 'घंटे',
       'approvedByLabel': 'द्वारा स्वीकृत',
