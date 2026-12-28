@@ -311,11 +311,15 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
     final name = user['name']?.toString() ?? 'N/A';
     final email = user['email']?.toString() ?? '';
     final phone = user['phone']?.toString() ?? '';
-    final initials = name
-        .split(' ')
-        .map((w) => w.isNotEmpty ? w[0].toUpperCase() : '')
-        .join()
-        .substring(0, 2.clamp(0, name.length));
+    final joined = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .map((w) => w[0].toUpperCase())
+        .join();
+    final initials = joined.isEmpty
+        ? '?'
+        : joined.substring(0, joined.length < 2 ? joined.length : 2);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
