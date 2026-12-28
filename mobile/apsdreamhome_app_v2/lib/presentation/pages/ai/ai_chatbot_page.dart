@@ -44,32 +44,33 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
   String? _ctxLabel;
 
   List<String> get _quickQuestions {
+    final l10n = AppLocalizations.current;
     switch (_ctxType) {
       case 'plot':
-        return const [
-          'Iski keemat kya hai?',
-          'Yeh plot available hai?',
-          'Is plot ki EMI kitni banegi?',
-          'Iska RERA status kya hai?',
+        return [
+          l10n.aiQPrice,
+          l10n.aiQPlotAvailable,
+          l10n.aiQPlotEmi,
+          l10n.aiQReraStatus,
         ];
       case 'colony':
-        return const [
-          'Yahan plot rate kya hai?',
-          'Kitne plots available hain?',
-          'Iska RERA status kya hai?',
+        return [
+          l10n.aiQColonyPlotRate,
+          l10n.aiQColonyPlotsAvailable,
+          l10n.aiQReraStatus,
         ];
       case 'property':
-        return const [
-          'Iski keemat kya hai?',
-          'Yeh available hai?',
-          'Location kahan hai?',
+        return [
+          l10n.aiQPrice,
+          l10n.aiQAvailable,
+          l10n.aiQLocation,
         ];
       case 'listing':
-        return const [
-          'Iski keemat kya hai?',
-          'Yeh listing available hai?',
-          'Iska size kitna hai?',
-          'Location kahan hai?',
+        return [
+          l10n.aiQPrice,
+          l10n.aiQListingAvailable,
+          l10n.aiQSize,
+          l10n.aiQLocation,
         ];
       default:
         return const [];
@@ -119,7 +120,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
   }
 
   static String get _connectionErrorMessage =>
-      'Connection issue — please try again. For immediate help, call APS Support at +91 ${AppConstants.supportPhone}.';
+      AppLocalizations.current.aiConnectionErrorMessage(AppConstants.supportPhone);
 
   /// Short pronoun / context questions ("ye", "yahan", "iska", ...) and quick
   /// chips only make sense with the pinned colony/plot label explicitly prepended,
@@ -147,7 +148,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
         text.contains('Stack trace')) {
       return _connectionErrorMessage;
     }
-    return '$text For immediate help, call APS Support at +91 ${AppConstants.supportPhone}.';
+    return '$text ${AppLocalizations.current.aiImmediateHelpSuffix(AppConstants.supportPhone)}';
   }
 
   Future<void> _sendMessage() async {

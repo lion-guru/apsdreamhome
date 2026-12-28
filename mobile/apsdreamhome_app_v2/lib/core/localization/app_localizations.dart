@@ -1536,6 +1536,19 @@ class AppLocalizations {
   String get askAiHint => _t('askAiHint');
   String get stopVoiceInputLabel => _t('stopVoiceInputLabel');
   String get voiceInputHindiLabel => _t('voiceInputHindiLabel');
+
+  String get aiQPrice => _t('aiQPrice');
+  String get aiQPlotAvailable => _t('aiQPlotAvailable');
+  String get aiQPlotEmi => _t('aiQPlotEmi');
+  String get aiQReraStatus => _t('aiQReraStatus');
+  String get aiQColonyPlotRate => _t('aiQColonyPlotRate');
+  String get aiQColonyPlotsAvailable => _t('aiQColonyPlotsAvailable');
+  String get aiQAvailable => _t('aiQAvailable');
+  String get aiQLocation => _t('aiQLocation');
+  String get aiQListingAvailable => _t('aiQListingAvailable');
+  String get aiQSize => _t('aiQSize');
+  String aiConnectionErrorMessage(String phone) => _t('aiConnectionErrorMessage').replaceFirst('{phone}', phone);
+  String aiImmediateHelpSuffix(String phone) => _t('aiImmediateHelpSuffix').replaceFirst('{phone}', phone);
   String get scoreLeadAction => _t('scoreLeadAction');
   String get analyzePropertyAction => _t('analyzePropertyAction');
   String get noAnalyticsDataYet => _t('noAnalyticsDataYet');
@@ -8856,6 +8869,18 @@ class AppLocalizations {
       'askAiHint': 'Ask about plots, bookings, EMI, site visits...',
       'stopVoiceInputLabel': 'Stop voice input',
       'voiceInputHindiLabel': 'Voice input (Hindi)',
+      'aiQPrice': 'What is its price?',
+      'aiQPlotAvailable': 'Is this plot available?',
+      'aiQPlotEmi': 'How much EMI for this plot?',
+      'aiQReraStatus': 'What is its RERA status?',
+      'aiQColonyPlotRate': 'What is the plot rate here?',
+      'aiQColonyPlotsAvailable': 'How many plots are available?',
+      'aiQAvailable': 'Is it available?',
+      'aiQLocation': 'Where is the location?',
+      'aiQListingAvailable': 'Is this listing available?',
+      'aiQSize': 'What is its size?',
+      'aiConnectionErrorMessage': 'Connection issue - please try again. For immediate help, call APS Support at +91 {phone}.',
+      'aiImmediateHelpSuffix': 'For immediate help, call APS Support at +91 {phone}.',
       'scoreLeadAction': 'Score Lead',
       'analyzePropertyAction': 'Analyze Property',
       'noAnalyticsDataYet': 'No analytics data yet',
@@ -15403,6 +15428,18 @@ class AppLocalizations {
       'askAiHint': 'प्लॉट, बुकिंग, EMI, साइट विज़िट के बारे में पूछें...',
       'stopVoiceInputLabel': 'वॉइस इनपुट रोकें',
       'voiceInputHindiLabel': 'वॉइस इनपुट (हिंदी)',
+      'aiQPrice': 'इसकी कीमत क्या है?',
+      'aiQPlotAvailable': 'क्या यह प्लॉट उपलब्ध है?',
+      'aiQPlotEmi': 'इस प्लॉट की EMI कितनी बनेगी?',
+      'aiQReraStatus': 'इसका RERA स्टेटस क्या है?',
+      'aiQColonyPlotRate': 'यहाँ प्लॉट रेट क्या है?',
+      'aiQColonyPlotsAvailable': 'कितने प्लॉट उपलब्ध हैं?',
+      'aiQAvailable': 'क्या यह उपलब्ध है?',
+      'aiQLocation': 'लोकेशन कहाँ है?',
+      'aiQListingAvailable': 'क्या यह लिस्टिंग उपलब्ध है?',
+      'aiQSize': 'इसका साइज़ कितना है?',
+      'aiConnectionErrorMessage': 'कनेक्शन समस्या - कृपया फिर कोशिश करें। तुरंत मदद के लिए APS सपोर्ट को +91 {phone} पर कॉल करें।',
+      'aiImmediateHelpSuffix': 'तुरंत मदद के लिए APS सपोर्ट को +91 {phone} पर कॉल करें।',
       'scoreLeadAction': 'लीड स्कोर करें',
       'analyzePropertyAction': 'प्रॉपर्टी विश्लेषण',
       'noAnalyticsDataYet': 'अभी तक कोई एनालिटिक्स डेटा नहीं',
