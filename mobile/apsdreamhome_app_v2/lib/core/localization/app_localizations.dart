@@ -1087,6 +1087,19 @@ class AppLocalizations {
   String get noTicketsYetMessage => _t('noTicketsYetMessage');
   String get ticketFallbackLabel => _t('ticketFallbackLabel');
 
+  String get grievanceFallbackLabel => _t('grievanceFallbackLabel');
+  String get addCommentOrUpdateHint => _t('addCommentOrUpdateHint');
+  String get feedbackOptionalLabel => _t('feedbackOptionalLabel');
+  String get raiseGrievanceTitle => _t('raiseGrievanceTitle');
+  String get grievanceSubmittedMessage => _t('grievanceSubmittedMessage');
+  String get whatHappenedRequiredLabel => _t('whatHappenedRequiredLabel');
+  String get grievancePolicyNote => _t('grievancePolicyNote');
+  String get noGrievancesYetMessage => _t('noGrievancesYetMessage');
+  String get resolvedOnLabel => _t('resolvedOnLabel');
+  String get resolutionLabel => _t('resolutionLabel');
+
+  String get assignedToDeskLabel => _t('assignedToDeskLabel');
+
   String overtimeDetailTitle(String id) => _t('overtimeDetailTitle').replaceFirst('{id}', id);
   String get hoursLabel => _t('hoursLabel');
   String get approvedByLabel => _t('approvedByLabel');
@@ -8265,6 +8278,17 @@ class AppLocalizations {
       'conversationCountLabel': 'Conversation ({count})',
       'noTicketsYetMessage': 'No tickets yet. Raise one and the HR/IT desk will pick it up.',
       'ticketFallbackLabel': 'Ticket',
+      'grievanceFallbackLabel': 'Grievance',
+      'addCommentOrUpdateHint': 'Add a comment or update',
+      'feedbackOptionalLabel': 'Feedback (optional)',
+      'raiseGrievanceTitle': 'Raise a Grievance',
+      'grievanceSubmittedMessage': 'Grievance submitted',
+      'whatHappenedRequiredLabel': 'What happened? *',
+      'grievancePolicyNote': 'Grievances go to the HR grievance desk with an SLA based on priority. False claims are a policy violation.',
+      'noGrievancesYetMessage': 'No grievances raised. The desk is confidential and only visible to HR assignees.',
+      'resolvedOnLabel': 'Resolved on',
+      'resolutionLabel': 'Resolution',
+      'assignedToDeskLabel': 'Assigned to',
       'overtimeDetailTitle': 'Overtime #{id}',
       'hoursLabel': 'Hours',
       'approvedByLabel': 'Approved by',
@@ -14663,6 +14687,17 @@ class AppLocalizations {
       'conversationCountLabel': 'बातचीत ({count})',
       'noTicketsYetMessage': 'अभी कोई टिकट नहीं। एक बनाएं और HR/IT डेस्क उसे देखेगा।',
       'ticketFallbackLabel': 'टिकट',
+      'grievanceFallbackLabel': 'शिकायत',
+      'addCommentOrUpdateHint': 'टिप्पणी या अपडेट जोड़ें',
+      'feedbackOptionalLabel': 'फीडबैक (वैकल्पिक)',
+      'raiseGrievanceTitle': 'शिकायत दर्ज करें',
+      'grievanceSubmittedMessage': 'शिकायत जमा हो गई',
+      'whatHappenedRequiredLabel': 'क्या हुआ? *',
+      'grievancePolicyNote': 'शिकायतें प्राथमिकता के आधार पर SLA के साथ HR शिकायत डेस्क तक जाती हैं। झूठे दावे नीति उल्लंघन हैं।',
+      'noGrievancesYetMessage': 'कोई शिकायत दर्ज नहीं है। यह डेस्क गोपनीय है और केवल HR असाइनी को दिखती है।',
+      'resolvedOnLabel': 'समाधान तिथि',
+      'resolutionLabel': 'समाधान',
+      'assignedToDeskLabel': 'असाइन किया गया',
       'overtimeDetailTitle': 'ओवरटाइम #{id}',
       'hoursLabel': 'घंटे',
       'approvedByLabel': 'द्वारा स्वीकृत',

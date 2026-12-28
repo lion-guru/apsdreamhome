@@ -181,7 +181,7 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
               ),
               const SizedBox(height: 10),
               Text(
-                firstValue(detail, const ['subject'], fallback: 'Grievance'),
+                firstValue(detail, const ['subject'], fallback: AppLocalizations.of(context).grievanceFallbackLabel),
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -196,17 +196,17 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
               ),
               const SizedBox(height: 12),
               DetailRow(
-                  label: 'Priority',
+                  label: AppLocalizations.of(context).priorityLabel,
                   value: titleCase(firstValue(detail, const ['priority']))),
               DetailRow(
-                  label: 'Assigned to',
+                  label: AppLocalizations.of(context).assignedToDeskLabel,
                   value: firstValue(detail, const ['assignee_name'])),
               DetailRow(
-                  label: 'Resolved on',
+                  label: AppLocalizations.of(context).resolvedOnLabel,
                   value: formatDateTime(
                       detail['resolved_at'] ?? detail['closed_at'])),
               DetailRow(
-                  label: 'Resolution',
+                  label: AppLocalizations.of(context).resolutionLabel,
                   value: firstValue(detail, const ['resolution_notes'])),
               if (!isClosed) ...[
                 const SizedBox(height: 10),
@@ -215,7 +215,7 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
                   maxLines: 3,
                   minLines: 1,
                   decoration:
-                      selfServiceFieldDecoration('Add a comment or update'),
+                      selfServiceFieldDecoration(AppLocalizations.of(context).addCommentOrUpdateHint),
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -292,7 +292,7 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
               TextField(
                 controller: feedbackCtrl,
                 maxLines: 2,
-                decoration: selfServiceFieldDecoration('Feedback (optional)'),
+                decoration: selfServiceFieldDecoration(AppLocalizations.of(context).feedbackOptionalLabel),
               ),
             ],
           ),
@@ -321,9 +321,10 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
     final formKey = GlobalKey<FormState>();
     bool submitting = false;
 
+    final l10n = AppLocalizations.of(context);
     await showSelfServiceSheet(
       context,
-      title: 'Raise a Grievance',
+      title: l10n.raiseGrievanceTitle,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
           Future<void> submit() async {
@@ -347,7 +348,8 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
-                        '${res['message'] ?? 'Grievance submitted'}${res['grievance_number'] != null ? ' · ${res['grievance_number']}' : ''}'),
+                      '${res['message'] ?? l10n.grievanceSubmittedMessage}${res['grievance_number'] != null ? ' • ${res['grievance_number']}' : ''}',
+                    ),
                     backgroundColor: AppTheme.successColor,
                   ),
                 );
@@ -357,7 +359,7 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
-                      '${res['message'] ?? res['error'] ?? 'Could not submit grievance.'}',
+                      '${res['message'] ?? res['error'] ?? l10n.couldNotSubmitRequest}',
                     ),
                     backgroundColor: AppTheme.errorColor,
                   ),
@@ -382,7 +384,7 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
               children: [
                 DropdownButtonFormField<String>(
                   initialValue: category,
-                  decoration: selfServiceFieldDecoration('Category'),
+                  decoration: selfServiceFieldDecoration(l10n.categoryLabel),
                   items: _categories.entries
                       .map((e) => DropdownMenuItem(
                           value: e.key, child: Text(e.value)))
@@ -392,9 +394,9 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: subjectCtrl,
-                  decoration: selfServiceFieldDecoration('Subject *'),
+                  decoration: selfServiceFieldDecoration(l10n.subjectRequiredLabel),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Subject is required'
+                      ? l10n.subjectIsRequiredValidation
                       : null,
                 ),
                 const SizedBox(height: 12),
@@ -402,15 +404,15 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
                   controller: descCtrl,
                   maxLines: 4,
                   decoration: selfServiceFieldDecoration(
-                      'What happened? *'),
+                      l10n.whatHappenedRequiredLabel),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Description is required'
+                      ? l10n.descriptionIsRequiredValidation
                       : null,
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: priority,
-                  decoration: selfServiceFieldDecoration('Priority'),
+                  decoration: selfServiceFieldDecoration(l10n.priorityLabel),
                   items: _priorities
                       .map((p) => DropdownMenuItem(
                           value: p, child: Text(titleCase(p))))
@@ -419,9 +421,9 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
                       setSheetState(() => priority = v ?? 'normal'),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Grievances go to the HR grievance desk with an SLA based on priority. False claims are a policy violation.',
-                  style: TextStyle(
+                Text(
+                  l10n.grievancePolicyNote,
+                  style: const TextStyle(
                       fontSize: 11, color: AppTheme.textSecondaryLight),
                 ),
                 const SizedBox(height: 16),
@@ -483,11 +485,11 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
           ),
           const SizedBox(height: 16),
           if (_items.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'No grievances raised. The desk is confidential and only visible to HR assignees.',
-                style: TextStyle(color: AppTheme.textSecondaryLight),
+                AppLocalizations.of(context).noGrievancesYetMessage,
+                style: const TextStyle(color: AppTheme.textSecondaryLight),
               ),
             )
           else
@@ -513,7 +515,7 @@ class _EmployeeGrievancesPageState extends State<EmployeeGrievancesPage> {
                         children: [
                           Text(
                             firstValue(g, const ['subject'],
-                                fallback: 'Grievance'),
+                                fallback: AppLocalizations.of(context).grievanceFallbackLabel),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
