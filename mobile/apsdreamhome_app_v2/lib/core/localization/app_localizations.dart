@@ -278,6 +278,7 @@ class AppLocalizations {
   String get crmPipeline => _t('crmPipeline');
   String get leadManagementFollowUps => _t('leadManagementFollowUps');
   String get newLead => _t('newLead');
+  String get autoAssignUnassignedLeads => _t('autoAssignUnassignedLeads');
   String get noPipelineStagesConfigured => _t('noPipelineStagesConfigured');
   String noLeadsInStage(String stage) => _t('noLeadsInStage').replaceFirst('{stage}', stage);
   String get searchLeads => _t('searchLeads');
@@ -7677,6 +7678,7 @@ class AppLocalizations {
       'crmPipeline': 'CRM Pipeline',
       'leadManagementFollowUps': 'Lead management & follow-ups',
       'newLead': 'New Lead',
+      'autoAssignUnassignedLeads': 'Auto-assign unassigned leads',
       'noPipelineStagesConfigured': 'No pipeline stages configured',
       'noLeadsInStage': 'No leads in {stage}',
       'searchLeads': 'Search leads...',
@@ -14250,6 +14252,7 @@ class AppLocalizations {
       'crmPipeline': 'CRM पाइपलाइन',
       'leadManagementFollowUps': 'लीड प्रबंधन और फॉलो-अप',
       'newLead': 'नई लीड',
+      'autoAssignUnassignedLeads': 'असाइन न की गई लीड ऑटो-असाइन करें',
       'noPipelineStagesConfigured': 'कोई पाइपलाइन स्टेज कॉन्फ़िगर नहीं है',
       'noLeadsInStage': '{stage} में कोई लीड नहीं',
       'searchLeads': 'लीड खोजें...',

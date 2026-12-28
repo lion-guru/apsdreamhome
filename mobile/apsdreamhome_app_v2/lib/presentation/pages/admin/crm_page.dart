@@ -293,7 +293,7 @@ class _CRMPageState extends ConsumerState<CRMPage>
           IconButton(
             onPressed: _loadData,
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: AppLocalizations.of(context).refreshLabel,
           ),
           const SizedBox(width: 8),
           ElevatedButton.icon(
@@ -673,12 +673,12 @@ class _CRMPageState extends ConsumerState<CRMPage>
               ),
               const SizedBox(width: 8),
               IconButton(
-                tooltip: 'New lead',
+                tooltip: AppLocalizations.of(context).newLead,
                 onPressed: _createLead,
                 icon: const Icon(Icons.person_add_alt_1),
               ),
               IconButton(
-                tooltip: 'Auto-assign unassigned leads',
+                tooltip: AppLocalizations.of(context).autoAssignUnassignedLeads,
                 onPressed: _autoAssign,
                 icon: const Icon(Icons.auto_fix_high),
               ),
