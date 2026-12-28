@@ -129,7 +129,7 @@ class _LegalApprovalsAdminPageState
                   maxLength: 180,
                   decoration: InputDecoration(
                     labelText: AppLocalizations.of(context).titleLabel,
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -139,7 +139,7 @@ class _LegalApprovalsAdminPageState
                   maxLines: 12,
                   decoration: InputDecoration(
                     labelText: AppLocalizations.of(context).draftContent,
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
               ],
@@ -150,7 +150,7 @@ class _LegalApprovalsAdminPageState
                   maxLength: 300,
                   decoration: InputDecoration(
                     labelText: AppLocalizations.of(context).reasonOptional,
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
               ],
@@ -246,7 +246,7 @@ class _LegalApprovalsAdminPageState
               DropdownButtonFormField<int>(
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).targetLivePageRequired,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
                 items: pages
                     .map((p) => DropdownMenuItem<int>(
@@ -265,7 +265,7 @@ class _LegalApprovalsAdminPageState
                 maxLength: 180,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).titleBlankPageTitle,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -275,7 +275,7 @@ class _LegalApprovalsAdminPageState
                 maxLines: 12,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).draftContentRequired,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -284,7 +284,7 @@ class _LegalApprovalsAdminPageState
                 maxLength: 400,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).reviewNote,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -587,7 +587,7 @@ class _LegalApprovalsAdminPageState
           if (returnReason.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text('Returned: $returnReason',
+              child: Text(AppLocalizations.of(context).returnedWithReason(returnReason),
                   style: const TextStyle(
                       fontSize: 12, color: Color(0xFF92400E))),
             ),
@@ -595,7 +595,7 @@ class _LegalApprovalsAdminPageState
             tilePadding: EdgeInsets.zero,
             childrenPadding: EdgeInsets.zero,
             title: Text(AppLocalizations.of(context).draftText,
-                style: TextStyle(fontSize: 12, color: Color(0xFF0B194C))),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF0B194C))),
             children: [
               Container(
                 width: double.infinity,
@@ -637,7 +637,7 @@ class _LegalApprovalsAdminPageState
                         : const Icon(Icons.send,
                             color: Colors.white, size: 18),
                     label: Text(AppLocalizations.of(context).submitLabel,
-                        style: TextStyle(color: Colors.white)),
+                        style: const TextStyle(color: Colors.white)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0B194C),
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -651,7 +651,7 @@ class _LegalApprovalsAdminPageState
                     icon: const Icon(Icons.delete_outline,
                         color: Colors.red, size: 18),
                     label: Text(AppLocalizations.of(context).deleteLabel,
-                        style: TextStyle(color: Colors.red)),
+                        style: const TextStyle(color: Colors.red)),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Colors.red),
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -678,7 +678,7 @@ class _LegalApprovalsAdminPageState
                         : const Icon(Icons.check,
                             color: Colors.white, size: 18),
                     label: Text(AppLocalizations.of(context).approveAndPublish,
-                        style: TextStyle(color: Colors.white)),
+                        style: const TextStyle(color: Colors.white)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF15803D),
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -692,7 +692,7 @@ class _LegalApprovalsAdminPageState
                     icon: const Icon(Icons.undo,
                         color: Color(0xFFB45309), size: 18),
                     label: Text(AppLocalizations.of(context).returnLabel,
-                        style: TextStyle(color: Color(0xFFB45309))),
+                        style: const TextStyle(color: Color(0xFFB45309))),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFFB45309)),
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -748,7 +748,7 @@ class _LegalApprovalsAdminPageState
                     color: const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(20)),
                 child: Text(AppLocalizations.of(context).adminDraftNotPublic,
-                    style: TextStyle(
+                    style: const TextStyle(
                         fontSize: 10,
                         color: Color(0xFF334155),
                         fontWeight: FontWeight.w700)),
@@ -887,7 +887,7 @@ class _LegalApprovalsAdminPageState
                             : const Icon(Icons.add,
                                 color: Colors.white, size: 18),
                         label: Text(AppLocalizations.of(context).newDraft,
-                            style: TextStyle(color: Colors.white)),
+                            style: const TextStyle(color: Colors.white)),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF0B194C),
                           padding: const EdgeInsets.symmetric(vertical: 10),
@@ -936,7 +936,7 @@ class _LegalApprovalsAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(

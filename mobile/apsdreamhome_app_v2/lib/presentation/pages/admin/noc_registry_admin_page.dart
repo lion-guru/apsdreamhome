@@ -152,7 +152,7 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                 maxLength: 500,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).rejectionReasonRequired,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -239,7 +239,7 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                 maxLength: 500,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).notesLabel,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               if (newStatus == 'completed')
@@ -248,7 +248,7 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                   maxLength: 100,
                   decoration: InputDecoration(
                     labelText: AppLocalizations.of(context).registrationNumberLabel,
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
             ],
@@ -369,7 +369,7 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                   style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF15803D)),
                   child: Text(AppLocalizations.of(context).approveLabel,
-                      style: TextStyle(color: Colors.white)),
+                      style: const TextStyle(color: Colors.white)),
                 ),
               if (status != 'approved' && status != 'rejected')
                 OutlinedButton(
@@ -377,7 +377,7 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                   style:
                       OutlinedButton.styleFrom(side: const BorderSide(color: Colors.red)),
                   child: Text(AppLocalizations.of(context).rejectLabel,
-                      style: TextStyle(color: Colors.red)),
+                      style: const TextStyle(color: Colors.red)),
                 ),
               if (status == 'rejected')
                 OutlinedButton(
@@ -518,7 +518,7 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                               Center(
                                 child: Text(AppLocalizations.of(context).noNocRequest,
                                     style:
-                                        TextStyle(color: Colors.black54)),
+                                        const TextStyle(color: Colors.black54)),
                               ),
                             ],
                           );
@@ -545,7 +545,7 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                         physics: const AlwaysScrollableScrollPhysics(),
                         children: [
                           const SizedBox(height: 60),
-                          Center(child: Text('Error: $e')),
+                          Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                         ],
                       ),
                     ),
@@ -590,7 +590,7 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                               Center(
                                 child: Text(AppLocalizations.of(context).noRegistryFound,
                                     style:
-                                        TextStyle(color: Colors.black54)),
+                                        const TextStyle(color: Colors.black54)),
                               ),
                             ],
                           );
@@ -607,7 +607,7 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                         physics: const AlwaysScrollableScrollPhysics(),
                         children: [
                           const SizedBox(height: 60),
-                          Center(child: Text('Error: $e')),
+                          Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                         ],
                       ),
                     ),

@@ -1114,6 +1114,7 @@ class AppLocalizations {
   String get myShiftLabel => _t('myShiftLabel');
   String get theirShiftLabel => _t('theirShiftLabel');
   String get rejectionReasonLabel => _t('rejectionReasonLabel');
+  String returnedWithReason(String reason) => _t('returnedWithReason').replaceFirst('{reason}', reason);
   String get noShiftSwapRequestsYet => _t('noShiftSwapRequestsYet');
   String get employeeFallbackLabel => _t('employeeFallbackLabel');
   String youAreTheRoleLabel(String role) => _t('youAreTheRoleLabel').replaceFirst('{role}', role);
@@ -8486,6 +8487,7 @@ class AppLocalizations {
       'myShiftLabel': 'My shift',
       'theirShiftLabel': 'Their shift',
       'rejectionReasonLabel': 'Rejection reason',
+      'returnedWithReason': 'Returned: {reason}',
       'noShiftSwapRequestsYet': 'No shift swap requests yet.',
       'employeeFallbackLabel': 'Employee',
       'youAreTheRoleLabel': 'you are the {role}',
@@ -15055,6 +15057,7 @@ class AppLocalizations {
       'myShiftLabel': 'मेरी शिफ्ट',
       'theirShiftLabel': 'उनकी शिफ्ट',
       'rejectionReasonLabel': 'अस्वीकृति कारण',
+      'returnedWithReason': 'वापस किया गया: {reason}',
       'noShiftSwapRequestsYet': 'अभी कोई शिफ्ट स्वैप अनुरोध नहीं।',
       'employeeFallbackLabel': 'कर्मचारी',
       'youAreTheRoleLabel': 'आप {role} हैं',
