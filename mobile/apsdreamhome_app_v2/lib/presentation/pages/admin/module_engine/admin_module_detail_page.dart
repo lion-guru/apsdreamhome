@@ -263,11 +263,11 @@ class _AdminModuleDetailPageState extends State<AdminModuleDetailPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$rank. ${rec['name'] ?? 'User'}',
+          Text('$rank. ${rec['name'] ?? AppLocalizations.of(context).chatUserFallback}',
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text(
-            '${rec['role'] ?? ''} · fit $scoreText/100 · active leads ${rec['active_leads'] ?? 0}',
+            '${rec['role'] ?? ''} · ${AppLocalizations.of(context).fitScoreOutOf100(scoreText)} · ${AppLocalizations.of(context).activeLeadsCount('${rec['active_leads'] ?? 0}')}',
             style: const TextStyle(fontSize: 11, color: Colors.black54),
           ),
         ],
@@ -283,7 +283,7 @@ class _AdminModuleDetailPageState extends State<AdminModuleDetailPage> {
       children: [
         AdminModuleHeader(
           title: schema?.label ?? widget.slug.replaceAll('-', ' '),
-          subtitle: 'Record #${widget.id}',
+          subtitle: AppLocalizations.of(context).recordNumberLabel('${widget.id}'),
           onBack: () => context.pop(),
           trailing: (schema?.webUrl ?? '').isEmpty
               ? null

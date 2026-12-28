@@ -1306,6 +1306,10 @@ class AppLocalizations {
   String get unknownLeadLabel => _t('unknownLeadLabel');
   String get justNowLabel => _t('justNowLabel');
   String get recordNotFoundTitle => _t('recordNotFoundTitle');
+
+  String recordNumberLabel(String id) => _t('recordNumberLabel').replaceFirst('{id}', id);
+  String fitScoreOutOf100(String score) => _t('fitScoreOutOf100').replaceFirst('{score}', score);
+  String activeLeadsCount(String count) => _t('activeLeadsCount').replaceFirst('{count}', count);
   String get recordNotFoundMessage => _t('recordNotFoundMessage');
   String adminActionConfirmBody(String id, String value) => _t('adminActionConfirmBody').replaceFirst('{id}', id).replaceFirst('{value}', value);
   String get confirmLabel => _t('confirmLabel');
@@ -8643,6 +8647,9 @@ class AppLocalizations {
       'unknownLeadLabel': 'Unknown',
       'justNowLabel': 'Just now',
       'recordNotFoundTitle': 'Record not found',
+      'recordNumberLabel': 'Record #{id}',
+      'fitScoreOutOf100': 'fit {score}/100',
+      'activeLeadsCount': 'active leads {count}',
       'recordNotFoundMessage': 'The record may have been deleted or you may not have permission to view it.',
       'adminActionConfirmBody': 'This action will apply to record #{id}: {value}.',
       'confirmLabel': 'Confirm',
@@ -15202,6 +15209,9 @@ class AppLocalizations {
       'justNowLabel': 'अभी',
 
       'recordNotFoundTitle': 'रिकॉर्ड नहीं मिला',
+      'recordNumberLabel': 'रिकॉर्ड #{id}',
+      'fitScoreOutOf100': 'फिट {score}/100',
+      'activeLeadsCount': 'सक्रिय लीड {count}',
       'recordNotFoundMessage': 'हो सकता है रिकॉर्ड हट गया हो या आपको इसे देखने की अनुमति न हो।',
       'adminActionConfirmBody': 'यह एक्शन रिकॉर्ड #{id} पर लागू होगा: {value}।',
       'confirmLabel': 'कन्फर्म करें',
