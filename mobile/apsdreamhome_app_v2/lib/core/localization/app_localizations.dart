@@ -1604,6 +1604,16 @@ class AppLocalizations {
   String get analyzeAction => _t('analyzeAction');
   String get propertyAnalysisTitle => _t('propertyAnalysisTitle');
   String get estimatedValueLabel => _t('estimatedValueLabel');
+
+  String get plotAreaSqFtLabel => _t('plotAreaSqFtLabel');
+  String get roadWidthFtLabel => _t('roadWidthFtLabel');
+  String get propertyTypeLabel => _t('propertyTypeLabel');
+  String get roadTypeLabel => _t('roadTypeLabel');
+  String get cornerPlotLabel => _t('cornerPlotLabel');
+  String get parkFacingLabel => _t('parkFacingLabel');
+  String get widerRoadLabel => _t('widerRoadLabel');
+  String get pricePerSqFtLabel => _t('pricePerSqFtLabel');
+  String get factorsLabel => _t('factorsLabel');
   String get marketTrendLabel => _t('marketTrendLabel');
   String get investmentPotentialLabel => _t('investmentPotentialLabel');
   String get pricePerSqftLabel => _t('pricePerSqftLabel');
@@ -8998,6 +9008,15 @@ class AppLocalizations {
       'analyzeAction': 'Analyze',
       'propertyAnalysisTitle': 'Property Analysis',
       'estimatedValueLabel': 'Estimated Value',
+      'plotAreaSqFtLabel': 'Plot Area (sq ft)',
+      'roadWidthFtLabel': 'Road Width (ft)',
+      'propertyTypeLabel': 'Property Type',
+      'roadTypeLabel': 'Road Type',
+      'cornerPlotLabel': 'Corner Plot',
+      'parkFacingLabel': 'Park Facing',
+      'widerRoadLabel': 'Wider Road',
+      'pricePerSqFtLabel': 'Price per Sq Ft',
+      'factorsLabel': 'Factors',
       'marketTrendLabel': 'Market Trend',
       'investmentPotentialLabel': 'Investment Potential',
       'pricePerSqftLabel': 'Price/sqft',
@@ -15617,6 +15636,15 @@ class AppLocalizations {
       'analyzeAction': 'विश्लेषण करें',
       'propertyAnalysisTitle': 'प्रॉपर्टी विश्लेषण रिपोर्ट',
       'estimatedValueLabel': 'अनुमानित मूल्य',
+      'plotAreaSqFtLabel': 'प्लॉट क्षेत्रफल (वर्ग फुट)',
+      'roadWidthFtLabel': 'सड़क चौड़ाई (फुट)',
+      'propertyTypeLabel': 'प्रॉपर्टी प्रकार',
+      'roadTypeLabel': 'सड़क प्रकार',
+      'cornerPlotLabel': 'कॉर्नर प्लॉट',
+      'parkFacingLabel': 'पार्क फेसिंग',
+      'widerRoadLabel': 'चौड़ी सड़क',
+      'pricePerSqFtLabel': 'प्रति वर्ग फुट कीमत',
+      'factorsLabel': 'कारक',
       'marketTrendLabel': 'बाज़ार रुझान',
       'investmentPotentialLabel': 'निवेश क्षमता',
       'pricePerSqftLabel': 'कीमत/वर्ग फुट',

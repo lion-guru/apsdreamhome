@@ -253,35 +253,35 @@ class _PropertyValuationPageState extends ConsumerState<PropertyValuationPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildInputField(
-                      label: 'Plot Area (sq ft)',
+                      label: AppLocalizations.of(context).plotAreaSqFtLabel,
                       controller: _areaController,
                       keyboardType: TextInputType.number,
                     ),
                     _buildInputField(
-                      label: 'Road Width (ft)',
+                      label: AppLocalizations.of(context).roadWidthFtLabel,
                       controller: _roadWidthController,
                       keyboardType: TextInputType.number,
                     ),
                     _buildDropdownField(
-                      label: 'Colony',
+                      label: AppLocalizations.of(context).colonyLabel,
                       value: _selectedColony,
                       items: _colonies,
                       onChanged: (v) => setState(() => _selectedColony = v!),
                     ),
                     _buildDropdownField(
-                      label: 'Property Type',
+                      label: AppLocalizations.of(context).propertyTypeLabel,
                       value: _selectedPropertyType,
                       items: _propertyTypes,
                       onChanged: (v) => setState(() => _selectedPropertyType = v!),
                     ),
                     _buildDropdownField(
-                      label: 'Facing',
+                      label: AppLocalizations.of(context).facingLabel,
                       value: _selectedFacing,
                       items: _facings,
                       onChanged: (v) => setState(() => _selectedFacing = v!),
                     ),
                     _buildDropdownField(
-                      label: 'Road Type',
+                      label: AppLocalizations.of(context).roadTypeLabel,
                       value: _selectedRoadType,
                       items: _roadTypes,
                       onChanged: (v) => setState(() => _selectedRoadType = v!),
@@ -292,7 +292,7 @@ class _PropertyValuationPageState extends ConsumerState<PropertyValuationPage> {
                       children: [
                         Expanded(
                           child: _buildBoolChip(
-                            label: 'Corner Plot',
+                            label: AppLocalizations.of(context).cornerPlotLabel,
                             value: _hasCornerPlot,
                             onChanged: (v) => setState(() => _hasCornerPlot = v),
                             color: accentColor,
@@ -301,7 +301,7 @@ class _PropertyValuationPageState extends ConsumerState<PropertyValuationPage> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: _buildBoolChip(
-                            label: 'Park Facing',
+                            label: AppLocalizations.of(context).parkFacingLabel,
                             value: _hasParkFacing,
                             onChanged: (v) => setState(() => _hasParkFacing = v),
                             color: accentColor,
@@ -311,7 +311,7 @@ class _PropertyValuationPageState extends ConsumerState<PropertyValuationPage> {
                     ),
                     const SizedBox(height: 8),
                     _buildBoolChip(
-                      label: 'Wider Road',
+                      label: AppLocalizations.of(context).widerRoadLabel,
                       value: _hasWiderRoad,
                       onChanged: (v) => setState(() => _hasWiderRoad = v),
                       color: accentColor,
@@ -361,7 +361,7 @@ class _PropertyValuationPageState extends ConsumerState<PropertyValuationPage> {
                         children: [
                           Expanded(
                             child: _buildResultCard(
-                              title: 'Estimated Value',
+                              title: AppLocalizations.of(context).estimatedValueLabel,
                               value: '₹${(_valuationResult!['estimated_value'] as num? ?? 0).toStringAsFixed(0)}',
                               color: primaryColor,
                             ),
@@ -369,7 +369,7 @@ class _PropertyValuationPageState extends ConsumerState<PropertyValuationPage> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: _buildResultCard(
-                              title: 'Price per Sq Ft',
+                              title: AppLocalizations.of(context).pricePerSqFtLabel,
                               value: '₹${(_valuationResult!['price_per_sqft'] as num? ?? 0).toStringAsFixed(0)}',
                               color: accentColor,
                             ),
@@ -381,7 +381,7 @@ class _PropertyValuationPageState extends ConsumerState<PropertyValuationPage> {
                         children: [
                           Expanded(
                             child: _buildResultCard(
-                              title: 'Confidence',
+                              title: AppLocalizations.of(context).confidenceLabel,
                               value: '${(_valuationResult!['confidence'] as num? ?? 0) * 100}%',
                               color: (_valuationResult!['confidence'] as num? ?? 0) >= 0.8 ? Colors.green : Colors.orange,
                             ),
@@ -389,7 +389,7 @@ class _PropertyValuationPageState extends ConsumerState<PropertyValuationPage> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: _buildResultCard(
-                              title: 'Factors',
+                              title: AppLocalizations.of(context).factorsLabel,
                               value: '${(_valuationResult!['factors'] as List? ?? []).length}',
                               color: Colors.blue,
                             ),
