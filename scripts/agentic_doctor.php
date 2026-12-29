@@ -9,6 +9,8 @@ $steps = [
     ['watchdog', $php . ' ' . escapeshellarg($root . '/scripts/agentic_watchdog.php')],
     ['discovery', $php . ' ' . escapeshellarg($root . '/scripts/agentic_discovery.php')],
     ['status', $php . ' ' . escapeshellarg($root . '/scripts/agentic_status_report.php')],
+    ['health', $php . ' ' . escapeshellarg($root . '/scripts/agentic_health_check.php')],
+    ['notify', $php . ' ' . escapeshellarg($root . '/scripts/agentic_notify.php')],
 ];
 foreach ($steps as [$name, $cmd]) {
     echo "\n=== DOCTOR: $name ===\n";

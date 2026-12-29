@@ -27,6 +27,10 @@ $runners.issue = Ensure-Runner 'run_agentic_issue_finder.cmd' "@echo off`r`ncd /
 $runners.smoke = Ensure-Runner 'run_agentic_smoke_qa.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\testing\production_smoke_runner.php`" > `"$root\storage\app\tmp\agentic_smoke_qa_latest.txt`" 2>&1`r`n"
 $runners.status = Ensure-Runner 'run_agentic_status_report.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_status_report.php`" > `"$root\storage\app\tmp\agentic_status_report_latest.txt`" 2>&1`r`n"
 $runners.browser = Ensure-Runner 'run_agentic_browser_smoke.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_browser_smoke.php`" > `"$root\storage\app\tmp\agentic_browser_smoke_latest.txt`" 2>&1`r`n"
+$runners.health = Ensure-Runner 'run_agentic_health_check.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_health_check.php`" > `"$root\storage\app\tmp\agentic_health_latest.txt`" 2>&1`r`n"
+$runners.notify = Ensure-Runner 'run_agentic_notify.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_notify.php`" > `"$root\storage\app\tmp\agentic_notify_latest.txt`" 2>&1`r`n"
+$runners.visreg = Ensure-Runner 'run_agentic_visual_reg.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_visual_regression.php`" --shots-dir=`"$root\storage\app\tmp\agentic_browser_shots\`" --threshold=2 > `"$root\storage\app\tmp\agentic_visual_reg_latest.txt`" 2>&1`r`n"
+$runners.auth = Ensure-Runner 'run_agentic_auth_survey.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_auth_survey.php`" > `"$root\storage\app\tmp\agentic_auth_survey_latest.txt`" 2>&1`r`n"
 
 $tasks = @(
   @{ Name='APS-Agentic-Dev-Loop';      Tr=$runners.loop;     Args='/SC MINUTE /MO 30' },
@@ -35,7 +39,11 @@ $tasks = @(
   @{ Name='APS-Agentic-Issue-Finder';   Tr=$runners.issue;     Args='/SC DAILY /ST 07:30' },
   @{ Name='APS-Agentic-Smoke-QA';       Tr=$runners.smoke;     Args='/SC DAILY /ST 09:00' },
   @{ Name='APS-Agentic-Status-Report';  Tr=$runners.status;    Args='/SC DAILY /ST 08:30' },
-  @{ Name='APS-Agentic-Browser-Smoke';  Tr=$runners.browser;   Args='/SC DAILY /ST 09:15' }
+  @{ Name='APS-Agentic-Browser-Smoke';  Tr=$runners.browser;   Args='/SC DAILY /ST 09:15' },
+  @{ Name='APS-Agentic-Health-Check';   Tr=$runners.health;    Args='/SC HOURLY' },
+  @{ Name='APS-Agentic-Notify';         Tr=$runners.notify;    Args='/SC HOURLY /MO 4' },
+  @{ Name='APS-Agentic-Visual-Reg';     Tr=$runners.visreg;    Args='/SC HOURLY /MO 4' },
+  @{ Name='APS-Agentic-Auth-Survey';    Tr=$runners.auth;      Args='/SC HOURLY /MO 4' }
 )
 
 if ($Status) {
