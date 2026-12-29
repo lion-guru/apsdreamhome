@@ -1285,11 +1285,11 @@ class _HomePageState extends ConsumerState<HomePage>
             data: (colonies) {
               if (colonies.isEmpty) {
                 return AppWidgets.emptyState(
-                  title: 'No Colonies Available',
-                  subtitle: 'Check back later for new developments',
+                  title: AppLocalizations.of(context).noColoniesAvailableTitle,
+                  subtitle: AppLocalizations.of(context).noColoniesAvailableSubtitle,
                   icon: Icons.location_city_outlined,
                   onAction: () => ref.refresh(coloniesProvider),
-                  actionLabel: 'Refresh',
+                  actionLabel: AppLocalizations.of(context).refreshLabel,
                 );
               }
               return SizedBox(
@@ -1308,7 +1308,7 @@ class _HomePageState extends ConsumerState<HomePage>
             loading: () =>
                 ShimmerSkeletons.horizontalCards(height: 226, cardWidth: 220),
             error: (error, stack) => AppWidgets.errorWidget(
-              message: 'Failed to load colonies',
+              message: AppLocalizations.of(context).failedToLoadColonies,
               onRetry: () => ref.refresh(coloniesProvider),
             ),
           ),
@@ -1536,19 +1536,19 @@ class _HomePageState extends ConsumerState<HomePage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppWidgets.sectionHeader(
-            title: 'Available Plots',
-            subtitle: 'Find your perfect plot',
+            title: AppLocalizations.of(context).availablePlotsTitle,
+            subtitle: AppLocalizations.of(context).availablePlotsSubtitle,
             onSeeAll: () => context.push('/plots'),
           ),
           plotsAsync.when(
             data: (plots) {
               if (plots.isEmpty) {
                 return AppWidgets.emptyState(
-                  title: 'No Plots Listed',
-                  subtitle: 'Plots will appear here once colonies are launched',
+                  title: AppLocalizations.of(context).noPlotsListedTitle,
+                  subtitle: AppLocalizations.of(context).noPlotsListedSubtitle,
                   icon: Icons.grid_view_rounded,
                   onAction: () => ref.refresh(allPlotsProvider),
-                  actionLabel: 'Refresh',
+                  actionLabel: AppLocalizations.of(context).refreshLabel,
                 );
               }
               final display = plots.length > 10 ? plots.sublist(0, 10) : plots;
@@ -1568,7 +1568,7 @@ class _HomePageState extends ConsumerState<HomePage>
             loading: () =>
                 ShimmerSkeletons.horizontalCards(height: 160, cardWidth: 170),
             error: (error, stack) => AppWidgets.errorWidget(
-              message: 'Failed to load plots',
+              message: AppLocalizations.of(context).failedToLoadPlots,
               onRetry: () => ref.refresh(allPlotsProvider),
             ),
           ),
@@ -1767,8 +1767,8 @@ class _HomePageState extends ConsumerState<HomePage>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppWidgets.sectionHeader(
-                title: '⭐ Premium Listings',
-                subtitle: 'Exclusive handpicked properties',
+                title: AppLocalizations.of(context).premiumListingsTitle,
+                subtitle: AppLocalizations.of(context).premiumListingsSubtitle,
                 onSeeAll: () => context.push('/properties'),
               ),
               const SizedBox(height: 12),
@@ -1946,8 +1946,8 @@ class _HomePageState extends ConsumerState<HomePage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppWidgets.sectionHeader(
-            title: 'Properties for Sale',
-            subtitle: 'Handpicked listings for you',
+            title: AppLocalizations.of(context).propertiesForSaleTitle,
+            subtitle: AppLocalizations.of(context).propertiesForSaleSubtitle,
             onSeeAll: () {
               if (GoRouterState.of(context).uri.path != '/properties') {
                 context.go('/properties');
@@ -1958,11 +1958,11 @@ class _HomePageState extends ConsumerState<HomePage>
             data: (listings) {
               if (listings.isEmpty) {
                 return AppWidgets.emptyState(
-                  title: 'No Properties Listed',
-                  subtitle: 'Be the first to list your property',
+                  title: AppLocalizations.of(context).noPropertiesListedTitle,
+                  subtitle: AppLocalizations.of(context).noPropertiesListedSubtitle,
                   icon: Icons.apartment_rounded,
                   onAction: () => ref.refresh(propertyListingsProvider),
-                  actionLabel: 'Refresh',
+                  actionLabel: AppLocalizations.of(context).refreshLabel,
                 );
               }
               final display = listings.length > 3
@@ -1982,7 +1982,7 @@ class _HomePageState extends ConsumerState<HomePage>
             },
             loading: () => ShimmerSkeletons.verticalCards(),
             error: (error, stack) => AppWidgets.errorWidget(
-              message: 'Failed to load properties',
+              message: AppLocalizations.of(context).failedToLoadProperties,
               onRetry: () => ref.refresh(propertyListingsProvider),
             ),
           ),
@@ -2215,26 +2215,27 @@ class _HomePageState extends ConsumerState<HomePage>
   // ───────────────────────────── TESTIMONIALS ─────────────────────────────
 
   Widget _buildTestimonialsSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final steps = [
       {
         'icon': Icons.directions_car_outlined,
-        'title': 'Site Visit',
-        'role': 'Free pickup - station, airport or home',
-        'text': 'Walk the township before you decide. Our team drives you to an open plot in Braj Radha, Raghunath, Suryoday or Lakeview.',
+        'title': l10n.journeySiteVisitTitle,
+        'role': l10n.journeySiteVisitRole,
+        'text': l10n.journeySiteVisitText,
         'route': '/book-site-visit',
       },
       {
         'icon': Icons.grid_view_outlined,
-        'title': 'Choose Your Plot',
-        'role': 'Live availability, colony map, price',
-        'text': 'Compare plot size, price and gata before booking - everything visible in the app, nothing hidden.',
+        'title': l10n.journeyChoosePlotTitle,
+        'role': l10n.journeyChoosePlotRole,
+        'text': l10n.journeyChoosePlotText,
         'route': '/colonies',
       },
       {
         'icon': Icons.gavel_outlined,
-        'title': 'Registry Day',
-        'role': 'End-to-end at the Sub-Registrar Office',
-        'text': 'Stamp duty, challans, appointment and deed - our team assists through every document at the SRO.',
+        'title': l10n.journeyRegistryDayTitle,
+        'role': l10n.journeyRegistryDayRole,
+        'text': l10n.journeyRegistryDayText,
         'route': '/registry-appointments',
       },
     ];
@@ -2242,8 +2243,8 @@ class _HomePageState extends ConsumerState<HomePage>
     return Column(
       children: [
         AppWidgets.sectionHeader(
-          title: 'The Booking Journey',
-          subtitle: 'From first visit to registered title',
+          title: AppLocalizations.of(context).bookingJourneyTitle,
+          subtitle: AppLocalizations.of(context).bookingJourneySubtitle,
         ),
         SizedBox(
           height: 180,
@@ -2438,29 +2439,30 @@ class _HomePageState extends ConsumerState<HomePage>
   // ───────────────────────────── WHY CHOOSE US ─────────────────────────────
 
   Widget _buildWhyChooseUs(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final features = [
-      const _FeatureData(
+      _FeatureData(
         icon: Icons.description_outlined,
-        title: 'Transparent Documents',
-        description: 'Colony papers available to review before booking',
+        title: l10n.transparentDocumentsTitle,
+        description: l10n.transparentDocumentsDesc,
         color: AppTheme.materialGreen,
       ),
-      const _FeatureData(
+      _FeatureData(
         icon: Icons.security_outlined,
-        title: 'Legal Desk Support',
-        description: 'Verify documents with our legal desk before booking',
+        title: l10n.legalDeskSupportTitle,
+        description: l10n.legalDeskSupportDesc,
         color: AppTheme.indigoMaterial,
       ),
-      const _FeatureData(
+      _FeatureData(
         icon: Icons.location_city_outlined,
-        title: 'Gorakhpur Locations',
-        description: 'Colonies across Gorakhpur & Purvanchal',
+        title: l10n.gorakhpurLocationsTitle,
+        description: l10n.gorakhpurLocationsDesc,
         color: AppTheme.orangeMaterial,
       ),
-      const _FeatureData(
+      _FeatureData(
         icon: Icons.support_agent_outlined,
-        title: 'Dedicated Support',
-        description: 'Help via tickets, call & WhatsApp',
+        title: l10n.dedicatedSupportTitle,
+        description: l10n.dedicatedSupportDesc,
         color: AppTheme.purple,
       ),
     ];
@@ -2468,8 +2470,8 @@ class _HomePageState extends ConsumerState<HomePage>
     return Column(
       children: [
         AppWidgets.sectionHeader(
-          title: 'Why Choose Us',
-          subtitle: 'What sets our colonies apart',
+          title: AppLocalizations.of(context).whyChooseUsTitle,
+          subtitle: AppLocalizations.of(context).whyChooseUsSubtitle,
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -1511,6 +1511,43 @@ class AppLocalizations {
   String get addFirstColonySubtitle => _t('addFirstColonySubtitle');
   String get addColonyLabel => _t('addColonyLabel');
   String get openWebLabel => _t('openWebLabel');
+
+  String get noColoniesAvailableTitle => _t('noColoniesAvailableTitle');
+  String get noColoniesAvailableSubtitle => _t('noColoniesAvailableSubtitle');
+  String get failedToLoadColonies => _t('failedToLoadColonies');
+  String get availablePlotsTitle => _t('availablePlotsTitle');
+  String get availablePlotsSubtitle => _t('availablePlotsSubtitle');
+  String get noPlotsListedTitle => _t('noPlotsListedTitle');
+  String get noPlotsListedSubtitle => _t('noPlotsListedSubtitle');
+  String get failedToLoadPlots => _t('failedToLoadPlots');
+  String get premiumListingsTitle => _t('premiumListingsTitle');
+  String get premiumListingsSubtitle => _t('premiumListingsSubtitle');
+  String get propertiesForSaleTitle => _t('propertiesForSaleTitle');
+  String get propertiesForSaleSubtitle => _t('propertiesForSaleSubtitle');
+  String get noPropertiesListedTitle => _t('noPropertiesListedTitle');
+  String get noPropertiesListedSubtitle => _t('noPropertiesListedSubtitle');
+  String get failedToLoadProperties => _t('failedToLoadProperties');
+  String get bookingJourneyTitle => _t('bookingJourneyTitle');
+  String get bookingJourneySubtitle => _t('bookingJourneySubtitle');
+  String get journeySiteVisitTitle => _t('journeySiteVisitTitle');
+  String get journeySiteVisitRole => _t('journeySiteVisitRole');
+  String get journeySiteVisitText => _t('journeySiteVisitText');
+  String get journeyChoosePlotTitle => _t('journeyChoosePlotTitle');
+  String get journeyChoosePlotRole => _t('journeyChoosePlotRole');
+  String get journeyChoosePlotText => _t('journeyChoosePlotText');
+  String get journeyRegistryDayTitle => _t('journeyRegistryDayTitle');
+  String get journeyRegistryDayRole => _t('journeyRegistryDayRole');
+  String get journeyRegistryDayText => _t('journeyRegistryDayText');
+  String get transparentDocumentsTitle => _t('transparentDocumentsTitle');
+  String get transparentDocumentsDesc => _t('transparentDocumentsDesc');
+  String get legalDeskSupportTitle => _t('legalDeskSupportTitle');
+  String get legalDeskSupportDesc => _t('legalDeskSupportDesc');
+  String get gorakhpurLocationsTitle => _t('gorakhpurLocationsTitle');
+  String get gorakhpurLocationsDesc => _t('gorakhpurLocationsDesc');
+  String get dedicatedSupportTitle => _t('dedicatedSupportTitle');
+  String get dedicatedSupportDesc => _t('dedicatedSupportDesc');
+  String get whyChooseUsTitle => _t('whyChooseUsTitle');
+  String get whyChooseUsSubtitle => _t('whyChooseUsSubtitle');
   String get launchingLabel => _t('launchingLabel');
   String get upcomingLabel => _t('upcomingLabel');
   String get soldOutLabel => _t('soldOutLabel');
@@ -8963,6 +9000,42 @@ class AppLocalizations {
       'addFirstColonySubtitle': 'Add your first colony to get started',
       'addColonyLabel': 'Add Colony',
       'openWebLabel': 'Open Web',
+      'noColoniesAvailableTitle': 'No Colonies Available',
+      'noColoniesAvailableSubtitle': 'Check back later for new developments',
+      'failedToLoadColonies': 'Failed to load colonies',
+      'availablePlotsTitle': 'Available Plots',
+      'availablePlotsSubtitle': 'Find your perfect plot',
+      'noPlotsListedTitle': 'No Plots Listed',
+      'noPlotsListedSubtitle': 'Plots will appear here once colonies are launched',
+      'failedToLoadPlots': 'Failed to load plots',
+      'premiumListingsTitle': '⭐ Premium Listings',
+      'premiumListingsSubtitle': 'Exclusive handpicked properties',
+      'propertiesForSaleTitle': 'Properties for Sale',
+      'propertiesForSaleSubtitle': 'Handpicked listings for you',
+      'noPropertiesListedTitle': 'No Properties Listed',
+      'noPropertiesListedSubtitle': 'Be the first to list your property',
+      'failedToLoadProperties': 'Failed to load properties',
+      'bookingJourneyTitle': 'The Booking Journey',
+      'bookingJourneySubtitle': 'From first visit to registered title',
+      'journeySiteVisitTitle': 'Site Visit',
+      'journeySiteVisitRole': 'Free pickup - station, airport or home',
+      'journeySiteVisitText': 'Walk the township before you decide. Our team drives you to an open plot in Braj Radha, Raghunath, Suryoday or Lakeview.',
+      'journeyChoosePlotTitle': 'Choose Your Plot',
+      'journeyChoosePlotRole': 'Live availability, colony map, price',
+      'journeyChoosePlotText': 'Compare plot size, price and gata before booking - everything visible in the app, nothing hidden.',
+      'journeyRegistryDayTitle': 'Registry Day',
+      'journeyRegistryDayRole': 'End-to-end at the Sub-Registrar Office',
+      'journeyRegistryDayText': 'Stamp duty, challans, appointment and deed - our team assists through every document at the SRO.',
+      'transparentDocumentsTitle': 'Transparent Documents',
+      'transparentDocumentsDesc': 'Colony papers available to review before booking',
+      'legalDeskSupportTitle': 'Legal Desk Support',
+      'legalDeskSupportDesc': 'Verify documents with our legal desk before booking',
+      'gorakhpurLocationsTitle': 'Gorakhpur Locations',
+      'gorakhpurLocationsDesc': 'Colonies across Gorakhpur & Purvanchal',
+      'dedicatedSupportTitle': 'Dedicated Support',
+      'dedicatedSupportDesc': 'Help via tickets, call & WhatsApp',
+      'whyChooseUsTitle': 'Why Choose Us',
+      'whyChooseUsSubtitle': 'What sets our colonies apart',
       'launchingLabel': 'Launching',
       'upcomingLabel': 'Upcoming',
       'soldOutLabel': 'Sold Out',
@@ -15630,6 +15703,42 @@ class AppLocalizations {
       'addFirstColonySubtitle': 'शुरू करने के लिए अपनी पहली कॉलोनी जोड़ें',
       'addColonyLabel': 'कॉलोनी जोड़ें',
       'openWebLabel': 'वेब खोलें',
+      'noColoniesAvailableTitle': 'कोई कॉलोनी उपलब्ध नहीं',
+      'noColoniesAvailableSubtitle': 'नई डेवलपमेंट के लिए बाद में देखें',
+      'failedToLoadColonies': 'कॉलोनियाँ लोड नहीं हो सकीं',
+      'availablePlotsTitle': 'उपलब्ध प्लॉट',
+      'availablePlotsSubtitle': 'अपना सही प्लॉट खोजें',
+      'noPlotsListedTitle': 'कोई प्लॉट सूचीबद्ध नहीं',
+      'noPlotsListedSubtitle': 'कॉलोनियाँ लॉन्च होने पर प्लॉट यहाँ दिखेंगे',
+      'failedToLoadPlots': 'प्लॉट लोड नहीं हो सके',
+      'premiumListingsTitle': '⭐ प्रीमियम लिस्टिंग',
+      'premiumListingsSubtitle': 'विशेष चुनी हुई प्रॉपर्टीज़',
+      'propertiesForSaleTitle': 'बिक्री के लिए प्रॉपर्टीज़',
+      'propertiesForSaleSubtitle': 'आपके लिए चुनी हुई लिस्टिंग',
+      'noPropertiesListedTitle': 'कोई प्रॉपर्टी सूचीबद्ध नहीं',
+      'noPropertiesListedSubtitle': 'अपनी प्रॉपर्टी सूचीबद्ध करने वाले पहले बनें',
+      'failedToLoadProperties': 'प्रॉपर्टीज़ लोड नहीं हो सकीं',
+      'bookingJourneyTitle': 'बुकिंग यात्रा',
+      'bookingJourneySubtitle': 'पहली विज़िट से रजिस्ट्री तक',
+      'journeySiteVisitTitle': 'साइट विज़िट',
+      'journeySiteVisitRole': 'मुफ़्त पिकअप - स्टेशन, एयरपोर्ट या घर से',
+      'journeySiteVisitText': 'निर्णय से पहले टाउनशिप देखें। हमारी टीम आपको ब्रज राधा, रघुनाथ, सूर्योदय या लेकव्यू में खुले प्लॉट तक ले जाती है।',
+      'journeyChoosePlotTitle': 'अपना प्लॉट चुनें',
+      'journeyChoosePlotRole': 'लाइव उपलब्धता, कॉलोनी मैप, कीमत',
+      'journeyChoosePlotText': 'बुकिंग से पहले प्लॉट साइज़, कीमत और गाटा तुलना करें - सब कुछ ऐप में दिखता है, कुछ छिपा नहीं।',
+      'journeyRegistryDayTitle': 'रजिस्ट्री दिवस',
+      'journeyRegistryDayRole': 'सब-रजिस्ट्रार ऑफिस में शुरू से अंत तक',
+      'journeyRegistryDayText': 'स्टाम्प ड्यूटी, चालान, अपॉइंटमेंट और डीड - हमारी टीम SRO में हर दस्तावेज़ में सहायता करती है।',
+      'transparentDocumentsTitle': 'पारदर्शी दस्तावेज़',
+      'transparentDocumentsDesc': 'बुकिंग से पहले कॉलोनी दस्तावेज़ देखने के लिए उपलब्ध',
+      'legalDeskSupportTitle': 'लीगल डेस्क सहायता',
+      'legalDeskSupportDesc': 'बुकिंग से पहले हमारे लीगल डेस्क से दस्तावेज़ सत्यापित करें',
+      'gorakhpurLocationsTitle': 'गोरखपुर लोकेशन',
+      'gorakhpurLocationsDesc': 'गोरखपुर और पूर्वांचल में कॉलोनियाँ',
+      'dedicatedSupportTitle': 'समर्पित सहायता',
+      'dedicatedSupportDesc': 'टिकट, कॉल और WhatsApp के माध्यम से सहायता',
+      'whyChooseUsTitle': 'हमें क्यों चुनें',
+      'whyChooseUsSubtitle': 'हमारी कॉलोनियों को क्या अलग बनाता है',
       'launchingLabel': 'लॉन्चिंग',
       'upcomingLabel': 'आगामी',
       'soldOutLabel': 'सोल्ड आउट',
