@@ -269,6 +269,10 @@ class AppLocalizations {
   String get startTracking => _t('startTracking');
   String get confirmWithAiPhotos => _t('confirmWithAiPhotos');
   String get currentLocation => _t('currentLocation');
+
+  String get latitudeShortLabel => _t('latitudeShortLabel');
+  String get longitudeShortLabel => _t('longitudeShortLabel');
+  String get accuracyLabel => _t('accuracyLabel');
   String get distanceToSite => _t('distanceToSite');
   String get shareOnWhatsApp => _t('shareOnWhatsApp');
   String get viewPackages => _t('viewPackages');
@@ -7762,6 +7766,9 @@ class AppLocalizations {
       'startTracking': 'Start Tracking',
       'confirmWithAiPhotos': 'Confirm with AI Photos',
       'currentLocation': 'Current Location',
+      'latitudeShortLabel': 'Lat',
+      'longitudeShortLabel': 'Lng',
+      'accuracyLabel': 'Accuracy',
       'distanceToSite': 'Distance to Site',
       'shareOnWhatsApp': 'Share on WhatsApp',
       'viewPackages': 'View Packages',
@@ -14418,6 +14425,9 @@ class AppLocalizations {
       'startTracking': 'ट्रैकिंग शुरू करें',
       'confirmWithAiPhotos': 'AI फोटो से पुष्टि करें',
       'currentLocation': 'वर्तमान लोकेशन',
+      'latitudeShortLabel': 'अक्षांश',
+      'longitudeShortLabel': 'देशांतर',
+      'accuracyLabel': 'सटीकता',
       'distanceToSite': 'साइट से दूरी',
       'shareOnWhatsApp': 'WhatsApp पर शेयर करें',
       'viewPackages': 'पैकेज देखें',
