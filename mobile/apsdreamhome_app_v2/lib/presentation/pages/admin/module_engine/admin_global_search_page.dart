@@ -111,12 +111,12 @@ class _AdminGlobalSearchPageState extends State<AdminGlobalSearchPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AdminModuleHeader(
-          title: 'Global Search',
+          title: AppLocalizations.of(context).globalSearchLabel,
           subtitle: _query.length < 2
-              ? 'Do ya zyada akshar likhein'
+              ? AppLocalizations.of(context).typeAtLeastTwoChars
               : _loading
-                  ? 'Searching $_searchedModules modules...'
-                  : '$_searchedModules modules searched · $total result(s)',
+                  ? AppLocalizations.of(context).searchingModulesCount('$_searchedModules')
+                  : AppLocalizations.of(context).modulesSearchedResultsCount('$_searchedModules', '$total'),
           onBack: () => context.pop(),
         ),
         Padding(

@@ -464,17 +464,20 @@ class _NocRegistryAdminPageState extends ConsumerState<NocRegistryAdminPage>
                 ),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
           child: Text(
-            'NOC approve aur registry ke scheduled/completed transitions customer ko real notification bhejte hain — confirm dialog dhyan se padhein.',
-            style: TextStyle(fontSize: 12, color: Colors.black54),
+            AppLocalizations.of(context).nocRegistryBanner,
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
         ),
         TabBar(
           controller: _tabController,
           labelColor: AppTheme.primaryColor,
-          tabs: const [Tab(text: 'NOC Requests'), Tab(text: 'Registries')],
+          tabs: [
+            Tab(text: AppLocalizations.of(context).nocRequestsTab),
+            Tab(text: AppLocalizations.of(context).registriesTab),
+          ],
         ),
         Expanded(
           child: TabBarView(

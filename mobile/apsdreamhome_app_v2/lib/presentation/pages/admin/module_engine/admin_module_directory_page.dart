@@ -76,12 +76,12 @@ class _AdminModuleDirectoryPageState extends State<AdminModuleDirectoryPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AdminModuleHeader(
-          title: 'Module Directory',
+          title: AppLocalizations.of(context).moduleDirectoryLabel,
           subtitle: _loading
-              ? 'Loading...'
+              ? AppLocalizations.of(context).loadingLabel
               : _modules == null
-                  ? 'Load failed'
-                  : '${modules.length} modules · ${sections.length} sections',
+                  ? AppLocalizations.of(context).loadFailedLabel
+                  : AppLocalizations.of(context).moduleDirectorySummary('${modules.length}', '${sections.length}'),
           onBack: () => context.pop(),
         ),
         Padding(

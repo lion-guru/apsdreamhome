@@ -1173,6 +1173,10 @@ class AppLocalizations {
   String get typeAtLeastTwoChars => _t('typeAtLeastTwoChars');
   String searchingModulesCount(String count) => _t('searchingModulesCount').replaceFirst('{count}', count);
   String modulesSearchedResultsCount(String modules, String results) => _t('modulesSearchedResultsCount').replaceFirst('{modules}', modules).replaceFirst('{results}', results);
+  String moduleDirectorySummary(String modules, String sections) => _t('moduleDirectorySummary').replaceFirst('{modules}', modules).replaceFirst('{sections}', sections);
+  String get nocRequestsTab => _t('nocRequestsTab');
+  String get registriesTab => _t('registriesTab');
+  String get nocRegistryBanner => _t('nocRegistryBanner');
   String get globalSearchHint => _t('globalSearchHint');
   String get searchEverythingTitle => _t('searchEverythingTitle');
   String get searchEverythingMessage => _t('searchEverythingMessage');
@@ -8700,6 +8704,10 @@ class AppLocalizations {
       'typeAtLeastTwoChars': 'Type at least 2 characters',
       'searchingModulesCount': 'Searching {count} modules...',
       'modulesSearchedResultsCount': '{modules} modules searched • {results} result(s)',
+      'moduleDirectorySummary': '{modules} modules · {sections} sections',
+      'nocRequestsTab': 'NOC Requests',
+      'registriesTab': 'Registries',
+      'nocRegistryBanner': 'NOC approvals and registry scheduled/completed transitions send real notifications to the customer — read the confirm dialog carefully.',
       'globalSearchHint': 'Name, phone, booking number, invoice...',
       'searchEverythingTitle': 'Search everything in one place',
       'searchEverythingMessage': 'Leads, bookings, users, colonies, invoices, tickets... type at least 2 characters.',
@@ -15414,6 +15422,10 @@ class AppLocalizations {
       'typeAtLeastTwoChars': 'कम से कम 2 अक्षर लिखें',
       'searchingModulesCount': '{count} मॉड्यूल खोजे जा रहे हैं...',
       'modulesSearchedResultsCount': '{modules} मॉड्यूल खोजे गए • {results} परिणाम',
+      'moduleDirectorySummary': '{modules} मॉड्यूल · {sections} सेक्शन',
+      'nocRequestsTab': 'NOC अनुरोध',
+      'registriesTab': 'रजिस्ट्री',
+      'nocRegistryBanner': 'NOC अनुमोदन और रजिस्ट्री के scheduled/completed बदलाव ग्राहक को वास्तविक सूचना भेजते हैं — पुष्टि संवाद ध्यान से पढ़ें।',
       'globalSearchHint': 'नाम, फोन, बुकिंग नंबर, इनवॉइस...',
       'searchEverythingTitle': 'सब कुछ एक जगह खोजें',
       'searchEverythingMessage': 'लीड, बुकिंग, यूज़र, कॉलोनी, इनवॉइस, टिकट... कम से कम 2 अक्षर लिखें।',
