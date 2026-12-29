@@ -1414,6 +1414,9 @@ class AppLocalizations {
   String get addZone => _t('addZone');
   String get noZonesConfiguredHint => _t('noZonesConfiguredHint');
   String get editLabel => _t('editLabel');
+
+  String get viewLabel => _t('viewLabel');
+  String editViaWebAdminPanel(String name) => _t('editViaWebAdminPanel').replaceFirst('{name}', name);
   String get nameLabel => _t('nameLabel');
   String get latitudeLabel => _t('latitudeLabel');
   String get longitudeLabel => _t('longitudeLabel');
@@ -8837,6 +8840,8 @@ class AppLocalizations {
       'addZone': 'Add Zone',
       'noZonesConfiguredHint': 'No zones configured.\nAdd the office zone to enable geofenced attendance.',
       'editLabel': 'Edit',
+      'viewLabel': 'View',
+      'editViaWebAdminPanel': 'Edit {name} via the web admin panel',
       'nameLabel': 'Name',
       'latitudeLabel': 'Latitude',
       'longitudeLabel': 'Longitude',
@@ -15476,6 +15481,8 @@ class AppLocalizations {
       'addZone': 'ज़ोन जोड़ें',
       'noZonesConfiguredHint': 'कोई ज़ोन कॉन्फ़िगर नहीं है।\nजियोफेंस्ड अटेंडेंस सक्षम करने के लिए ऑफिस ज़ोन जोड़ें।',
       'editLabel': 'संपादित करें',
+      'viewLabel': 'देखें',
+      'editViaWebAdminPanel': '{name} को वेब एडमिन पैनल से संपादित करें',
       'nameLabel': 'नाम',
       'latitudeLabel': 'अक्षांश',
       'longitudeLabel': 'देशांतर',

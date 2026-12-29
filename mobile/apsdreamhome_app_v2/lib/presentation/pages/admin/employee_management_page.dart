@@ -417,14 +417,14 @@ class _EmployeeManagementPageState
                           size: 20,
                           color: Colors.blue,
                         ),
-                        tooltip: 'View',
+                        tooltip: AppLocalizations.of(context).viewLabel,
                       ),
                       IconButton(
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'Edit ${emp['name'] ?? 'employee'} via the web admin panel',
+                                AppLocalizations.of(context).editViaWebAdminPanel('${emp['name'] ?? 'employee'}'),
                               ),
                             ),
                           );
@@ -434,7 +434,7 @@ class _EmployeeManagementPageState
                           size: 20,
                           color: Colors.orange,
                         ),
-                        tooltip: 'Edit',
+                        tooltip: AppLocalizations.of(context).editLabel,
                       ),
                     ],
                   ),
