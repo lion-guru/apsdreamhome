@@ -27,13 +27,13 @@ class AssociateOffersPage extends ConsumerWidget {
         title: Text(l10n.assocOffersTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Back',
+          tooltip: l10n.backLabel,
           onPressed: () => context.pop(),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Refresh',
+            tooltip: l10n.refreshLabel,
             onPressed: () => ref.invalidate(_associateOffersProvider),
           ),
         ],
