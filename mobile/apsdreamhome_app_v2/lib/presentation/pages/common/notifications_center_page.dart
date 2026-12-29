@@ -371,7 +371,7 @@ class _NotificationsCenterPageState
         foregroundColor: Colors.white,
         leading: _isSelectionMode
             ? IconButton(
-                tooltip: 'Close selection',
+                tooltip: AppLocalizations.of(context).closeSelectionLabel,
                 icon: const Icon(Icons.close_rounded, size: 22),
                 onPressed: () {
                   setState(() {
@@ -381,14 +381,14 @@ class _NotificationsCenterPageState
                 },
               )
             : IconButton(
-                tooltip: 'Back',
+                tooltip: AppLocalizations.of(context).backLabel,
                 icon: const Icon(Icons.arrow_back_ios_new, size: 20),
                 onPressed: () => context.pop(),
               ),
         actions: [
           if (_isSelectionMode)
             IconButton(
-              tooltip: 'Delete selected',
+              tooltip: AppLocalizations.of(context).deleteSelectedLabel,
               icon: const Icon(Icons.delete_rounded, size: 22),
               onPressed: _deleteSelected,
             )
@@ -402,7 +402,7 @@ class _NotificationsCenterPageState
                 ),
               ),
             IconButton(
-              tooltip: 'Refresh',
+              tooltip: AppLocalizations.of(context).refreshLabel,
               icon: const Icon(Icons.refresh_rounded, size: 22),
               onPressed: _fetchNotifications,
             ),

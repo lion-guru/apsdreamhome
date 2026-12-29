@@ -409,6 +409,9 @@ class AppLocalizations {
   String get otherLabel => _t('otherLabel');
   String get uploadRegistryOrReceiptsHint => _t('uploadRegistryOrReceiptsHint');
   String get closeLabel => _t('closeLabel');
+
+  String get closeSelectionLabel => _t('closeSelectionLabel');
+  String get deleteSelectedLabel => _t('deleteSelectedLabel');
   String couldNotOpenFile(String url) => _t('couldNotOpenFile').replaceFirst('{url}', url);
   String get newDepartmentRequest => _t('newDepartmentRequest');
   String get departmentRequired => _t('departmentRequired');
@@ -7875,6 +7878,8 @@ class AppLocalizations {
       'otherLabel': 'Other',
       'uploadRegistryOrReceiptsHint': 'Upload your registry or receipts to keep them safe.',
       'closeLabel': 'Close',
+      'closeSelectionLabel': 'Close selection',
+      'deleteSelectedLabel': 'Delete selected',
       'couldNotOpenFile': 'Could not open: {url}',
       'newDepartmentRequest': 'New department request',
       'departmentRequired': 'Department *',
@@ -14508,6 +14513,8 @@ class AppLocalizations {
       'otherLabel': 'अन्य',
       'uploadRegistryOrReceiptsHint': 'अपनी रजिस्ट्री या रसीदें सुरक्षित रखने के लिए अपलोड करें।',
       'closeLabel': 'बंद करें',
+      'closeSelectionLabel': 'चयन बंद करें',
+      'deleteSelectedLabel': 'चयनित हटाएँ',
       'couldNotOpenFile': 'खोल नहीं सका: {url}',
       'newDepartmentRequest': 'नया विभाग अनुरोध',
       'departmentRequired': 'विभाग *',
