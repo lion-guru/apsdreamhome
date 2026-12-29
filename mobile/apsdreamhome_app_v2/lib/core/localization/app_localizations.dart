@@ -693,6 +693,21 @@ class AppLocalizations {
   String get awaitingApprovalLabel => _t('awaitingApprovalLabel');
   String get accessDeniedAdminOnly => _t('accessDeniedAdminOnly');
   String get adminPanelLabel => _t('adminPanelLabel');
+
+  String get analyticsLabel => _t('analyticsLabel');
+  String get followUpsLabel => _t('followUpsLabel');
+  String get myTeamLabel => _t('myTeamLabel');
+  String get rankProgressLabel => _t('rankProgressLabel');
+  String get propertiesLabel => _t('propertiesLabel');
+  String get staffPortalLabel => _t('staffPortalLabel');
+  String get associatePortalLabel => _t('associatePortalLabel');
+  String get quickSendLabel => _t('quickSendLabel');
+  String get myTasksLabel => _t('myTasksLabel');
+  String get shareReferralCode => _t('shareReferralCode');
+  String get helpAndSupport => _t('helpAndSupport');
+  String get getAssistanceWithAccount => _t('getAssistanceWithAccount');
+  String get rateThisApp => _t('rateThisApp');
+  String get shareFeedbackOnStore => _t('shareFeedbackOnStore');
   String get searchMenuHint => _t('searchMenuHint');
   String get moduleDirectoryLabel => _t('moduleDirectoryLabel');
   String get globalSearchLabel => _t('globalSearchLabel');
@@ -8221,6 +8236,20 @@ class AppLocalizations {
       'awaitingApprovalLabel': 'awaiting approval',
       'accessDeniedAdminOnly': 'Access Denied - Admin Only',
       'adminPanelLabel': 'Admin Panel',
+      'analyticsLabel': 'Analytics',
+      'followUpsLabel': 'Follow-ups',
+      'myTeamLabel': 'My Team',
+      'rankProgressLabel': 'Rank Progress',
+      'propertiesLabel': 'Properties',
+      'staffPortalLabel': 'Staff Portal',
+      'associatePortalLabel': 'Associate Portal',
+      'quickSendLabel': 'Quick Send',
+      'myTasksLabel': 'My Tasks',
+      'shareReferralCode': 'Share Referral Code',
+      'helpAndSupport': 'Help & Support',
+      'getAssistanceWithAccount': 'Get assistance with your account',
+      'rateThisApp': 'Rate This App',
+      'shareFeedbackOnStore': 'Share your feedback on the store',
       'searchMenuHint': 'Search menu...',
       'moduleDirectoryLabel': 'Module Directory',
       'globalSearchLabel': 'Global search',
@@ -14915,6 +14944,20 @@ class AppLocalizations {
       'awaitingApprovalLabel': 'अप्रूवल का इंतज़ार',
       'accessDeniedAdminOnly': 'पहुंच अस्वीकृत - केवल एडमिन',
       'adminPanelLabel': 'एडमिन पैनल',
+      'analyticsLabel': 'एनालिटिक्स',
+      'followUpsLabel': 'फॉलो-अप',
+      'myTeamLabel': 'मेरी टीम',
+      'rankProgressLabel': 'रैंक प्रगति',
+      'propertiesLabel': 'प्रॉपर्टीज़',
+      'staffPortalLabel': 'स्टाफ पोर्टल',
+      'associatePortalLabel': 'एसोसिएट पोर्टल',
+      'quickSendLabel': 'क्विक सेंड',
+      'myTasksLabel': 'मेरे कार्य',
+      'shareReferralCode': 'रेफरल कोड साझा करें',
+      'helpAndSupport': 'सहायता और समर्थन',
+      'getAssistanceWithAccount': 'अपने खाते के लिए सहायता प्राप्त करें',
+      'rateThisApp': 'इस ऐप को रेट करें',
+      'shareFeedbackOnStore': 'स्टोर पर अपना फ़ीडबैक साझा करें',
       'searchMenuHint': 'मेनू खोजें...',
       'moduleDirectoryLabel': 'मॉड्यूल डायरेक्टरी',
       'globalSearchLabel': 'ग्लोबल खोज',
