@@ -208,7 +208,7 @@ class _SupportTicketsAdminPageState
                   if (assigned.isNotEmpty)
                     Text(AppLocalizations.of(context).assignedToLabel(assigned),
                         style: const TextStyle(fontSize: 11)),
-                  Text('${t['reply_count'] ?? 0} replies',
+                  Text(AppLocalizations.of(context).repliesCount((t['reply_count'] ?? 0) as Object),
                       style: const TextStyle(fontSize: 11, color: Colors.black54)),
                   if (overdue)
                     Text(AppLocalizations.of(context).slaOverdue,
