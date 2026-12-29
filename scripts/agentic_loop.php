@@ -288,6 +288,7 @@ $blocked = blockedIds($tmp);
 $task = pickTask([$backlog, $fuelBacklog], $blocked);
 if (!$task) {
     echo "NO_READY_TASK - asking the coordinator to propose one...\n";
+    heartbeat($tmp, 'coordinator_start', '', ['run_dir' => $runDir, 'model' => $model]);
     $cbrief = "No ready low-risk task exists. Read docs/ai-team/BACKLOG.md, AUTONOMOUS_LOG.md, "
         . "SYSTEM_MAP.md and DOC_STATUS.md. Add AT MOST TWO new low-risk rows with a tight file allowlist. "
         . "Never touch app code, money, DB, deploy, legal approval or another scheduler. If nothing is genuinely useful, add nothing.";
@@ -296,7 +297,8 @@ if (!$task) {
     [$cc, $coordOut] = run('opencode run --archived --agent coordinator --model ' . escapeshellarg($model)
         . ' -f ' . escapeshellarg($cf) . ' "Propose the next safe task(s) now."', 600);
     writeArtifact($runDir, 'coordinator.txt', $coordOut);
-    $task = pickTask($backlog);
+    heartbeat($tmp, 'coordinator_done', '', ['run_dir' => $runDir, 'bytes' => strlen($coordOut)]);
+    $task = pickTask([$backlog, $fuelBacklog], $blocked);
     if (!$task) {
         echo "COORDINATOR_FOUND_NOTHING\n";
         $summary['result'] = 'no_ready_task';
@@ -367,10 +369,12 @@ if ($precondPaths) {
 writeArtifact($runDir, 'preflight.txt', $pre);
 if (!gatesOk($pre)) {
     echo "PREFAIL - gates red, no work started\n" . substr($pre, -800) . "\n";
+    heartbeat($tmp, 'preflight_failed', $task['id'], ['gates' => gateSummary($pre)]);
     $summary['result'] = 'preflight_failed';
     $summary['gates_pre'] = gateSummary($pre);
     $summary['finished_at'] = date('c');
     $summary['note'] = 'preflight gates red';
+    appendLog($log, $task['id'], 'failed', gateSummary($pre), 0, 'preflight gates red');
     writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     $__agenticFinal = true;
     writeLatest($tmp, $summary);
@@ -480,7 +484,13 @@ writeArtifact($runDir, 'build.txt', $build);
 echo "BUILD BYTES " . strlen($build) . "\n";
 heartbeat($tmp, 'build_done', $task['id'], ['build_bytes' => strlen($build)]);
 
+$buildBlocked = (stripos($build, 'BLOCKED') !== false);
+if ($buildBlocked) {
+    echo "AGENT_BUILD_BLOCKED - will still verify/rollback scope\n";
+}
+
 // ---- 6. Postflight + scope enforcement ----------------------------------
+heartbeat($tmp, 'postflight_start', $task['id']);
 [$qc, $post] = run(escapeshellarg($php) . ' scripts/local_offload.php', 300);
 writeArtifact($runDir, 'postflight.txt', $post);
 $ok = gatesOk($post);
@@ -499,7 +509,8 @@ foreach ($newDirty as $entry) {
 }
 
 $rolledBack = [];
-if ((!$ok || $outside) && $insideNew) {
+$shouldRollbackAllowlisted = ((!$ok || $outside || $buildBlocked) && !empty($insideNew));
+if ($shouldRollbackAllowlisted) {
     foreach ($insideNew as $path) {
         run('git checkout -- ' . escapeshellarg($path), 60);
         $full = $root . '/' . str_replace('/', DIRECTORY_SEPARATOR, $path);
@@ -530,6 +541,12 @@ if ($outside) {
 } elseif (!$ok) {
     $result = 'failed';
     $note = $rolledBack ? ('rolled back allowlisted edits: ' . implode(', ', $rolledBack)) : 'gates failed, no allowlisted edits to roll back';
+} elseif ($buildBlocked && empty($insideNew)) {
+    $result = 'blocked';
+    $note = 'build agent reported BLOCKED; no allowlisted changes';
+} elseif ($buildBlocked) {
+    $result = 'blocked';
+    $note = 'build agent reported BLOCKED; rolled back allowlisted changes: ' . implode(', ', $rolledBack ?: $insideNew);
 } elseif (empty($insideNew)) {
     $result = 'blocked';
     $note = 'no-op: agent produced no allowlisted changes (gates green); blocked to prevent repeat loop';
