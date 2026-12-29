@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -217,6 +218,11 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
             ),
           ),
           IconButton(
+            onPressed: _showCrmModulesSheet,
+            icon: const Icon(Icons.apps_rounded),
+            tooltip: l10n.languageCode == 'hi' ? 'सभी CRM मॉड्यूल' : 'All CRM modules',
+          ),
+          IconButton(
             onPressed: _loadData,
             icon: const Icon(Icons.refresh),
             tooltip: l10n.refresh,
@@ -228,6 +234,49 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
 
   // ─── Stat Cards ───────────────────────────────────────────────────
 
+
+  void _showCrmModulesSheet() {
+    final isHi = AppLocalizations.of(context).languageCode == 'hi';
+    final modules = <Map<String, String>>[
+      {'slug': 'leads', 'label': isHi ? 'लीड्स' : 'Leads'},
+      {'slug': 'deals', 'label': isHi ? 'डील्स' : 'Deals'},
+      {'slug': 'site-visits', 'label': isHi ? 'साइट विज़िट' : 'Site Visits'},
+      {'slug': 'inquiries', 'label': isHi ? 'पूछताछ' : 'Enquiries'},
+      {'slug': 'crm-meetings', 'label': isHi ? 'मीटिंग' : 'Meetings'},
+      {'slug': 'crm-voice-calls', 'label': isHi ? 'कॉल' : 'Voice Calls'},
+      {'slug': 'crm-messages', 'label': isHi ? 'मैसेज' : 'Messages'},
+      {'slug': 'crm-lead-followups', 'label': isHi ? 'फॉलो-अप' : 'Follow-ups'},
+      {'slug': 'crm-tasks', 'label': isHi ? 'टास्क' : 'Tasks'},
+      {'slug': 'support-tickets', 'label': isHi ? 'सपोर्ट टिकट' : 'Support Tickets'},
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: ListView.separated(
+          shrinkWrap: true,
+          itemCount: modules.length + 1,
+          separatorBuilder: (_, __) => const Divider(height: 1),
+          itemBuilder: (_, i) {
+            if (i == 0) {
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Text(isHi ? 'CRM मॉड्यूल' : 'CRM Modules',
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              );
+            }
+            final m = modules[i - 1];
+            return ListTile(
+              leading: const Icon(Icons.chevron_right),
+              title: Text(m['label'] ?? ''),
+              subtitle: Text(m['slug'] ?? ''),
+              onTap: () { Navigator.pop(ctx); context.push('/admin/modules/${m['slug']}'); },
+            );
+          },
+        ),
+      ),
+    );
+  }
   Widget _buildStatCards() {
     final l10n = AppLocalizations.of(context);
     final int inProgressCount = _stats.contactedLeads + _stats.qualifiedLeads;
