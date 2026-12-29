@@ -146,7 +146,7 @@ class _PossessionAdminPageState extends ConsumerState<PossessionAdminPage> {
                 ),
               ),
               if ((b['possession_date']?.toString() ?? '').isNotEmpty)
-                Text('Possession date: ${_shortDate(b['possession_date'])}',
+                Text(AppLocalizations.of(context).possessionDateWithValue(_shortDate(b['possession_date'])),
                     style: const TextStyle(fontSize: 12, color: Colors.black54)),
             ],
           ),
@@ -533,7 +533,7 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
                 controller: scrollController,
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
                 children: [
-                  Text('Booking ${b['booking_number'] ?? widget.bookingId}',
+                  Text(AppLocalizations.of(context).bookingLabelWithValue('${b['booking_number'] ?? widget.bookingId}'),
                       style: const TextStyle(
                           fontSize: 18, fontWeight: FontWeight.w800)),
                   Text(
