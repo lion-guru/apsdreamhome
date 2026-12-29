@@ -14,15 +14,22 @@ final _usersProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
   try {
     final api = ApiService();
     final response = await api.get('/admin/users?all=1');
-    if (response['success'] == true && response['data'] != null) {
-      final users = (response['data'] as List).cast<Map<String, dynamic>>();
-      return {
-        'users': users,
-        'total': response['pagination']?['total'] ?? users.length,
-      };
+    if (response['success'] == true && response['data'] is List) {
+      final users = (response['data'] as List)
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+      final totalRaw = response['pagination'] is Map
+          ? (response['pagination']['total'] ?? response['pagination']['total_records'])
+          : null;
+      final total = int.tryParse('${totalRaw ?? users.length}') ?? users.length;
+      return {'users': users, 'total': total};
     }
     if (response['data'] is List) {
-      final users = (response['data'] as List).cast<Map<String, dynamic>>();
+      final users = (response['data'] as List)
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
       return {'users': users, 'total': users.length};
     }
     return {'users': <Map<String, dynamic>>[], 'total': 0};
