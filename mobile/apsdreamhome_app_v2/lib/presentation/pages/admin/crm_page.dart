@@ -373,11 +373,11 @@ class _CRMPageState extends ConsumerState<CRMPage>
         labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
         unselectedLabelStyle: const TextStyle(fontSize: 12),
         dividerColor: Colors.transparent,
-        tabs: const [
-          Tab(text: 'Pipeline'),
-          Tab(text: 'Leads'),
-          Tab(text: 'Tasks'),
-          Tab(text: 'Analytics'),
+        tabs: [
+          Tab(text: AppLocalizations.of(context).pipelineLabel),
+          Tab(text: AppLocalizations.of(context).leadsLabel),
+          Tab(text: AppLocalizations.of(context).navTasksLabel),
+          Tab(text: AppLocalizations.of(context).analyticsLabel),
         ],
       ),
     );

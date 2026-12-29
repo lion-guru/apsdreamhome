@@ -1096,12 +1096,13 @@ class _PropertyMarketplacePageState
   // ──────────────────────────── Empty State ──────────────────────────────
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context);
     return AppWidgets.emptyState(
       icon: Icons.home_work_outlined,
-      title: 'No Properties Found',
+      title: l10n.noPropertiesFoundTitle,
       subtitle: _searchController.text.isNotEmpty
-          ? 'No results for "${_searchController.text}". Try different keywords.'
-          : 'No properties match your filters. Try adjusting your search.',
+          ? l10n.noResultsForQuery(_searchController.text)
+          : l10n.noPropertiesMatchFilters,
       onAction: () {
         setState(() {
           _selectedType = 'all';
@@ -1115,7 +1116,7 @@ class _PropertyMarketplacePageState
         });
         _fetchProperties(reset: true);
       },
-      actionLabel: 'Clear Filters',
+      actionLabel: l10n.clearFilters,
     );
   }
 

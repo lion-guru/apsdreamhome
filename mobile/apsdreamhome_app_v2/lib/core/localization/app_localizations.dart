@@ -696,6 +696,9 @@ class AppLocalizations {
   String get adminPanelLabel => _t('adminPanelLabel');
 
   String get analyticsLabel => _t('analyticsLabel');
+  String get pipelineLabel => _t('pipelineLabel');
+  String get noGoalsTitle => _t('noGoalsTitle');
+  String get noPerformanceGoalAssigned => _t('noPerformanceGoalAssigned');
   String get followUpsLabel => _t('followUpsLabel');
   String get myTeamLabel => _t('myTeamLabel');
   String get rankProgressLabel => _t('rankProgressLabel');
@@ -3214,6 +3217,8 @@ class AppLocalizations {
   String get couldNotLoadColoniesHint => _t('couldNotLoadColoniesHint');
   String get noColoniesFound => _t('noColoniesFound');
   String get clearFilters => _t('clearFilters');
+  String noResultsForQuery(String query) => _t('noResultsForQuery').replaceFirst('{query}', query);
+  String get noPropertiesMatchFilters => _t('noPropertiesMatchFilters');
   String availableCount(int count) =>
       _t('availableCount').replaceFirst('{n}', '$count');
   String get reraVerificationOnRequest => _t('reraVerificationOnRequest');
@@ -8240,6 +8245,9 @@ class AppLocalizations {
       'accessDeniedAdminOnly': 'Access Denied - Admin Only',
       'adminPanelLabel': 'Admin Panel',
       'analyticsLabel': 'Analytics',
+      'pipelineLabel': 'Pipeline',
+      'noGoalsTitle': 'No goals',
+      'noPerformanceGoalAssigned': 'No performance goal has been assigned yet.',
       'followUpsLabel': 'Follow-ups',
       'myTeamLabel': 'My Team',
       'rankProgressLabel': 'Rank Progress',
@@ -10548,6 +10556,8 @@ class AppLocalizations {
       'noColoniesFound': 'No Colonies Found',
       'tryAdjustingFilters': 'Try adjusting your filters or search query',
       'clearFilters': 'Clear Filters',
+      'noResultsForQuery': 'No results for "{query}". Try different keywords.',
+      'noPropertiesMatchFilters': 'No properties match your filters. Try adjusting your search.',
       'availableCount': '{n} Available',
       'reraVerificationOnRequest': 'RERA & 143 VERIFICATION ON REQUEST',
       'perSqftLabel': 'per sqft',
@@ -14950,6 +14960,9 @@ class AppLocalizations {
       'accessDeniedAdminOnly': 'पहुंच अस्वीकृत - केवल एडमिन',
       'adminPanelLabel': 'एडमिन पैनल',
       'analyticsLabel': 'एनालिटिक्स',
+      'pipelineLabel': 'पाइपलाइन',
+      'noGoalsTitle': 'कोई लक्ष्य नहीं',
+      'noPerformanceGoalAssigned': 'अभी तक कोई परफॉर्मेंस लक्ष्य असाइन नहीं हुआ है।',
       'followUpsLabel': 'फॉलो-अप',
       'myTeamLabel': 'मेरी टीम',
       'rankProgressLabel': 'रैंक प्रगति',
@@ -17258,6 +17271,8 @@ class AppLocalizations {
       'noColoniesFound': 'कोई कॉलोनी नहीं मिली',
       'tryAdjustingFilters': 'फ़िल्टर या खोज बदलकर देखें',
       'clearFilters': 'फ़िल्टर हटाएँ',
+      'noResultsForQuery': '"{query}" के लिए कोई परिणाम नहीं मिला। अलग कीवर्ड आज़माएँ।',
+      'noPropertiesMatchFilters': 'आपके फ़िल्टर से कोई प्रॉपर्टी मेल नहीं खाती। अपनी खोज बदलकर देखें।',
       'availableCount': '{n} उपलब्ध',
       'reraVerificationOnRequest': 'RERA और 143 वेरिफिकेशन अनुरोध पर',
       'perSqftLabel': 'प्रति वर्गफुट',

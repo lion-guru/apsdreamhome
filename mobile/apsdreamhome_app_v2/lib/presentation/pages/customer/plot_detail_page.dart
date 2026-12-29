@@ -63,7 +63,7 @@ class PlotDetailPage extends ConsumerWidget {
               if (plot == null) return const SizedBox.shrink();
               return IconButton(
                 icon: const Icon(Icons.picture_as_pdf_outlined),
-                tooltip: 'Cost Sheet (PDF)',
+                tooltip: AppLocalizations.of(context).costSheetPdf,
                 onPressed: () {
                   final pdfUrl = '${AppConstants.baseUrl}/plots/${plot.id}/quotation-pdf';
                   launchUrl(Uri.parse(pdfUrl), mode: LaunchMode.externalApplication);

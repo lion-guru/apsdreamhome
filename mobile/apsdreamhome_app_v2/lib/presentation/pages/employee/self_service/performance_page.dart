@@ -84,9 +84,9 @@ class _EmployeePerformancePageState extends State<EmployeePerformancePage> {
       return SelfServiceErrorView(message: _error!, onRetry: _load);
     }
     if (_goals.isEmpty) {
-      return const SelfServiceEmptyView(
-        title: 'No goals',
-        message: 'Koi performance goal assign nahi hua hai.',
+      return SelfServiceEmptyView(
+        title: AppLocalizations.of(context).noGoalsTitle,
+        message: AppLocalizations.of(context).noPerformanceGoalAssigned,
         icon: Icons.track_changes_outlined,
       );
     }
