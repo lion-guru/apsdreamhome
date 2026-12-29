@@ -407,20 +407,12 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
   void _showCrmModulesSheet() {
     final isHi = AppLocalizations.of(context).languageCode == 'hi';
     final modules = <Map<String, String>>[
-      {'slug': 'leads', 'label': isHi ? 'लीड्स' : 'Leads'},
-      {'slug': 'deals', 'label': isHi ? 'डील्स' : 'Deals'},
-      {'slug': 'site-visits', 'label': isHi ? 'साइट विज़िट' : 'Site Visits'},
-      {'slug': 'inquiries', 'label': isHi ? 'पूछताछ' : 'Enquiries'},
-      {'slug': 'crm-meetings', 'label': isHi ? 'मीटिंग' : 'Meetings'},
-      {'slug': 'crm-voice-calls', 'label': isHi ? 'कॉल' : 'Voice Calls'},
-      {'slug': 'call-logs', 'label': isHi ? 'कॉल लॉग' : 'Call Logs'},
-      {'slug': 'crm-call-recordings', 'label': isHi ? 'कॉल रिकॉर्डिंग' : 'Call Recordings'},
-      {'slug': 'crm-messages', 'label': isHi ? 'मैसेज' : 'Messages'},
-      {'slug': 'crm-followups', 'label': isHi ? 'फॉलो-अप' : 'Follow-ups'},
-      {'slug': 'crm-followup-schedules', 'label': isHi ? 'फॉलो-अप शेड्यूल' : 'Follow-up Schedules'},
-      {'slug': 'crm-tasks', 'label': isHi ? 'टास्क' : 'Tasks'},
-      {'slug': 'crm-referrals', 'label': isHi ? 'रेफरल' : 'Referrals'},
-      {'slug': 'support-tickets', 'label': isHi ? 'सपोर्ट टिकट' : 'Support Tickets'},
+      {'route': '/agent/leads', 'label': isHi ? 'लीड्स' : 'Leads', 'subtitle': isHi ? 'मेरी लीड्स' : 'My leads'},
+      {'route': '/agent/deals', 'label': isHi ? 'डील्स' : 'Deals', 'subtitle': isHi ? 'डील पाइपलाइन' : 'Deal pipeline'},
+      {'route': '/agent/follow-ups', 'label': isHi ? 'फॉलो-अप' : 'Follow-ups', 'subtitle': isHi ? 'आज/आने वाले फॉलो-अप' : 'Today/upcoming follow-ups'},
+      {'route': '/agent/site-visits', 'label': isHi ? 'साइट विज़िट' : 'Site Visits', 'subtitle': isHi ? 'विज़िट शेड्यूल' : 'Visit schedule'},
+      {'route': '/agent/bookings', 'label': isHi ? 'बुकिंग' : 'Bookings', 'subtitle': isHi ? 'मेरी बुकिंग्स' : 'My bookings'},
+      {'route': '/agent/analytics', 'label': isHi ? 'एनालिटिक्स' : 'Analytics', 'subtitle': isHi ? 'CRM/सेल्स रिपोर्ट' : 'CRM/sales report'},
     ];
     showModalBottomSheet<void>(
       context: context,
@@ -434,7 +426,7 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
             if (i == 0) {
               return Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: Text(isHi ? 'CRM मॉड्यूल' : 'CRM Modules',
+                child: Text(isHi ? 'CRM डेस्क' : 'CRM desks',
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               );
             }
@@ -442,14 +434,15 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
             return ListTile(
               leading: const Icon(Icons.chevron_right),
               title: Text(m['label'] ?? ''),
-              subtitle: Text(m['slug'] ?? ''),
-              onTap: () { Navigator.pop(ctx); context.push('/admin/modules/${m['slug']}'); },
+              subtitle: Text(m['subtitle'] ?? ''),
+              onTap: () { Navigator.pop(ctx); context.push(m['route']!); },
             );
           },
         ),
       ),
     );
   }
+
   Widget _buildStatsRow() {
     final l10n = AppLocalizations.of(context);
     final cards = [

@@ -238,18 +238,10 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
   void _showCrmModulesSheet() {
     final isHi = AppLocalizations.of(context).languageCode == 'hi';
     final modules = <Map<String, String>>[
-      {'slug': 'leads', 'label': isHi ? 'लीड्स' : 'Leads'},
-      {'slug': 'deals', 'label': isHi ? 'डील्स' : 'Deals'},
-      {'slug': 'site-visits', 'label': isHi ? 'साइट विज़िट' : 'Site Visits'},
-      {'slug': 'inquiries', 'label': isHi ? 'पूछताछ' : 'Enquiries'},
-      {'slug': 'crm-meetings', 'label': isHi ? 'मीटिंग' : 'Meetings'},
-      {'slug': 'crm-voice-calls', 'label': isHi ? 'कॉल' : 'Voice Calls'},
-      {'slug': 'call-logs', 'label': isHi ? 'कॉल लॉग' : 'Call Logs'},
-      {'slug': 'crm-messages', 'label': isHi ? 'मैसेज' : 'Messages'},
-      {'slug': 'crm-followups', 'label': isHi ? 'फॉलो-अप' : 'Follow-ups'},
-      {'slug': 'crm-followup-schedules', 'label': isHi ? 'फॉलो-अप शेड्यूल' : 'Follow-up Schedules'},
-      {'slug': 'crm-tasks', 'label': isHi ? 'टास्क' : 'Tasks'},
-      {'slug': 'support-tickets', 'label': isHi ? 'सपोर्ट टिकट' : 'Support Tickets'},
+      {'route': '/employee/crm', 'label': isHi ? 'CRM होम' : 'CRM Home', 'subtitle': isHi ? 'लीड्स और टास्क' : 'Leads and tasks'},
+      {'route': '/employee/tasks', 'label': isHi ? 'टास्क' : 'Tasks', 'subtitle': isHi ? 'मेरे टास्क' : 'My tasks'},
+      {'route': '/employee/site-visits', 'label': isHi ? 'साइट विज़िट' : 'Site Visits', 'subtitle': isHi ? 'विज़िट शेड्यूल' : 'Visit schedule'},
+      {'route': '/employee/self-service', 'label': isHi ? 'सेल्फ सर्विस' : 'Self Service', 'subtitle': isHi ? 'HR/सेवा अनुरोध' : 'HR/service requests'},
     ];
     showModalBottomSheet<void>(
       context: context,
@@ -263,7 +255,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
             if (i == 0) {
               return Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: Text(isHi ? 'CRM मॉड्यूल' : 'CRM Modules',
+                child: Text(isHi ? 'CRM डेस्क' : 'CRM desks',
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               );
             }
@@ -271,14 +263,15 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
             return ListTile(
               leading: const Icon(Icons.chevron_right),
               title: Text(m['label'] ?? ''),
-              subtitle: Text(m['slug'] ?? ''),
-              onTap: () { Navigator.pop(ctx); context.push('/admin/modules/${m['slug']}'); },
+              subtitle: Text(m['subtitle'] ?? ''),
+              onTap: () { Navigator.pop(ctx); context.push(m['route']!); },
             );
           },
         ),
       ),
     );
   }
+
   Widget _buildStatCards() {
     final l10n = AppLocalizations.of(context);
     final int inProgressCount = _stats.contactedLeads + _stats.qualifiedLeads;
