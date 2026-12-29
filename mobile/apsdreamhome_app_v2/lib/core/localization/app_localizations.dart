@@ -141,6 +141,14 @@ class AppLocalizations {
   String get myPipelineFunnel => _t('myPipelineFunnel');
   String get leadsLabel => _t('leadsLabel');
 
+  String get smartRoutingDescription => _t('smartRoutingDescription');
+  String get leadIdLabel => _t('leadIdLabel');
+  String get enterLeadIdToRouteHint => _t('enterLeadIdToRouteHint');
+  String get taskTypeLabel => _t('taskTypeLabel');
+  String get availableAssociatesTitle => _t('availableAssociatesTitle');
+  String get associateFallbackLabel => _t('associateFallbackLabel');
+  String get generalLabel => _t('generalLabel');
+
   String get dealsLabel => _t('dealsLabel');
   String get teamLabel => _t('teamLabel');
   String get bookPlotLabel => _t('bookPlotLabel');
@@ -7618,6 +7626,13 @@ class AppLocalizations {
       'leadToCashTitle': 'Lead-to-Cash',
       'myPipelineFunnel': 'My Pipeline Funnel',
       'leadsLabel': 'Leads',
+      'smartRoutingDescription': 'Automatically assign leads to the best associate based on specialization, location, and workload.',
+      'leadIdLabel': 'Lead ID',
+      'enterLeadIdToRouteHint': 'Enter lead ID to route',
+      'taskTypeLabel': 'Task Type',
+      'availableAssociatesTitle': 'Available Associates',
+      'associateFallbackLabel': 'Associate',
+      'generalLabel': 'General',
       'dealsLabel': 'Deals',
       'teamLabel': 'Team',
       'bookPlotLabel': 'Book Plot',
@@ -14258,6 +14273,13 @@ class AppLocalizations {
       'leadToCashTitle': 'लीड-टू-कैश',
       'myPipelineFunnel': 'मेरी पाइपलाइन फ़नल',
       'leadsLabel': 'लीड्स',
+      'smartRoutingDescription': 'विशेषज्ञता, स्थान और कार्यभार के आधार पर लीड को सबसे उपयुक्त एसोसिएट को स्वचालित रूप से असाइन करें।',
+      'leadIdLabel': 'लीड आईडी',
+      'enterLeadIdToRouteHint': 'रूट करने के लिए लीड आईडी दर्ज करें',
+      'taskTypeLabel': 'कार्य प्रकार',
+      'availableAssociatesTitle': 'उपलब्ध एसोसिएट',
+      'associateFallbackLabel': 'एसोसिएट',
+      'generalLabel': 'सामान्य',
       'dealsLabel': 'डील्स',
       'teamLabel': 'टीम',
       'bookPlotLabel': 'प्लॉट बुक करें',

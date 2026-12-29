@@ -59,28 +59,28 @@ class _SmartRoutingPageState extends ConsumerState<SmartRoutingPage> {
                   color: Color(0xFF0B194C)),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Automatically assign leads to the best associate based on specialization, location, and workload.',
-              style: TextStyle(fontSize: 14, color: Colors.grey),
+            Text(
+              AppLocalizations.of(context).smartRoutingDescription,
+              style: const TextStyle(fontSize: 14, color: Colors.grey),
             ),
             const SizedBox(height: 24),
             _buildTextField(
-              label: 'Lead ID',
-              hint: 'Enter lead ID to route',
+              label: AppLocalizations.of(context).leadIdLabel,
+              hint: AppLocalizations.of(context).enterLeadIdToRouteHint,
               controller: _leadIdController,
               keyboardType: TextInputType.number,
             ),
             const SizedBox(height: 16),
             _buildDropdownField(
-              label: 'Task Type',
+              label: AppLocalizations.of(context).taskTypeLabel,
               value: _taskType,
               items: ['lead', 'task', 'visit'],
               onChanged: (v) => setState(() => _taskType = v ?? 'lead'),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Available Associates',
-              style: TextStyle(
+            Text(
+              AppLocalizations.of(context).availableAssociatesTitle,
+              style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF0B194C)),
@@ -99,8 +99,8 @@ class _SmartRoutingPageState extends ConsumerState<SmartRoutingPage> {
                           final assoc = _associates[index];
                           final assocId = (assoc['id'] ?? '').toString();
                           final isSelected = assocId == _selectedAssociateId;
-                          final name = (assoc['name'] ?? 'Associate').toString();
-                          final spec = (assoc['specialization'] ?? 'General').toString();
+                          final name = (assoc['name'] ?? AppLocalizations.of(context).associateFallbackLabel).toString();
+                          final spec = (assoc['specialization'] ?? AppLocalizations.of(context).generalLabel).toString();
                           final load = (assoc['current_load'] ?? 0).toString();
                           return ListTile(
                             leading: CircleAvatar(
