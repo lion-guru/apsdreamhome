@@ -2728,6 +2728,10 @@ class AppLocalizations {
   String get followupCompleteFailed => _t('followupCompleteFailed');
   String get noPendingFollowups => _t('noPendingFollowups');
   String get todayLabel => _t('todayLabel');
+
+  String get routeLabel => _t('routeLabel');
+  String get historyLabel => _t('historyLabel');
+  String get earningsLabel => _t('earningsLabel');
   String get followupCompletedSnack => _t('followupCompletedSnack');
   String get outcomeFieldLabel => _t('outcomeFieldLabel');
   String get outcomeHint => _t('outcomeHint');
@@ -10032,6 +10036,9 @@ class AppLocalizations {
       'followupCompleteFailed': 'Follow-up complete nahi hua',
       'noPendingFollowups': 'Koi pending follow-up nahi hai.',
       'todayLabel': 'Today',
+      'routeLabel': 'Route',
+      'historyLabel': 'History',
+      'earningsLabel': 'Earnings',
       'followupCompletedSnack': 'Follow-up complete ho gaya',
       'outcomeFieldLabel': 'Outcome *',
       'outcomeHint': 'e.g. interested, callback',
@@ -16660,6 +16667,9 @@ class AppLocalizations {
       'followupCompleteFailed': 'फॉलो-अप पूरा नहीं हुआ',
       'noPendingFollowups': 'कोई पेंडिंग फॉलो-अप नहीं है।',
       'todayLabel': 'आज',
+      'routeLabel': 'रूट',
+      'historyLabel': 'इतिहास',
+      'earningsLabel': 'कमाई',
       'followupCompletedSnack': 'फॉलो-अप पूरा हो गया',
       'outcomeFieldLabel': 'नतीजा *',
       'outcomeHint': 'जैसे interested, callback',
