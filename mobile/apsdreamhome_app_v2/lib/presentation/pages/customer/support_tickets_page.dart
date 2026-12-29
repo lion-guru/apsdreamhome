@@ -281,13 +281,13 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: AppLocalizations.of(context).backLabel,
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => context.pop(),
         ),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: AppLocalizations.of(context).refreshLabel,
             icon: const Icon(Icons.refresh_rounded, size: 22),
             onPressed: _fetchTickets,
           ),
@@ -722,9 +722,9 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Your Message',
-                            style: TextStyle(
+                          Text(
+                            AppLocalizations.of(context).yourMessageLabel,
+                            style: const TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 13,
                               color: AppTheme.textPrimaryLight,
@@ -732,7 +732,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            message.isNotEmpty ? message : 'No message provided',
+                            message.isNotEmpty ? message : AppLocalizations.of(context).noMessageProvided,
                             style: TextStyle(
                               fontSize: 14,
                               color: Colors.grey.shade700,
@@ -817,7 +817,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                           minLines: 1,
                           maxLines: 3,
                           decoration: InputDecoration(
-                            hintText: 'Write a reply…',
+                            hintText: AppLocalizations.of(context).writeAReplyHint,
                             filled: true,
                             fillColor: AppTheme.surfaceColor,
                             border: OutlineInputBorder(
@@ -1085,12 +1085,12 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                           controller: _subjectController,
                           validator: (v) {
                             if (v == null || v.trim().isEmpty) {
-                              return 'Please enter a subject';
+                              return AppLocalizations.of(context).pleaseEnterSubject;
                             }
                             return null;
                           },
                           decoration: InputDecoration(
-                            hintText: 'Brief description of your issue',
+                            hintText: AppLocalizations.of(context).briefDescriptionOfIssueHint,
                             hintStyle: TextStyle(
                               color: Colors.grey.shade400,
                               fontSize: 14,
@@ -1119,13 +1119,13 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                           maxLines: 5,
                           validator: (v) {
                             if (v == null || v.trim().isEmpty) {
-                              return 'Please enter your message';
+                              return AppLocalizations.of(context).pleaseEnterYourMessage;
                             }
                             return null;
                           },
                           decoration: InputDecoration(
                             hintText:
-                                'Describe your issue in detail...',
+                                AppLocalizations.of(context).describeIssueInDetailHint,
                             hintStyle: TextStyle(
                               color: Colors.grey.shade400,
                               fontSize: 14,

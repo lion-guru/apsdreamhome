@@ -2077,6 +2077,14 @@ class AppLocalizations {
   String get priorityLabel => _t('priorityLabel');
   String get subjectLabel => _t('subjectLabel');
 
+  String get yourMessageLabel => _t('yourMessageLabel');
+  String get noMessageProvided => _t('noMessageProvided');
+  String get writeAReplyHint => _t('writeAReplyHint');
+  String get pleaseEnterSubject => _t('pleaseEnterSubject');
+  String get briefDescriptionOfIssueHint => _t('briefDescriptionOfIssueHint');
+  String get pleaseEnterYourMessage => _t('pleaseEnterYourMessage');
+  String get describeIssueInDetailHint => _t('describeIssueInDetailHint');
+
   String get bodyLabel => _t('bodyLabel');
   String get emailSubjectHint => _t('emailSubjectHint');
   String get emailContentHint => _t('emailContentHint');
@@ -9475,6 +9483,13 @@ class AppLocalizations {
       'categoryLabel': 'Category',
       'priorityLabel': 'Priority',
       'subjectLabel': 'Subject',
+      'yourMessageLabel': 'Your Message',
+      'noMessageProvided': 'No message provided',
+      'writeAReplyHint': 'Write a reply...',
+      'pleaseEnterSubject': 'Please enter a subject',
+      'briefDescriptionOfIssueHint': 'Brief description of your issue',
+      'pleaseEnterYourMessage': 'Please enter your message',
+      'describeIssueInDetailHint': 'Describe your issue in detail...',
       'bodyLabel': 'Body',
       'emailSubjectHint': 'Email subject...',
       'emailContentHint': 'Email content...',
@@ -16121,6 +16136,13 @@ class AppLocalizations {
       'categoryLabel': 'श्रेणी',
       'priorityLabel': 'प्राथमिकता',
       'subjectLabel': 'विषय',
+      'yourMessageLabel': 'आपका संदेश',
+      'noMessageProvided': 'कोई संदेश नहीं दिया गया',
+      'writeAReplyHint': 'जवाब लिखें...',
+      'pleaseEnterSubject': 'कृपया विषय दर्ज करें',
+      'briefDescriptionOfIssueHint': 'अपनी समस्या का संक्षिप्त विवरण',
+      'pleaseEnterYourMessage': 'कृपया अपना संदेश दर्ज करें',
+      'describeIssueInDetailHint': 'अपनी समस्या का विस्तार से वर्णन करें...',
       'bodyLabel': 'बॉडी',
       'emailSubjectHint': 'ईमेल विषय...',
       'emailContentHint': 'ईमेल सामग्री...',
