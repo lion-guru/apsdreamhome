@@ -475,6 +475,14 @@ class AppLocalizations {
   String get documentUploadedSuccessfully => _t('documentUploadedSuccessfully');
   String uploadFailedWithError(String error) => _t('uploadFailedWithError').replaceFirst('{error}', error);
   String get documentTypeLabel => _t('documentTypeLabel');
+  String get sixDigitOtpLabel => _t('sixDigitOtpLabel');
+  String get unitLabel => _t('unitLabel');
+  String get preferredColonyBudgetQueryLabel => _t('preferredColonyBudgetQueryLabel');
+  String get propertyTitleLabel => _t('propertyTitleLabel');
+  String get locationCityLabel => _t('locationCityLabel');
+  String get enterTitleValidation => _t('enterTitleValidation');
+  String get enterPriceValidation => _t('enterPriceValidation');
+  String get enterLocationValidation => _t('enterLocationValidation');
   String get paymentReceiptLabel => _t('paymentReceiptLabel');
   String get idProofLabel => _t('idProofLabel');
   String get otherLabel => _t('otherLabel');
@@ -8057,6 +8065,14 @@ class AppLocalizations {
       'documentUploadedSuccessfully': 'Document uploaded successfully!',
       'uploadFailedWithError': 'Upload failed: {error}',
       'documentTypeLabel': 'Document Type',
+      'sixDigitOtpLabel': '6-Digit OTP',
+      'unitLabel': 'Unit',
+      'preferredColonyBudgetQueryLabel': 'Preferred Colony / Budget / Query',
+      'propertyTitleLabel': 'Property Title',
+      'locationCityLabel': 'Location/City',
+      'enterTitleValidation': 'Enter title',
+      'enterPriceValidation': 'Enter price',
+      'enterLocationValidation': 'Enter location',
       'paymentReceiptLabel': 'Payment Receipt',
       'idProofLabel': 'ID Proof',
       'otherLabel': 'Other',
@@ -14799,6 +14815,14 @@ class AppLocalizations {
       'documentUploadedSuccessfully': 'दस्तावेज़ सफलतापूर्वक अपलोड हो गया!',
       'uploadFailedWithError': 'अपलोड विफल: {error}',
       'documentTypeLabel': 'दस्तावेज़ प्रकार',
+      'sixDigitOtpLabel': '6-अंकीय OTP',
+      'unitLabel': 'इकाई',
+      'preferredColonyBudgetQueryLabel': 'पसंदीदा कॉलोनी / बजट / प्रश्न',
+      'propertyTitleLabel': 'प्रॉपर्टी शीर्षक',
+      'locationCityLabel': 'स्थान/शहर',
+      'enterTitleValidation': 'शीर्षक दर्ज करें',
+      'enterPriceValidation': 'कीमत दर्ज करें',
+      'enterLocationValidation': 'स्थान दर्ज करें',
       'paymentReceiptLabel': 'भुगतान रसीद',
       'idProofLabel': 'पहचान प्रमाण',
       'otherLabel': 'अन्य',

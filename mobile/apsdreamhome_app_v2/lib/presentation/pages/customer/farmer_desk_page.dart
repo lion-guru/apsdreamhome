@@ -154,7 +154,7 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                           child: DropdownButtonFormField<String>(
                             initialValue: selectedUnit,
                             decoration: InputDecoration(
-                              labelText: 'Unit',
+                              labelText: AppLocalizations.of(context).unitLabel,
                               filled: true,
                               fillColor: Colors.white,
                               border: OutlineInputBorder(

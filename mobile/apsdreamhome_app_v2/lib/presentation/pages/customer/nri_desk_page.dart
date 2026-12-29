@@ -219,7 +219,7 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
               TextField(
                 controller: _notesCtrl,
                 maxLines: 2,
-                decoration: InputDecoration(labelText: 'Preferred Colony / Budget / Query', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context).preferredColonyBudgetQueryLabel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
               ),
               const SizedBox(height: 12),
               SizedBox(

@@ -110,7 +110,7 @@ class _AllotmentAcceptancePageState
                     keyboardType: TextInputType.number,
                     maxLength: 6,
                     decoration: InputDecoration(
-                      labelText: '6-Digit OTP',
+                      labelText: AppLocalizations.of(context).sixDigitOtpLabel,
                       hintText: '123456',
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),

@@ -48,20 +48,20 @@ class _SellPropertyPageState extends ConsumerState<SellPropertyPage> {
               const SizedBox(height: 24),
               TextFormField(
                 controller: _titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Property Title',
-                  prefixIcon: Icon(Icons.title),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).propertyTitleLabel,
+                  prefixIcon: const Icon(Icons.title),
+                  border: const OutlineInputBorder(),
                 ),
-                validator: (v) => v == null || v.isEmpty ? 'Enter title' : null,
+                validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).enterTitleValidation : null,
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _propertyType,
-                decoration: const InputDecoration(
-                  labelText: 'Property Type',
-                  prefixIcon: Icon(Icons.category),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).propertyTypeLabel,
+                  prefixIcon: const Icon(Icons.category),
+                  border: const OutlineInputBorder(),
                 ),
                 items: ['Plot', 'House', 'Flat', 'Commercial'].map((t) {
                   return DropdownMenuItem(value: t, child: Text(t));
@@ -72,31 +72,31 @@ class _SellPropertyPageState extends ConsumerState<SellPropertyPage> {
               TextFormField(
                 controller: _priceController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Expected Price (₹)',
-                  prefixIcon: Icon(Icons.currency_rupee),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).expectedPriceLabel,
+                  prefixIcon: const Icon(Icons.currency_rupee),
+                  border: const OutlineInputBorder(),
                 ),
-                validator: (v) => v == null || v.isEmpty ? 'Enter price' : null,
+                validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).enterPriceValidation : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _locationController,
-                decoration: const InputDecoration(
-                  labelText: 'Location/City',
-                  prefixIcon: Icon(Icons.location_on),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).locationCityLabel,
+                  prefixIcon: const Icon(Icons.location_on),
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (v) =>
-                    v == null || v.isEmpty ? 'Enter location' : null,
+                    v == null || v.isEmpty ? AppLocalizations.of(context).enterLocationValidation : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _descController,
                 maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'Description',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).descriptionLabel,
+                  border: const OutlineInputBorder(),
                   alignLabelWithHint: true,
                 ),
               ),

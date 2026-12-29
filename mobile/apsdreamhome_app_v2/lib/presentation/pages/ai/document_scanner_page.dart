@@ -214,9 +214,9 @@ class _DocumentScannerPageState extends ConsumerState<DocumentScannerPage> {
                     const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
                       initialValue: _selectedType,
-                      decoration: const InputDecoration(
-                        labelText: 'Document Type',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).documentTypeLabel,
+                        border: const OutlineInputBorder(),
                       ),
                       items: _docTypes
                           .map((t) => DropdownMenuItem(

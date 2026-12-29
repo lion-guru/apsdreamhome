@@ -367,10 +367,10 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
             controller: _valueController,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: const InputDecoration(
-              labelText: 'Property Value (₹)',
-              prefixIcon: Icon(Icons.currency_rupee_rounded),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).propTaxPropertyValueLabel,
+              prefixIcon: const Icon(Icons.currency_rupee_rounded),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 16),
