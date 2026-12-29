@@ -605,6 +605,7 @@ class AppLocalizations {
       _t('overtimeActionBody').replaceFirst('{name}', name).replaceFirst('{hours}', hours).replaceFirst('{amount}', amount).replaceFirst('{action}', action);
   String get remarksOptionalLabel => _t('remarksOptionalLabel');
   String get remarksLabel => _t('remarksLabel');
+  String get noteLabel => _t('noteLabel');
   String get noPendingOvertimeRequest => _t('noPendingOvertimeRequest');
   String get noOvertimeRequestInFilter => _t('noOvertimeRequestInFilter');
   String decidedByName(String name) => _t('decidedByName').replaceFirst('{name}', name);
@@ -8150,6 +8151,7 @@ class AppLocalizations {
       'overtimeActionBody': '{name} overtime ({hours} hrs, {amount}) will be {action}.',
       'remarksOptionalLabel': 'Remarks (optional)',
       'remarksLabel': 'Remarks',
+      'noteLabel': 'Note',
       'noPendingOvertimeRequest': 'No pending overtime request.',
       'noOvertimeRequestInFilter': 'No overtime request in this filter.',
       'decidedByName': 'Decided by {name}',
@@ -14861,6 +14863,7 @@ class AppLocalizations {
       'overtimeActionBody': '{name} का ओवरटाइम ({hours} घंटे, {amount}) {action} होगा।',
       'remarksOptionalLabel': 'टिप्पणी (वैकल्पिक)',
       'remarksLabel': 'टिप्पणी',
+      'noteLabel': 'नोट',
       'noPendingOvertimeRequest': 'कोई लंबित ओवरटाइम अनुरोध नहीं है।',
       'noOvertimeRequestInFilter': 'इस फ़िल्टर में कोई ओवरटाइम अनुरोध नहीं है।',
       'decidedByName': 'निर्णयकर्ता: {name}',

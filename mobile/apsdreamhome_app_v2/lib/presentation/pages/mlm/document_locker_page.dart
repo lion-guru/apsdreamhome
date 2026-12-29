@@ -40,7 +40,8 @@ class DocumentLockerPage extends ConsumerWidget {
                 },
               ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('Error: $err')),
+        error: (err, stack) => Center(
+            child: Text('${AppLocalizations.of(context).errorLabel}: $err')),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showUploadOptions(context, ref),
@@ -237,12 +238,12 @@ class DocumentLockerPage extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 4),
-            Text('Type: ${doc.documentType.toUpperCase()}'),
-            Text('Date: ${DateFormat('dd MMM yyyy').format(doc.createdAt)}'),
+            Text('${AppLocalizations.of(context).typeLabel}: ${doc.documentType.toUpperCase()}'),
+            Text('${AppLocalizations.of(context).dateLabel}: ${DateFormat('dd MMM yyyy').format(doc.createdAt)}'),
             if (doc.remarks != null) ...[
               const SizedBox(height: 4),
               Text(
-                'Note: ${doc.remarks}',
+                '${AppLocalizations.of(context).noteLabel}: ${doc.remarks}',
                 style: const TextStyle(
                   fontStyle: FontStyle.italic,
                   fontSize: 12,
