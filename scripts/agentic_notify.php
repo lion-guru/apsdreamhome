@@ -95,7 +95,11 @@ if ($auth) {
     $authOk = (int)($auth['summary']['ok'] ?? 0);
     $authTotal = (int)($auth['summary']['total'] ?? 0);
     if ($authOk < $authTotal) {
-        $alerts[] = '🔴 Auth survey ' . $authOk . '/' . $authTotal . ' pages unreachable';
+        $badNames = [];
+        foreach ((array)($auth['results'] ?? []) as $r) {
+            if (empty($r['ok'])) $badNames[] = (string)($r['name'] ?? '?');
+        }
+        $alerts[] = '🔴 Auth survey ' . $authOk . '/' . $authTotal . ' not-ok' . ($badNames ? ' (' . implode(', ', array_slice($badNames, 0, 5)) . ')' : '');
     } else {
         $info[] = '✅ Auth survey ' . $authOk . '/' . $authTotal . ' OK';
     }

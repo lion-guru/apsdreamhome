@@ -31,6 +31,7 @@ $runners.health = Ensure-Runner 'run_agentic_health_check.cmd' "@echo off`r`ncd 
 $runners.notify = Ensure-Runner 'run_agentic_notify.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_notify.php`" > `"$root\storage\app\tmp\agentic_notify_latest.txt`" 2>&1`r`n"
 $runners.visreg = Ensure-Runner 'run_agentic_visual_reg.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_visual_regression.php`" --shots-dir=`"$root\storage\app\tmp\agentic_browser_shots\`" --threshold=2 > `"$root\storage\app\tmp\agentic_visual_reg_latest.txt`" 2>&1`r`n"
 $runners.auth = Ensure-Runner 'run_agentic_auth_survey.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_auth_survey.php`" > `"$root\storage\app\tmp\agentic_auth_survey_latest.txt`" 2>&1`r`n"
+$runners.cleanup = Ensure-Runner 'run_agentic_cleanup.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_cleanup_runs.php`" --days=14 > `"$root\storage\app\tmp\agentic_cleanup_latest.txt`" 2>&1`r`n"
 
 $tasks = @(
   @{ Name='APS-Agentic-Dev-Loop';      Tr=$runners.loop;     Args='/SC MINUTE /MO 30' },
@@ -43,7 +44,8 @@ $tasks = @(
   @{ Name='APS-Agentic-Health-Check';   Tr=$runners.health;    Args='/SC HOURLY' },
   @{ Name='APS-Agentic-Notify';         Tr=$runners.notify;    Args='/SC HOURLY /MO 4' },
   @{ Name='APS-Agentic-Visual-Reg';     Tr=$runners.visreg;    Args='/SC HOURLY /MO 4' },
-  @{ Name='APS-Agentic-Auth-Survey';    Tr=$runners.auth;      Args='/SC HOURLY /MO 4' }
+  @{ Name='APS-Agentic-Auth-Survey';    Tr=$runners.auth;      Args='/SC HOURLY /MO 4' },
+  @{ Name='APS-Agentic-Cleanup';        Tr=$runners.cleanup;   Args='/SC WEEKLY /D SUN /ST 03:00' }
 )
 
 if ($Status) {

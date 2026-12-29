@@ -20,18 +20,20 @@ foreach (array_slice($argv ?? [], 1) as $arg) {
     if (preg_match('/^--base=(.+)$/', $arg, $m)) $base = rtrim($m[1], '/');
 }
 
-// Read-only GET pages that should be reachable by test_login=2 (super_admin seat).
+// Read-only GET pages. Most should be reachable by test_login=2 (super_admin seat).
+// user_dashboard is probed with an admin session on purpose to confirm role isolation:
+// redirect-to-login is EXPECTED, not a torn session.
 $pages = [
-    '/admin/erp' => 'admin_erp',
-    '/admin/ai/hub' => 'admin_ai_hub',
-    '/admin/leads' => 'admin_leads',
-    '/admin/leads/49985' => 'admin_lead_detail',
-    '/admin/dashboard/cto' => 'admin_cto_dashboard',
-    '/admin/dashboard/cfo' => 'admin_cfo_dashboard',
-    '/admin/dashboard/coo' => 'admin_coo_dashboard',
-    '/admin/dashboard/cmo' => 'admin_cmo_dashboard',
-    '/admin/dashboard/hr' => 'admin_hr_dashboard',
-    '/user/dashboard' => 'user_dashboard',
+    '/admin/erp' => ['name' => 'admin_erp', 'expect' => 'admin_ok'],
+    '/admin/ai/hub' => ['name' => 'admin_ai_hub', 'expect' => 'admin_ok'],
+    '/admin/leads' => ['name' => 'admin_leads', 'expect' => 'admin_ok'],
+    '/admin/leads/49985' => ['name' => 'admin_lead_detail', 'expect' => 'admin_ok'],
+    '/admin/dashboard/cto' => ['name' => 'admin_cto_dashboard', 'expect' => 'admin_ok'],
+    '/admin/dashboard/cfo' => ['name' => 'admin_cfo_dashboard', 'expect' => 'admin_ok'],
+    '/admin/dashboard/coo' => ['name' => 'admin_coo_dashboard', 'expect' => 'admin_ok'],
+    '/admin/dashboard/cmo' => ['name' => 'admin_cmo_dashboard', 'expect' => 'admin_ok'],
+    '/admin/dashboard/hr' => ['name' => 'admin_hr_dashboard', 'expect' => 'admin_ok'],
+    '/user/dashboard' => ['name' => 'user_dashboard', 'expect' => 'admin_should_redirect_to_login'],
 ];
 
 $errorMarkers = [
@@ -69,10 +71,12 @@ curl_close($ch);
 $sessionEstablished = ($loginErr === '' && $loginHttp === 200);
 
 $results = [];
-foreach ($pages as $path => $name) {
+foreach ($pages as $path => $meta) {
+    $name = is_array($meta) ? (string)$meta['name'] : (string)$meta;
+    $expect = is_array($meta) ? (string)($meta['expect'] ?? 'admin_ok') : 'admin_ok';
     $url = $base . $path;
     $entry = ['name' => $name, 'url' => $url, 'http_code' => null, 'bytes' => 0,
-              'error_markers' => [], 'redirect_to' => null, 'ok' => false, 'note' => ''];
+              'error_markers' => [], 'redirect_to' => null, 'ok' => false, 'expected' => $expect, 'note' => ''];
 
     if (!$sessionEstablished) {
         $entry['note'] = 'session not established (login fetch failed: ' . $loginHttp . ' ' . $loginErr . ')';
@@ -128,10 +132,24 @@ foreach ($pages as $path => $name) {
 
     // A page is "ok" if HTTP 200, no curl error, no fatal/SQLSTATE markers, and not a login shell
     $isLoginShell = (stripos($body, 'aps-admin-body') === false && stripos($body, 'login') !== false && $httpCode === 200);
-    $entry['ok'] = ($errNo === 0 && $httpCode === 200 && count($entry['error_markers']) === 0 && !$isLoginShell);
+    $redirectToLogin = (stripos((string)$effectiveUrl, '/login') !== false) || (stripos((string)($entry['redirect_to'] ?? ''), '/login') !== false);
+    $hasMarkers = count($entry['error_markers']) > 0;
+    $baseOk = ($errNo === 0 && $httpCode === 200 && !$hasMarkers);
+
+    if ($expect === 'admin_should_redirect_to_login') {
+        // Role-isolation check: admin session must NOT access customer dashboard.
+        $entry['ok'] = $baseOk && $isLoginShell && $redirectToLogin;
+        $entry['note'] .= $entry['ok']
+            ? ' expected role-isolation redirect to login (admin session on customer page)'
+            : ' UNEXPECTED: admin session was not redirected to login as expected';
+    } else {
+        $entry['ok'] = $baseOk && !$isLoginShell;
+        if ($isLoginShell) $entry['note'] .= ' appears to be login shell (torn session)';
+    }
+
     if ($entry['redirect_to']) $entry['note'] .= ' redirects to ' . $entry['redirect_to'] . '; ';
-    if (count($entry['error_markers']) > 0) $entry['note'] .= ' error_markers=' . count($entry['error_markers']);
-    if ($isLoginShell) $entry['note'] .= ' appears to be login shell (torn session)';
+    if ($effectiveUrl && $effectiveUrl !== $url) $entry['note'] .= ' effective=' . $effectiveUrl . '; ';
+    if ($hasMarkers) $entry['note'] .= ' error_markers=' . count($entry['error_markers']);
 
     $results[] = $entry;
 }

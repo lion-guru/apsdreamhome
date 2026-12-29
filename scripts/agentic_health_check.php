@@ -108,7 +108,8 @@ $taskHealth = [];
 $agentTasks = [
     'APS-Agentic-Dev-Loop', 'APS-Agentic-Watchdog', 'APS-Agentic-Discovery',
     'APS-Agentic-Issue-Finder', 'APS-Agentic-Smoke-QA', 'APS-Agentic-Status-Report',
-    'APS-Agentic-Browser-Smoke',
+    'APS-Agentic-Browser-Smoke', 'APS-Agentic-Health-Check', 'APS-Agentic-Notify',
+    'APS-Agentic-Visual-Reg', 'APS-Agentic-Auth-Survey', 'APS-Agentic-Cleanup',
 ];
 foreach ($agentTasks as $taskName) {
     $out = [];

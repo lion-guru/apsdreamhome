@@ -94,18 +94,31 @@ if ($modelGuard) {
     foreach (($modelGuard['models'] ?? []) as $m => $info) { if (($info['status'] ?? '') === 'ok') $ok[] = $m; }
     $modelLine = 'models_ok=' . ($ok ? implode(', ', $ok) : 'none') . ' | working=' . ($modelGuard['working_model'] ?? 'none');
 }
+$healthJson = is_file($tmp . '/agentic_health.json') ? (json_decode((string)file_get_contents($tmp . '/agentic_health.json'), true) ?: []) : [];
+$healthStatus = strtoupper((string)($healthJson['overall'] ?? 'unknown'));
+$healthFails = (array)($healthJson['fails'] ?? []);
+$healthWarns = (array)($healthJson['warns'] ?? []);
+$healthAt = (string)($healthJson['at'] ?? '');
+$notifyJson = is_file($tmp . '/agentic_notify.json') ? (json_decode((string)file_get_contents($tmp . '/agentic_notify.json'), true) ?: []) : [];
+$notifyAlerts = (array)($notifyJson['alerts'] ?? []);
+$notifyAt = (string)($notifyJson['generated_at'] ?? '');
 
 $out[] = 'WATCHDOG: ' . $watchdogStatus . ($watchdogReason ? ' | ' . $watchdogReason : '');
+$out[] = 'HEALTH: ' . $healthStatus . ' | fails=' . count($healthFails) . ' warns=' . count($healthWarns) . ($healthFails ? ' [' . implode(', ', array_slice($healthFails, 0, 5)) . ']' : '') . ($healthAt ? ' | at=' . $healthAt : '');
+$out[] = 'NOTIFY: alerts=' . count($notifyAlerts) . ($notifyAlerts ? ' | top=' . substr((string)$notifyAlerts[0], 0, 120) : '') . ($notifyAt ? ' | at=' . $notifyAt : '');
 if ($modelLine !== '') $out[] = 'MODEL_GUARD: ' . $modelLine;
 $actions = [];
 if (in_array($watchdogStatus, ['STALE', 'SUSPECT_STUCK', 'UNKNOWN'], true)) $actions[] = 'WATCHDOG ' . $watchdogStatus . ': ' . ($watchdogReason ?: 'check watchdog report');
 else $actions[] = 'WATCHDOG OK: no stale/stuck loop detected';
-$readyCount = (int)($discoveryJson['ready'] ?? $ready);
+$readyCount = (int)$ready;
 $actions[] = $readyCount > 0 ? ('BACKLOG READY=' . $readyCount . ': loop has safe work to pick') : 'BACKLOG READY=0: add 1-2 low-risk allowlisted tasks';
 $actions[] = 'LAST RUN: task=' . ($latestData['task'] ?? 'none') . ' result=' . ($latestData['result'] ?? 'unknown') . ' (' . substr((string)($latestData['note'] ?? ''), 0, 100) . ')';
+if ($healthFails) $actions[] = 'HEALTH FAIL: ' . implode(', ', array_slice($healthFails, 0, 4));
+elseif ($healthWarns) $actions[] = 'HEALTH WARN: ' . implode(', ', array_slice($healthWarns, 0, 4));
+if ($notifyAlerts) $actions[] = 'NOTIFY: ' . substr((string)$notifyAlerts[0], 0, 140);
 $out[] = '';
 $out[] = 'TOP ACTIONS:';
-foreach (array_slice($actions, 0, 3) as $i => $a) $out[] = '  ' . ($i + 1) . '. ' . $a;
+foreach (array_slice($actions, 0, 5) as $i => $a) $out[] = '  ' . ($i + 1) . '. ' . $a;
 $report = implode(PHP_EOL, $out) . PHP_EOL;
 echo $report;
 @file_put_contents($tmp . '/agentic_status_report.txt', $report);
@@ -128,12 +141,17 @@ if (is_array($latestData)) {
         . '</table>';
 }
 $bannerColor = '#1a7f37';
-if (in_array($watchdogStatus, ['STALE', 'SUSPECT_STUCK', 'UNKNOWN'], true)) $bannerColor = '#b42318';
-$banner = '<div style="padding:10px 12px;border:1px solid ' . $bannerColor . ';color:' . $bannerColor . ';font-weight:bold;margin:10px 0;">WATCHDOG: ' . $esc($watchdogStatus) . ($watchdogReason ? ' - ' . $esc($watchdogReason) : '') . '</div>';
+if (in_array($watchdogStatus, ['STALE', 'SUSPECT_STUCK', 'UNKNOWN'], true) || $healthFails) $bannerColor = '#b42318';
+elseif ($healthWarns || $notifyAlerts) $bannerColor = '#b54708';
+$banner = '<div style="padding:10px 12px;border:1px solid ' . $bannerColor . ';color:' . $bannerColor . ';font-weight:bold;margin:10px 0;">WATCHDOG: ' . $esc($watchdogStatus) . ($watchdogReason ? ' - ' . $esc($watchdogReason) : '') . ' | HEALTH: ' . $esc($healthStatus) . ' | ALERTS: ' . count($notifyAlerts) . '</div>';
 $modelHtml = $modelLine ? '<p><b>Model guard:</b> ' . $esc($modelLine) . '</p>' : '';
 $actionsHtml = '<h2>Top actions</h2><ol>';
-foreach (array_slice($actions, 0, 3) as $a) $actionsHtml .= '<li>' . $esc($a) . '</li>';
+foreach (array_slice($actions, 0, 5) as $a) $actionsHtml .= '<li>' . $esc($a) . '</li>';
 $actionsHtml .= '</ol>';
+$healthHtml = '<p>Status: <b>' . $esc($healthStatus) . '</b> | fails=' . count($healthFails) . ' | warns=' . count($healthWarns) . '</p>';
+if ($healthFails) $healthHtml .= '<p><b>Fails:</b> ' . $esc(implode('; ', $healthFails)) . '</p>';
+if ($healthWarns) $healthHtml .= '<p><b>Warns:</b> ' . $esc(implode('; ', $healthWarns)) . '</p>';
+if ($notifyAlerts) { $healthHtml .= '<p><b>Notify alerts:</b></p><ul>'; foreach (array_slice($notifyAlerts, 0, 8) as $a) $healthHtml .= '<li>' . $esc($a) . '</li>'; $healthHtml .= '</ul>'; }
 $html = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="300"><title>APS Agentic Dashboard</title>'
     . '<style>body{font-family:Arial,sans-serif;margin:24px;line-height:1.4} table{border-collapse:collapse;margin:8px 0;max-width:1200px} th,td{border:1px solid #ccc;padding:6px 8px;vertical-align:top} pre{background:#f7f7f7;padding:12px;border:1px solid #ddd;overflow:auto;white-space:pre-wrap} .muted{color:#555}</style></head><body>'
     . '<h1>APS Agentic Dashboard</h1>'
@@ -145,6 +163,7 @@ $html = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refr
     . ($dirtyCount > 0 ? '<p><b>Dirty top:</b> ' . $esc(implode(' | ', array_slice($git, 0, 5))) . '</p>' : '')
     . '<h2>Latest run</h2>' . $latestHtml
     . '<h2>Recent runs</h2><table><tr><th>Finished</th><th>Task</th><th>Result</th><th>Gates</th><th>Note</th></tr>' . ($rows ?: '<tr><td colspan="5">No runs yet</td></tr>') . '</table>'
+    . '<h2>Health / Notify</h2>' . $healthHtml
     . '<h2>Watchdog</h2><pre>' . $esc($watchdog) . '</pre>'
     . '<h2>Discovery (latest)</h2><pre>' . $esc($discovery) . '</pre>'
     . '<h2>Last commits</h2><pre>' . $esc(implode(PHP_EOL, $commits)) . '</pre>'

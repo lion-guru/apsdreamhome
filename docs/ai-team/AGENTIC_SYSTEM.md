@@ -12,6 +12,11 @@ This is the local autonomous-dev support system for APS Dream Home. It is **low-
 | `scripts/agentic_issue_finder.php` | `APS-Agentic-Issue-Finder` (daily 07:30) | Read-only issue signals. |
 | `scripts/agentic_smoke_qa.php` / smoke runner | `APS-Agentic-Smoke-QA` (daily 09:00) | Smoke/QA evidence (read-only). |
 | `scripts/agentic_status_report.php` | `APS-Agentic-Status-Report` (daily 08:30) | Writes status report + dashboard. |
+| `scripts/agentic_health_check.php` | `APS-Agentic-Health-Check` (hourly) | Disk/DB/lock/heartbeat/scheduled-task health (read-only). |
+| `scripts/agentic_notify.php` | `APS-Agentic-Notify` (every 4h) | Dry-run alert builder; Telegram/Email send is owner-gated. |
+| `scripts/agentic_visual_regression.php` | `APS-Agentic-Visual-Reg` (every 4h) | GD pixel-diff against approved baselines (read-only). |
+| `scripts/agentic_auth_survey.php` | `APS-Agentic-Auth-Survey` (every 4h) | Cookie-jar auth + role-page reachability survey (read-only). |
+| `scripts/agentic_cleanup_runs.php` | `APS-Agentic-Cleanup` (weekly Sun 03:00) | Dry-run report of old run dirs; delete only with explicit `--delete`. |
 | `scripts/agentic_doctor.php` | Manual (`scripts/run_morning_check.cmd`) | Runs watchdog + discovery + status report and opens dashboard. |
 
 ## Extra helpers
