@@ -1997,6 +1997,28 @@ class AppLocalizations {
 
   // My site visits
   String get mySiteVisits => _t('mySiteVisits');
+
+  String get cancelVisitTitle => _t('cancelVisitTitle');
+  String get cancelVisitConfirmMessage => _t('cancelVisitConfirmMessage');
+  String get yesCancelLabel => _t('yesCancelLabel');
+  String get visitCancelledSuccess => _t('visitCancelledSuccess');
+  String get cancelFailedLabel => _t('cancelFailedLabel');
+  String cancelFailedWithError(String error) => _t('cancelFailedWithError').replaceFirst('{error}', error);
+  String failedToLoadVisitsWithError(String error) => _t('failedToLoadVisitsWithError').replaceFirst('{error}', error);
+  String get couldNotLoadSlots => _t('couldNotLoadSlots');
+  String get rescheduleVisitTitle => _t('rescheduleVisitTitle');
+  String get tapToChangeDate => _t('tapToChangeDate');
+  String get noSlotsAvailableTryAnotherDate => _t('noSlotsAvailableTryAnotherDate');
+  String get confirmRescheduleLabel => _t('confirmRescheduleLabel');
+  String get visitRescheduledSuccess => _t('visitRescheduledSuccess');
+  String get couldNotReschedule => _t('couldNotReschedule');
+  String couldNotRescheduleWithError(String error) => _t('couldNotRescheduleWithError').replaceFirst('{error}', error);
+  String get rateYourSiteVisitTitle => _t('rateYourSiteVisitTitle');
+  String rateStarsTooltip(String count) => _t('rateStarsTooltip').replaceFirst('{count}', count);
+  String get yourFeedbackOptionalLabel => _t('yourFeedbackOptionalLabel');
+  String get howWasTheVisitHint => _t('howWasTheVisitHint');
+  String get thanksFeedbackSaved => _t('thanksFeedbackSaved');
+  String get couldNotSaveFeedback => _t('couldNotSaveFeedback');
   String get statusScheduled => _t('statusScheduled');
   String get statusConfirmed => _t('statusConfirmed');
   String get statusCompleted => _t('statusCompleted');
@@ -9339,6 +9361,27 @@ class AppLocalizations {
       'sponsorCodeRequired':
           'Sponsor / referral code is required for associates',
       'mySiteVisits': 'My Site Visits',
+      'cancelVisitTitle': 'Cancel Visit',
+      'cancelVisitConfirmMessage': 'Are you sure you want to cancel this site visit?',
+      'yesCancelLabel': 'Yes, Cancel',
+      'visitCancelledSuccess': 'Visit cancelled successfully',
+      'cancelFailedLabel': 'Cancel failed',
+      'cancelFailedWithError': 'Cancel failed: {error}',
+      'failedToLoadVisitsWithError': 'Failed to load visits: {error}',
+      'couldNotLoadSlots': 'Could not load slots',
+      'rescheduleVisitTitle': 'Reschedule Visit',
+      'tapToChangeDate': 'Tap to change date',
+      'noSlotsAvailableTryAnotherDate': 'No slots available for this date. Try another date.',
+      'confirmRescheduleLabel': 'Confirm Reschedule',
+      'visitRescheduledSuccess': 'Visit rescheduled. The team has been notified.',
+      'couldNotReschedule': 'Could not reschedule',
+      'couldNotRescheduleWithError': 'Could not reschedule: {error}',
+      'rateYourSiteVisitTitle': 'Rate your site visit',
+      'rateStarsTooltip': 'Rate {count} stars',
+      'yourFeedbackOptionalLabel': 'Your feedback (optional)',
+      'howWasTheVisitHint': 'How was the visit?',
+      'thanksFeedbackSaved': 'Thanks! Your feedback was saved.',
+      'couldNotSaveFeedback': 'Could not save feedback',
       'statusScheduled': 'Scheduled',
       'statusConfirmed': 'Confirmed',
       'statusCompleted': 'Completed',
@@ -15928,6 +15971,27 @@ class AppLocalizations {
           'आप {role} के रूप में रजिस्टर कर रहे हैं। अगर गलत है तो वापस जाकर सही कार्ड चुनें।',
       'sponsorCodeRequired': 'एसोसिएट के लिए स्पॉन्सर / रेफरल कोड ज़रूरी है',
       'mySiteVisits': 'मेरी साइट विज़िट',
+      'cancelVisitTitle': 'विज़िट रद्द करें',
+      'cancelVisitConfirmMessage': 'क्या आप वाकई इस साइट विज़िट को रद्द करना चाहते हैं?',
+      'yesCancelLabel': 'हाँ, रद्द करें',
+      'visitCancelledSuccess': 'विज़िट सफलतापूर्वक रद्द हो गई',
+      'cancelFailedLabel': 'रद्द करना विफल रहा',
+      'cancelFailedWithError': 'रद्द करना विफल रहा: {error}',
+      'failedToLoadVisitsWithError': 'विज़िट लोड नहीं हो सकीं: {error}',
+      'couldNotLoadSlots': 'स्लॉट लोड नहीं हो सके',
+      'rescheduleVisitTitle': 'विज़िट रीशेड्यूल करें',
+      'tapToChangeDate': 'तारीख बदलने के लिए टैप करें',
+      'noSlotsAvailableTryAnotherDate': 'इस तारीख के लिए कोई स्लॉट उपलब्ध नहीं है। दूसरी तारीख आज़माएँ।',
+      'confirmRescheduleLabel': 'रीशेड्यूल की पुष्टि करें',
+      'visitRescheduledSuccess': 'विज़िट रीशेड्यूल हो गई। टीम को सूचित कर दिया गया है।',
+      'couldNotReschedule': 'रीशेड्यूल नहीं हो सका',
+      'couldNotRescheduleWithError': 'रीशेड्यूल नहीं हो सका: {error}',
+      'rateYourSiteVisitTitle': 'अपनी साइट विज़िट को रेट करें',
+      'rateStarsTooltip': '{count} स्टार रेट करें',
+      'yourFeedbackOptionalLabel': 'आपकी प्रतिक्रिया (वैकल्पिक)',
+      'howWasTheVisitHint': 'विज़िट कैसी रही?',
+      'thanksFeedbackSaved': 'धन्यवाद! आपकी प्रतिक्रिया सहेज ली गई।',
+      'couldNotSaveFeedback': 'प्रतिक्रिया सहेजी नहीं जा सकी',
       'statusScheduled': 'शेड्यूल्ड',
       'statusConfirmed': 'कन्फर्म',
       'statusCompleted': 'पूरी हुई',

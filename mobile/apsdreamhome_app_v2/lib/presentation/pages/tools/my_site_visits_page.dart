@@ -139,7 +139,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Cancel failed: $e'),
+          content: Text(AppLocalizations.of(context).cancelFailedWithError('$e')),
           backgroundColor: Colors.red,
         ),
       );
@@ -478,7 +478,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialog) => AlertDialog(
-          title: const Text('Rate your site visit'),
+          title: Text(AppLocalizations.of(context).rateYourSiteVisitTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
