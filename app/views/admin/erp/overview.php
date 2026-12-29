@@ -661,6 +661,16 @@ html.dark-mode .erp-board-row{border-bottom-color:#334155}
                 <div class="qa-text"><div class="qa-title">GST Charge-Heads</div><div class="qa-desc"><?= !empty($s['gst_heads_configured']) ? 'GST heads configured' : 'GST charge-head config pending (CA/owner)' ?></div></div>
                 <i class="fas fa-chevron-right qa-arrow"></i>
             </a>
+            <a href="<?= BASE_URL ?>/admin/ca-ai-agent" class="erp-quick-action<?= empty($s['gst_heads_configured']) ? ' erp-quick-action--alert' : '' ?>">
+                <div class="qa-icon"><i class="fas fa-user-tie"></i></div>
+                <div class="qa-text"><div class="qa-title">CA AI Agent</div><div class="qa-desc">GST/EMI/month-close advisory checks</div></div>
+                <i class="fas fa-chevron-right qa-arrow"></i>
+            </a>
+            <a href="<?= BASE_URL ?>/admin/lawyer-ai-agent" class="erp-quick-action<?= (($s['legal_pending_total'] ?? 0) > 0) ? ' erp-quick-action--alert' : '' ?>">
+                <div class="qa-icon"><i class="fas fa-gavel"></i></div>
+                <div class="qa-text"><div class="qa-title">Lawyer AI Agent</div><div class="qa-desc">RERA/NOC/GDA/deadline pending checks</div></div>
+                <i class="fas fa-chevron-right qa-arrow"></i>
+            </a>
         </div>
     </div>
 

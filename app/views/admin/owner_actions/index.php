@@ -17,6 +17,19 @@ $label = static fn($s) => match($s) { 'ok' => 'OK', 'review' => 'Review', 'manua
 
     <div class="alert alert-info border-0 shadow-sm">This page shows <strong>presence/status only</strong>. It does not expose secret values, does not make live calls, and does not invent legal/financial numbers.</div>
 
+    <div class="row g-3 mb-4">
+        <div class="col-12">
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-primary" href="<?= $esc($base) ?>/admin/gst/charge-heads"><i class="fas fa-percentage me-1"></i>GST Charge-Heads</a>
+                <a class="btn btn-outline-primary" href="<?= $esc($base) ?>/admin/ca-ai-agent"><i class="fas fa-user-tie me-1"></i>CA AI Agent</a>
+                <a class="btn btn-outline-primary" href="<?= $esc($base) ?>/admin/lawyer-ai-agent"><i class="fas fa-gavel me-1"></i>Lawyer AI Agent</a>
+                <a class="btn btn-outline-primary" href="<?= $esc($base) ?>/admin/monetization"><i class="fas fa-coins me-1"></i>Monetization</a>
+                <a class="btn btn-outline-primary" href="<?= $esc($base) ?>/admin/legal/ai-desk"><i class="fas fa-scale-balanced me-1"></i>Legal AI Desk</a>
+                <a class="btn btn-outline-primary" href="<?= $esc($base) ?>/admin/accounts/ai-desk"><i class="fas fa-calculator me-1"></i>Accounts AI Desk</a>
+            </div>
+        </div>
+    </div>
+
     <div class="card border-0 shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">

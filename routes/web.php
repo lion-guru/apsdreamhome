@@ -6735,6 +6735,8 @@ $router->get('/admin/monetization',                     'Admin\\MonetizationCont
 $router->get('/admin/accounts/ai-desk', 'Admin\\AccountsAiDeskController@index');
 $router->get('/admin/gst/charge-heads', 'Admin\\GstChargeHeadController@index');
 $router->post('/admin/gst/charge-heads/save', 'Admin\\GstChargeHeadController@save');
+$router->get('/admin/ca-ai-agent', 'Admin\\CaAiAgentController@index');
+$router->get('/admin/lawyer-ai-agent', 'Admin\\LawyerAiAgentController@index');
 $router->get('/admin/owner-actions', 'Admin\\OwnerActionCenterController@index');
 $router->post('/admin/monetization/save',                'Admin\\MonetizationController@save');
 $router->post('/admin/service-configs/update',          'Admin\\ServiceConfigController@update');

@@ -145,6 +145,7 @@ if ($role === 'associate') {
                             ['icon' => 'fas fa-key', 'color' => '#ef4444', 'label' => 'Rent Income', 'url' => '/admin/rental-listings/income'],
                             ['icon' => 'fas fa-coins', 'color' => '#16a34a', 'label' => 'Monetization', 'url' => '/admin/monetization'],
                             ['icon' => 'fas fa-calculator', 'color' => '#0ea5e9', 'label' => 'CA AI Desk', 'url' => '/admin/accounts/ai-desk'],
+                            ['icon' => 'fas fa-user-tie', 'color' => '#0ea5e9', 'label' => 'CA AI Agent', 'url' => '/admin/ca-ai-agent'],
                         ],
                         in_array($role, ['senior_developer', 'developer', 'it_manager']) => [
                             ['icon' => 'fas fa-laptop-code', 'color' => '#3b82f6', 'label' => 'IT Dashboard', 'url' => '/admin/dashboard/it'],
@@ -160,6 +161,7 @@ if ($role === 'associate') {
                         ],
                         $role === 'legal_advisor' => [
                             ['icon' => 'fas fa-robot', 'color' => '#0ea5e9', 'label' => 'Legal AI Desk', 'url' => '/admin/legal/ai-desk'],
+                            ['icon' => 'fas fa-gavel', 'color' => '#8b5cf6', 'label' => 'Lawyer AI Agent', 'url' => '/admin/lawyer-ai-agent'],
                             ['icon' => 'fas fa-gavel', 'color' => '#8b5cf6', 'label' => 'Legal Docs', 'url' => '/admin/legal'],
                             ['icon' => 'fas fa-scale-balanced', 'color' => '#dc2626', 'label' => 'RERA/EC Tracker', 'url' => '/admin/legal/ec-tracker'],
                             ['icon' => 'fas fa-balance-scale', 'color' => '#f59e0b', 'label' => 'NOC Registry', 'url' => '/admin/noc-registry'],
@@ -179,6 +181,8 @@ if ($role === 'associate') {
                             ['icon' => 'fas fa-scale-balanced', 'color' => '#dc2626', 'label' => 'Legal AI Desk', 'url' => '/admin/legal/ai-desk'],
                             ['icon' => 'fas fa-coins', 'color' => '#16a34a', 'label' => 'Monetization', 'url' => '/admin/monetization'],
                             ['icon' => 'fas fa-calculator', 'color' => '#0ea5e9', 'label' => 'CA AI Desk', 'url' => '/admin/accounts/ai-desk'],
+                            ['icon' => 'fas fa-user-tie', 'color' => '#0ea5e9', 'label' => 'CA AI Agent', 'url' => '/admin/ca-ai-agent'],
+                            ['icon' => 'fas fa-gavel', 'color' => '#8b5cf6', 'label' => 'Lawyer AI Agent', 'url' => '/admin/lawyer-ai-agent'],
                         ],
                     };
                     foreach ($quickActions as $action): ?>
