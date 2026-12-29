@@ -1150,6 +1150,11 @@ class AppLocalizations {
   String maximumCharactersLabel(String max) => _t('maximumCharactersLabel').replaceFirst('{max}', max);
   String editRecordNumber(String id) => _t('editRecordNumber').replaceFirst('{id}', id);
   String get createRecordTitle => _t('createRecordTitle');
+
+  String get createUserTitle => _t('createUserTitle');
+  String get adminPanelUserSubtitle => _t('adminPanelUserSubtitle');
+  String get noCreatableRoleTitle => _t('noCreatableRoleTitle');
+  String get noCreatableRoleMessage => _t('noCreatableRoleMessage');
   String get formNotFoundTitle => _t('formNotFoundTitle');
   String get noPermissionTitle => _t('noPermissionTitle');
   String get noEditableFieldTitle => _t('noEditableFieldTitle');
@@ -8530,6 +8535,10 @@ class AppLocalizations {
       'maximumCharactersLabel': 'Maximum {max} characters',
       'editRecordNumber': 'Edit record #{id}',
       'createRecordTitle': 'Create record',
+      'createUserTitle': 'Create user',
+      'adminPanelUserSubtitle': 'Admin panel user',
+      'noCreatableRoleTitle': 'No role found',
+      'noCreatableRoleMessage': 'The server did not provide any creatable role. Retry, or create the user from the web desk.',
       'formNotFoundTitle': 'Form not found',
       'noPermissionTitle': 'No permission',
       'noEditableFieldTitle': 'No editable field',
@@ -15108,6 +15117,10 @@ class AppLocalizations {
       'maximumCharactersLabel': 'अधिकतम {max} अक्षर',
       'editRecordNumber': 'रिकॉर्ड #{id} संपादित करें',
       'createRecordTitle': 'रिकॉर्ड बनाएं',
+      'createUserTitle': 'यूज़र बनाएँ',
+      'adminPanelUserSubtitle': 'एडमिन पैनल यूज़र',
+      'noCreatableRoleTitle': 'कोई रोल नहीं मिला',
+      'noCreatableRoleMessage': 'सर्वर ने कोई बनाने योग्य रोल नहीं दिया। दोबारा कोशिश करें, या वेब डेस्क से यूज़र बनाएँ।',
       'formNotFoundTitle': 'फॉर्म नहीं मिला',
       'noPermissionTitle': 'अनुमति नहीं है',
       'noEditableFieldTitle': 'कोई संपादन योग्य फ़ील्ड नहीं',

@@ -192,8 +192,8 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AdminModuleHeader(
-          title: 'Create user',
-          subtitle: 'Admin panel user',
+          title: AppLocalizations.of(context).createUserTitle,
+          subtitle: AppLocalizations.of(context).adminPanelUserSubtitle,
           onBack: () => context.pop(),
         ),
         Expanded(child: _body()),
@@ -209,10 +209,9 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
       return AdminModuleErrorState(error: _rolesError!, onRetry: _loadRoles);
     }
     if (_roles.isEmpty) {
-      return const AdminModuleEmptyState(
-        title: 'Koi role nahi mila',
-        message: 'Server ne koi creatable role nahi diya. Retry karein ya web '
-            'desk par user banayein.',
+      return AdminModuleEmptyState(
+        title: AppLocalizations.of(context).noCreatableRoleTitle,
+        message: AppLocalizations.of(context).noCreatableRoleMessage,
         icon: Icons.badge_outlined,
       );
     }
@@ -232,7 +231,7 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
             isExpanded: true,
             decoration: InputDecoration(
               labelText: AppLocalizations.of(context).roleRequiredLabel,
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
               isDense: true,
             ),
             items: [
@@ -258,7 +257,7 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
               labelText: AppLocalizations.of(context).fullNameRequiredLabel,
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
               isDense: true,
             ),
             validator: _validateName,
@@ -271,7 +270,7 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
             keyboardType: TextInputType.emailAddress,
             decoration: InputDecoration(
               labelText: AppLocalizations.of(context).emailRequiredLabel,
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
               isDense: true,
             ),
             validator: _validateEmail,
@@ -289,7 +288,7 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
             decoration: InputDecoration(
               labelText: AppLocalizations.of(context).phoneRequiredLabel,
               hintText: '10-digit mobile number',
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
               isDense: true,
             ),
             validator: _validatePhone,
@@ -333,7 +332,7 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
               labelText: AppLocalizations.of(context).cityLabel,
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
               isDense: true,
             ),
             validator: (_) => _serverFieldError('city'),
