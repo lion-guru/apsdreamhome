@@ -61,22 +61,29 @@ try {
         throw "mysqldump failed with exit code $($process.ExitCode): $err"
     }
     
-    # Compress
+    # Compress (prefer 7-Zip .gz, fallback to built-in Compress-Archive .zip)
     Write-Host "Compressing backup..."
-    & "C:\Program Files\7-Zip\7z.exe" a -tgzip $compressedFile $backupFile | Out-Null
-    
+    $sevenZip = "C:\Program Files\7-Zip\7z.exe"
+    if (Test-Path $sevenZip) {
+        & $sevenZip a -tgzip $compressedFile $backupFile | Out-Null
+        $finalFile = $compressedFile
+    } else {
+        $finalFile = "$backupFile.zip"
+        Compress-Archive -Path $backupFile -DestinationPath $finalFile -Force
+    }
+
     # Remove uncompressed file
     Remove-Item $backupFile -Force
     Remove-Item "$backupFile.err" -Force -ErrorAction SilentlyContinue
-    
-    $size = (Get-Item $compressedFile).Length
+
+    $size = (Get-Item $finalFile).Length
     $sizeMB = [math]::Round($size / 1MB, 2)
-    
-    Write-Host "✅ Backup completed: $compressedFile ($sizeMB MB)" -ForegroundColor Green
-    
+
+    Write-Host "Backup completed: $finalFile ($sizeMB MB)" -ForegroundColor Green
+
     # Cleanup old backups (keep last 30 days)
     $cutoff = (Get-Date).AddDays(-30)
-    Get-ChildItem $BackupDir -Filter "apsdreamhome_*.sql.gz" | Where-Object { $_.LastWriteTime -lt $cutoff } | Remove-Item -Force
+    Get-ChildItem $BackupDir -Filter "apsdreamhome_*.sql*" | Where-Object { $_.LastWriteTime -lt $cutoff -and $_.Name -notlike "*.err" } | Remove-Item -Force
     Write-Host "Old backups cleaned up (older than 30 days)"
     
     Write-Host "=== Backup Completed Successfully ===" -ForegroundColor Green
