@@ -31,6 +31,8 @@ class CaAiAgentController extends AdminController
         $pendingCount += count(array_filter($monthClose, static fn($m) => $m['status'] === 'pending'));
 
         $suggestions = $this->buildSuggestions($gstHeads, $emiHeads, $monthClose, $compliance);
+        $knowledge = $this->knowledgePack();
+        $rag = $this->ragStatus();
 
         return $this->render('admin/ca_ai_agent/index', [
             'page_title' => 'CA AI Agent (Advisory)',
@@ -40,6 +42,8 @@ class CaAiAgentController extends AdminController
             'invoice_hints' => $invoiceHints,
             'compliance' => $compliance,
             'suggestions' => $suggestions,
+            'knowledge' => $knowledge,
+            'rag' => $rag,
             'pending_count' => $pendingCount,
         ]);
     }
@@ -207,5 +211,68 @@ class CaAiAgentController extends AdminController
         }
         $s[] = ['priority' => 'medium', 'title' => 'Month-end close routine', 'body' => 'Reconcile cashbook/bank/UPI/gateway, verify rent receipts, confirm commission ledger, review refunds/chargebacks, lock GST invoice summary, and get CA sign-off before filing.'];
         return $s;
+    }
+
+    private function ragStatus(): array
+    {
+        $out = ['available' => false, 'label' => 'RAG status unavailable', 'detail' => 'Knowledge search not checked.'];
+        try {
+            if (!class_exists('App\\Services\\AI\\RAGService')) {
+                $out['detail'] = 'RAGService class not loaded.';
+                return $out;
+            }
+            $health = \App\Services\AI\RAGService::getInstance()->getHealth();
+            $out['available'] = !empty($health['ok']);
+            $out['label'] = $out['available'] ? 'RAG knowledge available' : 'RAG knowledge degraded';
+            $chunks = $health['chunks'] ?? $health['total_chunks'] ?? null;
+            $out['detail'] = $chunks !== null
+                ? ('Chunks/index: ' . (string) $chunks . '. Use for reference only; tax treatment must be verified by CA.')
+                : 'Use for reference only; tax treatment must be verified by CA/accountant.';
+        } catch (\Throwable $e) {
+            error_log('CaAiAgentController::ragStatus: ' . $e->getMessage());
+            $out['detail'] = 'RAG health check failed. Use manual CA/accountant verification.';
+        }
+        return $out;
+    }
+
+    private function knowledgePack(): array
+    {
+        return [
+            [
+                'title' => 'GST charge-head classification (CA sign-off required)',
+                'items' => [
+                    'Classify every charge head separately: land/plot value, development/infrastructure, PLC/amenities, construction service, maintenance, processing/convenience, late fee/penalty, interest, govt pass-through.',
+                    'Do not apply a guessed GST rate. Keep "Not configured" until CA confirms applicability, rate, SAC/HSN treatment, and invoice wording.',
+                    'For pure land transfer, keep land value separate from any service/construction component; CA confirms contract structure.',
+                    'Govt charges (stamp duty/registration) are pass-through; do not collect as company GST output unless CA confirms otherwise.',
+                ],
+            ],
+            [
+                'title' => 'EMI / receipt accounting',
+                'items' => [
+                    'Split EMI receipts into principal, interest, late fee, penalty, processing fee; never post as one mixed bucket.',
+                    'Interest/late-fee/penalty tax treatment can differ; CA confirms before GST posting.',
+                    'Match every receipt to booking/payment schedule and bank/UPI/gateway proof before marking collected.',
+                    'Refunds/chargebacks need owner approval + CA review for tax reversal/adjustment impact.',
+                ],
+            ],
+            [
+                'title' => 'Invoice & month-close controls',
+                'items' => [
+                    'Invoice should show clear line items: land value, development/service charges, taxes (only configured), and govt pass-through.',
+                    'Month close: reconcile cashbook/bank/UPI/gateway, confirm rent receipts, review commission/TDS, lock GST summary, then CA sign-off.',
+                    'No payout without KYC/bank proof, commission eligibility check, refund/clawback check, and TDS treatment review.',
+                    'Keep evidence: invoice, receipt, bank statement line, approval note, and ledger entry reference.',
+                ],
+            ],
+            [
+                'title' => 'Compliance escalation',
+                'items' => [
+                    'If GST head is unconfigured, block "final tax" claim in UI/docs and escalate to owner+CA.',
+                    'If legal deadline is overdue, hold customer-facing legal claim and coordinate with Lawyer AI/Legal desk.',
+                    'Before filing/payment: CA confirms numbers; accounts executes; owner approves exceptions/refunds.',
+                ],
+            ],
+        ];
     }
 }

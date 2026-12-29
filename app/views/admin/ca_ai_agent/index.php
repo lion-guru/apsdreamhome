@@ -5,6 +5,8 @@ $month_close = $month_close ?? [];
 $invoice_hints = $invoice_hints ?? [];
 $compliance = $compliance ?? [];
 $suggestions = $suggestions ?? [];
+$knowledge = $knowledge ?? [];
+$rag = $rag ?? ['available' => false, 'label' => 'RAG status unavailable', 'detail' => ''];
 $pending_count = (int) ($pending_count ?? 0);
 $base = defined('BASE_URL') ? rtrim((string) BASE_URL, '/') : '';
 $esc = static fn($v): string => htmlspecialchars((string) ($v ?? ''), ENT_QUOTES, 'UTF-8');
@@ -113,8 +115,12 @@ $headStatusLabel = static fn(string $s): string => match(strtolower($s)) {
 
         <div class="col-lg-7">
             <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white"><strong>CA / Accounts AI suggestions</strong></div>
+                <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div><strong>CA / Accounts AI suggestions</strong> <span class="text-muted small">(rule-based, review required)</span></div>
+                    <span class="badge bg-<?= !empty($rag['available']) ? 'success' : 'warning text-dark' ?>"><?= $esc($rag['label'] ?? 'RAG') ?></span>
+                </div>
                 <div class="card-body">
+                    <div class="small text-muted mb-3"><strong>Knowledge source:</strong> <?= $esc($rag['detail'] ?? '') ?> <a href="<?= $esc($base) ?>/admin/ai-hub">AI Hub/RAG</a> · <a href="<?= $esc($base) ?>/admin/ai-training">AI Training</a></div>
                     <?php foreach ($suggestions as $s): ?>
                         <div class="border rounded p-3 mb-2">
                             <span class="badge bg-<?= $esc($badge((string)($s['priority'] ?? 'medium'))) ?> me-2"><?= $esc(strtoupper((string)($s['priority'] ?? 'medium'))) ?></span>
@@ -139,6 +145,26 @@ $headStatusLabel = static fn(string $s): string => match(strtolower($s)) {
                     <?php endforeach; ?>
                     </tbody>
                 </table></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white"><strong>Role knowledge pack (CA / Accounts)</strong> <span class="text-muted small">(general workflow guidance; verify with CA/accountant and official rules)</span></div>
+        <div class="card-body">
+            <div class="row g-3">
+                <?php foreach ($knowledge as $pack): ?>
+                    <div class="col-lg-6">
+                        <div class="border rounded p-3 h-100">
+                            <div class="fw-semibold mb-2"><?= $esc($pack['title'] ?? '') ?></div>
+                            <ul class="small text-muted mb-0 ps-3">
+                                <?php foreach (($pack['items'] ?? []) as $item): ?>
+                                    <li class="mb-1"><?= $esc($item) ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
             </div>
         </div>
     </div>

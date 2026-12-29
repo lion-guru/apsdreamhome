@@ -40,6 +40,8 @@ class LawyerAiAgentController extends AdminController
         $summary['total_pending'] = array_sum($summary);
 
         $suggestions = $this->buildSuggestions($summary, $missingReraColonies, $overdueDeadlines, $dueSoonDeadlines, $expiringDocs, $pendingNocs, $pendingBuilders, $gdaDeadlines);
+        $knowledge = $this->knowledgePack();
+        $rag = $this->ragStatus();
 
         return $this->render('admin/lawyer_ai_agent/index', [
             'page_title' => 'Lawyer AI Agent (Advisory)',
@@ -53,6 +55,8 @@ class LawyerAiAgentController extends AdminController
             'pending_nocs' => $pendingNocs,
             'pending_builders' => $pendingBuilders,
             'suggestions' => $suggestions,
+            'knowledge' => $knowledge,
+            'rag' => $rag,
         ]);
     }
 
@@ -231,5 +235,74 @@ class LawyerAiAgentController extends AdminController
         }
         $s[] = ['priority' => 'medium', 'title' => 'GDA / authority follow-up', 'body' => 'If any colony/project needs GDA/LDA/development-authority approval, add it as a legal deadline with authority name, file number, due date, and assignee so it appears in reminders.'];
         return $s;
+    }
+
+    private function ragStatus(): array
+    {
+        $out = ['available' => false, 'label' => 'RAG status unavailable', 'detail' => 'Knowledge search not checked.'];
+        try {
+            if (!class_exists('App\\Services\\AI\\RAGService')) {
+                $out['detail'] = 'RAGService class not loaded.';
+                return $out;
+            }
+            $health = \App\Services\AI\RAGService::getInstance()->getHealth();
+            $out['available'] = !empty($health['ok']);
+            $out['label'] = $out['available'] ? 'RAG knowledge available' : 'RAG knowledge degraded';
+            $chunks = $health['chunks'] ?? $health['total_chunks'] ?? null;
+            $out['detail'] = $chunks !== null
+                ? ('Chunks/index: ' . (string) $chunks . '. Use for reference only; legal facts must be verified.')
+                : 'Use for reference only; legal facts must be verified by legal desk/lawyer.';
+        } catch (\Throwable $e) {
+            error_log('LawyerAiAgentController::ragStatus: ' . $e->getMessage());
+            $out['detail'] = 'RAG health check failed. Use manual legal desk verification.';
+        }
+        return $out;
+    }
+
+    private function knowledgePack(): array
+    {
+        return [
+            [
+                'title' => 'RERA verification (UP/India)',
+                'items' => [
+                    'Collect real RERA registration number/certificate from promoter/owner; do not guess or publish placeholder numbers.',
+                    'Verify on official UP-RERA portal before marking verified; store proof document/link and verifier name/date.',
+                    'If missing, keep status "Pending verification" and show only "Available on request / verify with legal desk" to public.',
+                    'For every project/colony: record authority, application number, stage, validity date, and next follow-up date.',
+                ],
+            ],
+            [
+                'title' => 'GDA/LDA/Development Authority workflow',
+                'items' => [
+                    'Track authority name (GDA/LDA/other), file/application number, submission date, due/hearing date, and responsible owner.',
+                    'For overdue item: contact authority/lawyer same day, record note + evidence, set next action date; do not mark done without proof.',
+                    'Keep layout/map/approval/NOC copies in Legal Documents with expiry/validity where applicable.',
+                ],
+            ],
+            [
+                'title' => 'NOC / registry / sale-deed checks',
+                'items' => [
+                    'Before NOC: verify booking/payment/dues, identity/KYC, plot allotment, and legal title/encumbrance status.',
+                    'Issue NOC only after legal desk confirms conditions met; keep signed copy and request trail.',
+                    'Registry/sale-deed drafts must be reviewed by lawyer; confirm party names, plot/area, consideration, and govt charges.',
+                ],
+            ],
+            [
+                'title' => 'Document & deadline controls',
+                'items' => [
+                    'Maintain expiry for approvals/NOCs/agreements; alert 30 days before expiry.',
+                    'Every deadline needs owner, due date, status, evidence file/note, and next action.',
+                    'GDA/authority notices and court dates must be entered as legal deadlines immediately.',
+                ],
+            ],
+            [
+                'title' => 'Drafting / customer-safety rules',
+                'items' => [
+                    'Drafts are advisory only. Lawyer/legal desk approves before sending/filing/publishing.',
+                    'No false "verified/approved/RERA registered" claim without proof.',
+                    'Use facts table: project, party, document ID, date, amount, authority, evidence source.',
+                ],
+            ],
+        ];
     }
 }
