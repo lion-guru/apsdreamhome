@@ -1,4 +1,5 @@
 <?php
+$page_title = 'Leads';
 $stats = $stats ?? [];
 $total = $total ?? 0;
 $page = $page ?? 1;
@@ -83,11 +84,11 @@ $base = BASE_URL ?? '';
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body py-3">
             <form method="GET" action="<?= $base ?>/admin/leads" class="row g-2 align-items-end">
-                <div class="col-md-3">
+                <div class="col-12 col-md-6 col-lg-3">
                     <label class="form-label small fw-semibold">Search</label>
                     <input aria-label="Search" type="text" name="search" class="form-control form-control-sm" placeholder="Name, phone, email..." value="<?= htmlspecialchars($filters['search'] ?? '') ?>">
                 </div>
-                <div class="col-md-2">
+                <div class="col-6 col-md-3 col-lg-2">
                     <label class="form-label small fw-semibold">Status</label>
                     <select name="status" class="form-select form-select-sm" aria-label="Filter by status">
                         <option value="">All Status</option>
@@ -96,7 +97,7 @@ $base = BASE_URL ?? '';
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-6 col-md-3 col-lg-2">
                     <label class="form-label small fw-semibold">Source</label>
                     <select name="source" class="form-select form-select-sm" aria-label="Filter by source">
                         <option value="">All Sources</option>
@@ -105,7 +106,7 @@ $base = BASE_URL ?? '';
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-6 col-md-3 col-lg-2">
                     <label class="form-label small fw-semibold">Priority</label>
                     <select name="priority" class="form-select form-select-sm" aria-label="Filter by priority">
                         <option value="">All</option>
@@ -114,11 +115,12 @@ $base = BASE_URL ?? '';
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-1">
-                    <button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-filter"></i> Filter</button>
-                </div>
-                <div class="col-md-1">
-                    <a href="<?= $base ?>/admin/leads" class="btn btn-outline-secondary btn-sm w-100">Clear</a>
+                <div class="col-6 col-md-3 col-lg-3">
+                    <label class="form-label small fw-semibold d-none d-lg-block">&nbsp;</label>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm flex-fill"><i class="fas fa-filter me-1"></i>Filter</button>
+                        <a href="<?= $base ?>/admin/leads" class="btn btn-outline-secondary btn-sm flex-fill">Clear</a>
+                    </div>
                 </div>
             </form>
         </div>

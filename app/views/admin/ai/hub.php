@@ -86,7 +86,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
     <div class="row g-3 mb-4">
         <div class="col-12"><h5 class="text-muted mb-2"><i class="fas fa-wand-magic-sparkles me-1"></i> Predictive AI</h5></div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/ai-morning-brief" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -98,7 +98,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/ai-morning-brief" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -110,7 +110,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/ai-morning-brief" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -127,7 +127,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
     <div class="row g-3 mb-4">
         <div class="col-12"><h5 class="text-muted mb-2"><i class="fas fa-robot me-1"></i> AI Operations</h5></div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/agentic-ai" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -144,7 +144,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/ai-employee" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -156,7 +156,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/crm/agentic" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -171,7 +171,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
 
         <div class="col-12"><h5 class="text-muted mb-2"><i class="fas fa-brain me-1"></i> Core AI</h5></div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/ai/executive-assistant" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -184,7 +184,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/ai-morning-brief" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm" style="border-left: 4px solid #f59e0b;">
                     <div class="card-body">
@@ -196,7 +196,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/rag" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -209,7 +209,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/ai-settings" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -222,7 +222,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/ai-analytics" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -234,7 +234,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/ai-system" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -246,7 +246,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/ai-training" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -267,7 +267,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             <br><span class="text-muted">"stored" means a config blob exists at rest &mdash; keys are not proven valid until a test call succeeds.</span>
         </p></div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/ai-calling" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -279,7 +279,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/voice-scheduler" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -291,7 +291,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/sim-calling" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -305,7 +305,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
 
         <div class="col-12 mt-2"><h5 class="text-muted mb-2"><i class="fas fa-wand-magic-sparkles me-1"></i> AI Content &amp; Documents</h5></div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/legal/ai-composer" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -317,7 +317,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/tools/document-extraction" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -329,7 +329,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/ai-management" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -341,7 +341,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/ai-management/usage-analytics" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">
@@ -352,7 +352,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
                 </div>
             </a>
         </div>
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <a href="<?= $base ?>/admin/marketing-campaigns" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-body">

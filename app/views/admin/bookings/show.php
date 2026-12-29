@@ -48,7 +48,7 @@ $extraHead = '<style>
     .action-btns .btn { margin-right: 8px; margin-bottom: 8px; }
 </style>';
 ?>
-<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+<div class="d-flex justify-content-between flex-wrap flex-lg-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom gap-2">
     <div>
         <h1 class="h2"><i class="fas fa-file-contract text-primary me-2"></i><?= __('admin_booking_details') ?>
             <?php if (!empty($booking['booking_number'])): ?>
@@ -63,20 +63,20 @@ $extraHead = '<style>
             </ol>
         </nav>
     </div>
-    <div class="btn-toolbar mb-2 mb-md-0">
+    <div class="btn-toolbar mb-2 mb-md-0 gap-2 flex-wrap">
         <a href="<?= BASE_URL ?>/admin/bookings" class="btn btn-secondary">
             <i class="fas fa-arrow-left"></i> <?= __('admin_back_to_bookings') ?>
         </a>
-        <a href="<?= BASE_URL ?>/admin/bookings/<?= $booking['id'] ?>/edit" class="btn btn-primary ms-2">
+        <a href="<?= BASE_URL ?>/admin/bookings/<?= $booking['id'] ?>/edit" class="btn btn-primary">
             <i class="fas fa-edit"></i> <?= __('admin_edit_booking') ?>
         </a>
-        <a href="<?= BASE_URL ?>/admin/bookings/<?= $booking['id'] ?>/legal-kit" class="btn btn-success ms-2">
+        <a href="<?= BASE_URL ?>/admin/bookings/<?= $booking['id'] ?>/legal-kit" class="btn btn-success">
             <i class="fas fa-file-archive me-1"></i> Legal Kit
         </a>
-        <a href="<?= BASE_URL ?>/admin/sales/bookings/<?= $booking['id'] ?>/legal-kit" class="btn btn-outline-success ms-2" title="Legal Kit (Sales Lifecycle)">
+        <a href="<?= BASE_URL ?>/admin/sales/bookings/<?= $booking['id'] ?>/legal-kit" class="btn btn-outline-success" title="Legal Kit (Sales Lifecycle)">
             <i class="fas fa-file-archive me-1"></i> Sales Legal Kit
         </a>
-        <button type="button" class="btn btn-danger ms-2" onclick="confirmDelete()">
+        <button type="button" class="btn btn-danger" onclick="confirmDelete()">
             <i class="fas fa-trash"></i> <?= __('admin_delete') ?>
         </button>
     </div>

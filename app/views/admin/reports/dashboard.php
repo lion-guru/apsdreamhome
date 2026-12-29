@@ -1,9 +1,9 @@
-<?php $pageTitle = 'Reports Dashboard'; ?>
+<?php $page_title = 'Reports Dashboard'; $pageTitle = $page_title; ?>
 <div class="container-fluid">
     <div class="page-header mb-4">
         <div class="row align-items-center">
             <div class="col">
-                <h3 class="page-title"><i class="fas fa-chart-pie me-2"></i>Reports Dashboard</h3>
+                <h3 class="page-title text-body-emphasis"><i class="fas fa-chart-pie me-2"></i>Reports Dashboard</h3>
                 <ul class="breadcrumb">
                     <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/dashboard">Dashboard</a></li>
                     <li class="breadcrumb-item active">Reports</li>

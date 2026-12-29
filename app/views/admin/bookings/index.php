@@ -151,13 +151,13 @@ $active_page = 'bookings';
                          <?php endforeach; ?>
                      </select>
                  </div>
-                <div class="col-md-3">
-                    <label class="form-label">&nbsp;</label>
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label class="form-label d-none d-lg-block">&nbsp;</label>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary flex-fill">
                             <i class="fas fa-search"></i> <?= __('admin_filter_btn') ?>
                         </button>
-                        <a href="<?php echo BASE_URL; ?>/admin/bookings" class="btn btn-secondary">
+                        <a href="<?php echo BASE_URL; ?>/admin/bookings" class="btn btn-secondary flex-fill">
                             <i class="fas fa-times"></i> <?= __('admin_clear') ?>
                         </a>
                     </div>

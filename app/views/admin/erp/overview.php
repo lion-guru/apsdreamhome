@@ -877,7 +877,24 @@ document.addEventListener('DOMContentLoaded', function() {
             options: {
                 responsive: true, maintainAspectRatio: false,
                 plugins: { legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'circle', padding: 14, font: { size: 12 } } } },
-                scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } }
+                scales: {
+                    x: {
+                        stacked: true,
+                        grid: { display: false },
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 0,
+                            autoSkip: true,
+                            maxTicksLimit: 8,
+                            font: { size: 10 },
+                            callback: function(value) {
+                                var label = this.getLabelForValue(value) || '';
+                                return label.length > 12 ? label.slice(0, 12) + '…' : label;
+                            }
+                        }
+                    },
+                    y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+                }
             }
         });
     }

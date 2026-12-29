@@ -1,4 +1,5 @@
 <?php
+$page_title = 'Colonies';
 $colonies = $colonies ?? [];
 $states   = $states ?? [];
 $districts = $districts ?? [];

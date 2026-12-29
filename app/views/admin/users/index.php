@@ -1,4 +1,4 @@
-<?php $layout = "admin/layouts/admin"; $active_page = "index"; ?>
+<?php $layout = "admin/layouts/admin"; $active_page = "index"; $page_title = 'Users'; ?>
 <?php $csrf = $_SESSION['csrf_token'] ?? ''; ?>
 <?php
 // Build filter query string for pagination & sorting
@@ -147,31 +147,31 @@ $perPage = $per_page ?? 20;
     <div class="card-body" id="analyticsBody">
         <div class="row g-3">
             <!-- Users by Role -->
-            <div class="col-md-4">
+            <div class="col-12 col-md-6 col-xl-4">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-white"><h2  class="fs-6 fw-semibold mb-0">Users by Role</h2></div>
-                    <div class="card-body d-flex align-items-center justify-content-center p-4">
-                        <canvas id="roleChart" width="250" height="250"></canvas>
+                    <div class="card-body d-flex align-items-center justify-content-center p-4" style="min-height:260px;">
+                        <canvas id="roleChart"></canvas>
                     </div>
                     <div class="card-footer bg-white p-3" id="roleLegend"></div>
                 </div>
             </div>
             <!-- Users by Status -->
-            <div class="col-md-4">
+            <div class="col-12 col-md-6 col-xl-4">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-white"><h2  class="fs-6 fw-semibold mb-0">Users by Status</h2></div>
-                    <div class="card-body d-flex align-items-center justify-content-center p-4">
-                        <canvas id="statusChart" width="250" height="250"></canvas>
+                    <div class="card-body d-flex align-items-center justify-content-center p-4" style="min-height:260px;">
+                        <canvas id="statusChart"></canvas>
                     </div>
                     <div class="card-footer bg-white p-3" id="statusLegend"></div>
                 </div>
             </div>
             <!-- Registrations Trend (Last 30 Days) -->
-            <div class="col-md-4">
+            <div class="col-12 col-md-6 col-xl-4">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-white"><h2  class="fs-6 fw-semibold mb-0">Registrations (30 Days)</h2></div>
-                    <div class="card-body">
-                        <canvas id="trendChart" width="250" height="200"></canvas>
+                    <div class="card-body" style="min-height:260px;">
+                        <canvas id="trendChart"></canvas>
                     </div>
                 </div>
             </div>
@@ -1244,11 +1244,11 @@ function renderTrendChart(trendData) {
             }] 
         },
         options: {
-            responsive: true, maintainAspectRatio: true,
+            responsive: true, maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
                 y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
-                x: { grid: { display: false } }
+                x: { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 0, autoSkip: true, maxTicksLimit: 8 } }
             },
             interaction: { intersect: false, mode: 'index' }
         }
