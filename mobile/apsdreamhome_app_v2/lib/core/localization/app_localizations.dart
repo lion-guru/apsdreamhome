@@ -140,6 +140,10 @@ class AppLocalizations {
   String get leadToCashTitle => _t('leadToCashTitle');
   String get myPipelineFunnel => _t('myPipelineFunnel');
   String get leadsLabel => _t('leadsLabel');
+
+  String get dealsLabel => _t('dealsLabel');
+  String get teamLabel => _t('teamLabel');
+  String get bookPlotLabel => _t('bookPlotLabel');
   String get siteVisitLabel => _t('siteVisitLabel');
   String get convertedLabel => _t('convertedLabel');
   String get timingLabel => _t('timingLabel');
@@ -7600,6 +7604,9 @@ class AppLocalizations {
       'leadToCashTitle': 'Lead-to-Cash',
       'myPipelineFunnel': 'My Pipeline Funnel',
       'leadsLabel': 'Leads',
+      'dealsLabel': 'Deals',
+      'teamLabel': 'Team',
+      'bookPlotLabel': 'Book Plot',
       'siteVisitLabel': 'Site visit',
       'convertedLabel': 'Converted',
       'timingLabel': 'Timing',
@@ -14227,6 +14234,9 @@ class AppLocalizations {
       'leadToCashTitle': 'लीड-टू-कैश',
       'myPipelineFunnel': 'मेरी पाइपलाइन फ़नल',
       'leadsLabel': 'लीड्स',
+      'dealsLabel': 'डील्स',
+      'teamLabel': 'टीम',
+      'bookPlotLabel': 'प्लॉट बुक करें',
       'siteVisitLabel': 'साइट विज़िट',
       'convertedLabel': 'कन्वर्टेड',
       'timingLabel': 'समय',

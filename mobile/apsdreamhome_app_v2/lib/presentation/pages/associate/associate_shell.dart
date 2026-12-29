@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Associate Shell - Bottom Navigation for the Associate / MLM Portal.
 /// Wraps the associate role routes so partners always see the same five
@@ -64,31 +65,31 @@ class _AssociateShellState extends State<AssociateShell> {
         unselectedItemColor: Colors.grey.shade500,
         selectedFontSize: 11,
         unselectedFontSize: 11,
-        items: const [
+        items: [
           BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard_outlined),
-            activeIcon: Icon(Icons.dashboard),
-            label: 'Home',
+            icon: const Icon(Icons.dashboard_outlined),
+            activeIcon: const Icon(Icons.dashboard),
+            label: AppLocalizations.of(context).navHome,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_search_outlined),
-            activeIcon: Icon(Icons.person_search),
-            label: 'Leads',
+            icon: const Icon(Icons.person_search_outlined),
+            activeIcon: const Icon(Icons.person_search),
+            label: AppLocalizations.of(context).leadsLabel,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.groups_outlined),
-            activeIcon: Icon(Icons.groups),
-            label: 'Team',
+            icon: const Icon(Icons.groups_outlined),
+            activeIcon: const Icon(Icons.groups),
+            label: AppLocalizations.of(context).teamLabel,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.event_available_outlined),
-            activeIcon: Icon(Icons.event_available),
-            label: 'Book Plot',
+            icon: const Icon(Icons.event_available_outlined),
+            activeIcon: const Icon(Icons.event_available),
+            label: AppLocalizations.of(context).bookPlotLabel,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person),
-            label: 'Profile',
+            icon: const Icon(Icons.person_outline),
+            activeIcon: const Icon(Icons.person),
+            label: AppLocalizations.of(context).navProfile,
           ),
         ],
       ),

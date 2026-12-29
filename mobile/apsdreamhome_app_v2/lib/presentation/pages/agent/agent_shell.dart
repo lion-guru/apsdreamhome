@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Agent Shell - Bottom Navigation for the Agent Partner Portal.
 /// Wraps the agent role routes so agents always see the same five
@@ -60,31 +61,31 @@ class _AgentShellState extends State<AgentShell> {
         unselectedItemColor: Colors.grey.shade500,
         selectedFontSize: 11,
         unselectedFontSize: 11,
-        items: const [
+        items: [
           BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard_outlined),
-            activeIcon: Icon(Icons.dashboard),
-            label: 'Home',
+            icon: const Icon(Icons.dashboard_outlined),
+            activeIcon: const Icon(Icons.dashboard),
+            label: AppLocalizations.of(context).navHome,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.view_kanban_outlined),
-            activeIcon: Icon(Icons.view_kanban),
-            label: 'Leads',
+            icon: const Icon(Icons.view_kanban_outlined),
+            activeIcon: const Icon(Icons.view_kanban),
+            label: AppLocalizations.of(context).leadsLabel,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.filter_alt_outlined),
-            activeIcon: Icon(Icons.filter_alt),
-            label: 'Deals',
+            icon: const Icon(Icons.filter_alt_outlined),
+            activeIcon: const Icon(Icons.filter_alt),
+            label: AppLocalizations.of(context).dealsLabel,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.book_online_outlined),
-            activeIcon: Icon(Icons.book_online),
-            label: 'Bookings',
+            icon: const Icon(Icons.book_online_outlined),
+            activeIcon: const Icon(Icons.book_online),
+            label: AppLocalizations.of(context).bookingsLabel,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person),
-            label: 'Profile',
+            icon: const Icon(Icons.person_outline),
+            activeIcon: const Icon(Icons.person),
+            label: AppLocalizations.of(context).navProfile,
           ),
         ],
       ),
