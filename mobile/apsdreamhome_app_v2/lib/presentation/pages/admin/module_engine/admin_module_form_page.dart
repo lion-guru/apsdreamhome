@@ -291,27 +291,26 @@ class _AdminModuleFormPageState extends State<AdminModuleFormPage> {
     }
     final form = _form;
     if (form == null) {
-      return const AdminModuleEmptyState(
-        title: 'Form nahi mila',
-        message:
-            'Ho sakta hai module register nahi hai ya aapko iski permission na ho.',
+      return AdminModuleEmptyState(
+        title: AppLocalizations.of(context).formNotFoundTitle,
+        message: AppLocalizations.of(context).formNotFoundMessage,
         icon: Icons.search_off,
       );
     }
     final allowed = widget.isEdit ? form.canEdit : form.canCreate;
     if (!allowed) {
       return AdminModuleEmptyState(
-        title: 'Permission nahi hai',
+        title: AppLocalizations.of(context).noPermissionTitle,
         message: widget.isEdit
-            ? 'Aapko is module me records edit karne ki permission nahi hai.'
-            : 'Aapko is module me records create karne ki permission nahi hai.',
+            ? AppLocalizations.of(context).noEditPermissionForModule
+            : AppLocalizations.of(context).noCreatePermissionForModule,
         icon: Icons.lock_outline,
       );
     }
     if (_visibleFields.isEmpty) {
-      return const AdminModuleEmptyState(
-        title: 'Koi editable field nahi',
-        message: 'Server ne is form ke liye koi field nahi diya.',
+      return AdminModuleEmptyState(
+        title: AppLocalizations.of(context).noEditableFieldTitle,
+        message: AppLocalizations.of(context).noEditableFieldMessage,
         icon: Icons.tune,
       );
     }
@@ -421,7 +420,7 @@ class _AdminModuleFormPageState extends State<AdminModuleFormPage> {
           decoration: decoration.copyWith(
             hintText: AppLocalizations.of(context).dateFormatYyyyMmDd,
             suffixIcon: IconButton(
-              tooltip: 'Pick date',
+              tooltip: AppLocalizations.of(context).pickDateTooltip,
               icon: const Icon(Icons.calendar_today_outlined, size: 18),
               onPressed: () => _pickDate(field),
             ),

@@ -1154,6 +1154,11 @@ class AppLocalizations {
   String get noPermissionTitle => _t('noPermissionTitle');
   String get noEditableFieldTitle => _t('noEditableFieldTitle');
 
+  String get formNotFoundMessage => _t('formNotFoundMessage');
+  String get noEditPermissionForModule => _t('noEditPermissionForModule');
+  String get noEditableFieldMessage => _t('noEditableFieldMessage');
+  String get pickDateTooltip => _t('pickDateTooltip');
+
   String get couldNotLoadFormConfiguration => _t('couldNotLoadFormConfiguration');
   String get noCreatePermissionForModule => _t('noCreatePermissionForModule');
   String get noMobileEditableFieldsForRecord => _t('noMobileEditableFieldsForRecord');
@@ -8528,6 +8533,10 @@ class AppLocalizations {
       'formNotFoundTitle': 'Form not found',
       'noPermissionTitle': 'No permission',
       'noEditableFieldTitle': 'No editable field',
+      'formNotFoundMessage': 'The module may not be registered, or you may not have permission for it.',
+      'noEditPermissionForModule': 'You do not have permission to edit records in this module.',
+      'noEditableFieldMessage': 'The server did not provide any editable field for this form.',
+      'pickDateTooltip': 'Pick date',
       'couldNotLoadFormConfiguration': 'Form configuration could not be loaded.',
       'noCreatePermissionForModule': 'You do not have create permission for this module.',
       'noMobileEditableFieldsForRecord': 'No mobile-editable field was found for this record.',
@@ -15102,6 +15111,10 @@ class AppLocalizations {
       'formNotFoundTitle': 'फॉर्म नहीं मिला',
       'noPermissionTitle': 'अनुमति नहीं है',
       'noEditableFieldTitle': 'कोई संपादन योग्य फ़ील्ड नहीं',
+      'formNotFoundMessage': 'हो सकता है मॉड्यूल रजिस्टर नहीं है या आपको इसकी अनुमति न हो।',
+      'noEditPermissionForModule': 'आपको इस मॉड्यूल में रिकॉर्ड संपादित करने की अनुमति नहीं है।',
+      'noEditableFieldMessage': 'सर्वर ने इस फ़ॉर्म के लिए कोई संपादन योग्य फ़ील्ड नहीं दिया।',
+      'pickDateTooltip': 'तारीख चुनें',
       'couldNotLoadFormConfiguration': 'फॉर्म कॉन्फ़िगरेशन लोड नहीं हो सका।',
       'noCreatePermissionForModule': 'इस मॉड्यूल में create की अनुमति नहीं है।',
       'noMobileEditableFieldsForRecord': 'इस रिकॉर्ड में मोबाइल से संपादन योग्य कोई फ़ील्ड नहीं मिला।',
