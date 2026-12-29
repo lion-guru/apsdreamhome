@@ -16,8 +16,8 @@ final _usersProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
     final response = await api.get('/admin/users?all=1');
     if (response['success'] == true && response['data'] is List) {
       final users = (response['data'] as List)
-          .whereType<Map>()
-          .map((e) => Map<String, dynamic>.from(e))
+          .where((e) => e is Map)
+          .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
       final totalRaw = response['pagination'] is Map
           ? (response['pagination']['total'] ?? response['pagination']['total_records'])
@@ -27,8 +27,8 @@ final _usersProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
     }
     if (response['data'] is List) {
       final users = (response['data'] as List)
-          .whereType<Map>()
-          .map((e) => Map<String, dynamic>.from(e))
+          .where((e) => e is Map)
+          .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
       return {'users': users, 'total': users.length};
     }
@@ -467,13 +467,25 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
   }
 
   Future<void> _showUserDetail(Map<String, dynamic> user) async {
-    final name = user['name']?.toString() ?? 'N/A';
-    final email = user['email']?.toString() ?? '';
-    final phone = user['phone']?.toString() ?? '';
-    final role = (user['role']?.toString() ?? user['user_type']?.toString() ?? 'customer').toLowerCase();
-    final status = (user['status']?.toString() ?? 'active').toLowerCase();
-    final id = user['id']?.toString() ?? '';
-    final created = user['created_at']?.toString() ?? '';
+    Map<String, dynamic> u = Map<String, dynamic>.from(user);
+    final id = u['id']?.toString() ?? '';
+    // Best-effort enrich from generic module detail (shows full record fields).
+    try {
+      final res = await ApiService().get('/admin/module/users/$id');
+      if (res['success'] == true && res['data'] is Map) {
+        u = {...u, ...Map<String, dynamic>.from(res['data'] as Map)};
+      }
+    } catch (_) {}
+    if (!mounted) return;
+    final name = u['name']?.toString() ?? 'N/A';
+    final email = u['email']?.toString() ?? '';
+    final phone = u['phone']?.toString() ?? '';
+    final role = (u['role']?.toString() ?? u['user_type']?.toString() ?? 'customer').toLowerCase();
+    final status = (u['status']?.toString() ?? 'active').toLowerCase();
+    final created = u['created_at']?.toString() ?? '';
+    final city = (u['city'] ?? '').toString();
+    final lastLogin = (u['last_login_at'] ?? '').toString();
+    final referral = (u['referral_code'] ?? '').toString();
     final roleColor = _roleColor(role);
     final l10n = AppLocalizations.of(context);
 
@@ -517,6 +529,9 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
                 const SizedBox(height: 16),
                 if (email.isNotEmpty) _detailRow(Icons.email_outlined, email),
                 if (phone.isNotEmpty) _detailRow(Icons.phone_outlined, phone),
+                if (city.trim().isNotEmpty) _detailRow(Icons.location_on_outlined, city),
+                if (referral.trim().isNotEmpty) _detailRow(Icons.card_giftcard_outlined, '${(l10n.languageCode == 'hi') ? 'रेफरल' : 'Referral'}: $referral'),
+                if (lastLogin.trim().isNotEmpty) _detailRow(Icons.login_outlined, '${(l10n.languageCode == 'hi') ? 'आखिरी लॉगिन' : 'Last login'}: $lastLogin'),
                 if (created.isNotEmpty) _detailRow(Icons.calendar_today_outlined, created),
                 const SizedBox(height: 12),
                 Wrap(
@@ -568,7 +583,7 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
                       child: OutlinedButton.icon(
                         onPressed: () async {
                           Navigator.pop(ctx);
-                          await _updateUser(user, {
+                          await _updateUser(u, {
                             'status': status == 'active' ? 'inactive' : 'active',
                           });
                         },
@@ -583,7 +598,7 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
                       child: OutlinedButton.icon(
                         onPressed: () async {
                           Navigator.pop(ctx);
-                          await _showRolePicker(user);
+                          await _showRolePicker(u);
                         },
                         icon: const Icon(Icons.manage_accounts_outlined),
                         label: Text((l10n.languageCode == 'hi') ? 'रोल बदलें' : 'Change role'),
@@ -596,7 +611,7 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () async { Navigator.pop(ctx); await _showEditUserSheet(user); },
+                        onPressed: () async { Navigator.pop(ctx); await _showEditUserSheet(u); },
                         icon: const Icon(Icons.edit_outlined),
                         label: Text((l10n.languageCode == 'hi') ? 'एडिट' : 'Edit'),
                       ),
@@ -604,7 +619,7 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () async { Navigator.pop(ctx); await _showResetPasswordDialog(user); },
+                        onPressed: () async { Navigator.pop(ctx); await _showResetPasswordDialog(u); },
                         icon: const Icon(Icons.lock_reset_outlined),
                         label: Text((l10n.languageCode == 'hi') ? 'पासवर्ड रीसेट' : 'Reset password'),
                       ),
