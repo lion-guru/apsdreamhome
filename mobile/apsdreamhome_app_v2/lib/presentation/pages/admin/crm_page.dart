@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -291,6 +292,11 @@ class _CRMPageState extends ConsumerState<CRMPage>
             ),
           ),
           IconButton(
+            onPressed: _showCrmModulesSheet,
+            icon: const Icon(Icons.apps_rounded),
+            tooltip: AppLocalizations.of(context).languageCode == 'hi' ? 'सभी CRM मॉड्यूल' : 'All CRM modules',
+          ),
+          IconButton(
             onPressed: _loadData,
             icon: const Icon(Icons.refresh),
             tooltip: AppLocalizations.of(context).refreshLabel,
@@ -309,6 +315,88 @@ class _CRMPageState extends ConsumerState<CRMPage>
 
   // ─── Stat Cards ───────────────────────────────────────────────────
 
+
+  void _showCrmModulesSheet() {
+    final isHi = AppLocalizations.of(context).languageCode == 'hi';
+    final modules = <Map<String, String>>[
+      {'slug': 'leads', 'label': isHi ? 'लीड्स मैनेजर' : 'Leads Manager'},
+      {'slug': 'inquiries', 'label': isHi ? 'पूछताछ' : 'Enquiries'},
+      {'slug': 'support-tickets', 'label': isHi ? 'सपोर्ट टिकट' : 'Support Tickets'},
+      {'slug': 'site-visits', 'label': isHi ? 'साइट विज़िट' : 'Site Visits'},
+      {'slug': 'kyc-requests', 'label': isHi ? 'KYC वेरिफिकेशन' : 'KYC Verification'},
+      {'slug': 'deals', 'label': isHi ? 'डील्स बोर्ड' : 'Deals Board'},
+      {'slug': 'crm-campaigns', 'label': isHi ? 'कैंपेन' : 'Campaigns'},
+      {'slug': 'crm-lead-segments', 'label': isHi ? 'लीड सेगमेंट' : 'Lead Segments'},
+      {'slug': 'crm-lead-forms', 'label': isHi ? 'लीड फॉर्म' : 'Lead Forms'},
+      {'slug': 'crm-email-templates', 'label': isHi ? 'ईमेल टेम्पलेट' : 'Email Templates'},
+      {'slug': 'crm-lead-scoring', 'label': isHi ? 'लीड स्कोरिंग' : 'Lead Scoring'},
+      {'slug': 'crm-lead-pipeline', 'label': isHi ? 'लीड पाइपलाइन' : 'Lead Kanban'},
+      {'slug': 'crm-drip-campaigns', 'label': isHi ? 'ड्रिप कैंपेन' : 'Drip Campaigns'},
+      {'slug': 'crm-assignment-approvals', 'label': isHi ? 'असाइनमेंट अप्रूवल' : 'Assignment Approvals'},
+      {'slug': 'crm-custom-fields', 'label': isHi ? 'CRM कस्टम फ़ील्ड' : 'CRM Custom Fields'},
+      {'slug': 'crm-sla-rules', 'label': isHi ? 'SLA नियम' : 'CRM SLA Rules'},
+      {'slug': 'crm-call-recordings', 'label': isHi ? 'कॉल रिकॉर्डिंग' : 'Call Recordings'},
+      {'slug': 'crm-meetings', 'label': isHi ? 'मीटिंग' : 'Meetings'},
+      {'slug': 'crm-nps-surveys', 'label': isHi ? 'NPS सर्वे' : 'NPS Surveys'},
+      {'slug': 'crm-live-chat', 'label': isHi ? 'लाइव चैट' : 'Live Chat Sessions'},
+      {'slug': 'crm-referrals', 'label': isHi ? 'रेफरल' : 'Customer Referrals'},
+      {'slug': 'crm-messages', 'label': isHi ? 'मैसेज' : 'Messages'},
+      {'slug': 'crm-feedback-inbox', 'label': isHi ? 'फीडबैक इनबॉक्स' : 'Feedback Pipeline'},
+      {'slug': 'crm-voice-calls', 'label': isHi ? 'वॉइस CRM कॉल' : 'Voice CRM Calls'},
+      {'slug': 'crm-lead-followups', 'label': isHi ? 'फॉलो-अप' : 'Lead Follow-ups'},
+      {'slug': 'crm-followup-reminders', 'label': isHi ? 'फॉलो-अप रिमाइंडर' : 'Follow-up Reminders'},
+      {'slug': 'crm-tasks', 'label': isHi ? 'CRM टास्क' : 'CRM Tasks'},
+      {'slug': 'crm-automation-logs', 'label': isHi ? 'ऑटोमेशन लॉग' : 'Automation Logs'},
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.of(ctx).size.height * 0.75,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Row(
+                  children: [
+                    const Icon(Icons.apps_rounded, color: AppTheme.primaryColor),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        isHi ? 'सभी CRM मॉड्यूल (${modules.length})' : 'All CRM modules (${modules.length})',
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: ListView.separated(
+                  itemCount: modules.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (_, i) {
+                    final m = modules[i];
+                    return ListTile(
+                      leading: const Icon(Icons.chevron_right),
+                      title: Text(m['label'] ?? m['slug'] ?? ''),
+                      subtitle: Text(m['slug'] ?? ''),
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        context.push('/admin/modules/${m['slug']}');
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
   Widget _buildStatCards() {
     final cards = [
       _StatCardData('Total Leads', _stats.totalLeads.toString(), Icons.people, AppTheme.primaryColor),

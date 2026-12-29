@@ -99,6 +99,134 @@ class MobileAdminUsersApiController extends \App\Http\Controllers\BaseController
     }
 
     /**
+     * POST /api/v2/mobile/admin/users/{id}
+     * Limited, audited user management for mobile (admin-only by canManageUsers).
+     * Allows: status, is_active, role (non-privileged). No password/email changes here.
+     */
+    public function updateUser($id): void
+    {
+        if (!$this->canManageUsers()) {
+            $this->jsonResponse(['success' => false, 'error' => 'Not permitted to manage users'], 403);
+            return;
+        }
+        try {
+            $userId = (int)$id;
+            if ($userId <= 0) {
+                $this->jsonResponse(['success' => false, 'error' => 'Invalid user id'], 400);
+                return;
+            }
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+
+            $stmt = $this->db->prepare('SELECT id, role, status, is_active, name, email FROM users WHERE id = ? LIMIT 1');
+            $stmt->execute([$userId]);
+            $target = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$target) {
+                $this->jsonResponse(['success' => false, 'error' => 'User not found'], 404);
+                return;
+            }
+
+            $actorRole = strtolower(trim((string)($GLOBALS['api_user_role'] ?? '')));
+            $targetRole = strtolower(trim((string)($target['role'] ?? '')));
+            $privileged = ['admin', 'super_admin'];
+            if (in_array($targetRole, $privileged, true) && $actorRole !== 'super_admin') {
+                $this->jsonResponse(['success' => false, 'error' => 'Only super_admin can modify an admin account'], 403);
+                return;
+            }
+
+            $updates = [];
+            $params = [];
+
+            if (array_key_exists('status', $input)) {
+                $status = strtolower(trim((string)$input['status']));
+                $allowedStatus = ['active', 'inactive', 'suspended', 'pending', 'deleted'];
+                if (!in_array($status, $allowedStatus, true)) {
+                    $this->jsonResponse(['success' => false, 'error' => 'Invalid status'], 400);
+                    return;
+                }
+                $updates[] = 'status = ?';
+                $params[] = $status;
+                // Keep is_active in sync when status is explicitly set.
+                $updates[] = 'is_active = ?';
+                $params[] = ($status === 'active') ? 1 : 0;
+            }
+
+            if (array_key_exists('is_active', $input) && !array_key_exists('status', $input)) {
+                $active = (int)!!$input['is_active'];
+                $updates[] = 'is_active = ?';
+                $params[] = $active;
+                $updates[] = 'status = ?';
+                $params[] = $active ? 'active' : 'inactive';
+            }
+
+            if (array_key_exists('role', $input)) {
+                $newRole = strtolower(trim((string)$input['role']));
+                if ($newRole === '' || strlen($newRole) > 50 || !preg_match('/^[a-z0-9_]+$/', $newRole)) {
+                    $this->jsonResponse(['success' => false, 'error' => 'Invalid role'], 400);
+                    return;
+                }
+                if (in_array($newRole, $privileged, true) && $actorRole !== 'super_admin') {
+                    $this->jsonResponse(['success' => false, 'error' => 'Cannot assign privileged role'], 403);
+                    return;
+                }
+                $updates[] = 'role = ?';
+                $params[] = $newRole;
+            }
+
+            if (empty($updates)) {
+                $this->jsonResponse(['success' => false, 'error' => 'No supported fields to update'], 400);
+                return;
+            }
+
+            $params[] = $userId;
+            $sql = 'UPDATE users SET ' . implode(', ', $updates) . ', updated_at = NOW() WHERE id = ?';
+            $up = $this->db->prepare($sql);
+            $up->execute($params);
+
+            $this->auditUserAction('admin_user_update_mobile', $userId, [
+                'target' => ['name' => $target['name'] ?? null, 'email' => $target['email'] ?? null],
+                'before' => ['role' => $target['role'] ?? null, 'status' => $target['status'] ?? null, 'is_active' => $target['is_active'] ?? null],
+                'changes' => array_keys($input),
+            ]);
+
+            $fresh = $this->db->prepare('SELECT id, name, email, phone, role, status, is_active FROM users WHERE id = ? LIMIT 1');
+            $fresh->execute([$userId]);
+            $row = $fresh->fetch(\PDO::FETCH_ASSOC) ?: null;
+
+            $this->jsonResponse([
+                'success' => true,
+                'message' => 'User updated',
+                'data' => $row,
+            ]);
+        } catch (\Throwable $e) {
+            error_log('MobileAdminUsersApiController::updateUser error: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'User update failed'], 500);
+        }
+    }
+
+    private function auditUserAction(string $action, int $entityId, array $meta): void
+    {
+        try {
+            $stmt = $this->db->prepare(
+                "INSERT INTO activity_logs (user_id, action, entity_type, entity_id, description, metadata, created_at)
+                 VALUES (?, ?, 'user', ?, ?, ?, NOW())"
+            );
+            $stmt->execute([
+                $GLOBALS['api_user_id'] ?? null,
+                $action,
+                $entityId,
+                $action . ' via mobile admin',
+                json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            ]);
+        } catch (\Throwable $e) {
+            // audit must never break the main action
+            error_log('MobileAdminUsersApiController::auditUserAction warn: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Same sidebar RBAC as the users module (exact URL, can_edit). Admin and
      * super_admin always pass, like the web gate.
      */

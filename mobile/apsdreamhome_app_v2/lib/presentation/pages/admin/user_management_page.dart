@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
@@ -30,15 +33,22 @@ final _usersProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
 });
 
 class UserManagementPage extends ConsumerStatefulWidget {
-  const UserManagementPage({super.key});
+  final String? initialRole;
+  const UserManagementPage({super.key, this.initialRole});
 
   @override
   ConsumerState<UserManagementPage> createState() => _UserManagementPageState();
 }
 
 class _UserManagementPageState extends ConsumerState<UserManagementPage> {
-  String _filterRole = 'all';
+  late String _filterRole;
   String _searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _filterRole = widget.initialRole ?? 'all';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -115,6 +125,11 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
                 ),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: (AppLocalizations.of(context).languageCode == 'hi') ? 'नया यूज़र' : 'Add user',
+            icon: const Icon(Icons.person_add_alt_1_rounded),
+            onPressed: _showCreateUserSheet,
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -332,9 +347,12 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
       margin: const EdgeInsets.only(bottom: 10),
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _showUserDetail(user),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
           children: [
             CircleAvatar(
               radius: 22,
@@ -437,7 +455,356 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
           ],
         ),
       ),
+      ),
     );
+  }
+
+  Future<void> _showUserDetail(Map<String, dynamic> user) async {
+    final name = user['name']?.toString() ?? 'N/A';
+    final email = user['email']?.toString() ?? '';
+    final phone = user['phone']?.toString() ?? '';
+    final role = (user['role']?.toString() ?? user['user_type']?.toString() ?? 'customer').toLowerCase();
+    final status = (user['status']?.toString() ?? 'active').toLowerCase();
+    final id = user['id']?.toString() ?? '';
+    final created = user['created_at']?.toString() ?? '';
+    final roleColor = _roleColor(role);
+    final l10n = AppLocalizations.of(context);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 24,
+                      backgroundColor: roleColor.withValues(alpha: 0.15),
+                      child: Text(
+                        name.isNotEmpty ? name[0].toUpperCase() : '?',
+                        style: TextStyle(fontWeight: FontWeight.bold, color: roleColor),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 2),
+                          Text('${l10n.roleLabel(role)} • ${_statusLabel(status)}',
+                              style: TextStyle(color: Colors.grey[700], fontSize: 13)),
+                        ],
+                      ),
+                    ),
+                    Text('#$id', style: TextStyle(color: Colors.grey[500], fontSize: 12)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                if (email.isNotEmpty) _detailRow(Icons.email_outlined, email),
+                if (phone.isNotEmpty) _detailRow(Icons.phone_outlined, phone),
+                if (created.isNotEmpty) _detailRow(Icons.calendar_today_outlined, created),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (phone.isNotEmpty)
+                      ActionChip(
+                        avatar: const Icon(Icons.call, size: 18),
+                        label: Text((l10n.languageCode == 'hi') ? 'कॉल' : 'Call'),
+                        onPressed: () => _launchUri(Uri.parse('tel:$phone')),
+                      ),
+                    if (phone.isNotEmpty)
+                      ActionChip(
+                        avatar: const Icon(Icons.chat, size: 18),
+                        label: const Text('WhatsApp'),
+                        onPressed: () {
+                          final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
+                          final wa = digits.length == 10 ? '91$digits' : digits;
+                          _launchUri(Uri.parse('https://wa.me/$wa'));
+                        },
+                      ),
+                    if (email.isNotEmpty)
+                      ActionChip(
+                        avatar: const Icon(Icons.mail_outline, size: 18),
+                        label: Text((l10n.languageCode == 'hi') ? 'ईमेल' : 'Email'),
+                        onPressed: () => _launchUri(Uri.parse('mailto:$email')),
+                      ),
+                    ActionChip(
+                      avatar: const Icon(Icons.copy, size: 18),
+                      label: Text((l10n.languageCode == 'hi') ? 'ID कॉपी' : 'Copy ID'),
+                      onPressed: () async {
+                        await Clipboard.setData(ClipboardData(text: id));
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text((l10n.languageCode == 'hi') ? 'कॉपी हो गया' : 'Copied')),
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text((l10n.languageCode == 'hi') ? 'एक्शन' : 'Actions', style: const TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          Navigator.pop(ctx);
+                          await _updateUser(user, {
+                            'status': status == 'active' ? 'inactive' : 'active',
+                          });
+                        },
+                        icon: Icon(status == 'active' ? Icons.block : Icons.check_circle_outline),
+                        label: Text(status == 'active'
+                            ? ((l10n.languageCode == 'hi') ? 'निष्क्रिय करें' : 'Deactivate')
+                            : ((l10n.languageCode == 'hi') ? 'सक्रिय करें' : 'Activate')),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          Navigator.pop(ctx);
+                          await _showRolePicker(user);
+                        },
+                        icon: const Icon(Icons.manage_accounts_outlined),
+                        label: Text((l10n.languageCode == 'hi') ? 'रोल बदलें' : 'Change role'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      context.push('/admin/modules/users/$id');
+                    },
+                    icon: const Icon(Icons.open_in_new, size: 18),
+                    label: Text((l10n.languageCode == 'hi') ? 'पूरा रिकॉर्ड खोलें' : 'Open full record'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _detailRow(IconData icon, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: Colors.grey[600]),
+          const SizedBox(width: 10),
+          Expanded(child: Text(value, style: const TextStyle(fontSize: 14))),
+        ],
+      ),
+    );
+  }
+
+  String _statusLabel(String status) {
+    final l10n = AppLocalizations.of(context);
+    switch (status) {
+      case 'active':
+        return (l10n.languageCode == 'hi') ? 'सक्रिय' : 'Active';
+      case 'inactive':
+        return (l10n.languageCode == 'hi') ? 'निष्क्रिय' : 'Inactive';
+      case 'suspended':
+        return (l10n.languageCode == 'hi') ? 'निलंबित' : 'Suspended';
+      case 'pending':
+        return (l10n.languageCode == 'hi') ? 'लंबित' : 'Pending';
+      default:
+        return status;
+    }
+  }
+
+  Future<void> _launchUri(Uri uri) async {
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text((AppLocalizations.of(context).languageCode == 'hi') ? 'खोल नहीं पाया' : 'Could not open')),
+      );
+    }
+  }
+
+  Future<void> _updateUser(Map<String, dynamic> user, Map<String, dynamic> payload) async {
+    final id = user['id'];
+    try {
+      final res = await ApiService().post('/admin/users/$id', data: payload);
+      if (!mounted) return;
+      if (res['success'] == true) {
+        ref.invalidate(_usersProvider);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text((AppLocalizations.of(context).languageCode == 'hi') ? 'यूज़र अपडेट हो गया' : 'User updated')),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text((res['error'] ?? res['message'] ?? 'Update failed').toString())),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+    }
+  }
+
+  Future<void> _showRolePicker(Map<String, dynamic> user) async {
+    final l10n = AppLocalizations.of(context);
+    final roles = <String>[
+      'customer', 'associate', 'agent', 'employee', 'manager', 'sales_manager', 'team_lead', 'telecaller'
+    ];
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text((l10n.languageCode == 'hi') ? 'रोल चुनें' : 'Select role',
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            ),
+            ...roles.map((r) => ListTile(
+                  leading: const Icon(Icons.badge_outlined),
+                  title: Text(l10n.roleLabel(r)),
+                  subtitle: Text(r),
+                  onTap: () => Navigator.pop(ctx, r),
+                )),
+          ],
+        ),
+      ),
+    );
+    if (selected != null) {
+      await _updateUser(user, {'role': selected});
+    }
+  }
+
+  Future<void> _showCreateUserSheet() async {
+    final l10n = AppLocalizations.of(context);
+    final nameCtrl = TextEditingController();
+    final emailCtrl = TextEditingController();
+    final phoneCtrl = TextEditingController();
+    final passCtrl = TextEditingController();
+    String role = 'customer';
+    final formKey = GlobalKey<FormState>();
+
+    final created = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) {
+        return StatefulBuilder(builder: (ctx, setModalState) {
+          return Padding(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+            child: Form(
+              key: formKey,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text((l10n.languageCode == 'hi') ? 'नया यूज़र बनाएं' : 'Create new user',
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: nameCtrl,
+                      decoration: InputDecoration(labelText: (l10n.languageCode == 'hi') ? 'नाम' : 'Name', border: const OutlineInputBorder()),
+                      validator: (v) => (v == null || v.trim().isEmpty) ? ((l10n.languageCode == 'hi') ? 'नाम जरूरी है' : 'Name required') : null,
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: emailCtrl,
+                      decoration: InputDecoration(labelText: (l10n.languageCode == 'hi') ? 'ईमेल' : 'Email', border: const OutlineInputBorder()),
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: phoneCtrl,
+                      decoration: InputDecoration(labelText: (l10n.languageCode == 'hi') ? 'फ़ोन' : 'Phone', border: const OutlineInputBorder()),
+                    ),
+                    const SizedBox(height: 10),
+                    DropdownButtonFormField<String>(
+                      value: role,
+                      decoration: InputDecoration(labelText: (l10n.languageCode == 'hi') ? 'रोल' : 'Role', border: const OutlineInputBorder()),
+                      items: const [
+                        DropdownMenuItem(value: 'customer', child: Text('Customer')),
+                        DropdownMenuItem(value: 'associate', child: Text('Associate')),
+                        DropdownMenuItem(value: 'agent', child: Text('Agent')),
+                        DropdownMenuItem(value: 'employee', child: Text('Employee')),
+                      ],
+                      onChanged: (v) => setModalState(() => role = v ?? 'customer'),
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: passCtrl,
+                      obscureText: true,
+                      decoration: InputDecoration(labelText: (l10n.languageCode == 'hi') ? 'पासवर्ड' : 'Password', border: const OutlineInputBorder()),
+                      validator: (v) => (v == null || v.length < 6) ? ((l10n.languageCode == 'hi') ? 'कम से कम 6 अक्षर' : 'Min 6 chars') : null,
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: () async {
+                          if (!formKey.currentState!.validate()) return;
+                          try {
+                            final res = await ApiService().post('/admin/users', data: {
+                              'name': nameCtrl.text.trim(),
+                              'email': emailCtrl.text.trim(),
+                              'phone': phoneCtrl.text.trim(),
+                              'password': passCtrl.text,
+                              'role': role,
+                            });
+                            if (res['success'] == true) {
+                              if (ctx.mounted) Navigator.pop(ctx, true);
+                            } else {
+                              if (ctx.mounted) {
+                                ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
+                                  content: Text((res['error'] ?? res['message'] ?? 'Failed').toString()),
+                                ));
+                              }
+                            }
+                          } catch (e) {
+                            if (ctx.mounted) {
+                              ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text('Error: $e')));
+                            }
+                          }
+                        },
+                        child: Text((l10n.languageCode == 'hi') ? 'बनाएं' : 'Create'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        });
+      },
+    );
+
+    if (created == true && mounted) {
+      ref.invalidate(_usersProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text((l10n.languageCode == 'hi') ? 'यूज़र बन गया' : 'User created')),
+      );
+    }
   }
 
   Color _roleColor(String role) {

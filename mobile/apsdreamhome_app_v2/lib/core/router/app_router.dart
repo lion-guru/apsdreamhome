@@ -2751,8 +2751,10 @@ isDisclaimer ||
           ),
           GoRoute(
             path: '/admin/customers',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: UserManagementPage()),
+            pageBuilder: (context, state) {
+              final role = state.uri.queryParameters['role'];
+              return NoTransitionPage(child: UserManagementPage(initialRole: role));
+            },
           ),
           GoRoute(
             path: '/admin/reports',

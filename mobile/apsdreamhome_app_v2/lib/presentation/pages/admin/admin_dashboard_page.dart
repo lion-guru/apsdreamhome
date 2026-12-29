@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/localization/app_localizations.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../data/services/crm_service.dart';
 import '../../widgets/app_widgets.dart';
@@ -51,13 +50,17 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
   }
 
   String _timeAgo(String? dateTime) {
-    if (dateTime == null) return '';
+    if (dateTime == null || dateTime.trim().isEmpty) return '';
     try {
       final dt = DateTime.parse(dateTime);
       final diff = DateTime.now().difference(dt);
-      if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-      if (diff.inHours < 24) return '${diff.inHours}h ago';
-      return '${diff.inDays}d ago';
+      final l10n = AppLocalizations.current;
+      if (diff.inMinutes < 1) return (l10n.languageCode == 'hi') ? 'अभी' : 'just now';
+      if (diff.inMinutes < 60) return (l10n.languageCode == 'hi') ? '${diff.inMinutes} मि. पहले' : '${diff.inMinutes}m ago';
+      if (diff.inHours < 24) return (l10n.languageCode == 'hi') ? '${diff.inHours} घं. पहले' : '${diff.inHours}h ago';
+      if (diff.inDays < 30) return (l10n.languageCode == 'hi') ? '${diff.inDays} दि. पहले' : '${diff.inDays}d ago';
+      final months = (diff.inDays / 30).floor();
+      return (l10n.languageCode == 'hi') ? '$months माह पहले' : '${months}mo ago';
     } catch (_) {
       return '';
     }
@@ -104,25 +107,29 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
         'title': AppLocalizations.of(context).totalUsersLabel,
         'value': '${_stats['total_users'] ?? 0}',
         'icon': Icons.people_outline,
-        'color': AppTheme.primaryColor,
+        'color': const Color(0xFF2563EB),
+        'route': '/admin/customers',
       },
       {
         'title': AppLocalizations.of(context).associatesLabel,
         'value': '${_stats['active_associates'] ?? 0}',
         'icon': Icons.group_outlined,
-        'color': AppTheme.secondaryColor,
+        'color': const Color(0xFF7C3AED),
+        'route': '/admin/customers?role=associate',
       },
       {
         'title': AppLocalizations.of(context).bookingsTodayLabel,
         'value': '${_stats['bookings_today'] ?? 0}',
         'icon': Icons.bookmark_outline,
-        'color': AppTheme.successColor,
+        'color': const Color(0xFF059669),
+        'route': '/admin/bookings',
       },
       {
         'title': AppLocalizations.of(context).revenueLabel,
         'value': _formatCurrency(_stats['total_revenue'] ?? 0),
         'icon': Icons.payments_outlined,
-        'color': AppTheme.warningColor,
+        'color': const Color(0xFFD97706),
+        'route': '/admin/analytics',
       },
     ];
 
@@ -139,40 +146,61 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       itemCount: stats.length,
       itemBuilder: (context, index) {
         final stat = stats[index];
-        return Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.white,
+        final color = stat['color'] as Color;
+        final route = stat['route'] as String;
+        return Material(
+          color: Colors.transparent,
+          child: InkWell(
             borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: (stat['color'] as Color).withValues(alpha: 0.1),
-                blurRadius: 10,
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: (stat['color'] as Color).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+            onTap: () => context.push(route),
+            child: Ink(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [color.withValues(alpha: 0.14), Colors.white],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-                child: Icon(stat['icon'] as IconData, color: stat['color'] as Color, size: 24),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: color.withValues(alpha: 0.18)),
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.10),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
-              const Spacer(),
-              Text(
-                stat['value'] as String,
-                style: TextStyle(fontSize: ResponsiveHelper.fontSize(context, 24), fontWeight: FontWeight.bold, color: stat['color'] as Color),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(stat['icon'] as IconData, color: color, size: 24),
+                      ),
+                      const Spacer(),
+                      Icon(Icons.arrow_forward_ios_rounded, size: 14, color: color.withValues(alpha: 0.55)),
+                    ],
+                  ),
+                  const Spacer(),
+                  Text(
+                    stat['value'] as String,
+                    style: TextStyle(fontSize: ResponsiveHelper.fontSize(context, 24), fontWeight: FontWeight.bold, color: color),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    stat['title'] as String,
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade700, fontWeight: FontWeight.w500),
+                  ),
+                ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                stat['title'] as String,
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-              ),
-            ],
+            ),
           ),
         );
       },
@@ -496,7 +524,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
       itemCount: _recentActivity.length,
       itemBuilder: (context, index) {
         final a = _recentActivity[index];
@@ -517,17 +545,32 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${a['subject'] ?? type ?? AppLocalizations.of(context).activityFallbackLabel}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(
+                      '${a['subject'] ?? type ?? AppLocalizations.of(context).activityFallbackLabel}',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     const SizedBox(height: 2),
                     Text(
-                      '${a['lead_name'] ?? ''} — ${a['body'] ?? ''}',
+                      () {
+                        final lead = (a['lead_name'] ?? '').toString().trim();
+                        final body = (a['body'] ?? '').toString().trim();
+                        if (lead.isNotEmpty && body.isNotEmpty) return '$lead - $body';
+                        if (lead.isNotEmpty) return lead;
+                        if (body.isNotEmpty) return body;
+                        return (AppLocalizations.of(context).languageCode == 'hi') ? 'विवरण उपलब्ध नहीं' : 'No details';
+                      }(),
                       style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                      maxLines: 1, overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
-              Text(_timeAgo(a['created_at']?.toString()), style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+              const SizedBox(width: 8),
+              Text(
+                _timeAgo(a['created_at']?.toString()),
+                style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+              ),
             ],
           ),
         );
