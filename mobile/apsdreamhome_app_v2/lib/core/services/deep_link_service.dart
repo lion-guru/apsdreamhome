@@ -284,6 +284,10 @@ class DeepLinkService {
         return '/about';
       case 'contact':
         return '/contact';
+      case 'notification-preferences':
+        return '/notification-preferences';
+      case 'saved-searches':
+        return '/saved-searches';
       default:
         return null;
     }

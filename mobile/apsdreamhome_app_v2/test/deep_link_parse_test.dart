@@ -156,6 +156,10 @@ void main() {
           '/about');
       expect(DeepLinkService.parseRoute('apsdreamhome://contact'),
           '/contact');
+      expect(DeepLinkService.parseRoute('apsdreamhome://notification-preferences'),
+          '/notification-preferences');
+      expect(DeepLinkService.parseRoute('apsdreamhome://saved-searches'),
+          '/saved-searches');
     });
 
     test('still rejects paths that are not screens', () {
