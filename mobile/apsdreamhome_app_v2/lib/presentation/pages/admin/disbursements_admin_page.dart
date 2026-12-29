@@ -254,7 +254,7 @@ class _DisbursementsAdminPageState
                     decoration: BoxDecoration(
                         color: const Color(0xFFEFF6FF),
                         borderRadius: BorderRadius.circular(20)),
-                    child: Text('BAND $band',
+                    child: Text(AppLocalizations.of(context).bandLabel(band),
                         style: const TextStyle(
                             fontSize: 10,
                             color: Color(0xFF1E40AF),

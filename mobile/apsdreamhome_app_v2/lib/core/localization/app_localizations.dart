@@ -2348,6 +2348,7 @@ class AppLocalizations {
   String get bookingNumberLabel => _t('bookingNumberLabel');
   String get bookingIdLabel => _t('bookingIdLabel');
   String get statusLabel => _t('statusLabel');
+  String bandLabel(String band) => _t('bandLabel').replaceFirst('{band}', band);
   String get paymentStatusLabel => _t('paymentStatusLabel');
   String get propertyLabel => _t('propertyLabel');
   String get bookedByLabel => _t('bookedByLabel');
@@ -9727,6 +9728,7 @@ class AppLocalizations {
       'bookingNumberLabel': 'Booking Number',
       'bookingIdLabel': 'Booking ID',
       'statusLabel': 'Status',
+      'bandLabel': 'BAND {band}',
       'paymentStatusLabel': 'Payment Status',
       'propertyLabel': 'Property',
       'bookedByLabel': 'Booked By',
@@ -16381,6 +16383,7 @@ class AppLocalizations {
       'bookingNumberLabel': 'बुकिंग नंबर',
       'bookingIdLabel': 'बुकिंग ID',
       'statusLabel': 'स्थिति',
+      'bandLabel': 'बैंड {band}',
       'paymentStatusLabel': 'भुगतान स्थिति',
       'propertyLabel': 'प्रॉपर्टी',
       'bookedByLabel': 'बुक करने वाला',
