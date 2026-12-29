@@ -499,9 +499,9 @@
     max-width: 100%;
   }
 
-  /* Prevent long URLs/emails from breaking layout */
+  /* Prevent long URLs/emails from breaking layout without splitting words */
   a {
-    word-break: break-all;
+    word-break: normal;
     overflow-wrap: break-word;
   }
 
@@ -1369,6 +1369,16 @@ body.mobile-drawer-open {
   .aps-admin-body .d-flex.gap-1 {
     flex-wrap: wrap;
   }
+  /* Prevent header/action buttons from shrinking to 29px narrow columns */
+  .aps-admin-body .d-flex.flex-wrap > .btn,
+  .aps-admin-body .d-flex.flex-wrap > a.btn {
+    flex: 0 0 auto !important;
+    white-space: nowrap;
+  }
+  .aps-admin-body .btn-toolbar .btn {
+    flex: 1 1 calc(50% - 8px) !important;
+    white-space: nowrap;
+  }
   .aps-admin-body form.d-flex {
     flex-wrap: wrap !important;
     gap: 8px;
@@ -1409,13 +1419,19 @@ body.mobile-drawer-open {
     max-width: calc(100vw - 24px);
   }
 
-  /* Sidebar drawer: keep search visible at top while scrolling 500+ links */
+  /* Sidebar drawer: admin-theme.css hides search on mobile, but 500+ links
+     make quick-find essential - show it sticky at the top of the drawer */
   .aps-admin-body .sidebar .sidebar-search {
+    display: block !important;
     position: sticky;
     top: 0;
     z-index: 20;
-    background: inherit;
+    background: var(--sidebar-bg, #0f172a) !important;
     backdrop-filter: blur(4px);
+  }
+  .aps-admin-body .sidebar .sidebar-search .form-control {
+    font-size: 16px !important;
+    min-height: 38px;
   }
 
   /* Form controls with inline fixed widths (common in filters/toolbars) */
@@ -1469,8 +1485,11 @@ body.mobile-drawer-open {
     height: 28px !important;
     font-size: 0.7rem !important;
   }
-  /* Keep workspace icon reachable (scrollable nav-right) but compact */
-  .top-nav a.nav-icon[title="My Workspace"] {
+  /* Override admin-theme.css hide-extras rule so search/messages/workspace
+     stay reachable on phones (nav-right scrolls if space is tight) */
+  .top-nav .nav-right .nav-icon,
+  .top-nav .nav-right a.nav-icon,
+  .top-nav .nav-right #notification-bell-root .nav-icon {
     display: inline-flex !important;
   }
   /* Keep profile avatar visible (theme hides .user-box > div at <=480px),
@@ -1530,8 +1549,12 @@ html.dark-mode .aps-admin-body h1.h2,
 html.dark-mode .aps-admin-body h2.h3,
 html.dark-mode .aps-admin-body .h2,
 html.dark-mode .aps-admin-body .h3 {
-  color: #f1f5f9;
+  color: #f1f5f9 !important;
 }
 html.dark-mode .aps-admin-body .breadcrumb-item.active {
-  color: #cbd5e1;
+  color: #cbd5e1 !important;
+}
+html.dark-mode .aps-admin-body .form-control::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1 !important;
 }

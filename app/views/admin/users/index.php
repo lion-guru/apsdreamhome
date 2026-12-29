@@ -150,7 +150,7 @@ $perPage = $per_page ?? 20;
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-white"><h2  class="fs-6 fw-semibold mb-0">Users by Role</h2></div>
-                    <div class="card-body d-flex align-items-center justify-content-center p-4" style="min-height:260px;">
+                    <div class="card-body d-flex align-items-center justify-content-center p-4" style="height:260px;position:relative;">
                         <canvas id="roleChart"></canvas>
                     </div>
                     <div class="card-footer bg-white p-3" id="roleLegend"></div>
@@ -160,7 +160,7 @@ $perPage = $per_page ?? 20;
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-white"><h2  class="fs-6 fw-semibold mb-0">Users by Status</h2></div>
-                    <div class="card-body d-flex align-items-center justify-content-center p-4" style="min-height:260px;">
+                    <div class="card-body d-flex align-items-center justify-content-center p-4" style="height:260px;position:relative;">
                         <canvas id="statusChart"></canvas>
                     </div>
                     <div class="card-footer bg-white p-3" id="statusLegend"></div>
@@ -170,7 +170,7 @@ $perPage = $per_page ?? 20;
             <div class="col-12 col-md-6 col-xl-4">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-white"><h2  class="fs-6 fw-semibold mb-0">Registrations (30 Days)</h2></div>
-                    <div class="card-body" style="min-height:260px;">
+                    <div class="card-body" style="height:260px;position:relative;">
                         <canvas id="trendChart"></canvas>
                     </div>
                 </div>
