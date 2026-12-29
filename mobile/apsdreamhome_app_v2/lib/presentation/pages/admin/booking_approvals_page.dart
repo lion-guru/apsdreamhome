@@ -129,19 +129,25 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
   Widget _buildStatsRow(AsyncValue<List<Map<String, dynamic>>> bookingsAsync) {
     return bookingsAsync.when(
       data: (bookings) {
+        String norm(dynamic v) => (v ?? '').toString().toLowerCase().trim();
         final total = bookings.length;
-        // List rows come from the legacy `bookings` table whose status
-        // enum is pending/confirmed/completed/cancelled (the previous
-        // plot_bookings lifecycle values never matched, zeroing stats).
-        final pending = bookings
-            .where((b) => b['status'] == 'pending')
-            .length;
-        final active = bookings
-            .where((b) => b['status'] == 'confirmed')
-            .length;
-        final completed = bookings
-            .where((b) => b['status'] == 'completed')
-            .length;
+        final pending = bookings.where((b) {
+          final s = norm(b['status']);
+          return s == 'pending' || s == 'hold' || s == 'in_progress' || s == 'processing';
+        }).length;
+        final confirmed = bookings.where((b) {
+          final s = norm(b['status']);
+          return s == 'confirmed' || s == 'approved' || s == 'booked' || s == 'active';
+        }).length;
+        final completed = bookings.where((b) => norm(b['status']) == 'completed').length;
+        final cancelled = bookings.where((b) {
+          final s = norm(b['status']);
+          return s == 'cancelled' || s == 'canceled' || s == 'rejected';
+        }).length;
+        // Show cancelled as 4th card when there are cancellations, else completed.
+        final fourthLabel = cancelled > 0 ? AppLocalizations.of(context).statusCancelled : AppLocalizations.of(context).statusCompleted;
+        final fourthValue = cancelled > 0 ? cancelled : completed;
+        final fourthColor = cancelled > 0 ? Colors.red : Colors.purple;
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Wrap(
@@ -150,8 +156,8 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
             children: [
               _buildStatCard(AppLocalizations.of(context).totalLabel, '$total', Colors.blue),
               _buildStatCard(AppLocalizations.of(context).statusPending, '$pending', Colors.orange),
-              _buildStatCard(AppLocalizations.of(context).activeLabel, '$active', Colors.green),
-              _buildStatCard(AppLocalizations.of(context).statusCompleted, '$completed', Colors.purple),
+              _buildStatCard(AppLocalizations.of(context).statusConfirmed, '$confirmed', Colors.green),
+              _buildStatCard(fourthLabel, '$fourthValue', fourthColor),
             ],
           ),
         );
@@ -271,12 +277,15 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
   Widget _buildBookingCard(Map<String, dynamic> booking) {
     final status = booking['status']?.toString() ?? 'unknown';
     final statusColor = _statusColor(status);
-    final customer =
-        booking['customer_name']?.toString() ??
-        booking['name']?.toString() ??
-        'N/A';
-    final plot = booking['plot_number']?.toString() ?? 'N/A';
-    final colony = booking['colony_name']?.toString() ?? '';
+    final customer = (booking['customer_name'] ??
+            booking['name'] ??
+            booking['user_name'] ??
+            booking['buyer_name'] ??
+            booking['client_name'] ??
+            'N/A')
+        .toString();
+    final plot = (booking['plot_number'] ?? booking['plot_no'] ?? booking['plot_id'] ?? 'N/A').toString();
+    final colony = (booking['colony_name'] ?? booking['project_name'] ?? '').toString();
     final amount = double.tryParse('${booking['total_amount'] ?? ''}') ?? 0;
     final createdAt = booking['created_at']?.toString();
 
