@@ -442,8 +442,8 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
                             await SharePlus.instance.share(
                               ShareParams(
                                 files: [XFile(file.path)],
-                                subject: 'Passbook Statement',
-                                text: 'My APS Dream Home passbook statement',
+                                subject: AppLocalizations.current.passbookStatementSubject,
+                                text: AppLocalizations.current.passbookStatementShareText,
                               ),
                             );
                           } catch (_) {

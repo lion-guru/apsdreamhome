@@ -233,6 +233,9 @@ class AppLocalizations {
   String get whatsappTemplatesTab => _t('whatsappTemplatesTab');
   String get plotResaleFamilyDefaultReason => _t('plotResaleFamilyDefaultReason');
   String get newSavedSearchTooltip => _t('newSavedSearchTooltip');
+  String get passbookStatementSubject => _t('passbookStatementSubject');
+  String get passbookStatementShareText => _t('passbookStatementShareText');
+  String get paymentReceiptShareText => _t('paymentReceiptShareText');
   String get scheduledLabel => _t('scheduledLabel');
   String get completedLabel => _t('completedLabel');
   String get failedLabel => _t('failedLabel');
@@ -7809,6 +7812,9 @@ class AppLocalizations {
       'whatsappTemplatesTab': 'WhatsApp Templates',
       'plotResaleFamilyDefaultReason': 'Plot resale to family member',
       'newSavedSearchTooltip': 'New saved search',
+      'passbookStatementSubject': 'Passbook Statement',
+      'passbookStatementShareText': 'My APS Dream Home passbook statement',
+      'paymentReceiptShareText': 'Your payment receipt from APS Dream Home',
       'scheduledLabel': 'Scheduled',
       'completedLabel': 'Completed',
       'failedLabel': 'Failed',
@@ -14543,6 +14549,9 @@ class AppLocalizations {
       'whatsappTemplatesTab': 'WhatsApp टेम्पलेट',
       'plotResaleFamilyDefaultReason': 'परिवार के सदस्य को प्लॉट रीसेल',
       'newSavedSearchTooltip': 'नई सेव की गई खोज',
+      'passbookStatementSubject': 'पासबुक स्टेटमेंट',
+      'passbookStatementShareText': 'मेरा APS Dream Home पासबुक स्टेटमेंट',
+      'paymentReceiptShareText': 'APS Dream Home से आपकी भुगतान रसीद',
       'scheduledLabel': 'शेड्यूल्ड',
       'completedLabel': 'पूर्ण',
       'failedLabel': 'विफल',

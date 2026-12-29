@@ -131,7 +131,7 @@ class _ReceiptViewPageState extends ConsumerState<ReceiptViewPage> {
     try {
       await _receiptService.shareReceipt(
         _pdfFile!,
-        text: 'Your payment receipt from APS Dream Home',
+        text: AppLocalizations.current.paymentReceiptShareText,
       );
     } catch (e) {
       AppLogger.error('Error sharing receipt', e);
