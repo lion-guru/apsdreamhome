@@ -361,7 +361,7 @@ class _DepartmentRequestsAdminPageState
                             padding: const EdgeInsets.only(right: 8),
                             child: ChoiceChip(
                               label:
-                                  Text('All (${data['pending_total'] ?? pending.length})'),
+                                  Text('${AppLocalizations.of(context).allLabel} (${data['pending_total'] ?? pending.length})'),
                               selected: _deptId == null,
                               selectedColor: AppTheme.primaryColor,
                               labelStyle: TextStyle(
@@ -644,7 +644,7 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                 controller: scrollController,
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
                 children: [
-                  Text('Request #${widget.requestId}',
+                  Text(AppLocalizations.of(context).requestNumberLabel('${widget.requestId}'),
                       style: const TextStyle(
                           fontSize: 18, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 2),
@@ -652,12 +652,12 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                       style: const TextStyle(fontSize: 15)),
                   const SizedBox(height: 12),
                   _metaRow(
-                      'Department', request['department_name']?.toString() ?? '-'),
-                  _metaRow('Status',
+                      AppLocalizations.of(context).departmentLabel, request['department_name']?.toString() ?? '-'),
+                  _metaRow(AppLocalizations.of(context).statusLabel,
                       (_statuses[request['status']?.toString()] ??
                           request['status']?.toString() ??
                           '-')),
-                  _metaRow('Priority',
+                  _metaRow(AppLocalizations.of(context).priorityLabel,
                       request['priority']?.toString() ?? '-'),
                   _metaRow('Requester',
                       request['requester_name']?.toString() ?? '-'),

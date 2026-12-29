@@ -594,14 +594,14 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
                                     'is_completed':
                                         item['is_completed'] != true,
                                   },
-                                  'Checklist updated',
+                                  AppLocalizations.of(context).checklistUpdated,
                                 ),
                       ),
                   const SizedBox(height: 16),
                   Row(
                     children: [
                       Expanded(
-                        child: Text('Defects (${defects.length})',
+                        child: Text(AppLocalizations.of(context).defectsCountLabel('${defects.length}'),
                             style: const TextStyle(
                                 fontSize: 15, fontWeight: FontWeight.w800)),
                       ),

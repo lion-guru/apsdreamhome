@@ -1326,6 +1326,13 @@ class AppLocalizations {
   String get recordNotFoundTitle => _t('recordNotFoundTitle');
 
   String recordNumberLabel(String id) => _t('recordNumberLabel').replaceFirst('{id}', id);
+
+  String requestNumberLabel(String id) => _t('requestNumberLabel').replaceFirst('{id}', id);
+  String get departmentLabel => _t('departmentLabel');
+  String get checklistUpdated => _t('checklistUpdated');
+  String defectsCountLabel(String count) => _t('defectsCountLabel').replaceFirst('{count}', count);
+  String possessionDateWithValue(String date) => _t('possessionDateWithValue').replaceFirst('{date}', date);
+  String bookingLabelWithValue(String value) => _t('bookingLabelWithValue').replaceFirst('{value}', value);
   String fitScoreOutOf100(String score) => _t('fitScoreOutOf100').replaceFirst('{score}', score);
   String activeLeadsCount(String count) => _t('activeLeadsCount').replaceFirst('{count}', count);
   String get recordNotFoundMessage => _t('recordNotFoundMessage');
@@ -8720,6 +8727,12 @@ class AppLocalizations {
       'justNowLabel': 'Just now',
       'recordNotFoundTitle': 'Record not found',
       'recordNumberLabel': 'Record #{id}',
+      'requestNumberLabel': 'Request #{id}',
+      'departmentLabel': 'Department',
+      'checklistUpdated': 'Checklist updated',
+      'defectsCountLabel': 'Defects ({count})',
+      'possessionDateWithValue': 'Possession date: {date}',
+      'bookingLabelWithValue': 'Booking {value}',
       'fitScoreOutOf100': 'fit {score}/100',
       'activeLeadsCount': 'active leads {count}',
       'recordNotFoundMessage': 'The record may have been deleted or you may not have permission to view it.',
@@ -15333,6 +15346,12 @@ class AppLocalizations {
 
       'recordNotFoundTitle': 'रिकॉर्ड नहीं मिला',
       'recordNumberLabel': 'रिकॉर्ड #{id}',
+      'requestNumberLabel': 'अनुरोध #{id}',
+      'departmentLabel': 'विभाग',
+      'checklistUpdated': 'चेकलिस्ट अपडेट हो गई',
+      'defectsCountLabel': 'दोष ({count})',
+      'possessionDateWithValue': 'कब्ज़ा तिथि: {date}',
+      'bookingLabelWithValue': 'बुकिंग {value}',
       'fitScoreOutOf100': 'फिट {score}/100',
       'activeLeadsCount': 'सक्रिय लीड {count}',
       'recordNotFoundMessage': 'हो सकता है रिकॉर्ड हट गया हो या आपको इसे देखने की अनुमति न हो।',
