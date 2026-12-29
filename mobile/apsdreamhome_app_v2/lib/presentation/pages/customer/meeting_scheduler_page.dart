@@ -147,7 +147,7 @@ class _MeetingSchedulerPageState extends ConsumerState<MeetingSchedulerPage> {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: AppLocalizations.of(context).backLabel,
           icon: const Icon(Icons.arrow_back, color: Color(0xFFFAF7F0)),
           onPressed: () => context.pop(),
         ),

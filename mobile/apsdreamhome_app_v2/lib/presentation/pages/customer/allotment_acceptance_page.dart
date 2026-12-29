@@ -210,7 +210,7 @@ class _AllotmentAcceptancePageState
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: AppLocalizations.of(context).refreshLabel,
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(allotmentListProvider),
           ),

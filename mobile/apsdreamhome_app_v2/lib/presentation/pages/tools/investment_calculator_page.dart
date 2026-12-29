@@ -131,7 +131,7 @@ class _InvestmentCalculatorPageState extends State<InvestmentCalculatorPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: AppLocalizations.of(context).backLabel,
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white70),
           onPressed: () => Navigator.pop(context),
         ),

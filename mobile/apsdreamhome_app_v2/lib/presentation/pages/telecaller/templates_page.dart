@@ -159,13 +159,13 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage>
         title: Text(AppLocalizations.current.messageTemplates),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          tooltip: 'Back',
+          tooltip: AppLocalizations.of(context).backLabel,
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: AppLocalizations.of(context).refreshLabel,
             onPressed: _isLoading ? null : _loadTemplates,
           ),
         ],
