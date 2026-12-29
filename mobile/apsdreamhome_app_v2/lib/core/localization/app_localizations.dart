@@ -5940,6 +5940,7 @@ class AppLocalizations {
   String get careerApplyForPosition => _t('careerApplyForPosition');
   String get emailRequiredLabel => _t('emailRequiredLabel');
   String get phoneRequiredLabel => _t('phoneRequiredLabel');
+  String get tenDigitMobileNumberHint => _t('tenDigitMobileNumberHint');
   String get careerCurrentCompany => _t('careerCurrentCompany');
   String get careerYearsExperience => _t('careerYearsExperience');
   String get careerCoverLetterOptional => _t('careerCoverLetterOptional');
@@ -12895,6 +12896,7 @@ class AppLocalizations {
       'careerApplyForPosition': 'Apply for this Position',
       'emailRequiredLabel': 'Email *',
       'phoneRequiredLabel': 'Phone *',
+      'tenDigitMobileNumberHint': '10-digit mobile number',
       'careerCurrentCompany': 'Current Company',
       'careerYearsExperience': 'Years of Experience',
       'careerCoverLetterOptional': 'Cover Letter (optional)',
@@ -19613,6 +19615,7 @@ class AppLocalizations {
       'careerApplyForPosition': 'इस पद के लिए आवेदन करें',
       'emailRequiredLabel': 'ईमेल *',
       'phoneRequiredLabel': 'फ़ोन *',
+      'tenDigitMobileNumberHint': '10 अंकों का मोबाइल नंबर',
       'careerCurrentCompany': 'वर्तमान कंपनी',
       'careerYearsExperience': 'अनुभव के वर्ष',
       'careerCoverLetterOptional': 'कवर लेटर (वैकल्पिक)',

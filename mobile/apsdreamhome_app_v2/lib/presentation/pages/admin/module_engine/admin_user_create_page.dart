@@ -287,7 +287,7 @@ class _AdminUserCreatePageState extends State<AdminUserCreatePage> {
             ],
             decoration: InputDecoration(
               labelText: AppLocalizations.of(context).phoneRequiredLabel,
-              hintText: '10-digit mobile number',
+              hintText: AppLocalizations.of(context).tenDigitMobileNumberHint,
               border: const OutlineInputBorder(),
               isDense: true,
             ),
