@@ -184,15 +184,25 @@ $modelHtml = $modelLine ? '<p><b>Model guard:</b> ' . $esc($modelLine) . '</p>' 
 $actionsHtml = '<h2>Top actions</h2><ol>';
 foreach (array_slice($actions, 0, 5) as $a) $actionsHtml .= '<li>' . $esc($a) . '</li>';
 $actionsHtml .= '</ol>';
+$currentActivityHtml = '<div class="card run"><h2 style="margin-top:0">Current activity (kaun kya kar raha hai)</h2>';
+$currentActivityHtml .= '<p><b>Watchdog:</b> ' . $esc($watchdogStatus) . ' — ' . $esc($watchdogReason) . '</p>';
+if ($heartbeat) {
+    $currentActivityHtml .= '<p><b>Active/last stage:</b> ' . $esc((string)($heartbeat['stage'] ?? 'n/a')) . ' | <b>Task:</b> ' . $esc((string)($heartbeat['task'] ?? 'none')) . ' | <b>PID:</b> ' . $esc((string)($heartbeat['pid'] ?? 'n/a')) . ' | <b>Age:</b> ' . $esc((string)($hbAgeMin ?? 'n/a')) . ' min</p>';
+} else {
+    $currentActivityHtml .= '<p><b>Heartbeat:</b> missing</p>';
+}
+$currentActivityHtml .= '<p><b>Last result:</b> ' . $esc((string)($latestData['task'] ?? 'none')) . ' → ' . $esc((string)($latestData['result'] ?? 'unknown')) . ' | ' . $esc((string)($latestData['note'] ?? '')) . '</p>';
+$currentActivityHtml .= '<p class="muted">Agents in loop: Coordinator (sirf jab ready task na ho) → Architect (plan) → Build (allowlist changes) → Local gates/scope/rollback. Details: storage/app/tmp/agentic_runs/&lt;run&gt;/summary.json</p></div>';
 $healthHtml = '<p>Status: <b>' . $esc($healthStatus) . '</b> | fails=' . count($healthFails) . ' | warns=' . count($healthWarns) . '</p>';
 if ($healthFails) $healthHtml .= '<p><b>Fails:</b> ' . $esc(implode('; ', $healthFails)) . '</p>';
 if ($healthWarns) $healthHtml .= '<p><b>Warns:</b> ' . $esc(implode('; ', $healthWarns)) . '</p>';
 if ($notifyAlerts) { $healthHtml .= '<p><b>Notify alerts:</b></p><ul>'; foreach (array_slice($notifyAlerts, 0, 8) as $a) $healthHtml .= '<li>' . $esc($a) . '</li>'; $healthHtml .= '</ul>'; }
-$html = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="300"><title>APS Agentic Dashboard</title>'
-    . '<style>body{font-family:Arial,sans-serif;margin:24px;line-height:1.4} table{border-collapse:collapse;margin:8px 0;max-width:1200px} th,td{border:1px solid #ccc;padding:6px 8px;vertical-align:top} pre{background:#f7f7f7;padding:12px;border:1px solid #ddd;overflow:auto;white-space:pre-wrap} .muted{color:#555}</style></head><body>'
+$html = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="15"><title>APS Agentic Dashboard</title>'
+    . '<style>body{font-family:Arial,sans-serif;margin:24px;line-height:1.4} table{border-collapse:collapse;margin:8px 0;max-width:1200px} th,td{border:1px solid #ccc;padding:6px 8px;vertical-align:top} pre{background:#f7f7f7;padding:12px;border:1px solid #ddd;overflow:auto;white-space:pre-wrap} .muted{color:#555} .card{border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:8px;background:#fff} .run{font-size:15px}</style></head><body>'
     . '<h1>APS Agentic Dashboard</h1>'
     . '<p class="muted">Generated: ' . $esc(date('Y-m-d H:i:s')) . ' | Local report only (no DB, no model) | auto-refresh 5 min</p>'
     . $banner
+    . $currentActivityHtml
     . $modelHtml
     . $actionsHtml
     . '<h2>Backlog</h2><p>ready=' . $ready . ' done=' . $done . ' failed=' . $failed . ' skipped=' . $skipped . ' blocked=' . $blocked . ' | dirty_files=' . $dirtyCount . ' (' . $esc($dirtyLevel) . ')</p>'

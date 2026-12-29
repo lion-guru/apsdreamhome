@@ -13,7 +13,7 @@
 $root = dirname(__DIR__);
 chdir($root);
 $php = PHP_BINARY;
-$model = getenv('AGENTIC_MODEL') ?: 'opencode/deepseek-v4.1-flash-free';
+$model = getenv('AGENTIC_MODEL') ?: 'opencode/iceman-free';
 $argvList = isset($argv) && is_array($argv) ? $argv : [];
 $dryRun = in_array('--dry-run', $argvList, true);
 $tmp = $root . '/storage/app/tmp';
