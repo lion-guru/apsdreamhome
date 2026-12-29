@@ -34,15 +34,18 @@ if (is_file($latestFile)) {
 
 // newest run dir
 $newest = null; $newestAge = null; $hasSummary = false;
+$orphanRuns = [];
 if (is_dir($runsDir)) {
     foreach (glob($runsDir . '/*', GLOB_ONLYDIR) ?: [] as $dir) {
         $mtime = @filemtime($dir) ?: 0;
-        if (!$newest || $mtime > $newest['mtime']) $newest = ['dir' => $dir, 'mtime' => $mtime];
+        $sum = is_file($dir . '/summary.json');
+        if (!$sum && (time() - $mtime) > 45 * 60) $orphanRuns[] = basename($dir);
+        if (!$newest || $mtime > $newest['mtime']) $newest = ['dir' => $dir, 'mtime' => $mtime, 'has_summary' => $sum];
     }
 }
 if ($newest) {
     $newestAge = round(($now - $newest['mtime']) / 60, 1);
-    $hasSummary = is_file($newest['dir'] . '/summary.json');
+    $hasSummary = (bool)($newest['has_summary'] ?? is_file($newest['dir'] . '/summary.json'));
     $out[] = '- newest_run=' . basename($newest['dir']);
     $out[] = '- newest_run_age_min=' . $newestAge;
     $out[] = '- newest_run_has_summary=' . ($hasSummary ? 'yes' : 'no');
@@ -54,6 +57,7 @@ if ($newest) {
 } else {
     $out[] = '- newest_run=none';
 }
+$out[] = '- orphan_no_summary_runs=' . (count($orphanRuns) ? implode(',', array_slice($orphanRuns, 0, 5)) : 'none');
 
 // lock
 if (is_file($lockFile)) {
@@ -117,6 +121,10 @@ foreach (($taskOut ?? []) as $tl) {
 
 $status = 'ok';
 $reason = 'normal';
+if ($orphanRuns) {
+    // informational only; stale/suspect logic below may override
+    $out[] = '- orphan_note=' . count($orphanRuns) . ' old run dir(s) missing summary.json (possible crash/kill before final summary)';
+}
 $newestIncomplete = $newest && !$hasSummary && $newestAge !== null && $newestAge > 45;
 $latestOld = $latestAgeMin !== null && $latestAgeMin > 90;
 $hasProcs = count($procRows) > 0;
@@ -158,6 +166,7 @@ file_put_contents($tmp . '/agentic_watchdog.json', json_encode([
     'newest_run' => $newest['dir'] ?? null,
     'newest_run_age_min' => $newestAge,
     'newest_run_has_summary' => $hasSummary,
+    'orphan_no_summary_runs' => array_values($orphanRuns),
     'heartbeat_age_min' => $hbAgeMin,
     'processes' => $procRows,
     'scheduler_status' => $taskState,

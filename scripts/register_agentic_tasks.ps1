@@ -1,0 +1,55 @@
+<#
+Registers APS agentic scheduled tasks (idempotent, local-only).
+Usage:
+  pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/register_agentic_tasks.ps1 -Install
+  pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/register_agentic_tasks.ps1 -Status
+#>
+param(
+  [switch]$Install,
+  [switch]$Status,
+  [string]$PhpExe = 'C:\xampp\php\php.exe'
+)
+$ErrorActionPreference = 'Continue'
+$root = Split-Path -Parent $PSScriptRoot
+if (-not $Install -and -not $Status) { $Install = $true }
+
+function Ensure-Runner([string]$name, [string]$cmdLine) {
+  $path = Join-Path $root "scripts\$name"
+  Set-Content -Path $path -Value $cmdLine -Encoding ASCII
+  return $path
+}
+
+$runners = @{}
+$runners.loop = Ensure-Runner 'run_agentic_loop_task.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_loop.php`" >> `"$root\storage\app\tmp\agentic_task.log`" 2>&1`r`n"
+$runners.watchdog = Ensure-Runner 'run_agentic_watchdog.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_watchdog.php`" > `"$root\storage\app\tmp\agentic_watchdog_latest.txt`" 2>&1`r`n"
+$runners.discovery = Ensure-Runner 'run_agentic_discovery.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_discovery.php`" > `"$root\storage\app\tmp\agentic_discovery_latest.md`" 2>&1`r`n"
+$runners.issue = Ensure-Runner 'run_agentic_issue_finder.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_issue_finder.php`" > `"$root\storage\app\tmp\agentic_issue_finder_latest.txt`" 2>&1`r`n"
+$runners.smoke = Ensure-Runner 'run_agentic_smoke_qa.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\testing\production_smoke_runner.php`" > `"$root\storage\app\tmp\agentic_smoke_qa_latest.txt`" 2>&1`r`n"
+$runners.status = Ensure-Runner 'run_agentic_status_report.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_status_report.php`" > `"$root\storage\app\tmp\agentic_status_report_latest.txt`" 2>&1`r`n"
+$runners.browser = Ensure-Runner 'run_agentic_browser_smoke.cmd' "@echo off`r`ncd /d `"$root`"`r`n`"$PhpExe`" `"$root\scripts\agentic_browser_smoke.php`" > `"$root\storage\app\tmp\agentic_browser_smoke_latest.txt`" 2>&1`r`n"
+
+$tasks = @(
+  @{ Name='APS-Agentic-Dev-Loop';      Tr=$runners.loop;     Args='/SC MINUTE /MO 30' },
+  @{ Name='APS-Agentic-Watchdog';       Tr=$runners.watchdog;  Args='/SC MINUTE /MO 30' },
+  @{ Name='APS-Agentic-Discovery';      Tr=$runners.discovery; Args='/SC HOURLY /MO 2' },
+  @{ Name='APS-Agentic-Issue-Finder';   Tr=$runners.issue;     Args='/SC DAILY /ST 07:30' },
+  @{ Name='APS-Agentic-Smoke-QA';       Tr=$runners.smoke;     Args='/SC DAILY /ST 09:00' },
+  @{ Name='APS-Agentic-Status-Report';  Tr=$runners.status;    Args='/SC DAILY /ST 08:30' },
+  @{ Name='APS-Agentic-Browser-Smoke';  Tr=$runners.browser;   Args='/SC DAILY /ST 09:15' }
+)
+
+if ($Status) {
+  foreach ($t in $tasks) { Write-Host "=== $($t.Name) ==="; schtasks /Query /TN $t.Name /FO LIST 2>&1 | Select-String "TaskName|Status|Next Run Time|Last Run Time|Task To Run" }
+  exit 0
+}
+
+foreach ($t in $tasks) {
+  Write-Host "Installing $($t.Name)..."
+  $cmd = "schtasks /Create /TN `"$($t.Name)`" $($t.Args) /TR `"$($t.Tr)`" /F /RL LIMITED"
+  cmd /c $cmd | Out-Host
+}
+
+# Best-effort AtLogon watchdog (may require elevation)
+Write-Host "Installing APS-Agentic-Watchdog-Logon (best effort)..."
+cmd /c "schtasks /Create /TN `"APS-Agentic-Watchdog-Logon`" /SC ONLOGON /TR `"$($runners.watchdog)`" /F" 2>&1 | Out-Host
+Write-Host "Done. Use -Status to verify."

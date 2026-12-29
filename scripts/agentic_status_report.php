@@ -71,7 +71,12 @@ $git = [];
 $git = array_values(array_filter($git, fn($l) => trim($l) !== ''));
 $commits = [];
 @exec('git --no-pager log --oneline -5 2>&1', $commits);
-$out[] = 'DIRTY_FILES=' . count($git);
+$dirtyCount = count($git);
+$dirtyLevel = $dirtyCount > 100 ? 'RED' : ($dirtyCount > 20 ? 'WARN' : 'OK');
+$out[] = 'DIRTY_FILES=' . $dirtyCount . ' (' . $dirtyLevel . ')';
+if ($dirtyCount > 0) {
+    $out[] = 'DIRTY_TOP: ' . implode(' | ', array_slice($git, 0, 5));
+}
 $out[] = '';
 $out[] = 'LAST COMMITS:';
 foreach (array_slice($commits, 0, 5) as $c) $out[] = '  - ' . $c;
@@ -136,7 +141,8 @@ $html = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refr
     . $banner
     . $modelHtml
     . $actionsHtml
-    . '<h2>Backlog</h2><p>ready=' . $ready . ' done=' . $done . ' failed=' . $failed . ' skipped=' . $skipped . ' blocked=' . $blocked . ' | dirty_files=' . count($git) . '</p>'
+    . '<h2>Backlog</h2><p>ready=' . $ready . ' done=' . $done . ' failed=' . $failed . ' skipped=' . $skipped . ' blocked=' . $blocked . ' | dirty_files=' . $dirtyCount . ' (' . $esc($dirtyLevel) . ')</p>'
+    . ($dirtyCount > 0 ? '<p><b>Dirty top:</b> ' . $esc(implode(' | ', array_slice($git, 0, 5))) . '</p>' : '')
     . '<h2>Latest run</h2>' . $latestHtml
     . '<h2>Recent runs</h2><table><tr><th>Finished</th><th>Task</th><th>Result</th><th>Gates</th><th>Note</th></tr>' . ($rows ?: '<tr><td colspan="5">No runs yet</td></tr>') . '</table>'
     . '<h2>Watchdog</h2><pre>' . $esc($watchdog) . '</pre>'

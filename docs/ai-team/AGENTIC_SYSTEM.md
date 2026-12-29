@@ -14,6 +14,13 @@ This is the local autonomous-dev support system for APS Dream Home. It is **low-
 | `scripts/agentic_status_report.php` | `APS-Agentic-Status-Report` (daily 08:30) | Writes status report + dashboard. |
 | `scripts/agentic_doctor.php` | Manual (`scripts/run_morning_check.cmd`) | Runs watchdog + discovery + status report and opens dashboard. |
 
+## Extra helpers
+
+- Install/verify all schedulers: `pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/register_agentic_tasks.ps1 -Status` (or `-Install`)
+- Visual PNG smoke (read-only): `php scripts/agentic_browser_visual_smoke.php`
+- Cleanup old temp run dirs (dry-run default): `php scripts/agentic_cleanup_runs.php --days=14`
+- Bug evidence draft (no backlog): `docs/ai-team/BUG_QUEUE_DRAFT.md`
+
 ## Morning check (one command)
 
 ```cmd
@@ -80,3 +87,4 @@ scripts\run_agentic_loop_task.cmd
 - No-op runs are marked blocked/skipped to avoid infinite loops.
 - Owner-gated tasks (Play Console upload, real deploy, DB/money/legal/live-send) must stay blocked.
 - Use OpenCode IDE/CLI for real coding decisions; local Ollama/DevMind is helper only.
+

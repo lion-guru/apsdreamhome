@@ -331,6 +331,37 @@ $summary['allowlist'] = $task['files'];
 heartbeat($tmp, 'task_picked', $task['id'], ['run_dir' => $runDir]);
 echo "TASK {$task['id']}: {$task['title']}\n";
 
+// ---- 1b. Local precondition (save model tokens) -------------------------
+$precondPaths = [];
+if (preg_match_all('/git\s+status\s+--porcelain\s+--\s+([^\n;|`]+)/i', (string)$task['title'], $pm)) {
+    foreach ($pm[1] as $chunk) {
+        foreach (preg_split('/\s+/', trim($chunk)) ?: [] as $p) {
+            $p = trim($p, " \t\n\r\0\x0B\"'");
+            if ($p !== '' && !str_starts_with($p, '-')) $precondPaths[] = $p;
+        }
+    }
+}
+$precondPaths = array_values(array_unique($precondPaths));
+if ($precondPaths) {
+    $cmd = 'git status --porcelain -- ' . implode(' ', array_map('escapeshellarg', $precondPaths));
+    [$sc, $sout] = run($cmd, 60);
+    $soutTrim = trim($sout);
+    writeArtifact($runDir, 'precondition_git_status.txt', $cmd . "\n\n" . $sout);
+    if ($soutTrim !== '') {
+        echo "SKIP - precondition dirty: " . $soutTrim . "\n";
+        $summary['result'] = 'skipped_precondition_dirty';
+        $summary['finished_at'] = date('c');
+        $summary['note'] = 'precondition dirty before model: ' . substr(str_replace(["\r","\n"], ' ', $soutTrim), 0, 180);
+        appendLog($log, $task['id'], 'skipped', 'precondition', 0, $summary['note']);
+        updateBacklogStatus($task['source'] ?? $backlog, $task['line'], 'skipped');
+        writeArtifact($runDir, 'summary.json', json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        $__agenticFinal = true;
+        writeLatest($tmp, $summary);
+        exit(0);
+    }
+    echo "PRECONDITION OK (allowlist clean)\n";
+}
+
 // ---- 2. Preflight --------------------------------------------------------
 [$pc, $pre] = run(escapeshellarg($php) . ' scripts/local_offload.php', 300);
 writeArtifact($runDir, 'preflight.txt', $pre);
