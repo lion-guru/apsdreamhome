@@ -66,11 +66,15 @@ class _SipVsRealestatePageState extends State<SipVsRealestatePage> {
     setState(() => _calculated = true);
   }
 
-  void _share() {
-    SharePlus.instance.share(ShareParams(text: 'SIP vs Real Estate Comparison\n'
-      'Tenure: $_tenure years\n'
-      'SIP Final: ₹${_format(_sipFinalValue)}\n'
-      'Property Final: ₹${_format(_propertyFinalValue)}'));
+    void _share() {
+    final l10n = AppLocalizations.of(context);
+    SharePlus.instance.share(ShareParams(
+      text: l10n.sipVsRealEstateShareText(
+        tenure: '$_tenure',
+        sipFinal: _format(_sipFinalValue),
+        propertyFinal: _format(_propertyFinalValue),
+      ),
+    ));
   }
 
   String _format(double n) {

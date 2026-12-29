@@ -252,14 +252,19 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
     }
   }
 
-  void _share() {
-    SharePlus.instance.share(ShareParams(text: 'Property Tax Calculation\n'
-        'State: $_selectedState\n'
-        'Type: $_propertyType\n'
-        'City: $_selectedCity${_selectedZone.isNotEmpty ? ' ($_selectedZone)' : ''}\n'
-        'Annual Tax: ₹${_taxAmount.toStringAsFixed(0)}\n'
-        'Rate: ₹${_ratePerSqft.toStringAsFixed(2)}/sqft'
-        '\nEffective rate: ${_effectiveRate.toStringAsFixed(2)}%'));
+    void _share() {
+    final l10n = AppLocalizations.of(context);
+    final city = '$_selectedCity${_selectedZone.isNotEmpty ? ' ($_selectedZone)' : ''}';
+    SharePlus.instance.share(ShareParams(
+      text: l10n.propertyTaxShareText(
+        state: _selectedState,
+        type: _propertyType,
+        city: city,
+        annualTax: _taxAmount.toStringAsFixed(0),
+        rate: _ratePerSqft.toStringAsFixed(2),
+        effectiveRate: _effectiveRate.toStringAsFixed(2),
+      ),
+    ));
   }
 
   @override

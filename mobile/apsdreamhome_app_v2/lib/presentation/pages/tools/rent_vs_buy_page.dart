@@ -86,13 +86,17 @@ class _RentVsBuyPageState extends State<RentVsBuyPage> {
     setState(() => _calculated = true);
   }
 
-  void _share() {
-    SharePlus.instance.share(ShareParams(text: 'Rent vs Buy Analysis\n'
-      'Tenure: $_tenure years\n'
-      'Rent Total: ₹${_format(_totalRentPaid)}\n'
-      'Future Value: ₹${_format(_futurePropertyValue)}\n'
-      'Buy Net Wealth: ₹${_format(_netWealthBuy)}\n'
-      'Rent Net Wealth: ₹${_format(_netWealthRent)}'));
+    void _share() {
+    final l10n = AppLocalizations.of(context);
+    SharePlus.instance.share(ShareParams(
+      text: l10n.rentVsBuyShareText(
+        tenure: '$_tenure',
+        rentTotal: _format(_totalRentPaid),
+        futureValue: _format(_futurePropertyValue),
+        buyNetWealth: _format(_netWealthBuy),
+        rentNetWealth: _format(_netWealthRent),
+      ),
+    ));
   }
 
   String _format(double n) {

@@ -66,12 +66,16 @@ class _ConstructionCostPageState extends State<ConstructionCostPage> {
     setState(() => _calculated = true);
   }
 
-  void _share() {
-    SharePlus.instance.share(ShareParams(text: 'Construction Cost Estimate\n'
-      'Area: ${_areaController.text} sqft\n'
-      'Finish: $_finishLevel\n'
-      'Total Cost: ₹${_format(_totalCost)}\n'
-      'Per SqFt: ₹${_perSqftCost.toStringAsFixed(0)}'));
+    void _share() {
+    final l10n = AppLocalizations.of(context);
+    SharePlus.instance.share(ShareParams(
+      text: l10n.constructionCostShareText(
+        area: _areaController.text,
+        finish: _finishLevel,
+        totalCost: _format(_totalCost),
+        perSqft: _perSqftCost.toStringAsFixed(0),
+      ),
+    ));
   }
 
   String _format(double n) {

@@ -236,6 +236,54 @@ class AppLocalizations {
   String get passbookStatementSubject => _t('passbookStatementSubject');
   String get passbookStatementShareText => _t('passbookStatementShareText');
   String get paymentReceiptShareText => _t('paymentReceiptShareText');
+  String constructionCostShareText({
+    required String area,
+    required String finish,
+    required String totalCost,
+    required String perSqft,
+  }) =>
+      _t('constructionCostShareText')
+          .replaceFirst('{area}', area)
+          .replaceFirst('{finish}', finish)
+          .replaceFirst('{totalCost}', totalCost)
+          .replaceFirst('{perSqft}', perSqft);
+  String propertyTaxShareText({
+    required String state,
+    required String type,
+    required String city,
+    required String annualTax,
+    required String rate,
+    required String effectiveRate,
+  }) =>
+      _t('propertyTaxShareText')
+          .replaceFirst('{state}', state)
+          .replaceFirst('{type}', type)
+          .replaceFirst('{city}', city)
+          .replaceFirst('{annualTax}', annualTax)
+          .replaceFirst('{rate}', rate)
+          .replaceFirst('{effectiveRate}', effectiveRate);
+  String rentVsBuyShareText({
+    required String tenure,
+    required String rentTotal,
+    required String futureValue,
+    required String buyNetWealth,
+    required String rentNetWealth,
+  }) =>
+      _t('rentVsBuyShareText')
+          .replaceFirst('{tenure}', tenure)
+          .replaceFirst('{rentTotal}', rentTotal)
+          .replaceFirst('{futureValue}', futureValue)
+          .replaceFirst('{buyNetWealth}', buyNetWealth)
+          .replaceFirst('{rentNetWealth}', rentNetWealth);
+  String sipVsRealEstateShareText({
+    required String tenure,
+    required String sipFinal,
+    required String propertyFinal,
+  }) =>
+      _t('sipVsRealEstateShareText')
+          .replaceFirst('{tenure}', tenure)
+          .replaceFirst('{sipFinal}', sipFinal)
+          .replaceFirst('{propertyFinal}', propertyFinal);
   String get scheduledLabel => _t('scheduledLabel');
   String get completedLabel => _t('completedLabel');
   String get failedLabel => _t('failedLabel');
@@ -7815,6 +7863,10 @@ class AppLocalizations {
       'passbookStatementSubject': 'Passbook Statement',
       'passbookStatementShareText': 'My APS Dream Home passbook statement',
       'paymentReceiptShareText': 'Your payment receipt from APS Dream Home',
+      'constructionCostShareText': 'Construction Cost Estimate\nArea: {area} sqft\nFinish: {finish}\nTotal Cost: ₹{totalCost}\nPer SqFt: ₹{perSqft}',
+      'propertyTaxShareText': 'Property Tax Calculation\nState: {state}\nType: {type}\nCity: {city}\nAnnual Tax: ₹{annualTax}\nRate: ₹{rate}/sqft\nEffective rate: {effectiveRate}%',
+      'rentVsBuyShareText': 'Rent vs Buy Analysis\nTenure: {tenure} years\nRent Total: ₹{rentTotal}\nFuture Value: ₹{futureValue}\nBuy Net Wealth: ₹{buyNetWealth}\nRent Net Wealth: ₹{rentNetWealth}',
+      'sipVsRealEstateShareText': 'SIP vs Real Estate Comparison\nTenure: {tenure} years\nSIP Final: ₹{sipFinal}\nProperty Final: ₹{propertyFinal}',
       'scheduledLabel': 'Scheduled',
       'completedLabel': 'Completed',
       'failedLabel': 'Failed',
@@ -14552,6 +14604,10 @@ class AppLocalizations {
       'passbookStatementSubject': 'पासबुक स्टेटमेंट',
       'passbookStatementShareText': 'मेरा APS Dream Home पासबुक स्टेटमेंट',
       'paymentReceiptShareText': 'APS Dream Home से आपकी भुगतान रसीद',
+      'constructionCostShareText': 'निर्माण लागत अनुमान\nक्षेत्र: {area} sqft\nफिनिश: {finish}\nकुल लागत: ₹{totalCost}\nप्रति SqFt: ₹{perSqft}',
+      'propertyTaxShareText': 'प्रॉपर्टी टैक्स गणना\nराज्य: {state}\nप्रकार: {type}\nशहर: {city}\nवार्षिक टैक्स: ₹{annualTax}\nदर: ₹{rate}/sqft\nप्रभावी दर: {effectiveRate}%',
+      'rentVsBuyShareText': 'किराया बनाम खरीद विश्लेषण\nअवधि: {tenure} वर्ष\nकुल किराया: ₹{rentTotal}\nभविष्य मूल्य: ₹{futureValue}\nखरीद नेट वेल्थ: ₹{buyNetWealth}\nकिराया नेट वेल्थ: ₹{rentNetWealth}',
+      'sipVsRealEstateShareText': 'SIP बनाम रियल एस्टेट तुलना\nअवधि: {tenure} वर्ष\nSIP अंतिम: ₹{sipFinal}\nप्रॉपर्टी अंतिम: ₹{propertyFinal}',
       'scheduledLabel': 'शेड्यूल्ड',
       'completedLabel': 'पूर्ण',
       'failedLabel': 'विफल',
