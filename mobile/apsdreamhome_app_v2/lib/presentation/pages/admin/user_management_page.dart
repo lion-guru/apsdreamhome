@@ -592,6 +592,26 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
                   ],
                 ),
                 const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async { Navigator.pop(ctx); await _showEditUserSheet(user); },
+                        icon: const Icon(Icons.edit_outlined),
+                        label: Text((l10n.languageCode == 'hi') ? 'एडिट' : 'Edit'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async { Navigator.pop(ctx); await _showResetPasswordDialog(user); },
+                        icon: const Icon(Icons.lock_reset_outlined),
+                        label: Text((l10n.languageCode == 'hi') ? 'पासवर्ड रीसेट' : 'Reset password'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
                   child: TextButton.icon(
@@ -672,6 +692,85 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
     }
   }
 
+
+  Future<void> _showEditUserSheet(Map<String, dynamic> user) async {
+    final l10n = AppLocalizations.of(context);
+    final nameCtrl = TextEditingController(text: (user['name'] ?? '').toString());
+    final phoneCtrl = TextEditingController(text: (user['phone'] ?? '').toString());
+    final cityCtrl = TextEditingController(text: (user['city'] ?? '').toString());
+    final formKey = GlobalKey<FormState>();
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(16, 0, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+        child: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text((l10n.languageCode == 'hi') ? 'यूज़र एडिट करें' : 'Edit user', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+              TextFormField(controller: nameCtrl, decoration: InputDecoration(labelText: (l10n.languageCode == 'hi') ? 'नाम' : 'Name', border: const OutlineInputBorder()), validator: (v)=> (v==null||v.trim().isEmpty)?'Required':null),
+              const SizedBox(height: 10),
+              TextFormField(controller: phoneCtrl, decoration: InputDecoration(labelText: (l10n.languageCode == 'hi') ? 'फ़ोन' : 'Phone', border: const OutlineInputBorder())),
+              const SizedBox(height: 10),
+              TextFormField(controller: cityCtrl, decoration: InputDecoration(labelText: (l10n.languageCode == 'hi') ? 'शहर' : 'City', border: const OutlineInputBorder())),
+              const SizedBox(height: 14),
+              SizedBox(width: double.infinity, child: FilledButton(onPressed: () async {
+                if (!formKey.currentState!.validate()) return;
+                try {
+                  final res = await ApiService().post('/admin/users/${user['id']}', data: {'name': nameCtrl.text.trim(), 'phone': phoneCtrl.text.trim(), 'city': cityCtrl.text.trim()});
+                  if (res['success'] == true) { if (ctx.mounted) Navigator.pop(ctx, true); }
+                  else { if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text((res['error'] ?? res['message'] ?? 'Failed').toString()))); }
+                } catch (e) { if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text('Error: $e'))); }
+              }, child: Text((l10n.languageCode == 'hi') ? 'सेव करें' : 'Save'))),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (saved == true && mounted) {
+      ref.invalidate(_usersProvider);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text((l10n.languageCode == 'hi') ? 'यूज़र अपडेट हो गया' : 'User updated')));
+    }
+  }
+
+  Future<void> _showResetPasswordDialog(Map<String, dynamic> user) async {
+    final l10n = AppLocalizations.of(context);
+    final passCtrl = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text((l10n.languageCode == 'hi') ? 'पासवर्ड रीसेट' : 'Reset password'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: passCtrl,
+            obscureText: true,
+            decoration: InputDecoration(labelText: (l10n.languageCode == 'hi') ? 'नया पासवर्ड' : 'New password', border: const OutlineInputBorder()),
+            validator: (v) => (v == null || v.length < 6) ? ((l10n.languageCode == 'hi') ? 'कम से कम 6 अक्षर' : 'Min 6 chars') : null,
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text((l10n.languageCode == 'hi') ? 'रद्द करें' : 'Cancel')),
+          FilledButton(onPressed: () async {
+            if (!formKey.currentState!.validate()) return;
+            try {
+              final res = await ApiService().post('/admin/users/${user['id']}', data: {'password': passCtrl.text});
+              if (res['success'] == true) { if (ctx.mounted) Navigator.pop(ctx, true); }
+              else { if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text((res['error'] ?? res['message'] ?? 'Failed').toString()))); }
+            } catch (e) { if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text('Error: $e'))); }
+          }, child: Text((l10n.languageCode == 'hi') ? 'रीसेट' : 'Reset')),
+        ],
+      ),
+    );
+    if (ok == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text((l10n.languageCode == 'hi') ? 'पासवर्ड अपडेट हो गया' : 'Password updated')));
+    }
+  }
   Future<void> _showRolePicker(Map<String, dynamic> user) async {
     final l10n = AppLocalizations.of(context);
     final roles = <String>[

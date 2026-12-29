@@ -175,6 +175,46 @@ class MobileAdminUsersApiController extends \App\Http\Controllers\BaseController
                 $params[] = $newRole;
             }
 
+            if (array_key_exists('name', $input)) {
+                $name = trim((string)$input['name']);
+                if ($name === '' || strlen($name) > 120) {
+                    $this->jsonResponse(['success' => false, 'error' => 'Invalid name'], 400);
+                    return;
+                }
+                $updates[] = 'name = ?';
+                $params[] = $name;
+            }
+
+            if (array_key_exists('phone', $input)) {
+                $phone = preg_replace('/[^0-9+]/', '', (string)$input['phone']);
+                if ($phone !== '' && strlen($phone) < 8) {
+                    $this->jsonResponse(['success' => false, 'error' => 'Invalid phone'], 400);
+                    return;
+                }
+                $updates[] = 'phone = ?';
+                $params[] = $phone;
+            }
+
+            if (array_key_exists('city', $input)) {
+                $city = trim((string)$input['city']);
+                if (strlen($city) > 120) {
+                    $this->jsonResponse(['success' => false, 'error' => 'Invalid city'], 400);
+                    return;
+                }
+                $updates[] = 'city = ?';
+                $params[] = $city;
+            }
+
+            if (array_key_exists('password', $input)) {
+                $password = (string)$input['password'];
+                if (strlen($password) < 6 || strlen($password) > 128) {
+                    $this->jsonResponse(['success' => false, 'error' => 'Password must be 6-128 chars'], 400);
+                    return;
+                }
+                $updates[] = 'password = ?';
+                $params[] = password_hash($password, PASSWORD_DEFAULT);
+            }
+
             if (empty($updates)) {
                 $this->jsonResponse(['success' => false, 'error' => 'No supported fields to update'], 400);
                 return;
