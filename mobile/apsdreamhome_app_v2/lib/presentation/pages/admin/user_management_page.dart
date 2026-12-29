@@ -5,22 +5,27 @@ import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/localization/app_localizations.dart';
 
-final _usersProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((
+final _usersProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
   ref,
 ) async {
   try {
     final api = ApiService();
-    final response = await api.get('/admin/users');
+    final response = await api.get('/admin/users?all=1');
     if (response['success'] == true && response['data'] != null) {
-      return (response['data'] as List).cast<Map<String, dynamic>>();
+      final users = (response['data'] as List).cast<Map<String, dynamic>>();
+      return {
+        'users': users,
+        'total': response['pagination']?['total'] ?? users.length,
+      };
     }
     if (response['data'] is List) {
-      return (response['data'] as List).cast<Map<String, dynamic>>();
+      final users = (response['data'] as List).cast<Map<String, dynamic>>();
+      return {'users': users, 'total': users.length};
     }
-    return [];
+    return {'users': <Map<String, dynamic>>[], 'total': 0};
   } catch (e) {
     AppLogger.error('Error fetching users', e);
-    return [];
+    return {'users': <Map<String, dynamic>>[], 'total': 0};
   }
 });
 
@@ -48,7 +53,8 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
           _buildSearchAndFilters(),
           Expanded(
             child: usersAsync.when(
-              data: (users) {
+              data: (result) {
+                final users = result['users'] as List<Map<String, dynamic>>;
                 var filtered = users;
                 if (_filterRole != 'all') {
                   filtered = filtered
@@ -120,10 +126,11 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
     );
   }
 
-  Widget _buildStatsRow(AsyncValue<List<Map<String, dynamic>>> usersAsync) {
+  Widget _buildStatsRow(AsyncValue<Map<String, dynamic>> usersAsync) {
     return usersAsync.when(
-      data: (users) {
-        final total = users.length;
+      data: (result) {
+        final users = result['users'] as List<Map<String, dynamic>>;
+        final total = result['total'] as int? ?? users.length;
         final customers = users
             .where(
               (u) =>

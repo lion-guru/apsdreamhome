@@ -225,8 +225,9 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
     {
         try {
             $page = max(1, (int)($_GET['page'] ?? 1));
-            $limit = min(100, max(1, (int)($_GET['limit'] ?? 20)));
-            $offset = ($page - 1) * $limit;
+            $returnAll = filter_var($_GET['all'] ?? false, FILTER_VALIDATE_BOOLEAN);
+            $limit = $returnAll ? 10000 : min(100, max(1, (int)($_GET['limit'] ?? 20)));
+            $offset = $returnAll ? 0 : ($page - 1) * $limit;
 
             $search = trim((string)($_GET['search'] ?? ''));
             $searchWhere = '';
