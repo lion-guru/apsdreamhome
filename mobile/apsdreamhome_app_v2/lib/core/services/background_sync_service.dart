@@ -54,6 +54,10 @@ class BackgroundSyncService {
     );
   }
 
+  // Workmanager spawns this in a separate background isolate. Without the
+  // entry-point pragma, release-mode tree shaking strips it and the engine
+  // fails with "Dart_LookupLibrary: background_sync_service.dart not found".
+  @pragma('vm:entry-point')
   static void callbackDispatcher() {
     Workmanager().executeTask((task, inputData) async {
       switch (task) {
