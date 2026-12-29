@@ -173,46 +173,127 @@ $bannerColor = '#1a7f37';
 if (in_array($watchdogStatus, ['STALE', 'SUSPECT_STUCK', 'UNKNOWN'], true) || $healthFails) $bannerColor = '#b42318';
 elseif ($healthWarns || $notifyAlerts || $dirtyAllowlisted) $bannerColor = '#b54708';
 if ($watchdogStatus === 'RUNNING') $bannerColor = '#0b6bcb';
-$banner = '<div style="padding:10px 12px;border:1px solid ' . $bannerColor . ';color:' . $bannerColor . ';font-weight:bold;margin:10px 0;">WATCHDOG: ' . $esc($watchdogStatus) . ($watchdogReason ? ' - ' . $esc($watchdogReason) : '') . ' | HEALTH: ' . $esc($healthStatus) . ' | ALERTS: ' . count($notifyAlerts) . '</div>';
-$dirtyHtml = '';
+
+$statusBadge = function(string $txt) use ($esc): string {
+    $t = strtolower($txt);
+    $bg = '#475569'; $fg = '#fff';
+    if (in_array($t, ['done','ok','pass','ready'], true)) { $bg='#16a34a'; }
+    elseif (in_array($t, ['running'], true)) { $bg='#2563eb'; }
+    elseif (in_array($t, ['warn','degraded','blocked','skipped','dry_run','suspect_stuck'], true)) { $bg='#d97706'; }
+    elseif (in_array($t, ['fail','failed','stale','aborted','unknown','error'], true)) { $bg='#dc2626'; }
+    return '<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:'.$bg.';color:'.$fg.';font-size:12px;font-weight:700">'. $esc($txt) .'</span>';
+};
+
+$stage = (string)($heartbeat['stage'] ?? 'n/a');
+$hbTask = (string)($heartbeat['task'] ?? 'none');
+$hbPid = (string)($heartbeat['pid'] ?? 'n/a');
+$hbAt = (string)($heartbeat['at'] ?? '');
+$lastResult = (string)($latestData['result'] ?? 'unknown');
+$lastTask = (string)($latestData['task'] ?? 'none');
+$lastNote = (string)($latestData['note'] ?? '');
+
+$cards = '';
+$cards .= '<div class="card"><div class="k">Watchdog</div><div class="v">'.$statusBadge($watchdogStatus).'</div><div class="muted">'.$esc($watchdogReason).'</div></div>';
+$cards .= '<div class="card"><div class="k">Health</div><div class="v">'.$statusBadge($healthStatus).'</div><div class="muted">fails='.count($healthFails).' warns='.count($healthWarns).'</div></div>';
+$cards .= '<div class="card"><div class="k">Backlog Ready</div><div class="v" style="font-size:28px;font-weight:800">'.$ready.'</div><div class="muted">done='.$done.' blocked='.$blocked.' skipped='.$skipped.'</div></div>';
+$cards .= '<div class="card"><div class="k">Last Run</div><div class="v">'.$statusBadge($lastResult).'</div><div class="muted">'.$esc($lastTask).'</div></div>';
+$cards .= '<div class="card"><div class="k">Dirty Files</div><div class="v" style="font-size:28px;font-weight:800;color:'.($dirtyCount>20?'#b42318':($dirtyCount>0?'#b54708':'#1a7f37')).'">'.$dirtyCount.'</div><div class="muted">'.$esc($dirtyLevel).'</div></div>';
+$cards .= '<div class="card"><div class="k">Alerts</div><div class="v" style="font-size:28px;font-weight:800;color:'.(count($notifyAlerts)?'#b42318':'#1a7f37').'">'.count($notifyAlerts).'</div><div class="muted">notify dry-run</div></div>';
+
+$activity = '<div class="panel"><h2>Current Activity <span class="muted">(kaun kya kar raha hai)</span></h2>';
+$activity .= '<div class="grid2">';
+$activity .= '<div><table class="kv"><tr><th>Watchdog</th><td>'.$statusBadge($watchdogStatus).' '.$esc($watchdogReason).'</td></tr>';
+$activity .= '<tr><th>Current/Last Stage</th><td><b>'.$esc($stage).'</b> <span class="muted">(start → preflight → plan → build → postflight)</span></td></tr>';
+$activity .= '<tr><th>Task</th><td>'.$esc($hbTask !== '' ? $hbTask : $lastTask).'</td></tr>';
+$activity .= '<tr><th>PID / Age</th><td>'.$esc($hbPid).' / '.$esc((string)($hbAgeMin ?? 'n/a')).' min</td></tr>';
+$activity .= '<tr><th>Heartbeat At</th><td>'.$esc($hbAt).'</td></tr>';
+$activity .= '<tr><th>Last Result</th><td>'.$statusBadge($lastResult).' '.$esc($lastTask).'</td></tr>';
+$activity .= '<tr><th>Last Note</th><td>'.$esc($lastNote).'</td></tr></table></div>';
+$activity .= '<div><div class="muted" style="margin-bottom:8px"><b>Agent flow</b></div>
+<ol style="margin-top:0">
+<li><b>Coordinator</b> — sirf tab jab ready task na ho (safe backlog suggestion).</li>
+<li><b>Architect</b> — plan banata hai, code edit nahi.</li>
+<li><b>Build</b> — sirf allowlisted files me change.</li>
+<li><b>Local Gates</b> — php-l/phpstan/offload + scope/rollback.</li>
+</ol>
+<div class="muted">Run detail: <code>storage/app/tmp/agentic_runs/&lt;run&gt;/summary.json</code></div>
+</div></div></div>';
+
+$actionsHtml = '<div class="panel"><h2>Top Actions</h2><ol>';
+foreach (array_slice($actions, 0, 6) as $a) $actionsHtml .= '<li>'.$esc($a).'</li>';
+$actionsHtml .= '</ol></div>';
+
+$dirtyHtml2 = '<div class="panel"><h2>Dirty Worktree / Blockers</h2><p>Dirty files: <b>'.$dirtyCount.'</b> ('.$esc($dirtyLevel).')</p>';
+if ($dirtyCount > 0) $dirtyHtml2 .= '<p><b>Top dirty:</b> '.$esc(implode(' | ', array_slice($git, 0, 8))).'</p>';
 if ($dirtyAllowlisted) {
-    $dirtyHtml = '<p><b>Dirty allowlisted ready tasks (loop will skip):</b></p><ul>';
-    foreach (array_slice($dirtyAllowlisted, 0, 10) as $d) $dirtyHtml .= '<li>' . $esc($d) . '</li>';
-    $dirtyHtml .= '</ul><p class="muted">Reason code: parallel_or_inflight dirty allowlist. Commit/clean by owner flow only.</p>';
-}
-$modelHtml = $modelLine ? '<p><b>Model guard:</b> ' . $esc($modelLine) . '</p>' : '';
-$actionsHtml = '<h2>Top actions</h2><ol>';
-foreach (array_slice($actions, 0, 5) as $a) $actionsHtml .= '<li>' . $esc($a) . '</li>';
-$actionsHtml .= '</ol>';
-$currentActivityHtml = '<div class="card run"><h2 style="margin-top:0">Current activity (kaun kya kar raha hai)</h2>';
-$currentActivityHtml .= '<p><b>Watchdog:</b> ' . $esc($watchdogStatus) . ' — ' . $esc($watchdogReason) . '</p>';
-if ($heartbeat) {
-    $currentActivityHtml .= '<p><b>Active/last stage:</b> ' . $esc((string)($heartbeat['stage'] ?? 'n/a')) . ' | <b>Task:</b> ' . $esc((string)($heartbeat['task'] ?? 'none')) . ' | <b>PID:</b> ' . $esc((string)($heartbeat['pid'] ?? 'n/a')) . ' | <b>Age:</b> ' . $esc((string)($hbAgeMin ?? 'n/a')) . ' min</p>';
+    $dirtyHtml2 .= '<p><b>Dirty allowlisted ready tasks (loop skip karega):</b></p><ul>';
+    foreach (array_slice($dirtyAllowlisted, 0, 10) as $d) $dirtyHtml2 .= '<li>'.$esc($d).'</li>';
+    $dirtyHtml2 .= '</ul><p class="muted">Reason code: parallel_or_inflight dirty allowlist. Commit/clean owner flow se.</p>';
 } else {
-    $currentActivityHtml .= '<p><b>Heartbeat:</b> missing</p>';
+    $dirtyHtml2 .= '<p class="muted">No ready-task allowlist conflict detected.</p>';
 }
-$currentActivityHtml .= '<p><b>Last result:</b> ' . $esc((string)($latestData['task'] ?? 'none')) . ' → ' . $esc((string)($latestData['result'] ?? 'unknown')) . ' | ' . $esc((string)($latestData['note'] ?? '')) . '</p>';
-$currentActivityHtml .= '<p class="muted">Agents in loop: Coordinator (sirf jab ready task na ho) → Architect (plan) → Build (allowlist changes) → Local gates/scope/rollback. Details: storage/app/tmp/agentic_runs/&lt;run&gt;/summary.json</p></div>';
-$healthHtml = '<p>Status: <b>' . $esc($healthStatus) . '</b> | fails=' . count($healthFails) . ' | warns=' . count($healthWarns) . '</p>';
-if ($healthFails) $healthHtml .= '<p><b>Fails:</b> ' . $esc(implode('; ', $healthFails)) . '</p>';
-if ($healthWarns) $healthHtml .= '<p><b>Warns:</b> ' . $esc(implode('; ', $healthWarns)) . '</p>';
-if ($notifyAlerts) { $healthHtml .= '<p><b>Notify alerts:</b></p><ul>'; foreach (array_slice($notifyAlerts, 0, 8) as $a) $healthHtml .= '<li>' . $esc($a) . '</li>'; $healthHtml .= '</ul>'; }
+$dirtyHtml2 .= '</div>';
+
+$healthRows = '';
+foreach (($healthJson['checks'] ?? []) as $c) {
+    $st = (string)($c['status'] ?? ''); $nm = (string)($c['name'] ?? ''); $msg = (string)($c['msg'] ?? '');
+    $healthRows .= '<tr><td>'.$esc($nm).'</td><td>'.$statusBadge($st).'</td><td>'.$esc($msg).'</td></tr>';
+}
+$taskRows = '';
+foreach (array_slice((array)($healthJson['task_health'] ?? []), 0, 20) as $t) {
+    $taskRows .= '<tr><td>'.$esc((string)($t['name']??'')).'</td><td>'.$esc((string)($t['status']??'')).'</td><td>'.$esc((string)($t['next_run']??'')).'</td></tr>';
+}
+$healthPanel = '<div class="panel"><h2>Health / Notify</h2><p>Status: '.$statusBadge($healthStatus).' fails='.count($healthFails).' warns='.count($healthWarns).'</p>';
+if ($healthFails) $healthPanel .= '<p><b>Fails:</b> '.$esc(implode('; ', $healthFails)).'</p>';
+if ($healthWarns) $healthPanel .= '<p><b>Warns:</b> '.$esc(implode('; ', $healthWarns)).'</p>';
+if ($notifyAlerts) { $healthPanel .= '<p><b>Notify alerts:</b></p><ul>'; foreach (array_slice($notifyAlerts,0,8) as $a) $healthPanel .= '<li>'.$esc($a).'</li>'; $healthPanel .= '</ul>'; }
+if ($healthRows) $healthPanel .= '<table><tr><th>Check</th><th>Status</th><th>Message</th></tr>'.$healthRows.'</table>';
+if ($taskRows) $healthPanel .= '<details style="margin-top:10px"><summary><b>Scheduled tasks</b></summary><table><tr><th>Task</th><th>Status</th><th>Next run</th></tr>'.$taskRows.'</table></details>';
+$healthPanel .= '</div>';
+
+$runsRows = '';
+foreach ($recent as $j) {
+    $runsRows .= '<tr><td>'.$esc($j['finished_at'] ?? $j['started_at'] ?? '').'</td><td>'.$esc($j['task'] ?? 'none').'</td><td>'.$statusBadge((string)($j['result'] ?? '')).'</td><td>'.$esc($j['gates_post'] ?? $j['gates_pre'] ?? '').'</td><td>'.$esc($j['note'] ?? '').'</td></tr>';
+}
+
+$latestPanel = '<div class="panel"><h2>Latest Run</h2>' . $latestHtml . '</div>';
+$recentPanel = '<div class="panel"><h2>Recent Runs</h2><table><tr><th>Finished</th><th>Task</th><th>Result</th><th>Gates</th><th>Note</th></tr>' . ($runsRows ?: '<tr><td colspan="5">No runs yet</td></tr>') . '</table></div>';
+$quick = '<div class="panel"><h2>Quick Commands</h2><pre>scripts\\run_morning_check.cmd
+php scripts/agentic_status_report.php
+php scripts/agentic_loop.php --dry-run
+php scripts/agentic_task_requeue.php --id=A257 --apply
+php scripts/agentic_cleanup_runs.php --days=1 --include-no-summary</pre>
+<p class="muted">Artifacts: <code>storage/app/tmp/agentic_runs/&lt;run&gt;/</code> | Latest: <code>storage/app/tmp/agentic_latest.json</code> | Heartbeat: <code>storage/app/tmp/agentic_heartbeat.json</code></p></div>';
+
 $html = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="15"><title>APS Agentic Dashboard</title>'
-    . '<style>body{font-family:Arial,sans-serif;margin:24px;line-height:1.4} table{border-collapse:collapse;margin:8px 0;max-width:1200px} th,td{border:1px solid #ccc;padding:6px 8px;vertical-align:top} pre{background:#f7f7f7;padding:12px;border:1px solid #ddd;overflow:auto;white-space:pre-wrap} .muted{color:#555} .card{border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:8px;background:#fff} .run{font-size:15px}</style></head><body>'
+    . '<style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:20px;line-height:1.45;background:#f6f8fb;color:#17202a}
+h1{margin:0 0 6px 0} h2{margin:0 0 10px 0;font-size:18px}
+.muted{color:#5b6470}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+.card{background:#fff;border:1px solid #dbe3ee;border-radius:12px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card .k{font-size:12px;color:#5b6470;text-transform:uppercase;letter-spacing:.04em}
+.card .v{margin-top:6px}
+.panel{background:#fff;border:1px solid #dbe3ee;border-radius:12px;padding:16px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+table{border-collapse:collapse;margin:8px 0;width:100%;max-width:100%} th,td{border:1px solid #dbe3ee;padding:7px 8px;vertical-align:top;font-size:13px} th{background:#f3f6fa;text-align:left}
+pre{background:#f7f7f9;padding:12px;border:1px solid #e5e7eb;overflow:auto;white-space:pre-wrap;border-radius:8px}
+.kv th{width:180px}
+.banner{padding:12px 14px;border-radius:10px;color:#fff;font-weight:700;margin:12px 0}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+</style></head><body>'
     . '<h1>APS Agentic Dashboard</h1>'
-    . '<p class="muted">Generated: ' . $esc(date('Y-m-d H:i:s')) . ' | Local report only (no DB, no model) | auto-refresh 5 min</p>'
-    . $banner
-    . $currentActivityHtml
-    . $modelHtml
+    . '<p class="muted">Generated: ' . $esc(date('Y-m-d H:i:s')) . ' | Local read-only report | auto-refresh 15s</p>'
+    . '<div class="banner" style="background:'.$bannerColor.'">WATCHDOG: '.$esc($watchdogStatus).' | HEALTH: '.$esc($healthStatus).' | READY: '.$ready.' | DIRTY: '.$dirtyCount.' | ALERTS: '.count($notifyAlerts).'</div>'
+    . '<div class="grid">'.$cards.'</div>'
+    . $activity
     . $actionsHtml
-    . '<h2>Backlog</h2><p>ready=' . $ready . ' done=' . $done . ' failed=' . $failed . ' skipped=' . $skipped . ' blocked=' . $blocked . ' | dirty_files=' . $dirtyCount . ' (' . $esc($dirtyLevel) . ')</p>'
-    . ($dirtyCount > 0 ? '<p><b>Dirty top:</b> ' . $esc(implode(' | ', array_slice($git, 0, 5))) . '</p>' : '')
-    . '<h2>Latest run</h2>' . $latestHtml
-    . '<h2>Recent runs</h2><table><tr><th>Finished</th><th>Task</th><th>Result</th><th>Gates</th><th>Note</th></tr>' . ($rows ?: '<tr><td colspan="5">No runs yet</td></tr>') . '</table>'
-    . '<h2>Dirty worktree / blockers</h2><p>Dirty files: ' . $dirtyCount . ' (' . $esc($dirtyLevel) . ')</p>' . ($dirtyCount > 0 ? '<p><b>Dirty top:</b> ' . $esc(implode(' | ', array_slice($git, 0, 8))) . '</p>' : '') . $dirtyHtml
-    . '<h2>Health / Notify</h2>' . $healthHtml
-    . '<h2>Watchdog</h2><pre>' . $esc($watchdog) . '</pre>'
-    . '<h2>Discovery (latest)</h2><pre>' . $esc($discovery) . '</pre>'
-    . '<h2>Last commits</h2><pre>' . $esc(implode(PHP_EOL, $commits)) . '</pre>'
+    . '<div class="grid2">'.$latestPanel.$quick.'</div>'
+    . $recentPanel
+    . $dirtyHtml2
+    . $healthPanel
+    . '<div class="panel"><h2>Watchdog</h2><pre>' . $esc($watchdog) . '</pre></div>'
+    . '<div class="panel"><h2>Discovery (latest)</h2><pre>' . $esc($discovery) . '</pre></div>'
+    . '<div class="panel"><h2>Last commits</h2><pre>' . $esc(implode(PHP_EOL, $commits)) . '</pre></div>'
     . '</body></html>';
 @file_put_contents($tmp . '/agentic_dashboard.html', $html);
