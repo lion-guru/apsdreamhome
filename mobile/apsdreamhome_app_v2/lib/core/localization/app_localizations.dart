@@ -2064,6 +2064,10 @@ class AppLocalizations {
   String get categoryLabel => _t('categoryLabel');
   String get priorityLabel => _t('priorityLabel');
   String get subjectLabel => _t('subjectLabel');
+
+  String get bodyLabel => _t('bodyLabel');
+  String get emailSubjectHint => _t('emailSubjectHint');
+  String get emailContentHint => _t('emailContentHint');
   String get messageLabel => _t('messageLabel');
   String get noSupportTickets => _t('noSupportTickets');
   String get statusOpen => _t('statusOpen');
@@ -9449,6 +9453,9 @@ class AppLocalizations {
       'categoryLabel': 'Category',
       'priorityLabel': 'Priority',
       'subjectLabel': 'Subject',
+      'bodyLabel': 'Body',
+      'emailSubjectHint': 'Email subject...',
+      'emailContentHint': 'Email content...',
       'messageLabel': 'Message',
       'noSupportTickets': 'No support tickets',
       'statusOpen': 'Open',
@@ -16082,6 +16089,9 @@ class AppLocalizations {
       'categoryLabel': 'श्रेणी',
       'priorityLabel': 'प्राथमिकता',
       'subjectLabel': 'विषय',
+      'bodyLabel': 'बॉडी',
+      'emailSubjectHint': 'ईमेल विषय...',
+      'emailContentHint': 'ईमेल सामग्री...',
       'messageLabel': 'संदेश',
       'noSupportTickets': 'कोई सपोर्ट टिकट नहीं',
       'statusOpen': 'खुला',

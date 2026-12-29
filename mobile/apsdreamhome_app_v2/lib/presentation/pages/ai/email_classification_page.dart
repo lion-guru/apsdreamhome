@@ -141,19 +141,19 @@ class _EmailClassificationPageState extends ConsumerState<EmailClassificationPag
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildField(
-                      label: 'Email Address',
+                      label: AppLocalizations.of(context).emailAddressLabel,
                       controller: _emailController,
                       hint: 'sender@example.com',
                     ),
                     _buildField(
-                      label: 'Subject',
+                      label: AppLocalizations.of(context).subjectLabel,
                       controller: _subjectController,
-                      hint: 'Email subject...',
+                      hint: AppLocalizations.of(context).emailSubjectHint,
                     ),
                     _buildField(
-                      label: 'Body',
+                      label: AppLocalizations.of(context).bodyLabel,
                       controller: _bodyController,
-                      hint: 'Email content...',
+                      hint: AppLocalizations.of(context).emailContentHint,
                       maxLines: 4,
                     ),
                     const SizedBox(height: 16),
