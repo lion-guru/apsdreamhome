@@ -165,7 +165,7 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
       if (response['success'] == true) {
         messenger.showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).draftCampaignSaved),
+            content: Text(AppLocalizations.current.draftCampaignSaved),
             backgroundColor: Colors.green,
           ),
         );
@@ -180,7 +180,7 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
       }
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).couldNotSaveDraftWithError('$e')), backgroundColor: Colors.red),
+        SnackBar(content: Text(AppLocalizations.current.couldNotSaveDraftWithError('$e')), backgroundColor: Colors.red),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -345,7 +345,7 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
                 initialValue: _selectedTemplateId,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).templateOptional,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                   isDense: true,
                 ),
                 items: [
@@ -399,7 +399,7 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
                     initialValue: _statusFilter,
                     decoration: InputDecoration(
                       labelText: AppLocalizations.of(context).leadStatusLabel,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                       isDense: true,
                     ),
                     items: [
@@ -421,7 +421,7 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
                     initialValue: _sourceFilter,
                     decoration: InputDecoration(
                       labelText: AppLocalizations.of(context).leadSourceLabel,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                       isDense: true,
                     ),
                     items: [
@@ -502,7 +502,7 @@ class _BulkMarketingPageState extends State<BulkMarketingPage> {
                 IconButton(
                   onPressed: _loadingDrafts ? null : _loadDrafts,
                   icon: const Icon(Icons.refresh),
-                  tooltip: 'Refresh drafts',
+                  tooltip: AppLocalizations.of(context).refreshDraftsTooltip,
                 ),
               ],
             ),

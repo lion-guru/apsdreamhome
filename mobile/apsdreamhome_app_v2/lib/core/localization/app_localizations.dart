@@ -226,6 +226,13 @@ class AppLocalizations {
   String get voiceAiAgent => _t('voiceAiAgent');
   String get processQueue => _t('processQueue');
   String get refreshLabel => _t('refreshLabel');
+  String get refreshDraftsTooltip => _t('refreshDraftsTooltip');
+  String get savedDraftsLabel => _t('savedDraftsLabel');
+  String get quickQueryTooltip => _t('quickQueryTooltip');
+  String get smsTemplatesTab => _t('smsTemplatesTab');
+  String get whatsappTemplatesTab => _t('whatsappTemplatesTab');
+  String get plotResaleFamilyDefaultReason => _t('plotResaleFamilyDefaultReason');
+  String get newSavedSearchTooltip => _t('newSavedSearchTooltip');
   String get scheduledLabel => _t('scheduledLabel');
   String get completedLabel => _t('completedLabel');
   String get failedLabel => _t('failedLabel');
@@ -7795,6 +7802,13 @@ class AppLocalizations {
       'voiceAiAgent': 'Voice AI Agent',
       'processQueue': 'Process Queue',
       'refreshLabel': 'Refresh',
+      'refreshDraftsTooltip': 'Refresh drafts',
+      'savedDraftsLabel': 'Saved Drafts',
+      'quickQueryTooltip': 'Quick Query',
+      'smsTemplatesTab': 'SMS Templates',
+      'whatsappTemplatesTab': 'WhatsApp Templates',
+      'plotResaleFamilyDefaultReason': 'Plot resale to family member',
+      'newSavedSearchTooltip': 'New saved search',
       'scheduledLabel': 'Scheduled',
       'completedLabel': 'Completed',
       'failedLabel': 'Failed',
@@ -14522,6 +14536,13 @@ class AppLocalizations {
       'voiceAiAgent': 'वॉइस AI एजेंट',
       'processQueue': 'क्यू प्रोसेस करें',
       'refreshLabel': 'रीफ्रेश',
+      'refreshDraftsTooltip': 'ड्राफ्ट रिफ्रेश करें',
+      'savedDraftsLabel': 'सेव किए गए ड्राफ्ट',
+      'quickQueryTooltip': 'त्वरित प्रश्न',
+      'smsTemplatesTab': 'SMS टेम्पलेट',
+      'whatsappTemplatesTab': 'WhatsApp टेम्पलेट',
+      'plotResaleFamilyDefaultReason': 'परिवार के सदस्य को प्लॉट रीसेल',
+      'newSavedSearchTooltip': 'नई सेव की गई खोज',
       'scheduledLabel': 'शेड्यूल्ड',
       'completedLabel': 'पूर्ण',
       'failedLabel': 'विफल',

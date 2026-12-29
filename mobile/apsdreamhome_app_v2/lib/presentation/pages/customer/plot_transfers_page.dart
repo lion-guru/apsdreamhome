@@ -48,7 +48,7 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
     final phoneCtrl = TextEditingController();
     final aadhaarCtrl = TextEditingController();
     final panCtrl = TextEditingController();
-    final reasonCtrl = TextEditingController(text: 'Plot resale to family member');
+    final reasonCtrl = TextEditingController(text: AppLocalizations.of(context).plotResaleFamilyDefaultReason);
     final amountCtrl = TextEditingController();
     int? selectedBookingId = (eligibleBookings.first as Map<String, dynamic>)['id'] == null ? null : parseInt((eligibleBookings.first as Map<String, dynamic>)['id']);
 

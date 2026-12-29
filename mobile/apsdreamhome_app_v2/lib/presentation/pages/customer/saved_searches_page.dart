@@ -342,7 +342,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
                   ? _buildEmpty()
                   : _buildContent(),
       floatingActionButton: FloatingActionButton(
-        tooltip: 'New saved search',
+        tooltip: AppLocalizations.of(context).newSavedSearchTooltip,
         onPressed: _showCreateDialog,
         backgroundColor: AppTheme.accentColor,
         foregroundColor: AppTheme.primaryColor,

@@ -203,9 +203,9 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage>
                       indicatorColor: Colors.amber,
                       labelColor: Colors.amber,
                       unselectedLabelColor: Colors.white54,
-                      tabs: const [
-                        Tab(text: 'SMS Templates', icon: Icon(Icons.sms)),
-                        Tab(text: 'WhatsApp Templates', icon: Icon(Icons.chat)),
+                      tabs: [
+                        Tab(text: AppLocalizations.of(context).smsTemplatesTab, icon: const Icon(Icons.sms)),
+                        Tab(text: AppLocalizations.of(context).whatsappTemplatesTab, icon: const Icon(Icons.chat)),
                       ],
                     ),
                     Expanded(

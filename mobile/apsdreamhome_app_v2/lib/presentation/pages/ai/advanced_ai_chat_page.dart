@@ -515,7 +515,7 @@ class _AdvancedAIChatPageState extends ConsumerState<AdvancedAIChatPage> {
                   _sendMessage();
                 },
                 icon: const Icon(Icons.flash_on, color: Color(0xFFF58220), size: 20),
-                tooltip: 'Quick Query',
+                tooltip: AppLocalizations.of(context).quickQueryTooltip,
               ),
             ),
             const SizedBox(width: 8),
