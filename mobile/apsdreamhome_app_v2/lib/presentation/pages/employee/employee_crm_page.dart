@@ -244,8 +244,10 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
       {'slug': 'inquiries', 'label': isHi ? 'पूछताछ' : 'Enquiries'},
       {'slug': 'crm-meetings', 'label': isHi ? 'मीटिंग' : 'Meetings'},
       {'slug': 'crm-voice-calls', 'label': isHi ? 'कॉल' : 'Voice Calls'},
+      {'slug': 'call-logs', 'label': isHi ? 'कॉल लॉग' : 'Call Logs'},
       {'slug': 'crm-messages', 'label': isHi ? 'मैसेज' : 'Messages'},
-      {'slug': 'crm-lead-followups', 'label': isHi ? 'फॉलो-अप' : 'Follow-ups'},
+      {'slug': 'crm-followups', 'label': isHi ? 'फॉलो-अप' : 'Follow-ups'},
+      {'slug': 'crm-followup-schedules', 'label': isHi ? 'फॉलो-अप शेड्यूल' : 'Follow-up Schedules'},
       {'slug': 'crm-tasks', 'label': isHi ? 'टास्क' : 'Tasks'},
       {'slug': 'support-tickets', 'label': isHi ? 'सपोर्ट टिकट' : 'Support Tickets'},
     ];
