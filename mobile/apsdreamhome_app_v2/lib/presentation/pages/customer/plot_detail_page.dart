@@ -400,8 +400,9 @@ class PlotDetailPage extends ConsumerWidget {
               _buildInfoRow(Icons.swap_horiz, l10n.frontWidthLabel, '${plot.frontWidth!.toStringAsFixed(0)} ft'),
             if (plot.depth != null)
               _buildInfoRow(Icons.swap_vert, l10n.depthLabel, '${plot.depth!.toStringAsFixed(0)} ft'),
-            if (plot.facing.isNotEmpty)
-              _buildInfoRow(Icons.explore, l10n.facingLabel, plot.facing),
+            if (plot.facing.trim().isNotEmpty &&
+                !RegExp(r'^\d+(\.\d+)?$').hasMatch(plot.facing.trim()))
+              _buildInfoRow(Icons.explore, l10n.facingLabel, plot.facing.trim()),
             if (plot.shape != null && plot.shape!.isNotEmpty)
               _buildInfoRow(Icons.category, l10n.shapeLabel, plot.shape!),
           ]),
@@ -639,7 +640,7 @@ class PlotDetailPage extends ConsumerWidget {
         break;
       default:
         color = Colors.grey;
-        label = statusLabel(AppLocalizations.of(context), status);
+        label = statusLabel(l10n, status);
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -793,4 +794,5 @@ class PlotDetailPage extends ConsumerWidget {
     return price.toStringAsFixed(0);
   }
 }
+
 
