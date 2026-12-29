@@ -109,7 +109,7 @@ class _DisbursementsAdminPageState
               DropdownButtonFormField<int>(
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).approvedRaBill,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
                 items: bills
                     .map((b) => DropdownMenuItem<int>(
@@ -126,7 +126,7 @@ class _DisbursementsAdminPageState
               DropdownButtonFormField<int>(
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).milestoneEvidencePhoto,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
                 items: progressRows
                     .map((p) => DropdownMenuItem<int>(
@@ -284,7 +284,7 @@ class _DisbursementsAdminPageState
                   style: const TextStyle(fontSize: 12, color: Colors.black54)),
               const SizedBox(height: 4),
               Text(AppLocalizations.of(context).detailAndActionsHint,
-                  style: TextStyle(fontSize: 11, color: Color(0xFF0B194C))),
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF0B194C))),
             ],
           ),
         ),
@@ -391,7 +391,7 @@ class _DisbursementsAdminPageState
                             : const Icon(Icons.send,
                                 color: Colors.white, size: 18),
                         label: Text(AppLocalizations.of(context).newSubmissionLabel,
-                            style: TextStyle(color: Colors.white)),
+                            style: const TextStyle(color: Colors.white)),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF0B194C),
                           padding: const EdgeInsets.symmetric(vertical: 10),
@@ -438,7 +438,7 @@ class _DisbursementsAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
@@ -572,7 +572,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
                     const TextInputType.numberWithOptions(decimal: true, signed: true),
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).gpsLatitude,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -582,7 +582,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
                     const TextInputType.numberWithOptions(decimal: true, signed: true),
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).gpsLongitude,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -592,7 +592,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).accuracyMeters,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -601,7 +601,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
                 maxLength: 500,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).geoNote,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -658,7 +658,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
               maxLength: 1000,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context).approvalNoteOptional,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
           ],
@@ -767,7 +767,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
               maxLength: 100,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context).bankUtrReference,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
           ],
@@ -883,7 +883,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
               const SizedBox(height: 16),
               Text(AppLocalizations.of(context).actionsLabel,
                   style:
-                      TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                      const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
               if (status == 'submitted')
                 SizedBox(
@@ -940,7 +940,7 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
                           side: const BorderSide(color: Colors.red),
                         ),
                         child: Text(AppLocalizations.of(context).rejectLabel,
-                            style: TextStyle(color: Colors.red)),
+                            style: const TextStyle(color: Colors.red)),
                       ),
                     ),
                   ],
@@ -969,11 +969,11 @@ class _DisbursementSheetState extends ConsumerState<_DisbursementSheet> {
               const SizedBox(height: 20),
               Text(AppLocalizations.of(context).transitionsLabel,
                   style:
-                      TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                      const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
               if (widget.transitions.isEmpty)
                 Text(AppLocalizations.of(context).noTransitionsYet,
-                    style: TextStyle(color: Colors.black54))
+                    style: const TextStyle(color: Colors.black54))
               else
                 for (final t in widget.transitions)
                   Padding(

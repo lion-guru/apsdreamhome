@@ -220,7 +220,7 @@ class _JobApplicationsAdminPageState
               ),
               const SizedBox(height: 6),
               Text(AppLocalizations.of(context).jobApplicationsDetailHint,
-                  style: TextStyle(fontSize: 11, color: Color(0xFF0B194C))),
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF0B194C))),
             ],
           ),
         ),
@@ -309,8 +309,8 @@ class _JobApplicationsAdminPageState
                         controller: _searchController,
                         decoration: InputDecoration(
                           hintText: AppLocalizations.of(context).candidateSearchHint,
-                          prefixIcon: Icon(Icons.search),
-                          border: OutlineInputBorder(),
+                          prefixIcon: const Icon(Icons.search),
+                          border: const OutlineInputBorder(),
                           isDense: true,
                         ),
                         onChanged: _onSearchChanged,
@@ -380,7 +380,7 @@ class _JobApplicationsAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
@@ -507,7 +507,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).roundNumber,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -515,7 +515,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                 initialValue: roundType,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).roundType,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
                 items: ['technical', 'hr', 'managerial', 'other']
                     .map((v) => DropdownMenuItem<String>(
@@ -530,7 +530,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
               DropdownButtonFormField<int>(
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).interviewerLabel,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
                 items: interviewers
                     .map((u) => DropdownMenuItem<int>(
@@ -546,7 +546,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                 initialValue: interviewType,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).interviewType,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
                 items: ['phone', 'video', 'in-person', 'panel']
                     .map((v) => DropdownMenuItem<String>(
@@ -563,7 +563,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).scheduledAtLabel,
                   hintText: 'YYYY-MM-DD HH:MM',
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -572,7 +572,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).durationMinutes,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -580,7 +580,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                 controller: linkController,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).meetingLinkLabel,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -588,7 +588,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                 controller: locationController,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).locationLabel,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -688,7 +688,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
               DropdownButtonFormField<int?>(
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).ratingLabel,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
                 items: [
                   const DropdownMenuItem<int?>(
@@ -703,10 +703,10 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                 initialValue: '',
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).recommendationLabel,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
                 items: [
-                  DropdownMenuItem<String>(value: '', child: Text('—')),
+                  const DropdownMenuItem<String>(value: '', child: Text('—')),
                   DropdownMenuItem<String>(
                       value: 'strong_hire', child: Text(AppLocalizations.of(context).strongHire)),
                   DropdownMenuItem<String>(value: 'hire', child: Text(AppLocalizations.of(context).hireLabel)),
@@ -722,7 +722,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                 maxLines: 6,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).feedbackLabel,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -1054,7 +1054,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                   if ((application['message']?.toString() ?? '').isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Text(AppLocalizations.of(context).messageLabel,
-                        style: TextStyle(
+                        style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: Colors.black54)),
@@ -1066,7 +1066,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                       .isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Text(AppLocalizations.of(context).coverLetterLabel,
-                        style: TextStyle(
+                        style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: Colors.black54)),
@@ -1076,7 +1076,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                   ],
                   const SizedBox(height: 16),
                   Text(AppLocalizations.of(context).updateStatus,
-                      style: TextStyle(
+                      style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   Wrap(
@@ -1207,7 +1207,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                       ),
                   const SizedBox(height: 12),
                   Text(AppLocalizations.of(context).offerLetterLabel,
-                      style: TextStyle(
+                      style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   if (offer != null)
@@ -1262,7 +1262,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
                               ],
                               if (offerStatus == 'accepted')
                                 Text(AppLocalizations.of(context).offerAccepted,
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
                                         color: Color(0xFF166534))),
@@ -1299,7 +1299,7 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
               controller: scrollController,
               children: [
                 const SizedBox(height: 80),
-                Center(child: Text('Error: $e')),
+                Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
               ],
             ),
           ),

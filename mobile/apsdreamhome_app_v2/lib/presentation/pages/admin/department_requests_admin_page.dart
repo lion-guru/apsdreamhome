@@ -119,7 +119,7 @@ class _DepartmentRequestsAdminPageState
               DropdownButtonFormField<int>(
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).departmentRequired,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
                 items: departments
                     .map((d) => DropdownMenuItem<int>(
@@ -136,7 +136,7 @@ class _DepartmentRequestsAdminPageState
                 maxLength: 255,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).titleRequiredLabel,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -146,7 +146,7 @@ class _DepartmentRequestsAdminPageState
                 maxLines: 6,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).descriptionLabel,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -154,7 +154,7 @@ class _DepartmentRequestsAdminPageState
                 initialValue: selectedPriority,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).priorityLabel,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
                 items: const ['low', 'medium', 'high', 'urgent']
                     .map((p) => DropdownMenuItem<String>(
@@ -300,7 +300,7 @@ class _DepartmentRequestsAdminPageState
               ],
               const SizedBox(height: 6),
               Text(AppLocalizations.of(context).detailCommentsActionsHint,
-                  style: TextStyle(fontSize: 11, color: Color(0xFF0B194C))),
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF0B194C))),
             ],
           ),
         ),
@@ -409,7 +409,7 @@ class _DepartmentRequestsAdminPageState
                             : const Icon(Icons.add,
                                 color: Colors.white, size: 18),
                         label: Text(AppLocalizations.of(context).newRequestLabel,
-                            style: TextStyle(color: Colors.white)),
+                            style: const TextStyle(color: Colors.white)),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF0B194C),
                           padding: const EdgeInsets.symmetric(vertical: 10),
@@ -453,7 +453,7 @@ class _DepartmentRequestsAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
@@ -668,7 +668,7 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                   if ((request['description']?.toString() ?? '').isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Text(AppLocalizations.of(context).descriptionHeading,
-                        style: TextStyle(
+                        style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: Colors.black54)),
@@ -678,7 +678,7 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                   ],
                   const SizedBox(height: 16),
                   Text(AppLocalizations.of(context).updateStatusHeading,
-                      style: TextStyle(
+                      style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   Wrap(
@@ -706,7 +706,7 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                     maxLength: 1000,
                     decoration: InputDecoration(
                       labelText: AppLocalizations.of(context).commentOptional,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -737,7 +737,7 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                   ),
                   const SizedBox(height: 20),
                   Text(AppLocalizations.of(context).commentsAndActivity,
-                      style: TextStyle(
+                      style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   if (comments.isEmpty)
@@ -789,7 +789,7 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                                     borderRadius:
                                         BorderRadius.circular(20)),
                                 child: Text(AppLocalizations.of(context).internalLabel,
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                         fontSize: 10,
                                         color: Color(0xFF92400E),
                                         fontWeight: FontWeight.w700)),
@@ -805,7 +805,7 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
                     maxLines: 4,
                     decoration: InputDecoration(
                       labelText: AppLocalizations.of(context).addCommentHint,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   CheckboxListTile(
@@ -830,7 +830,7 @@ class _DeptRequestSheetState extends ConsumerState<_DeptRequestSheet> {
               controller: scrollController,
               children: [
                 const SizedBox(height: 80),
-                Center(child: Text('Error: $e')),
+                Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
               ],
             ),
           ),
@@ -918,8 +918,8 @@ class _AssignUserDialogState extends State<_AssignUserDialog> {
               onChanged: _onChanged,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context).searchNamePhoneEmail,
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.search),
+                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.search),
               ),
             ),
             if (_loading) ...[

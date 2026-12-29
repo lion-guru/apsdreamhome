@@ -251,7 +251,7 @@ class _PossessionAdminPageState extends ConsumerState<PossessionAdminPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                 ],
               ),
             ),
@@ -343,7 +343,7 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
           maxLength: 255,
           decoration: InputDecoration(
             labelText: AppLocalizations.of(context).itemNameRequired,
-            border: OutlineInputBorder(),
+            border: const OutlineInputBorder(),
           ),
         ),
         actions: [
@@ -386,7 +386,7 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
                 maxLength: 100,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).defectTypeExample,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
@@ -396,7 +396,7 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
                 maxLines: 4,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).descriptionRequired,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
@@ -404,7 +404,7 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
                 initialValue: priority,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).priorityLabel,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
                 items: const ['low', 'medium', 'high', 'critical']
                     .map((p) => DropdownMenuItem<String>(
@@ -477,7 +477,7 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
           maxLines: 4,
           decoration: InputDecoration(
             labelText: AppLocalizations.of(context).resolutionNotesRequired,
-            border: OutlineInputBorder(),
+            border: const OutlineInputBorder(),
           ),
         ),
         actions: [
@@ -575,7 +575,7 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
                   ),
                   if (checklist.isEmpty)
                     Text(AppLocalizations.of(context).noChecklistItems,
-                        style: TextStyle(color: Colors.black54))
+                        style: const TextStyle(color: Colors.black54))
                   else
                     for (final item in checklist)
                       CheckboxListTile(
@@ -613,7 +613,7 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
                   ),
                   if (defects.isEmpty)
                     Text(AppLocalizations.of(context).noDefectsReported,
-                        style: TextStyle(color: Colors.black54))
+                        style: const TextStyle(color: Colors.black54))
                   else
                     for (final def in defects)
                       Container(
@@ -689,7 +689,7 @@ class _PossessionSheetState extends ConsumerState<_PossessionSheet> {
               controller: scrollController,
               children: [
                 const SizedBox(height: 80),
-                Center(child: Text('Error: $e')),
+                Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
               ],
             ),
           ),

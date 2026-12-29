@@ -211,7 +211,7 @@ class _SupportTicketsAdminPageState
                       style: const TextStyle(fontSize: 11, color: Colors.black54)),
                   if (overdue)
                     Text(AppLocalizations.of(context).slaOverdue,
-                        style: TextStyle(
+                        style: const TextStyle(
                             fontSize: 10,
                             color: Colors.red,
                             fontWeight: FontWeight.w700)),
@@ -254,8 +254,8 @@ class _SupportTicketsAdminPageState
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: AppLocalizations.of(context).searchSubjectOrTicketNumber,
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.search),
+                border: const OutlineInputBorder(),
                 isDense: true,
               ),
               onChanged: _onSearchChanged,
@@ -357,7 +357,7 @@ class _SupportTicketsAdminPageState
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: 80),
-                  Center(child: Text('Error: $e')),
+                  Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
                   const SizedBox(height: 12),
                   Center(
                     child: ElevatedButton(
@@ -477,7 +477,7 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
           SimpleDialogOption(
             onPressed: () => Navigator.of(dialogContext).pop('__unassign__'),
             child: Text(AppLocalizations.of(context).unassignLabel,
-                style: TextStyle(color: Colors.red)),
+                style: const TextStyle(color: Colors.red)),
           ),
           for (final s in staff)
             SimpleDialogOption(
@@ -565,7 +565,7 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
                         '${ticket['satisfaction_rating']} / 5'),
                   const SizedBox(height: 8),
                   Text(AppLocalizations.of(context).messageLabelSimple,
-                      style: TextStyle(
+                      style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: Colors.black54)),
@@ -632,7 +632,7 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
                       maxLines: 5,
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context).staffReplyHint,
-                        border: OutlineInputBorder(),
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -649,7 +649,7 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
                         style: TextStyle(color: Colors.black54)),
                   const SizedBox(height: 16),
                   Text(AppLocalizations.of(context).changeStatus,
-                      style: TextStyle(
+                      style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   Wrap(
@@ -683,7 +683,7 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
               controller: scrollController,
               children: [
                 const SizedBox(height: 80),
-                Center(child: Text('Error: $e')),
+                Center(child: Text(AppLocalizations.of(context).genericErrorWithDetails('$e'))),
               ],
             ),
           ),
