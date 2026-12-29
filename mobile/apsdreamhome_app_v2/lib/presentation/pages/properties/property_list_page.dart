@@ -54,7 +54,7 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
           IconButton(
             onPressed: () => _refreshProperties(),
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: AppLocalizations.of(context).refreshLabel,
           ),
         ],
       ),
@@ -132,9 +132,9 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
                 final filteredProperties = _filterProperties(properties);
 
                 if (filteredProperties.isEmpty) {
-                  return const EmptyStateWidget(
-                    title: 'No Properties Found',
-                    subtitle: 'Try adjusting your filters or search terms',
+                  return EmptyStateWidget(
+                    title: AppLocalizations.of(context).noPropertiesFoundTitle,
+                    subtitle: AppLocalizations.of(context).tryAdjustingFiltersOrSearch,
                   );
                 }
 

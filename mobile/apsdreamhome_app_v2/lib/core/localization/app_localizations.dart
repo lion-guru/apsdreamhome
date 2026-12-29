@@ -246,6 +246,7 @@ class AppLocalizations {
   String get searchLeadsHint => _t('searchLeadsHint');
   String get noLeadsFound => _t('noLeadsFound');
   String get tryAdjustingFiltersOrSearch => _t('tryAdjustingFiltersOrSearch');
+  String get noPropertiesFoundTitle => _t('noPropertiesFoundTitle');
   String get addYourFirstLeadToGetStarted => _t('addYourFirstLeadToGetStarted');
   String get errorLoadingLeads => _t('errorLoadingLeads');
   String get leadStatusUpdated => _t('leadStatusUpdated');
@@ -7729,6 +7730,7 @@ class AppLocalizations {
       'searchLeadsHint': 'Search leads...',
       'noLeadsFound': 'No Leads Found',
       'tryAdjustingFiltersOrSearch': 'Try adjusting your filters or search terms',
+      'noPropertiesFoundTitle': 'No Properties Found',
       'addYourFirstLeadToGetStarted': 'Add your first lead to get started',
       'errorLoadingLeads': 'Error Loading Leads',
       'leadStatusUpdated': 'Lead status updated',
@@ -14376,6 +14378,7 @@ class AppLocalizations {
       'searchLeadsHint': 'लीड्स खोजें...',
       'noLeadsFound': 'कोई लीड नहीं मिली',
       'tryAdjustingFiltersOrSearch': 'अपने फ़िल्टर या खोज शब्द बदलकर देखें',
+      'noPropertiesFoundTitle': 'कोई प्रॉपर्टी नहीं मिली',
       'addYourFirstLeadToGetStarted': 'शुरू करने के लिए अपनी पहली लीड जोड़ें',
       'errorLoadingLeads': 'लीड्स लोड करने में त्रुटि',
       'leadStatusUpdated': 'लीड स्थिति अपडेट हो गई',
