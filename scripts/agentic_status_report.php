@@ -51,14 +51,17 @@ foreach ($runs as $r) {
         . ' | ' . ($j['gates_post'] ?? $j['gates_pre'] ?? 'n/a');
 }
 
-// Backlog ready count
+// Backlog ready count (strict: match status column in backlog row shape)
 $backlog = $root . '/docs/ai-team/BACKLOG.md';
 $ready = 0; $done = 0; $failed = 0; $skipped = 0; $blocked = 0;
 foreach ([$backlog, $root . '/docs/ai-team/BACKLOG_FUEL.md'] as $bf) {
     if (!is_file($bf)) continue;
     foreach (file($bf) ?: [] as $line) {
-        if (preg_match('/\|\s*(ready|done|failed|skipped|blocked)\s*\|/i', $line, $m)) {
+        if (!preg_match('/^\|\s*([AF]\d+)\s*\|/', $line, $mId)) continue;
+        // Match the 5th column status in the standard row: |id|title|risk|files|status|check|
+        if (preg_match('/^\|\s*[AF]\d+\s*\|.*\|\s*(ready|done|failed|skipped|blocked|in_progress)\s*\|/i', $line, $m)) {
             $k = strtolower($m[1]);
+            if ($k === 'in_progress') $k = 'blocked'; // treat as non-ready for loop
             if (isset($$k)) $$k++;
         }
     }
@@ -73,9 +76,26 @@ $commits = [];
 @exec('git --no-pager log --oneline -5 2>&1', $commits);
 $dirtyCount = count($git);
 $dirtyLevel = $dirtyCount > 100 ? 'RED' : ($dirtyCount > 20 ? 'WARN' : 'OK');
+$dirtyPaths = [];
+foreach ($git as $gline) { $p = trim(substr($gline, 3)); if ($p !== '') $dirtyPaths[$p] = true; }
+$dirtyAllowlisted = [];
+foreach ([$backlog, $root . '/docs/ai-team/BACKLOG_FUEL.md'] as $bf) {
+    if (!is_file($bf)) continue;
+    foreach (file($bf) ?: [] as $line) {
+        if (!preg_match('/^\|\s*([AF]\d+)\s*\|([^|]*?)\|\s*(low|medium|high)\s*\|([^|]*?)\|\s*(ready|in_progress)\s*\|/i', $line, $m)) continue;
+        $tid = strtoupper(trim($m[1])); $allow = array_values(array_filter(array_map('trim', explode(',', trim($m[4])))));
+        $hits = [];
+        foreach ($allow as $a) { if (isset($dirtyPaths[$a])) $hits[] = $a; }
+        if ($hits) $dirtyAllowlisted[] = $tid . ' => ' . implode(', ', $hits);
+    }
+}
 $out[] = 'DIRTY_FILES=' . $dirtyCount . ' (' . $dirtyLevel . ')';
 if ($dirtyCount > 0) {
     $out[] = 'DIRTY_TOP: ' . implode(' | ', array_slice($git, 0, 5));
+}
+if ($dirtyAllowlisted) {
+    $out[] = 'DIRTY_ALLOWLISTED_READY_TASKS: ' . implode(' || ', array_slice($dirtyAllowlisted, 0, 8));
+    $out[] = 'DIRTY_REASON=parallel_or_inflight: loop will skip these ready tasks until allowlisted files are clean/committed by owner flow';
 }
 $out[] = '';
 $out[] = 'LAST COMMITS:';
@@ -85,6 +105,12 @@ $watchdog = is_file($tmp . '/agentic_watchdog.txt') ? trim((string)file_get_cont
 $watchdogJson = is_file($tmp . '/agentic_watchdog.json') ? (json_decode((string)file_get_contents($tmp . '/agentic_watchdog.json'), true) ?: []) : [];
 $watchdogStatus = strtoupper((string)($watchdogJson['status'] ?? 'unknown'));
 $watchdogReason = (string)($watchdogJson['reason'] ?? '');
+$heartbeat = is_file($tmp . '/agentic_heartbeat.json') ? (json_decode((string)file_get_contents($tmp . '/agentic_heartbeat.json'), true) ?: []) : [];
+$hbAgeMin = null;
+if ($heartbeat) {
+    $hbAt = strtotime((string)($heartbeat['at'] ?? ''));
+    if ($hbAt) $hbAgeMin = round((time() - $hbAt) / 60, 1);
+}
 $discovery = is_file($tmp . '/agentic_discovery_latest.md') ? trim((string)file_get_contents($tmp . '/agentic_discovery_latest.md')) : 'No discovery report yet.';
 $discoveryJson = is_file($tmp . '/agentic_discovery.json') ? (json_decode((string)file_get_contents($tmp . '/agentic_discovery.json'), true) ?: []) : [];
 $modelGuard = is_file($tmp . '/opencode_quota_guard.json') ? (json_decode((string)file_get_contents($tmp . '/opencode_quota_guard.json'), true) ?: []) : [];
@@ -104,15 +130,18 @@ $notifyAlerts = (array)($notifyJson['alerts'] ?? []);
 $notifyAt = (string)($notifyJson['generated_at'] ?? '');
 
 $out[] = 'WATCHDOG: ' . $watchdogStatus . ($watchdogReason ? ' | ' . $watchdogReason : '');
+if ($heartbeat) $out[] = 'HEARTBEAT: stage=' . ($heartbeat['stage'] ?? 'n/a') . ' task=' . ($heartbeat['task'] ?? 'n/a') . ' age_min=' . ($hbAgeMin ?? 'n/a') . ' pid=' . ($heartbeat['pid'] ?? 'n/a');
 $out[] = 'HEALTH: ' . $healthStatus . ' | fails=' . count($healthFails) . ' warns=' . count($healthWarns) . ($healthFails ? ' [' . implode(', ', array_slice($healthFails, 0, 5)) . ']' : '') . ($healthAt ? ' | at=' . $healthAt : '');
 $out[] = 'NOTIFY: alerts=' . count($notifyAlerts) . ($notifyAlerts ? ' | top=' . substr((string)$notifyAlerts[0], 0, 120) : '') . ($notifyAt ? ' | at=' . $notifyAt : '');
 if ($modelLine !== '') $out[] = 'MODEL_GUARD: ' . $modelLine;
 $actions = [];
-if (in_array($watchdogStatus, ['STALE', 'SUSPECT_STUCK', 'UNKNOWN'], true)) $actions[] = 'WATCHDOG ' . $watchdogStatus . ': ' . ($watchdogReason ?: 'check watchdog report');
+if ($watchdogStatus === 'RUNNING') $actions[] = 'LOOP RUNNING: ' . ($watchdogReason ?: 'active run') . ($hbAgeMin !== null ? " (heartbeat {$hbAgeMin}m ago)" : '');
+elseif (in_array($watchdogStatus, ['STALE', 'SUSPECT_STUCK', 'UNKNOWN'], true)) $actions[] = 'WATCHDOG ' . $watchdogStatus . ': ' . ($watchdogReason ?: 'check watchdog report');
 else $actions[] = 'WATCHDOG OK: no stale/stuck loop detected';
 $readyCount = (int)$ready;
 $actions[] = $readyCount > 0 ? ('BACKLOG READY=' . $readyCount . ': loop has safe work to pick') : 'BACKLOG READY=0: add 1-2 low-risk allowlisted tasks';
 $actions[] = 'LAST RUN: task=' . ($latestData['task'] ?? 'none') . ' result=' . ($latestData['result'] ?? 'unknown') . ' (' . substr((string)($latestData['note'] ?? ''), 0, 100) . ')';
+if ($dirtyAllowlisted) $actions[] = 'DIRTY ALLOWLIST BLOCKS READY TASKS: ' . implode(' || ', array_slice($dirtyAllowlisted, 0, 3));
 if ($healthFails) $actions[] = 'HEALTH FAIL: ' . implode(', ', array_slice($healthFails, 0, 4));
 elseif ($healthWarns) $actions[] = 'HEALTH WARN: ' . implode(', ', array_slice($healthWarns, 0, 4));
 if ($notifyAlerts) $actions[] = 'NOTIFY: ' . substr((string)$notifyAlerts[0], 0, 140);
@@ -142,8 +171,15 @@ if (is_array($latestData)) {
 }
 $bannerColor = '#1a7f37';
 if (in_array($watchdogStatus, ['STALE', 'SUSPECT_STUCK', 'UNKNOWN'], true) || $healthFails) $bannerColor = '#b42318';
-elseif ($healthWarns || $notifyAlerts) $bannerColor = '#b54708';
+elseif ($healthWarns || $notifyAlerts || $dirtyAllowlisted) $bannerColor = '#b54708';
+if ($watchdogStatus === 'RUNNING') $bannerColor = '#0b6bcb';
 $banner = '<div style="padding:10px 12px;border:1px solid ' . $bannerColor . ';color:' . $bannerColor . ';font-weight:bold;margin:10px 0;">WATCHDOG: ' . $esc($watchdogStatus) . ($watchdogReason ? ' - ' . $esc($watchdogReason) : '') . ' | HEALTH: ' . $esc($healthStatus) . ' | ALERTS: ' . count($notifyAlerts) . '</div>';
+$dirtyHtml = '';
+if ($dirtyAllowlisted) {
+    $dirtyHtml = '<p><b>Dirty allowlisted ready tasks (loop will skip):</b></p><ul>';
+    foreach (array_slice($dirtyAllowlisted, 0, 10) as $d) $dirtyHtml .= '<li>' . $esc($d) . '</li>';
+    $dirtyHtml .= '</ul><p class="muted">Reason code: parallel_or_inflight dirty allowlist. Commit/clean by owner flow only.</p>';
+}
 $modelHtml = $modelLine ? '<p><b>Model guard:</b> ' . $esc($modelLine) . '</p>' : '';
 $actionsHtml = '<h2>Top actions</h2><ol>';
 foreach (array_slice($actions, 0, 5) as $a) $actionsHtml .= '<li>' . $esc($a) . '</li>';
@@ -163,6 +199,7 @@ $html = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refr
     . ($dirtyCount > 0 ? '<p><b>Dirty top:</b> ' . $esc(implode(' | ', array_slice($git, 0, 5))) . '</p>' : '')
     . '<h2>Latest run</h2>' . $latestHtml
     . '<h2>Recent runs</h2><table><tr><th>Finished</th><th>Task</th><th>Result</th><th>Gates</th><th>Note</th></tr>' . ($rows ?: '<tr><td colspan="5">No runs yet</td></tr>') . '</table>'
+    . '<h2>Dirty worktree / blockers</h2><p>Dirty files: ' . $dirtyCount . ' (' . $esc($dirtyLevel) . ')</p>' . ($dirtyCount > 0 ? '<p><b>Dirty top:</b> ' . $esc(implode(' | ', array_slice($git, 0, 8))) . '</p>' : '') . $dirtyHtml
     . '<h2>Health / Notify</h2>' . $healthHtml
     . '<h2>Watchdog</h2><pre>' . $esc($watchdog) . '</pre>'
     . '<h2>Discovery (latest)</h2><pre>' . $esc($discovery) . '</pre>'

@@ -22,6 +22,8 @@ This is the local autonomous-dev support system for APS Dream Home. It is **low-
 ## Extra helpers
 
 - Install/verify all schedulers: `pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/register_agentic_tasks.ps1 -Status` (or `-Install`)
+- Dry-run loop (preflight + plan only, no build): `scripts\run_agentic_loop_dry_run.cmd`
+- Requeue blocked/failed/skipped low-risk task (dry-run default): `php scripts/agentic_task_requeue.php --id=A257 --apply`
 - Visual PNG smoke (read-only): `php scripts/agentic_browser_visual_smoke.php`
 - Cleanup old temp run dirs (dry-run default): `php scripts/agentic_cleanup_runs.php --days=14`
 - Bug evidence draft (no backlog): `docs/ai-team/BUG_QUEUE_DRAFT.md`

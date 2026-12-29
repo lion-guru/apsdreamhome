@@ -103,14 +103,45 @@ try {
 $checks[] = ['name' => 'database', 'status' => $dbOk ? 'ok' : 'error', 'msg' => $dbMsg];
 if (!$dbOk) $fails[] = 'database';
 
-// 7. Scheduled task health (Windows)
+// 7. Model guard / OpenCode quota guard status (read-only)
+$guardPs1 = $root . '/scripts/opencode_quota_guard.ps1';
+$guardJson = $tmp . '/opencode_quota_guard.json';
+$guardStatus = 'missing';
+$guardMsg = 'quota guard not found';
+if (is_file($guardPs1)) {
+    if (is_file($guardJson)) {
+        $gj = json_decode((string)@file_get_contents($guardJson), true);
+        $wm = is_array($gj) ? (string)($gj['working_model'] ?? '') : '';
+        $ageMin = round((time() - (@filemtime($guardJson) ?: 0)) / 60, 1);
+        if ($wm !== '' && strtolower($wm) !== 'none') {
+            $guardStatus = 'ok';
+            $guardMsg = "working_model={$wm} age_min={$ageMin}";
+        } elseif (is_array($gj)) {
+            $guardStatus = 'dead';
+            $guardMsg = "no working model (working_model=" . ($wm ?: 'none') . ") age_min={$ageMin}";
+        } else {
+            $guardStatus = 'invalid';
+            $guardMsg = "guard json unreadable age_min={$ageMin}";
+        }
+    } else {
+        $guardStatus = 'missing_json';
+        $guardMsg = 'guard script exists but opencode_quota_guard.json missing (run guard once)';
+    }
+}
+$checks[] = ['name' => 'model_guard', 'status' => ($guardStatus === 'ok' ? 'ok' : ($guardStatus === 'missing_json' ? 'warn' : 'error')), 'msg' => $guardMsg];
+if ($guardStatus === 'dead' || $guardStatus === 'invalid') $fails[] = 'model_guard';
+elseif ($guardStatus === 'missing' || $guardStatus === 'missing_json') $warns[] = 'model_guard';
+
+// 8. Scheduled task health (Windows)
 $taskHealth = [];
 $agentTasks = [
     'APS-Agentic-Dev-Loop', 'APS-Agentic-Watchdog', 'APS-Agentic-Discovery',
     'APS-Agentic-Issue-Finder', 'APS-Agentic-Smoke-QA', 'APS-Agentic-Status-Report',
     'APS-Agentic-Browser-Smoke', 'APS-Agentic-Health-Check', 'APS-Agentic-Notify',
     'APS-Agentic-Visual-Reg', 'APS-Agentic-Auth-Survey', 'APS-Agentic-Cleanup',
+    'APS-Agentic-Watchdog-Logon',
 ];
+$taskFails = [];
 foreach ($agentTasks as $taskName) {
     $out = [];
     exec('schtasks /Query /TN ' . escapeshellarg($taskName) . ' /FO LIST 2>&1', $out, $rc);
@@ -121,12 +152,14 @@ foreach ($agentTasks as $taskName) {
         if (stripos($line, 'Next Run Time:') === 0) $nextRun = trim(substr($line, strlen('Next Run Time:')));
     }
     $taskHealth[] = ['name' => $taskName, 'status' => $status, 'next_run' => $nextRun];
-    if (stripos($status, 'disabled') !== false || $rc !== 0) $fails[] = 'task_' . $taskName;
+    if (stripos($status, 'disabled') !== false || $rc !== 0) $taskFails[] = 'task_' . $taskName;
 }
-$checks[] = ['name' => 'scheduled_tasks', 'status' => count($fails) === 0 ? 'ok' : 'warn', 'msg' => count($taskHealth) . ' tasks checked'];
+foreach ($taskFails as $tf) $fails[] = $tf;
+$checks[] = ['name' => 'scheduled_tasks', 'status' => count($taskFails) === 0 ? 'ok' : 'warn', 'msg' => count($taskHealth) . ' tasks checked, ' . count($taskFails) . ' issues'];
 
 // Summary
-$overall = count($fails) === 0 ? 'ok' : (count($warns) === 0 ? 'ok' : 'degraded');
+$overall = 'ok';
+if (count($warns) > 0) $overall = 'degraded';
 if (count($fails) > 0) $overall = 'fail';
 
 $report = [

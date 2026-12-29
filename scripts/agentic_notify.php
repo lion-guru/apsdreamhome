@@ -35,12 +35,14 @@ $info = [];
 
 // Watchdog alerts
 $wdStatus = strtoupper((string)($wd['status'] ?? 'unknown'));
-if ($wdStatus === 'SUSPECT_STUCK') {
-    $alerts[] = '🔴 WATCHDOG SUSPECT_STUCK: ' . ($wd['reason'] ?? 'agentic loop may be hung');
+if ($wdStatus === 'RUNNING') {
+    $info[] = '[RUNNING] Watchdog: ' . ($wd['reason'] ?? 'active run');
+} elseif ($wdStatus === 'SUSPECT_STUCK') {
+    $alerts[] = '[SUSPECT_STUCK] Watchdog: ' . ($wd['reason'] ?? 'agentic loop may be hung');
 } elseif ($wdStatus === 'STALE') {
-    $alerts[] = '🟡 WATCHDOG STALE: ' . ($wd['reason'] ?? 'no loop process running');
+    $alerts[] = '[STALE] Watchdog: ' . ($wd['reason'] ?? 'no loop process running');
 } else {
-    $info[] = '✅ Watchdog OK: ' . ($wd['reason'] ?? 'normal');
+    $info[] = '[OK] Watchdog: ' . ($wd['reason'] ?? 'normal');
 }
 
 // Last run

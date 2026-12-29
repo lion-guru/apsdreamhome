@@ -20,12 +20,12 @@ $ready = 0; $blocked = 0; $failed = 0; $readyLines = [];
 foreach ([$backlog, $fuel] as $bf) {
     if (!is_file($bf)) continue;
     foreach (file($bf) ?: [] as $line) {
-        if (preg_match('/^\|\s*([AF]\d+)\s*\|([^|]*)\|\s*(\w+)\s*\|([^|]*)\|\s*(ready|blocked|failed|done|skipped)\s*\|/i', $line, $m)) {
+        if (preg_match('/^\|\s*([AF]\d+)\s*\|(.*?)\|\s*(low|medium|high)\s*\|([^|]*)\|\s*(ready|blocked|failed|done|skipped|in_progress)\s*\|/i', $line, $m)) {
             $status = strtolower(trim($m[5]));
             $id = trim($m[1]);
             $title = trim($m[2]);
             if ($status === 'ready') { $ready++; $readyLines[] = $id . ': ' . substr($title, 0, 120); }
-            if ($status === 'blocked') $blocked++;
+            if ($status === 'blocked' || $status === 'in_progress') $blocked++;
             if ($status === 'failed') $failed++;
         }
     }

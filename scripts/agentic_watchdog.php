@@ -126,24 +126,42 @@ if ($orphanRuns) {
     $out[] = '- orphan_note=' . count($orphanRuns) . ' old run dir(s) missing summary.json (possible crash/kill before final summary)';
 }
 $newestIncomplete = $newest && !$hasSummary && $newestAge !== null && $newestAge > 45;
+$newestIncompleteRecent = $newest && !$hasSummary && $newestAge !== null && $newestAge <= 45;
 $latestOld = $latestAgeMin !== null && $latestAgeMin > 90;
 $hasProcs = count($procRows) > 0;
+$hbFresh = ($hbAgeMin !== null && $hbAgeMin <= 20);
+$hbStale = ($hbAgeMin !== null && $hbAgeMin > 20);
 
-if ($newestIncomplete && $hasProcs) {
+if ($newestIncomplete && $hasProcs && $hbFresh) {
+    $status = 'running';
+    $reason = 'agentic_loop process is running with fresh heartbeat (active run)';
+} elseif ($newestIncomplete && $hasProcs && $hbStale) {
+    $status = 'suspect_stuck';
+    $reason = 'newest run has no summary, process still running, heartbeat stale (>20 min)';
+} elseif ($newestIncomplete && $hasProcs) {
     $status = 'suspect_stuck';
     $reason = 'newest run has no summary, is older than 45 min, and agentic_loop process(es) still running';
 } elseif ($newestIncomplete && !$hasProcs) {
     $status = 'stale';
     $reason = 'newest run has no summary and is older than 45 min; no agentic_loop process running';
+} elseif ($hasProcs && $hbFresh) {
+    $status = 'running';
+    $reason = 'agentic_loop process is running with fresh heartbeat';
+} elseif ($latestOld && $hasProcs && $hbStale) {
+    $status = 'suspect_stuck';
+    $reason = 'latest result old, process running, heartbeat stale (>20 min)';
 } elseif ($latestOld && $hasProcs) {
     $status = 'suspect_stuck';
     $reason = 'latest result old but agentic_loop process still running';
 } elseif ($latestOld && !$hasProcs) {
     $status = 'stale';
     $reason = 'latest result old and no agentic_loop process running';
-} elseif ($hasProcs && $hbAgeMin !== null && $hbAgeMin > 20) {
+} elseif ($hasProcs && $hbStale) {
     $status = 'suspect_stuck';
     $reason = 'heartbeat is old but agentic_loop process still running';
+} elseif ($newestIncompleteRecent && $hasProcs) {
+    $status = 'running';
+    $reason = 'recent incomplete run with active process';
 }
 
 $out[] = '';
@@ -153,8 +171,9 @@ $out[] = '- reason=' . $reason;
 $out[] = '';
 $out[] = '## Next action';
 if ($status === 'ok') $out[] = '- No action.';
+if ($status === 'running') $out[] = '- Run is active (fresh heartbeat/process). Do not kill; check again after a few minutes if needed.';
 if ($status === 'stale') $out[] = '- Check storage/app/tmp/agentic_task.log and scheduler last result; confirm backlog has a ready low-risk non-owner-gated task and model quota is available; next scheduled run should pick it up.';
-if ($status === 'suspect_stuck') $out[] = '- Inspect newest run dir artifacts + agentic_task.log. Do NOT kill blindly. If confirmed hung (no new artifacts/heartbeat for long time, same PIDs), stop APS-Agentic-Dev-Loop, terminate only matching agentic_loop.php PIDs, then rerun once.';
+if ($status === 'suspect_stuck') $out[] = '- Inspect newest run dir artifacts + agentic_task.log + heartbeat age. Do NOT kill blindly. If confirmed hung (no new artifacts/heartbeat for long time, same PIDs), stop APS-Agentic-Dev-Loop, terminate only matching agentic_loop.php PIDs, then rerun once.';
 
 $report = implode(PHP_EOL, $out) . PHP_EOL;
 file_put_contents($tmp . '/agentic_watchdog.txt', $report);

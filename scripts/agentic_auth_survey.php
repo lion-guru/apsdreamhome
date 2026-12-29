@@ -154,12 +154,67 @@ foreach ($pages as $path => $meta) {
     $results[] = $entry;
 }
 
+// ---- Step 2: customer session check (role-specific, read-only) ----
+$customerCookie = $tmp . '/agentic_auth_cookie_customer.txt';
+@unlink($customerCookie);
+$custLoginUrl = $base . '/admin/login?test_login=7';
+$ch = curl_init($custLoginUrl);
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 5,
+    CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_USERAGENT => 'APS-Agentic-AuthSurvey/1.0',
+    CURLOPT_SSL_VERIFYPEER => false, CURLOPT_SSL_VERIFYHOST => 0,
+    CURLOPT_COOKIEJAR => $customerCookie, CURLOPT_COOKIEFILE => $customerCookie,
+    CURLOPT_HEADER => true, CURLOPT_NOBODY => false,
+]);
+$custResp = (string)curl_exec($ch);
+$custHttp = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+$custErr = curl_error($ch);
+curl_close($ch);
+$custSession = ($custErr === '' && $custHttp === 200);
+$customerPages = [
+    '/user/dashboard' => ['name' => 'customer_dashboard', 'expect' => 'customer_ok'],
+    '/projects' => ['name' => 'projects_public', 'expect' => 'public_ok'],
+    '/properties' => ['name' => 'properties_public', 'expect' => 'public_ok'],
+];
+foreach ($customerPages as $path => $meta) {
+    $name = $meta['name']; $expect = $meta['expect']; $url = $base . $path;
+    $entry = ['name' => $name, 'url' => $url, 'http_code' => null, 'bytes' => 0, 'error_markers' => [], 'redirect_to' => null, 'ok' => false, 'expected' => $expect, 'note' => 'customer-session check'];
+    if (!$custSession) { $entry['note'] = 'customer session not established (login_http=' . $custHttp . ')'; $results[] = $entry; continue; }
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 5,
+        CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_USERAGENT => 'APS-Agentic-AuthSurvey/1.0',
+        CURLOPT_SSL_VERIFYPEER => false, CURLOPT_SSL_VERIFYHOST => 0,
+        CURLOPT_COOKIEJAR => $customerCookie, CURLOPT_COOKIEFILE => $customerCookie,
+        CURLOPT_HEADER => true, CURLOPT_NOBODY => false,
+    ]);
+    $resp = (string)curl_exec($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE); $effectiveUrl = (string)curl_getinfo($ch, CURLINFO_EFFECTIVE_URL); $errNo = curl_errno($ch); $errMsg = curl_error($ch); curl_close($ch);
+    $entry['http_code'] = $httpCode; $entry['bytes'] = strlen($resp); $entry['curl_error'] = $errMsg;
+    $body = $resp; if (($pos = strpos($resp, "\r\n\r\n")) !== false) { $header = substr($resp,0,$pos); $body = substr($resp,$pos+4); if (preg_match('/^Location:\s*(.+)$/mi', $header, $m)) $entry['redirect_to'] = trim($m[1]); }
+    foreach ($errorMarkers as $marker) { if (preg_match($marker, $body, $m)) $entry['error_markers'][] = substr(trim($m[0]), 0, 160); }
+    $isLoginShell = (stripos($body, 'aps-admin-body') === false && stripos($body, 'login') !== false && $httpCode === 200 && stripos((string)$effectiveUrl,'/login') !== false);
+    $hasMarkers = count($entry['error_markers']) > 0;
+    if ($expect === 'customer_ok') {
+        $entry['ok'] = ($errNo === 0 && $httpCode === 200 && !$hasMarkers && !$isLoginShell);
+        if ($isLoginShell) $entry['note'] .= '; unexpected redirect to login';
+    } else { // public_ok
+        $entry['ok'] = ($errNo === 0 && $httpCode === 200 && !$hasMarkers);
+    }
+    if ($entry['redirect_to']) $entry['note'] .= '; redirects to ' . $entry['redirect_to'];
+    if ($effectiveUrl && $effectiveUrl !== $url) $entry['note'] .= '; effective=' . $effectiveUrl;
+    if ($hasMarkers) $entry['note'] .= '; error_markers=' . count($entry['error_markers']);
+    $results[] = $entry;
+}
+
 $ok = count(array_filter($results, fn($r) => $r['ok']));
 $report = [
     'at' => date('c'),
     'base' => $base,
     'session_established' => $sessionEstablished,
     'login_http' => $loginHttp,
+    'customer_session_established' => $custSession,
+    'customer_login_http' => $custHttp,
     'summary' => ['total' => count($results), 'ok' => $ok, 'bad' => count($results) - $ok],
     'results' => $results,
 ];
