@@ -131,13 +131,19 @@ $latestOld = $latestAgeMin !== null && $latestAgeMin > 90;
 $hasProcs = count($procRows) > 0;
 $hbFresh = ($hbAgeMin !== null && $hbAgeMin <= 20);
 $hbStale = ($hbAgeMin !== null && $hbAgeMin > 20);
+$hbVeryStale = ($hbAgeMin !== null && $hbAgeMin > 60);
+$hbStage = is_array($hb ?? null) ? (string)($hb['stage'] ?? '') : '';
+$longModelStage = in_array($hbStage, ['build_start','plan_start','coordinator_start','postflight_start'], true);
 
 if ($newestIncomplete && $hasProcs && $hbFresh) {
     $status = 'running';
     $reason = 'agentic_loop process is running with fresh heartbeat (active run)';
+} elseif ($newestIncomplete && $hasProcs && $longModelStage && !$hbVeryStale) {
+    $status = 'running';
+    $reason = 'agentic_loop process running (stage=' . $hbStage . ', heartbeat age ' . $hbAgeMin . 'm) - likely waiting on model/gates; not marked stuck yet';
 } elseif ($newestIncomplete && $hasProcs && $hbStale) {
     $status = 'suspect_stuck';
-    $reason = 'newest run has no summary, process still running, heartbeat stale (>20 min)';
+    $reason = 'newest run has no summary, process still running, heartbeat stale (>60 min or unknown stage)';
 } elseif ($newestIncomplete && $hasProcs) {
     $status = 'suspect_stuck';
     $reason = 'newest run has no summary, is older than 45 min, and agentic_loop process(es) still running';
@@ -147,9 +153,12 @@ if ($newestIncomplete && $hasProcs && $hbFresh) {
 } elseif ($hasProcs && $hbFresh) {
     $status = 'running';
     $reason = 'agentic_loop process is running with fresh heartbeat';
+} elseif ($hasProcs && $longModelStage && !$hbVeryStale) {
+    $status = 'running';
+    $reason = 'agentic_loop process running (stage=' . $hbStage . ', heartbeat age ' . $hbAgeMin . 'm)';
 } elseif ($latestOld && $hasProcs && $hbStale) {
     $status = 'suspect_stuck';
-    $reason = 'latest result old, process running, heartbeat stale (>20 min)';
+    $reason = 'latest result old, process running, heartbeat stale (>60 min)';
 } elseif ($latestOld && $hasProcs) {
     $status = 'suspect_stuck';
     $reason = 'latest result old but agentic_loop process still running';
