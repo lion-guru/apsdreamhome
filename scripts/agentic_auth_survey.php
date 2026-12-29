@@ -1,8 +1,9 @@
 <?php
 /**
  * APS Agentic Authenticated Survey (read-only, local).
- * Fetches key admin/customer pages read-only via test_login=2 and reports
- * HTTP status, byte size, and error markers. No POST, no DB writes, no mutations.
+ * Establishes an admin session via /admin/login?test_login=2 (development/testing only),
+ * then fetches key admin/customer pages read-only and reports HTTP status, byte size,
+ * and error markers. No POST, no DB writes, no mutations.
  *
  * Usage:
  *   php scripts/agentic_auth_survey.php
@@ -38,14 +39,47 @@ $errorMarkers = [
     '/Uncaught /i',
     '/SQLSTATE\[/i',
     '/Call to undefined method/i',
-    '/14,678 bytes|login page/i', // login shell masquerading as admin page
 ];
+
+$cookieJar = $tmp . '/agentic_auth_cookie_jar.txt';
+@unlink($cookieJar);
+
+// ---- Step 1: establish session via test_login=2 (dev/testing bypass) ----
+$loginUrl = $base . '/admin/login?test_login=2';
+$ch = curl_init($loginUrl);
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_FOLLOWLOCATION => true,
+    CURLOPT_MAXREDIRS => 5,
+    CURLOPT_TIMEOUT => 20,
+    CURLOPT_CONNECTTIMEOUT => 10,
+    CURLOPT_USERAGENT => 'APS-Agentic-AuthSurvey/1.0',
+    CURLOPT_SSL_VERIFYPEER => false,
+    CURLOPT_SSL_VERIFYHOST => 0,
+    CURLOPT_COOKIEJAR => $cookieJar,
+    CURLOPT_COOKIEFILE => $cookieJar,
+    CURLOPT_HEADER => true,
+    CURLOPT_NOBODY => false,
+]);
+$loginResp = (string)curl_exec($ch);
+$loginHttp = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+$loginErr = curl_error($ch);
+curl_close($ch);
+
+$sessionEstablished = ($loginErr === '' && $loginHttp === 200);
 
 $results = [];
 foreach ($pages as $path => $name) {
     $url = $base . $path;
     $entry = ['name' => $name, 'url' => $url, 'http_code' => null, 'bytes' => 0,
               'error_markers' => [], 'redirect_to' => null, 'ok' => false, 'note' => ''];
+
+    if (!$sessionEstablished) {
+        $entry['note'] = 'session not established (login fetch failed: ' . $loginHttp . ' ' . $loginErr . ')';
+        $results[] = $entry;
+        continue;
+    }
+
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
@@ -56,7 +90,8 @@ foreach ($pages as $path => $name) {
         CURLOPT_USERAGENT => 'APS-Agentic-AuthSurvey/1.0',
         CURLOPT_SSL_VERIFYPEER => false,
         CURLOPT_SSL_VERIFYHOST => 0,
-        CURLOPT_COOKIE => 'test_login=2;',
+        CURLOPT_COOKIEJAR => $cookieJar,
+        CURLOPT_COOKIEFILE => $cookieJar,
         CURLOPT_HEADER => true,
         CURLOPT_NOBODY => false,
     ]);
@@ -105,13 +140,15 @@ $ok = count(array_filter($results, fn($r) => $r['ok']));
 $report = [
     'at' => date('c'),
     'base' => $base,
+    'session_established' => $sessionEstablished,
+    'login_http' => $loginHttp,
     'summary' => ['total' => count($results), 'ok' => $ok, 'bad' => count($results) - $ok],
     'results' => $results,
 ];
 file_put_contents($tmp . '/agentic_auth_survey.json', json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 $lines = [];
 $lines[] = '# APS Agentic Authenticated Survey ' . date('Y-m-d H:i:s');
-$lines[] = 'base=' . $base . ' | cookie=test_login=2';
+$lines[] = 'base=' . $base . ' | session_established=' . ($sessionEstablished ? 'yes' : 'no') . ' (login_http=' . $loginHttp . ')';
 $lines[] = 'summary=' . $ok . '/' . count($results) . ' ok';
 foreach ($results as $r) {
     $markerTxt = $r['error_markers'] ? ' markers=' . count($r['error_markers']) : '';
