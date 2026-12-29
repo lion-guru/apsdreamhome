@@ -583,6 +583,20 @@ class AdminController extends BaseController
                 $stats['monetization_commission_percent'] = number_format((float)$v, 2, '.', '');
             }
         } catch (\Throwable $e) { /* keep not configured */ }
+
+        // GST charge-heads configured? (owner/CA signs off per head)
+        $stats['gst_heads_configured'] = false;
+        try {
+            $heads = ['land_plot_sale','development_infrastructure','plc_amenities','construction_service','maintenance_service','processing_convenience','late_penalty','emi_interest','govt_charges'];
+            foreach ($heads as $slug) {
+                $row = $this->db->fetch("SELECT `value` FROM settings WHERE `key` = ? LIMIT 1", ['gst_head_' . $slug . '_status']);
+                $v = trim((string) ($row['value'] ?? ''));
+                if ($v !== '') {
+                    $stats['gst_heads_configured'] = true;
+                    break;
+                }
+            }
+        } catch (\Throwable $e) { /* keep false */ }
         return $this->render('admin/erp/overview', [
             'page_title' => 'ERP Overview — APS Dream Home',
             'stats' => $stats,

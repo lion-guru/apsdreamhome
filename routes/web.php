@@ -6733,6 +6733,8 @@ $router->get('/api/push/vapid-key',     'Api\\PushNotificationController@vapidPu
 $router->get('/admin/service-configs',                  'Admin\\ServiceConfigController@index');
 $router->get('/admin/monetization',                     'Admin\\MonetizationController@index');
 $router->get('/admin/accounts/ai-desk', 'Admin\\AccountsAiDeskController@index');
+$router->get('/admin/gst/charge-heads', 'Admin\\GstChargeHeadController@index');
+$router->post('/admin/gst/charge-heads/save', 'Admin\\GstChargeHeadController@save');
 $router->get('/admin/owner-actions', 'Admin\\OwnerActionCenterController@index');
 $router->post('/admin/monetization/save',                'Admin\\MonetizationController@save');
 $router->post('/admin/service-configs/update',          'Admin\\ServiceConfigController@update');

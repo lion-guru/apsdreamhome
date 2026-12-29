@@ -656,6 +656,11 @@ html.dark-mode .erp-board-row{border-bottom-color:#334155}
                 <div class="qa-text"><div class="qa-title">Owner Action Center</div><div class="qa-desc">RERA/GST/Play Console/SMTP/Twilio/Scheduler pending items</div></div>
                 <i class="fas fa-chevron-right qa-arrow"></i>
             </a>
+            <a href="<?= BASE_URL ?>/admin/gst/charge-heads" class="erp-quick-action<?= empty($s['gst_heads_configured']) ? ' erp-quick-action--alert' : '' ?>">
+                <div class="qa-icon"><i class="fas fa-percentage"></i></div>
+                <div class="qa-text"><div class="qa-title">GST Charge-Heads</div><div class="qa-desc"><?= !empty($s['gst_heads_configured']) ? 'GST heads configured' : 'GST charge-head config pending (CA/owner)' ?></div></div>
+                <i class="fas fa-chevron-right qa-arrow"></i>
+            </a>
         </div>
     </div>
 
