@@ -71,8 +71,8 @@ try {
     <link href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/css/utils.css?v=2" rel="stylesheet">
     <!-- Notification system CSS (dropdowns, toasts, popups) -->
     <link href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/css/notification-system.css" rel="stylesheet">
-    <!-- Mobile Responsive (all pages) -->
-    <link href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/css/mobile-responsive.css?v=6" rel="stylesheet">
+    <!-- Mobile Responsive (all pages) -->
+    <link href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/css/mobile-responsive.css?v=13" rel="stylesheet">
     <?php if (isset($extra_css) && $extra_css): ?><!-- Extra page-specific CSS --><?php echo e($extra_css); ?><?php endif; ?>
     <?php if (class_exists('\App\Core\Middleware\TenantContext')): ?>
     <?php $tcColors = \App\Core\Middleware\TenantContext::getColors(); $tcLogo = \App\Core\Middleware\TenantContext::getLogo(); ?>
@@ -373,9 +373,9 @@ try {
             </div>
 
             <div class="nav-right">
-                <!-- Dark Mode Toggle -->
-                <button class="dark-mode-toggle me-2" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
-                    <i class="fas fa-moon" id="darkModeIcon"></i>
+                <!-- Dark Mode Toggle -->
+                <button class="nav-icon dark-mode-toggle me-md-2 me-0" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                    <i class="fas fa-moon" id="darkModeIcon"></i>
                 </button>
                 <!-- Notifications (Leads) — replaced by notification-system.js -->
                 <button class="nav-icon notification-bell-btn" id="notification-bell-placeholder" onclick="toggleNotifications()" title="Notifications">
@@ -1057,5 +1057,31 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+<script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
+(function () {
+  function wrapAdminTables(root) {
+    (root || document).querySelectorAll('#page-content table, .page-content table').forEach(function (t) {
+      if (t.closest('.table-responsive') || t.closest('.no-auto-responsive')) return;
+      if (t.classList && t.classList.contains('aps-mcards')) return;
+      var w = document.createElement('div');
+      w.className = 'table-responsive';
+      t.parentNode.insertBefore(w, t);
+      w.appendChild(t);
+    });
+  }
+  function onReady(fn){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
+  onReady(function () {
+    wrapAdminTables(document);
+    var target = document.getElementById('page-content');
+    if (!target || !window.MutationObserver) return;
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      setTimeout(function () { pending = false; wrapAdminTables(target); }, 60);
+    }).observe(target, { childList: true, subtree: true });
+  });
+})();
+</script>
 </body>
 </html>

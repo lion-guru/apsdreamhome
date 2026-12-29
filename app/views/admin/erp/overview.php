@@ -150,7 +150,8 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
 .erp-alert-card--warning .alert-icon{background:#fef3c7;color:#d97706}
 .erp-alert-card .alert-val{font-size:clamp(1.05rem,1.4vw,1.4rem);overflow-wrap:anywhere}
 
-.erp-two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;align-items:start}
+.erp-two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-bottom:24px;align-items:start}
+.erp-two-col > *,.erp-chart-grid > *, .erp-kpi-grid > *, .erp-tools-grid > *, .erp-alert-row > *, .erp-ops-strip > *, .erp-panel {min-width:0}
 .erp-panel{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.04);padding:22px}
 .erp-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
 .erp-panel-head h2{margin:0}
@@ -160,7 +161,7 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
 .erp-activity-item .ai-status{font-size:0.65rem;font-weight:700;background:#f1f5f9;color:#475569;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .erp-empty{text-align:center;color:#94a3b8;padding:28px 12px}
 
-.erp-chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px}
+.erp-chart-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-bottom:24px}
 .erp-chart-card{height:100%}
 .chart-summary{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 .chart-summary .chip{background:#f8fafc;border:1px solid #e2e8f0;border-radius:999px;padding:4px 10px;font-size:0.7rem;font-weight:700;color:#475569}
@@ -254,7 +255,7 @@ html.dark-mode .erp-board-row{border-bottom-color:#334155}
 .erp-alert-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:991px){
-.erp-two-col,.erp-chart-grid{grid-template-columns:1fr}
+.erp-two-col,.erp-chart-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:767px){
 .erp-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -262,7 +263,7 @@ html.dark-mode .erp-board-row{border-bottom-color:#334155}
 .erp-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:575px){
-.erp-kpi-grid,.erp-ops-strip,.erp-alert-row,.erp-tools-grid{grid-template-columns:1fr}
+.erp-kpi-grid,.erp-ops-strip,.erp-alert-row,.erp-tools-grid{grid-template-columns:minmax(0,1fr)}
 .erp-modern-header{padding:22px 20px}
 }
 

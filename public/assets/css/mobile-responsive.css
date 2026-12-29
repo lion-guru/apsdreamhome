@@ -110,22 +110,36 @@
    class to the <table> and data-label attributes to its <td>s.
    ============================================ */
 @media screen and (max-width: 768px) {
+  .aps-mcards,
+  .aps-mcards tbody {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
   .aps-mcards thead {
-    display: none;
+    display: none !important;
   }
   .aps-mcards tbody tr {
     display: block;
+    width: 100% !important;
+    max-width: 100% !important;
     background: #fff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    margin: 0 10px 12px;
+    margin: 0 0 12px;
     padding: 10px 12px;
+    box-sizing: border-box;
   }
   .aps-mcards tbody td {
     display: block;
+    width: 100% !important;
+    max-width: 100% !important;
     border: 0;
     padding: 4px 0;
     white-space: normal !important;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   .aps-mcards tbody td[data-label]::before {
     content: attr(data-label);
@@ -185,6 +199,17 @@
   /* 2-col and 3-col layouts: full width on mobile */
   .row .col-md-6,
   .row .col-md-8 {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Other medium cols: full width on mobile (filters/forms often use col-md-2/5/7/9) */
+  .row .col-md-2,
+  .row .col-md-5,
+  .row .col-md-7,
+  .row .col-md-9,
+  .row .col-md-10,
+  .row .col-md-11 {
     flex: 0 0 100% !important;
     max-width: 100% !important;
   }
@@ -982,5 +1007,384 @@ body.mobile-drawer-open {
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
   .mobile-bottom-nav {
     padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* ============================================
+   ADMIN LAYOUT MOBILE FIXES
+   ============================================ */
+
+/* Avatar class alias (markup uses .user-avatar, theme uses .user-av) */
+.user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0d9488, #14b8a6);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+/* Top-nav: prevent overflow on mobile */
+.top-nav {
+  max-width: 100%;
+}
+.top-nav .nav-left {
+  min-width: 0;
+}
+.top-nav .nav-right {
+  min-width: 0;
+  flex-shrink: 0;
+}
+.top-nav .breadcrumb {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.top-nav .breadcrumb-item {
+  white-space: nowrap;
+}
+@media (max-width: 992px) {
+  .top-nav .breadcrumb-item.active {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+    display: inline-block;
+    vertical-align: bottom;
+  }
+}
+
+@media (max-width: 992px) {
+  .aps-admin-body .main-content {
+    min-width: 0 !important;
+    overflow-x: hidden;
+  }
+  .aps-admin-body #page-content pre,
+  .aps-admin-body .page-content pre {
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  /* Compact top nav for tablet/mobile */
+  .top-nav {
+    padding: 0 12px !important;
+    gap: 8px;
+    max-width: 100%;
+  }
+  .top-nav .nav-left {
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .top-nav .nav-right {
+    gap: 4px !important;
+    flex: 0 0 auto;
+  }
+  .top-nav .nav-icon {
+    padding: 6px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+  }
+  .top-nav .user-box {
+    padding: 4px 6px !important;
+    gap: 4px !important;
+  }
+  .top-nav .user-box .fa-chevron-down {
+    display: none;
+  }
+  .aps-admin-body #page-content,
+  .aps-admin-body .page-content {
+    padding: 14px !important;
+  }
+  /* Tablet safety */
+  .aps-admin-body .d-flex.justify-content-between {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .aps-admin-body .d-flex.gap-2,
+  .aps-admin-body .d-flex.gap-3,
+  .aps-admin-body .d-flex.gap-1 {
+    flex-wrap: wrap;
+  }
+  .aps-admin-body form.d-flex {
+    flex-wrap: wrap !important;
+    gap: 8px;
+  }
+  .aps-admin-body form.d-flex > .form-control,
+  .aps-admin-body form.d-flex > .form-select,
+  .aps-admin-body form.d-flex > input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+  .aps-admin-body form.d-flex > select,
+  .aps-admin-body form.d-flex > textarea {
+    flex: 1 1 160px;
+    min-width: 0 !important;
+    max-width: 100%;
+    width: auto !important;
+  }
+  .aps-admin-body form.d-flex > .btn,
+  .aps-admin-body form.d-flex > button,
+  .aps-admin-body form.d-flex > a.btn {
+    flex: 0 0 auto;
+  }
+  .aps-admin-body .card-header.d-flex,
+  .aps-admin-body .card-footer.d-flex {
+    flex-wrap: wrap !important;
+    gap: 8px;
+  }
+  .aps-admin-body .btn-group {
+    flex-wrap: wrap;
+  }
+  .aps-admin-body .card-body {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Compact top nav so all icons fit on typical phones */
+  .top-nav {
+    padding: 0 10px !important;
+    gap: 6px;
+    height: 56px;
+  }
+  .top-nav .nav-left {
+    gap: 8px;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+  .top-nav .nav-right {
+    gap: 2px !important;
+    flex: 0 0 auto;
+  }
+  .top-nav .nav-icon {
+    padding: 6px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    font-size: 1rem;
+  }
+  .top-nav .user-box {
+    padding: 4px 4px !important;
+    gap: 4px !important;
+    min-height: 36px;
+  }
+  .top-nav .user-box .fa-chevron-down {
+    display: none;
+  }
+  .top-nav .user-avatar,
+  .top-nav .user-av {
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 0.75rem !important;
+  }
+  .top-nav .breadcrumb-item.active {
+    max-width: 120px;
+  }
+
+  /* Admin page content: tighter but readable */
+  .aps-admin-body .page-content,
+  .aps-admin-body #page-content {
+    padding: 12px !important;
+    overflow-x: hidden;
+  }
+  .aps-admin-body .container-fluid {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  /* Page title rows: stack action buttons below title */
+  .aps-admin-body .page-content .d-flex.justify-content-between.align-items-center.mb-4,
+  .aps-admin-body .page-content .d-flex.justify-content-between.align-items-center.mb-3,
+  .aps-admin-body .page-content .d-flex.justify-content-between.align-items-center.mb-2,
+  .aps-admin-body #page-content .d-flex.justify-content-between.align-items-center.mb-4,
+  .aps-admin-body #page-content .d-flex.justify-content-between.align-items-center.mb-3,
+  .aps-admin-body #page-content .d-flex.justify-content-between.align-items-center.mb-2,
+  .aps-admin-body #page-content > .container-fluid > .d-flex.justify-content-between.align-items-center,
+  .aps-admin-body #page-content > .d-flex.justify-content-between.align-items-center {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 10px;
+  }
+  .aps-admin-body .page-content .d-flex.justify-content-between.align-items-center > .btn,
+  .aps-admin-body .page-content .d-flex.justify-content-between.align-items-center > .d-flex,
+  .aps-admin-body .page-content .d-flex.justify-content-between.align-items-center > div:last-child,
+  .aps-admin-body #page-content .d-flex.justify-content-between.align-items-center > .btn,
+  .aps-admin-body #page-content .d-flex.justify-content-between.align-items-center > .d-flex,
+  .aps-admin-body #page-content .d-flex.justify-content-between.align-items-center > div:last-child {
+    align-self: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Cards and chart boxes should never force horizontal overflow */
+  .aps-admin-body .card,
+  .aps-admin-body .aps-cp-card {
+    max-width: 100%;
+  }
+  .aps-admin-body .card-body {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .aps-admin-body canvas {
+    max-width: 100% !important;
+  }
+  .aps-admin-body #page-content img,
+  .aps-admin-body .page-content img {
+    max-width: 100%;
+    height: auto;
+  }
+  .aps-admin-body #page-content iframe,
+  .aps-admin-body #page-content video {
+    max-width: 100%;
+  }
+  /* Prevent long unbroken strings from pushing layout */
+  .aps-admin-body #page-content,
+  .aps-admin-body .page-content {
+    overflow-wrap: break-word;
+    word-break: break-word;
+    min-width: 0;
+  }
+
+  /* Form rows inside cards/filters */
+  .aps-admin-body .row.g-3 > [class*="col-md-"],
+  .aps-admin-body .row.g-2 > [class*="col-md-"] {
+    margin-bottom: 4px;
+  }
+
+  /* Tabs: scroll horizontally instead of wrapping ugly */
+  .aps-admin-body .nav-tabs,
+  .aps-admin-body .nav-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+  .aps-admin-body .nav-tabs .nav-link,
+  .aps-admin-body .nav-pills .nav-link {
+    white-space: nowrap;
+    font-size: 0.82rem;
+    padding: 8px 12px;
+  }
+
+  /* Action button groups in table cells */
+  .aps-admin-body .btn-group {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .aps-admin-body .btn-group > .btn {
+    border-radius: 6px !important;
+  }
+
+  /* Common action/filter toolbars */
+  .aps-admin-body .d-flex.gap-2,
+  .aps-admin-body .d-flex.gap-3,
+  .aps-admin-body .d-flex.gap-1 {
+    flex-wrap: wrap;
+  }
+  .aps-admin-body form.d-flex {
+    flex-wrap: wrap !important;
+    gap: 8px;
+  }
+  .aps-admin-body form.d-flex > .form-control,
+  .aps-admin-body form.d-flex > .form-select,
+  .aps-admin-body form.d-flex > input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+  .aps-admin-body form.d-flex > select,
+  .aps-admin-body form.d-flex > textarea {
+    flex: 1 1 160px;
+    min-width: 0 !important;
+    max-width: 100%;
+    width: auto !important;
+  }
+  .aps-admin-body form.d-flex > .btn,
+  .aps-admin-body form.d-flex > button,
+  .aps-admin-body form.d-flex > a.btn {
+    flex: 0 0 auto;
+  }
+  .aps-admin-body .card-header.d-flex,
+  .aps-admin-body .card-footer.d-flex {
+    flex-wrap: wrap !important;
+    gap: 8px;
+  }
+  .aps-admin-body .dt-buttons,
+  .aps-admin-body .dataTables_filter,
+  .aps-admin-body .dataTables_length {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .aps-admin-body .dataTables_filter input {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  /* Dropdown menus stay on screen */
+  .aps-admin-body .dropdown-menu {
+    max-width: calc(100vw - 24px);
+  }
+
+  /* Form controls with inline fixed widths (common in filters/toolbars) */
+  .aps-admin-body input[style*="width"],
+  .aps-admin-body select[style*="width"],
+  .aps-admin-body textarea[style*="width"],
+  .aps-admin-body .form-control[style*="width"],
+  .aps-admin-body .form-select[style*="width"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  /* Keep inline max-width elements from overflowing small screens */
+  .aps-admin-body td[style*="max-width"],
+  .aps-admin-body th[style*="max-width"],
+  .aps-admin-body div[style*="max-width"],
+  .aps-admin-body span[style*="max-width"],
+  .aps-admin-body p[style*="max-width"] {
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Very small phones: hide breadcrumb, compact icons further */
+  .top-nav .breadcrumb,
+  .top-nav nav[aria-label="breadcrumb"] {
+    display: none !important;
+  }
+  .top-nav .nav-left {
+    flex: 0 0 auto;
+  }
+  .top-nav .nav-right {
+    gap: 0 !important;
+    margin-left: auto;
+  }
+  .top-nav .nav-icon {
+    padding: 5px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    font-size: 0.95rem;
+  }
+  .top-nav .user-avatar,
+  .top-nav .user-av {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 0.7rem !important;
+  }
+  /* Hide the workspace icon on very small screens to save space (available in sidebar) */
+  .top-nav a.nav-icon[title="My Workspace"] {
+    display: none !important;
+  }
+
+  /* Tighter page content */
+  .aps-admin-body .page-content,
+  .aps-admin-body #page-content {
+    padding: 10px !important;
+  }
+
+  /* Stack stat cards 1-per-row on very small phones for readability */
+  .aps-admin-body .row .col-md-3,
+  .aps-admin-body .row .col-md-4 {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
   }
 }
