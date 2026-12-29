@@ -1503,6 +1503,14 @@ class AppLocalizations {
   String get contactedLabel => _t('contactedLabel');
   String get addColony => _t('addColony');
   String get allStates => _t('allStates');
+
+  String get stateUttarPradesh => _t('stateUttarPradesh');
+  String get stateBihar => _t('stateBihar');
+  String get stateMadhyaPradesh => _t('stateMadhyaPradesh');
+  String get noColoniesFoundTitle => _t('noColoniesFoundTitle');
+  String get addFirstColonySubtitle => _t('addFirstColonySubtitle');
+  String get addColonyLabel => _t('addColonyLabel');
+  String get openWebLabel => _t('openWebLabel');
   String get launchingLabel => _t('launchingLabel');
   String get upcomingLabel => _t('upcomingLabel');
   String get soldOutLabel => _t('soldOutLabel');
@@ -8948,6 +8956,13 @@ class AppLocalizations {
       'contactedLabel': 'Contacted',
       'addColony': 'Add Colony',
       'allStates': 'All States',
+      'stateUttarPradesh': 'Uttar Pradesh',
+      'stateBihar': 'Bihar',
+      'stateMadhyaPradesh': 'Madhya Pradesh',
+      'noColoniesFoundTitle': 'No Colonies Found',
+      'addFirstColonySubtitle': 'Add your first colony to get started',
+      'addColonyLabel': 'Add Colony',
+      'openWebLabel': 'Open Web',
       'launchingLabel': 'Launching',
       'upcomingLabel': 'Upcoming',
       'soldOutLabel': 'Sold Out',
@@ -15608,6 +15623,13 @@ class AppLocalizations {
       'contactedLabel': 'संपर्क किया गया',
       'addColony': 'कॉलोनी जोड़ें',
       'allStates': 'सभी राज्य',
+      'stateUttarPradesh': 'उत्तर प्रदेश',
+      'stateBihar': 'बिहार',
+      'stateMadhyaPradesh': 'मध्य प्रदेश',
+      'noColoniesFoundTitle': 'कोई कॉलोनी नहीं मिली',
+      'addFirstColonySubtitle': 'शुरू करने के लिए अपनी पहली कॉलोनी जोड़ें',
+      'addColonyLabel': 'कॉलोनी जोड़ें',
+      'openWebLabel': 'वेब खोलें',
       'launchingLabel': 'लॉन्चिंग',
       'upcomingLabel': 'आगामी',
       'soldOutLabel': 'सोल्ड आउट',

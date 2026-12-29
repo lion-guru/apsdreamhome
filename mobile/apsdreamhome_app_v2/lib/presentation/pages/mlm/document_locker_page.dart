@@ -273,7 +273,7 @@ class DocumentLockerPage extends ConsumerWidget {
         border: Border.all(color: _getStatusColor(status)),
       ),
       child: Text(
-        statusLabel(AppLocalizations.of(context), status),
+        statusLabel(AppLocalizations.current, status),
         style: TextStyle(
           color: _getStatusColor(status),
           fontSize: 10,

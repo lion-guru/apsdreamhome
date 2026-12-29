@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/status_labels.dart';
+import '../../core/localization/app_localizations.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -222,7 +223,7 @@ class AppWidgets {
         ],
       ),
       child: Text(
-        statusLabel(AppLocalizations.of(context), status),
+        statusLabel(AppLocalizations.current, status),
         style: const TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w700,

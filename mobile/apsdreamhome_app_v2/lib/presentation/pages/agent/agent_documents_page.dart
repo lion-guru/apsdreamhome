@@ -394,7 +394,7 @@ class AgentDocumentsPage extends ConsumerWidget {
         break;
       case 'verified':
         statusColor = AppTheme.successColor;
-        statusLabel = l10n.agentDocsStatusVerified;
+        displayStatus = l10n.agentDocsStatusVerified;
         break;
       case 'rejected':
         statusColor = Colors.red;
@@ -465,7 +465,7 @@ class AgentDocumentsPage extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  statusLabel,
+                  displayStatus,
                   style: TextStyle(
                     color: statusColor,
                     fontWeight: FontWeight.w600,

@@ -212,7 +212,7 @@ class IncentiveDashboardPage extends ConsumerWidget {
         border: Border.all(color: _getStatusColor(status)),
       ),
       child: Text(
-        statusLabel(AppLocalizations.of(context), status),
+        statusLabel(AppLocalizations.current, status),
         style: TextStyle(
           fontSize: 10,
           color: _getStatusColor(status),

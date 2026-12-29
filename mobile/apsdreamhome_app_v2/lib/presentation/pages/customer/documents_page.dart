@@ -480,7 +480,7 @@ class DocumentsPage extends ConsumerWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        statusLabel(AppLocalizations.of(context), status),
+        statusLabel(AppLocalizations.current, status),
         style: TextStyle(
           fontSize: 9,
           fontWeight: FontWeight.bold,

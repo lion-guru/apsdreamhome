@@ -298,14 +298,14 @@ class _ColonyManagementPageState extends ConsumerState<ColonyManagementPage> {
                   ),
                   items: [
                     DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).allStates)),
-                    const DropdownMenuItem(
+                    DropdownMenuItem(
                       value: 'Uttar Pradesh',
-                      child: Text('Uttar Pradesh'),
+                      child: Text(AppLocalizations.of(context).stateUttarPradesh),
                     ),
-                    const DropdownMenuItem(value: 'Bihar', child: Text('Bihar')),
-                    const DropdownMenuItem(
+                    DropdownMenuItem(value: 'Bihar', child: Text(AppLocalizations.of(context).stateBihar)),
+                    DropdownMenuItem(
                       value: 'Madhya Pradesh',
-                      child: Text('Madhya Pradesh'),
+                      child: Text(AppLocalizations.of(context).stateMadhyaPradesh),
                     ),
                   ],
                   onChanged: (value) => setState(() => _selectedState = value),
@@ -362,10 +362,10 @@ class _ColonyManagementPageState extends ConsumerState<ColonyManagementPage> {
   Widget _buildColoniesGrid(List<ColonyModel> colonies) {
     if (colonies.isEmpty) {
       return AppWidgets.emptyState(
-        title: 'No Colonies Found',
-        subtitle: 'Add your first colony to get started',
+        title: AppLocalizations.of(context).noColoniesFoundTitle,
+        subtitle: AppLocalizations.of(context).addFirstColonySubtitle,
         onAction: () => _showAddColonyDialog(),
-        actionLabel: 'Add Colony',
+        actionLabel: AppLocalizations.of(context).addColonyLabel,
       );
     }
 
@@ -633,7 +633,7 @@ class _ColonyManagementPageState extends ConsumerState<ColonyManagementPage> {
       SnackBar(
         content: Text(AppLocalizations.of(context).editOnWebAdminPanel(colony.name)),
         action: SnackBarAction(
-          label: 'Open Web',
+          label: AppLocalizations.of(context).openWebLabel,
           onPressed: () async {
             if (await canLaunchUrl(url)) {
               await launchUrl(url, mode: LaunchMode.externalApplication);

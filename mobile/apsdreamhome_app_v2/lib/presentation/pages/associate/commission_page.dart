@@ -122,7 +122,7 @@ class CommissionPage extends ConsumerWidget {
                     ),
                   ),
                   child: Text(
-                    statusLabel(AppLocalizations.of(context), commission.status?.toString()),
+                    statusLabel(l10n, commission.status.toString()),
                     style: TextStyle(
                       fontSize: 12,
                       color: _getStatusColor(commission.status),
