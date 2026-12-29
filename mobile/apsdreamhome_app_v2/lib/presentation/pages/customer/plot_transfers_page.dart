@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -303,7 +304,7 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
                             border: Border.all(color: isApproved ? Colors.green.shade200 : Colors.amber.shade200),
                           ),
                           child: Text(
-                            status.toUpperCase(),
+                            statusLabel(AppLocalizations.of(context), status),
                             style: TextStyle(color: isApproved ? Colors.green.shade700 : Colors.amber.shade800, fontSize: 10, fontWeight: FontWeight.w700),
                           ),
                         )
@@ -333,3 +334,4 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
     );
   }
 }
+

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/auto_dialer_service.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -652,7 +653,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          status.toUpperCase(),
+                          statusLabel(AppLocalizations.of(context), status),
                           style: TextStyle(
                             color: _statusColor(status),
                             fontSize: 9,
@@ -748,3 +749,4 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
     }
   }
 }
+

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -272,7 +273,7 @@ class DocumentLockerPage extends ConsumerWidget {
         border: Border.all(color: _getStatusColor(status)),
       ),
       child: Text(
-        status.toUpperCase(),
+        statusLabel(AppLocalizations.of(context), status),
         style: TextStyle(
           color: _getStatusColor(status),
           fontSize: 10,
@@ -329,7 +330,7 @@ class DocumentLockerPage extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _detailRow('Type', doc.documentType.toUpperCase()),
-            _detailRow('Status', doc.status.toUpperCase()),
+            _detailRow('Status', statusLabel(AppLocalizations.of(context), doc.status)),
             _detailRow('Date', DateFormat('dd MMM yyyy').format(doc.createdAt)),
             _detailRow(
               'Updated',
@@ -403,3 +404,5 @@ class DocumentLockerPage extends ConsumerWidget {
     );
   }
 }
+
+

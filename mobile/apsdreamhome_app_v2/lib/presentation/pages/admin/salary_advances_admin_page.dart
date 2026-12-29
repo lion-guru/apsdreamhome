@@ -7,6 +7,7 @@ import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 
 /// Mobile admin desk for Salary Advances (web /admin/salary/advances):
 /// employee advance/loan queue with approve (pending -> active,
@@ -132,7 +133,7 @@ class _SalaryAdvancesAdminPageState
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration:
           BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-      child: Text(status.toUpperCase(),
+      child: Text(statusLabel(AppLocalizations.of(context), status),
           style:
               TextStyle(fontSize: 10, color: fg, fontWeight: FontWeight.w700)),
     );
@@ -361,3 +362,4 @@ class _SalaryAdvancesAdminPageState
     );
   }
 }
+

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/api_service.dart';
@@ -385,7 +386,7 @@ class _CampaignManagementPageState
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  status.toUpperCase(),
+                  statusLabel(AppLocalizations.of(context), status),
                   style: TextStyle(
                     color: isActive ? Colors.green : Colors.grey,
                     fontSize: 10,
@@ -615,3 +616,4 @@ final _campaignsProvider = FutureProvider<List<Map<String, dynamic>>>((
     return [];
   }
 });
+

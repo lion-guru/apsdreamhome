@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
@@ -199,7 +200,7 @@ class _BookingConfirmationPageState
         row(l10n.bookingNumberLabel, number)
       else
         row(l10n.bookingIdLabel, '#${b['id'] ?? ''}'),
-      row(l10n.statusLabel, status.toUpperCase()),
+      row(l10n.statusLabel, statusLabel(AppLocalizations.of(context), status)),
       row(l10n.paymentStatusLabel, payStatus.toUpperCase()),
       if (propertyTitle.isNotEmpty) row(l10n.propertyLabel, propertyTitle),
       if (customerName.isNotEmpty) row(l10n.bookedByLabel, customerName),
@@ -317,3 +318,4 @@ class _BookingConfirmationPageState
     );
   }
 }
+

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
@@ -354,7 +355,7 @@ const SizedBox(height: 24),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  status.toUpperCase(),
+                  statusLabel(AppLocalizations.of(context), status),
                   style: TextStyle(
                     color: status == 'sold' ? Colors.red : Colors.green,
                     fontWeight: FontWeight.w600,

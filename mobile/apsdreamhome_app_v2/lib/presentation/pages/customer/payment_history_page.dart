@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
@@ -341,7 +342,7 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                status.toUpperCase(),
+                                statusLabel(AppLocalizations.of(context), status),
                                 style: TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.bold,
@@ -406,3 +407,4 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
     );
   }
 }
+

@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/notification_service.dart';
@@ -387,7 +388,7 @@ class _HomePageState extends ConsumerState<HomePage>
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
-                                  featured.status.toUpperCase(),
+                                  statusLabel(AppLocalizations.of(context), featured.status),
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 9,
@@ -1430,7 +1431,7 @@ class _HomePageState extends ConsumerState<HomePage>
                           ],
                         ),
                         child: Text(
-                          colony.status.toUpperCase(),
+                          statusLabel(AppLocalizations.of(context), colony.status),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 9,
@@ -1655,7 +1656,7 @@ class _HomePageState extends ConsumerState<HomePage>
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    status.toUpperCase(),
+                    statusLabel(AppLocalizations.of(context), status),
                     style: TextStyle(
                       fontSize: 8,
                       fontWeight: FontWeight.w700,
@@ -2813,3 +2814,6 @@ class _ProfileAvatar extends StatelessWidget {
     );
   }
 }
+
+
+

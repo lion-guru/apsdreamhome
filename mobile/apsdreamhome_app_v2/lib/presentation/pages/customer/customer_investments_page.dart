@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../widgets/glass_card.dart';
 import '../../../core/utils/parse_helpers.dart';
 
@@ -318,7 +319,7 @@ class _CustomerInvestmentsPageState extends State<CustomerInvestmentsPage> {
         children: [
           Icon(icon, size: 13, color: color),
           const SizedBox(width: 4),
-          Text(status.toUpperCase(),
+          Text(statusLabel(AppLocalizations.of(context), status),
               style: TextStyle(
                   color: color,
                   fontWeight: FontWeight.bold,
@@ -328,3 +329,4 @@ class _CustomerInvestmentsPageState extends State<CustomerInvestmentsPage> {
     );
   }
 }
+

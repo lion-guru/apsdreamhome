@@ -7,6 +7,7 @@ import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 
 /// Mobile admin desk for member payout/withdrawal requests
 /// (mlm_payout_requests). Members raise requests from the app referral
@@ -329,7 +330,7 @@ class _PayoutRequestsAdminPageState
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                     color: chipBg, borderRadius: BorderRadius.circular(20)),
-                child: Text(status.toUpperCase(),
+                child: Text(statusLabel(AppLocalizations.of(context), status),
                     style: TextStyle(
                         fontSize: 10,
                         color: chipFg,
@@ -402,3 +403,4 @@ class _PayoutRequestsAdminPageState
     );
   }
 }
+

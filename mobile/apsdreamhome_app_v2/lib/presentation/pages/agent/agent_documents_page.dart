@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
@@ -381,15 +382,15 @@ class AgentDocumentsPage extends ConsumerWidget {
     }
 
     Color statusColor;
-    String statusLabel;
+    String displayStatus;
     switch (status.toLowerCase()) {
       case 'active':
         statusColor = AppTheme.successColor;
-        statusLabel = l10n.activeLabel;
+        displayStatus = l10n.activeLabel;
         break;
       case 'pending':
         statusColor = AppTheme.warningColor;
-        statusLabel = l10n.pendingStatus;
+        displayStatus = l10n.pendingStatus;
         break;
       case 'verified':
         statusColor = AppTheme.successColor;
@@ -397,19 +398,19 @@ class AgentDocumentsPage extends ConsumerWidget {
         break;
       case 'rejected':
         statusColor = Colors.red;
-        statusLabel = l10n.agentDocsStatusRejected;
+        displayStatus = l10n.agentDocsStatusRejected;
         break;
       case 'expired':
         statusColor = Colors.red;
-        statusLabel = l10n.expired;
+        displayStatus = l10n.expired;
         break;
       case 'draft':
         statusColor = AppTheme.infoColor;
-        statusLabel = l10n.agentDocsStatusDraft;
+        displayStatus = l10n.agentDocsStatusDraft;
         break;
       default:
         statusColor = Colors.grey;
-        statusLabel = status.toUpperCase();
+        displayStatus = statusLabel(AppLocalizations.of(context), status);
     }
 
     return GlassCard(
@@ -695,5 +696,7 @@ final _agentDocumentsProvider = FutureProvider.family<List<dynamic>, int>((ref, 
 });
 
 // Helper Classes
+
+
 
 

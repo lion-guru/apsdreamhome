@@ -76,7 +76,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to load visits: $e'),
+            content: Text(AppLocalizations.of(context).failedToLoadVisitsWithError('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -88,17 +88,17 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Cancel Visit'),
-        content: const Text('Are you sure you want to cancel this site visit?'),
+        title: Text(AppLocalizations.of(context).cancelVisitTitle),
+        content: Text(AppLocalizations.of(context).cancelVisitConfirmMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('No'),
+            child: Text(AppLocalizations.of(context).noLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Yes, Cancel'),
+            child: Text(AppLocalizations.of(context).yesCancelLabel),
           ),
         ],
       ),
@@ -112,12 +112,12 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
       if (resData['success'] == true) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Row(
               children: [
-                Icon(Icons.check_circle, color: Colors.white),
-                SizedBox(width: 8),
-                Text('Visit cancelled successfully'),
+                const Icon(Icons.check_circle, color: Colors.white),
+                const SizedBox(width: 8),
+                Text(AppLocalizations.of(context).visitCancelledSuccess),
               ],
             ),
             backgroundColor: Colors.green,
@@ -129,7 +129,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-                (resData['error'] ?? resData['message'] ?? 'Cancel failed')
+                (resData['error'] ?? resData['message'] ?? AppLocalizations.of(context).cancelFailedLabel)
                     .toString()),
             backgroundColor: Colors.red,
           ),
@@ -348,7 +348,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
           selectedSlot = firstAvail['time']?.toString();
         }
       } catch (e) {
-        slotError = 'Could not load slots';
+        slotError = AppLocalizations.current.couldNotLoadSlots;
       }
       setSheet(() => loadingSlots = false);
     }
@@ -370,15 +370,15 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Reschedule Visit',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                Text(AppLocalizations.of(context).rescheduleVisitTitle,
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 14),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.calendar_today_outlined),
                   title: Text(
                       '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}'),
-                  subtitle: const Text('Tap to change date'),
+                  subtitle: Text(AppLocalizations.of(context).tapToChangeDate),
                   onTap: () async {
                     final picked = await showDatePicker(
                       context: ctx,
@@ -402,7 +402,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                 else if (slotError != null)
                   Text(slotError!, style: const TextStyle(color: Colors.red))
                 else if (slots.isEmpty)
-                  const Text('No slots available for this date. Try another date.')
+                  Text(AppLocalizations.of(context).noSlotsAvailableTryAnotherDate)
                 else
                   Wrap(
                     spacing: 8,
@@ -426,7 +426,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                     onPressed: (selectedSlot == null || loadingSlots)
                         ? null
                         : () => Navigator.pop(ctx, true),
-                    child: const Text('Confirm Reschedule'),
+                    child: Text(AppLocalizations.of(context).confirmRescheduleLabel),
                   ),
                 ),
               ],
@@ -447,8 +447,8 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
       });
       if (!mounted) return;
       if (res['success'] == true) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Visit rescheduled. The team has been notified.'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).visitRescheduledSuccess),
           backgroundColor: Colors.green,
         ));
         _fetchVisits();
@@ -456,7 +456,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-                res['error']?.toString() ?? res['message']?.toString() ?? 'Could not reschedule'),
+                res['error']?.toString() ?? res['message']?.toString() ?? AppLocalizations.of(context).couldNotReschedule),
             backgroundColor: Colors.red,
           ),
         );
@@ -464,7 +464,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not reschedule: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).couldNotRescheduleWithError('$e')), backgroundColor: Colors.red),
         );
       }
     }
@@ -486,7 +486,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(5, (i) {
                   return IconButton(
-                    tooltip: 'Rate ${i + 1} stars',
+                    tooltip: AppLocalizations.of(context).rateStarsTooltip('${i + 1}'),
                     icon: Icon(
                       i < rating ? Icons.star_rounded : Icons.star_border_rounded,
                       color: Colors.amber,
@@ -499,9 +499,9 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
               TextField(
                 controller: feedbackCtrl,
                 maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Your feedback (optional)',
-                  hintText: 'How was the visit?',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).yourFeedbackOptionalLabel,
+                  hintText: AppLocalizations.of(context).howWasTheVisitHint,
                 ),
               ),
             ],
@@ -509,10 +509,10 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel')),
+                child: Text(AppLocalizations.of(context).cancelLabel)),
             ElevatedButton(
               onPressed: rating == 0 ? null : () => Navigator.pop(ctx, true),
-              child: const Text('Submit'),
+              child: Text(AppLocalizations.of(context).submitLabel),
             ),
           ],
         ),
@@ -527,15 +527,15 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
       );
       if (!mounted) return;
       if (res['success'] == true) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Thanks! Your feedback was saved.'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).thanksFeedbackSaved),
           backgroundColor: Colors.green,
         ));
         _fetchVisits();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['error']?.toString() ?? 'Could not save feedback'),
+            content: Text(res['error']?.toString() ?? AppLocalizations.of(context).couldNotSaveFeedback),
             backgroundColor: Colors.red,
           ),
         );
@@ -611,7 +611,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
         foregroundColor: Colors.white,
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: AppLocalizations.of(context).refreshLabel,
             icon: const Icon(Icons.refresh),
             onPressed: _fetchVisits,
           ),

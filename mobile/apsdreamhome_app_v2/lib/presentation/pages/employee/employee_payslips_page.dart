@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -234,7 +235,7 @@ class _EmployeePayslipsPageState extends ConsumerState<EmployeePayslipsPage> {
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
-                            status.toUpperCase(),
+                            statusLabel(AppLocalizations.of(context), status),
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
@@ -275,3 +276,4 @@ class _EmployeePayslipsPageState extends ConsumerState<EmployeePayslipsPage> {
     );
   }
 }
+

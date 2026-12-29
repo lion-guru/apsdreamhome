@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/parse_helpers.dart';
 import '../../../core/providers/auth_provider.dart';
@@ -360,7 +361,7 @@ class AgentPropertiesPage extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      status.toUpperCase(),
+                      statusLabel(AppLocalizations.of(context), status),
                       style: TextStyle(
                         color: statusColor,
                         fontWeight: FontWeight.w600,
@@ -493,3 +494,4 @@ final _agentPropertiesProvider =
   // Honest empty state (no fake data)
   return [];
 });
+

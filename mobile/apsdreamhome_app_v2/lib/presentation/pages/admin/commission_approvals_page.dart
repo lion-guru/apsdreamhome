@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 
 final _commissionsProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
@@ -302,7 +303,7 @@ class _CommissionApprovalsPageState
                     ),
                   ),
                   child: Text(
-                    status.toUpperCase(),
+                    statusLabel(AppLocalizations.of(context), status),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -518,3 +519,4 @@ class _CommissionApprovalsPageState
     return amount.toStringAsFixed(0);
   }
 }
+

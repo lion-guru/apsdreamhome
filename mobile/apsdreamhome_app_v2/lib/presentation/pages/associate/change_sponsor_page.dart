@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -625,7 +626,7 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-                child: Text(status.toUpperCase(),
+                child: Text(statusLabel(AppLocalizations.of(context), status),
                     style: TextStyle(fontSize: 10, color: fg, fontWeight: FontWeight.w700)),
               ),
             ],
@@ -645,3 +646,4 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
     );
   }
 }
+

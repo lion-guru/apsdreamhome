@@ -10,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
 import '../customer/post_property_page.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 
 /// Provider to fetch user's posted properties
 final myListingsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
@@ -465,7 +466,7 @@ class _ListingCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    status.toUpperCase(),
+                    statusLabel(AppLocalizations.of(context), status),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 11,
@@ -688,3 +689,4 @@ class _Badge extends StatelessWidget {
     );
   }
 }
+

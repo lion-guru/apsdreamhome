@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/services/colony_service.dart';
 import '../../../data/models/plot_model.dart';
@@ -638,7 +639,7 @@ class PlotDetailPage extends ConsumerWidget {
         break;
       default:
         color = Colors.grey;
-        label = status.toUpperCase();
+        label = statusLabel(AppLocalizations.of(context), status);
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -792,3 +793,4 @@ class PlotDetailPage extends ConsumerWidget {
     return price.toStringAsFixed(0);
   }
 }
+

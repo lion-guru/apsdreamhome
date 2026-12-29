@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/theme/app_theme.dart';
 
 /// Thin API wrapper so widget tests can fake it.
@@ -201,7 +202,7 @@ class _AssociatePaymentHistoryPageState
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
                     color: bg, borderRadius: BorderRadius.circular(8)),
-                child: Text(status.toUpperCase(),
+                child: Text(statusLabel(AppLocalizations.of(context), status),
                     style: TextStyle(
                         fontSize: 8, color: fg, fontWeight: FontWeight.w700)),
               ),
@@ -211,3 +212,4 @@ class _AssociatePaymentHistoryPageState
     );
   }
 }
+

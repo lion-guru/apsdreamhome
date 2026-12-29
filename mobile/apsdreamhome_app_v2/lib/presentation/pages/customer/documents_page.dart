@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/services/document_picker_service.dart';
 import '../../../core/services/offline_queue_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -479,7 +480,7 @@ class DocumentsPage extends ConsumerWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        status.toUpperCase(),
+        statusLabel(AppLocalizations.of(context), status),
         style: TextStyle(
           fontSize: 9,
           fontWeight: FontWeight.bold,
@@ -519,3 +520,4 @@ class DocumentsPage extends ConsumerWidget {
     }
   }
 }
+

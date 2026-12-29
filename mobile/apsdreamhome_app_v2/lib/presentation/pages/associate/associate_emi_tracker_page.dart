@@ -8,6 +8,7 @@ import '../../../core/services/storage_service.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/connectivity_provider.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../widgets/app_widgets.dart';
 import '../../widgets/glass_card.dart';
 
@@ -383,7 +384,7 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  isOverdue ? l10n.assocEmiOverdueBadge : status.toUpperCase(),
+                  isOverdue ? l10n.assocEmiOverdueBadge : statusLabel(AppLocalizations.of(context), status),
                   style: TextStyle(
                     color: chipColor,
                     fontWeight: FontWeight.w700,

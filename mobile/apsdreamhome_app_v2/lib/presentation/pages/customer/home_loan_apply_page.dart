@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
 
@@ -268,7 +269,7 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
                     '${_statusLabel(status)} · ${(a['created_at'] ?? '').toString().split(' ').first}',
                   ),
                   trailing: Chip(
-                    label: Text(status.toUpperCase(),
+                    label: Text(statusLabel(AppLocalizations.of(context), status),
                         style: const TextStyle(fontSize: 10)),
                   ),
                 ),
@@ -280,3 +281,4 @@ class _HomeLoanApplyPageState extends ConsumerState<HomeLoanApplyPage> {
     );
   }
 }
+

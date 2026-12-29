@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -88,7 +89,7 @@ class _GrievancesAdminPageState extends ConsumerState<GrievancesAdminPage> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration:
           BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-      child: Text(status.toUpperCase().replaceAll('_', ' '),
+      child: Text(statusLabel(AppLocalizations.of(context), status),
           style:
               TextStyle(fontSize: 10, color: fg, fontWeight: FontWeight.w700)),
     );
@@ -438,7 +439,7 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
                       style: const TextStyle(
                           fontSize: 18, fontWeight: FontWeight.w800)),
                   Text(
-                    '${g['grievance_number']?.toString() ?? ''} · ${status.toUpperCase().replaceAll('_', ' ')} · ${g['priority']?.toString() ?? ''} priority',
+                    '${g['grievance_number']?.toString() ?? ''} · ${statusLabel(AppLocalizations.of(context), status)} · ${g['priority']?.toString() ?? ''} priority',
                     style: const TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                   const SizedBox(height: 12),
@@ -583,3 +584,5 @@ class _GrievanceSheetState extends ConsumerState<_GrievanceSheet> {
     );
   }
 }
+
+

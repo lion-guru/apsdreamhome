@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -340,7 +341,7 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
       child: Text(
         status.isEmpty
             ? AppLocalizations.current.pendingStatus
-            : status.toUpperCase(),
+            : statusLabel(AppLocalizations.of(context), status),
         style: TextStyle(
             fontSize: 10, fontWeight: FontWeight.w700, color: color),
       ),
@@ -579,3 +580,4 @@ class _EmployeeLeavePageState extends ConsumerState<EmployeeLeavePage> {
     );
   }
 }
+

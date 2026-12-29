@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../data/repositories/mlm_repository.dart';
 import '../../widgets/app_widgets.dart';
 
@@ -121,7 +122,7 @@ class CommissionPage extends ConsumerWidget {
                     ),
                   ),
                   child: Text(
-                    commission.status.toUpperCase(),
+                    statusLabel(AppLocalizations.of(context), commission.status?.toString()),
                     style: TextStyle(
                       fontSize: 12,
                       color: _getStatusColor(commission.status),
@@ -237,3 +238,4 @@ class CommissionPage extends ConsumerWidget {
     }
   }
 }
+

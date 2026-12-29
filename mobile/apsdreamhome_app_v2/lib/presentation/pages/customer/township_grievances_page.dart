@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -411,7 +412,7 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
                         border: Border.all(color: statusColor),
                       ),
                       child: Text(
-                        status.toUpperCase().replaceAll('_', ' '),
+                        statusLabel(AppLocalizations.of(context), status),
                         style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: statusColor),
                       ),
                     ),
@@ -459,3 +460,4 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
     );
   }
 }
+

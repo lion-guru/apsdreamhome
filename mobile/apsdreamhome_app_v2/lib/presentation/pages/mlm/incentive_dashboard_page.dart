@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../data/models/incentive_model.dart';
 import '../../providers/incentive_provider.dart';
 import '../../widgets/common_widgets.dart';
@@ -173,7 +174,7 @@ class IncentiveDashboardPage extends ConsumerWidget {
               ),
             ),
             Text(
-              incentive.status.toUpperCase(),
+              statusLabel(AppLocalizations.of(context), incentive.status),
               style: TextStyle(
                 fontSize: 10,
                 color: _getStatusColor(incentive.status),
@@ -211,7 +212,7 @@ class IncentiveDashboardPage extends ConsumerWidget {
         border: Border.all(color: _getStatusColor(status)),
       ),
       child: Text(
-        status.toUpperCase(),
+        statusLabel(AppLocalizations.of(context), status),
         style: TextStyle(
           fontSize: 10,
           color: _getStatusColor(status),
@@ -242,3 +243,5 @@ class IncentiveDashboardPage extends ConsumerWidget {
     return value.toStringAsFixed(0);
   }
 }
+
+

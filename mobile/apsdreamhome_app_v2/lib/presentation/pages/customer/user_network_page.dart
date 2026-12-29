@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/theme/app_theme.dart';
@@ -699,7 +700,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                   Icon(statusIcon, size: 12, color: statusColor),
                   const SizedBox(width: 4),
                   Text(
-                    status.toUpperCase(),
+                    statusLabel(AppLocalizations.of(context), status),
                     style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.w600),
                   ),
                 ],
@@ -730,3 +731,4 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
     }
   }
 }
+

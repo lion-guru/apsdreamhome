@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -556,7 +557,7 @@ class _LegalApprovalsAdminPageState
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                     color: chipBg, borderRadius: BorderRadius.circular(20)),
-                child: Text(status.toUpperCase(),
+                child: Text(statusLabel(AppLocalizations.of(context), status),
                     style: TextStyle(
                         fontSize: 10,
                         color: chipFg,
@@ -954,3 +955,4 @@ class _LegalApprovalsAdminPageState
     );
   }
 }
+

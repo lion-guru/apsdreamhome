@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -95,7 +96,7 @@ class _DemandLettersPageState extends ConsumerState<DemandLettersPage> {
             Text(letter, style: const TextStyle(fontWeight: FontWeight.w700)),
             Text('$booking${colony.isNotEmpty ? ' • $colony' : ''}', style: TextStyle(fontSize: 12, color: Colors.grey.shade600), maxLines: 1, overflow: TextOverflow.ellipsis),
           ])),
-          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(20)), child: Text(status.toUpperCase(), style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 11))),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(20)), child: Text(statusLabel(AppLocalizations.of(context), status), style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 11))),
         ]),
         const SizedBox(height: 10),
         Row(children: [
@@ -222,3 +223,4 @@ class _DemandLettersPageState extends ConsumerState<DemandLettersPage> {
     }
   }
 }
+

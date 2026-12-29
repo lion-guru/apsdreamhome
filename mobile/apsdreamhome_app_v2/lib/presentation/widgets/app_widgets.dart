@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/status_labels.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -221,7 +222,7 @@ class AppWidgets {
         ],
       ),
       child: Text(
-        status.toUpperCase(),
+        statusLabel(AppLocalizations.of(context), status),
         style: const TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w700,
@@ -664,3 +665,4 @@ class AppWidgets {
     );
   }
 }
+

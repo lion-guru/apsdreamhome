@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -475,7 +476,7 @@ class _EmployeeManagementPageState
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        status.toUpperCase(),
+        statusLabel(AppLocalizations.of(context), status),
         style: TextStyle(
           color: color,
           fontWeight: FontWeight.bold,
@@ -578,7 +579,7 @@ class _EmployeeManagementPageState
             if (empCode.isNotEmpty)
               _detailRow(Icons.badge, 'Emp Code', empCode),
             if (level.isNotEmpty) _detailRow(Icons.star, 'Level', level),
-            _detailRow(Icons.circle, 'Status', status.toUpperCase()),
+            _detailRow(Icons.circle, 'Status', statusLabel(AppLocalizations.of(context), status)),
             _detailRow(
               Icons.calendar_today,
               'Joined',
@@ -615,3 +616,4 @@ class _EmployeeManagementPageState
     );
   }
 }
+

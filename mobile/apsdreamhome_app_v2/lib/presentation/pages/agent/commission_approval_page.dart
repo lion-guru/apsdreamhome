@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../data/repositories/mlm_repository.dart';
@@ -392,7 +393,7 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  status.toUpperCase(),
+                  statusLabel(AppLocalizations.of(context), status),
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
@@ -505,7 +506,7 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  status.toUpperCase(),
+                  statusLabel(AppLocalizations.of(context), status),
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
@@ -619,3 +620,4 @@ class _CommissionApprovalPageState extends ConsumerState<CommissionApprovalPage>
     }
   }
 }
+

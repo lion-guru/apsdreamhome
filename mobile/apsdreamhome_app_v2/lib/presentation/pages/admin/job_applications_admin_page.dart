@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1308,3 +1309,4 @@ class _JobApplicationSheetState extends ConsumerState<_JobApplicationSheet> {
     );
   }
 }
+

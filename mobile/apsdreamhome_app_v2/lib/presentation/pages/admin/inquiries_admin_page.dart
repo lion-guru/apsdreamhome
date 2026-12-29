@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -299,7 +300,7 @@ class _InquiriesAdminPageState extends ConsumerState<InquiriesAdminPage> {
                   ],
                 ),
               ),
-              _chip(status.toUpperCase(), const Color(0xFFEFF6FF),
+              _chip(statusLabel(AppLocalizations.of(context), status), const Color(0xFFEFF6FF),
                   const Color(0xFF1E40AF)),
             ],
           ),
@@ -540,3 +541,4 @@ class _AssigneePickerDialogState extends State<_AssigneePickerDialog> {
     );
   }
 }
+

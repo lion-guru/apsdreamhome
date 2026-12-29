@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -124,7 +125,7 @@ class _ExpenseClaimsAdminPageState
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration:
           BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-      child: Text(status.toUpperCase().replaceAll('_', ' '),
+      child: Text(statusLabel(AppLocalizations.of(context), status),
           style:
               TextStyle(fontSize: 10, color: fg, fontWeight: FontWeight.w700)),
     );
@@ -587,7 +588,7 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
                       style: const TextStyle(
                           fontSize: 18, fontWeight: FontWeight.w800)),
                   Text(
-                    '${claim['employee_name']?.toString() ?? ''} · ${claim['category_name']?.toString() ?? ''} · ${status.toUpperCase().replaceAll('_', ' ')}',
+                    '${claim['employee_name']?.toString() ?? ''} · ${claim['category_name']?.toString() ?? ''} · ${statusLabel(AppLocalizations.of(context), status)}',
                     style: const TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                   const SizedBox(height: 12),
@@ -732,3 +733,4 @@ class _ExpenseClaimSheetState extends ConsumerState<_ExpenseClaimSheet> {
     );
   }
 }
+

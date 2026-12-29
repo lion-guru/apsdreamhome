@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -282,7 +283,7 @@ class _DepartmentRequestsAdminPageState
                   const SizedBox(width: 8),
                   _chip(priority.toUpperCase(), _priorityColors(priority)),
                   const SizedBox(width: 6),
-                  _chip(status.toUpperCase().replaceAll('_', ' '),
+                  _chip(statusLabel(AppLocalizations.of(context), status),
                       _statusColors(status)),
                 ],
               ),
@@ -971,3 +972,4 @@ class _AssignUserDialogState extends State<_AssignUserDialog> {
     );
   }
 }
+

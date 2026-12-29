@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/status_labels.dart';
 import '../../../core/services/api_service.dart';
 
 class FarmerDeskPage extends ConsumerStatefulWidget {
@@ -565,7 +566,7 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                                               BorderRadius.circular(6),
                                         ),
                                         child: Text(
-                                          status.toUpperCase(),
+                                          statusLabel(AppLocalizations.of(context), status),
                                           style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.bold,
@@ -606,3 +607,4 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
     );
   }
 }
+
