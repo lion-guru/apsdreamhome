@@ -113,7 +113,7 @@ $active_page = 'bookings';
                     <label for="search" class="form-label"><?= __('admin_search') ?></label>
                     <input aria-label="Search" type="text" class="form-control" id="search" name="search"
                         value="<?= htmlspecialchars($filters['search'] ?? '') ?>"
-                        placeholder="Booking #, Customer, Property">
+                        placeholder="Find booking">
                 </div>
                 <div class="col-md-2">
                     <label for="status" class="form-label"><?= __('admin_status') ?></label>

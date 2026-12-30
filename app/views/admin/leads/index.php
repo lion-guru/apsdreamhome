@@ -19,7 +19,7 @@ $base = BASE_URL ?? '';
                 </ol>
             </nav>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
             <a href="<?= $base ?>/admin/leads/trash" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash-alt me-1"></i>Trash</a>
             <a href="<?= $base ?>/admin/leads/import" class="btn btn-success btn-sm"><i class="fas fa-upload me-1"></i>Import</a>
             <a href="<?= $base ?>/admin/leads/export/csv" class="btn btn-outline-primary btn-sm"><i class="fas fa-download me-1"></i>Export CSV</a>

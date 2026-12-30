@@ -11,9 +11,27 @@ $base = BASE_URL;
     .group-header { background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); color: white; }
     .search-highlight { background: #fff3cd; padding: 2px 4px; border-radius: 3px; }
     .system-config-header .header-actions .btn { white-space: nowrap; flex: 0 0 auto; }
+    .aps-admin-body .system-config-stats .aps-cp-stat { padding: 14px 16px !important; flex-direction: row; align-items: stretch; }
+    .aps-admin-body .system-config-stats .aps-cp-stat .card-body { padding: 0 !important; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
+    .system-config-stats .stat-icon {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px !important;
+        flex-shrink: 0;
+    }
+    .system-config-stats .stat-icon.bg-primary { background-color: rgba(13, 110, 253, 0.14) !important; }
+    .system-config-stats .stat-icon.bg-success { background-color: rgba(25, 135, 84, 0.16) !important; }
+    .system-config-stats .stat-icon.bg-warning { background-color: rgba(255, 193, 7, 0.18) !important; }
+    .system-config-stats .stat-icon.bg-info { background-color: rgba(13, 202, 240, 0.18) !important; }
     @media (max-width: 768px) {
         .system-config-header { flex-wrap: wrap; gap: 10px; }
         .system-config-header .header-actions { flex-wrap: wrap; width: 100%; gap: 8px; }
+    }
+    @media (max-width: 576px) {
+        .aps-admin-body .row.system-config-stats > [class*="col-"] { flex: 0 0 100% !important; max-width: 100% !important; }
     }
 </style>
 <div class="container-fluid py-4">
@@ -42,7 +60,7 @@ $base = BASE_URL;
 
         <div class="content-wrapper">
             <!-- Stats Cards -->
-            <div class="row mb-4">
+            <div class="row mb-4 system-config-stats">
                 <div class="col-md-3">
                     <div class="card aps-cp-stat border-0 shadow-sm">
                         <div class="card-body">
@@ -111,7 +129,7 @@ $base = BASE_URL;
                     <form method="GET" class="row g-3">
                         <div class="col-md-4">
                             <label class="form-label">Search</label>
-                            <input aria-label="Search" type="text" name="search" class="form-control" value="<?= htmlspecialchars($search) ?>" placeholder="Search config keys...">
+                            <input aria-label="Search" type="text" name="search" class="form-control" value="<?= htmlspecialchars($search) ?>" placeholder="Search config...">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">Group Filter</label>

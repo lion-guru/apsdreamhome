@@ -86,7 +86,21 @@
                     <label class="form-label">Photo</label>
                     <?php if ($isEdit && !empty($member['photo'])): ?>
                     <div class="mb-2">
-                        <img src="<?= BASE_URL ?>/assets/images/<?php echo htmlspecialchars($member['photo'] ?? ''); ?>" alt="" >
+                        <?php
+                        $formPhoto = trim((string)($member['photo'] ?? ''));
+                        $formPhotoRel = ltrim($formPhoto, '/');
+                        if (str_starts_with($formPhotoRel, 'assets/images/')) {
+                            $formPhotoRel = substr($formPhotoRel, strlen('assets/images/'));
+                        } elseif (str_starts_with($formPhotoRel, 'assets/')) {
+                            $formPhotoRel = substr($formPhotoRel, strlen('assets/'));
+                        }
+                        $formPhotoSrc = (preg_match('~^https?://~i', $formPhoto))
+                            ? $formPhoto
+                            : (is_file(__DIR__ . '/../../../../assets/images/' . $formPhotoRel) ? BASE_URL . '/assets/images/' . $formPhotoRel : '');
+                        ?>
+                        <?php if ($formPhotoSrc !== ''): ?>
+                        <img src="<?= htmlspecialchars($formPhotoSrc, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars((string)($member['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" class="rounded-circle" style="width:40px;height:40px;object-fit:cover;">
+                        <?php endif; ?>
                     </div>
                     <?php endif; ?>
                     <input aria-label="Photo" type="file" name="photo" class="form-control" accept="image/jpeg,image/png,image/webp">

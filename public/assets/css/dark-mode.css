@@ -64,6 +64,13 @@ html.dark-mode {
     --sidebar-text-hover: #ffffff;
     --sidebar-border: rgba(255,255,255,0.06);
     --topnav-accent: #14b8a6;
+
+    /* APS-CP component tokens (top-header, aps-cp-card, etc.) */
+    --aps-cp-bg: #0f172a;
+    --aps-cp-card-bg: #1e293b;
+    --aps-cp-text: #e2e8f0;
+    --aps-cp-muted: #94a3b8;
+    --aps-cp-border: #334155;
 }
 
 /* Apply dark mode variables */
@@ -298,3 +305,23 @@ html.dark-mode .btn-outline-warning { color: #fbbf24 !important; border-color: #
 html.dark-mode .btn-outline-warning:hover, html.dark-mode .btn-outline-warning:focus { background-color: #92400e !important; color: #fef3c7 !important; border-color: #fbbf24 !important; }
 html.dark-mode .btn-outline-danger { color: #f87171 !important; border-color: #ef4444 !important; }
 html.dark-mode .btn-outline-danger:hover, html.dark-mode .btn-outline-danger:focus { background-color: #b91c1c !important; color: #fee2e2 !important; border-color: #f87171 !important; }
+html.dark-mode .btn-outline-dark { color: #cbd5e1 !important; border-color: #94a3b8 !important; }
+html.dark-mode .btn-outline-dark:hover, html.dark-mode .btn-outline-dark:focus { background-color: #475569 !important; color: #f8fafc !important; border-color: #cbd5e1 !important; }
+html.dark-mode .btn-light { background-color: #334155 !important; border-color: #475569 !important; color: #e2e8f0 !important; }
+html.dark-mode .btn-light:hover, html.dark-mode .btn-light:focus { background-color: #475569 !important; color: #f8fafc !important; border-color: #64748b !important; }
+
+/* Alerts: dark-tinted surfaces so notices (WhatsApp connected, warnings, errors) don't glare white on dark */
+html.dark-mode .alert-success { background-color: rgba(16,185,129,0.16) !important; border-color: rgba(16,185,129,0.45) !important; color: #6ee7b7 !important; }
+html.dark-mode .alert-info { background-color: rgba(14,165,233,0.16) !important; border-color: rgba(56,189,248,0.45) !important; color: #7dd3fc !important; }
+html.dark-mode .alert-warning { background-color: rgba(245,158,11,0.16) !important; border-color: rgba(251,191,36,0.45) !important; color: #fcd34d !important; }
+html.dark-mode .alert-danger { background-color: rgba(239,68,68,0.16) !important; border-color: rgba(248,113,113,0.45) !important; color: #fca5a5 !important; }
+html.dark-mode .alert-primary { background-color: rgba(59,130,246,0.16) !important; border-color: rgba(96,165,250,0.45) !important; color: #93c5fd !important; }
+html.dark-mode .alert-secondary { background-color: rgba(100,116,139,0.22) !important; border-color: rgba(148,163,184,0.45) !important; color: #cbd5e1 !important; }
+html.dark-mode .alert-light { background-color: #334155 !important; border-color: #475569 !important; color: #e2e8f0 !important; }
+html.dark-mode .alert-dark { background-color: #0b1220 !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+html.dark-mode .alert { --bs-alert-link-color: inherit; }
+html.dark-mode .alert a:not(.btn) { color: #bfdbfe !important; text-decoration: underline; }
+html.dark-mode .alert .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+
+/* Native controls (checkboxes/radios) should follow dark color-scheme instead of a white square */
+html.dark-mode .form-check-input { color-scheme: dark; background-color: #1e293b; border-color: #64748b; }

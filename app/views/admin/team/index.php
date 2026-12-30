@@ -13,6 +13,7 @@
                 <thead class="table-light">
                     <tr>
                         <th scope="col">#</th>
+                        <th scope="col" style="width:48px">#</th>
                         <th scope="col">Photo</th>
                         <th scope="col">Name</th>
                         <th scope="col">Position</th>
@@ -39,12 +40,31 @@
                     <?php else: ?>
                     <?php foreach ($members as $i => $m): ?>
                     <tr>
-                        <td><?php echo $i + 1; ?></td>
+                        <td data-label="#" class="text-muted small"><?php echo $i + 1; ?></td>
                         <td data-label="Photo">
-                            <?php if (!empty($m['photo'])): ?>
-                            <img src="<?= BASE_URL ?>/assets/images/<?php echo htmlspecialchars($m['photo'] ?? ''); ?>" alt="" >
+                            <?php
+                            $memberPhoto = trim((string)($m['photo'] ?? ''));
+                            $memberPhotoSrc = '';
+                            if ($memberPhoto !== '') {
+                                if (preg_match('~^https?://~i', $memberPhoto)) {
+                                    $memberPhotoSrc = $memberPhoto;
+                                } else {
+                                    $photoRel = ltrim($memberPhoto, '/');
+                                    if (str_starts_with($photoRel, 'assets/images/')) {
+                                        $photoRel = substr($photoRel, strlen('assets/images/'));
+                                    } elseif (str_starts_with($photoRel, 'assets/')) {
+                                        $photoRel = substr($photoRel, strlen('assets/'));
+                                    }
+                                    if (is_file(__DIR__ . '/../../../../assets/images/' . $photoRel)) {
+                                        $memberPhotoSrc = BASE_URL . '/assets/images/' . $photoRel;
+                                    }
+                                }
+                            }
+                            ?>
+                            <?php if ($memberPhotoSrc !== ''): ?>
+                            <img src="<?= htmlspecialchars($memberPhotoSrc, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars((string)($m['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" class="rounded-circle" style="width:40px;height:40px;object-fit:cover;">
                             <?php else: ?>
-                            <div ><i class="fas fa-user"></i></div>
+                            <div class="rounded-circle bg-secondary bg-opacity-10 d-inline-flex align-items-center justify-content-center" style="width:40px;height:40px;flex:0 0 40px;"><i class="fas fa-user text-muted" aria-hidden="true"></i></div>
                             <?php endif; ?>
                         </td>
                         <td class="fw-semibold" data-label="Name"><?php echo htmlspecialchars($m['name'] ?? ''); ?></td>

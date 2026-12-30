@@ -43,6 +43,14 @@ $documents = $documents ?? [];
     .table tbody tr:hover { background: #f8fafc; }
     .badge-plot { font-size: 0.7rem; padding: 0.25rem 0.5rem; }
     .status-indicator { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+    @media (max-width: 768px) {
+        .table-responsive { overflow-x: auto !important; }
+        .table-responsive:has(> .kv-table) { border: 0 !important; }
+        .table-responsive .kv-table { min-width: 0 !important; width: 100% !important; }
+        .table-responsive .kv-table th,
+        .table-responsive .kv-table td { white-space: normal !important; overflow-wrap: anywhere; }
+        .table-responsive .kv-table th { width: 42%; }
+    }
 </style>
     <div class="row">
         <div class="col-12">
@@ -120,7 +128,7 @@ $documents = $documents ?? [];
                     <div class="card mb-4">
                         <div class="card-header aps-cp-card-header"><h5 class="mb-0">Basic Information</h5></div>
                         <div class="card-body aps-cp-card-body">
-                            <div class="table-responsive"><table class="table table-bordered">
+                            <div class="table-responsive"><table class="table table-bordered kv-table">
                                 <tr><th scope="col" >Plot Number</th><td><?= htmlspecialchars($plot['plot_number'] ?? '') ?></td></tr>
                                 <tr><th scope="col">Block / Sector</th><td><?= htmlspecialchars($plot['block'] ?? '') ?> <?= !empty($plot['sector']) ? '/ Sector ' . htmlspecialchars($plot['sector'] ?? '') : '' ?></td></tr>
                                 <tr><th scope="col">Type</th><td><?= ucfirst(htmlspecialchars($plot['plot_type'] ?? 'residential')) ?></td></tr>
@@ -141,7 +149,7 @@ $documents = $documents ?? [];
                     <div class="card mb-4">
                         <div class="card-header aps-cp-card-header"><h5 class="mb-0">Dimensions & Area</h5></div>
                         <div class="card-body aps-cp-card-body">
-                            <div class="table-responsive"><table class="table table-bordered">
+                            <div class="table-responsive"><table class="table table-bordered kv-table">
                                 <tr><th scope="col" >Dimensions</th>
                                     <td>
                                         <?php if (!empty($plot['dimension_label'])): ?>
@@ -177,7 +185,7 @@ $documents = $documents ?? [];
                     <?php if (empty($land['parcel']) && empty($land['gata'])): ?>
                         <p class="text-muted mb-0">Is plot ka koi gata linked nahi — <a href="<?= BASE_URL ?>/admin/plots/<?= (int)($plot['id'] ?? 0) ?>/edit">edit plot</a> ya Link Desk se jodo.</p>
                     <?php else: ?>
-                        <div class="table-responsive"><table class="table table-bordered mb-0">
+                        <div class="table-responsive"><table class="table table-bordered kv-table mb-0">
                             <tr><th scope="col" style="width:220px">Gata / Khasra</th><td><strong><?= htmlspecialchars($land['parcel']['khasra_no'] ?? $land['gata']) ?></strong><?= !empty($land['parcel']['village']) ? ' <span class="text-muted">(' . htmlspecialchars($land['parcel']['village']) . ')</span>' : '' ?></td></tr>
                             <tr><th scope="col">Kisan (owner)</th><td><?= htmlspecialchars($land['parcel']['owner_name'] ?? '— darj nahi —') ?><?= !empty($land['parcel']['owner_phone']) ? ' <span class="text-muted">' . htmlspecialchars($land['parcel']['owner_phone']) . '</span>' : '' ?></td></tr>
                             <tr><th scope="col">Rakba</th><td><?= number_format((float)($land['parcel']['area_acres'] ?? 0), 2) ?> acre / <?= number_format((float)($land['parcel']['area_bigha'] ?? 0), 2) ?> bigha <span class="text-muted">(mutation: <?= htmlspecialchars($land['parcel']['mutation_status'] ?? '—') ?>)</span></td></tr>

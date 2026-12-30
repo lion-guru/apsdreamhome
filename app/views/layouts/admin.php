@@ -72,7 +72,7 @@ try {
     <!-- Notification system CSS (dropdowns, toasts, popups) -->
     <link href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/css/notification-system.css" rel="stylesheet">
     <!-- Mobile Responsive (all pages) -->
-    <link href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/css/mobile-responsive.css?v=23" rel="stylesheet">
+    <link href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/css/mobile-responsive.css?v=29" rel="stylesheet">
     <?php if (isset($extra_css) && $extra_css): ?><!-- Extra page-specific CSS --><?php echo e($extra_css); ?><?php endif; ?>
     <?php if (class_exists('\App\Core\Middleware\TenantContext')): ?>
     <?php $tcColors = \App\Core\Middleware\TenantContext::getColors(); $tcLogo = \App\Core\Middleware\TenantContext::getLogo(); ?>
@@ -111,7 +111,7 @@ try {
         .nav-pills .nav-link.active { background: var(--tenant-primary); }
     </style>
     <?php endif; ?>
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/dark-mode.css?v=10">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/dark-mode.css?v=12">
         <!-- CRITICAL: Sidebar functions in HEAD - load before body -->
         <script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
             var APS = APS || {};

@@ -57,7 +57,7 @@ $webhookUrl = rtrim($base, '/') . '/api/communication/whatsapp-webhook';
                             <div class="input-group">
                                 <input aria-label="Whatsapp access token" type="password" name="whatsapp_access_token" class="form-control" id="waToken"
                                        value=""
-                                       placeholder="<?php echo !empty($settings['whatsapp_access_token']) ? 'Saved: ••••' . htmlspecialchars(substr((string)$settings['whatsapp_access_token'], -4)) . ' — leave blank to keep' : 'Long-lived access token'; ?>">
+                                       placeholder="<?php echo !empty($settings['whatsapp_access_token']) ? 'Saved: ••••' . htmlspecialchars(substr((string)$settings['whatsapp_access_token'], -4)) . ' (blank = keep)' : 'Long-lived access token'; ?>">
                                 <button class="btn btn-outline-secondary" type="button" onclick="const t=document.getElementById('waToken'); t.type=t.type==='password'?'text':'password'" aria-label="WhatsApp"><i class="fas fa-eye"></i></button>
                             </div>
                             <div class="form-text">Paste your permanent/long-lived Meta access token</div>
@@ -75,7 +75,7 @@ $webhookUrl = rtrim($base, '/') . '/api/communication/whatsapp-webhook';
                             <label class="form-label">Webhook Verify Token</label>
                             <input aria-label="Whatsapp webhook verify token" type="password" name="whatsapp_webhook_verify_token" class="form-control"
                                    value=""
-                                   placeholder="<?php echo !empty($settings['whatsapp_webhook_verify_token'] ?? $_ENV['WHATSAPP_WEBHOOK_VERIFY_TOKEN'] ?? '') ? 'Saved: ••••' . htmlspecialchars(substr((string)($settings['whatsapp_webhook_verify_token'] ?? $_ENV['WHATSAPP_WEBHOOK_VERIFY_TOKEN']), -4)) . ' — leave blank to keep' : 'Webhook verify token'; ?>">
+                                   placeholder="<?php echo !empty($settings['whatsapp_webhook_verify_token'] ?? $_ENV['WHATSAPP_WEBHOOK_VERIFY_TOKEN'] ?? '') ? 'Saved: ••••' . htmlspecialchars(substr((string)($settings['whatsapp_webhook_verify_token'] ?? $_ENV['WHATSAPP_WEBHOOK_VERIFY_TOKEN']), -4)) . ' (blank = keep)' : 'Webhook verify token'; ?>">
                             <div class="form-text">Set this same token in Meta App Dashboard webhook settings</div>
                         </div>
 
@@ -98,7 +98,7 @@ $webhookUrl = rtrim($base, '/') . '/api/communication/whatsapp-webhook';
                         <div class="mb-3">
                             <label class="form-label">Meta App Secret (Webhook HMAC)</label>
                             <input aria-label="Whatsapp app secret" type="password" name="whatsapp_app_secret" class="form-control" value=""
-                                   placeholder="<?php echo !empty($settings['whatsapp_app_secret']) ? 'Saved: ••••' . htmlspecialchars(substr((string)$settings['whatsapp_app_secret'], -4)) . ' — leave blank to keep' : 'Meta App Secret'; ?>">
+                                   placeholder="<?php echo !empty($settings['whatsapp_app_secret']) ? 'Saved: ••••' . htmlspecialchars(substr((string)$settings['whatsapp_app_secret'], -4)) . ' (blank = keep)' : 'Meta App Secret'; ?>">
                             <div class="form-text">Enables X-Hub-Signature-256 verification on incoming webhooks (recommended)</div>
                         </div>
 
