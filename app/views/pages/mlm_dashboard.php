@@ -4,7 +4,7 @@ $page_description = $page_description ?? 'MLM Dashboard - Track your network, co
 $current_page = 'mlm_dashboard';
 ?>
 <div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h2 class="h4 mb-0"><i class="fas fa-network-wired me-2"></i>My MLM Dashboard</h2>
         <a href="<?= BASE_URL ?>/associate/register?ref=<?= urlencode($referral_code ?? 'APSREF') ?>" class="btn btn-primary btn-sm">
             <i class="fas fa-user-plus me-1"></i>Become Associate

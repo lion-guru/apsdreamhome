@@ -8,7 +8,7 @@ $extraHead = '<style>
 ?>
 
 <div class="content-area p-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h3><i class="fas fa-heart me-2 text-danger"></i>Saved Properties</h3>
         <a href="<?= BASE_URL ?>/properties" class="btn btn-outline-primary"><i class="fas fa-search me-2"></i>Browse More</a>
     </div>

@@ -11,7 +11,7 @@ $extraHead = '<style>
 ?>
 
 <div class="content-area p-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h3><i class="fas fa-phone-alt me-2 text-primary"></i>Follow-up Schedule</h3>
         <a href="<?= BASE_URL ?>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
     </div>

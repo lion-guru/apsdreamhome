@@ -33,7 +33,7 @@ $stats = $stats ?? [];
 </section>
 
 <div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h2 class="mb-0"><?= __('testi_featured_stories', [], 'Featured Stories') ?></h2>
         <a href="<?= BASE_URL ?>/testimonials/submit" class="btn btn-primary">
             <i class="fas fa-pen me-1"></i> <?= __('testi_share_your_story', [], 'Share Your Story') ?>

@@ -8,7 +8,7 @@ $closed = $closed ?? [];
 ob_start();
 ?>
 <div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h1 class="mb-1"><?= __('auction_page_heading', [], 'Property Auctions') ?></h1>
             <p class="text-muted mb-0"><?= __('auction_hero_subtitle', [], 'Bid on exclusive properties in real-time') ?></p>

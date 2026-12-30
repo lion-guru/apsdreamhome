@@ -3,7 +3,7 @@ $page_title = $page_title ?? __('user_document_esign_page_title', 'My Document E
 $documents = $documents ?? [];
 ?>
 <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h3 class="mb-0"><i class="fas fa-file-signature me-2 text-primary"></i><?php echo __('user_document_esign_heading', 'My Document E-Sign'); ?></h3>
     </div>
 

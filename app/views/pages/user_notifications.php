@@ -1,5 +1,5 @@
 <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h4 class="mb-0"><i class="fas fa-bell text-primary me-2"></i><?php echo __('notifications_heading', [], 'Notifications'); ?></h4>
         <div>
             <span class="badge bg-secondary me-2" id="notifCountBadge"><?php echo e($unread_count ?? 0); ?> <?php echo __('notifications_unread', [], 'unread'); ?></span>

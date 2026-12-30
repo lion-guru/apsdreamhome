@@ -14,7 +14,7 @@ $extraHead = '<style>
 ?>
 
 <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h3 class="mb-0"><i class="fas fa-headset me-2 text-primary"></i><?php echo __('tickets_heading', [], 'My Support Tickets'); ?></h3>
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newTicketModal">
             <i class="fas fa-plus me-1"></i><?php echo __('tickets_raise', [], 'Raise Ticket'); ?>
