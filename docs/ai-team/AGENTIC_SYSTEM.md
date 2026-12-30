@@ -10,7 +10,7 @@ This is the local autonomous-dev support system for APS Dream Home. It is **low-
 | `scripts/agentic_watchdog.php` | `APS-Agentic-Watchdog` (every 30 min) | Detects stale/suspect-stuck runs and writes watchdog report. |
 | `scripts/agentic_discovery.php` | `APS-Agentic-Discovery` (every 2h) | Read-only scan: backlog readiness, recent error signatures, dirty worktree, key doc link integrity. |
 | `scripts/agentic_issue_finder.php` | `APS-Agentic-Issue-Finder` (daily 07:30) | Read-only issue signals. |
-| `scripts/agentic_smoke_qa.php` / smoke runner | `APS-Agentic-Smoke-QA` (daily 09:00) | Smoke/QA evidence (read-only). |
+| `testing/production_smoke_runner.php` / smoke runner | `APS-Agentic-Smoke-QA` (daily 09:00) | Smoke/QA evidence (read-only). |
 | `scripts/agentic_status_report.php` | `APS-Agentic-Status-Report` (daily 08:30) | Writes status report + dashboard. |
 | `scripts/agentic_health_check.php` | `APS-Agentic-Health-Check` (hourly) | Disk/DB/lock/heartbeat/scheduled-task health (read-only). |
 | `scripts/agentic_notify.php` | `APS-Agentic-Notify` (every 4h) | Dry-run alert builder; Telegram/Email send is owner-gated. |
