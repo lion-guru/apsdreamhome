@@ -12,7 +12,7 @@ $base = defined('BASE_URL') ? rtrim((string) BASE_URL, '/') : '';
 </head>
 <body class="bg-light">
 <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h3 class="mb-0">Team Bookings</h3>
         <a class="btn btn-outline-secondary btn-sm" href="<?= $esc($base) ?>/franchise/dashboard">Back to dashboard</a>
     </div>
@@ -22,11 +22,11 @@ $base = defined('BASE_URL') ? rtrim((string) BASE_URL, '/') : '';
         <div class="alert alert-info">No bookings by your franchise team yet.</div>
     <?php else: ?>
     <div class="card border-0 shadow-sm"><div class="card-body">
-        <table class="table table-sm mb-0"><thead><tr><th>Booking</th><th>Plot</th><th>Customer</th><th>Status</th><th>Created</th></tr></thead><tbody>
+        <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Booking</th><th>Plot</th><th>Customer</th><th>Status</th><th>Created</th></tr></thead><tbody>
         <?php foreach ($rows as $r): ?>
             <tr><td>#<?= (int) $r['id'] ?></td><td><?= $esc($r['plot_number'] ?? '') ?></td><td><?= $esc($r['customer_name'] ?? '') ?></td><td><?= $esc($r['status'] ?? '') ?></td><td><?= $esc($r['created_at'] ?? '') ?></td></tr>
         <?php endforeach; ?>
-        </tbody></table>
+        </tbody></table></div>
     </div></div>
     <?php endif; ?>
 </div>

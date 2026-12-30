@@ -68,14 +68,14 @@ $csrf = htmlspecialchars($_SESSION['csrf_token'] ?? '');
         <?php if (empty($history)): ?>
             <p class="text-muted mb-0">No consent events recorded yet.</p>
         <?php else: ?>
-            <table class="table table-sm mb-0">
+            <div class="table-responsive"><table class="table table-sm mb-0">
                 <thead><tr><th scope="col">When</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Source</th></tr></thead>
                 <tbody>
                 <?php foreach ($history as $h): ?>
                     <tr><td><?= htmlspecialchars($h['created_at'] ?? '') ?></td><td><?= htmlspecialchars($h['consent_type'] ?? '') ?></td><td><?= htmlspecialchars($h['status'] ?? '') ?></td><td><?= htmlspecialchars($h['source'] ?? '') ?></td></tr>
                 <?php endforeach; ?>
                 </tbody>
-            </table>
+            </table></div>
         <?php endif; ?>
     </div></div>
 </div>

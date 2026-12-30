@@ -26,7 +26,7 @@ $esc = static fn ($value): string => htmlspecialchars((string) ($value ?? ''), E
     <?php foreach ($grouped as $group): ?>
         <h6 class="mt-4 mb-2 text-uppercase text-muted"><?= $esc($group['label'] ?? '') ?></h6>
         <div class="card border-0 shadow-sm mb-3"><div class="card-body">
-            <table class="table table-sm mb-0">
+            <div class="table-responsive"><table class="table table-sm mb-0">
                 <thead><tr><th scope="col">Date</th><th scope="col">Label</th><th scope="col">Notes</th></tr></thead>
                 <tbody>
                 <?php foreach (($group['rows'] ?? []) as $r): ?>
@@ -38,7 +38,7 @@ $esc = static fn ($value): string => htmlspecialchars((string) ($value ?? ''), E
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
-            </table>
+            </table></div>
         </div></div>
     <?php endforeach; ?>
 </div>

@@ -38,7 +38,7 @@ $sevCls = ['critical' => 'dark', 'high' => 'danger', 'medium' => 'warning text-d
         <?php if (empty($reports)): ?>
             <p class="text-muted mb-0">No defect reports yet.</p>
         <?php else: ?>
-            <table class="table table-sm mb-0">
+            <div class="table-responsive"><table class="table table-sm mb-0">
                 <thead><tr><th scope="col">When</th><th scope="col">Type</th><th scope="col">Description</th><th scope="col">Photo</th><th scope="col">Contractor</th><th scope="col">Severity</th><th scope="col">Status</th></tr></thead>
                 <tbody>
                 <?php foreach ($reports as $r): ?>
@@ -53,7 +53,7 @@ $sevCls = ['critical' => 'dark', 'high' => 'danger', 'medium' => 'warning text-d
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
-            </table>
+            </table></div>
         <?php endif; ?>
     </div></div>
 </div>

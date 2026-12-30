@@ -32,14 +32,14 @@ $money = static fn($v) => '₹' . number_format((float)$v);
     <?php if ($result && ($mode ?? 'income') === 'income'): ?>
     <div class="card border-0 shadow-sm"><div class="card-body">
         <h6 class="mb-3">Income ₹<?= number_format((float)($result['income'] ?? 0)) ?> → tax <?= $money($result['tax']) ?> (effective <?= htmlspecialchars((string)($result['effective_rate'] ?? 0)) ?>%)</h6>
-        <table class="table table-sm mb-0">
+        <div class="table-responsive"><table class="table table-sm mb-0">
             <thead><tr><th scope="col">Slab</th><th scope="col">Rate</th><th scope="col" class="text-end">Tax in slab</th></tr></thead>
             <tbody>
             <?php foreach (($result['breakup'] ?? []) as $b): ?>
                 <tr><td><?= htmlspecialchars($b['range']) ?></td><td><?= htmlspecialchars((string)$b['rate']) ?>%</td><td class="text-end"><?= $money($b['tax']) ?></td></tr>
             <?php endforeach; ?>
             </tbody>
-        </table>
+        </table></div>
         <p class="text-muted small mt-2 mb-0">Slab-wise estimate from the maintained rates table. Cess, surcharge, rebates and deductions are not included — your CA will compute the exact liability.</p>
     </div></div>
     <?php elseif ($result): ?>

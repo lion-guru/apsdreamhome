@@ -56,7 +56,7 @@ $colony_name = $colony_name ?? 'All Colonies';
     <div><strong>Turant</strong><br>Registry + Kabza</div>
 </div>
 
-<table>
+<div class="table-responsive"><table>
     <thead><tr><th scope="col">#</th><th scope="col">Property</th><th scope="col">Type</th><th scope="col">Area</th><th scope="col">Price</th><th scope="col">Location</th><th scope="col">QR</th></tr></thead>
     <tbody>
     <?php foreach ($listings as $i => $p): ?>
@@ -78,7 +78,7 @@ $colony_name = $colony_name ?? 'All Colonies';
         <tr><td colspan="7" style="text-align:center">Koi approved listing nahi mili.</td></tr>
     <?php endif; ?>
     </tbody>
-</table>
+</table></div>
 
 <div class="footer">
     <p><strong><?= htmlspecialchars($branding['display_name']) ?></strong> | <?= htmlspecialchars($branding['phone']) ?></p>

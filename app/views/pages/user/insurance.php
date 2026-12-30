@@ -49,7 +49,7 @@ ob_start();
     </div>
     <div class="aps-cp-card-body">
         <div class="aps-cp-table-wrap">
-            <table class="aps-cp-table">
+            <div class="table-responsive"><table class="aps-cp-table">
                 <thead>
                     <tr><th scope="col"><?= __('user_insurance_th_policy', null, 'Policy #') ?></th><th scope="col"><?= __('user_insurance_th_plan', null, 'Plan') ?></th><th scope="col"><?= __('user_insurance_th_category', null, 'Category') ?></th><th scope="col"><?= __('user_insurance_th_sum_insured', null, 'Sum Insured') ?></th><th scope="col"><?= __('user_insurance_th_premium', null, 'Premium') ?></th><th scope="col"><?= __('user_insurance_th_valid_till', null, 'Valid Till') ?></th><th scope="col"><?= __('user_insurance_th_status', null, 'Status') ?></th></tr>
                 </thead>
@@ -70,7 +70,7 @@ ob_start();
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
-            </table>
+            </table></div>
         </div>
     </div>
 </div>

@@ -172,7 +172,7 @@ foreach ($statusSteps as $i => $step) {
                     <span><i class="fas fa-calendar-alt me-2"></i><?= __('booking_conf_payment_schedule', [], 'Payment Schedule') ?></span>
                 </div>
                 <div class="aps-cp-card-body">
-                    <table class="table table-sm table-hover align-middle mb-0">
+                    <div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">#</th>
@@ -207,7 +207,7 @@ foreach ($statusSteps as $i => $step) {
                                 <th scope="col"></th>
                             </tr>
                         </tfoot>
-                    </table>
+                    </table></div>
                 </div>
             </div>
             <?php endif; ?>

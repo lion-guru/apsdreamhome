@@ -33,7 +33,7 @@ $money = static fn($v) => '₹' . number_format((float)$v);
 
     <?php if ($result): ?>
     <div class="card border-0 shadow-sm"><div class="card-body">
-        <table class="table mb-0">
+        <div class="table-responsive"><table class="table mb-0">
             <tr><td>Property price</td><td class="text-end"><?= $money($result['value']) ?></td></tr>
             <tr><td>Stamp duty (<?= htmlspecialchars($result['state_name']) ?>, <?= $result['stamp_rate'] ?>%)</td><td class="text-end"><?= $money($result['stamp']) ?></td></tr>
             <?php if (($result['surcharge'] ?? 0) + ($result['cess'] ?? 0) > 0): ?>
@@ -45,7 +45,7 @@ $money = static fn($v) => '₹' . number_format((float)$v);
             <?php endif; ?>
             <tr><td>Legal/documentation</td><td class="text-end"><?= $money($result['legal']) ?></td></tr>
             <tr class="fw-bold"><td>Total out-of-pocket</td><td class="text-end"><?= $money($result['total']) ?></td></tr>
-        </table>
+        </table></div>
         <p class="text-muted small mt-2 mb-0">Stamp/registration rates come from the live state rates table. Registration caps, circle-rate minimums and GST applicability vary — confirm with your document writer/CA before paying.</p>
     </div></div>
     <?php endif; ?>

@@ -35,14 +35,14 @@ $money = static fn($v) => '₹' . number_format((float)$v);
         <?php if (empty($referrals)): ?>
             <p class="text-muted mb-0">No referrals yet — share your referral code from your profile communications to get started.</p>
         <?php else: ?>
-            <table class="table table-sm mb-0">
+            <div class="table-responsive"><table class="table table-sm mb-0">
                 <thead><tr><th scope="col">Referred</th><th scope="col">Code</th><th scope="col">Status</th><th scope="col">When</th></tr></thead>
                 <tbody>
                 <?php foreach ($referrals as $r): ?>
                     <tr><td><?= htmlspecialchars($r['referred_email'] ?? '-') ?></td><td><code><?= htmlspecialchars($r['referral_code'] ?? '-') ?></code></td><td><span class="badge bg-<?= ($r['status'] ?? '') === 'converted' ? 'success' : 'warning text-dark' ?>"><?= htmlspecialchars($r['status'] ?? '-') ?></span></td><td><small class="text-muted"><?= htmlspecialchars($r['created_at'] ?? '') ?></small></td></tr>
                 <?php endforeach; ?>
                 </tbody>
-            </table>
+            </table></div>
         <?php endif; ?>
     </div></div>
 </div>

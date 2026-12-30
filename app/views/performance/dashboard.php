@@ -145,7 +145,7 @@ $metrics = $metrics ?? [];
             <div class="card aps-cp-card">
                 <div class="card-header aps-cp-card-header"><i class="fas fa-info-circle me-2"></i>System Info</div>
                 <div class="card-body">
-                    <table class="table table-sm mb-0">
+                    <div class="table-responsive"><table class="table table-sm mb-0">
                         <tbody>
                             <tr><td>PHP Version</td><td><?= phpversion() ?></td></tr>
                             <tr><td>Server Software</td><td><?= htmlspecialchars($_SERVER['SERVER_SOFTWARE'] ?? 'Unknown', ENT_QUOTES, 'UTF-8') ?></td></tr>
@@ -154,7 +154,7 @@ $metrics = $metrics ?? [];
                             <tr><td>Max Execution Time</td><td><?= ini_get('max_execution_time') ?>s</td></tr>
                             <tr><td>OPcache</td><td><?= function_exists('opcache_get_status') && @opcache_get_status()['opcache_enabled'] ? 'Enabled' : 'Disabled' ?></td></tr>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
             </div>
         </div>

@@ -63,7 +63,7 @@ ob_start();
     <div class="aps-cp-card-header"><h3><i class="fas fa-briefcase"></i> <?= __('user_investment_plans_your_investments', null, 'Your Investments') ?></h3></div>
     <div class="aps-cp-card-body">
         <div class="aps-cp-table-wrap">
-            <table class="aps-cp-table">
+            <div class="table-responsive"><table class="aps-cp-table">
                 <thead><tr><th scope="col"><?= __('user_investment_plans_th_reference', null, 'Reference') ?></th><th scope="col"><?= __('user_investment_plans_th_plan', null, 'Plan') ?></th><th scope="col"><?= __('user_investment_plans_th_principal', null, 'Principal') ?></th><th scope="col"><?= __('user_investment_plans_th_current_value', null, 'Current Value') ?></th><th scope="col"><?= __('user_investment_plans_th_returns', null, 'Returns') ?></th><th scope="col"><?= __('user_investment_plans_th_monthly_sip', null, 'Monthly SIP') ?></th><th scope="col"><?= __('user_investment_plans_th_status', null, 'Status') ?></th></tr></thead>
                 <tbody>
                 <?php foreach ($investments as $inv):
@@ -82,7 +82,7 @@ ob_start();
                 </tr>
                 <?php endforeach; ?>
                 </tbody>
-            </table>
+            </table></div>
         </div>
     </div>
 </div>

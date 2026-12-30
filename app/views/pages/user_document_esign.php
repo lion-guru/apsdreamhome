@@ -23,7 +23,7 @@ $documents = $documents ?? [];
     <div class="card">
         <div class="card-body">
             <div class="overflow-x-auto">
-                <table class="table table-zebra w-100 aps-mcards">
+                <div class="table-responsive"><table class="table table-zebra w-100 aps-mcards">
                     <thead>
                         <tr>
                             <th scope="col">ID</th>
@@ -57,7 +57,7 @@ $documents = $documents ?? [];
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
-                </table>
+                </table></div>
             </div>
         </div>
     </div>

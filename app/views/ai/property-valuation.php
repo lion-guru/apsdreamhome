@@ -357,13 +357,13 @@ include __DIR__ . '/../layouts/base.php';
                 list.innerHTML = '<div class="text-muted">No valuations recorded for this property yet.</div>';
                 return;
             }
-            list.innerHTML = '<table class="table table-sm table-striped mb-0"><thead><tr>'
+            list.innerHTML = '<div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr>'
                 + '<th>Date</th><th>Estimated Value</th><th>Method</th><th>Confidence</th></tr></thead><tbody>'
                 + rows.map(function (h) {
                     return '<tr><td>' + pvEsc(h.created_at) + '</td><td>&#8377;'
                         + Number(h.estimated_value || 0).toLocaleString('en-IN') + '</td><td>'
                         + pvEsc(h.method) + '</td><td>' + Number(h.confidence_score || 0).toFixed(2) + '</td></tr>';
-                }).join('') + '</tbody></table>';
+                }).join('') + '</tbody></table></div>';
         })
         .catch(function () {
             list.innerHTML = '<div class="text-danger">Could not load valuation history.</div>';

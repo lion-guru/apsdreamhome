@@ -55,11 +55,11 @@ $base = defined('BASE_URL') ? rtrim((string) BASE_URL, '/') : '';
             <?php if (empty($recentLeads)): ?>
                 <p class="text-muted small mb-0">No leads assigned to your franchise team yet.</p>
             <?php else: ?>
-            <table class="table table-sm mb-0"><thead><tr><th>Lead</th><th>Phone</th><th>Status</th></tr></thead><tbody>
+            <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Lead</th><th>Phone</th><th>Status</th></tr></thead><tbody>
             <?php foreach ($recentLeads as $lead): ?>
                 <tr><td><?= $esc($lead['name'] ?? '') ?></td><td><?= $esc($lead['phone'] ?? '') ?></td><td><?= $esc($lead['status'] ?? '') ?></td></tr>
             <?php endforeach; ?>
-            </tbody></table>
+            </tbody></table></div>
             <?php endif; ?>
         </div></div></div>
         <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body">
@@ -67,11 +67,11 @@ $base = defined('BASE_URL') ? rtrim((string) BASE_URL, '/') : '';
             <?php if (empty($team)): ?>
                 <p class="text-muted small mb-0">No team members linked yet. Ask the admin desk to link associate/agent seats to your franchise.</p>
             <?php else: ?>
-            <table class="table table-sm mb-0"><thead><tr><th>Name</th><th>Role</th><th>Email</th></tr></thead><tbody>
+            <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Name</th><th>Role</th><th>Email</th></tr></thead><tbody>
             <?php foreach ($team as $member): ?>
                 <tr><td><?= $esc($member['name'] ?? '') ?></td><td><?= $esc($member['role'] ?? '') ?></td><td><?= $esc($member['email'] ?? '') ?></td></tr>
             <?php endforeach; ?>
-            </tbody></table>
+            </tbody></table></div>
             <?php endif; ?>
             <p class="text-muted small mt-3 mb-0">Figures count only records assigned to your linked team (users with your franchise_id). Commission paid sums ledger entries with status <em>paid</em> for team beneficiaries.</p>
         </div></div></div>

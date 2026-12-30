@@ -22,20 +22,20 @@
                 <div class="card-header bg-white py-3"><h2 class="fs-6 fw-semibold mb-0"><i class="fas fa-filter me-2"></i>Leads by Source</h2></div>
                 <div class="card-body">
                     <?php if (!empty($leads_by_source ?? [])): ?>
-                    <table class="table table-sm mb-0"><thead><tr><th>Source</th><th>Leads</th></tr></thead><tbody>
+                    <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Source</th><th>Leads</th></tr></thead><tbody>
                     <?php foreach ($leads_by_source as $row): ?>
                         <tr><td><?= htmlspecialchars((string) ($row['source'] ?? '')) ?></td><td><?= (int) ($row['c'] ?? 0) ?></td></tr>
                     <?php endforeach; ?>
-                    </tbody></table>
+                    </tbody></table></div>
                     <?php else: ?>
                     <p class="text-muted small mb-0">No lead sources recorded yet.</p>
                     <?php endif; ?>
                     <h6 class="mt-3">Leads Created (last 14 days)</h6>
-                    <table class="table table-sm mb-0"><tbody>
+                    <div class="table-responsive"><table class="table table-sm mb-0"><tbody>
                     <?php foreach (($leads_trend ?? []) as $t): ?>
                         <tr><td><?= htmlspecialchars((string) ($t['date'] ?? '')) ?></td><td><?= (int) ($t['c'] ?? 0) ?></td></tr>
                     <?php endforeach; ?>
-                    </tbody></table>
+                    </tbody></table></div>
                 </div>
             </div>
         </div>
@@ -44,11 +44,11 @@
                 <div class="card-header bg-white py-3"><h2 class="fs-6 fw-semibold mb-0"><i class="fas fa-paper-plane me-2"></i>Recent Campaigns</h2></div>
                 <div class="card-body">
                     <?php if (!empty($recent_campaigns ?? [])): ?>
-                    <table class="table table-sm mb-0"><thead><tr><th>Campaign</th><th>Status</th><th>Created</th></tr></thead><tbody>
+                    <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Campaign</th><th>Status</th><th>Created</th></tr></thead><tbody>
                     <?php foreach ($recent_campaigns as $camp): ?>
                         <tr><td><?= htmlspecialchars((string) ($camp['name'] ?? '')) ?></td><td><?= htmlspecialchars((string) ($camp['status'] ?? '')) ?></td><td><?= htmlspecialchars((string) ($camp['created_at'] ?? '')) ?></td></tr>
                     <?php endforeach; ?>
-                    </tbody></table>
+                    </tbody></table></div>
                     <?php else: ?>
                     <p class="text-muted small mb-0">No campaigns yet.</p>
                     <?php endif; ?>

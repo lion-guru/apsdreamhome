@@ -53,7 +53,7 @@
             </div>
         </div>
 
-        <table class="table table-bordered">
+        <div class="table-responsive"><table class="table table-bordered">
             <tr><th scope="col" ><?= __('receipt_booking_number', [], 'Booking Number') ?></th><td><strong>#<?= $booking['id'] ?></strong> (<?= htmlspecialchars($booking['booking_number'] ?? '') ?>)</td></tr>
             <tr><th scope="col"><?= __('receipt_plot_details', [], 'Plot Details') ?></th><td>
                 <strong><?= __('receipt_plot_no', [], 'Plot #') ?><?= htmlspecialchars($booking['plot_number'] ?? '') ?></strong><br>
@@ -71,7 +71,7 @@
                 <?= htmlspecialchars($user['phone'] ?? '') ?>
             </td></tr>
             <tr><th scope="col"><?= __('receipt_type', [], 'Booking Type') ?></th><td><?= htmlspecialchars($booking['booking_type'] ?? __('receipt_standard', [], 'Standard')) ?></td></tr>
-        </table>
+        </table></div>
 
         <div class="amount-box">
             <div class="row">
@@ -91,7 +91,7 @@
             <?php if (!empty($emis)): ?>
             <hr>
             <div class="label mb-2"><?= __('receipt_payment_schedule', [], 'Payment Schedule') ?></div>
-            <table class="table table-sm mb-0">
+            <div class="table-responsive"><table class="table table-sm mb-0">
                 <thead><tr><th scope="col">#</th><th scope="col"><?= __('receipt_th_due_date', [], 'Due Date') ?></th><th scope="col"><?= __('receipt_th_amount', [], 'Amount') ?></th><th scope="col"><?= __('receipt_th_paid', [], 'Paid') ?></th><th scope="col"><?= __('receipt_th_status', [], 'Status') ?></th></tr></thead>
                 <tbody>
                     <?php foreach ($emis as $emi): ?>
@@ -104,7 +104,7 @@
                     </tr>
                     <?php endforeach; ?>
                 </tbody>
-            </table>
+            </table></div>
             <?php endif; ?>
         </div>
 

@@ -22,14 +22,14 @@ $statusCls = ['online' => 'success', 'offline' => 'secondary', 'configuring' => 
     <?php if (!empty($myDevices)): ?>
     <div class="card border-0 shadow-sm mb-4"><div class="card-body">
         <h6 class="mb-3">Installed on my plots</h6>
-        <table class="table table-sm mb-0">
+        <div class="table-responsive"><table class="table table-sm mb-0">
             <thead><tr><th scope="col">Device</th><th scope="col">Category</th><th scope="col">Location</th><th scope="col">Status</th></tr></thead>
             <tbody>
             <?php foreach ($myDevices as $d): ?>
                 <tr><td class="fw-semibold"><?= htmlspecialchars($d['name'] ?? '') ?></td><td><?= htmlspecialchars($d['category'] ?? '-') ?></td><td><?= htmlspecialchars($d['location'] ?? '-') ?></td><td><span class="badge bg-<?= $statusCls[strtolower((string)($d['status'] ?? 'offline'))] ?? 'secondary' ?>"><?= htmlspecialchars($d['status'] ?? '-') ?></span></td></tr>
             <?php endforeach; ?>
             </tbody>
-        </table>
+        </table></div>
     </div></div>
     <?php endif; ?>
 

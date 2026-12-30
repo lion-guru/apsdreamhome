@@ -339,7 +339,7 @@ function planRoom() {
         gaj: sqft / 9
     };
     const labels = { sqft: 'Sq Ft', sqm: 'Sq Meters', sqyd: 'Sq Yards', gaj: 'Gaj' };
-    let html = `<table class="table table-sm mb-0"><tr><td>Room Size</td><td><strong>${w} ft × ${l} ft</strong></td></tr>`;
+    let html = `<div class="table-responsive"><table class="table table-sm mb-0"><tr><td>Room Size</td><td><strong>${w} ft × ${l} ft</strong></td></tr>`;
     html += `<tr><td>Perimeter</td><td><strong>${2*(w+l)} ft</strong></td></tr>`;
     html += `<tr><td>Wall Area (10ft ceiling)</td><td><strong>${2*(w+l)*10} sq ft</strong></td></tr>`;
     Object.keys(conversions).forEach(k => {
@@ -348,7 +348,7 @@ function planRoom() {
     if (unit !== 'sqft') {
         html += `<tr class="table-primary"><td>Your selected unit</td><td><strong>${conversions[unit].toFixed(unit==='sqm'?2:0)} ${labels[unit]}</strong></td></tr>`;
     }
-    html += '</table>';
+    html += '</table></div>';
     document.getElementById('plannerDetails').innerHTML = html;
     document.getElementById('plannerResult').classList.remove('d-none');
 }

@@ -48,7 +48,7 @@ $prioCls = ['emergency' => 'danger', 'high' => 'warning text-dark', 'medium' => 
         <?php if (empty($reports)): ?>
             <p class="text-muted mb-0">No grievances raised yet.</p>
         <?php else: ?>
-            <table class="table table-sm mb-0">
+            <div class="table-responsive"><table class="table table-sm mb-0">
                 <thead><tr><th scope="col">Token</th><th scope="col">Title</th><th scope="col">Category</th><th scope="col">Priority</th><th scope="col">SLA deadline</th><th scope="col">Status</th></tr></thead>
                 <tbody>
                 <?php foreach ($reports as $r): ?>
@@ -62,7 +62,7 @@ $prioCls = ['emergency' => 'danger', 'high' => 'warning text-dark', 'medium' => 
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
-            </table>
+            </table></div>
         <?php endif; ?>
     </div></div>
 </div>

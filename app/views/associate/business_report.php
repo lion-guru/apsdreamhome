@@ -29,11 +29,11 @@ $reasonLabels = ['price' => 'Price / budget', 'location' => 'Location', 'loan' =
             <div class="card border-0 shadow-sm"><div class="card-header bg-white fw-bold"><i class="fas fa-link me-2"></i><?= __('assoc_rep_bysource', [], 'Leads by Source') ?></div>
                 <div class="card-body p-0">
                     <?php if (empty($bySource)): ?><p class="text-muted text-center py-4 mb-0">—</p><?php else: ?>
-                    <table class="table table-sm mb-0"><tbody>
+                    <div class="table-responsive"><table class="table table-sm mb-0"><tbody>
                         <?php foreach ($bySource as $r): ?>
                         <tr><td><?= htmlspecialchars($r['source'] ?? '') ?></td><td class="text-end fw-bold"><?= number_format($r['c']) ?></td></tr>
                         <?php endforeach; ?>
-                    </tbody></table>
+                    </tbody></table></div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -42,11 +42,11 @@ $reasonLabels = ['price' => 'Price / budget', 'location' => 'Location', 'loan' =
             <div class="card border-0 shadow-sm"><div class="card-header bg-white fw-bold"><i class="fas fa-heart-broken me-2"></i><?= __('assoc_rep_byreason', [], 'Lost Reasons') ?></div>
                 <div class="card-body p-0">
                     <?php if (empty($byReason)): ?><p class="text-muted text-center py-4 mb-0"><?= __('assoc_rep_nolost', [], 'No lost leads — keep it that way!') ?></p><?php else: ?>
-                    <table class="table table-sm mb-0"><tbody>
+                    <div class="table-responsive"><table class="table table-sm mb-0"><tbody>
                         <?php foreach ($byReason as $r): ?>
                         <tr><td><?= htmlspecialchars($reasonLabels[$r['reason']] ?? $r['reason']) ?></td><td class="text-end fw-bold"><?= number_format($r['c']) ?></td></tr>
                         <?php endforeach; ?>
-                    </tbody></table>
+                    </tbody></table></div>
                     <?php endif; ?>
                 </div>
             </div>

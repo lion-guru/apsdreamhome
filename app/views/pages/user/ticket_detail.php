@@ -153,7 +153,7 @@ $isClosed = in_array($ticket['status'] ?? '', ['resolved', 'closed']);
                 <h5 class="mb-0"><i class="fas fa-info-circle me-2 text-primary"></i><?= __('user_ticket_detail_ticket_info', 'Ticket Info') ?></h5>
             </div>
             <div class="aps-cp-card-body">
-                <table class="table table-sm mb-0">
+                <div class="table-responsive"><table class="table table-sm mb-0">
                     <tr>
                         <td class="text-muted"><?= __('user_ticket_detail_field_number', 'Number') ?></td>
                         <td><strong><?= htmlspecialchars($ticket['ticket_number'] ?? '') ?></strong></td>
@@ -184,7 +184,7 @@ $isClosed = in_array($ticket['status'] ?? '', ['resolved', 'closed']);
                         <td class="text-muted"><?= __('user_ticket_detail_field_created', 'Created') ?></td>
                         <td><?= date('d M Y', strtotime($ticket['created_at'])) ?></td>
                     </tr>
-                </table>
+                </table></div>
             </div>
         </div>
 

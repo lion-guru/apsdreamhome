@@ -120,7 +120,7 @@ ob_start();
     </div>
     <div class="aps-cp-card-body">
         <div class="aps-cp-table-wrap">
-        <table class="aps-cp-table">
+        <div class="table-responsive"><table class="aps-cp-table">
             <thead>
                 <tr>
                     <th scope="col"><?= __('user_kyc_history_date', null, 'Date') ?></th>
@@ -146,7 +146,7 @@ ob_start();
                 </tr>
             <?php endforeach; ?>
             </tbody>
-        </table>
+        </table></div>
         </div>
     </div>
 </div>

@@ -142,7 +142,7 @@ $task = $task ?? [];
                     <h6 class="m-0 fw-bold text-primary">Task Info</h6>
                 </div>
                 <div class="card-body">
-                    <table class="table table-borderless">
+                    <div class="table-responsive"><table class="table table-borderless">
                         <tbody>
                             <tr><th scope="row" class="text-muted">Name</th><td><?= htmlspecialchars($task['task_name'] ?? 'N/A') ?></td></tr>
                             <tr><th scope="row" class="text-muted">Worker</th><td><?= htmlspecialchars($task['assigned_worker'] ?? 'Not assigned') ?></td></tr>
@@ -153,7 +153,7 @@ $task = $task ?? [];
                             <tr><th scope="row" class="text-muted">Started</th><td><?= $task['started_at'] ? date('d M Y H:i:s', strtotime($task['started_at'])) : 'Not started' ?></td></tr>
                             <tr><th scope="row" class="text-muted">Completed</th><td><?= $task['completed_at'] ? date('d M Y H:i:s', strtotime($task['completed_at'])) : 'Not completed' ?></td></tr>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
             </div>
 

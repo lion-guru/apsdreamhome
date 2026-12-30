@@ -27,7 +27,7 @@ $result = $result ?? null;
             <h5 class="mb-0"><?= htmlspecialchars($colony['name'] ?? '') ?></h5>
             <span class="badge bg-primary fs-6"><?= (int)$result['score'] ?>/100</span>
         </div>
-        <table class="table table-sm mb-0">
+        <div class="table-responsive"><table class="table table-sm mb-0">
             <thead><tr><th scope="col">Category</th><th scope="col">Nearest</th><th scope="col">Distance</th><th scope="col" class="text-end">Points</th></tr></thead>
             <tbody>
             <?php foreach ($result['breakup'] as $b): ?>
@@ -39,7 +39,7 @@ $result = $result ?? null;
                 </tr>
             <?php endforeach; ?>
             </tbody>
-        </table>
+        </table></div>
         <p class="text-muted small mt-2 mb-0">Scoring: ≤1 km = 20, ≤2 km = 15, ≤5 km = 10, ≤10 km = 5. Missing distance records score 0 for that category.</p>
     </div></div>
     <?php endif; ?>

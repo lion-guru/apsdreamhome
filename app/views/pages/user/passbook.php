@@ -586,7 +586,7 @@ if (!$activeBooking && !empty($bookings)) {
     </div>
     <div class="pb-card-body" style="padding:.5rem;">
         <div class="pb-scroll-table">
-            <table class="pb-table">
+            <div class="table-responsive"><table class="pb-table">
                 <thead>
                     <tr>
                         <th scope="col">#</th>
@@ -637,7 +637,7 @@ if (!$activeBooking && !empty($bookings)) {
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </tbody>
-            </table>
+            </table></div>
         </div>
     </div>
 </div>
@@ -650,7 +650,7 @@ if (!$activeBooking && !empty($bookings)) {
     </div>
     <div class="pb-card-body" style="padding:.5rem;">
         <div class="pb-scroll-table">
-            <table class="pb-table">
+            <div class="table-responsive"><table class="pb-table">
                 <thead>
                     <tr>
                         <th scope="col">Date</th>
@@ -697,7 +697,7 @@ if (!$activeBooking && !empty($bookings)) {
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </tbody>
-            </table>
+            </table></div>
         </div>
     </div>
 </div>

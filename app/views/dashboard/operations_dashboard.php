@@ -22,21 +22,21 @@
                 <div class="card-header bg-white py-3"><h2 class="fs-6 fw-semibold mb-0"><i class="fas fa-tasks me-2"></i>Recent Department Requests</h2></div>
                 <div class="card-body">
                     <?php if (!empty($recent_requests ?? [])): ?>
-                    <table class="table table-sm mb-0"><thead><tr><th>Request</th><th>Status</th><th>Created</th></tr></thead><tbody>
+                    <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Request</th><th>Status</th><th>Created</th></tr></thead><tbody>
                     <?php foreach ($recent_requests as $req): ?>
                         <tr><td><?= htmlspecialchars((string) ($req['title'] ?? '')) ?></td><td><?= htmlspecialchars((string) ($req['status'] ?? '')) ?></td><td><?= htmlspecialchars((string) ($req['created_at'] ?? '')) ?></td></tr>
                     <?php endforeach; ?>
-                    </tbody></table>
+                    </tbody></table></div>
                     <?php else: ?>
                     <p class="text-muted small mb-0">No department requests yet.</p>
                     <?php endif; ?>
                     <?php if (!empty($requests_by_status ?? [])): ?>
                     <h6 class="mt-3">Requests by Status</h6>
-                    <table class="table table-sm mb-0"><tbody>
+                    <div class="table-responsive"><table class="table table-sm mb-0"><tbody>
                     <?php foreach ($requests_by_status as $s): ?>
                         <tr><td><?= htmlspecialchars((string) ($s['status'] ?? '')) ?></td><td><?= (int) ($s['c'] ?? 0) ?></td></tr>
                     <?php endforeach; ?>
-                    </tbody></table>
+                    </tbody></table></div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -46,11 +46,11 @@
                 <div class="card-header bg-white py-3"><h2 class="fs-6 fw-semibold mb-0"><i class="fas fa-life-ring me-2"></i>Recent Support Tickets</h2></div>
                 <div class="card-body">
                     <?php if (!empty($recent_tickets ?? [])): ?>
-                    <table class="table table-sm mb-0"><thead><tr><th>#</th><th>Status</th><th>Created</th></tr></thead><tbody>
+                    <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>#</th><th>Status</th><th>Created</th></tr></thead><tbody>
                     <?php foreach ($recent_tickets as $ticket): ?>
                         <tr><td><?= (int) ($ticket['id'] ?? 0) ?></td><td><?= htmlspecialchars((string) ($ticket['status'] ?? '')) ?></td><td><?= htmlspecialchars((string) ($ticket['created_at'] ?? '')) ?></td></tr>
                     <?php endforeach; ?>
-                    </tbody></table>
+                    </tbody></table></div>
                     <?php else: ?>
                     <p class="text-muted small mb-0">No support tickets yet.</p>
                     <?php endif; ?>

@@ -11,14 +11,14 @@ $money = static fn($v) => '₹' . number_format((float)$v);
     <?php if (!empty($myPolicies)): ?>
     <div class="card border-0 shadow-sm mb-4"><div class="card-body">
         <h6 class="mb-3">My policies</h6>
-        <table class="table table-sm mb-0">
+        <div class="table-responsive"><table class="table table-sm mb-0">
             <thead><tr><th scope="col">Plan</th><th scope="col">Policy no.</th><th scope="col">Sum insured</th><th scope="col">Premium</th><th scope="col">Valid until</th><th scope="col">Status</th></tr></thead>
             <tbody>
             <?php foreach ($myPolicies as $p): ?>
                 <tr><td><?= htmlspecialchars($p['plan_name'] ?? '-') ?></td><td><?= htmlspecialchars($p['policy_number'] ?? '-') ?></td><td><?= $money($p['sum_insured'] ?? 0) ?></td><td><?= $money($p['premium_amount'] ?? 0) ?></td><td><?= htmlspecialchars($p['end_date'] ?? '') ?></td><td><span class="badge bg-secondary"><?= htmlspecialchars($p['status'] ?? '-') ?></span></td></tr>
             <?php endforeach; ?>
             </tbody>
-        </table>
+        </table></div>
     </div></div>
     <?php endif; ?>
 

@@ -33,14 +33,14 @@ $money = static fn($v) => '₹' . number_format((float)$v);
         <?php if (empty($myListings)): ?>
             <p class="text-muted mb-0">No submissions yet.</p>
         <?php else: ?>
-            <table class="table table-sm mb-0">
+            <div class="table-responsive"><table class="table table-sm mb-0">
                 <thead><tr><th scope="col">Title</th><th scope="col">Asking</th><th scope="col">Status</th><th scope="col">Submitted</th></tr></thead>
                 <tbody>
                 <?php foreach ($myListings as $l): ?>
                     <tr><td><?= htmlspecialchars($l['title'] ?? '') ?></td><td><?= $money($l['asking_price'] ?? 0) ?></td><td><span class="badge bg-secondary"><?= htmlspecialchars($l['status'] ?? 'pending') ?></span></td><td><small class="text-muted"><?= htmlspecialchars($l['created_at'] ?? '') ?></small></td></tr>
                 <?php endforeach; ?>
                 </tbody>
-            </table>
+            </table></div>
         <?php endif; ?>
     </div></div>
 </div>
