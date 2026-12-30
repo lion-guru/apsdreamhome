@@ -187,7 +187,6 @@ $stats = $stats ?? [];
             <?php endif; ?>
         </div>
     </div>
-</div>
 
 <script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
 function recordProgress(goalId) {

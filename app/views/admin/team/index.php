@@ -1,4 +1,5 @@
 
+<div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="mb-0"><i class="fas fa-users me-2"></i>Team Members</h4>
     <a href="<?php echo BASE_URL; ?>/admin/team/create" class="btn btn-primary">
         <i class="fas fa-plus me-1"></i>Add Member

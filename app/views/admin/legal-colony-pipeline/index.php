@@ -289,4 +289,3 @@ function autoAdvance(event) {
       </table>
     </div>
   </div>
-</div>

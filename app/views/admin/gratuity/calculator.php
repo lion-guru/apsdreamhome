@@ -183,3 +183,4 @@ $result = $result ?? null;
 <style>
 .card { border-radius: 0.75rem; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
 </style>
+</div>

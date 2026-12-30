@@ -111,4 +111,3 @@ $base = BASE_URL;
             </div>
         </div>
     </div>
-</div>

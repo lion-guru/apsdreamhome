@@ -37,7 +37,6 @@ $parameters = $parameters ?? [];
             <form method="POST" action="<?= BASE_URL ?>/admin/scheduled-reports/delete/<?= $report['id'] ?>" class="d-inline" onsubmit="return confirm('Delete this schedule?');"><input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>"><button class="btn btn-outline-danger"><i class="fas fa-trash"></i> Delete</button></form>
         </div>
     </div>
-</div>
 
 <script>
 function runNow(id) {

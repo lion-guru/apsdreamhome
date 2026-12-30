@@ -61,7 +61,6 @@ $lines = $lines ?? [];
             <?php endif; ?>
         </div>
     </div>
-</div>
 
 <script>
 function executeJe(id) {

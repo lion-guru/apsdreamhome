@@ -174,4 +174,3 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
         });
     </script>
 
-</div>

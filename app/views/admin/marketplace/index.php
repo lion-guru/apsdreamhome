@@ -270,4 +270,3 @@ $builderStats = $builderStats ?? ['total_builders' => 0, 'active_subscriptions' 
         </div>
     </div>
 
-</div>

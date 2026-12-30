@@ -187,4 +187,3 @@ $stats = $stats ?? [];
             <?php endif; ?>
         </div>
     </div>
-</div>

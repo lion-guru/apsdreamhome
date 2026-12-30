@@ -154,4 +154,3 @@ $statuses = ['new','screening','visit_done','dd','negotiation','legal','sale_agr
         </div>
     </div>
     </form>
-</div>

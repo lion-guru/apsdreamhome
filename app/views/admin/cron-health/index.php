@@ -154,6 +154,8 @@
         </div>
     </div>
 
+</div>
+
 <script>
 function refreshStatus() {
     fetch('<?= BASE_URL ?>/admin/cron-health/status')

@@ -338,8 +338,6 @@ $simMode = $_POST['sim_mode'] ?? 'single';
 </div>
 
 </form>
-    </div>
-</div>
 
 <!-- Save Preset Modal -->
 <div class="modal fade" id="savePresetModal" tabindex="-1" aria-hidden="true">
