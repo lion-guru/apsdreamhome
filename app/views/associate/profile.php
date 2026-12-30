@@ -111,7 +111,7 @@ unset($_SESSION['flash_success'], $_SESSION['success'], $_SESSION['flash_error']
 
 <div class="container-fluid px-4 py-3">
     <!-- Top Bar / Breadcrumb -->
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 flex-wrap gap-2">
         <div>
             <h4 class="fw-bold mb-1"><i class="fas fa-user-circle me-2 text-primary"></i>My Profile</h4>
             <nav aria-label="breadcrumb">
