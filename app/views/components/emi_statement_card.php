@@ -60,13 +60,13 @@ $e = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
         <div class="row g-4 mt-1">
             <div class="col-md-6">
                 <h6 class="fw-bold"><i class="fas fa-percent me-1"></i>Interest in your EMI</h6>
-                <table class="table table-sm mb-0">
+                <div class="table-responsive"><table class="table table-sm mb-0">
                     <tbody>
                         <tr><td>Interest already paid</td><td class="text-end"><?= $money($sch['interest_paid'] ?? 0) ?></td></tr>
                         <tr><td>Interest remaining in schedule</td><td class="text-end"><?= $money($sch['interest_remaining'] ?? 0) ?></td></tr>
                         <tr><td>Next due date</td><td class="text-end"><?= !empty($sch['next_due']) ? $e($sch['next_due']) : '—' ?></td></tr>
                     </tbody>
-                </table>
+                </table></div>
                 <?php if (!empty($s['interest_by_fy']) && is_array($s['interest_by_fy'])): ?>
                     <div class="small text-muted mt-1">
                         Interest paid by FY:
@@ -108,14 +108,14 @@ $e = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
         <div class="row g-4 mt-1">
             <div class="col-md-6">
                 <h6 class="fw-bold"><i class="fas fa-exclamation-triangle me-1"></i>Late-payment interest</h6>
-                <table class="table table-sm mb-0">
+                <div class="table-responsive"><table class="table table-sm mb-0">
                     <tbody>
                         <tr><td>Recorded by system</td><td class="text-end text-danger"><?= $money($late['recorded_penalty'] ?? 0) ?></td></tr>
                         <tr><td>Indicative estimate</td><td class="text-end"><?= $money($late['estimated_penalty'] ?? 0) ?></td></tr>
                         <tr><td>Rows inside waiver window</td><td class="text-end"><?= (int)($late['rows_in_waiver_window'] ?? 0) ?></td></tr>
                         <tr><td>Waiver valid till</td><td class="text-end"><?= !empty($late['waiver_until']) ? $e($late['waiver_until']) : '—' ?></td></tr>
                     </tbody>
-                </table>
+                </table></div>
                 <div class="small text-muted mt-1">
                     <?= (int)($late['grace_days'] ?? 5) ?>-day grace, then <?= $e($late['penalty_rate_pa'] ?? 18) ?>% p.a.
                     Waiver window = <?= (int)($late['interest_free_months'] ?? 36) ?> months from booking (penalty waiver; EMI interest is separate).
@@ -124,14 +124,14 @@ $e = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
             </div>
             <div class="col-md-6">
                 <h6 class="fw-bold"><i class="fas fa-ban me-1"></i>If cancelled today</h6>
-                <table class="table table-sm mb-0">
+                <div class="table-responsive"><table class="table table-sm mb-0">
                     <tbody>
                         <tr><td>Deduction slab (<?= (int)($can['days_since_booking'] ?? 0) ?> days)</td><td class="text-end"><?= (int)($can['slab_pct'] ?? 0) ?>% of <?= $money($can['consideration'] ?? 0) ?></td></tr>
                         <tr><td>Deduction</td><td class="text-end text-danger"><?= $money($can['deduction'] ?? 0) ?></td></tr>
                         <tr><td>Paid to date</td><td class="text-end"><?= $money($can['paid_to_date'] ?? 0) ?></td></tr>
                         <tr><td>Estimated refund</td><td class="text-end fw-bold"><?= $money($can['refund_estimate'] ?? 0) ?></td></tr>
                     </tbody>
-                </table>
+                </table></div>
                 <div class="small text-muted mt-1">
                     Non-refundable token <?= $money($can['non_refundable_token'] ?? 0) ?>
                     (booking amount paid <?= $money($can['booking_amount_paid'] ?? 0) ?>). <?= $e($can['note'] ?? '') ?>
