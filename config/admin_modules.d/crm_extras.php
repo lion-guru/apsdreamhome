@@ -233,7 +233,7 @@ return [
     'sms-templates' => [
         'label' => 'SMS Templates',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/crm/templates',
         'source' => ['table' => 'sms_templates', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
             'columns' => ['id', 'template_code', 'template_name', 'is_active', 'created_at'],
@@ -265,7 +265,7 @@ return [
     'sms-queue' => [
         'label' => 'SMS Queue',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/communication/queue',
         'read_only_reason' => 'Queue is processed by scheduler/worker.',
         'source' => ['table' => 'sms_queue', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
@@ -280,7 +280,7 @@ return [
     'crm-sla-escalations' => [
         'label' => 'SLA Escalations',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/crm/sla',
         'source' => ['table' => 'crm_sla_escalations', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
             'columns' => ['id', 'min_overdue_hours', 'escalate_to_role', 'is_active', 'created_at'],
