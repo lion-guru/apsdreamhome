@@ -69,7 +69,11 @@ unset($_SESSION['last_tracking_link']);
             <div class="small mb-1"><strong>Click URL:</strong> <code class="text-break"><?= htmlspecialchars((string)$lastTrackingLink['click_url']) ?></code></div>
             <div class="small mb-1"><strong>Conversion URL:</strong> <code class="text-break"><?= htmlspecialchars((string)$lastTrackingLink['convert_url']) ?></code></div>
             <div class="small mb-2"><strong>Open pixel URL:</strong> <code class="text-break"><?= htmlspecialchars((string)$lastTrackingLink['open_url']) ?></code></div>
-            <button type="button" class="btn btn-sm btn-outline-success js-copy-text" data-copy-text="<?= htmlspecialchars((string)$lastTrackingLink['convert_url'], ENT_QUOTES, 'UTF-8') ?>">Copy conversion URL</button>
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="button" class="btn btn-sm btn-outline-primary js-copy-text" data-copy-text="<?= htmlspecialchars((string)$lastTrackingLink['click_url'], ENT_QUOTES, 'UTF-8') ?>">Copy click URL</button>
+                <button type="button" class="btn btn-sm btn-outline-success js-copy-text" data-copy-text="<?= htmlspecialchars((string)$lastTrackingLink['convert_url'], ENT_QUOTES, 'UTF-8') ?>">Copy conversion URL</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary js-copy-text" data-copy-text="<?= htmlspecialchars((string)$lastTrackingLink['open_url'], ENT_QUOTES, 'UTF-8') ?>">Copy open URL</button>
+            </div>
         </div>
     <?php endif; ?>
 
@@ -296,7 +300,10 @@ unset($_SESSION['last_tracking_link']);
                                         <?php else: ?>
                                             <div class="d-flex flex-column gap-1">
                                                 <small class="text-muted">Clicks: <?= $clickCount ?><?= $convAt !== '' ? ' · Converted' : '' ?></small>
-                                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 js-copy-text" data-copy-text="<?= htmlspecialchars($convertUrl, ENT_QUOTES, 'UTF-8') ?>" style="width:max-content;">Copy conversion link</button>
+                                                <div class="d-flex gap-1 flex-wrap">
+                                                    <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 js-copy-text" data-copy-text="<?= htmlspecialchars(rtrim((string)BASE_URL, '/') . '/track/campaign/click/' . rawurlencode($token) . '?url=' . rawurlencode(rtrim((string)BASE_URL, '/') . '/contact'), ENT_QUOTES, 'UTF-8') ?>" style="width:max-content;">Copy click</button>
+                                                    <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 js-copy-text" data-copy-text="<?= htmlspecialchars($convertUrl, ENT_QUOTES, 'UTF-8') ?>" style="width:max-content;">Copy convert</button>
+                                                </div>
                                                 <?php if ($convAt === ''): ?>
                                                     <form method="POST" action="<?= BASE_URL ?>/admin/marketing-campaigns/<?= (int)($campaign['id'] ?? 0) ?>/mark-converted" class="d-inline">
                                                         <?= \App\Helpers\SecurityHelper::csrfField() ?>
