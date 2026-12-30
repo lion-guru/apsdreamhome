@@ -135,7 +135,6 @@ if (isset($layout_content) || (isset($is_standalone) && !$is_standalone)) {
         </a>
     </div>
     <?php endif; ?>
-    </div>
 
     <!-- Stats Cards Row 2 -->
     <div class="row g-4 mb-4">
@@ -409,6 +408,5 @@ if (isset($layout_content) || (isset($is_standalone) && !$is_standalone)) {
                 </div>
             </div>
         </div>
-    </div>
 
 <?php } ?>
