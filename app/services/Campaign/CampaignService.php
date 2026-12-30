@@ -763,18 +763,21 @@ class CampaignService
             'available' => false,
         ];
         if ($campaignId <= 0) return $report;
+        $tid = $this->tenantId();
+        $tenantSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $tenantParams = $tid > 1 ? [$tid] : [];
         try {
             if ($this->campaignTableExists('marketing_campaign_events')) {
                 $report['available'] = true;
-                $stmt = $this->pdo->prepare("SELECT event_type, COUNT(*) c, COUNT(DISTINCT recipient_id) u FROM marketing_campaign_events WHERE campaign_id = ? GROUP BY event_type");
-                $stmt->execute([$campaignId]);
+                $stmt = $this->pdo->prepare("SELECT event_type, COUNT(*) c, COUNT(DISTINCT recipient_id) u FROM marketing_campaign_events WHERE campaign_id = ?{$tenantSql} GROUP BY event_type");
+                $stmt->execute(array_merge([$campaignId], $tenantParams));
                 foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
                     $k = (string)($row['event_type'] ?? '');
                     if (isset($report['totals'][$k])) $report['totals'][$k] = (int)($row['c'] ?? 0);
                     if (isset($report['unique'][$k])) $report['unique'][$k] = (int)($row['u'] ?? 0);
                 }
-                $stmt = $this->pdo->prepare("SELECT e.*, r.name AS recipient_name, r.email, r.phone FROM marketing_campaign_events e LEFT JOIN marketing_campaign_recipients r ON r.id = e.recipient_id WHERE e.campaign_id = ? ORDER BY e.id DESC LIMIT " . max(1, min(500, $limit)));
-                $stmt->execute([$campaignId]);
+                $stmt = $this->pdo->prepare("SELECT e.*, r.name AS recipient_name, r.email, r.phone FROM marketing_campaign_events e LEFT JOIN marketing_campaign_recipients r ON r.id = e.recipient_id WHERE e.campaign_id = ?{$tenantSql} ORDER BY e.id DESC LIMIT " . max(1, min(500, $limit)));
+                $stmt->execute(array_merge([$campaignId], $tenantParams));
                 $report['events'] = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
             } elseif ($this->campaignColumnExists('marketing_campaign_recipients', 'tracking_token')) {
                 $report['available'] = true;
@@ -822,6 +825,43 @@ class CampaignService
             'open_url' => $base . '/track/campaign/open/' . rawurlencode($token),
             'convert_url' => $base . '/track/campaign/convert/' . rawurlencode($token) . '?url=' . rawurlencode($base . '/contact'),
         ];
+    }
+
+    public function markRecipientConvertedManually(int $campaignId, int $recipientId, string $source = 'manual_admin'): bool
+    {
+        if ($campaignId <= 0 || $recipientId <= 0) return false;
+        if (!$this->campaignColumnExists('marketing_campaign_recipients', 'tracking_token')) return false;
+        $campaign = $this->getCampaign($campaignId);
+        if (!$campaign) return false;
+        $tid = $this->tenantId();
+        $tenantSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $params = [$recipientId, $campaignId];
+        if ($tid > 1) $params[] = $tid;
+        $stmt = $this->pdo->prepare("SELECT id, campaign_id, channel, converted_at FROM marketing_campaign_recipients WHERE id = ? AND campaign_id = ?{$tenantSql} LIMIT 1");
+        $stmt->execute($params);
+        $r = $stmt->fetch(\PDO::FETCH_ASSOC);
+        if (!$r) return false;
+        $cid = (int)$r['campaign_id'];
+        $rid = (int)$r['id'];
+        $firstConversion = empty($r['converted_at']);
+        try {
+            if ($this->campaignColumnExists('marketing_campaign_recipients', 'converted_at')) {
+                $upd = $this->pdo->prepare("UPDATE marketing_campaign_recipients SET converted_at = COALESCE(converted_at, NOW()), conversion_source = COALESCE(conversion_source, ?) WHERE id = ?" . $tenantSql);
+                $updParams = [substr($source, 0, 50), $rid];
+                if ($tid > 1) $updParams[] = $tid;
+                $upd->execute($updParams);
+            }
+            if ($firstConversion && $this->campaignColumnExists('marketing_campaigns', 'converted_count')) {
+                $campaignParams = [$cid];
+                if ($tid > 1) $campaignParams[] = $tid;
+                $this->pdo->prepare("UPDATE marketing_campaigns SET converted_count = COALESCE(converted_count,0) + 1, last_conversion_at = NOW() WHERE id = ?" . $tenantSql)->execute($campaignParams);
+            }
+        } catch (\Throwable $e) {
+            error_log('[CampaignService::markRecipientConvertedManually] ' . $e->getMessage());
+            return false;
+        }
+        $this->recordCampaignEvent($cid, $rid, 'conversion', ['channel' => $r['channel'] ?? null, 'source' => $source, 'first_conversion' => $firstConversion, 'manual' => true]);
+        return true;
     }
 
     // ========================================================================
