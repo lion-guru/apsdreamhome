@@ -328,6 +328,26 @@
     min-width: 0;
   }
 
+  /* Input-group action buttons must stay single-line (Bootstrap .btn is nowrap by default) */
+  .input-group > .btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Footer newsletter form: keep email + subscribe on one row, wrap on very narrow screens */
+  footer #newsletterForm {
+    flex-wrap: wrap;
+  }
+  footer #newsletterForm .form-control {
+    flex: 1 1 160px;
+    width: auto !important;
+    min-width: 0;
+  }
+  footer #newsletterForm .btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
   /* Labels above inputs */
   .form-label {
     margin-bottom: 4px;
@@ -475,8 +495,22 @@
   .btn,
   .nav-link,
   .sidebar-link,
+  .sidebar-sublink,
+  .sidebar-sec,
+  .sidebar-hub-header,
   a.list-group-item {
     min-height: 44px;
+  }
+
+  /* Submenu toggle is a small icon button inside sidebar links - make it a real tap target */
+  .sidebar-sub-arrow-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
 
   /* Links in tables don't need 44px but should be tap-friendly */
@@ -1312,6 +1346,11 @@ body.mobile-drawer-open {
   }
   .aps-admin-body .btn {
     white-space: normal;
+  }
+  /* Exception: input-group buttons (Test/Copy/Show/toggle) never wrap */
+  .aps-admin-body .input-group > .btn {
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   /* Form rows inside cards/filters */

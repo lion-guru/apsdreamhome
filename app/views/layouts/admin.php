@@ -72,7 +72,7 @@ try {
     <!-- Notification system CSS (dropdowns, toasts, popups) -->
     <link href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/css/notification-system.css" rel="stylesheet">
     <!-- Mobile Responsive (all pages) -->
-    <link href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/css/mobile-responsive.css?v=20" rel="stylesheet">
+    <link href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/css/mobile-responsive.css?v=23" rel="stylesheet">
     <?php if (isset($extra_css) && $extra_css): ?><!-- Extra page-specific CSS --><?php echo e($extra_css); ?><?php endif; ?>
     <?php if (class_exists('\App\Core\Middleware\TenantContext')): ?>
     <?php $tcColors = \App\Core\Middleware\TenantContext::getColors(); $tcLogo = \App\Core\Middleware\TenantContext::getLogo(); ?>
@@ -312,15 +312,19 @@ try {
     $newInquiriesCount = 0;
     $erpAlertsCount = 0;
     try {
-        $newLeadsCount = \App\Core\Cache::remember('admin_notify_leads_today', function () {
-            $db = \App\Core\Database::getInstance()->getConnection();
-            $stmt = $db->query("SELECT COUNT(*) as cnt FROM leads WHERE DATE(created_at) = CURDATE()");
-            return (int)($stmt->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0);
-        }, 120);
-        $pendingTicketsCount = \App\Core\Cache::remember('admin_notify_tickets_open', function () {
-            $db = \App\Core\Database::getInstance()->getConnection();
-            $stmt = $db->query("SELECT COUNT(*) as cnt FROM support_tickets WHERE status = 'open'");
-            return (int)($stmt->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0);
+        $notifyTid = 1;
+        try { $notifyTid = (int)\App\Core\Middleware\TenantContext::getId(); } catch (\Throwable $e) {}
+        $newLeadsCount = \App\Core\Cache::remember('admin_notify_leads_today_' . $notifyTid, function () use ($notifyTid) {
+            $db = \App\Core\Database::getInstance()->getConnection();
+            $stmt = $db->prepare("SELECT COUNT(*) as cnt FROM leads WHERE DATE(created_at) = CURDATE() AND tenant_id = ?");
+            $stmt->execute([$notifyTid]);
+            return (int)($stmt->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0);
+        }, 120);
+        $pendingTicketsCount = \App\Core\Cache::remember('admin_notify_tickets_open_' . $notifyTid, function () use ($notifyTid) {
+            $db = \App\Core\Database::getInstance()->getConnection();
+            $stmt = $db->prepare("SELECT COUNT(*) as cnt FROM support_tickets WHERE status = 'open' AND tenant_id = ?");
+            $stmt->execute([$notifyTid]);
+            return (int)($stmt->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0);
         }, 120);
         $inqNotifyTid = 1;
         try { $inqNotifyTid = (int)\App\Core\Middleware\TenantContext::getId(); } catch (\Throwable $e) {}

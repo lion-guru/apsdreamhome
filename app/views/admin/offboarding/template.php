@@ -206,3 +206,4 @@ function addItem() {
         this.classList.add('was-validated');
     });
 </script>
+</div>

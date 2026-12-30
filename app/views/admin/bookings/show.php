@@ -761,6 +761,7 @@ $extraHead = '<style>
         </div>
     </div>
 </div>
+</div>
 
 <!-- Delete Confirmation Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
@@ -831,6 +832,7 @@ $extraHead = '<style>
             </form>
         </div>
     </div>
+</div>
 <!-- Upload Executed Document Modal -->
 <div class="modal fade" id="uploadExecutedDocModal" tabindex="-1" aria-labelledby="uploadExecutedDocModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">

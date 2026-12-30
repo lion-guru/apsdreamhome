@@ -23,6 +23,14 @@ $baseUrl = defined('BASE_URL') ? BASE_URL : '';
 $page_title   = $page_title   ?? 'Gateway Manager';
 $page_heading = $page_heading ?? 'Gateway Manager';
 ?>
+<style nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
+    /* The CAPTCHA field renders a form-group (label + its own input-group); keep it on its own row */
+    .gw-test-form > .input-group { flex-wrap: wrap; }
+    .gw-test-form > .input-group > .form-group { order: 3; flex: 0 0 100%; width: 100%; margin-bottom: 0; }
+    .gw-test-form > .input-group > .form-group > .input-group { width: 100%; }
+    .gw-test-form > .input-group > .form-control { flex: 1 1 120px; min-width: 0; }
+    .gw-test-form > .input-group > .btn { flex: 0 0 auto; white-space: nowrap; }
+</style>
 
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -172,7 +180,7 @@ $page_heading = $page_heading ?? 'Gateway Manager';
                             </ul>
 
                             <?php if (!empty($card['can_test'])): ?>
-                                <form method="post" action="<?= $baseUrl ?>/admin/gateways/<?= htmlspecialchars($card['test_action'] ?? '') ?>" class="mt-2">
+                                <form method="post" action="<?= $baseUrl ?>/admin/gateways/<?= htmlspecialchars($card['test_action'] ?? '') ?>" class="mt-2 gw-test-form">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token) ?>"/>
                                     <div class="input-group input-group-sm">
                                         <input aria-label="Phone" type="tel" name="phone" class="form-control" placeholder="+91xxxxxxxxxx"

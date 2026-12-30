@@ -353,3 +353,4 @@ function cancelEncashment(id) {
     alert('Cancelling encashment requests is not available yet.');
 }
 </script>
+</div>

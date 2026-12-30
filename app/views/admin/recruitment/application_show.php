@@ -295,6 +295,7 @@ $offer = $offer ?? null;
             <?php endif; ?>
         </div>
     </div>
+    </div>
 
     <!-- Offer Letter -->
     <?php if ($offer): ?>

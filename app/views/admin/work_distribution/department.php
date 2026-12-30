@@ -452,3 +452,4 @@ document.addEventListener('DOMContentLoaded', function() {
     submitBtn.parentNode.insertBefore(suggestBtn, submitBtn);
 });
 </script>
+</div>

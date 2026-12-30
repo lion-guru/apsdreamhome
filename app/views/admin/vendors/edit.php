@@ -239,3 +239,4 @@ function updateTdsSection() {
     }
 }
 </script>
+</div>

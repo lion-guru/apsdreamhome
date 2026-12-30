@@ -343,3 +343,4 @@ function updateStatus(grievanceId, status) {
     .catch(() => location.reload());
 }
 </script>
+</div>

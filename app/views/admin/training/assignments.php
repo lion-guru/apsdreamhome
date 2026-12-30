@@ -279,3 +279,4 @@ function issueCertificate(id) {
     new bootstrap.Modal(document.getElementById('certModal')).show();
 }
 </script>
+</div>

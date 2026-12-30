@@ -18,7 +18,8 @@ unset($_SESSION['success'], $_SESSION['error']);
             <i class="fas fa-check-circle me-2"></i>
             <?php echo e($success); ?>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        <?php endif; ?>
+        </div>
+    <?php endif; ?>
 
         <?php if ($error): ?>
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -115,5 +116,6 @@ unset($_SESSION['success'], $_SESSION['error']);
                 </div>
             </div>
         </div>
+    </div>
 
-        <?php /* footer included via layouts/admin.php */ ?>
+    <?php /* footer included via layouts/admin.php */ ?>

@@ -265,6 +265,9 @@ html.dark-mode .erp-board-row{border-bottom-color:#334155}
 @media(max-width:575px){
 .erp-kpi-grid,.erp-ops-strip,.erp-alert-row,.erp-tools-grid{grid-template-columns:minmax(0,1fr)}
 .erp-modern-header{padding:22px 20px}
+.erp-activity-item{flex-wrap:wrap;row-gap:6px}
+.erp-activity-item > div.flex-grow-1{flex:1 1 calc(100% - 64px);min-width:0}
+.erp-activity-item .ai-desc{max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 }
 
 @media(max-width:991px){

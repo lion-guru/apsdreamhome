@@ -20,11 +20,11 @@ $types = $types ?? ['manual', 'system', 'adjustment', 'closing'];
     <div class="card mb-4">
         <div class="card-body">
             <form method="GET" class="row g-3">
-                <div class="col-md-3">
+                <div class="col-md-6 col-lg-3">
                     <label class="form-label">Search</label>
                     <input aria-label="Search" type="text" name="search" class="form-control" value="<?= htmlspecialchars($filters['search']) ?>" placeholder="Journal #, Reference, Description...">
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3 col-lg-2">
                     <label class="form-label">Status</label>
                     <select aria-label="Status" name="status" class="form-select">
                         <option value="">All</option>
@@ -33,7 +33,7 @@ $types = $types ?? ['manual', 'system', 'adjustment', 'closing'];
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3 col-lg-2">
                     <label class="form-label">Type</label>
                     <select aria-label="Type" name="type" class="form-select">
                         <option value="">All</option>
@@ -42,15 +42,15 @@ $types = $types ?? ['manual', 'system', 'adjustment', 'closing'];
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-6 col-lg-2">
                     <label class="form-label">From Date</label>
                     <input aria-label="From date" type="date" name="from_date" class="form-control" value="<?= htmlspecialchars($filters['from_date']) ?>">
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-6 col-lg-2">
                     <label class="form-label">To Date</label>
                     <input aria-label="To date" type="date" name="to_date" class="form-control" value="<?= htmlspecialchars($filters['to_date']) ?>">
                 </div>
-                <div class="col-md-1 d-flex align-items-end">
+                <div class="col-md-12 col-lg-1 d-flex align-items-end">
                     <button type="submit" class="btn btn-primary w-100">Filter</button>
                 </div>
             </form>

@@ -226,4 +226,4 @@ $base = BASE_URL;
             });
         });
     </script>
-</div>
+</div></div>

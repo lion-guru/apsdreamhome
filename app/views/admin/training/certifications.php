@@ -291,3 +291,4 @@ function editCert(id) {
     new bootstrap.Modal(document.getElementById('editCertModal')).show();
 }
 </script>
+</div>

@@ -17,26 +17,26 @@ $monthByType = $stats['commission_this_month_by_type'] ?? [];
 <div class="row g-3 mb-4">
     <div class="col-md-3 col-6">
         <div class="aps-cp-stat bg-primary text-white">
-            <div class="aps-cp-stat-value"><?= $totalActive ?></div>
-            <div class="aps-cp-stat-label">Active Associates</div>
+            <div class="flex-grow-1" style="min-width:0"><div class="aps-cp-stat-value"><?= $totalActive ?></div>
+            <div class="aps-cp-stat-label">Active Associates</div></div>
         </div>
     </div>
     <div class="col-md-3 col-6">
         <div class="aps-cp-stat bg-success text-white">
-            <div class="aps-cp-stat-value">&#8377;<?= number_format((float)($stats['commission_this_month'] ?? 0) / 1000, 1) ?>K</div>
-            <div class="aps-cp-stat-label">Commission This Month</div>
+            <div class="flex-grow-1" style="min-width:0"><div class="aps-cp-stat-value">&#8377;<?= number_format((float)($stats['commission_this_month'] ?? 0) / 1000, 1) ?>K</div>
+            <div class="aps-cp-stat-label">Commission This Month</div></div>
         </div>
     </div>
     <div class="col-md-3 col-6">
         <div class="aps-cp-stat bg-warning text-dark">
-            <div class="aps-cp-stat-value"><?= (int)($stats['pending_payouts'] ?? 0) ?></div>
-            <div class="aps-cp-stat-label">Pending Payouts</div>
+            <div class="flex-grow-1" style="min-width:0"><div class="aps-cp-stat-value"><?= (int)($stats['pending_payouts'] ?? 0) ?></div>
+            <div class="aps-cp-stat-label">Pending Payouts</div></div>
         </div>
     </div>
     <div class="col-md-3 col-6">
         <div class="aps-cp-stat bg-danger text-white">
-            <div class="aps-cp-stat-value">&#8377;<?= number_format((float)($stats['total_clawback'] ?? 0) / 1000, 1) ?>K</div>
-            <div class="aps-cp-stat-label">Total Clawback</div>
+            <div class="flex-grow-1" style="min-width:0"><div class="aps-cp-stat-value">&#8377;<?= number_format((float)($stats['total_clawback'] ?? 0) / 1000, 1) ?>K</div>
+            <div class="aps-cp-stat-label">Total Clawback</div></div>
         </div>
     </div>
 </div>
@@ -45,26 +45,26 @@ $monthByType = $stats['commission_this_month_by_type'] ?? [];
 <div class="row g-3 mb-4">
     <div class="col-md-3 col-6">
         <div class="aps-cp-stat">
-            <div class="aps-cp-stat-value">&#8377;<?= number_format((float)($stats['generation_bonus_this_month'] ?? 0) / 1000, 1) ?>K</div>
-            <div class="aps-cp-stat-label">Generation Bonus (Month)</div>
+            <div class="flex-grow-1" style="min-width:0"><div class="aps-cp-stat-value">&#8377;<?= number_format((float)($stats['generation_bonus_this_month'] ?? 0) / 1000, 1) ?>K</div>
+            <div class="aps-cp-stat-label">Generation Bonus (Month)</div></div>
         </div>
     </div>
     <div class="col-md-3 col-6">
         <div class="aps-cp-stat">
-            <div class="aps-cp-stat-value">&#8377;<?= number_format((float)($stats['infinity_override_this_month'] ?? 0) / 1000, 1) ?>K</div>
-            <div class="aps-cp-stat-label">Infinity Override (Month)</div>
+            <div class="flex-grow-1" style="min-width:0"><div class="aps-cp-stat-value">&#8377;<?= number_format((float)($stats['infinity_override_this_month'] ?? 0) / 1000, 1) ?>K</div>
+            <div class="aps-cp-stat-label">Infinity Override (Month)</div></div>
         </div>
     </div>
     <div class="col-md-3 col-6">
         <div class="aps-cp-stat">
-            <div class="aps-cp-stat-value">&#8377;<?= number_format((float)($stats['matching_bonus_this_month'] ?? 0) / 1000, 1) ?>K</div>
-            <div class="aps-cp-stat-label">Matching Bonus (Month)</div>
+            <div class="flex-grow-1" style="min-width:0"><div class="aps-cp-stat-value">&#8377;<?= number_format((float)($stats['matching_bonus_this_month'] ?? 0) / 1000, 1) ?>K</div>
+            <div class="aps-cp-stat-label">Matching Bonus (Month)</div></div>
         </div>
     </div>
     <div class="col-md-3 col-6">
         <div class="aps-cp-stat">
-            <div class="aps-cp-stat-value">&#8377;<?= number_format((float)($stats['commission_this_month'] ?? 0) / 10000000, 2) ?>Cr</div>
-            <div class="aps-cp-stat-label">Total Commission (Month)</div>
+            <div class="flex-grow-1" style="min-width:0"><div class="aps-cp-stat-value">&#8377;<?= number_format((float)($stats['commission_this_month'] ?? 0) / 10000000, 2) ?>Cr</div>
+            <div class="aps-cp-stat-label">Total Commission (Month)</div></div>
         </div>
     </div>
 </div>

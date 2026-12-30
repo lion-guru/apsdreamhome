@@ -236,7 +236,11 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 
 <style>
+.genealogy-tree { padding-left: 18px; margin: 0; }
 .genealogy-tree li { position: relative; }
+.genealogy-node { max-width: 100%; flex-wrap: wrap; row-gap: 4px; }
+.genealogy-node .text-muted { min-width: 0; overflow-wrap: anywhere; }
+.genealogy-root .genealogy-node { padding: 6px 10px; }
 .genealogy-tree li::before {
     content: '';
     position: absolute;

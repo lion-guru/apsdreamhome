@@ -10,9 +10,14 @@ $base = BASE_URL;
     .config-value { font-family: 'Monospace', monospace; font-size: 0.85rem; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .group-header { background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); color: white; }
     .search-highlight { background: #fff3cd; padding: 2px 4px; border-radius: 3px; }
+    .system-config-header .header-actions .btn { white-space: nowrap; flex: 0 0 auto; }
+    @media (max-width: 768px) {
+        .system-config-header { flex-wrap: wrap; gap: 10px; }
+        .system-config-header .header-actions { flex-wrap: wrap; width: 100%; gap: 8px; }
+    }
 </style>
 <div class="container-fluid py-4">
-        <header class="top-header">
+        <header class="top-header system-config-header">
             <div>
                 <h1 class="page-title"><?= htmlspecialchars($page_title) ?></h1>
                 <nav aria-label="breadcrumb">
@@ -284,6 +289,8 @@ $base = BASE_URL;
                     </div>
                 </form>
             </div>
+        </div>
+    </div>
 
     <script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
         function editConfig(key) {

@@ -69,6 +69,7 @@ $page_title = $page_title ?? 'Add Employee';
                 </div>
                 
                 <hr class="my-4">
+            </div>
             <div class="mt-4">
                 <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Create Employee</button>
                 <a href="<?= BASE_URL ?>/admin/hr/users" class="btn btn-secondary ms-2">Cancel</a>

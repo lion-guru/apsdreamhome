@@ -70,7 +70,7 @@ $totalPages = $perPage > 0 ? max(1, ceil($total / $perPage)) : 1;
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-body">
             <form method="GET" class="row g-3">
-                <div class="col-md-3">
+                <div class="col-md-6 col-lg-2">
                     <label class="form-label small fw-semibold">Employee</label>
                     <select aria-label="Employee id" name="employee_id" class="form-select form-select-sm">
                         <option value="">All Employees</option>
@@ -79,7 +79,7 @@ $totalPages = $perPage > 0 ? max(1, ceil($total / $perPage)) : 1;
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-6 col-lg-2">
                     <label class="form-label small fw-semibold">Category</label>
                     <select aria-label="Category id" name="category_id" class="form-select form-select-sm">
                         <option value="">All Categories</option>
@@ -88,7 +88,7 @@ $totalPages = $perPage > 0 ? max(1, ceil($total / $perPage)) : 1;
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-4 col-lg-2">
                     <label class="form-label small fw-semibold">Status</label>
                     <select aria-label="Status" name="status" class="form-select form-select-sm">
                         <option value="">All Status</option>
@@ -99,19 +99,19 @@ $totalPages = $perPage > 0 ? max(1, ceil($total / $perPage)) : 1;
                         <option value="paid" <?= ($filters['status'] ?? '') === 'paid' ? 'selected' : '' ?>>Paid</option>
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-4 col-lg-2">
                     <label class="form-label small fw-semibold">From Date</label>
                     <input aria-label="From date" type="date" name="from_date" class="form-control form-control-sm" value="<?= htmlspecialchars($filters['from_date'] ?? '') ?>">
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-4 col-lg-2">
                     <label class="form-label small fw-semibold">To Date</label>
                     <input aria-label="To date" type="date" name="to_date" class="form-control form-control-sm" value="<?= htmlspecialchars($filters['to_date'] ?? '') ?>">
                 </div>
-                <div class="col-md-1 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-search me-1"></i> Filter</button>
+                <div class="col-md-6 col-lg-1 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary btn-sm w-100 text-nowrap"><i class="fas fa-search me-1"></i> Filter</button>
                 </div>
-                <div class="col-md-1 d-flex align-items-end">
-                    <a href="<?= BASE_URL ?>/admin/expense-reimbursement" class="btn btn-outline-secondary btn-sm w-100">Clear</a>
+                <div class="col-md-6 col-lg-1 d-flex align-items-end">
+                    <a href="<?= BASE_URL ?>/admin/expense-reimbursement" class="btn btn-outline-secondary btn-sm w-100 text-nowrap">Clear</a>
                 </div>
             </form>
         </div>

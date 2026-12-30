@@ -20,7 +20,7 @@ $statusBadge = fn($s) => match($s) {
 .cp-stat .lbl{font-size:.75rem;color:#8892b0;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
 .cp-badge{padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:600}
 .cp-version{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:.7rem;font-weight:600;background:#1e2340;color:#a855f7;border:1px solid #a855f733}
-.table-dark-custom{background:#141829;border-radius:10px;overflow:hidden}
+.table-dark-custom{background:#141829;border-radius:10px;overflow-x:auto}
 .table-dark-custom th{background:#1e2340;color:#8892b0;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;padding:10px 14px;border:none}
 .table-dark-custom td{padding:10px 14px;border-top:1px solid #1e2340;color:#e0e0e0;font-size:.85rem}
 .table-dark-custom tr:hover td{background:#1e234040}

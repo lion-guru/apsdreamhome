@@ -27,11 +27,11 @@ $flashError = $this->getFlash('error');
         <form method="POST" action="<?= $base ?>/admin/marketing-roi/store">
             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
             <div class="row g-2 align-items-end">
-                <div class="col-md-3"><label class="form-label" for="roi_source">Source</label><input id="roi_source" type="text" name="source_name" class="form-control" maxlength="120" placeholder="e.g. Google Ads, Facebook, Outdoor" required></div>
-                <div class="col-md-3"><label class="form-label" for="roi_campaign">Campaign (optional)</label><input id="roi_campaign" type="text" name="campaign_name" class="form-control" maxlength="255"></div>
-                <div class="col-md-2"><label class="form-label" for="roi_month">Month</label><input id="roi_month" type="month" name="spend_month" class="form-control" value="<?= date('Y-m') ?>" required></div>
-                <div class="col-md-2"><label class="form-label" for="roi_amount">Amount (₹)</label><input id="roi_amount" type="number" name="spend_amount" class="form-control" min="0" step="0.01" required></div>
-                <div class="col-md-1"><button class="btn btn-primary w-100" type="submit">Add</button></div>
+                <div class="col-md-6 col-lg-3"><label class="form-label" for="roi_source">Source</label><input id="roi_source" type="text" name="source_name" class="form-control" maxlength="120" placeholder="e.g. Google Ads, Facebook, Outdoor" required></div>
+                <div class="col-md-6 col-lg-3"><label class="form-label" for="roi_campaign">Campaign (optional)</label><input id="roi_campaign" type="text" name="campaign_name" class="form-control" maxlength="255"></div>
+                <div class="col-md-4 col-lg-2"><label class="form-label" for="roi_month">Month</label><input id="roi_month" type="month" name="spend_month" class="form-control" value="<?= date('Y-m') ?>" required></div>
+                <div class="col-md-4 col-lg-2"><label class="form-label" for="roi_amount">Amount (₹)</label><input id="roi_amount" type="number" name="spend_amount" class="form-control" min="0" step="0.01" required></div>
+                <div class="col-md-4 col-lg-2"><button class="btn btn-primary w-100 text-nowrap" type="submit">Add</button></div>
                 <div class="col-md-12"><label class="form-label" for="roi_notes">Notes (optional)</label><input id="roi_notes" type="text" name="notes" class="form-control" maxlength="500"></div>
             </div>
         </form>

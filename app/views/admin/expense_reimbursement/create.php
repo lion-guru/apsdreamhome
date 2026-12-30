@@ -242,3 +242,4 @@ document.getElementById('claimForm').addEventListener('submit', function(e) {
     this.classList.add('was-validated');
 });
 </script>
+</div>

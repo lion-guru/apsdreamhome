@@ -237,17 +237,17 @@
                                             <td>
                                                 <div class="btn-group-vertical btn-group-sm">
                                                     <a href="<?php echo BASE_URL; ?>/farmers/<?= $farmer['id'] ?>"
-                                                       class="btn btn-outline-info btn-sm"
+                                                       class="btn btn-outline-info btn-sm text-nowrap"
                                                        title="View Details">
                                                         <i class="fas fa-eye"></i>View
                                                     </a>
                                                     <a href="<?php echo BASE_URL; ?>/farmers/<?= $farmer['id'] ?>/edit"
-                                                       class="btn btn-outline-warning btn-sm"
+                                                       class="btn btn-outline-warning btn-sm text-nowrap"
                                                        title="Edit">
                                                         <i class="fas fa-edit"></i> Edit
                                                     </a>
                                                     <button type="button"
-                                                            class="btn btn-outline-danger btn-sm"
+                                                            class="btn btn-outline-danger btn-sm text-nowrap"
                                                             onclick="deleteFarmer(<?= $farmer['id'] ?>, '<?= htmlspecialchars($farmer['name'] ?? '') ?>')"
                                                             title="Delete">
                                                         <i class="fas fa-trash"></i> Delete

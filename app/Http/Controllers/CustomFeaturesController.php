@@ -35,7 +35,7 @@ class CustomFeaturesController extends BaseController
                 'page_title' => 'Custom Features Dashboard',
                 'page_description' => 'Manage custom real estate features',
                 'stats' => $stats
-            ]);
+            ], 'layouts/admin');
         } catch (\Throwable $e) {
             return $this->jsonResponse([
                 'success' => false,
@@ -279,7 +279,7 @@ class CustomFeaturesController extends BaseController
             return $this->render('custom-features/neighborhood', [
                 'page_title' => 'Neighborhood Analytics',
                 'page_description' => 'Analyze neighborhood data for properties'
-            ]);
+            ], 'layouts/admin');
         } catch (\Throwable $e) {
             return $this->jsonResponse([
                 'success' => false,
@@ -298,7 +298,7 @@ class CustomFeaturesController extends BaseController
             return $this->render('custom-features/investment', [
                 'page_title' => 'Investment Calculator',
                 'page_description' => 'Calculate property investment returns'
-            ]);
+            ], 'layouts/admin');
         } catch (\Throwable $e) {
             return $this->jsonResponse([
                 'success' => false,

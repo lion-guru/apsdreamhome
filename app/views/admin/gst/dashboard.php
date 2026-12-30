@@ -76,7 +76,7 @@ $csrf = $this->getCsrfToken();
         <div class="col-md-4">
             <div class="card stat-card h-100" style="border-left-color:#17a2b8">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
                         <div>
                             <div class="text-muted small">GSTR-1 Status</div>
                             <div class="h2 mb-0">
@@ -85,7 +85,7 @@ $csrf = $this->getCsrfToken();
                                 </span>
                             </div>
                         </div>
-                        <a href="<?= $base ?>/admin/gst/gstr1" class="btn btn-sm btn-outline-info">View</a>
+                        <a href="<?= $base ?>/admin/gst/gstr1" class="btn btn-sm btn-outline-info flex-shrink-0 text-nowrap">View</a>
                     </div>
                 </div>
             </div>
@@ -93,7 +93,7 @@ $csrf = $this->getCsrfToken();
         <div class="col-md-4">
             <div class="card stat-card h-100" style="border-left-color:#28a745">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
                         <div>
                             <div class="text-muted small">GSTR-3B Status</div>
                             <div class="h2 mb-0">
@@ -102,7 +102,7 @@ $csrf = $this->getCsrfToken();
                                 </span>
                             </div>
                         </div>
-                        <a href="<?= $base ?>/admin/gst/gstr3b" class="btn btn-sm btn-outline-success">View</a>
+                        <a href="<?= $base ?>/admin/gst/gstr3b" class="btn btn-sm btn-outline-success flex-shrink-0 text-nowrap">View</a>
                     </div>
                 </div>
             </div>
@@ -110,12 +110,12 @@ $csrf = $this->getCsrfToken();
         <div class="col-md-4">
             <div class="card stat-card h-100" style="border-left-color:#dc3545">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
                         <div>
                             <div class="text-muted small">E-Invoice Issues</div>
                             <div class="h2 mb-0 text-danger"><?= $stats['pending_irn'] + $stats['failed_irn'] ?></div>
                         </div>
-                        <a href="<?= $base ?>/admin/gst/einvoice-log" class="btn btn-sm btn-outline-danger">View</a>
+                        <a href="<?= $base ?>/admin/gst/einvoice-log" class="btn btn-sm btn-outline-danger flex-shrink-0 text-nowrap">View</a>
                     </div>
                 </div>
             </div>
