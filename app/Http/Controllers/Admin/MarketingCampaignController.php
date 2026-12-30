@@ -96,6 +96,14 @@ class MarketingCampaignController extends AdminController
             }
         }
 
+        $metaConfigured = false;
+        try {
+            $sm = new \App\Services\SocialMediaService();
+            $metaConfigured = $sm->isMetaConfigured();
+        } catch (\Throwable $e) {
+            $metaConfigured = false;
+        }
+
         $campaignId = $this->service->create([
             'name' => $name,
             'description' => $_POST['description'] ?? null,
@@ -112,9 +120,11 @@ class MarketingCampaignController extends AdminController
                     'track_conversions' => !empty($_POST['track_conversions']),
                     'notify_on_complete' => !empty($_POST['notify_on_complete']),
                     'facebook_instagram' => [
-                        'enabled' => false,
-                        'status' => 'not_connected',
-                        'note' => 'Meta/Facebook Graph/Ads API integration required (app, tokens, permissions, account linking).',
+                        'enabled' => $metaConfigured && in_array($type, ['facebook', 'instagram'], true),
+                        'status' => $metaConfigured ? 'configured' : 'not_connected',
+                        'note' => $metaConfigured
+                            ? 'Meta credentials detected. Facebook/Instagram publish can be attempted for supported campaign sends.'
+                            : 'Meta/Facebook Graph/Ads API integration required (app, tokens, permissions, account linking).',
                     ],
                 ],
             ],

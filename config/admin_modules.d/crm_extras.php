@@ -82,7 +82,7 @@ return [
     'crm-lead-sources-extended' => [
         'label' => 'Lead Source Attribution (UTM)',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/lead-source-attribution',
         'read_only_reason' => 'Attribution is captured automatically from lead intake.',
         'source' => ['table' => 'crm_lead_sources_extended', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
@@ -188,7 +188,7 @@ return [
     'whatsapp-templates' => [
         'label' => 'WhatsApp Templates',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/tools/whatsapp-templates',
         'source' => ['table' => 'whatsapp_templates', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
             'columns' => ['id', 'template_name', 'category', 'status', 'language', 'created_at'],
@@ -203,7 +203,7 @@ return [
     'whatsapp-messages' => [
         'label' => 'WhatsApp Messages',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/whatsapp/logs',
         'read_only_reason' => 'WhatsApp message log is system-generated.',
         'source' => ['table' => 'whatsapp_messages', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
@@ -218,7 +218,7 @@ return [
     'whatsapp-campaigns' => [
         'label' => 'WhatsApp Campaigns',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/whatsapp-campaign-manager',
         'source' => ['table' => 'whatsapp_campaigns', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
             'columns' => ['id', 'name', 'template_name', 'target_segment', 'total_recipients', 'sent_count', 'delivered_count', 'status', 'created_at'],

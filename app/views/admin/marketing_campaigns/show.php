@@ -149,9 +149,17 @@ unset($_SESSION['last_tracking_link']);
                             <span class="badge bg-<?= $trackConversions ? 'success' : 'secondary' ?>">Track conversions: <?= $trackConversions ? 'ON' : 'OFF' ?></span>
                             <span class="badge bg-<?= $notifyOnComplete ? 'success' : 'secondary' ?>">Notify: <?= $notifyOnComplete ? 'ON' : 'OFF' ?></span>
                         </div>
+                        <?php
+                        $fb = is_array($settings['facebook_instagram'] ?? null) ? $settings['facebook_instagram'] : [];
+                        $metaStatus = (string)($fb['status'] ?? '');
+                        $metaNote = (string)($fb['note'] ?? '');
+                        $isFbChannel = in_array(strtolower((string)($campaign['type'] ?? '')), ['facebook','instagram'], true);
+                        ?>
                         <div class="text-muted">
-                            Facebook/Instagram: <strong><?= in_array(strtolower((string)($campaign['type'] ?? '')), ['facebook','instagram'], true) ? 'Needs Meta connection to publish' : 'Optional channel (not used for this campaign)' ?></strong>.
-                            Setup: Meta Developer app → FB Page/IG Business account → Graph API token/permissions → save in Social Media Integration/config. Current working direct channels: Email/SMS/WhatsApp.
+                            Facebook/Instagram: <strong><?= $isFbChannel ? ($metaStatus === 'configured' ? 'Meta configured (publish attempt possible)' : 'Needs Meta connection to publish') : 'Optional channel (not used for this campaign)' ?></strong>.
+                            <?= $metaStatus !== '' ? 'Status: ' . htmlspecialchars($metaStatus) . '. ' : '' ?>
+                            <?= $metaNote !== '' ? htmlspecialchars($metaNote) : 'Setup: Meta Developer app -> FB Page/IG Business account -> Graph API token/permissions -> save in Social Media Integration/config.' ?>
+                            Current working direct channels: Email/SMS/WhatsApp.
                         </div>
                         <?php if ($autoLaunch): ?><div class="text-muted mt-1">Auto-launch note: scheduler dry-run script ready (<code>scripts/run_due_campaigns.php</code>). Owner ko cron/Task Scheduler me <code>--execute</code> ke saath lagana hoga.</div><?php endif; ?>
                     </div>
