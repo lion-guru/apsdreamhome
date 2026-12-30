@@ -66,7 +66,7 @@ return [
         'label' => 'Lead Sources',
         'section' => 'crm',
         'web_url' => '/admin/crm',
-        'source' => ['table' => 'lead_sources', 'pk' => 'id', 'tenant_column' => null, 'soft_delete' => null],
+        'source' => ['table' => 'lead_sources', 'pk' => 'id', 'tenant_column' => null, 'global_table' => true, 'soft_delete' => null], // global lookup table; no tenant_id column
         'list' => [
             'columns' => ['id', 'name', 'is_active', 'sort_order'],
             'search' => ['name', 'description'],
@@ -129,7 +129,7 @@ return [
         'section' => 'crm',
         'web_url' => '/admin/crm',
         'read_only_reason' => 'Assignment log is audit history.',
-        'source' => ['table' => 'lead_assignment_log', 'pk' => 'id', 'tenant_column' => null, 'soft_delete' => null],
+        'source' => ['table' => 'lead_assignment_log', 'pk' => 'id', 'tenant_column' => null, 'global_table' => true, 'soft_delete' => null], // audit log; no tenant_id column
         'list' => [
             'columns' => ['id', 'lead_id', 'associate_id', 'assigned_by', 'action', 'old_associate_id', 'created_at'],
             'search' => ['action'],
@@ -159,7 +159,7 @@ return [
         'section' => 'crm',
         'web_url' => '/admin/crm',
         'read_only_reason' => 'Email logs are system-generated.',
-        'source' => ['table' => 'email_logs', 'pk' => 'id', 'tenant_column' => null, 'soft_delete' => null],
+        'source' => ['table' => 'email_logs', 'pk' => 'id', 'tenant_column' => null, 'global_table' => true, 'soft_delete' => null], // system-generated log; no tenant_id column
         'list' => [
             'columns' => ['id', 'recipient', 'subject', 'status', 'opened_at', 'created_at'],
             'search' => ['recipient', 'subject', 'status'],
@@ -252,7 +252,7 @@ return [
         'section' => 'crm',
         'web_url' => '/admin/crm',
         'read_only_reason' => 'SMS logs are system-generated.',
-        'source' => ['table' => 'sms_logs', 'pk' => 'id', 'tenant_column' => null, 'soft_delete' => null],
+        'source' => ['table' => 'sms_logs', 'pk' => 'id', 'tenant_column' => null, 'global_table' => true, 'soft_delete' => null], // system-generated log; no tenant_id column
         'list' => [
             'columns' => ['id', 'mobile', 'type', 'status', 'created_at'],
             'search' => ['mobile', 'message', 'status', 'type'],
@@ -301,11 +301,11 @@ return [
         'source' => ['table' => 'registry_appointments', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
             'columns' => ['id', 'booking_id', 'sro_office', 'preferred_date_1', 'confirmed_date', 'created_at'],
-            'search' => ['appointment_token', 'sro_office', 'witness_1_name', 'witness_2_name'],
+            'search' => ['sro_office', 'witness_1_name', 'witness_2_name'],
             'filters' => [],
             'order' => ['created_at', 'DESC'],
         ],
-        'detail' => ['columns' => ['id', 'tenant_id', 'booking_id', 'appointment_token', 'sro_office', 'preferred_date_1', 'preferred_date_2', 'confirmed_date', 'witness_1_name', 'witness_1_phone', 'witness_2_name', 'witness_2_phone', 'created_at']],
+        'detail' => ['columns' => ['id', 'tenant_id', 'booking_id', 'sro_office', 'preferred_date_1', 'preferred_date_2', 'confirmed_date', 'witness_1_name', 'witness_1_phone', 'witness_2_name', 'witness_2_phone', 'created_at']],
         'actions' => [],
         'read_only_reason' => 'Registry appointment workflow is managed from booking/registry desk.',
     ],
