@@ -170,6 +170,53 @@ $bankUpdateUrl = $isAssociate ? $baseUrl . '/associate/bank-details/update' : $b
     color: #0d9488;
     margin-right: 10px;
 }
+
+@media (max-width: 768px) {
+    .d-flex.justify-content-between.align-items-center.mb-4 {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 12px;
+    }
+
+    .bank-card .d-flex.justify-content-between.align-items-start {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .bank-card .d-flex.align-items-center {
+        align-items: flex-start !important;
+    }
+
+    .bank-card .text-end {
+        text-align: left !important;
+        width: 100%;
+    }
+
+    .bank-card .btn-edit-bank,
+    .bank-card .btn-set-primary,
+    .bank-card .btn-delete {
+        margin-right: 8px;
+    }
+
+    .account-number {
+        font-size: 1rem;
+        letter-spacing: 1px;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (max-width: 420px) {
+    .bank-card {
+        padding: 18px;
+    }
+
+    .bank-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 1.3rem;
+        margin-right: 12px;
+    }
+}
 </style>
 
 <div class="<?= $isAssociate ? 'container-fluid px-4 py-3' : 'container py-5' ?>">
@@ -182,7 +229,7 @@ $bankUpdateUrl = $isAssociate ? $baseUrl . '/associate/bank-details/update' : $b
             </ol>
         </nav>
     <?php endif; ?>
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h2><i class="fas fa-university me-2 text-primary"></i>Bank Accounts</h2>
         <div>
             <a href="<?php echo BASE_URL; ?>/<?= $isAssociate ? 'associate/wallet' : 'wallet' ?>" class="btn btn-outline-primary me-2"><i class="fas fa-arrow-left me-2"></i>Back to Wallet</a>
@@ -272,7 +319,7 @@ $bankUpdateUrl = $isAssociate ? $baseUrl . '/associate/bank-details/update' : $b
 <!-- Add Bank Account Modal -->
 <div class="bank-modal" id="addBankModal">
     <div class="bank-modal-content">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <h4 class="mb-0"><i class="fas fa-plus-circle me-2 text-primary"></i>Add Bank Account</h4>
             <button type="button" class="btn-close" onclick="hideAddBankModal()"></button>
         </div>
@@ -338,7 +385,7 @@ $bankUpdateUrl = $isAssociate ? $baseUrl . '/associate/bank-details/update' : $b
 <!-- Edit Bank Account Modal -->
 <div class="bank-modal" id="editBankModal">
     <div class="bank-modal-content">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <h4 class="mb-0"><i class="fas fa-edit me-2 text-primary"></i>Edit Bank Account</h4>
             <button type="button" class="btn-close" onclick="hideEditBankModal()"></button>
         </div>

@@ -8,7 +8,7 @@ $recording = $recording ?? [];
 ?>
 
 <div class="container-fluid px-4 py-3">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="mb-1"><i class="fas fa-play-circle text-primary me-2"></i><?= htmlspecialchars($recording['lead_name'] ?? 'Recording') ?></h4>
             <small class="text-muted"><?= date('M d, Y H:i', strtotime($recording['created_at'])) ?></small>

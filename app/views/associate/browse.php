@@ -8,7 +8,7 @@ $current_filters = $current_filters ?? [];
 $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/');
 ?>
 <div class="container-fluid px-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="mb-0"><i class="fas fa-search text-primary me-2"></i><?= __('assoc_browse_title', [], 'Browse Properties') ?></h4>
             <small class="text-muted"><?= __('assoc_browse_count', ['count' => number_format($total)], '%count% properties available') ?></small>

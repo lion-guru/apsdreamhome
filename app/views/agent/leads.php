@@ -35,7 +35,7 @@ $statusColors = [
 .agent-lead-row:hover { background: #f0fdf4; }
 </style>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
     <div>
         <h4 class="mb-1"><i class="fas fa-users me-2"></i>My Leads</h4>
         <p class="text-muted mb-0">Manage your assigned leads and track conversions</p>

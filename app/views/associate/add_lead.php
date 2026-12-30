@@ -16,7 +16,7 @@ $properties = $properties ?? [];
 </style>
 
 <div class="container-fluid px-4 py-3 crm-form">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="mb-1"><i class="fas fa-user-plus text-primary me-2"></i><?= __('assoc_al_title', [], 'Add New Lead') ?></h4>
             <small class="text-muted"><?= __('assoc_al_subtitle', [], 'Fill in the details to add a lead to your pipeline') ?></small>

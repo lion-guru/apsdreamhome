@@ -33,7 +33,7 @@ $soldCount = count(array_filter($properties, fn($p) => strtolower($p['status'] ?
 </style>
 
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="mb-1 fw-bold"><i class="fas fa-building me-2 text-primary"></i>User Properties</h4>
             <p class="text-muted mb-0 small"><?= $total ?> properties submitted by users</p>

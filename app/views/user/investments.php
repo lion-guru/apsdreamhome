@@ -5,7 +5,7 @@
 ?>
 
 <div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h2 class="h3 mb-0 text-gray-800 fw-bold"><?= __('user_inv_title', null, 'My Investments') ?></h2>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">

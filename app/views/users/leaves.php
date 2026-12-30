@@ -28,7 +28,7 @@ function lvDays($d) { return (int)$d; }
 
 <div class="container-fluid">
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="mb-1 fw-bold"><i class="fas fa-calendar-alt me-2 text-primary"></i>Leave Management</h4>
             <p class="text-muted mb-0 small"><?= $stats['total'] ?> leave applications on record</p>

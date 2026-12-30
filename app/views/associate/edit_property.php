@@ -7,7 +7,7 @@ $__colonyId = (int)($property['colony_id'] ?? (is_array($__meta) ? ($__meta['col
 $colonies = $colonies ?? [];
 ?>
 <div class="container-fluid px-4 py-3">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="mb-1"><i class="fas fa-edit text-primary me-2"></i><?= __('assoc_ep_title', [], 'Edit Property') ?></h4>
             <small class="text-muted"><?= __('assoc_ep_subtitle', [], 'Update your property listing details') ?></small>

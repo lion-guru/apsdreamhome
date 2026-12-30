@@ -61,7 +61,7 @@ if ($filter && $filter !== 'all') {
 </style>
 
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="mb-1 fw-bold"><i class="fas fa-tasks me-2 text-primary"></i>My Tasks</h4>
             <p class="text-muted mb-0 small"><?= $stats['total'] ?> tasks assigned to you</p>

@@ -85,7 +85,7 @@ foreach ($nodes as $n) {
 
 <div class="container-fluid px-4 py-3">
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="mb-1"><i class="fas fa-project-diagram text-primary me-2"></i><?php echo __('assoc_net_tree', [], 'Network Tree'); ?></h4>
             <small class="text-muted"><?php echo __('assoc_net_subtitle', [], 'Your complete downline hierarchy with performance data'); ?></small>

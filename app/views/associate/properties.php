@@ -3,7 +3,7 @@ $page_title = $page_title ?? __('assoc_prop_title', [], 'My Properties');
 $properties = $properties ?? [];
 ?>
 <div class="container-fluid px-4 py-3">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="mb-1"><i class="fas fa-building text-primary me-2"></i><?= __('assoc_prop_title', [], 'My Properties') ?></h4>
             <small class="text-muted"><?= __('assoc_prop_subtitle', [], 'Manage your property listings') ?></small>

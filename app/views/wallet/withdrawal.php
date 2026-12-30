@@ -135,10 +135,52 @@ $base = defined('BASE_URL') ? BASE_URL : '';
     cursor: not-allowed;
     transform: none;
 }
+
+@media (max-width: 768px) {
+    .container.py-5 > .d-flex.justify-content-between.align-items-center.mb-4 {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 12px;
+    }
+
+    .wallet-balance .amount {
+        font-size: 2rem;
+        line-height: 1.2;
+        word-break: break-word;
+    }
+
+    .bank-card .d-flex.align-items-center {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .bank-card .bank-icon {
+        margin-right: 0;
+    }
+
+    .withdrawal-history .d-flex.justify-content-between.align-items-start {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .withdrawal-info .d-flex.justify-content-between {
+        gap: 12px;
+    }
+}
+
+@media (max-width: 420px) {
+    .wallet-balance {
+        padding: 22px 16px;
+    }
+
+    .wallet-balance .amount {
+        font-size: 1.75rem;
+    }
+}
 </style>
 
 <div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h2><i class="fas fa-wallet me-2 text-primary"></i>Withdrawal Request</h2>
         <a href="<?php echo BASE_URL; ?>/<?= ($_SESSION['role'] ?? '') === 'associate' ? 'associate/wallet' : 'wallet' ?>" class="btn btn-outline-primary"><i class="fas fa-arrow-left me-2"></i>Back to Wallet</a>
     </div>

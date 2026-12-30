@@ -94,10 +94,44 @@ $walletHomeUrl = defined('BASE_URL') ? BASE_URL . ($isAssociate ? '/associate/wa
     color: #0d9488;
     margin-right: 10px;
 }
+
+@media (max-width: 768px) {
+    .container.py-5 > .d-flex.justify-content-between.align-items-center.mb-4 {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 12px;
+    }
+
+    .wallet-balance .amount {
+        font-size: 2rem;
+        line-height: 1.2;
+        word-break: break-word;
+    }
+
+    .emi-card .d-flex.justify-content-between.align-items-start {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+
+    .emi-card .text-end {
+        text-align: left !important;
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .wallet-balance {
+        padding: 22px 16px;
+    }
+
+    .wallet-balance .amount {
+        font-size: 1.75rem;
+    }
+}
 </style>
 
 <div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h2><i class="fas fa-exchange-alt me-2 text-primary"></i>Transfer Wallet to EMI</h2>
         <a href="<?= $walletHomeUrl ?>" class="btn btn-outline-primary"><i class="fas fa-arrow-left me-2"></i>Back to Wallet</a>
     </div>

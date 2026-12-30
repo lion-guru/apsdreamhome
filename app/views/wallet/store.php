@@ -30,6 +30,12 @@ $base = BASE_URL ?? ('/' . trim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/'));
         .btn-buy:hover { background: #14532d; color: #fff; }
         .wallet-banner { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #fff; border-radius: 16px; padding: 24px; margin-bottom: 32px; display: flex; align-items: center; justify-content: space-between; }
         .wallet-balance { font-size: 2rem; font-weight: 700; color: #22c55e; }
+        @media (max-width: 768px) {
+            .page-content { padding: 16px; }
+            .wallet-banner { flex-direction: column; align-items: flex-start; gap: 14px; }
+            .wallet-banner .text-end { text-align: left !important; }
+            .wallet-balance { font-size: 1.7rem; }
+        }
     </style>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/uiux-fixes.css?v=13">
 </head>

@@ -24,7 +24,7 @@ function salMonth($date) {
 </style>
 
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="mb-1 fw-bold"><i class="fas fa-wallet me-2 text-primary"></i>Salary History</h4>
             <p class="text-muted mb-0 small"><?= $stats['total'] ?> payslips on record</p>

@@ -247,15 +247,72 @@ $isAssociate = (!empty($is_associate) || ($_SESSION['role'] ?? '') === 'associat
 
 @media (max-width: 768px) {
     .balance-display {
-        font-size: 2.5rem;
+        font-size: 2.2rem;
+        line-height: 1.2;
+        word-break: break-word;
     }
-    
+
+    .wallet-header .d-flex.justify-content-between {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 16px;
+    }
+
+    .wallet-header .text-end {
+        text-align: left !important;
+    }
+
     .wallet-nav {
         flex-wrap: wrap;
+        gap: 10px;
     }
-    
+
+    .wallet-nav a,
+    .wallet-nav button {
+        max-width: 100%;
+    }
+
+    .referral-code {
+        display: block;
+        width: 100%;
+        font-size: 1.15rem;
+        letter-spacing: 1px;
+        padding: 12px 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .copy-btn {
+        margin-left: 0;
+        margin-top: 10px;
+        width: 100%;
+    }
+
+    .transaction-item {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .transaction-icon {
+        margin-right: 12px;
+    }
+
+    .transaction-amount {
+        width: 100%;
+        text-align: right;
+    }
+
     .stat-value {
         font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .wallet-header {
+        padding: 28px 20px;
+    }
+
+    .balance-display {
+        font-size: 1.9rem;
     }
 }
 </style>

@@ -35,7 +35,7 @@ $statusMap = [
 </style>
 
 <div class="container-fluid px-4 py-3">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="mb-1"><i class="fas fa-map-marker-alt text-primary me-2"></i><?= __('assoc_sv_title', [], 'Site Visits') ?></h4>
             <small class="text-muted"><?= __('assoc_sv_subtitle', [], 'Manage your property visit appointments') ?></small>

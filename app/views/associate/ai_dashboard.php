@@ -3,7 +3,7 @@
 // Data: $priority_leads, $churn_alerts, $next_best_actions, $deal_predictions, $performance_score, $ai_insights, $recommendations
 ?>
 <div class="container-fluid px-4 py-3">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-brain text-primary me-2"></i>AI Dashboard</h1>
             <p class="text-muted small mb-0">AI-powered insights, priority leads, and next best actions</p>

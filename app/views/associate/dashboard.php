@@ -686,7 +686,7 @@ $progressPct = min(100, round(($points / max(1, $nextLevelPoints)) * 100));
 <div class="row g-4">
     <div class="col-lg-8">
         <div class="list-card h-100">
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
                 <h5 class="fw-bold m-0"><i class="fas fa-network-wired text-primary me-2"></i>Network Overview</h5>
                 <a href="<?= BASE_URL ?>/associate/network/tree" class="btn btn-sm btn-light rounded-pill px-3 fw-bold">View Tree</a>
             </div>

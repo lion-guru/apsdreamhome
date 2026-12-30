@@ -3,7 +3,7 @@ $deals = $deals ?? [];
 $base = BASE_URL ?? ('/' . trim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/'));
 ?>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
     <div>
         <h4 class="mb-1"><i class="fas fa-handshake me-2"></i>My Deals</h4>
         <p class="text-muted mb-0">Track your bookings and closed deals</p>

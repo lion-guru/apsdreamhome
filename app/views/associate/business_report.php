@@ -8,7 +8,7 @@ $conv = $leadTotal > 0 ? round($bookingCount / $leadTotal * 100, 1) : 0;
 $reasonLabels = ['price' => 'Price / budget', 'location' => 'Location', 'loan' => 'Loan rejected', 'competitor' => 'Went to competitor', 'no_response' => 'No response', 'other' => 'Other'];
 ?>
 <div class="container-fluid px-4 py-3">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="mb-1"><i class="fas fa-chart-line text-primary me-2"></i><?= __('assoc_rep_title', [], 'My Business Report') ?></h4>
             <small class="text-muted"><?= __('assoc_rep_sub', [], 'Where your business comes from — and where it goes') ?></small>

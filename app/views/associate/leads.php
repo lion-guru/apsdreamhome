@@ -44,7 +44,7 @@ $priorityColors = ['high' => 'danger', 'medium' => 'warning', 'low' => 'info'];
 
 <div class="container-fluid px-4 py-3">
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="mb-1"><i class="fas fa-funnel-dollar text-primary me-2"></i><?= __('assoc_leads_pipeline', [], 'Lead Pipeline') ?></h4>
             <small class="text-muted"><?= number_format($total_count) ?> <?= __('assoc_leads_total_leads', [], 'total leads') ?></small>

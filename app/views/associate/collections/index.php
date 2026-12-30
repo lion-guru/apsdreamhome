@@ -7,7 +7,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
 ?>
 <div class="container-fluid px-4">
     <!-- Page Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h4 class="mb-0"><i class="fas fa-hand-holding-usd text-success me-2"></i>My Cash Collections</h4>
         <a href="<?php echo e($base); ?>/associate/collections/create" class="btn btn-success btn-sm">
             <i class="fas fa-plus me-1"></i>New Collection

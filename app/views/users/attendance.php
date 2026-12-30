@@ -28,7 +28,7 @@ $attendanceRate = $totalDays > 0 ? round(($workingDays / $totalDays) * 100) : 0;
 </style>
 
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="mb-1 fw-bold"><i class="fas fa-calendar-check me-2 text-primary"></i>Attendance</h4>
             <p class="text-muted mb-0 small">Month of <?= date('F Y', strtotime($month . '-01')) ?></p>

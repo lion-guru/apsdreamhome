@@ -372,6 +372,7 @@ class WalletController extends BaseController
         }
 
         $data = [
+            'page_title' => 'Transfer to EMI - APS Dream Home',
             'wallet' => $wallet,
             'emis' => $emis,
             'user_name' => $_SESSION['user_name'] ?? 'User'
@@ -395,6 +396,11 @@ class WalletController extends BaseController
 
         if (!isset($_SESSION['user_id'])) {
             echo json_encode(['success' => false, 'message' => 'Not logged in']);
+            exit;
+        }
+
+        if (!$this->validateCsrfToken($_POST['csrf_token'] ?? '')) {
+            echo json_encode(['success' => false, 'message' => 'Session expired. Please reload and try again.']);
             exit;
         }
 
@@ -692,6 +698,11 @@ class WalletController extends BaseController
             exit;
         }
 
+        if (!$this->validateCsrfToken($_POST['csrf_token'] ?? '')) {
+            echo json_encode(['success' => false, 'message' => 'Session expired. Please reload and try again.']);
+            exit;
+        }
+
         $userId = (int)$_SESSION['user_id'];
         $bankName = trim($_POST['bank_name'] ?? '');
         $accountNumber = trim($_POST['account_number'] ?? '');
@@ -790,6 +801,11 @@ class WalletController extends BaseController
             exit;
         }
 
+        if (!$this->validateCsrfToken($_POST['csrf_token'] ?? '')) {
+            echo json_encode(['success' => false, 'message' => 'Session expired. Please reload and try again.']);
+            exit;
+        }
+
         $userId = $_SESSION['user_id'];
         $accountId = (int)($_POST['account_id'] ?? 0);
 
@@ -837,6 +853,11 @@ class WalletController extends BaseController
 
         if (!isset($_SESSION['user_id'])) {
             echo json_encode(['success' => false, 'message' => 'Not logged in']);
+            exit;
+        }
+
+        if (!$this->validateCsrfToken($_POST['csrf_token'] ?? '')) {
+            echo json_encode(['success' => false, 'message' => 'Session expired. Please reload and try again.']);
             exit;
         }
 
@@ -910,6 +931,11 @@ class WalletController extends BaseController
 
         if (!isset($_SESSION['user_id'])) {
             echo json_encode(['success' => false, 'message' => 'Not logged in']);
+            exit;
+        }
+
+        if (!$this->validateCsrfToken($_POST['csrf_token'] ?? '')) {
+            echo json_encode(['success' => false, 'message' => 'Session expired. Please reload and try again.']);
             exit;
         }
 
@@ -998,6 +1024,7 @@ class WalletController extends BaseController
         }
 
         $userId = $_SESSION['user_id'];
+        $directReferrals = [];
 
         try {
             // Get direct referrals
@@ -1010,8 +1037,9 @@ class WalletController extends BaseController
                 [$userId, $userId]
             );
         } catch (\Throwable $e) {
-        // Gracefully handle dropped table ref
-        error_log($e->getMessage());
+            // Gracefully handle dropped/missing table
+            error_log($e->getMessage());
+            $directReferrals = [];
         }
 
         // Get referral earnings
@@ -1026,6 +1054,7 @@ class WalletController extends BaseController
         );
 
         $data = [
+            'page_title' => 'Referral Network - APS Dream Home',
             'directReferrals' => $directReferrals,
             'referralEarnings' => $referralEarnings,
             'user_name' => $_SESSION['user_name'] ?? 'User',
@@ -1079,6 +1108,7 @@ class WalletController extends BaseController
         );
 
         $data = [
+            'page_title' => 'Wallet Analytics - APS Dream Home',
             'wallet' => $wallet,
             'monthlyEarnings' => $monthlyEarnings,
             'earningsByCategory' => $earningsByCategory,

@@ -28,7 +28,7 @@ if ($filter && $filter !== 'all') {
 .agent-prop-card .prop-placeholder { height: 160px; background: linear-gradient(135deg,#15803d,#22c55e); display: flex; align-items: center; justify-content: center; }
 </style>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
     <div>
         <h4 class="mb-1"><i class="fas fa-building me-2"></i>My Properties</h4>
         <p class="text-muted mb-0">Properties assigned to you or listed by you</p>

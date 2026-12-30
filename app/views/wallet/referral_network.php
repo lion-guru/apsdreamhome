@@ -165,11 +165,23 @@
     .referral-reward {
         margin-top: 15px;
     }
+
+    .container.py-5 > .d-flex.justify-content-between.align-items-center.mb-4 {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 12px;
+    }
+
+    .referral-code-display {
+        padding: 16px;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
 }
 </style>
 
 <div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h2><i class="fas fa-users me-2 text-primary"></i>Referral Network</h2>
         <a href="<?php echo BASE_URL; ?>/<?= ($_SESSION['role'] ?? '') === 'associate' ? 'associate/wallet' : 'wallet' ?>" class="btn btn-outline-primary"><i class="fas fa-arrow-left me-2"></i>Back to Wallet</a>
     </div>
