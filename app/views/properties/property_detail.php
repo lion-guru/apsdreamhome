@@ -103,8 +103,8 @@ $page_title = $displayTitle . ' - APS Dream Home';
                         <h4 class="text-white h5 mb-3">About this Property</h4>
                         <?php $propDesc = trim((string) ($property['description'] ?? ''));
 // Display polish: "Block CORNER_C" -> "Block Corner C" (machine code from plot sync)
-$propDesc = (string)preg_replace_callback('/\bBlock ([A-Za-z0-9]*(?:_[A-Za-z0-9]+)+)\b/', static function ($m) {
-    return 'Block ' . ucwords(strtolower(str_replace('_', ' ', (string)($m[1] ?? ''))));
+$propDesc = preg_replace('/\bBlock ([A-Za-z0-9]*(?:_[A-Za-z0-9]+)+)\b/', static function ($m) {
+    return 'Block ' . ucwords(strtolower(str_replace('_', ' ', $m[1])));
 }, $propDesc); ?>
                         <p class="lh-lg"><?= $propDesc !== '' ? nl2br(htmlspecialchars($propDesc)) : 'Detailed information about this plot — including layout plan, documents and availability — is available on enquiry. Please contact our sales team and verify all documents personally before booking or registry.' ?></p>
                     </div>
@@ -116,14 +116,14 @@ $propDesc = (string)preg_replace_callback('/\bBlock ([A-Za-z0-9]*(?:_[A-Za-z0-9]
                                 <div class="col-6 col-md-4">
                                     <div class="d-flex align-items-center gap-2">
                                         <i class="bi bi-check2-circle text-primary"></i>
-                                        <span><?php echo htmlspecialchars(trim((string)$item), ENT_QUOTES, 'UTF-8'); ?></span>
+                                        <span><?php echo trim($item); ?></span>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
                         </div>
                     </div>
                     <div class="tab-pane fade" id="location">
-                        <p><i class="bi bi-geo-alt me-2 text-primary"></i><?php echo htmlspecialchars((string)($property['address'] ?? $property['location'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></p>
+                        <p><i class="bi bi-geo-alt me-2 text-primary"></i><?php echo htmlspecialchars($property['address'] ?? $property['location']); ?></p>
                         <div class="rounded-lg overflow-hidden border border-secondary">
                             <!-- Mock Map -->
                             <img src="<?= BASE_URL ?>/assets/images/placeholder/property.svg" alt="Property location map" class="w-100 h-100" loading="lazy">
@@ -139,7 +139,7 @@ $propDesc = (string)preg_replace_callback('/\bBlock ([A-Za-z0-9]*(?:_[A-Za-z0-9]
                 <!-- Pricing Card -->
                 <div class="glass-card p-4 mb-4">
                     <h5 class="text-white-50 small text-uppercase mb-1">Investment Amount</h5>
-                                        <h2 class="text-white fw-bold mb-4">₹<?php echo number_format((float)($property['price'] ?? 0)); ?></h2>
+                    <h2 class="text-white fw-bold mb-4">₹<?php echo number_format($property['price']); ?></h2>
 
                     <div class="d-grid gap-3">
                         <!-- WhatsApp Primary CTA -->

@@ -46,12 +46,11 @@ class AssociateExtensionController extends AdminController
             $associate = null;
         }
         if (!$associate) {
-            $this->setFlash('error', 'Associate not found.');
+            $this->setFlash('error', 'Associate not found');
             $this->redirect('/admin/associate-extensions');
-            return;
         }
         return $this->render('admin/associate-extensions/show', [
-            'page_title' => 'Associate: ' . (string)($associate['name'] ?? ''),
+            'page_title' => 'Associate: ' . ($associate['name'] ?? ''),
             'associate' => $associate
         ]);
     }
@@ -59,35 +58,17 @@ class AssociateExtensionController extends AdminController
     public function updatePoints($id)
     {
         $this->requireAdmin();
-        $this->validateCsrfOrFail();
-
-        $id = (int)$id;
-        $points = max(0, (int)($_POST['points'] ?? 0));
-
+        $points = $_POST['points'] ?? 0;
+        $badges = $_POST['badges'] ?? '';
+        $training_progress = $_POST['training_progress'] ?? 0;
         try {
             [$tw, $tp] = $this->tenantWhere();
-
-            // Ensure target is an associate in tenant before updating.
-            $check = $this->db->prepare(
-                "SELECT id FROM users WHERE id = ? AND role IN ('associate', 'senior_associate', 'associate_team_lead')" . $tw . " LIMIT 1"
-            );
-            $check->execute(array_merge([$id], $tp));
-            $target = $check->fetch(\PDO::FETCH_ASSOC);
-            if (!$target) {
-                $this->setFlash('error', 'Associate not found.');
-                $this->redirect('/admin/associate-extensions');
-                return;
-            }
-
             $stmt = $this->db->prepare("UPDATE users SET total_points = ? WHERE id = ?" . $tw);
-            $stmt->execute(array_merge([$points, $id], $tp));
-            $this->setFlash('success', 'Associate points updated successfully.');
+            $stmt->execute([$points, $id, ...$tp]);
+            $this->setFlash('success', 'Associate extension updated successfully');
         } catch (\Throwable $e) {
-            error_log('AssociateExtensionController::updatePoints failed: ' . $e->getMessage());
-            $this->setFlash('error', 'Failed to update associate points.');
+            $this->setFlash('error', 'Failed to update: ' . $e->getMessage());
         }
-
         $this->redirect('/admin/associate-extensions/show/' . $id);
-        return;
     }
 }

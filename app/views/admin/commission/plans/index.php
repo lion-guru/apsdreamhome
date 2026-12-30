@@ -150,18 +150,18 @@ $statusBadge = fn($s) => match($s) {
                                         <a href="<?= $base ?>/admin/commission-plans/edit/<?= $p['id'] ?>" class="btn-cp btn-cp-outline" title="Edit"><i class="fas fa-edit"></i></a>
                                         <?php if ($p['status'] !== 'active'): ?>
                                             <form method="POST" action="<?= $base ?>/admin/commission-plans/activate/<?= $p['id'] ?>" >
-                                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token, ENT_QUOTES, 'UTF-8') ?>">
+                                                <input type="hidden" name="csrf_token" value="<?= $csrf_token ?>">
                                                 <button type="submit" class="btn-cp btn-cp-success" title="Activate" aria-label="Activate plan"><i class="fas fa-power-off"></i></button>
                                             </form>
                                         <?php else: ?>
                                             <form method="POST" action="<?= $base ?>/admin/commission-plans/deactivate/<?= $p['id'] ?>" >
-                                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token, ENT_QUOTES, 'UTF-8') ?>">
+                                                <input type="hidden" name="csrf_token" value="<?= $csrf_token ?>">
                                                 <button type="submit" class="btn-cp btn-cp-warning" title="Deactivate" aria-label="Pause"><i class="fas fa-pause"></i></button>
                                             </form>
                                         <?php endif; ?>
                                         <?php if ($p['status'] !== 'active'): ?>
                                             <form method="POST" action="<?= $base ?>/admin/commission-plans/delete/<?= $p['id'] ?>" data-aps-confirm="Delete this plan?">
-                                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token, ENT_QUOTES, 'UTF-8') ?>">
+                                                <input type="hidden" name="csrf_token" value="<?= $csrf_token ?>">
                                                 <button type="submit" class="btn-cp btn-cp-danger" title="Delete" aria-label="Delete"><i class="fas fa-trash"></i></button>
                                             </form>
                                         <?php endif; ?>

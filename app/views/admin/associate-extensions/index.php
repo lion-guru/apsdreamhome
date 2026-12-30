@@ -1,11 +1,8 @@
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0"><i class="fas fa-user-plus me-2"></i>Associate Extensions</h1>
         <div>
-            <h1 class="h3 mb-0"><i class="fas fa-user-plus me-2"></i>Associate Extensions</h1>
-            <p class="text-muted small mb-0">Points, training and referral extension data for associate roles.</p>
-        </div>
-        <div>
-            <span class="badge bg-primary fs-6"><?= count($users ?? []) ?> associates</span>
+            <span class="badge bg-primary fs-6"><?= count($users ?? []) ?> users</span>
         </div>
     </div>
     <div class="card shadow-sm">
@@ -30,8 +27,8 @@
                         <?php if (empty($users ?? [])): ?>
                             <tr><td colspan="10" class="text-center text-muted py-5">
                                 <i class="fas fa-user-plus fa-3x text-muted mb-3"></i>
-                                <h5 class="mt-2">No associates found</h5>
-                                <p class="mb-0">No associate extension records exist yet.</p>
+                                <h5>No users Found</h5>
+                                <p class="mb-3">No associate extension records exist yet.</p>
                             </td></tr>
                         <?php else: ?>
                             <?php foreach ($users as $a): ?>
@@ -43,9 +40,8 @@
                                     <td data-label="Points"><span class="badge bg-warning text-dark"><?= (int)($a['total_points'] ?? 0) ?></span></td>
                                     <td data-label="Badges"><?= htmlspecialchars($a['badges'] ?? '—') ?></td>
                                     <td data-label="Training %">
-                                        <?php $tpct = max(0, min(100, (int)($a['training_progress'] ?? 0))); ?>
-                                        <div class="progress" style="min-width: 90px;">
-                                            <div class="progress-bar bg-info" role="progressbar" style="width: <?= $tpct ?>%;" aria-valuenow="<?= $tpct ?>" aria-valuemin="0" aria-valuemax="100"><?= $tpct ?>%</div>
+                                        <div class="progress">
+                                            <div class="progress-bar bg-info"><?= (int)($a['training_progress'] ?? 0) ?>%</div>
                                         </div>
                                     </td>
                                     <td data-label="Visits"><?= (int)($a['total_visits'] ?? 0) ?></td>

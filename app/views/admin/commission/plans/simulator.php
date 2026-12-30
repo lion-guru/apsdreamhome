@@ -40,7 +40,7 @@ $simMode = $_POST['sim_mode'] ?? 'single';
     </div>
     <div class="cp-card-body">
         <form method="POST" id="simForm">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token, ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="csrf_token" value="<?= $csrf_token ?>">
 
             <div class="row mb-3">
                 <div class="col-md-2">
@@ -277,7 +277,7 @@ $simMode = $_POST['sim_mode'] ?? 'single';
                     <div class="col-md-2"><div class="result-card"><div class="result-num">₹<?= number_format($rs['delta']) ?></div><div class="result-label">Delta vs Baseline</div></div></div>
                 </div>
                 <form method="POST" action="<?= $base ?>/admin/service-configs/update" onsubmit="return confirm('Apply <?= htmlspecialchars($rs['candidate_pct']) ?>% as the live customer-referral rate? Past payouts are NOT recalculated.');">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token, ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="csrf_token" value="<?= $csrf_token ?>">
                     <input type="hidden" name="configs[referral][customer_booking_pct]" value="<?= htmlspecialchars($rs['candidate_pct']) ?>">
                     <button type="submit" class="cp-btn cp-btn-primary"><i class="fas fa-check me-1"></i>Apply <?= htmlspecialchars($rs['candidate_pct']) ?>% as Live Rate</button>
                     <span class="small" style="color:#8892b0">Writes service_configs (audited) · prospective only · current: <?= htmlspecialchars($rs['current_pct']) ?>%</span>
@@ -316,7 +316,7 @@ $simMode = $_POST['sim_mode'] ?? 'single';
                 <?php endif; ?>
                 <?php $pkgCount = count($ws['per_package'] ?? []); ?>
                 <form method="POST" action="<?= $base ?>/admin/commission-plans/apply-wallet-pct" onsubmit="return confirm('Set L1=<?= htmlspecialchars($ws['candidate_l1']) ?>% L2=<?= htmlspecialchars($ws['candidate_l2']) ?>% on ALL active wallet packages (<?= $pkgCount ?>)? Past activations are NOT recalculated.');">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token, ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="csrf_token" value="<?= $csrf_token ?>">
                     <input type="hidden" name="candidate_l1" value="<?= htmlspecialchars($ws['candidate_l1']) ?>">
                     <input type="hidden" name="candidate_l2" value="<?= htmlspecialchars($ws['candidate_l2']) ?>">
                     <button type="submit" class="cp-btn cp-btn-primary"><i class="fas fa-check me-1"></i>Apply L1/L2 to All Packages</button>
@@ -348,7 +348,7 @@ $simMode = $_POST['sim_mode'] ?? 'single';
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form method="POST" action="<?= $base ?>/admin/commission-plans/save-preset" onsubmit="return savePreset(event)">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token, ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="csrf_token" value="<?= $csrf_token ?>">
                 <input type="hidden" name="sim_mode" id="saveSimMode" value="<?= $simMode ?>">
                 <input type="hidden" name="params_json" id="saveParamsJson" value="">
                 <div class="modal-body">

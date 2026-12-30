@@ -24,15 +24,9 @@
                 <div class="card-header aps-cp-card-header"><h5 class="mb-0"><i class="fas fa-star me-2"></i>Extension Data</h5></div>
                 <div class="card-body aps-cp-card-body">
                     <div class="table-responsive"><table class="table table-sm">
-                        <?php $pointsVal = (int)($associate['total_points'] ?? $associate['points'] ?? 0); ?>
-                        <?php $trainingPct = max(0, min(100, (int)($associate['training_progress'] ?? 0))); ?>
-                        <tr><th scope="col">Points</th><td><span class="badge bg-warning text-dark fs-6"><?= $pointsVal ?></span></td></tr>
-                        <tr><th scope="col">Badges</th><td><?= htmlspecialchars((string)($associate['badges'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td></tr>
-                        <tr><th scope="col">Training Progress</th><td>
-                            <div class="progress" style="min-width: 120px;">
-                                <div class="progress-bar bg-info" role="progressbar" style="width: <?= $trainingPct ?>%;" aria-valuenow="<?= $trainingPct ?>" aria-valuemin="0" aria-valuemax="100"><?= $trainingPct ?>%</div>
-                            </div>
-                        </td></tr>
+                        <tr><th scope="col">Points</th><td><span class="badge bg-warning text-dark fs-6"><?= (int)($associate['points'] ?? 0) ?></span></td></tr>
+                        <tr><th scope="col">Badges</th><td><?= htmlspecialchars($associate['badges'] ?? '—') ?></td></tr>
+                        <tr><th scope="col">Training Progress</th><td><div class="progress"><div class="progress-bar bg-info"><?= (int)($associate['training_progress'] ?? 0) ?>%</div></div></td></tr>
                         <tr><th scope="col">Total Visits</th><td><?= (int)($associate['total_visits'] ?? 0) ?></td></tr>
                         <tr><th scope="col">Total Appointments</th><td><?= (int)($associate['total_appointments'] ?? 0) ?></td></tr>
                         <tr><th scope="col">Total Referrals</th><td><?= (int)($associate['total_referrals'] ?? 0) ?></td></tr>
@@ -40,16 +34,23 @@
                 </div>
             </div>
             <div class="card shadow-sm">
-                <div class="card-header aps-cp-card-header"><h5 class="mb-0"><i class="fas fa-edit me-2"></i>Update Points</h5></div>
+                <div class="card-header aps-cp-card-header"><h5 class="mb-0"><i class="fas fa-edit me-2"></i>Update Extension</h5></div>
                 <div class="card-body aps-cp-card-body">
-                    <form method="post" action="<?= BASE_URL ?>/admin/associate-extensions/update-points/<?= (int)($associate['id'] ?? 0) ?>">
-                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                    <form method="post" action="<?= BASE_URL ?>/admin/associate-extensions/update-points/<?= $associate['id'] ?? 0 ?>">
+                                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                         <div class="mb-3">
-                            <label class="form-label" for="assocPoints">Points</label>
-                            <input id="assocPoints" aria-label="Points" type="number" name="points" min="0" step="1" class="form-control" value="<?= $pointsVal ?>">
-                            <div class="form-text">Updates the associate's total points. Badges and training progress are shown as read-only records.</div>
+                            <label class="form-label">Points</label>
+                            <input aria-label="Points" type="number" name="points" class="form-control" value="<?= (int)($associate['points'] ?? 0) ?>">
                         </div>
-                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Update Points</button>
+                        <div class="mb-3">
+                            <label class="form-label">Badges (comma-separated)</label>
+                            <input aria-label="Badges" type="text" name="badges" class="form-control" value="<?= htmlspecialchars($associate['badges'] ?? '') ?>">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Training Progress (%)</label>
+                            <input aria-label="Training progress" type="number" name="training_progress" class="form-control" min="0" max="100" value="<?= (int)($associate['training_progress'] ?? 0) ?>">
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Update</button>
                     </form>
                 </div>
             </div>

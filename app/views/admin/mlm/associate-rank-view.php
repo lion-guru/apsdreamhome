@@ -5,36 +5,26 @@
 /** @var array $payouts */
 /** @var array $clawbackLog */
 /** @var array $rankBenefits */
-$associate = is_array($associate ?? null) ? $associate : [];
-$rankInfo = is_array($rankInfo ?? null) ? $rankInfo : [];
-$history = is_array($history ?? null) ? $history : [];
-$payouts = is_array($payouts ?? null) ? $payouts : [];
-$clawbackLog = is_array($clawbackLog ?? null) ? $clawbackLog : [];
-$rankBenefits = is_array($rankBenefits ?? null) ? $rankBenefits : [];
+$associate = $associate ?? null;
+$rankInfo = $rankInfo ?? [];
+$history = $history ?? [];
+$payouts = $payouts ?? [];
+$clawbackLog = $clawbackLog ?? [];
+$rankBenefits = $rankBenefits ?? [];
 $csrf_token = $csrf_token ?? '';
 $base = defined('BASE_URL') ? BASE_URL : '';
-$assocId = (int)($associate['id'] ?? 0);
-$assocName = (string)($associate['name'] ?? ($assocId > 0 ? 'Associate #' . $assocId : 'Associate'));
-$progressPct = max(0.0, min(100.0, (float)($rankInfo['progress_pct'] ?? 0)));
-$legCount = (int)($rankInfo['leg_count'] ?? 0);
-$nextLegsReq = (int)($rankInfo['next_legs_req'] ?? 0);
 ?>
 <div class="aps-cp-card mb-4">
-    <div class="aps-cp-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div class="aps-cp-card-header d-flex justify-content-between align-items-center">
+        <h5 class="m-0">
+            <i class="fas fa-user-tie me-2"></i>
+            <?= htmlspecialchars((string)($associate['name'] ?? 'Associate #' . ($associate['id'] ?? ''))) ?>
+            <small class="text-muted ms-2">UID <?= (int)($associate['user_id'] ?? 0) ?></small>
+        </h5>
         <div>
-            <h5 class="m-0">
-                <i class="fas fa-user-tie me-2"></i>
-                <?= htmlspecialchars($assocName, ENT_QUOTES, 'UTF-8') ?>
-                <small class="text-muted ms-2">UID <?= (int)($associate['user_id'] ?? 0) ?></small>
-            </h5>
-            <?php if (!empty($associate['email'])): ?>
-                <div class="small text-muted"><?= htmlspecialchars((string)$associate['email'], ENT_QUOTES, 'UTF-8') ?></div>
-            <?php endif; ?>
-        </div>
-        <div class="d-flex gap-2 flex-wrap">
-            <a href="<?= htmlspecialchars((string)$base, ENT_QUOTES, 'UTF-8') ?>/admin/mlm/associate-ranks" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
-            <form method="post" action="<?= htmlspecialchars((string)$base, ENT_QUOTES, 'UTF-8') ?>/admin/mlm/associate-ranks/<?= $assocId ?>/promote" class="d-inline" data-aps-confirm="Run manual promotion check for this associate?">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token, ENT_QUOTES, 'UTF-8') ?>">
+            <a href="<?= htmlspecialchars($base ?? '') ?>/admin/mlm/associate-ranks" class="btn btn-link btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+            <form method="post" action="<?= htmlspecialchars($base ?? '') ?>/admin/mlm/associate-ranks/<?= (int)($associate['id'] ?? 0) ?>/promote" class="d-inline">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token ?? '') ?>">
                 <button class="btn btn-primary btn-sm" type="submit"><i class="fas fa-arrow-up me-1"></i>Manual Promote</button>
             </form>
         </div>
@@ -43,37 +33,35 @@ $nextLegsReq = (int)($rankInfo['next_legs_req'] ?? 0);
         <div class="row g-3 mb-4">
             <div class="col-md-3">
                 <div class="aps-cp-stat bg-primary text-white">
-                    <div class="aps-cp-stat-value"><?= htmlspecialchars(ucfirst((string)($rankInfo['current_rank'] ?? 'associate')), ENT_QUOTES, 'UTF-8') ?></div>
+                    <div class="aps-cp-stat-value"><?= ucfirst((string)($rankInfo['current_rank'] ?? 'associate')) ?></div>
                     <div class="aps-cp-stat-label">Current Rank</div>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="aps-cp-stat bg-info text-white">
-                    <div class="aps-cp-stat-value"><?= htmlspecialchars(ucfirst((string)($rankInfo['next_rank'] ?? '-')), ENT_QUOTES, 'UTF-8') ?></div>
+                    <div class="aps-cp-stat-value"><?= ucfirst((string)($rankInfo['next_rank'] ?? '—')) ?></div>
                     <div class="aps-cp-stat-label">Next Rank</div>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="aps-cp-stat bg-success text-white">
-                    <div class="aps-cp-stat-value"><?= $legCount ?></div>
-                    <div class="aps-cp-stat-label">Legs<?= $nextLegsReq > 0 ? ' (req ' . $nextLegsReq . ')' : '' ?></div>
+                    <div class="aps-cp-stat-value"><?= (int)($rankInfo['leg_count'] ?? 0) / max(1, (int)($rankInfo['next_legs_req'] ?? 1)) * 100 > 100 ? '100' : number_format((float)($rankInfo['leg_count'] ?? 0)) ?></div>
+                    <div class="aps-cp-stat-label">Legs (req <?= (int)($rankInfo['next_legs_req'] ?? 0) ?>)</div>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="aps-cp-stat bg-warning text-dark">
-                    <div class="aps-cp-stat-value">₹<?= number_format((float)($rankInfo['lifetime_sales'] ?? 0) / 1000, 0) ?>K</div>
-                    <div class="aps-cp-stat-label">Lifetime Sales<?= (float)($rankInfo['next_vol_req'] ?? 0) > 0 ? ' (req ₹' . number_format((float)($rankInfo['next_vol_req'] ?? 0) / 1000, 0) . 'K)' : '' ?></div>
+                    <div class="aps-cp-stat-value">&#8377;<?= number_format((float)($rankInfo['lifetime_sales'] ?? 0) / 1000, 0) ?>K</div>
+                    <div class="aps-cp-stat-label">Lifetime Sales (req &#8377;<?= number_format((float)($rankInfo['next_vol_req'] ?? 0) / 1000, 0) ?>K)</div>
                 </div>
             </div>
         </div>
 
         <div class="mb-3">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-                <label class="form-label small text-muted mb-0">Progress to <?= htmlspecialchars(ucfirst((string)($rankInfo['next_rank'] ?? '-')), ENT_QUOTES, 'UTF-8') ?></label>
-                <small class="text-muted"><?= number_format($progressPct, 1) ?>%</small>
-            </div>
-            <div class="progress" style="height: 12px;">
-                <div class="progress-bar bg-success" role="progressbar" style="width: <?= $progressPct ?>%;" aria-valuenow="<?= number_format($progressPct, 1, '.', '') ?>" aria-valuemin="0" aria-valuemax="100">
+            <label class="form-label small text-muted">Progress to <?= htmlspecialchars(ucfirst((string)($rankInfo['next_rank'] ?? '—'))) ?></label>
+            <div class="progress">
+                <div class="progress-bar bg-success" role="progressbar" >
+                    <?= number_format((float)($rankInfo['progress_pct'] ?? 0), 1) ?>%
                 </div>
             </div>
         </div>
@@ -153,3 +141,4 @@ $nextLegsReq = (int)($rankInfo['next_legs_req'] ?? 0);
         </div>
     </div>
 </div>
+<script src="<?= BASE_URL ?>/assets/js/bootstrap.bundle.min.js"></script>

@@ -314,7 +314,7 @@ class WorkspaceHubService
                         '/admin/mlm-settings/levels',
                         '/admin/mlm-settings/rules',
                         '/admin/mlm-settings/evaluate',
-                        '/admin/mlm/rank-benefits',
+                        '/admin/mlm-settings/rank-benefits',
                     ]
                 ],
             ]

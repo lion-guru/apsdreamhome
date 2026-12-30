@@ -347,25 +347,14 @@ class MLMCommissionController extends AdminController
         $this->requireAdmin();
         $rows = [];
         try {
-            $params = [];
-            $tenantSql = '';
-            $tid = (int)$this->tenantId();
-            if ($tid > 1) {
-                $tenantSql = ' WHERE u.tenant_id = ?';
-                $params[] = $tid;
-            }
-            $stmt = $this->db->prepare("
+            $rows = $this->db->query("
                 SELECT a.id, a.user_id, a.level, a.status, u.name, u.email
                 FROM associates a
                 LEFT JOIN users u ON u.id = a.user_id
-                {$tenantSql}
                 ORDER BY a.id ASC
                 LIMIT 200
-            ");
-            $stmt->execute($params);
-            $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            ")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) {
-            error_log('MLMCommissionController::associateRanks failed: ' . $e->getMessage());
             $rows = [];
         }
 
@@ -394,39 +383,25 @@ class MLMCommissionController extends AdminController
     {
         $this->requireAdmin();
         $aid = (int)$associateId;
-
-        $associateRow = null;
-        try {
-            $params = [$aid];
-            $tenantSql = '';
-            $tid = (int)$this->tenantId();
-            if ($tid > 1) {
-                $tenantSql = ' AND u.tenant_id = ?';
-                $params[] = $tid;
-            }
-            $stmt = $this->db->prepare("
-                SELECT a.*, u.name, u.email, u.phone
-                FROM associates a
-                LEFT JOIN users u ON u.id = a.user_id
-                WHERE a.id = ?{$tenantSql}
-                LIMIT 1
-            ");
-            $stmt->execute($params);
-            $associateRow = $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
-        } catch (\Throwable $e) {
-            error_log('MLMCommissionController::associateRankView failed: ' . $e->getMessage());
-            $associateRow = null;
-        }
-
-        if (!$associateRow) {
-            $this->setFlash('error', 'Associate not found.');
-            return $this->redirect('/admin/mlm/associate-ranks');
-        }
-
         $rankInfo = $this->engine->getAssociateRank($aid);
         $history = $this->engine->getRankHistory($aid);
         $payouts = $this->engine->getAssociatePayouts($aid, 12);
         $clawbackLog = $this->engine->getClawbackLog($aid, 25);
+
+        $associateRow = null;
+        try {
+            $stmt = $this->db->prepare("
+                SELECT a.*, u.name, u.email, u.phone
+                FROM associates a
+                LEFT JOIN users u ON u.id = a.user_id
+                WHERE a.id = ?
+                LIMIT 1
+            ");
+            $stmt->execute([$aid]);
+            $associateRow = $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
+        } catch (\Throwable $e) {
+            $associateRow = null;
+        }
 
         $this->data = array_merge($this->data, [
             'page_title'   => 'Associate Rank #' . $aid,
@@ -445,26 +420,10 @@ class MLMCommissionController extends AdminController
     {
         $this->requireAdmin();
         $this->validateCsrfOrFail();
-        $aid = (int)$associateId;
-        $tid = (int)$this->tenantId();
-        if ($tid > 1) {
-            try {
-                $stmt = $this->db->prepare("SELECT a.id FROM associates a LEFT JOIN users u ON u.id = a.user_id WHERE a.id = ? AND u.tenant_id = ? LIMIT 1");
-                $stmt->execute([$aid, $tid]);
-                if (!$stmt->fetch(\PDO::FETCH_ASSOC)) {
-                    $this->setFlash('error', 'Associate not found.');
-                    return $this->redirect('/admin/mlm/associate-ranks');
-                }
-            } catch (\Throwable $e) {
-                error_log('MLMCommissionController::rankPromoteManual tenant check failed: ' . $e->getMessage());
-                $this->setFlash('error', 'Could not verify associate.');
-                return $this->redirect('/admin/mlm/associate-ranks');
-            }
-        }
         $userId = $this->currentUserId();
-        $ok = $this->engine->applyRankPromotion($aid, $userId);
-        $this->setFlash($ok ? 'success' : 'error', $ok ? 'Associate promoted (if eligible).' : 'No promotion was applicable.');
-        return $this->redirect('/admin/mlm/associate-ranks/' . $aid);
+        $ok = $this->engine->applyRankPromotion((int)$associateId, $userId);
+        $this->setFlash($ok ? 'success' : 'error', $ok ? 'Associate promoted (if eligible)' : 'No promotion was applicable');
+        return $this->redirect('/admin/mlm/associate-ranks/' . (int)$associateId);
     }
 
     public function promoteAll()
@@ -480,8 +439,7 @@ class MLMCommissionController extends AdminController
                 $this->setFlash('info', 'No associates currently qualify for rank promotion.');
             }
         } catch (\Throwable $e) {
-            error_log('MLMCommissionController::promoteAll failed: ' . $e->getMessage());
-            $this->setFlash('error', 'Rank promotion failed. Please try again.');
+            $this->setFlash('error', 'Rank promotion failed: ' . $e->getMessage());
         }
         return $this->redirect('/admin/mlm/associate-ranks');
     }

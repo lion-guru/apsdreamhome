@@ -28,7 +28,7 @@ $extraHead = '<style>
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="card property-card h-100 position-relative">
                         <div class="save-btn">
-                            <button class="btn btn-sm btn-danger" onclick="unsaveProperty(<?= (int)($p['id'] ?? 0) ?>, <?= json_encode((string)($p['listing_type'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)">
+                            <button class="btn btn-sm btn-danger" onclick="unsaveProperty(<?= (int)$p['id'] ?>, '<?= htmlspecialchars($p['listing_type']) ?>')">
                                 <i class="fas fa-heart-broken"></i>
                             </button>
                         </div>
@@ -73,7 +73,7 @@ function unsaveProperty(propertyId, listingType) {
     fetch('<?= BASE_URL ?>/marketplace/toggle-save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': MKT_CSRF },
-        body: 'property_id=' + encodeURIComponent(propertyId) + '&listing_type=' + encodeURIComponent(listingType)
+        body: 'property_id=' + propertyId + '&listing_type=' + listingType
     })
     .then(r => r.json())
     .then(data => {
