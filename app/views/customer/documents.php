@@ -37,7 +37,7 @@ $otherDocuments = $otherDocuments ?? [];
     <div class="container-fluid py-4">
         <div class="row">
             <div class="col-12">
-                <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2 no-print">
                     <div>
                         <h2 class="fw-bold mb-1"><i class="fas fa-folder-open me-2"></i>My Documents</h2>
                         <p class="text-muted mb-0">Manage and download your important documents</p>

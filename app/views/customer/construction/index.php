@@ -6,7 +6,7 @@ $applications = $applications ?? [];
 ?>
 
 <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h3 class="fw-bold mb-1"><i class="fas fa-home text-primary me-2"></i>My Township Construction Approvals</h3>
             <p class="text-muted small mb-0">Track architectural map clearance & excavation permit status for your plots</p>

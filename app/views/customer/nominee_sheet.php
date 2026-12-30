@@ -21,6 +21,10 @@ $e = function ($v) { return htmlspecialchars((string)($v ?? '')); };
         .sigrow { display: flex; gap: 24px; margin-top: 30px; }
         .sigbox { flex: 1; border-top: 1px solid #111; padding-top: 4px; font-size: 12px; }
         @media print { .toolbar { display: none !important; } body { background: #fff !important; } }
+        @media (max-width: 768px) {
+            .sheet { padding: 16px; }
+            .sigrow { flex-direction: column; gap: 16px; }
+        }
     </style>
 </head>
 <body>
@@ -32,6 +36,7 @@ $e = function ($v) { return htmlspecialchars((string)($v ?? '')); };
     <div class="sheet">
         <h4 class="text-center">Family Asset Succession Sheet (पारिवारिक उत्तराधिकार पत्र)</h4>
         <p class="text-center text-muted small">APS Dream Homes Pvt. Ltd. — record of nominee for plot booking</p>
+        <div class="table-responsive">
         <table class="kv">
             <tr><td class="k">Booking No.</td><td><?= $e($booking['booking_number'] ?? '') ?></td><td class="k">Booking Date</td><td><?= $e($booking['booking_date'] ?? $booking['created_at'] ?? '') ?></td></tr>
             <tr><td class="k">Owner</td><td><?= $e($me['name'] ?? '') ?> (<?= $e($me['phone'] ?? '') ?>)</td><td class="k">Plot</td><td><?= $e($booking['plot_number'] ?? '') ?>, <?= $e($booking['colony_name'] ?? '') ?> (<?= $e($booking['area_sqft'] ?? '') ?> sqft)</td></tr>
@@ -40,7 +45,8 @@ $e = function ($v) { return htmlspecialchars((string)($v ?? '')); };
             <tr><td class="k">Nominee Phone</td><td><?= $e($booking['nominee_phone'] ?? '—') ?></td><td class="k">Guardian (minor)</td><td><?= $e($booking['guardian_name'] ?? '—') ?></td></tr>
             <tr><td class="k">Agreement Value</td><td colspan="3">₹<?= number_format((float)($booking['agreement_value'] ?? $booking['total_plot_value'] ?? 0)) ?></td></tr>
         </table>
-        <p class="small">Declaration: I nominate the above person to receive all rights in this booking on my behalf as per applicable succession law. This sheet is a record, not a registered will — get a registered will for full legal effect.</p>
+        </div>
+        <p class="small">Declaration: I nominate the above person to receive all rights in this booking on my behalf as per applicable succession law. This sheet is a record, not a registered will - get a registered will for full legal effect.</p>
         <div class="sigrow"><div class="sigbox">Owner signature + date</div><div class="sigbox">Nominee signature + date</div><div class="sigbox">Witness + seal</div></div>
     </div>
 </div>

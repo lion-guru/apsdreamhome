@@ -19,7 +19,7 @@ $statusColors = ['completed' => 'success', 'in_progress' => 'primary', 'on_hold'
     .cat-badge { font-size: 0.7rem; }
 </style>
 <div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h2 class="fw-bold mb-1"><i class="fas fa-hard-hat me-2"></i>Colony Development Feed</h2>
             <p class="text-muted mb-0">Live construction progress of your booked colon<?= count($colonies) === 1 ? 'y' : 'ies' ?></p>

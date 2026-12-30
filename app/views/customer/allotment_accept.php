@@ -21,7 +21,7 @@ $dashboardPath = match ($sessionRole) {
     .document-preview { max-height: 60vh; overflow-y: auto; }
 </style>
 <div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h2 class="mb-1"><i class="fas fa-file-contract me-2"></i>Accept Allotment Letter</h2>
             <p class="text-muted mb-0">Verify and accept your allotment letter via OTP</p>

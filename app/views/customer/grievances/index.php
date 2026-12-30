@@ -7,7 +7,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
 ?>
 
 <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h3 class="fw-bold mb-1"><i class="fas fa-headset text-primary me-2"></i>My Township Infrastructure Requests</h3>
             <p class="text-muted small mb-0">Track civil repairs, water supply, drainage &amp; street lighting maintenance</p>

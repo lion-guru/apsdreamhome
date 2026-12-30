@@ -9,7 +9,7 @@ $e = function ($v) { return htmlspecialchars((string)($v ?? '')); };
 $badge = ['pending' => 'warning', 'verified' => 'success', 'rejected' => 'danger'];
 ?>
 <div class="container-fluid py-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <div>
                 <h2 class="fw-bold mb-1"><i class="fas fa-globe me-2"></i>My NRI Desk</h2>
                 <p class="text-muted mb-0">FIRC + passport KYC for your cross-border investment (RBI/FEMA)</p>
