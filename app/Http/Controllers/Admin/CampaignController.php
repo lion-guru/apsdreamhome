@@ -384,11 +384,11 @@ class CampaignController extends AdminController
 
             foreach ($targetUsers as $user) {
                 $this->campaignService->createNotification(
-                    $user['id'],
-                    $campaign['name'],
-                    $campaign['description'],
+                    (int)($user['id'] ?? 0),
+                    (string)($campaign['name'] ?? 'Campaign'),
+                    (string)($campaign['description'] ?? ($campaign['name'] ?? '')),
                     'campaign',
-                    $campaign['campaign_id']
+                    (int)($campaign['campaign_id'] ?? 0)
                 );
             }
         } catch (\Throwable $e) {
@@ -610,69 +610,126 @@ class CampaignController extends AdminController
             $templates = $db->query("SELECT template_name, language FROM whatsapp_templates WHERE status = 'active' ORDER BY template_name")->fetchAll(\PDO::FETCH_ASSOC);
 
             [$tidSql, $tidParams] = $this->tenantWhere();
+            $stats = ['customers' => 0, 'leads' => 0, 'associates' => 0, 'recent_inquiries' => 0];
+
             $stmtUsers = $db->prepare("SELECT COUNT(*) as cnt FROM users WHERE phone IS NOT NULL AND phone != ''{$tidSql}");
             $stmtUsers->execute($tidParams);
-            $stats['users'] = $stmtUsers->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0;
-            $stats['leads'] = $db->query("SELECT COUNT(*) as cnt FROM leads WHERE phone IS NOT NULL AND phone != ''")->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0;
-            $stats['users'] = $db->query("SELECT COUNT(*) as cnt FROM mlm_associates ma JOIN users u ON ma.user_id = u.id WHERE u.phone IS NOT NULL AND u.phone != ''")->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0;
+            $stats['customers'] = (int)($stmtUsers->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0);
 
-            if ($_SERVER['REQUEST_METHOD'] === 'POST') { $this->validateCsrfOrFail();
-                $audience = $_POST['audience'] ?? '';
-                $templateName = $_POST['template_name'] ?? '';
-                $message = $_POST['message'] ?? '';
-                $customPhones = $_POST['custom_phones'] ?? '';
+            $stats['leads'] = (int)($db->query("SELECT COUNT(*) as cnt FROM leads WHERE phone IS NOT NULL AND phone != ''")->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0);
+            $stats['associates'] = (int)($db->query("SELECT COUNT(*) as cnt FROM mlm_associates ma JOIN users u ON ma.user_id = u.id WHERE u.phone IS NOT NULL AND u.phone != ''")->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0);
+            $stats['recent_inquiries'] = (int)($db->query("SELECT COUNT(DISTINCT phone) as cnt FROM inquiries WHERE phone IS NOT NULL AND phone != '' AND created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)")->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0);
+
+            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                $this->validateCsrfOrFail();
+                $audience = trim((string)($_POST['audience'] ?? ''));
+                $templateName = trim((string)($_POST['template_name'] ?? ''));
+                $message = trim((string)($_POST['message'] ?? ''));
+                $customPhones = (string)($_POST['custom_phones'] ?? '');
+                $testPhone = trim((string)($_POST['test_phone'] ?? ''));
+                $sendMode = trim((string)($_POST['send_mode'] ?? 'send')); // send | test
 
                 $phones = [];
-                if ($audience === 'custom') {
-                    $phones = array_filter(array_map('trim', explode("\n", $customPhones)));
+                if ($sendMode === 'test') {
+                    $phones = $testPhone !== '' ? [$testPhone] : [];
+                } elseif ($audience === 'custom') {
+                    $phones = preg_split('/[\r\n,;]+/', $customPhones) ?: [];
                 } elseif ($audience === 'all_customers') {
                     $stmtPhones = $db->prepare("SELECT phone FROM users WHERE phone IS NOT NULL AND phone != ''{$tidSql}");
                     $stmtPhones->execute($tidParams);
-                    $rows = $stmtPhones->fetchAll(\PDO::FETCH_ASSOC);
+                    $rows = $stmtPhones->fetchAll(\PDO::FETCH_ASSOC) ?: [];
                     $phones = array_column($rows, 'phone');
                 } elseif ($audience === 'all_leads') {
-                    $rows = $db->query("SELECT phone FROM leads WHERE phone IS NOT NULL AND phone != ''")->fetchAll(\PDO::FETCH_ASSOC);
+                    $rows = $db->query("SELECT phone FROM leads WHERE phone IS NOT NULL AND phone != ''")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
                     $phones = array_column($rows, 'phone');
                 } elseif ($audience === 'all_associates') {
-                    $rows = $db->query("SELECT u.phone FROM mlm_associates ma JOIN users u ON ma.user_id = u.id WHERE u.phone IS NOT NULL AND u.phone != ''")->fetchAll(\PDO::FETCH_ASSOC);
+                    $rows = $db->query("SELECT u.phone FROM mlm_associates ma JOIN users u ON ma.user_id = u.id WHERE u.phone IS NOT NULL AND u.phone != ''")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
                     $phones = array_column($rows, 'phone');
                 } elseif ($audience === 'recent_inquiries') {
-                    $rows = $db->query("SELECT DISTINCT phone FROM inquiries WHERE phone IS NOT NULL AND phone != '' AND created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)")->fetchAll(\PDO::FETCH_ASSOC);
+                    $rows = $db->query("SELECT DISTINCT phone FROM inquiries WHERE phone IS NOT NULL AND phone != '' AND created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
                     $phones = array_column($rows, 'phone');
                 }
 
-                $sent = 0; $failed = 0;
-                foreach ($phones as $phone) {
-                    try {
-                        $wa = new \App\Services\Communication\WhatsAppSenderService();
-                        // S771: the sender returns ['success'=>false] on failure;
-                        // counting every call as sent fabricated the broadcast report.
-                        $res = !empty($templateName)
-                            ? $wa->sendTemplate($phone, $templateName, ['message' => $message])
-                            : $wa->sendMessage($phone, $message);
-                        if (!empty($res['success'])) {
-                            $sent++;
+                $normalized = [];
+                $invalid = 0;
+                foreach ($phones as $phoneRaw) {
+                    $phone = preg_replace('/[^\d+]/', '', (string)$phoneRaw);
+                    if ($phone === '') {
+                        continue;
+                    }
+                    if (strpos($phone, '+') !== 0) {
+                        $digits = preg_replace('/\D+/', '', $phone);
+                        if (strlen((string)$digits) === 10) {
+                            $phone = '+91' . $digits;
+                        } elseif (strlen((string)$digits) === 12 && str_starts_with((string)$digits, '91')) {
+                            $phone = '+' . $digits;
                         } else {
+                            $phone = '+' . (string)$digits;
+                        }
+                    }
+                    $digitsOnly = preg_replace('/\D+/', '', $phone);
+                    if (strlen((string)$digitsOnly) < 10 || strlen((string)$digitsOnly) > 15) {
+                        $invalid++;
+                        continue;
+                    }
+                    $normalized[$phone] = $phone;
+                }
+                $phones = array_values($normalized);
+
+                if (empty($phones)) {
+                    $message_text = 'No valid phone numbers found for this broadcast.';
+                    $message_type = 'warning';
+                } elseif ($templateName === '' && $message === '') {
+                    $message_text = 'Message is required for plain WhatsApp broadcast.';
+                    $message_type = 'warning';
+                } else {
+                    $maxRecipients = 250;
+                    $totalFound = count($phones);
+                    $limited = false;
+                    if ($sendMode !== 'test' && $totalFound > $maxRecipients) {
+                        $phones = array_slice($phones, 0, $maxRecipients);
+                        $limited = true;
+                    }
+
+                    $sent = 0;
+                    $failed = 0;
+                    $wa = new \App\Services\Communication\WhatsAppSenderService();
+                    foreach ($phones as $phone) {
+                        try {
+                            // S771: sender returns ['success'=>false] on failure.
+                            $res = $templateName !== ''
+                                ? $wa->sendTemplate($phone, $templateName, ['message' => $message])
+                                : $wa->sendMessage($phone, $message);
+                            if (!empty($res['success'])) {
+                                $sent++;
+                            } else {
+                                $failed++;
+                            }
+                        } catch (\Throwable $e) {
                             $failed++;
                         }
-                    } catch (\Throwable $e) {
-                        $failed++;
                     }
-                }
 
-                $message_text = "Broadcast sent: {$sent} successful, {$failed} failed.";
-                $message_type = $failed > 0 ? 'warning' : 'success';
+                    $message_text = ($sendMode === 'test' ? 'Test message' : 'Broadcast') . " processed: {$sent} successful, {$failed} failed.";
+                    if ($invalid > 0) {
+                        $message_text .= " Invalid numbers skipped: {$invalid}.";
+                    }
+                    if ($limited) {
+                        $message_text .= " Safety limit applied: sent first {$maxRecipients} of {$totalFound} unique numbers.";
+                    }
+                    $message_type = $failed > 0 ? 'warning' : 'success';
+                }
             }
         } catch (\Throwable $e) {
             $templates = $templates ?? [];
-            $stats = $stats ?? ['users' => 0, 'leads' => 0, 'users' => 0];
+            $stats = $stats ?? ['customers' => 0, 'leads' => 0, 'associates' => 0, 'recent_inquiries' => 0];
             $message_text = $message_text ?? ($_SERVER['REQUEST_METHOD'] === 'POST' ? 'Broadcast failed: ' . $e->getMessage() : '');
             $message_type = $message_type ?? 'danger';
         }
 
         $this->data['page_title'] = 'WhatsApp Broadcast';
         $this->data['templates'] = $templates ?? [];
-        $this->data['stats'] = $stats ?? [];
+        $this->data['stats'] = $stats ?? ['customers' => 0, 'leads' => 0, 'associates' => 0, 'recent_inquiries' => 0];
         $this->data['message'] = $message_text ?? '';
         $this->data['message_type'] = $message_type ?? '';
 

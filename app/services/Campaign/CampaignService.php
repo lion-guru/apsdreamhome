@@ -395,11 +395,13 @@ class CampaignService
         if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
         $filters = json_decode($campaign['target_filters'] ?? '{}', true) ?: [];
+        $settings = is_array($filters['settings'] ?? null) ? $filters['settings'] : [];
+        $trackConversions = array_key_exists('track_conversions', $settings) ? !empty($settings['track_conversions']) : true;
         $audience = $this->getAudience($filters, $campaign['target_audience']);
         $channel = $campaign['type'];
 
         $stats = ['sent' => 0, 'delivered' => 0, 'opened' => 0, 'clicked' => 0,
-            'bounced' => 0, 'failed' => 0, 'unsubscribed' => 0, 'suppressed' => 0];
+            'bounced' => 0, 'failed' => 0, 'unsubscribed' => 0, 'suppressed' => 0, 'tracked' => 0];
 
         foreach ($audience as $u) {
             if (!$this->checkRateLimit($channel)) {
@@ -425,20 +427,35 @@ class CampaignService
             ];
             $body = $this->renderTemplate($campaign['content'], $vars);
 
-            $this->addRecipient($id, [
-                'user_id' => $u['id'],
+            $trackingToken = '';
+            if ($trackConversions && $this->campaignColumnExists('marketing_campaign_recipients', 'tracking_token')) {
+                $trackingToken = $this->makeTrackingToken((int)$id, (int)($u['id'] ?? 0));
+            }
+
+            $rid = $this->addRecipient($id, [
+                'user_id' => $u['id'] ?? null,
                 'email'   => $u['email'] ?? null,
                 'phone'   => $u['phone'] ?? null,
                 'name'    => $u['name'] ?? '',
                 'channel' => $channel,
+                'tracking_token' => $trackingToken,
             ]);
-            $rid = (int) $this->pdo->lastInsertId();
-            $delivered = $this->dispatch($channel, $contact, $campaign['subject'] ?? '', $body, $u);
+            if ($rid <= 0) {
+                $rid = (int) $this->pdo->lastInsertId();
+            }
+
+            $bodyToSend = $body;
+            if ($trackingToken !== '') {
+                $bodyToSend = $this->injectCampaignTracking($bodyToSend, $trackingToken, (string)$channel);
+                $stats['tracked']++;
+            }
+
+            $delivered = $this->dispatch($channel, $contact, $campaign['subject'] ?? '', $bodyToSend, $u);
             if ($delivered) {
-                $this->pdo->prepare("UPDATE marketing_campaign_recipients SET status = 'delivered', delivered_at = NOW() WHERE id = ?" . $this->tenantWhere())->execute(array_merge([$rid], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+                $this->pdo->prepare("UPDATE marketing_campaign_recipients SET status = 'delivered', sent_at = COALESCE(sent_at, NOW()), delivered_at = NOW() WHERE id = ?" . $this->tenantWhere())->execute(array_merge([$rid], $this->tenantId() > 1 ? [$this->tenantId()] : []));
                 $stats['delivered']++;
             } else {
-                $this->pdo->prepare("UPDATE marketing_campaign_recipients SET status = 'failed' WHERE id = ?" . $this->tenantWhere())->execute(array_merge([$rid], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+                $this->pdo->prepare("UPDATE marketing_campaign_recipients SET status = 'failed', sent_at = COALESCE(sent_at, NOW()) WHERE id = ?" . $this->tenantWhere())->execute(array_merge([$rid], $this->tenantId() > 1 ? [$this->tenantId()] : []));
                 $stats['failed']++;
             }
             $stats['sent']++;
@@ -447,10 +464,15 @@ class CampaignService
         $this->updateStats($id, $stats);
         $tsql = $this->tenantWhere();
         $tparams = $this->tenantId() > 1 ? [$this->tenantId()] : [];
-        $this->pdo->prepare("UPDATE marketing_campaigns SET total_recipients = ?, status = 'sent', sent_at = NOW(), completed_at = NOW() WHERE id = ?{$tsql}")
-            ->execute(array_merge([count($audience), $id], $tparams));
-        $this->logAudit('campaign.send', $id, "Sent to {$stats['sent']} of " . count($audience));
-        return ['ok' => true, 'stats' => $stats, 'recipients' => count($audience)];
+        $finalStatus = ($stats['delivered'] > 0) ? 'sent' : 'failed';
+        $this->pdo->prepare("UPDATE marketing_campaigns SET total_recipients = ?, status = ?, sent_at = NOW(), completed_at = NOW() WHERE id = ?{$tsql}")
+            ->execute(array_merge([count($audience), $finalStatus, $id], $tparams));
+        $this->logAudit('campaign.send', $id, "Processed campaign: delivered={$stats['delivered']} failed={$stats['failed']} suppressed={$stats['suppressed']} tracked={$stats['tracked']} of " . count($audience));
+        $result = ['ok' => ($stats['delivered'] > 0), 'stats' => $stats, 'recipients' => count($audience), 'status' => $finalStatus];
+        if ($trackConversions && !$this->campaignColumnExists('marketing_campaign_recipients', 'tracking_token')) {
+            $result['warning'] = 'Conversion tracking setting is ON, but tracking migration is not run yet. Create/run migration: database/migrations/add_marketing_campaign_conversion_tracking_20261230.php';
+        }
+        return $result;
     }
 
     public function testSend(int $id, int $sampleSize = 5): array
@@ -477,19 +499,329 @@ class CampaignService
 
     private function dispatch(string $channel, string $contact, string $subject, string $body, array $user): bool
     {
-        if ($this->twilio && in_array($channel, ['sms', 'whatsapp'], true)) {
-            try {
-                if ($channel === 'sms') {
-                    $r = $this->twilio->sendSms($contact, $body);
+        try {
+            if ($channel === 'email') {
+                $mailer = new \App\Services\Communication\EmailService();
+                $htmlBody = nl2br((string)$body);
+                $ok = $mailer->send($contact, $subject !== '' ? $subject : 'APS Dream Homes Update', $htmlBody, strip_tags((string)$body));
+                return (bool)$ok;
+            }
+
+            if ($channel === 'sms') {
+                $sms = new \App\Services\Communication\SmsService();
+                $res = $sms->sendSMS($contact, strip_tags((string)$body));
+                return !empty($res['success']);
+            }
+
+            if ($channel === 'whatsapp') {
+                // Prefer configured WhatsApp service; fall back to Twilio if available.
+                $wa = new \App\Services\Communication\WhatsAppService();
+                $res = $wa->sendTextMessage($contact, strip_tags((string)$body));
+                if (!empty($res['success'])) {
+                    return true;
+                }
+                if ($this->twilio) {
+                    $r = $this->twilio->sendWhatsApp($contact, strip_tags((string)$body));
                     return !empty($r['success']);
                 }
-                $r = $this->twilio->sendWhatsApp($contact, $body);
-                return !empty($r['success']);
-            } catch (\Throwable $e) {
-                return true; // TEST_MODE mock always succeeds
+                return false;
+            }
+        } catch (\Throwable $e) {
+            error_log('Campaign dispatch failed [' . $channel . ']: ' . $e->getMessage());
+            return false;
+        }
+
+        if (in_array($channel, ['facebook', 'instagram'], true)) {
+            $social = new \App\Services\SocialMediaService();
+            $postId = $social->createPost([], [
+                'platform' => $channel,
+                'post_content' => strip_tags((string)$body),
+                'status' => 'draft',
+                'posted_by' => $user['name'] ?? 'Campaign',
+            ]);
+            if ($postId <= 0) {
+                return false;
+            }
+            // Attempt publish only when Meta is configured; otherwise keep draft for manual publish.
+            if ($social->isMetaConfigured()) {
+                $result = $social->attemptPost($postId);
+                return !empty($result['success']);
+            }
+            // No Meta config: draft created successfully (not published).
+            return false;
+        }
+
+        // Unsupported channels (push/multi) are not auto-dispatched here.
+        return false;
+    }
+
+    // ========================================================================
+    // CONVERSION TRACKING (marketing campaigns)
+    // ========================================================================
+
+    private array $campaignSchemaCache = [];
+
+    private function campaignTableExists(string $table): bool
+    {
+        $key = 't:' . $table;
+        if (array_key_exists($key, $this->campaignSchemaCache)) return (bool)$this->campaignSchemaCache[$key];
+        try {
+            $stmt = $this->pdo->prepare("SHOW TABLES LIKE ?");
+            $stmt->execute([$table]);
+            $ok = (bool)$stmt->fetch(\PDO::FETCH_NUM);
+        } catch (\Throwable $e) {
+            $ok = false;
+        }
+        $this->campaignSchemaCache[$key] = $ok;
+        return $ok;
+    }
+
+    private function campaignColumnExists(string $table, string $column): bool
+    {
+        $key = 'c:' . $table . '.' . $column;
+        if (array_key_exists($key, $this->campaignSchemaCache)) return (bool)$this->campaignSchemaCache[$key];
+        try {
+            $stmt = $this->pdo->prepare("SHOW COLUMNS FROM `{$table}` LIKE ?");
+            $stmt->execute([$column]);
+            $ok = (bool)$stmt->fetch(\PDO::FETCH_ASSOC);
+        } catch (\Throwable $e) {
+            $ok = false;
+        }
+        $this->campaignSchemaCache[$key] = $ok;
+        return $ok;
+    }
+
+    public function makeTrackingToken(int $campaignId, int $recipientId): string
+    {
+        return substr(hash('sha256', $campaignId . '|' . $recipientId . '|' . microtime(true) . '|' . random_int(1000, 999999)), 0, 40);
+    }
+
+    public function trackingBaseUrl(): string
+    {
+        return rtrim((string)(defined('BASE_URL') ? BASE_URL : ''), '/');
+    }
+
+    public function buildTrackedUrl(string $token, string $targetUrl, string $event = 'click'): string
+    {
+        $base = $this->trackingBaseUrl();
+        $path = $event === 'open' ? '/track/campaign/open/' : '/track/campaign/click/';
+        $url = $base . $path . rawurlencode($token);
+        if ($event !== 'open' && $targetUrl !== '') {
+            $url .= '?url=' . rawurlencode($targetUrl);
+        }
+        return $url;
+    }
+
+    public function injectCampaignTracking(string $body, string $token, string $channel): string
+    {
+        $base = $this->trackingBaseUrl();
+        if ($token === '' || $base === '') return $body;
+        $isHtml = stripos($body, '<html') !== false || stripos($body, '<a ') !== false || stripos($body, '<br') !== false || stripos($body, '<p') !== false;
+        $trackedBody = $body;
+
+        // Wrap http(s) links for click tracking (same-host allowlist enforced at redirect).
+        $trackedBody = (string)preg_replace_callback('/href\s*=\s*(["\'])(https?:\/\/[^"\']+)\1/i', function ($m) use ($token) {
+            $url = $m[2];
+            return 'href=' . $m[1] . $this->buildTrackedUrl($token, $url, 'click') . $m[1];
+        }, $trackedBody);
+        // Plain-text URLs (WhatsApp/SMS)
+        if (!$isHtml) {
+            $trackedBody = (string)preg_replace_callback('/(?<![="\'\w])(https?:\/\/[^\s<>"\']+)/i', function ($m) use ($token) {
+                return $this->buildTrackedUrl($token, $m[1], 'click');
+            }, $trackedBody);
+        }
+
+        if ($channel === 'email') {
+            $pixel = '<img src="' . htmlspecialchars($this->buildTrackedUrl($token, '', 'open'), ENT_QUOTES, 'UTF-8') . '" width="1" height="1" alt="" style="display:none;border:0;" />';
+            if (stripos($trackedBody, '</body>') !== false) {
+                $trackedBody = str_ireplace('</body>', $pixel . '</body>', $trackedBody);
+            } else {
+                $trackedBody .= $pixel;
             }
         }
+        return $trackedBody;
+    }
+
+    public function getRecipientByTrackingToken(string $token): ?array
+    {
+        $token = trim($token);
+        if ($token === '' || !$this->campaignColumnExists('marketing_campaign_recipients', 'tracking_token')) return null;
+        try {
+            $stmt = $this->pdo->prepare("SELECT r.*, c.name AS campaign_name, c.type AS campaign_type, c.target_filters, c.tenant_id AS campaign_tenant_id
+                FROM marketing_campaign_recipients r
+                LEFT JOIN marketing_campaigns c ON c.id = r.campaign_id
+                WHERE r.tracking_token = ? LIMIT 1");
+            $stmt->execute([$token]);
+            $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+            return $row ?: null;
+        } catch (\Throwable $e) {
+            error_log('[CampaignService::getRecipientByTrackingToken] ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    public function recordCampaignEvent(int $campaignId, ?int $recipientId, string $eventType, array $meta = []): void
+    {
+        if ($campaignId <= 0 || !$this->campaignTableExists('marketing_campaign_events')) return;
+        try {
+            $stmt = $this->pdo->prepare("INSERT INTO marketing_campaign_events (tenant_id, campaign_id, recipient_id, event_type, channel, target_url, ip_address, user_agent, meta_json, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+            $stmt->execute([
+                $this->tenantId() > 0 ? $this->tenantId() : 1,
+                $campaignId,
+                $recipientId > 0 ? $recipientId : null,
+                substr($eventType, 0, 30),
+                isset($meta['channel']) ? substr((string)$meta['channel'], 0, 30) : null,
+                isset($meta['target_url']) ? (string)$meta['target_url'] : null,
+                isset($meta['ip_address']) ? substr((string)$meta['ip_address'], 0, 45) : null,
+                isset($meta['user_agent']) ? substr((string)$meta['user_agent'], 0, 500) : null,
+                !empty($meta) ? json_encode($meta, JSON_UNESCAPED_UNICODE) : null,
+            ]);
+        } catch (\Throwable $e) {
+            error_log('[CampaignService::recordCampaignEvent] ' . $e->getMessage());
+        }
+    }
+
+    public function markRecipientOpenedByToken(string $token, array $meta = []): bool
+    {
+        $r = $this->getRecipientByTrackingToken($token);
+        if (!$r) return false;
+        $rid = (int)$r['id'];
+        $cid = (int)$r['campaign_id'];
+        $firstOpen = empty($r['opened_at']);
+        try {
+            $stmt = $this->pdo->prepare("UPDATE marketing_campaign_recipients SET opened_at = COALESCE(opened_at, NOW()), status = CASE WHEN status IN ('pending','sent','delivered') THEN 'opened' ELSE status END WHERE id = ?");
+            $stmt->execute([$rid]);
+            if ($firstOpen) {
+                $this->pdo->prepare("UPDATE marketing_campaigns SET opened_count = COALESCE(opened_count,0) + 1 WHERE id = ?")->execute([$cid]);
+            }
+        } catch (\Throwable $e) {
+            error_log('[CampaignService::markRecipientOpenedByToken] ' . $e->getMessage());
+        }
+        $this->recordCampaignEvent($cid, $rid, 'open', $meta + ['channel' => $r['channel'] ?? null, 'first_open' => $firstOpen]);
         return true;
+    }
+
+    public function markRecipientClickedByToken(string $token, array $meta = []): bool
+    {
+        $r = $this->getRecipientByTrackingToken($token);
+        if (!$r) return false;
+        $rid = (int)$r['id'];
+        $cid = (int)$r['campaign_id'];
+        $firstClick = empty($r['clicked_at']);
+        try {
+            $hasClickCount = $this->campaignColumnExists('marketing_campaign_recipients', 'click_count');
+            $sql = $hasClickCount
+                ? "UPDATE marketing_campaign_recipients SET clicked_at = COALESCE(clicked_at, NOW()), click_count = COALESCE(click_count,0) + 1, status = CASE WHEN status IN ('pending','sent','delivered','opened') THEN 'clicked' ELSE status END WHERE id = ?"
+                : "UPDATE marketing_campaign_recipients SET clicked_at = COALESCE(clicked_at, NOW()), status = CASE WHEN status IN ('pending','sent','delivered','opened') THEN 'clicked' ELSE status END WHERE id = ?";
+            $this->pdo->prepare($sql)->execute([$rid]);
+            if ($firstClick) {
+                $this->pdo->prepare("UPDATE marketing_campaigns SET clicked_count = COALESCE(clicked_count,0) + 1 WHERE id = ?")->execute([$cid]);
+            }
+        } catch (\Throwable $e) {
+            error_log('[CampaignService::markRecipientClickedByToken] ' . $e->getMessage());
+        }
+        $this->recordCampaignEvent($cid, $rid, 'click', $meta + ['channel' => $r['channel'] ?? null, 'first_click' => $firstClick]);
+        return true;
+    }
+
+    public function markRecipientConvertedByToken(string $token, array $meta = []): bool
+    {
+        $r = $this->getRecipientByTrackingToken($token);
+        if (!$r) return false;
+        $rid = (int)$r['id'];
+        $cid = (int)$r['campaign_id'];
+        $firstConversion = false;
+        try {
+            if ($this->campaignColumnExists('marketing_campaign_recipients', 'converted_at')) {
+                $stmt = $this->pdo->prepare("UPDATE marketing_campaign_recipients SET converted_at = COALESCE(converted_at, NOW()), conversion_source = COALESCE(conversion_source, ?) WHERE id = ? AND converted_at IS NULL");
+                $stmt->execute([substr((string)($meta['source'] ?? 'tracked_link'), 0, 50), $rid]);
+                $firstConversion = $stmt->rowCount() > 0;
+                if (!$firstConversion) {
+                    // keep source/timestamp stable; no counter increment on duplicates
+                }
+            } else {
+                $firstConversion = true;
+            }
+            if ($firstConversion && $this->campaignColumnExists('marketing_campaigns', 'converted_count')) {
+                $this->pdo->prepare("UPDATE marketing_campaigns SET converted_count = COALESCE(converted_count,0) + 1, last_conversion_at = NOW() WHERE id = ?")->execute([$cid]);
+            }
+        } catch (\Throwable $e) {
+            error_log('[CampaignService::markRecipientConvertedByToken] ' . $e->getMessage());
+        }
+        $meta['first_conversion'] = $firstConversion;
+        $this->recordCampaignEvent($cid, $rid, 'conversion', $meta + ['channel' => $r['channel'] ?? null]);
+        return true;
+    }
+
+    public function getCampaignTrackingReport(int $campaignId, int $limit = 100): array
+    {
+        $report = [
+            'events' => [],
+            'totals' => ['open' => 0, 'click' => 0, 'conversion' => 0],
+            'unique' => ['open' => 0, 'click' => 0, 'conversion' => 0],
+            'available' => false,
+        ];
+        if ($campaignId <= 0) return $report;
+        try {
+            if ($this->campaignTableExists('marketing_campaign_events')) {
+                $report['available'] = true;
+                $stmt = $this->pdo->prepare("SELECT event_type, COUNT(*) c, COUNT(DISTINCT recipient_id) u FROM marketing_campaign_events WHERE campaign_id = ? GROUP BY event_type");
+                $stmt->execute([$campaignId]);
+                foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+                    $k = (string)($row['event_type'] ?? '');
+                    if (isset($report['totals'][$k])) $report['totals'][$k] = (int)($row['c'] ?? 0);
+                    if (isset($report['unique'][$k])) $report['unique'][$k] = (int)($row['u'] ?? 0);
+                }
+                $stmt = $this->pdo->prepare("SELECT e.*, r.name AS recipient_name, r.email, r.phone FROM marketing_campaign_events e LEFT JOIN marketing_campaign_recipients r ON r.id = e.recipient_id WHERE e.campaign_id = ? ORDER BY e.id DESC LIMIT " . max(1, min(500, $limit)));
+                $stmt->execute([$campaignId]);
+                $report['events'] = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            } elseif ($this->campaignColumnExists('marketing_campaign_recipients', 'tracking_token')) {
+                $report['available'] = true;
+            }
+        } catch (\Throwable $e) {
+            error_log('[CampaignService::getCampaignTrackingReport] ' . $e->getMessage());
+        }
+        return $report;
+    }
+
+    public function createManualTrackingRecipient(int $campaignId, array $data): array
+    {
+        $campaign = $this->getCampaign($campaignId);
+        if (!$campaign) return ['ok' => false, 'error' => 'Campaign not found'];
+        if (!$this->campaignColumnExists('marketing_campaign_recipients', 'tracking_token')) {
+            return ['ok' => false, 'error' => 'Tracking migration not run yet.'];
+        }
+        $name = trim((string)($data['name'] ?? 'Manual Recipient'));
+        $contact = trim((string)($data['contact'] ?? ''));
+        $channel = strtolower(trim((string)($data['channel'] ?? ($campaign['type'] ?? 'manual'))));
+        $email = filter_var($contact, FILTER_VALIDATE_EMAIL) ? $contact : null;
+        $phone = $email ? null : ($contact !== '' ? $contact : null);
+        $token = $this->makeTrackingToken($campaignId, random_int(1000, 999999));
+        $rid = $this->addRecipient($campaignId, [
+            'user_id' => null,
+            'email' => $email,
+            'phone' => $phone,
+            'name' => $name !== '' ? $name : 'Manual Recipient',
+            'channel' => $channel !== '' ? $channel : 'manual',
+            'tracking_token' => $token,
+        ]);
+        if ($rid <= 0) $rid = (int)$this->pdo->lastInsertId();
+        try {
+            $this->pdo->prepare("UPDATE marketing_campaign_recipients SET status = 'sent', sent_at = NOW() WHERE id = ?" . $this->tenantWhere())
+                ->execute(array_merge([$rid], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+        } catch (\Throwable $e) {
+            // non-fatal
+        }
+        $base = $this->trackingBaseUrl();
+        return [
+            'ok' => true,
+            'recipient_id' => $rid,
+            'token' => $token,
+            'click_url' => $base . '/track/campaign/click/' . rawurlencode($token) . '?url=' . rawurlencode($base . '/contact'),
+            'open_url' => $base . '/track/campaign/open/' . rawurlencode($token),
+            'convert_url' => $base . '/track/campaign/convert/' . rawurlencode($token) . '?url=' . rawurlencode($base . '/contact'),
+        ];
     }
 
     // ========================================================================
@@ -1915,12 +2247,24 @@ class CampaignService
     public function addRecipient(int $campaignId, array $recipientData): int
     {
         $tid = $this->tenantId();
+        $token = trim((string)($recipientData['tracking_token'] ?? ''));
+        $hasTokenCol = $token !== '' && $this->campaignColumnExists('marketing_campaign_recipients', 'tracking_token');
         if ($tid > 1) {
-            $stmt = $this->pdo->prepare("INSERT INTO marketing_campaign_recipients (campaign_id, user_id, email, phone, name, channel, status, tenant_id) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)");
-            $stmt->execute([$campaignId, $recipientData['user_id'] ?? null, $recipientData['email'] ?? null, $recipientData['phone'] ?? null, $recipientData['name'] ?? null, $recipientData['channel'] ?? 'email', $tid]);
+            if ($hasTokenCol) {
+                $stmt = $this->pdo->prepare("INSERT INTO marketing_campaign_recipients (campaign_id, user_id, email, phone, name, channel, tracking_token, status, tenant_id) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)");
+                $stmt->execute([$campaignId, $recipientData['user_id'] ?? null, $recipientData['email'] ?? null, $recipientData['phone'] ?? null, $recipientData['name'] ?? null, $recipientData['channel'] ?? 'email', $token, $tid]);
+            } else {
+                $stmt = $this->pdo->prepare("INSERT INTO marketing_campaign_recipients (campaign_id, user_id, email, phone, name, channel, status, tenant_id) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)");
+                $stmt->execute([$campaignId, $recipientData['user_id'] ?? null, $recipientData['email'] ?? null, $recipientData['phone'] ?? null, $recipientData['name'] ?? null, $recipientData['channel'] ?? 'email', $tid]);
+            }
         } else {
-            $stmt = $this->pdo->prepare("INSERT INTO marketing_campaign_recipients (campaign_id, user_id, email, phone, name, channel, status) VALUES (?, ?, ?, ?, ?, ?, 'pending')");
-            $stmt->execute([$campaignId, $recipientData['user_id'] ?? null, $recipientData['email'] ?? null, $recipientData['phone'] ?? null, $recipientData['name'] ?? null, $recipientData['channel'] ?? 'email']);
+            if ($hasTokenCol) {
+                $stmt = $this->pdo->prepare("INSERT INTO marketing_campaign_recipients (campaign_id, user_id, email, phone, name, channel, tracking_token, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')");
+                $stmt->execute([$campaignId, $recipientData['user_id'] ?? null, $recipientData['email'] ?? null, $recipientData['phone'] ?? null, $recipientData['name'] ?? null, $recipientData['channel'] ?? 'email', $token]);
+            } else {
+                $stmt = $this->pdo->prepare("INSERT INTO marketing_campaign_recipients (campaign_id, user_id, email, phone, name, channel, status) VALUES (?, ?, ?, ?, ?, ?, 'pending')");
+                $stmt->execute([$campaignId, $recipientData['user_id'] ?? null, $recipientData['email'] ?? null, $recipientData['phone'] ?? null, $recipientData['name'] ?? null, $recipientData['channel'] ?? 'email']);
+            }
         }
         return (int)$this->pdo->lastInsertId();
     }

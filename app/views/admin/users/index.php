@@ -281,10 +281,24 @@ $perPage = $per_page ?? 20;
 <?php endif; ?>
 
 <!-- Users Table -->
+<style>
+#usersTable th, #usersTable td { white-space: nowrap; vertical-align: middle; }
+#usersTable td[data-col="email"] { white-space: normal; min-width: 220px; word-break: break-word; }
+#usersTable td[data-col="user"] { min-width: 220px; }
+#usersTable th[data-col="actions"],
+#usersTable td[data-col="actions"] { position: sticky; right: 0; background: var(--bs-body-bg, #fff); z-index: 2; box-shadow: -6px 0 8px -6px rgba(0,0,0,.12); }
+#usersTable thead th { position: sticky; top: 0; background: var(--bs-tertiary-bg, #f8f9fa); z-index: 3; }
+#usersTable thead th[data-col="actions"] { z-index: 4; }
+#usersTable .btn-group .btn { padding: .25rem .45rem; }
+</style>
 <div class="card border-0 shadow-sm">
     <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0 aps-mcards" id="usersTable">
+        <div class="px-3 pt-3 pb-2 d-flex justify-content-between align-items-center gap-2 flex-wrap border-bottom bg-body-tertiary">
+            <small class="text-muted"><i class="fas fa-arrows-alt-h me-1"></i>Left-right scroll available. <span class="d-none d-md-inline">Actions column sticky hai (right side).</span></small>
+            <small class="text-muted">Showing <?= count($users ?? []) ?> users on this page</small>
+        </div>
+        <div class="table-responsive" style="overflow-x:auto; overflow-y:auto; -webkit-overflow-scrolling:touch; max-width:100%; max-height:72vh;">
+            <table class="table table-hover mb-0 align-middle" id="usersTable" style="min-width:1220px;">
                 <thead class="bg-light">
                     <tr>
                         <th scope="col" class="border-0 ps-4" style="width: 40px;" data-col="select">
@@ -388,8 +402,8 @@ $perPage = $per_page ?? 20;
     </div>
 </div>
 
-<!-- Mobile Card View (hidden on desktop) -->
-<div class="d-lg-none" id="mobileCardView">
+<!-- Mobile Card View (kept hidden to avoid duplicate rendering; table has horizontal scroll) -->
+<div class="d-none" id="mobileCardView">
     <?php if (!empty($users)): ?>
     <div class="row g-3" id="mobileCardsContainer">
         <?php foreach ($users as $user): ?>

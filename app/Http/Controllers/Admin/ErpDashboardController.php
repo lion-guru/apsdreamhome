@@ -425,17 +425,21 @@ class ErpDashboardController extends AdminController
             [$sSql, $sParams] = $this->tCond('s');
             $rows = $this->db->fetchAll("
                 SELECT s.id AS schedule_id, s.installment_no, s.due_date, s.amount, s.paid_amount, s.status,
-                        b.booking_number, p.plot_number, c.name AS colony_name,
-                        COALESCE(u1.name, u2.name, 'Customer') AS customer_name,
-                        COALESCE(u1.phone, u2.phone, '') AS customer_phone
+                        COALESCE(pb.booking_number, b.booking_number, CONCAT('BK-', s.booking_id)) AS booking_number,
+                        p.plot_number, c.name AS colony_name,
+                        COALESCE(NULLIF(pb.customer_name, ''), u1.name, u2.name, ub1.name, ub2.name, 'Customer') AS customer_name,
+                        COALESCE(NULLIF(pb.customer_phone, ''), u1.phone, u2.phone, ub1.phone, ub2.phone, '') AS customer_phone
                  FROM booking_payment_schedules s
-                 LEFT JOIN bookings b ON b.id = s.booking_id
-                 LEFT JOIN plots p ON p.id = b.plot_id
-                 LEFT JOIN colonies c ON c.id = COALESCE(b.colony_id, p.colony_id)
-                 LEFT JOIN users u1 ON u1.id = b.customer_id
-                 LEFT JOIN users u2 ON u2.id = b.user_id
+                 LEFT JOIN plot_bookings pb ON pb.id = s.booking_id
+                 LEFT JOIN bookings b ON b.id = s.booking_id AND pb.id IS NULL
+                 LEFT JOIN plots p ON p.id = COALESCE(pb.plot_id, b.plot_id)
+                 LEFT JOIN colonies c ON c.id = COALESCE(pb.colony_id, b.colony_id, p.colony_id)
+                 LEFT JOIN users u1 ON u1.id = pb.customer_id
+                 LEFT JOIN users u2 ON u2.id = pb.user_id
+                 LEFT JOIN users ub1 ON ub1.id = b.customer_id
+                 LEFT JOIN users ub2 ON ub2.id = b.user_id
                  WHERE DATE_FORMAT(s.due_date, '%Y-%m') = ?{$sSql}
-                 ORDER BY s.due_date, b.booking_number
+                 ORDER BY s.due_date, COALESCE(pb.booking_number, b.booking_number, ''), s.installment_no
                  LIMIT 1000
             ", array_merge([$month], $sParams)) ?: [];
         } catch (\Throwable $e) {
@@ -477,15 +481,19 @@ class ErpDashboardController extends AdminController
                 SELECT s.id AS schedule_id, s.installment_no, s.due_date, s.amount,
                        (s.amount - COALESCE(s.paid_amount, 0)) AS due_amount,
                        DATEDIFF(CURDATE(), s.due_date) AS overdue_days,
-                       b.booking_number, p.plot_number, c.name AS colony_name,
-                       COALESCE(u1.name, u2.name, 'Customer') AS customer_name,
-                       COALESCE(u1.phone, u2.phone, '') AS customer_phone
+                       COALESCE(pb.booking_number, b.booking_number, CONCAT('BK-', s.booking_id)) AS booking_number,
+                       p.plot_number, c.name AS colony_name,
+                       COALESCE(NULLIF(pb.customer_name, ''), u1.name, u2.name, ub1.name, ub2.name, 'Customer') AS customer_name,
+                       COALESCE(NULLIF(pb.customer_phone, ''), u1.phone, u2.phone, ub1.phone, ub2.phone, '') AS customer_phone
                 FROM booking_payment_schedules s
-                LEFT JOIN bookings b ON b.id = s.booking_id
-                LEFT JOIN plots p ON p.id = b.plot_id
-                LEFT JOIN colonies c ON c.id = COALESCE(b.colony_id, p.colony_id)
-                LEFT JOIN users u1 ON u1.id = b.customer_id
-                LEFT JOIN users u2 ON u2.id = b.user_id
+                LEFT JOIN plot_bookings pb ON pb.id = s.booking_id
+                LEFT JOIN bookings b ON b.id = s.booking_id AND pb.id IS NULL
+                LEFT JOIN plots p ON p.id = COALESCE(pb.plot_id, b.plot_id)
+                LEFT JOIN colonies c ON c.id = COALESCE(pb.colony_id, b.colony_id, p.colony_id)
+                LEFT JOIN users u1 ON u1.id = pb.customer_id
+                LEFT JOIN users u2 ON u2.id = pb.user_id
+                LEFT JOIN users ub1 ON ub1.id = b.customer_id
+                LEFT JOIN users ub2 ON ub2.id = b.user_id
                 WHERE s.id = ?{$sSql}
             ", array_merge([$scheduleId], $sParams));
         } catch (\Throwable $e) {

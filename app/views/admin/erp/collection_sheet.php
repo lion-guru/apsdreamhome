@@ -55,10 +55,19 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                             <tr><th scope="col">#</th><th scope="col">Booking</th><th scope="col">Plot</th><th scope="col">Customer</th><th scope="col">Due Date</th><th scope="col" class="text-end">Due</th><th scope="col" class="text-end">Paid</th><th scope="col" class="text-end">Outstanding</th><th scope="col">Status</th><th scope="col">Action</th></tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($rows as $r):
-                                $out = max(0, (float)($r['amount'] ?? 0) - (float)($r['paid_amount'] ?? 0)); ?>
+                            <?php $sr = 0; foreach ($rows as $r): $sr++;
+                                $out = max(0, (float)($r['amount'] ?? 0) - (float)($r['paid_amount'] ?? 0));
+                                $status = strtolower((string)($r['status'] ?? ''));
+                                $statusClass = match ($status) {
+                                    'paid' => 'success',
+                                    'overdue' => 'danger',
+                                    'partial' => 'info',
+                                    'pending' => 'warning',
+                                    default => 'secondary',
+                                };
+                            ?>
                             <tr>
-                                <td><?= (int)($r['installment_no'] ?? 0) ?></td>
+                                <td><?= $sr ?><br><small class="text-muted">EMI #<?= (int)($r['installment_no'] ?? 0) ?></small></td>
                                 <td><?= htmlspecialchars($r['booking_number'] ?? '-') ?></td>
                                 <td><?= htmlspecialchars($r['plot_number'] ?? '-') ?> <small class="text-muted"><?= htmlspecialchars($r['colony_name'] ?? '') ?></small></td>
                                 <td><?= htmlspecialchars($r['customer_name'] ?? '-') ?><br><small class="text-muted"><?= htmlspecialchars($r['customer_phone'] ?? '') ?></small></td>

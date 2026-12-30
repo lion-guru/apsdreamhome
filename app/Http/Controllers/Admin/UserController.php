@@ -1171,6 +1171,7 @@ class UserController extends AdminController
             $amount = (float)($_POST['amount'] ?? 0);
             $reason = trim($_POST['reason'] ?? '');
             if ($amount <= 0) return $this->jsonError('Amount must be positive', 400);
+            if ($reason === '') return $this->jsonError('Reason is required', 400);
 
             $adminId = $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0;
             $tid = (int)$this->tenantId();
@@ -1238,6 +1239,7 @@ class UserController extends AdminController
             $amount = (float)($_POST['amount'] ?? 0);
             $reason = trim($_POST['reason'] ?? '');
             if ($amount <= 0) return $this->jsonError('Amount must be positive', 400);
+            if ($reason === '') return $this->jsonError('Reason is required', 400);
 
             $adminId = $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0;
             $tid = (int)$this->tenantId();

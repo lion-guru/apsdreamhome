@@ -100,41 +100,101 @@ $csrf = $_SESSION['csrf_token'] ?? '';
 <div class="modal fade" id="creditModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
     <div class="modal-header"><h5 class="modal-title"><i class="fas fa-plus-circle text-success me-2"></i>Credit Wallet</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
     <div class="modal-body">
-        <form id="creditForm">
+        <div class="small text-muted mb-2">Current balance: <strong>₹<?= number_format((float)($wallet['balance'] ?? 0)) ?></strong></div>
+        <div id="creditMsg" class="alert d-none mb-3" role="alert"></div>
+        <form id="creditForm" onsubmit="event.preventDefault(); creditWallet();">
             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
             <input type="hidden" name="idem_key" value="<?= bin2hex(random_bytes(8)) ?>">
             <div class="mb-3"><label class="form-label">Amount (₹)</label><input aria-label="Amount" type="number" class="form-control" name="amount" required min="1" step="1"></div>
-            <div class="mb-3"><label class="form-label">Reason</label><input aria-label="Reason" type="text" class="form-control" name="reason" placeholder="e.g. Bonus, Referral reward, Manual correction"></div>
+            <div class="mb-3"><label class="form-label">Reason</label><input aria-label="Reason" type="text" class="form-control" name="reason" placeholder="e.g. Bonus, Referral reward, Manual correction" required minlength="3"></div>
         </form>
+        <small class="text-muted">Duplicate click safe hai (idempotency key). Success ke baad page refresh hoga.</small>
     </div>
-    <div class="modal-footer"><button class="btn btn-success" onclick="creditWallet()">Credit</button></div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" id="creditBtn" class="btn btn-success" onclick="creditWallet()">Credit</button>
+    </div>
 </div></div></div>
 
 <!-- Debit Modal -->
 <div class="modal fade" id="debitModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
     <div class="modal-header"><h5 class="modal-title"><i class="fas fa-minus-circle text-warning me-2"></i>Debit Wallet</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
     <div class="modal-body">
-        <form id="debitForm">
+        <div class="small text-muted mb-2">Current balance: <strong>₹<?= number_format((float)($wallet['balance'] ?? 0)) ?></strong></div>
+        <div id="debitMsg" class="alert d-none mb-3" role="alert"></div>
+        <form id="debitForm" onsubmit="event.preventDefault(); debitWallet();">
             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
             <input type="hidden" name="idem_key" value="<?= bin2hex(random_bytes(8)) ?>">
             <div class="mb-3"><label class="form-label">Amount (₹)</label><input aria-label="Amount" type="number" class="form-control" name="amount" required min="1" step="1"></div>
-            <div class="mb-3"><label class="form-label">Reason</label><input aria-label="Reason" type="text" class="form-control" name="reason" placeholder="e.g. Penalty, Adjustment, Correction"></div>
+            <div class="mb-3"><label class="form-label">Reason</label><input aria-label="Reason" type="text" class="form-control" name="reason" placeholder="e.g. Penalty, Adjustment, Correction" required minlength="3"></div>
         </form>
+        <div class="alert alert-warning py-2 small mb-2"><strong>Warning:</strong> Admin debit kisi bhi wallet balance par lag sakta hai (manual/online/commission/refund source ho sakta hai). Sirf valid reason + audit trail ke saath use karein.</div>
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="debitConfirmCheck" required>
+            <label class="form-check-label small" for="debitConfirmCheck">I verified reason and understand this will debit user balance (including online/commission funds).</label>
+        </div>
+        <small class="text-muted">Admin debit ledger/audit me record hoga. Duplicate click safe hai.</small>
     </div>
-    <div class="modal-footer"><button class="btn btn-warning" onclick="debitWallet()">Debit</button></div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" id="debitBtn" class="btn btn-warning" onclick="debitWallet()">Debit</button>
+    </div>
 </div></div></div>
 
 <script>
+function showWalletMsg(id, type, msg) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = 'alert alert-' + type + ' mb-3';
+    el.textContent = msg;
+    el.classList.remove('d-none');
+}
+function setWalletBtn(btnId, busy, busyText, normalText) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.disabled = !!busy;
+    btn.textContent = busy ? busyText : normalText;
+}
 function creditWallet() {
+    const form = document.getElementById('creditForm');
+    if (!form || !form.reportValidity()) return;
+    const amt=form.amount?.value||''; if (!confirm('Credit wallet amount ₹'+amt+'?')) return;
+    setWalletBtn('creditBtn', true, 'Processing...', 'Credit');
     showLoader();
     fetch('<?= $base ?>/admin/users/<?= $user['id'] ?>/wallet/credit', {
-        method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest'}, body: new URLSearchParams(new FormData(document.getElementById('creditForm')))
-    }).then(r => r.json()).then(d => { showToast(d.message || d.error, 'danger'); if (d.success) location.reload(); }).catch(() => showToast('Error', 'danger')).finally(() => hideLoader());
+        method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest'}, body: new URLSearchParams(new FormData(form))
+    }).then(r => r.json()).then(d => {
+        const msg = d.message || d.error || (d.success ? 'Wallet credited.' : 'Credit failed.');
+        showToast(msg, d.success ? 'success' : 'danger');
+        showWalletMsg('creditMsg', d.success ? 'success' : 'danger', msg);
+        if (d.success) { setTimeout(() => location.reload(), 900); }
+        else { setWalletBtn('creditBtn', false, 'Processing...', 'Credit'); }
+    }).catch(() => {
+        showToast('Error', 'danger');
+        showWalletMsg('creditMsg', 'danger', 'Request failed. Please try again.');
+        setWalletBtn('creditBtn', false, 'Processing...', 'Credit');
+    }).finally(() => hideLoader());
 }
 function debitWallet() {
+    const form = document.getElementById('debitForm');
+    const ack = document.getElementById('debitConfirmCheck');
+    if (!form || !form.reportValidity()) return;
+    if (ack && !ack.checked) { showWalletMsg('debitMsg','warning','Please confirm the debit acknowledgement checkbox.'); return; }
+    const amt=form.amount?.value||''; if (!confirm('Debit wallet amount ₹'+amt+'? This affects user balance and may include online/commission funds. Continue?')) return;
+    setWalletBtn('debitBtn', true, 'Processing...', 'Debit');
     showLoader();
     fetch('<?= $base ?>/admin/users/<?= $user['id'] ?>/wallet/debit', {
-        method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest'}, body: new URLSearchParams(new FormData(document.getElementById('debitForm')))
-    }).then(r => r.json()).then(d => { showToast(d.message || d.error, 'danger'); if (d.success) location.reload(); }).catch(() => showToast('Error', 'danger')).finally(() => hideLoader());
+        method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest'}, body: new URLSearchParams(new FormData(form))
+    }).then(r => r.json()).then(d => {
+        const msg = d.message || d.error || (d.success ? 'Wallet debited.' : 'Debit failed.');
+        showToast(msg, d.success ? 'success' : 'danger');
+        showWalletMsg('debitMsg', d.success ? 'success' : 'danger', msg);
+        if (d.success) { setTimeout(() => location.reload(), 900); }
+        else { setWalletBtn('debitBtn', false, 'Processing...', 'Debit'); }
+    }).catch(() => {
+        showToast('Error', 'danger');
+        showWalletMsg('debitMsg', 'danger', 'Request failed. Please try again.');
+        setWalletBtn('debitBtn', false, 'Processing...', 'Debit');
+    }).finally(() => hideLoader());
 }
 </script>

@@ -190,14 +190,14 @@ class HomePageController extends BaseController
         $showcase_colonies = [];
         try {
             $colStmt = $this->db->prepare("
-                SELECT c.id, c.name, c.slug, c.description, c.image_path, d.name AS district_name,
+                SELECT c.id, c.name, c.slug, c.description, c.image_path, c.status, d.name AS district_name,
                        COUNT(CASE WHEN p.status = 'available' AND p.is_active = 1 THEN 1 END) AS available_plots,
                        COUNT(p.id) AS total_plots
                 FROM colonies c
                 LEFT JOIN districts d ON c.district_id = d.id
                 LEFT JOIN plots p ON p.colony_id = c.id
                 WHERE c.is_active = 1
-                GROUP BY c.id, c.name, c.slug, c.description, c.image_path, d.name
+                GROUP BY c.id, c.name, c.slug, c.description, c.image_path, c.status, d.name
                 ORDER BY available_plots DESC, c.id ASC
             ");
             $colStmt->execute();

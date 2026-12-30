@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', function(){
                 <div class="col-lg-5">
                     <div class="hero-search-glass glass-panel hover-lift premium-reveal">
                         <div class="card-header text-center py-4 border-bottom">
-                            <h2 class="fs-5 mb-0 fw-semibold text-dark"><i class="fas fa-search me-2"></i><?= __('search') ?> <?= __('properties') ?></h2>
+                            <h2 class="fs-5 mb-0 fw-semibold text-white"><i class="fas fa-search me-2 text-info"></i><?= __('search') ?> <?= __('properties') ?></h2>
                         </div>
                         <div class="card-body p-4">
                             <form action="<?php echo BASE_URL; ?>/properties" method="GET">
@@ -292,7 +292,7 @@ document.addEventListener('DOMContentLoaded', function(){
                             <img src="<?= BASE_URL ?>/assets/images/projects/gorakhpur/suryoday1.jpeg" alt="Building Progress" class="img-cover" loading="lazy" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/images/placeholder/property.svg'">
                         </div>
                         <div>
-                            <img src="<?= BASE_URL ?>/assets/images/projects/gorakhpur/raghunath-nagri-site-photo.jpg" alt="Modern Construction" class="img-cover" loading="lazy" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/images/placeholder/property.svg'">
+                            <img src="<?= BASE_URL ?>/assets/images/projects/gorakhpur/raghunath-nagri-motiram.jpg" alt="Modern Construction" class="img-cover" loading="lazy" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/images/placeholder/property.svg'">
                         </div>
                     </div>
                 </div>
@@ -318,30 +318,56 @@ document.addEventListener('DOMContentLoaded', function(){
             <div class="row g-4">
                 <?php
                 $showcaseColonies = !empty($showcase_colonies) ? $showcase_colonies : [
-                    ['name' => __('home_colony_suryoday'), 'slug' => 'suryoday-colony', 'description' => __('home_colony_suryoday_desc'), 'district_name' => __('loc_gorakhpur'), 'available_plots' => 266, 'image_path' => 'assets/images/projects/gorakhpur/suryoday.jpg'],
-                    ['name' => __('home_colony_braj_radha'), 'slug' => 'braj-radha-nagri', 'description' => __('home_colony_braj_radha_desc'), 'district_name' => __('loc_gorakhpur'), 'available_plots' => 172, 'image_path' => 'assets/images/projects/gorakhpur/braj-radha-nagri.jpg'],
-                    ['name' => 'Raghunath Nagri', 'slug' => 'raghunath-nagri-motiram', 'description' => 'Residential & commercial plots at Motiram Adda, Gorakhpur with wide roads and 36-month 0% EMI.', 'district_name' => __('loc_gorakhpur'), 'available_plots' => 241, 'image_path' => 'assets/images/projects/gorakhpur/raghunath-nagri-site-photo.jpg'],
-                    ['name' => __('home_colony_budh_bihar'), 'slug' => 'budh-bihar-colony', 'description' => __('home_colony_budh_bihar_desc'), 'district_name' => __('loc_kushinagar'), 'available_plots' => 7, 'image_path' => 'assets/images/projects/kushinagar/budh-bihar.jpg'],
+                    ['name' => __('home_colony_suryoday'), 'slug' => 'suryoday-colony', 'description' => __('home_colony_suryoday_desc'), 'district_name' => __('loc_gorakhpur'), 'available_plots' => 266, 'status' => 'planning', 'image_path' => 'assets/images/projects/gorakhpur/suryoday.jpg'],
+                    ['name' => __('home_colony_braj_radha'), 'slug' => 'braj-radha-nagri', 'description' => __('home_colony_braj_radha_desc'), 'district_name' => __('loc_gorakhpur'), 'available_plots' => 172, 'status' => 'planning', 'image_path' => 'assets/images/projects/gorakhpur/braj-radha-nagri.jpg'],
+                    ['name' => 'Raghunath Nagri', 'slug' => 'raghunath-nagri-motiram', 'description' => 'Residential & commercial plots at Motiram Adda, Gorakhpur with wide roads and 36-month 0% EMI.', 'district_name' => __('loc_gorakhpur'), 'available_plots' => 241, 'status' => 'planning', 'image_path' => 'assets/images/projects/gorakhpur/raghunath-nagri-motiram.jpg'],
+                    ['name' => __('home_colony_budh_bihar'), 'slug' => 'budh-bihar-colony', 'description' => __('home_colony_budh_bihar_desc'), 'district_name' => __('loc_kushinagar'), 'available_plots' => 7, 'status' => 'planning', 'image_path' => 'assets/images/projects/kushinagar/budh-bihar.jpg'],
                 ];
                 foreach ($showcaseColonies as $scCol):
                     $colName = $scCol['name'] ?? 'APS Colony';
                     $colSlug = $scCol['slug'] ?? '';
                     $colAvail = (int)($scCol['available_plots'] ?? 0);
                     $colDistrict = $scCol['district_name'] ?? 'Gorakhpur';
-                    $colImg = $scCol['image_path'] ?? '';
-                    if (empty($colImg)) {
-                        if (stripos($colName, 'Raghunath') !== false) $colImg = 'assets/images/projects/gorakhpur/raghunath-nagri-site-photo.jpg';
-                        elseif (stripos($colName, 'Braj') !== false) $colImg = 'assets/images/projects/gorakhpur/braj-radha-nagri.jpg';
-                        elseif (stripos($colName, 'Budh') !== false) $colImg = 'assets/images/projects/kushinagar/budh-bihar.jpg';
-                        elseif (stripos($colName, 'Suryoday') !== false) $colImg = 'assets/images/projects/gorakhpur/suryoday.jpg';
-                        // No dedicated photo asset for other colonies yet —
-                        // honest placeholder instead of another colony's photo.
-                        else $colImg = 'assets/images/placeholder/property.svg';
+                    $colStatus = strtolower((string)($scCol['status'] ?? ''));
+                    $colImg = (string)($scCol['image_path'] ?? '');
+
+                    // Prefer a real photo over a map/placeholder file when DB points to a map.
+                    $looksLikeMap = $colImg !== '' && (bool)preg_match('/(^|[\/_-])map([\/_.-]|$)/i', $colImg);
+                    $localImgPath = $colImg !== '' && strpos($colImg, 'http') !== 0
+                        ? (__DIR__ . '/../../../' . ltrim($colImg, '/'))
+                        : '';
+                    $localImgMissing = $localImgPath !== '' && !is_file($localImgPath);
+
+                    if ($colImg === '' || $looksLikeMap || $localImgMissing) {
+                        $photoFallback = '';
+                        if (stripos($colName, 'Raghunath') !== false) $photoFallback = 'assets/images/projects/gorakhpur/raghunath-nagri-motiram.jpg';
+                        elseif (stripos($colName, 'Braj') !== false) $photoFallback = 'assets/images/projects/gorakhpur/braj-radha-nagri.jpg';
+                        elseif (stripos($colName, 'Budh') !== false) $photoFallback = 'assets/images/projects/kushinagar/budh-bihar.jpg';
+                        elseif (stripos($colName, 'Suryoday') !== false) $photoFallback = 'assets/images/projects/gorakhpur/suryoday.jpg';
+
+                        // Use photo fallback when available; otherwise keep DB image (if any) or placeholder.
+                        if ($photoFallback !== '' && is_file(__DIR__ . '/../../../' . $photoFallback)) {
+                            $colImg = $photoFallback;
+                        } elseif ($colImg === '' || $localImgMissing) {
+                            $colImg = 'assets/images/placeholder/property.svg';
+                        }
                     }
+
                     $colImgUrl = (strpos($colImg, 'http') === 0) ? $colImg : (BASE_URL . '/' . ltrim($colImg, '/'));
                     $colDesc = !empty($scCol['description']) ? $scCol['description'] : "{$colAvail} available plots in {$colDistrict} with clear titles and 36-month 0% EMI.";
-                    $badgeCls = $colAvail >= 100 ? 'badge-delivered' : ($colAvail > 10 ? 'badge-ongoing' : 'badge-upcoming');
-                    $badgeLbl = $colAvail >= 100 ? __('home_colony_delivered') : ($colAvail > 10 ? __('home_colony_ongoing') : __('home_colony_upcoming'));
+
+                    // Badge should reflect colony status, not available-plot count.
+                    if (in_array($colStatus, ['completed', 'delivered', 'sold_out', 'soldout'], true)) {
+                        $badgeCls = 'badge-delivered';
+                        $badgeLbl = __('home_colony_delivered');
+                    } elseif (in_array($colStatus, ['upcoming', 'planned', 'proposed'], true)) {
+                        $badgeCls = 'badge-upcoming';
+                        $badgeLbl = __('home_colony_upcoming');
+                    } else {
+                        // planning / active / ongoing / unknown => show as ongoing/booking-open style
+                        $badgeCls = 'badge-ongoing';
+                        $badgeLbl = __('home_colony_ongoing');
+                    }
                 ?>
                 <div class="col-md-6 col-lg-4">
                     <div class="service-card p-0 overflow-hidden hover-lift h-100 premium-reveal d-flex flex-column">
@@ -495,7 +521,7 @@ document.addEventListener('DOMContentLoaded', function(){
                         if ($projectTitle && stripos($projectTitle, 'Suryoday') !== false) {
                             $imgPath .= 'gorakhpur/suryoday.jpg';
                         } elseif ($projectTitle && stripos($projectTitle, 'Raghunath') !== false) {
-                            $imgPath .= 'gorakhpur/raghunath-nagri-site-photo.jpg';
+                            $imgPath .= 'gorakhpur/raghunath-nagri-motiram.jpg';
                         } elseif ($projectTitle && stripos($projectTitle, 'Braj') !== false || stripos($projectTitle, 'Radha') !== false) {
                             $imgPath .= 'gorakhpur/braj-radha-nagri.jpg';
                         } elseif ($projectTitle && stripos($projectTitle, 'Budh') !== false) {

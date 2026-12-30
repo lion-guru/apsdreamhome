@@ -88,7 +88,7 @@ $buildFilterUrl = function($newParams = []) use ($curStatus, $curCategory, $curQ
     <!-- Header Row -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h1 class="h3 mb-1 text-gray-800 fw-bold">
+            <h1 class="h3 mb-1 fw-bold">
                 <i class="fas fa-bell text-warning me-2"></i><?= htmlspecialchars($page_heading ?? 'Notification Center') ?>
             </h1>
             <p class="text-muted small mb-0">System alerts, new leads, customer payments, and team review notifications</p>
@@ -116,13 +116,13 @@ $buildFilterUrl = function($newParams = []) use ($curStatus, $curCategory, $curQ
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
                 <div class="nav nav-pills" role="tablist">
                     <a class="nav-link btn-sm <?= $curStatus === 'all' ? 'active' : '' ?>" href="<?= $buildFilterUrl(['status' => 'all']) ?>">
-                        All <span class="badge rounded-pill ms-1 <?= $curStatus === 'all' ? 'bg-light text-dark' : 'bg-secondary' ?>"><?= $stats['all'] ?? 0 ?></span>
+                        All <span class="badge rounded-pill ms-1 <?= $curStatus === 'all' ? 'bg-white text-dark' : 'bg-secondary' ?>"><?= $stats['all'] ?? 0 ?></span>
                     </a>
                     <a class="nav-link btn-sm <?= $curStatus === 'unread' ? 'active' : '' ?>" href="<?= $buildFilterUrl(['status' => 'unread']) ?>">
                         Unread <span class="badge rounded-pill ms-1 <?= $curStatus === 'unread' ? 'bg-danger' : 'bg-danger-subtle text-danger' ?>"><?= $stats['unread'] ?? 0 ?></span>
                     </a>
                     <a class="nav-link btn-sm <?= $curStatus === 'read' ? 'active' : '' ?>" href="<?= $buildFilterUrl(['status' => 'read']) ?>">
-                        Read <span class="badge rounded-pill ms-1 <?= $curStatus === 'read' ? 'bg-light text-dark' : 'bg-secondary' ?>"><?= $stats['read'] ?? 0 ?></span>
+                        Read <span class="badge rounded-pill ms-1 <?= $curStatus === 'read' ? 'bg-white text-dark' : 'bg-secondary' ?>"><?= $stats['read'] ?? 0 ?></span>
                     </a>
                 </div>
 
@@ -150,13 +150,13 @@ $buildFilterUrl = function($newParams = []) use ($curStatus, $curCategory, $curQ
                 <?php if ($curCategory !== 'all'): ?><input type="hidden" name="category" value="<?= htmlspecialchars($curCategory) ?>"><?php endif; ?>
                 <div class="col-md-5 col-sm-12">
                     <div class="input-group input-group-sm">
-                        <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+                        <span class="input-group-text"><i class="fas fa-search text-muted"></i></span>
                         <input type="text" name="q" id="notif_search_input" aria-label="Search notifications" class="form-control" placeholder="Search notification title or message..." value="<?= htmlspecialchars($curQuery) ?>">
                     </div>
                 </div>
                 <div class="col-md-3 col-sm-6">
                     <div class="input-group input-group-sm">
-                        <span class="input-group-text bg-white"><i class="far fa-calendar-alt text-muted"></i></span>
+                        <span class="input-group-text"><i class="far fa-calendar-alt text-muted"></i></span>
                         <input type="date" name="date" id="notif_date_input" aria-label="Filter by date" class="form-control" value="<?= htmlspecialchars($curDate) ?>">
                     </div>
                 </div>
@@ -172,8 +172,8 @@ $buildFilterUrl = function($newParams = []) use ($curStatus, $curCategory, $curQ
 
     <!-- Notification List Card -->
     <div class="card shadow-sm border-0" style="border-radius: 12px; overflow: hidden;">
-        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-            <h6 class="m-0 fw-bold text-dark">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 fw-bold">
                 Notifications (<?= $totalItems ?>)
             </h6>
             <?php if ($totalItems > 0): ?>
@@ -207,7 +207,7 @@ $buildFilterUrl = function($newParams = []) use ($curStatus, $curCategory, $curQ
                             $actionUrl = resolveActionUrl($n['action_url'] ?? '');
                             $relTime = formatRelativeTime($n['created_at'] ?? '');
                         ?>
-                        <div class="list-group-item list-group-item-action py-3 px-4 d-flex align-items-start gap-3 <?= $isUnread ? 'bg-light border-start border-4 border-primary' : '' ?>" id="notif-row-<?= $n['id'] ?>">
+                        <div class="list-group-item list-group-item-action py-3 px-4 d-flex align-items-start gap-3 <?= $isUnread ? 'border-start border-4 border-primary' : '' ?>" id="notif-row-<?= $n['id'] ?>" style="<?= $isUnread ? 'background-color: var(--bs-tertiary-bg, rgba(13,110,253,0.04));' : '' ?>">
                             <!-- Category Icon Wrap -->
                             <div class="flex-shrink-0 mt-1">
                                 <span class="rounded-3 d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-size: 16px; <?= $badgeClass ?>">
@@ -216,10 +216,10 @@ $buildFilterUrl = function($newParams = []) use ($curStatus, $curCategory, $curQ
                             </div>
 
                             <!-- Content Column -->
-                            <div class="flex-grow-1 min-w-0">
-                                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                    <div>
-                                        <h6 class="mb-1 text-dark <?= $isUnread ? 'fw-bold' : '' ?>" style="font-size: 14.5px;">
+                            <div class="flex-grow-1 min-w-0" style="overflow-wrap: break-word;">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-1 flex-wrap">
+                                    <div class="min-w-0">
+                                        <h6 class="mb-1 <?= $isUnread ? 'fw-bold' : '' ?>" style="font-size: 14.5px; overflow-wrap: break-word;">
                                             <?= htmlspecialchars($n['title']) ?>
                                             <?php if ($isUnread): ?>
                                                 <span class="badge bg-danger rounded-pill ms-1" style="font-size: 10px;">Unread</span>
@@ -227,11 +227,11 @@ $buildFilterUrl = function($newParams = []) use ($curStatus, $curCategory, $curQ
                                             <span class="badge rounded-pill ms-1 text-uppercase" style="font-size: 10px; <?= $badgeClass ?>"><?= htmlspecialchars($cat) ?></span>
                                         </h6>
                                     </div>
-                                    <small class="text-muted text-nowrap" title="<?= htmlspecialchars($n['created_at'] ?? '') ?>">
+                                    <small class="text-muted text-nowrap flex-shrink-0" title="<?= htmlspecialchars($n['created_at'] ?? '') ?>">
                                         <i class="far fa-clock me-1"></i><?= $relTime ?>
                                     </small>
                                 </div>
-                                <p class="mb-2 text-secondary small" style="line-height: 1.5; white-space: pre-line;"><?= htmlspecialchars($n['message']) ?></p>
+                                <p class="mb-2 text-body-secondary small" style="line-height: 1.5; white-space: pre-line; overflow-wrap: break-word; word-break: break-word;"><?= htmlspecialchars($n['message']) ?></p>
 
                                 <!-- Action Buttons -->
                                 <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
@@ -260,7 +260,7 @@ $buildFilterUrl = function($newParams = []) use ($curStatus, $curCategory, $curQ
                     <div class="mb-3 text-muted">
                         <i class="fas fa-bell-slash fa-3x" style="opacity: 0.3;"></i>
                     </div>
-                    <h6 class="text-dark fw-bold mb-1">No Notifications Found</h6>
+                    <h6 class="fw-bold mb-1">No Notifications Found</h6>
                     <p class="text-muted small mb-0">There are no notifications matching your selected filters.</p>
                     <?php if ($curQuery || $curDate || $curCategory !== 'all' || $curStatus !== 'all'): ?>
                         <a href="<?= BASE_URL ?>/admin/notifications" class="btn btn-sm btn-outline-primary mt-3">Reset All Filters</a>
@@ -271,7 +271,7 @@ $buildFilterUrl = function($newParams = []) use ($curStatus, $curCategory, $curQ
 
         <!-- Pagination Footer -->
         <?php if ($totalPages > 1): ?>
-            <div class="card-footer bg-white py-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="card-footer py-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <small class="text-muted">Page <?= $curPage ?> of <?= $totalPages ?> (<?= $totalItems ?> items)</small>
                 <nav aria-label="Notification pagination">
                     <ul class="pagination pagination-sm mb-0">

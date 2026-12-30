@@ -33,8 +33,8 @@ $byStatus = $stats['by_status'] ?? [];
             ['Delivered',     $stats['delivered']    ?? 0, 'check-circle',   'success'],
             ['Opened',        $stats['opened']       ?? 0, 'envelope-open',  'info'],
             ['Clicked',       $stats['clicked']      ?? 0, 'mouse-pointer',  'warning'],
+            ['Converted',     $stats['converted']    ?? 0, 'bullseye',       'dark'],
             ['Bounced',       $stats['bounced']      ?? 0, 'exclamation-triangle', 'danger'],
-            ['Unsubscribed',  $stats['unsubscribed'] ?? 0, 'user-slash',     'secondary'],
         ];
         foreach ($cards as $c): ?>
             <div class="col-md-2 col-6">
@@ -50,29 +50,17 @@ $byStatus = $stats['by_status'] ?? [];
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body aps-cp-card-body">
-                    <h6 class="text-muted">Open Rate</h6>
-                    <h3 class="mb-0 text-info"><?= number_format($stats['open_rate'] ?? 0, 1) ?>%</h3>
-                </div>
-            </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm"><div class="card-body aps-cp-card-body"><h6 class="text-muted">Open Rate</h6><h3 class="mb-0 text-info"><?= number_format($stats['open_rate'] ?? 0, 1) ?>%</h3></div></div>
         </div>
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body aps-cp-card-body">
-                    <h6 class="text-muted">Click Rate</h6>
-                    <h3 class="mb-0 text-warning"><?= number_format($stats['click_rate'] ?? 0, 1) ?>%</h3>
-                </div>
-            </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm"><div class="card-body aps-cp-card-body"><h6 class="text-muted">Click Rate</h6><h3 class="mb-0 text-warning"><?= number_format($stats['click_rate'] ?? 0, 1) ?>%</h3></div></div>
         </div>
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body aps-cp-card-body">
-                    <h6 class="text-muted">Total Recipients</h6>
-                    <h3 class="mb-0 text-primary"><?= number_format($stats['total'] ?? 0) ?></h3>
-                </div>
-            </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm"><div class="card-body aps-cp-card-body"><h6 class="text-muted">Conversion Rate</h6><h3 class="mb-0 text-success"><?= number_format($stats['conversion_rate'] ?? 0, 1) ?>%</h3></div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm"><div class="card-body aps-cp-card-body"><h6 class="text-muted">Total Recipients</h6><h3 class="mb-0 text-primary"><?= number_format($stats['total'] ?? 0) ?></h3></div></div>
         </div>
     </div>
 

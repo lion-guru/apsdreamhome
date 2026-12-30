@@ -229,10 +229,10 @@ class AdminController extends BaseController
                     WHERE r.status = 'cleared'{$rSql}
                     GROUP BY cid
                 ) rc ON rc.cid = c.id
-                WHERE 1 = 1{$cSql}
+                WHERE c.is_active = 1 AND c.deleted_at IS NULL{$cSql}
                 ORDER BY c.name
             ";
-            $cacheKey = 'erp_colonies_' . (int)($tidParams[0] ?? 1);
+            $cacheKey = 'erp_colonies_active_' . (int)($tidParams[0] ?? 1);
             return \App\Core\Cache::remember($cacheKey, function () use ($colonyQuery, $cParams) {
                 return $this->db->fetchAll($colonyQuery, $cParams) ?: [];
             }, 60);

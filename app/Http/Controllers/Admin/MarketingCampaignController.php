@@ -102,7 +102,22 @@ class MarketingCampaignController extends AdminController
             'type' => $type,
             'status' => $status,
             'target_audience' => $audience,
-            'target_filters' => ['role' => $_POST['audience_role'] ?? null, 'city' => $_POST['audience_city'] ?? null],
+            'target_filters' => [
+                'role' => $_POST['audience_role'] ?? null,
+                'city' => $_POST['audience_city'] ?? null,
+                'settings' => [
+                    'budget_amount' => is_numeric($_POST['budget_amount'] ?? null) ? (float)$_POST['budget_amount'] : 0.0,
+                    'budget_currency' => 'INR',
+                    'auto_launch' => !empty($_POST['auto_launch']),
+                    'track_conversions' => !empty($_POST['track_conversions']),
+                    'notify_on_complete' => !empty($_POST['notify_on_complete']),
+                    'facebook_instagram' => [
+                        'enabled' => false,
+                        'status' => 'not_connected',
+                        'note' => 'Meta/Facebook Graph/Ads API integration required (app, tokens, permissions, account linking).',
+                    ],
+                ],
+            ],
             'subject' => $subject,
             'content' => $content,
             'template_id' => $templateId,
@@ -120,7 +135,7 @@ class MarketingCampaignController extends AdminController
 
     public function show($id = 0)
     {
-    $this->requireAdmin();
+        $this->requireAdmin();
         $id = $id ?: (int)($_GET['id'] ?? 0);
         if (!$this->service || !$id) {
             return $this->redirect(BASE_URL . '/admin/marketing-campaigns');
@@ -136,18 +151,22 @@ class MarketingCampaignController extends AdminController
             $s = $r['status'];
             $statusBreakdown[$s] = ($statusBreakdown[$s] ?? 0) + 1;
         }
+        $trackingReport = method_exists($this->service, 'getCampaignTrackingReport')
+            ? $this->service->getCampaignTrackingReport((int)$id, 100)
+            : ['events' => [], 'totals' => ['open' => 0, 'click' => 0, 'conversion' => 0], 'available' => false];
         return $this->render('admin.marketing_campaigns.show', [
             'page_title' => $campaign['name'],
             'page_heading' => $campaign['name'],
             'campaign' => $campaign,
             'recipients' => $recipients,
-            'status_breakdown' => $statusBreakdown
+            'status_breakdown' => $statusBreakdown,
+            'tracking_report' => $trackingReport,
         ]);
     }
 
     public function send($id = 0)
     {
-    $this->requireAdmin();
+        $this->requireAdmin();
         $id = $id ?: (int)($_POST['id'] ?? $_GET['id'] ?? 0);
         if (!$this->service || !$id) {
             return $this->redirect(BASE_URL . '/admin/marketing-campaigns');
@@ -157,43 +176,63 @@ class MarketingCampaignController extends AdminController
             $this->setFlash('error', 'Campaign not found');
             return $this->redirect(BASE_URL . '/admin/marketing-campaigns');
         }
-        $this->service->updateStatus($id, 'sending');
-        $filters = json_decode($campaign['target_filters'] ?? '{}', true) ?: [];
-        $audience = $this->service->getAudienceList($filters);
 
-        $sent = $delivered = $opened = $clicked = $failed = $unsubscribed = 0;
-        $total = count($audience);
-        foreach ($audience as $u) {
-            $channel = $campaign['type'];
-            $contact = $channel === 'sms' || $channel === 'whatsapp' ? ($u['phone'] ?? '') : ($u['email'] ?? '');
-            if (!$contact) {
-                $failed++;
-                continue;
-            }
-            if ($this->service->isUnsubscribed($channel, $channel === 'sms' || $channel === 'whatsapp' ? null : $contact, $channel === 'sms' || $channel === 'whatsapp' ? $contact : null)) {
-                $unsubscribed++;
-                continue;
-            }
-            $vars = ['name' => $u['name'], 'property_type' => 'plot', 'city' => 'your area', 'price' => '50,00,000', 'location' => 'Premium Location', 'area' => '1000', 'link' => BASE_URL . '/properties'];
-            $rendered = $this->service->renderTemplate($campaign['content'], $vars);
-            $recipientId = $this->service->addRecipient($id, [
-                'user_id' => $u['id'],
-                'email' => $u['email'] ?? null,
-                'phone' => $u['phone'] ?? null,
-                'name' => $u['name'],
-                'channel' => $channel
-            ]);
-            $tid = $this->tenantId();
-            $this->getPdo()->prepare("UPDATE marketing_campaign_recipients SET status = 'delivered', delivered_at = NOW() WHERE id = ? AND tenant_id = ?")->execute([$recipientId, $tid]);
-            $delivered++;
-            $sent++;
+        $channel = strtolower((string)($campaign['type'] ?? 'email'));
+        $supported = ['email', 'sms', 'whatsapp', 'facebook', 'instagram'];
+        if (!in_array($channel, $supported, true)) {
+            $this->setFlash('error', 'Direct send is currently supported for Email/SMS/WhatsApp/Facebook/Instagram only. "' . $channel . '" is not connected yet.');
+            return $this->redirect(BASE_URL . '/admin/marketing-campaigns/show/' . $id);
         }
-        $this->service->updateStats($id, compact('sent', 'delivered', 'opened', 'clicked', 'failed', 'unsubscribed'));
-        $this->getPdo()->prepare("UPDATE marketing_campaigns SET total_recipients = ?, status = 'sent', sent_at = NOW(), completed_at = NOW() WHERE id = ? AND tenant_id = ?")->execute([$total, $id, $tid]);
+        if (in_array($channel, ['facebook', 'instagram'], true)) {
+            $sm = new \App\Services\SocialMediaService();
+            if (!$sm->isMetaConfigured()) {
+                $this->setFlash('error', 'Facebook/Instagram not connected. Configure Meta (FB_PAGE_ID, FB_PAGE_ACCESS_TOKEN/GRAPH API token) in Social Media/Config, then retry. A draft can be created from Social Media module.');
+                return $this->redirect(BASE_URL . '/admin/marketing-campaigns/show/' . $id);
+            }
+        }
+
+        $result = $this->service->sendCampaign($id);
         if ($this->audit) {
-            $this->audit->log('marketing_campaign.send', $this->getUserId(), $this->getUserRole(), 'campaign', $id, "Sent campaign #$id to $sent recipients");
+            $stats = $result['stats'] ?? [];
+            $this->audit->log('marketing_campaign.send', $this->getUserId(), $this->getUserRole(), 'campaign', $id, 'Campaign #' . $id . ' processed: ' . json_encode($stats));
         }
-        $this->setFlash('success', "Campaign sent to $sent of $total recipients");
+
+        $stats = $result['stats'] ?? [];
+        $delivered = (int)($stats['delivered'] ?? 0);
+        $failed = (int)($stats['failed'] ?? 0);
+        $unsub = (int)($stats['unsubscribed'] ?? 0);
+        $suppressed = (int)($stats['suppressed'] ?? 0);
+        $total = (int)($result['recipients'] ?? 0);
+        $tracked = (int)($stats['tracked'] ?? 0);
+        $warning = trim((string)($result['warning'] ?? ''));
+
+        $filters = json_decode((string)($campaign['target_filters'] ?? '{}'), true);
+        $settings = is_array($filters['settings'] ?? null) ? $filters['settings'] : [];
+        $notify = array_key_exists('notify_on_complete', $settings) ? !empty($settings['notify_on_complete']) : true;
+        if ($notify) {
+            try {
+                $title = (!empty($result['ok']) && $delivered > 0) ? 'Campaign completed' : 'Campaign failed';
+                $msg = "Campaign #{$id} ({$campaign['name']}): delivered={$delivered}, failed={$failed}, unsubscribed={$unsub}, suppressed={$suppressed}, tracked={$tracked}, total={$total}.";
+                if ($warning !== '') { $msg .= ' Warning: ' . $warning; }
+                $adminId = (int)$this->getUserId();
+                if ($adminId > 0 && method_exists($this->service, 'createNotification')) {
+                    $this->service->createNotification($adminId, $title, $msg, 'campaign', $id);
+                }
+            } catch (\Throwable $e) {
+                error_log('Campaign notify failed: ' . $e->getMessage());
+            }
+        }
+
+        $suffix = $tracked > 0 ? " Tracking links attached: {$tracked}." : '';
+        if ($warning !== '') { $suffix .= ' Warning: ' . $warning; }
+        if (!empty($result['ok']) && $delivered > 0 && $failed === 0) {
+            $this->setFlash('success', "Campaign sent: {$delivered}/{$total} delivered.{$suffix}");
+        } elseif ($delivered > 0) {
+            $this->setFlash('success', "Campaign partially sent: {$delivered} delivered, {$failed} failed, {$unsub} unsubscribed, {$suppressed} suppressed.{$suffix}");
+        } else {
+            $this->setFlash('error', "Campaign not delivered. Failed: {$failed}, Unsubscribed: {$unsub}, Suppressed: {$suppressed}. Check provider configuration/logs.{$suffix}");
+        }
+
         return $this->redirect(BASE_URL . '/admin/marketing-campaigns/show/' . $id);
     }
 
@@ -368,12 +407,22 @@ class MarketingCampaignController extends AdminController
             return $this->redirect(BASE_URL . '/admin/marketing-campaigns');
         }
         $recipients = $this->service->getRecipients($id, '', 200);
+        $campaign = $this->service->getById((int)$id);
+        $trackingReport = method_exists($this->service, 'getCampaignTrackingReport')
+            ? $this->service->getCampaignTrackingReport((int)$id, 100)
+            : ['events' => [], 'totals' => ['open' => 0, 'click' => 0, 'conversion' => 0], 'available' => false];
+        if (is_array($campaign)) {
+            $stats['converted'] = (int)($campaign['converted_count'] ?? 0);
+            $delivered = (int)($stats['delivered'] ?? 0);
+            $stats['conversion_rate'] = $delivered > 0 ? round(((int)$stats['converted'] / $delivered) * 100, 1) : 0.0;
+        }
         return $this->render('admin.marketing_campaigns.stats', [
             'page_title'  => 'Campaign Stats #' . $id,
             'page_heading' => $stats['campaign']['name'] ?? 'Stats',
             'stats'       => $stats,
             'recipients'  => $recipients,
             'campaign_id' => $id,
+            'tracking_report' => $trackingReport,
         ]);
     }
 
@@ -390,5 +439,32 @@ class MarketingCampaignController extends AdminController
         header('Content-Disposition: attachment; filename="' . $filename . '"');
         echo $csv;
         exit;
+    }
+
+    public function createTrackingLink($id = 0)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $id = (int)$id ?: (int)($_POST['id'] ?? 0);
+        if (!$id || !$this->service) {
+            return $this->redirect(BASE_URL . '/admin/marketing-campaigns');
+        }
+        $res = $this->service->createManualTrackingRecipient($id, [
+            'name' => trim((string)($_POST['recipient_name'] ?? 'Manual Recipient')),
+            'contact' => trim((string)($_POST['recipient_contact'] ?? '')),
+            'channel' => trim((string)($_POST['recipient_channel'] ?? 'manual')),
+        ]);
+        if (!empty($res['ok'])) {
+            $_SESSION['last_tracking_link'] = [
+                'click_url' => (string)($res['click_url'] ?? ''),
+                'convert_url' => (string)($res['convert_url'] ?? ''),
+                'open_url' => (string)($res['open_url'] ?? ''),
+                'recipient_id' => (int)($res['recipient_id'] ?? 0),
+            ];
+            $this->setFlash('success', 'Tracking link created (recipient #' . (int)($res['recipient_id'] ?? 0) . '). Copy links below.');
+        } else {
+            $this->setFlash('error', $res['error'] ?? 'Failed to create tracking link.');
+        }
+        return $this->redirect(BASE_URL . '/admin/marketing-campaigns/show/' . $id);
     }
 }
