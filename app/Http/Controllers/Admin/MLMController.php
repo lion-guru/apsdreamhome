@@ -63,34 +63,76 @@ class MLMController extends AdminController
     
     public function createAssociate() 
     {
+        $this->requireAdmin();
         $this->data['page_title'] = 'Create Associate';
         
         $db = \App\Core\Database\Database::getInstance()->getPdo();
+        $loadSponsors = function () use ($db): void {
+            try {
+                [$tw, $tp] = $this->tenantWhere();
+                $sStmt = $db->prepare("SELECT id, name, email FROM users WHERE role IN ('associate', 'admin', 'telecaller')" . $tw . " ORDER BY name");
+                $sStmt->execute($tp);
+                $this->data['sponsors'] = $sStmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+                $tStmt = $db->prepare("SELECT id, name, email FROM users WHERE role = 'telecaller'" . $tw . " ORDER BY name");
+                $tStmt->execute($tp);
+                $this->data['telecallers'] = $tStmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            } catch (\Throwable $e) {
+                $this->data['sponsors'] = [];
+                $this->data['telecallers'] = [];
+            }
+        };
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->validateCsrfOrFail();
             
-            $name = trim($_POST['name'] ?? '');
-            $email = trim($_POST['email'] ?? '');
-            $phone = trim($_POST['phone'] ?? '');
-            $password = $_POST['password'] ?? '';
+            $name = trim((string)($_POST['name'] ?? ''));
+            $email = strtolower(trim((string)($_POST['email'] ?? '')));
+            $phone = trim((string)($_POST['phone'] ?? ''));
+            $password = (string)($_POST['password'] ?? '');
             $sponsorId = !empty($_POST['sponsor_id']) ? (int)$_POST['sponsor_id'] : null;
-            $level = $_POST['level'] ?? 'Associate';
-            $status = $_POST['status'] ?? 'active';
+            $allowedLevels = ['Associate', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond'];
+            $level = trim((string)($_POST['level'] ?? 'Associate'));
+            if (!in_array($level, $allowedLevels, true)) {
+                $level = 'Associate';
+            }
+            $allowedStatuses = ['active', 'inactive', 'pending', 'suspended'];
+            $status = trim((string)($_POST['status'] ?? 'active'));
+            if (!in_array($status, $allowedStatuses, true)) {
+                $status = 'active';
+            }
             
-            $agentTrack = $_POST['agent_track'] ?? 'mlm';
-            $brokerageModel = $_POST['brokerage_model'] ?? 'differential';
-            $brokerageRate = !empty($_POST['brokerage_rate']) ? (float)$_POST['brokerage_rate'] : 0.00;
+            $allowedTracks = ['mlm', 'independent', 'telecaller'];
+            $agentTrack = trim((string)($_POST['agent_track'] ?? 'mlm'));
+            if (!in_array($agentTrack, $allowedTracks, true)) {
+                $agentTrack = 'mlm';
+            }
+            $allowedBrokerageModels = ['differential', 'fixed', 'percentage', 'none'];
+            $brokerageModel = trim((string)($_POST['brokerage_model'] ?? 'differential'));
+            if (!in_array($brokerageModel, $allowedBrokerageModels, true)) {
+                $brokerageModel = 'differential';
+            }
+            $brokerageRate = max(0.0, !empty($_POST['brokerage_rate']) ? (float)$_POST['brokerage_rate'] : 0.00);
             
             // Telecaller fields
-            $telecallerSalary = !empty($_POST['telecaller_salary']) ? (float)$_POST['telecaller_salary'] : 0.00;
-            $telecallerIncentiveRate = !empty($_POST['telecaller_incentive_rate']) ? (float)$_POST['telecaller_incentive_rate'] : 0.00;
-            $telecallerSqftRate = !empty($_POST['telecaller_sqft_rate']) ? (float)$_POST['telecaller_sqft_rate'] : 0.00;
+            $telecallerSalary = max(0.0, !empty($_POST['telecaller_salary']) ? (float)$_POST['telecaller_salary'] : 0.00);
+            $telecallerIncentiveRate = max(0.0, !empty($_POST['telecaller_incentive_rate']) ? (float)$_POST['telecaller_incentive_rate'] : 0.00);
+            $telecallerSqftRate = max(0.0, !empty($_POST['telecaller_sqft_rate']) ? (float)$_POST['telecaller_sqft_rate'] : 0.00);
             $telecallerParentId = !empty($_POST['telecaller_parent_id']) ? (int)$_POST['telecaller_parent_id'] : null;
             
             if (empty($name) || empty($email) || empty($password)) {
-                $this->setFlash('error', 'Name, email and password are required');
-                return $this->render('admin/mlm/users/create');
+                $this->setFlash('error', 'Name, email and password are required.');
+                $loadSponsors();
+                return $this->render('admin/mlm/users/create', $this->data);
+            }
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $this->setFlash('error', 'Please enter a valid email address.');
+                $loadSponsors();
+                return $this->render('admin/mlm/users/create', $this->data);
+            }
+            if (strlen($password) < 8) {
+                $this->setFlash('error', 'Password must be at least 8 characters.');
+                $loadSponsors();
+                return $this->render('admin/mlm/users/create', $this->data);
             }
             
             try {
@@ -189,18 +231,16 @@ class MLMController extends AdminController
                 if ($db->inTransaction()) {
                     $db->rollBack();
                 }
-                $this->setFlash('error', 'Error creating associate: ' . $e->getMessage());
+                error_log('MLMController::createAssociate failed: ' . $e->getMessage());
+                $safeMessage = ($e->getMessage() === 'Email already exists')
+                    ? 'An account with this email already exists.'
+                    : 'Could not create associate. Please review the details and try again.';
+                $this->setFlash('error', $safeMessage);
             }
         }
         
         // Fetch sponsors for selection
-        try {
-            $this->data['sponsors'] = $db->query("SELECT id, name, email FROM users WHERE role IN ('associate', 'admin', 'telecaller') ORDER BY name")->fetchAll(\PDO::FETCH_ASSOC);
-            $this->data['telecallers'] = $db->query("SELECT id, name, email FROM users WHERE role = 'telecaller' ORDER BY name")->fetchAll(\PDO::FETCH_ASSOC);
-        } catch (\Throwable $e) {
-            $this->data['sponsors'] = [];
-            $this->data['telecallers'] = [];
-        }
+        $loadSponsors();
         
         return $this->render('admin/mlm/users/create', $this->data);
     }

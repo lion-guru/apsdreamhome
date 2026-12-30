@@ -76,7 +76,7 @@ $activePlanName = $activePlanName ?? null;
         </div>
 
         <form method="POST" action="<?= $base ?>/admin/commission-plans/store">
-            <input type="hidden" name="csrf_token" value="<?= $csrf_token ?>">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token, ENT_QUOTES, 'UTF-8') ?>">
 
             <!-- STEP 1: Identity -->
             <div class="cp-step"><div class="n">1</div><div><h6>Plan ki pehchan (identity)</h6><p>Plan ko naam do — code bhi do, kyunki engine code se payouts audit karega.</p></div></div>

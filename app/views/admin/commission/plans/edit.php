@@ -62,7 +62,7 @@ $statusBadge = match($plan['status']) { 'active' => 'bg-success', 'draft' => 'bg
                     <span > Clone as a new version to make changes, then activate the new version.</span>
                 </div>
                 <form method="POST" action="<?= $base ?>/admin/commission-plans/clone/<?= $plan['id'] ?>" >
-                    <input type="hidden" name="csrf_token" value="<?= $csrf_token ?>">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token, ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="effective_date" value="<?= date('Y-m-d') ?>">
                     <button type="submit" class="cp-btn cp-btn-success"><i class="fas fa-copy me-1"></i>Clone as New Version</button>
                 </form>
@@ -85,7 +85,7 @@ $statusBadge = match($plan['status']) { 'active' => 'bg-success', 'draft' => 'bg
         <?php endif; ?>
 
         <form method="POST" action="<?= $base ?>/admin/commission-plans/update/<?= $plan['id'] ?>">
-            <input type="hidden" name="csrf_token" value="<?= $csrf_token ?>">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token, ENT_QUOTES, 'UTF-8') ?>">
 
             <div class="row mb-4">
                 <div class="col-md-3">
@@ -161,7 +161,7 @@ $statusBadge = match($plan['status']) { 'active' => 'bg-success', 'draft' => 'bg
                 <button type="submit" class="cp-btn cp-btn-primary"><i class="fas fa-save me-1"></i>Save Changes</button>
                 <?php if (!$isActive): ?>
                     <form method="POST" action="<?= $base ?>/admin/commission-plans/activate/<?= $plan['id'] ?>" >
-                        <input type="hidden" name="csrf_token" value="<?= $csrf_token ?>">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token, ENT_QUOTES, 'UTF-8') ?>">
                         <button type="submit" class="cp-btn cp-btn-success"><i class="fas fa-power-off me-1"></i>Activate This Plan</button>
                     </form>
                 <?php endif; ?>

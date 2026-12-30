@@ -103,6 +103,13 @@
         </div>
 
         <!-- Newsletter CTA -->
+        <style>
+        @media (max-width: 576px) {
+            .newsletter-cta .input-group { flex-wrap: wrap; gap: 8px; }
+            .newsletter-cta .input-group > .form-control { width: 100%; flex: 1 1 100%; border-radius: .375rem !important; }
+            .newsletter-cta .input-group > .btn { width: 100%; border-radius: .375rem !important; margin-left: 0 !important; }
+        }
+        </style>
         <div class="newsletter-cta text-center mt-5 py-5 bg-light rounded-3">
             <h3><?= __('news_subscribe_title') ?></h3>
             <p class="text-muted mb-4"><?= __('news_subscribe_desc') ?></p>

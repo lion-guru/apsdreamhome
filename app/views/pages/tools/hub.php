@@ -135,26 +135,6 @@ document.querySelectorAll('.tool-filter-btn').forEach(function(btn) {
     });
 });
 
-// Add data-category to tool cards after DOM load
-document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('#toolsGrid .tool-card').forEach(function(card) {
-        var onclick = card.getAttribute('onclick');
-        if (onclick) {
-            var match = onclick.match(/openToolModal\('([^']+)'\)/);
-            if (match) {
-                var slug = match[1];
-                var categories = {
-                    'calc': 'financial', 'home-loan-eligibility': 'financial',
-                    'stamp-duty-calculator': 'tax', 'gst-calculator': 'tax', 'property-tax-calculator': 'tax', 'capital-gains-calculator': 'tax',
-                    'plot-size-converter': 'property', 'construction-cost-estimator': 'property', 'property-valuation': 'property',
-                    'rent-vs-buy': 'investment', 'rental-yield-calculator': 'investment', 'sip-vs-realestate': 'investment', 'property-appreciation-calculator': 'investment'
-                };
-                if (categories[slug]) {
-                    card.setAttribute('data-category', categories[slug]);
-                }
-            }
-        }
-    });
-});
+// Tool cards now carry data-category server-side; filter uses #toolsGrid > div[data-category].
 </script>
 <?php include __DIR__ . '/../partials/related_tools.php'; ?>

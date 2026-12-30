@@ -7,15 +7,15 @@
 
 
 <!-- Hero Section -->
-<section class="favorites-hero py-5">
+<section class="favorites-hero py-5 bg-dark text-white" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-lg-8 text-center">
                 <h1 class="display-4 fw-bold text-white mb-4">
-                    <i class="fas fa-heart me-3"></i>
+                    <i class="fas fa-heart me-3 text-danger"></i>
                     My Favorite Properties
                 </h1>
-                <p class="lead text-white-50 mb-4">
+                <p class="lead text-white-50 mb-0">
                     Your saved properties are waiting for you. Keep track of properties you're interested in and never miss out on your dream home.
                 </p>
             </div>

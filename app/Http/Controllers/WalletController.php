@@ -258,6 +258,7 @@ class WalletController extends BaseController
         $totalPages = ceil($total / $limit);
 
         $data = [
+            'page_title' => 'Transaction History - APS Dream Home',
             'transactions' => $transactions,
             'currentPage' => $page,
             'totalPages' => $totalPages,
@@ -664,6 +665,7 @@ class WalletController extends BaseController
         }
 
         $data = [
+            'page_title' => 'Bank Accounts - APS Dream Home',
             'bankAccounts' => $bankAccounts,
             'user_name' => $_SESSION['user_name'] ?? 'User'
         ];

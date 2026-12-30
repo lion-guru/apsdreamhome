@@ -89,6 +89,7 @@ class AssociateController extends AdminController
             $this->redirect('/admin/business/associates/create');
             return;
         }
+        $this->validateCsrfOrFail();
 
         $data = [
             'name' => trim($_POST['name'] ?? ''),
@@ -142,6 +143,7 @@ class AssociateController extends AdminController
             $this->redirect("/admin/business/associates/edit/{$id}");
             return;
         }
+        $this->validateCsrfOrFail();
 
         $data = [
             'name' => trim($_POST['name'] ?? ''),
@@ -166,6 +168,7 @@ class AssociateController extends AdminController
     public function destroy($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         $id = (int)$id;
 
         $result = $this->associateService->deleteAssociate($id);
@@ -182,6 +185,7 @@ class AssociateController extends AdminController
     public function updateCommissionRate()
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
 
         $id = (int)($_POST['associate_id'] ?? 0);
         $rate = (float)($_POST['commission_rate'] ?? 0);
@@ -221,6 +225,7 @@ class AssociateController extends AdminController
     public function exportAssociates()
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
 
         $format = $_POST['format'] ?? 'csv';
         $filters = ['status' => $_POST['status'] ?? ''];
@@ -247,6 +252,7 @@ class AssociateController extends AdminController
     public function activate($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         $id = (int)$id;
 
         $result = $this->associateService->updateAssociate($id, ['status' => 'active']);
@@ -263,6 +269,7 @@ class AssociateController extends AdminController
     public function deactivate($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         $id = (int)$id;
 
         $result = $this->associateService->updateAssociate($id, ['status' => 'inactive']);

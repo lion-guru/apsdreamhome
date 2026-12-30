@@ -1144,12 +1144,12 @@ body.mobile-drawer-open {
   .aps-admin-body .page-content {
     padding-bottom: 88px !important;
   }
-  /* Tablet touch targets for icon action buttons */
+  /* Tablet/mobile touch targets for icon action buttons */
   .aps-admin-body .table td .btn-sm,
   .aps-admin-body .table td .btn-group-sm > .btn,
   .aps-admin-body .btn-group-sm > .btn {
-    min-height: 36px;
-    min-width: 36px;
+    min-height: 44px;
+    min-width: 44px;
   }
   .aps-admin-body #page-content pre,
   .aps-admin-body .page-content pre {
