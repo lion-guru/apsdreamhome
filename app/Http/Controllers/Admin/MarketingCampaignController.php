@@ -467,4 +467,19 @@ class MarketingCampaignController extends AdminController
         }
         return $this->redirect(BASE_URL . '/admin/marketing-campaigns/show/' . $id);
     }
+
+    public function markConverted($id = 0)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $id = (int)$id ?: (int)($_POST['id'] ?? 0);
+        $recipientId = (int)($_POST['recipient_id'] ?? 0);
+        if (!$id || !$recipientId || !$this->service) {
+            $this->setFlash('error', 'Invalid request.');
+            return $this->redirect(BASE_URL . '/admin/marketing-campaigns' . ($id ? '/show/' . $id : ''));
+        }
+        $ok = $this->service->markRecipientConvertedManually($id, $recipientId, 'manual_admin');
+        $this->setFlash($ok ? 'success' : 'error', $ok ? 'Recipient marked as converted.' : 'Could not mark converted (missing recipient/migration).');
+        return $this->redirect(BASE_URL . '/admin/marketing-campaigns/show/' . $id);
+    }
 }

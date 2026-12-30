@@ -826,6 +826,7 @@ $router->post('/admin/marketing-campaigns/{id}/schedule', 'App\\Http\\Controller
 $router->get('/admin/marketing-campaigns/{id}/stats', 'App\\Http\\Controllers\\Admin\\MarketingCampaignController@stats');
 $router->get('/admin/marketing-campaigns/{id}/export', 'App\\Http\\Controllers\\Admin\\MarketingCampaignController@exportRecipients');
 $router->post('/admin/marketing-campaigns/{id}/tracking-link', 'App\\Http\\Controllers\\Admin\\MarketingCampaignController@createTrackingLink');
+$router->post('/admin/marketing-campaigns/{id}/mark-converted', 'App\\Http\\Controllers\\Admin\\MarketingCampaignController@markConverted');
 $router->get('/admin/campaign-optimizer', 'App\\Http\\Controllers\\Admin\\CampaignOptimizerController@index');
 $router->get('/admin/analytics-v2', 'App\\Http\\Controllers\\Admin\\AnalyticsV2Controller@index');
 $router->get('/admin/scorecard', 'App\\Http\\Controllers\\Admin\\ScorecardController@index');

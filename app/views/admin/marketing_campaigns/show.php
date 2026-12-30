@@ -297,6 +297,13 @@ unset($_SESSION['last_tracking_link']);
                                             <div class="d-flex flex-column gap-1">
                                                 <small class="text-muted">Clicks: <?= $clickCount ?><?= $convAt !== '' ? ' · Converted' : '' ?></small>
                                                 <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 js-copy-text" data-copy-text="<?= htmlspecialchars($convertUrl, ENT_QUOTES, 'UTF-8') ?>" style="width:max-content;">Copy conversion link</button>
+                                                <?php if ($convAt === ''): ?>
+                                                    <form method="POST" action="<?= BASE_URL ?>/admin/marketing-campaigns/<?= (int)($campaign['id'] ?? 0) ?>/mark-converted" class="d-inline">
+                                                        <?= \App\Helpers\SecurityHelper::csrfField() ?>
+                                                        <input type="hidden" name="recipient_id" value="<?= (int)($r['id'] ?? 0) ?>">
+                                                        <button type="submit" class="btn btn-outline-success btn-sm py-0 px-2" style="width:max-content;" data-aps-confirm="Mark this recipient as converted?">Mark converted</button>
+                                                    </form>
+                                                <?php endif; ?>
                                             </div>
                                         <?php endif; ?>
                                     </td>
