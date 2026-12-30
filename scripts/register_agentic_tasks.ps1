@@ -62,4 +62,21 @@ foreach ($t in $tasks) {
 # Best-effort AtLogon watchdog (may require elevation)
 Write-Host "Installing APS-Agentic-Watchdog-Logon (best effort)..."
 cmd /c "schtasks /Create /TN `"APS-Agentic-Watchdog-Logon`" /SC ONLOGON /TR `"$($runners.watchdog)`" /F" 2>&1 | Out-Host
+
+# Sleep/wake resilience: catch up missed runs after wake; allow on battery; keep WakeToRun off.
+$allTaskNames = @($tasks | ForEach-Object { $_.Name }) + @('APS-Agentic-Watchdog-Logon')
+foreach ($name in $allTaskNames) {
+  try {
+    $task = Get-ScheduledTask -TaskName $name -ErrorAction Stop
+    $settings = $task.Settings
+    $settings.StartWhenAvailable = $true
+    $settings.DisallowStartIfOnBatteries = $false
+    $settings.StopIfGoingOnBatteries = $false
+    $settings.WakeToRun = $false
+    Set-ScheduledTask -TaskName $name -Settings $settings -ErrorAction Stop | Out-Null
+    Write-Host "  settings: StartWhenAvailable=on battery-ok WakeToRun=off ($name)"
+  } catch {
+    Write-Host "  settings skipped ($name): $($_.Exception.Message)"
+  }
+}
 Write-Host "Done. Use -Status to verify."
