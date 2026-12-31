@@ -54,7 +54,7 @@
                 <div class="card-header bg-white border-bottom-0"><h2  class="fs-6 fw-semibold mb-0"><i class="fas fa-map-marked-alt me-2"></i>Site Visits Scheduled</h2></div>
                 <div class="card-body aps-cp-card-body">
                     <?php if (!empty($siteVisits)): ?>
-                        <div class="table-responsive"><div class="table-responsive"><table class="table table-sm table-hover mb-0 table-responsive">
+                        <div class="table-responsive"><table class="table table-sm table-hover mb-0">
                             <thead><tr><th scope="col">Plot</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col">Status</th></tr></thead>
                             <tbody>
                                 <?php foreach ($siteVisits as $visit): ?>
@@ -66,7 +66,7 @@
                                 </tr>
                                 <?php endforeach; ?>
                             </tbody>
-                        </table></div></div>
+                        </table></div>
                     <?php else: ?>
                         <div class="text-center py-4"><i class="fas fa-calendar fa-2x text-muted mb-2"></i><p class="text-muted mb-0">No site visits scheduled</p></div>
                     <?php endif; ?>

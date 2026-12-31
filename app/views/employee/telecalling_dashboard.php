@@ -54,7 +54,7 @@
                 <div class="card-header bg-white border-bottom-0"><h2  class="fs-6 fw-semibold mb-0"><i class="fas fa-list me-2"></i>Call Log</h2></div>
                 <div class="card-body aps-cp-card-body">
                     <?php if (!empty($callLog)): ?>
-                        <div class="table-responsive"><div class="table-responsive"><table class="table table-sm table-hover mb-0 table-responsive">
+                        <div class="table-responsive"><table class="table table-sm table-hover mb-0">
                             <thead><tr><th scope="col">Customer</th><th scope="col">Phone</th><th scope="col">Duration</th><th scope="col">Status</th><th scope="col">Notes</th></tr></thead>
                             <tbody>
                                 <?php foreach ($callLog as $call): ?>
@@ -67,7 +67,7 @@
                                 </tr>
                                 <?php endforeach; ?>
                             </tbody>
-                        </table></div></div>
+                        </table></div>
                     <?php else: ?>
                         <div class="text-center py-4"><i class="fas fa-phone-slash fa-2x text-muted mb-2"></i><p class="text-muted mb-0">No calls logged yet</p></div>
                     <?php endif; ?>

@@ -109,7 +109,7 @@ $documents = $documents ?? $pending_documents ?? [];
                 <div class="card-header bg-white border-bottom-0"><h2  class="fs-6 fw-semibold mb-0"><i class="fas fa-file-alt me-2"></i>Document Review Queue</h2></div>
                 <div class="card-body aps-cp-card-body">
                     <?php if (!empty($documents)): ?>
-                        <div class="table-responsive"><div class="table-responsive"><table class="table table-sm table-hover mb-0 table-responsive">
+                        <div class="table-responsive"><table class="table table-sm table-hover mb-0">
                             <thead><tr><th scope="col">Document</th><th scope="col">Submitted By</th><th scope="col">Date</th><th scope="col">Priority</th><th scope="col">Action</th></tr></thead>
                             <tbody>
                                 <?php foreach ($documents as $doc): ?>
@@ -122,7 +122,7 @@ $documents = $documents ?? $pending_documents ?? [];
                                 </tr>
                                 <?php endforeach; ?>
                             </tbody>
-                        </table></div></div>
+                        </table></div>
                     <?php else: ?>
                         <div class="text-center py-4"><i class="fas fa-check-circle fa-2x text-success mb-2"></i><p class="text-muted mb-0">No documents pending review</p></div>
                     <?php endif; ?>
