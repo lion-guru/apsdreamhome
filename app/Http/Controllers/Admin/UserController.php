@@ -1367,8 +1367,26 @@ class UserController extends AdminController
                 throw $e;
             }
 
-            $this->loggingService->logUserActivity((int)$adminId, 'wallet_topup_approved', ['user_id' => $userId, 'tx_id' => $txId]);
-            return $this->jsonResponse(['success' => true, 'message' => 'Top-up request approved and wallet credited.']);
+            $voucherNo = null;
+            try {
+                $voucherNo = 'WLT-RCPT-' . date('Ymd') . '-' . $userId . '-' . $txId;
+                $this->db->insert('payment_voucher_log', [
+                    'tenant_id' => $tid ?: 1,
+                    'voucher_type' => 'receipt',
+                    'voucher_number' => $voucherNo,
+                    'voucher_date' => date('Y-m-d'),
+                    'amount' => (float)($amount ?? 0),
+                    'narration' => 'Wallet top-up approved. tx#' . $txId . ' user#' . $userId . ($note !== '' ? ' | ' . mb_substr($note, 0, 100) : ''),
+                    'generated_for' => 'wallet_topup',
+                    'reference_id' => (int)$txId,
+                    'created_by' => (int)$adminId,
+                    'approved_by' => (int)$adminId,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+            } catch (\Throwable $e) { error_log('wallet topup voucher log failed: ' . $e->getMessage()); }
+
+            $this->loggingService->logUserActivity((int)$adminId, 'wallet_topup_approved', ['user_id' => $userId, 'tx_id' => $txId, 'voucher_no' => $voucherNo]);
+            return $this->jsonResponse(['success' => true, 'message' => 'Top-up request approved and wallet credited.' . ($voucherNo ? ' Receipt: ' . $voucherNo : '')]);
         } catch (\Throwable $e) {
             return $this->jsonError('Failed: ' . $e->getMessage(), 500);
         }

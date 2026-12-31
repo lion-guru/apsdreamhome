@@ -196,6 +196,25 @@ class WithdrawalController extends AdminController
             if ($tid > 1) $where['tenant_id'] = $tid;
             $this->db->update('withdrawal_requests', $update, $where);
             $this->db->commit();
+
+            // Money trail voucher (receipt/payment proof reference)
+            try {
+                $voucherType = ($status === 'rejected') ? 'debit_note' : (($status === 'completed') ? 'payment' : 'journal');
+                $voucherNo = 'WDR-' . strtoupper(substr($status, 0, 3)) . '-' . date('Ymd') . '-' . intval($id);
+                $this->db->insert('payment_voucher_log', [
+                    'tenant_id' => $tid ?: 1,
+                    'voucher_type' => $voucherType,
+                    'voucher_number' => $voucherNo,
+                    'voucher_date' => date('Y-m-d'),
+                    'amount' => (float)($request['amount'] ?? 0),
+                    'narration' => 'Withdrawal #' . intval($id) . ' marked ' . $status . ' for user #' . (int)($request['user_id'] ?? 0) . ($adminNotes !== '' ? ' | ' . mb_substr($adminNotes, 0, 100) : ''),
+                    'generated_for' => 'wallet_withdrawal',
+                    'reference_id' => (int)$id,
+                    'created_by' => (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0),
+                    'approved_by' => (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0),
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+            } catch (\Throwable $e) { error_log('withdrawal voucher log failed: ' . $e->getMessage()); }
             
             $_SESSION['success'] = "Withdrawal request #{$id} marked as {$status}.";
             
