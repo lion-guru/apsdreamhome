@@ -5,13 +5,23 @@
  * OWNER-RUN ONLY (DB write). Default is dry-run.
  *
  * Usage:
- *   php scripts/sync_crm_extra_menu_items.php          # dry-run
- *   php scripts/sync_crm_extra_menu_items.php --apply  # insert/update rows
+ *   php scripts/sync_crm_extra_menu_items.php                 # dry-run
+ *   php scripts/sync_crm_extra_menu_items.php --apply         # insert/update rows
+ *   php scripts/sync_crm_extra_menu_items.php --apply --with-perms --ref-menu-id=175
  */
 $root = dirname(__DIR__);
 require_once $root . '/vendor/autoload.php';
 
-$apply = in_array('--apply', array_slice($argv, 1), true);
+$args = array_slice($argv, 1);
+$apply = in_array('--apply', $args, true);
+$withPerms = in_array('--with-perms', $args, true);
+$refMenuId = 175;
+foreach ($args as $a) {
+    if (str_starts_with($a, '--ref-menu-id=')) {
+        $refMenuId = (int)substr($a, strlen('--ref-menu-id='));
+    }
+}
+
 $config = require $root . '/config/database.php';
 $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=%s', $config['host'], $config['port'], $config['database'], $config['charset'] ?? 'utf8mb4');
 $pdo = new PDO($dsn, $config['username'], $config['password'], [
@@ -38,27 +48,56 @@ $section = 'crm';
 $permissionKey = '';
 $parentId = null;
 
+$refPerms = [];
+if ($withPerms && $refMenuId > 0) {
+    $stmt = $pdo->prepare('SELECT role, can_view, can_create, can_edit, can_delete FROM admin_role_menu_permissions WHERE menu_item_id = ? AND tenant_id = ?');
+    $stmt->execute([$refMenuId, $tenantId]);
+    $refPerms = $stmt->fetchAll() ?: [];
+    echo "Reference perms from menu_item_id={$refMenuId}: " . count($refPerms) . " role rows\n";
+}
+
 echo $apply ? "APPLY mode\n" : "DRY-RUN mode (pass --apply to write)\n";
 foreach ($items as $item) {
     $stmt = $pdo->prepare('SELECT id, is_active, name FROM admin_menu_items WHERE url = ? AND tenant_id = ? LIMIT 1');
     $stmt->execute([$item['url'], $tenantId]);
     $existing = $stmt->fetch();
+    $menuId = 0;
 
     if ($existing) {
-        echo "EXISTS #{$existing['id']} active={$existing['is_active']} {$item['url']}\n";
+        $menuId = (int)$existing['id'];
+        echo "EXISTS #{$menuId} active={$existing['is_active']} {$item['url']}\n";
         if ($apply && ((int)$existing['is_active'] !== 1 || (string)$existing['name'] !== $item['name'])) {
             $upd = $pdo->prepare('UPDATE admin_menu_items SET is_active=1, name=?, icon=?, section=?, order_index=?, updated_at=NOW() WHERE id=?');
-            $upd->execute([$item['name'], $item['icon'], $section, $item['order_index'], $existing['id']]);
+            $upd->execute([$item['name'], $item['icon'], $section, $item['order_index'], $menuId]);
             echo "  -> updated\n";
         }
-        continue;
+    } else {
+        echo "MISSING {$item['url']}\n";
+        if ($apply) {
+            $ins = $pdo->prepare('INSERT INTO admin_menu_items (tenant_id, name, icon, url, parent_id, section, order_index, permission_key, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW())');
+            $ins->execute([$tenantId, $item['name'], $item['icon'], $item['url'], $parentId, $section, $item['order_index'], $permissionKey]);
+            $menuId = (int)$pdo->lastInsertId();
+            echo "  -> inserted #{$menuId}\n";
+        }
     }
 
-    echo "MISSING {$item['url']}\n";
-    if ($apply) {
-        $ins = $pdo->prepare('INSERT INTO admin_menu_items (tenant_id, name, icon, url, parent_id, section, order_index, permission_key, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW())');
-        $ins->execute([$tenantId, $item['name'], $item['icon'], $item['url'], $parentId, $section, $item['order_index'], $permissionKey]);
-        echo "  -> inserted #" . $pdo->lastInsertId() . "\n";
+    if ($withPerms && $menuId > 0 && $refPerms) {
+        foreach ($refPerms as $perm) {
+            $role = (string)$perm['role'];
+            $existsPerm = $pdo->prepare('SELECT id FROM admin_role_menu_permissions WHERE role = ? AND menu_item_id = ? AND tenant_id = ? LIMIT 1');
+            $existsPerm->execute([$role, $menuId, $tenantId]);
+            $permRow = $existsPerm->fetch();
+            if ($permRow) {
+                echo "  perm EXISTS role={$role} menu_item_id={$menuId}\n";
+                continue;
+            }
+            echo "  perm MISSING role={$role} menu_item_id={$menuId}\n";
+            if ($apply) {
+                $insPerm = $pdo->prepare('INSERT INTO admin_role_menu_permissions (tenant_id, role, menu_item_id, can_view, can_create, can_edit, can_delete, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())');
+                $insPerm->execute([$tenantId, $role, $menuId, (int)$perm['can_view'], (int)$perm['can_create'], (int)$perm['can_edit'], (int)$perm['can_delete']]);
+                echo "    -> inserted\n";
+            }
+        }
     }
 }
 echo "Done.\n";

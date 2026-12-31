@@ -1411,7 +1411,7 @@ class UserController extends AdminController
                     'voucher_type' => 'receipt',
                     'voucher_number' => $voucherNo,
                     'voucher_date' => date('Y-m-d'),
-                    'amount' => (float)($amount ?? 0),
+                    'amount' => (float)$amount,
                     'narration' => 'Wallet top-up approved. tx#' . $txId . ' user#' . $userId . ($note !== '' ? ' | ' . mb_substr($note, 0, 100) : ''),
                     'generated_for' => 'wallet_topup',
                     'reference_id' => (int)$txId,

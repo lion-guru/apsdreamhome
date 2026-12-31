@@ -249,17 +249,15 @@ class MobileAdminUsersApiController extends \App\Http\Controllers\BaseController
     private function auditUserAction(string $action, int $entityId, array $meta): void
     {
         try {
-            $stmt = $this->db->prepare(
-                "INSERT INTO activity_logs (user_id, action, entity_type, entity_id, description, metadata, created_at)
-                 VALUES (?, ?, 'user', ?, ?, ?, NOW())"
-            );
-            $stmt->execute([
-                $GLOBALS['api_user_id'] ?? null,
+            (new \App\Services\AuditService($this->db))->log(
                 $action,
+                (int)($GLOBALS['api_user_id'] ?? 0),
+                (string)($GLOBALS['api_user_role'] ?? ''),
+                'user',
                 $entityId,
                 $action . ' via mobile admin',
-                json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            ]);
+                $meta
+            );
         } catch (\Throwable $e) {
             // audit must never break the main action
             error_log('MobileAdminUsersApiController::auditUserAction warn: ' . $e->getMessage());

@@ -119,6 +119,38 @@ $kpis = [
             </a>
         </div>
         <div class="col-6 col-md-3 col-lg">
+            <a href="<?= $base ?>/admin/crm/records/crm-tasks" class="crm-quick-action">
+                <i class="fas fa-database text-dark"></i>
+                <span>CRM Records</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- CRM Record Browser (registry-backed read-only) -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body py-3">
+            <div class="crm-section-title mb-2"><i class="fas fa-database"></i>CRM Records / Logs <span class="badge bg-light text-muted border ms-1">Read-only</span></div>
+            <div class="d-flex flex-wrap gap-2">
+                <?php
+                $recordLinks = [
+                    ['label' => 'Follow-ups', 'slug' => 'crm-followups'],
+                    ['label' => 'Follow-up Schedules', 'slug' => 'crm-followup-schedules'],
+                    ['label' => 'Tasks', 'slug' => 'crm-tasks'],
+                    ['label' => 'Lead Sources', 'slug' => 'lead-sources'],
+                    ['label' => 'Lead Activities', 'slug' => 'lead-activities'],
+                    ['label' => 'Lead Notes', 'slug' => 'lead-notes'],
+                    ['label' => 'Assignment Log', 'slug' => 'lead-assignment-log'],
+                    ['label' => 'Call Logs', 'slug' => 'call-logs'],
+                    ['label' => 'Email Logs', 'slug' => 'email-logs'],
+                    ['label' => 'Drip Email Log', 'slug' => 'drip-email-log'],
+                    ['label' => 'SMS Logs', 'slug' => 'sms-logs'],
+                ];
+                foreach ($recordLinks as $rl): ?>
+                    <a class="btn btn-sm btn-outline-secondary" href="<?= $base ?>/admin/crm/records/<?= htmlspecialchars($rl['slug']) ?>"><?= htmlspecialchars($rl['label']) ?></a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
             <a href="<?= $base ?>/admin/crm/outreach" class="crm-quick-action">
                 <i class="fas fa-paper-plane text-purple"></i>
                 <span>Bulk Outreach</span>
