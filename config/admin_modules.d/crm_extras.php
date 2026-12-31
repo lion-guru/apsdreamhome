@@ -7,7 +7,7 @@ return [
     'crm-followups' => [
         'label' => 'Follow-ups',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/crm/records/crm-followups',
         'read_only_reason' => 'Follow-up workflow actions stay on the CRM desk; this is a mobile view.',
         'source' => ['table' => 'followups', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
@@ -27,7 +27,7 @@ return [
     'crm-followup-schedules' => [
         'label' => 'Follow-up Schedules',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/crm/records/crm-followup-schedules',
         'source' => ['table' => 'followup_schedules', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
             'columns' => ['id', 'lead_id', 'scheduled_for', 'followup_type', 'status', 'priority', 'assigned_to', 'created_at'],
@@ -45,7 +45,7 @@ return [
     'crm-tasks' => [
         'label' => 'CRM Tasks',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/crm/records/crm-tasks',
         'source' => ['table' => 'crm_tasks', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
             'columns' => ['id', 'title', 'task_type', 'lead_id', 'assigned_to', 'priority', 'status', 'due_date', 'created_at'],
@@ -65,7 +65,7 @@ return [
     'lead-sources' => [
         'label' => 'Lead Sources',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/crm/records/lead-sources',
         'source' => ['table' => 'lead_sources', 'pk' => 'id', 'tenant_column' => null, 'global_table' => true, 'soft_delete' => null], // global lookup table; no tenant_id column
         'list' => [
             'columns' => ['id', 'name', 'is_active', 'sort_order'],
@@ -97,7 +97,7 @@ return [
     'lead-activities' => [
         'label' => 'Lead Activity Timeline',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/crm/records/lead-activities',
         'read_only_reason' => 'Activity timeline is system-generated.',
         'source' => ['table' => 'lead_activities', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
@@ -112,7 +112,7 @@ return [
     'lead-notes' => [
         'label' => 'Lead Notes',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/crm/records/lead-notes',
         'source' => ['table' => 'lead_notes', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
             'columns' => ['id', 'lead_id', 'created_by', 'is_private', 'created_at'],
@@ -127,7 +127,7 @@ return [
     'lead-assignment-log' => [
         'label' => 'Lead Assignment Log',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/crm/records/lead-assignment-log',
         'read_only_reason' => 'Assignment log is audit history.',
         'source' => ['table' => 'lead_assignment_log', 'pk' => 'id', 'tenant_column' => null, 'global_table' => true, 'soft_delete' => null], // audit log; no tenant_id column
         'list' => [
@@ -142,7 +142,7 @@ return [
     'call-logs' => [
         'label' => 'Call Logs',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/crm/records/call-logs',
         'source' => ['table' => 'call_logs', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
             'columns' => ['id', 'lead_id', 'agent_id', 'phone', 'call_type', 'duration', 'status', 'call_time'],
@@ -157,7 +157,7 @@ return [
     'email-logs' => [
         'label' => 'Email Logs',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/crm/records/email-logs',
         'read_only_reason' => 'Email logs are system-generated.',
         'source' => ['table' => 'email_logs', 'pk' => 'id', 'tenant_column' => null, 'global_table' => true, 'soft_delete' => null], // system-generated log; no tenant_id column
         'list' => [
@@ -172,7 +172,7 @@ return [
     'drip-email-log' => [
         'label' => 'Drip Email Log',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/crm/records/drip-email-log',
         'read_only_reason' => 'Drip delivery log is system-generated.',
         'source' => ['table' => 'drip_email_log', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
@@ -250,7 +250,7 @@ return [
     'sms-logs' => [
         'label' => 'SMS Logs',
         'section' => 'crm',
-        'web_url' => '/admin/crm',
+        'web_url' => '/admin/crm/records/sms-logs',
         'read_only_reason' => 'SMS logs are system-generated.',
         'source' => ['table' => 'sms_logs', 'pk' => 'id', 'tenant_column' => null, 'global_table' => true, 'soft_delete' => null], // system-generated log; no tenant_id column
         'list' => [

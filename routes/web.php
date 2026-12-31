@@ -2138,9 +2138,12 @@ $router->post('/admin/users/{id}/inline-update', 'App\\Http\\Controllers\\Admin\
 $router->post('/admin/users/{id}/destroy', 'App\\Http\\Controllers\\Admin\\UserController@destroy');
 
 // Admin Users — Enhanced Management (Wallet, Commissions, Team, Sponsor)
+$router->get('/admin/wallet-topups', 'App\\Http\\Controllers\\Admin\\UserController@pendingWalletTopups');
 $router->get('/admin/users/{id}/wallet', 'App\\Http\\Controllers\\Admin\\UserController@viewWallet');
 $router->post('/admin/users/{id}/wallet/credit', 'App\\Http\\Controllers\\Admin\\UserController@creditWallet');
 $router->post('/admin/users/{id}/wallet/debit', 'App\\Http\\Controllers\\Admin\\UserController@debitWallet');
+ $router->post('/admin/users/{id}/wallet/topup/{txId}/approve', 'App\\Http\\Controllers\\Admin\\UserController@approveWalletTopup');
+ $router->post('/admin/users/{id}/wallet/topup/{txId}/reject', 'App\\Http\\Controllers\\Admin\\UserController@rejectWalletTopup');
 $router->post('/admin/users/{id}/change-sponsor', 'App\\Http\\Controllers\\Admin\\UserController@changeSponsor');
 $router->post('/admin/users/{id}/change-referral', 'App\\Http\\Controllers\\Admin\\UserController@changeReferralCode');
 $router->get('/admin/users/{id}/team', 'App\\Http\\Controllers\\Admin\\UserController@viewTeam');
@@ -2840,9 +2843,16 @@ $router->post('/service-interest', 'Front\ContactController@serviceInterest');
 $router->get('/wallet', 'App\\Http\\Controllers\\WalletController@index');
 $router->get('/wallet/dashboard', 'App\\Http\\Controllers\\WalletController@index');
 $router->post('/wallet/topup', 'App\\Http\\Controllers\\WalletController@topUp');
+ $router->post('/wallet/topup/create-order', 'App\\Http\\Controllers\\WalletController@createTopupOrder');
+ $router->post('/wallet/topup/verify', 'App\\Http\\Controllers\\WalletController@verifyTopup');
+ $router->post('/associate/wallet/topup/create-order', 'App\\Http\\Controllers\\WalletController@createTopupOrder');
+ $router->post('/associate/wallet/topup/verify', 'App\\Http\\Controllers\\WalletController@verifyTopup');
 $router->post('/associate/wallet/topup', 'App\\Http\\Controllers\\WalletController@topUp');
 
 // Wallet Transactions
+$router->get('/wallet/topup', 'App\\Http\\Controllers\\WalletController@topupPage');
+$router->get('/user/wallet/topup', 'App\\Http\\Controllers\\WalletController@topupPage');
+$router->get('/associate/wallet/topup', 'App\\Http\\Controllers\\WalletController@topupPage');
 $router->get('/wallet/transactions', 'App\\Http\\Controllers\\WalletController@transactions');
 
 // Wallet Transfer to EMI
@@ -4458,6 +4468,10 @@ $router->get('/admin/crm/users/create', 'App\\Http\\Controllers\\Admin\\CRMContr
 $router->post('/admin/crm/users/store', 'App\\Http\\Controllers\\Admin\\CRMController@storeCustomer');
 $router->get('/admin/crm/groups', 'App\\Http\\Controllers\\Admin\\CRMController@groups');
 $router->get('/admin/crm/followups', 'App\\Http\\Controllers\\Admin\\CRMController@followups');
+
+// Generic registry-backed CRM record browser (read-only, tenant-safe)
+$router->get('/admin/crm/records/{slug}', 'App\Http\Controllers\Admin\CrmRecordsController@index');
+$router->get('/admin/crm/records/{slug}/{id}', 'App\Http\Controllers\Admin\CrmRecordsController@show');
 
 // CRM - Email/SMS Templates
 $router->get('/admin/crm/templates', 'App\\Http\\Controllers\\Admin\\CRMTemplateController@index');
