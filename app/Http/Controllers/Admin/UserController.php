@@ -1221,8 +1221,26 @@ class UserController extends AdminController
                 throw $e;
             }
 
-            $this->loggingService->logUserActivity($adminId, 'wallet_credit', ['user_id' => $userId, 'amount' => $amount, 'reason' => $reason]);
-            return $this->jsonResponse(['success' => true, 'message' => "₹" . number_format($amount) . " credited"]);
+            $voucherNo = null;
+            try {
+                $voucherNo = 'WLT-CR-' . date('Ymd') . '-' . $userId . '-' . substr(sha1($userId . '|' . $amount . '|' . $reason . '|' . microtime(true)), 0, 6);
+                $this->db->insert('payment_voucher_log', [
+                    'tenant_id' => $tid ?: 1,
+                    'voucher_type' => 'receipt',
+                    'voucher_number' => $voucherNo,
+                    'voucher_date' => date('Y-m-d'),
+                    'amount' => (float)$amount,
+                    'narration' => 'Admin wallet credit user#' . $userId . ' | ' . mb_substr($reason, 0, 140),
+                    'generated_for' => 'wallet_admin_credit',
+                    'reference_id' => (int)$userId,
+                    'created_by' => (int)$adminId,
+                    'approved_by' => (int)$adminId,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+            } catch (\Throwable $e) { error_log('wallet credit voucher log failed: ' . $e->getMessage()); }
+
+            $this->loggingService->logUserActivity($adminId, 'wallet_credit', ['user_id' => $userId, 'amount' => $amount, 'reason' => $reason, 'voucher_no' => $voucherNo]);
+            return $this->jsonResponse(['success' => true, 'message' => "₹" . number_format($amount) . " credited" . ($voucherNo ? " (Receipt: {$voucherNo})" : '')]);
         } catch (\Throwable $e) {
             $postedKey = trim((string)($_POST['idem_key'] ?? ''));
             if ($postedKey !== '' && stripos($e->getMessage(), 'uniq_wallet_idem') !== false) {
@@ -1287,8 +1305,26 @@ class UserController extends AdminController
                 throw $e;
             }
 
-            $this->loggingService->logUserActivity($adminId, 'wallet_debit', ['user_id' => $userId, 'amount' => $amount, 'reason' => $reason]);
-            return $this->jsonResponse(['success' => true, 'message' => "₹" . number_format($amount) . " debited"]);
+            $voucherNo = null;
+            try {
+                $voucherNo = 'WLT-DR-' . date('Ymd') . '-' . $userId . '-' . substr(sha1($userId . '|' . $amount . '|' . $reason . '|' . microtime(true)), 0, 6);
+                $this->db->insert('payment_voucher_log', [
+                    'tenant_id' => $tid ?: 1,
+                    'voucher_type' => 'payment',
+                    'voucher_number' => $voucherNo,
+                    'voucher_date' => date('Y-m-d'),
+                    'amount' => (float)$amount,
+                    'narration' => 'Admin wallet debit user#' . $userId . ' | ' . mb_substr($reason, 0, 140),
+                    'generated_for' => 'wallet_admin_debit',
+                    'reference_id' => (int)$userId,
+                    'created_by' => (int)$adminId,
+                    'approved_by' => (int)$adminId,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+            } catch (\Throwable $e) { error_log('wallet debit voucher log failed: ' . $e->getMessage()); }
+
+            $this->loggingService->logUserActivity($adminId, 'wallet_debit', ['user_id' => $userId, 'amount' => $amount, 'reason' => $reason, 'voucher_no' => $voucherNo]);
+            return $this->jsonResponse(['success' => true, 'message' => "₹" . number_format($amount) . " debited" . ($voucherNo ? " (Voucher: {$voucherNo})" : '')]);
         } catch (\Throwable $e) {
             $postedKey = trim((string)($_POST['idem_key'] ?? ''));
             if ($postedKey !== '' && stripos($e->getMessage(), 'uniq_wallet_idem') !== false) {
