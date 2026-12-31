@@ -225,7 +225,7 @@ $razorpay = $razorpay ?? ['key_id' => '', 'test' => true];
                             </div>
 
                             <form id="walletPaymentForm" method="POST" action="<?= BASE_URL ?>/user/installments/<?= (int)($installment['id'] ?? 0) ?>/pay">
-                                <input type="hidden" name="csrf_token" value="<?= \App\Helpers\CsrfHelper::generate() ?>">
+                                <?= \App\Helpers\SecurityHelper::csrfField() ?>
                                 <input type="hidden" name="payment_method" value="wallet">
                                 <button type="submit" id="btnPayWallet" class="btn btn-success btn-lg px-5 py-3 rounded-pill fw-bold shadow">
                                     <i class="fas fa-lock me-2"></i>Pay ₹<?= number_format($amount_due) ?> from Wallet Now

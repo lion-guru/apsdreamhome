@@ -121,7 +121,7 @@ $razorpay = $razorpay ?? ['key_id' => '', 'test' => true];
                         <i class="fas fa-check-circle me-1"></i> आपके वॉलेट में टोकन राशि के पूर्ण भुगतान के लिए पर्याप्त बैलेंस (₹<?= number_format($wallet_balance ?? 0, 2) ?>) उपलब्ध है। 1-क्लिक में तुरंत भुगतान करें।
                     </div>
                     <form id="tokenWalletPaymentForm" method="POST" action="<?= BASE_URL ?>/user/bookings/<?= (int)($booking['id'] ?? 0) ?>/pay-token">
-                        <input type="hidden" name="csrf_token" value="<?= \App\Helpers\CsrfHelper::generate() ?>">
+                        <?= \App\Helpers\SecurityHelper::csrfField() ?>
                         <input type="hidden" name="payment_method" value="wallet">
                         <button type="submit" id="btnPayTokenWallet" class="btn btn-success btn-lg px-5 py-3 rounded-pill fw-bold shadow">
                             <i class="fas fa-wallet me-2"></i>Pay ₹<?= number_format($token_amount) ?> from Wallet Now
