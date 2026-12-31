@@ -86,23 +86,26 @@ ob_start();
                         <option value="other"><?= __('user_address_type_other', null, 'Other') ?></option>
                     </select>
                 </div>
-<div class="aps-cp-form-section">
-                        <label class="aps-cp-label" for="address_line1"><?= __('user_address_line1', null, 'Address Line 1') ?> *</label>
-                        <div class="input-group">
-                            <input aria-label="Address line1" type="text" name="address_line1" id="address_line1" class="aps-cp-input" placeholder="House/Flat No., Building, Street" required data-autofill="address">
-                            <button type="button" class="btn btn-outline-secondary" data-action="map-picker" data-target="address_line1" title="Pick on Map">
-                                <i class="fas fa-map-marker-alt"></i>
-                            </button>
-                        </div>
+                <div class="aps-cp-form-section">
+                    <label class="aps-cp-label" for="address_line1"><?= __('user_address_line1', null, 'Address Line 1') ?> *</label>
+                    <div class="input-group">
+                        <input aria-label="Address line1" type="text" name="address_line1" id="address_line1" class="aps-cp-input" placeholder="House/Flat No., Building, Street" required data-autofill="address">
+                        <button type="button" class="btn btn-outline-secondary" data-action="map-picker" data-target="address_line1" title="Pick on Map">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </button>
                     </div>
-                    <div class="aps-cp-form-section">
-                        <label class="aps-cp-label" for="address_line2"><?= __('user_address_line2', null, 'Address Line 2') ?></label>
-                        <input aria-label="Address line2" type="text" name="address_line2" id="address_line2" class="aps-cp-input" placeholder="Area, Sector, Landmark">
-                    </div>
+                </div>
                 <div class="aps-cp-form-section">
                     <label class="aps-cp-label" for="address_line2"><?= __('user_address_line2', null, 'Address Line 2') ?></label>
                     <input aria-label="Address line2" type="text" name="address_line2" id="address_line2" class="aps-cp-input" placeholder="<?= __('user_address_line2_placeholder', null, 'Landmark, Area') ?>">
                 </div>
+                <style>
+                    #addressModal .input-group > .btn { width: auto !important; flex: 0 0 auto; min-width: 44px; }
+                    #addressModal .input-group > .aps-cp-input { flex: 1 1 auto; width: auto !important; min-width: 0; }
+                    @media (max-width: 576px) {
+                        #addressModal .aps-cp-form-row { flex-direction: column; gap: 0; }
+                    }
+                </style>
                 <div class="aps-cp-form-row">
                     <div class="aps-cp-form-section">
                         <label class="aps-cp-label" for="pincode"><?= __('user_address_pincode', null, 'Pincode') ?> *</label>

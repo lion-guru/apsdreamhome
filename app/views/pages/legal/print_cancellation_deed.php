@@ -60,6 +60,15 @@ $hasData = $paidTotal !== '' || $allottee !== '';
   .wit td { width: 50%; padding: 8px 10px; vertical-align: top; }
   .wit td:first-child { border-right: 1.5px solid #111; }
   .no-print { background: #fff7e6; border: 1px solid #d97706; padding: 10px 12px; margin-bottom: 16px; font-size: 10pt; }
+  @media (max-width: 576px) {
+    body { margin: 12px; font-size: 11pt; }
+    .blank { min-width: 90px; max-width: 100%; }
+    .blank.wide { min-width: 160px; max-width: 100%; }
+    .sig { display: block; width: 100%; margin-bottom: 20px; }
+    .wit table { table-layout: fixed; }
+    .wit td { display: block; width: 100%; padding: 8px 6px; border-right: 0 !important; overflow-wrap: anywhere; }
+    .wit td:first-child { border-bottom: 1.5px solid #111; }
+  }
   @media print { body { margin: 0; } .no-print { display: none !important; } }
 </style>
 </head>

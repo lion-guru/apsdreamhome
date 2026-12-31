@@ -32,6 +32,10 @@ $otherDocuments = $otherDocuments ?? [];
     .badge-agreement { background: #fef3c7; color: #92400e; }
     .document-actions .btn { transition: all 0.2s ease; }
     .document-actions .btn:hover { transform: translateY(-1px); }
+    @media (max-width: 576px) {
+        h5.fw-bold.mb-3.d-flex { flex-wrap: wrap; gap: 6px; }
+        h5.fw-bold.mb-3.d-flex .badge { white-space: normal; max-width: 100%; }
+    }
     @media print { .no-print { display: none !important; } }
 </style>
     <div class="container-fluid py-4">

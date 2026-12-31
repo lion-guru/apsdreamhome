@@ -138,7 +138,7 @@ try {
             </div>
         </div>
 
-        <div class="row mt-4">
+        <div class="row mt-4 mx-0">
             <!-- Direct Referrals -->
             <div class="col-lg-8">
                 <div class="card aps-cp-card">

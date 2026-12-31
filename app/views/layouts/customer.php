@@ -22,9 +22,6 @@ use App\Services\PortalMenuService;
     <meta name="csrf-token" content="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>">
     <script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">window.BASE_URL = '<?= defined('BASE_URL') ? BASE_URL : '' ?>';</script>
 
-    <!-- Skip to content link (a11y) -->
-    <a href="#aps-main-content" class="aps-skip-link">Skip to main content</a>
-
     <!-- Fonts & Bootstrap -->
     <link href="<?= BASE_URL ?>/assets/fonts/google/inter.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/assets/css/bootstrap.min.css" rel="stylesheet">
@@ -86,6 +83,26 @@ use App\Services\PortalMenuService;
         .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999; }
         .sidebar-overlay.show { display: block; }
 
+        /* Skip link must stay hidden until keyboard focus (header.css/aps-core.css are not loaded here) */
+        .aps-skip-link {
+            position: absolute;
+            top: -100px;
+            left: 0;
+            z-index: 10000;
+            background: #0d9488;
+            color: #fff;
+            padding: 12px 20px;
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 0 0 6px 0;
+        }
+        .aps-skip-link:focus {
+            top: 0;
+            color: #fff;
+            outline: 3px solid #0f766e;
+            outline-offset: 2px;
+        }
+
         @media (max-width: 1024px) {
             .sidebar { transform: translateX(-100%); }
             .sidebar.show { transform: translateX(0); }
@@ -95,10 +112,18 @@ use App\Services\PortalMenuService;
             .top-header { padding-left: 68px; }
             .content-wrapper { padding: 16px; }
         }
+
+        @media (max-width: 576px) {
+            .top-header { flex-wrap: wrap; gap: 8px; padding: 12px 16px 12px 68px; }
+            .top-header > div:first-child { flex: 1 1 140px; min-width: 0; }
+            .page-title { font-size: 1.1rem; overflow-wrap: anywhere; }
+            .header-actions { gap: 6px; flex-shrink: 0; }
+        }
     </style>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/uiux-fixes.css?v=14">
 </head>
 <body>
+    <a href="#aps-main-content" class="aps-skip-link">Skip to main content</a>
     <?php include __DIR__ . '/../components/impersonation-banner.php'; ?>
     <!-- Mobile Sidebar Toggle -->
     <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar menu">
