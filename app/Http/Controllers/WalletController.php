@@ -34,28 +34,19 @@ class WalletController extends BaseController
             exit;
         }
 
-        $userId = $_SESSION['user_id'];
+        $userId = (int)$_SESSION['user_id'];
+        $tid = (int)$this->tenantId();
+        $walletService = new \App\Services\WalletService();
+        $walletService->ensureWallet($userId);
 
-        // Get wallet information
-        $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ? LIMIT 1", [$userId]);
-
+        // Get wallet information (tenant-aware when tenant is active)
+        $tenantSql = ($tid > 1) ? ' AND tenant_id = ?' : '';
+        $tenantParams = ($tid > 1) ? [$tid] : [];
+        $wallet = $this->db->fetchOne(
+            "SELECT * FROM wallet_points WHERE user_id = ?" . $tenantSql . " LIMIT 1",
+            array_merge([$userId], $tenantParams)
+        );
         if (!$wallet) {
-            // Create wallet if not exists
-            $tid = (int)$this->tenantId();
-            $this->db->insert('wallet_points', [
-                'user_id' => $userId,
-                'points_balance' => 0.00,
-                'total_earned' => 0.00,
-                'total_used' => 0.00,
-                'total_transferred_to_emi' => 0.00,
-                'referral_earnings' => 0.00,
-                'commission_earnings' => 0.00,
-                'bonus_earnings' => 0.00,
-                'status' => 'active',
-                'tenant_id' => $tid,
-                'created_at' => date('Y-m-d H:i:s'),
-                'updated_at' => date('Y-m-d H:i:s')
-            ]);
             $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ? LIMIT 1", [$userId]);
         }
 
@@ -111,12 +102,27 @@ class WalletController extends BaseController
             error_log("WalletController::index upcoming EMIs error: " . $e->getMessage());
         }
 
+        $pendingTopups = [];
+        $pendingWithdrawals = [];
+        try {
+            $pendingTopups = $this->db->fetchAll(
+                "SELECT id, amount, status, created_at, description FROM wallet_transactions WHERE user_id = ? AND reference_type = 'topup_request' AND status = 'pending'" . $tenantSql . " ORDER BY created_at DESC LIMIT 10",
+                array_merge([$userId], $tenantParams)
+            );
+            $pendingWithdrawals = $this->db->fetchAll(
+                "SELECT id, amount, status, created_at FROM withdrawal_requests WHERE user_id = ? AND status IN ('pending','processing','approved')" . $tenantSql . " ORDER BY created_at DESC LIMIT 10",
+                array_merge([$userId], $tenantParams)
+            );
+        } catch (\Throwable $e) { error_log('WalletController pending summary: ' . $e->getMessage()); }
+
         $data = [
             'wallet' => $wallet,
             'recentTransactions' => $recentTransactions,
             'referralStats' => $referralStats,
             'config' => $walletConfig,
             'upcomingEmis' => $upcomingEmis,
+            'pendingTopups' => $pendingTopups,
+            'pendingWithdrawals' => $pendingWithdrawals,
             'user_name' => $_SESSION['user_name'] ?? 'User',
             'user_email' => $_SESSION['user_email'] ?? '',
             'user_referral_code' => $userReferralCode,
@@ -130,6 +136,8 @@ class WalletController extends BaseController
 
     /**
      * Top-up Wallet Balance via UPI / Deposit
+     * SAFETY: does NOT self-credit real balance. Creates a pending deposit request
+     * (wallet_transactions, status=pending) for admin verification/payment confirmation.
      */
     public function topUp()
     {
@@ -147,19 +155,17 @@ class WalletController extends BaseController
             exit;
         }
 
-        // S809: this controller skips the router's global CSRF gate (several
-        // sibling endpoints are Bearer/fetch driven), but topUp() is a plain
-        // form POST that CREDITS WALLET MONEY. Without its own check any
-        // third-party page could POST with a logged-in victim's cookie and
-        // create a fake balance. Validate per-method, keep the class skip.
+        // S809: CSRF required. This endpoint used to credit wallet money directly.
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->validateCsrfOrFail();
         }
 
         $userId = (int)$_SESSION['user_id'];
         $amount = round((float)($_POST['amount'] ?? 0), 2);
-        $method = trim($_POST['payment_method'] ?? 'upi');
-        $utr = trim($_POST['utr_number'] ?? '');
+        $method = trim((string)($_POST['payment_method'] ?? 'upi'));
+        $method = in_array($method, ['upi', 'bank_transfer', 'cash', 'cheque'], true) ? $method : 'upi';
+        $utr = trim((string)($_POST['utr_number'] ?? ''));
+        $utr = substr($utr, 0, 100);
 
         if ($amount <= 0) {
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -171,39 +177,78 @@ class WalletController extends BaseController
             header('Location: ' . BASE_URL . '/wallet/dashboard');
             exit;
         }
+        if ($amount > 500000) {
+            $msg = 'Top-up request amount is too large. Please contact admin.';
+            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                header('Content-Type: application/json');
+                echo json_encode(['success' => false, 'message' => $msg]);
+                exit;
+            }
+            $_SESSION['flash_error'] = $msg;
+            header('Location: ' . BASE_URL . '/wallet/dashboard');
+            exit;
+        }
 
         try {
             $walletService = new \App\Services\WalletService();
-            $desc = "Wallet deposit via " . strtoupper($method) . ($utr ? " (Ref: {$utr})" : "");
-            $credited = $walletService->credit($userId, $amount, 'adjustment', $desc, $userId, 'user');
+            $walletService->ensureWallet($userId);
+            $balance = (float)$walletService->getBalance($userId);
 
-            if ($credited) {
+            // Duplicate-submit guard for manual deposit requests
+            $dup = $this->db->fetchOne(
+                "SELECT id FROM wallet_transactions WHERE user_id = ? AND reference_type = 'topup_request' AND status = 'pending' AND amount = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 5 MINUTE) LIMIT 1",
+                [$userId, $amount]
+            );
+            if ($dup) {
+                $msg = 'A similar deposit request is already pending verification.';
                 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     header('Content-Type: application/json');
-                    echo json_encode([
-                        'success' => true,
-                        'message' => '₹' . number_format($amount, 2) . ' credited to your wallet successfully!',
-                        'new_balance' => $walletService->getBalance($userId)
-                    ]);
+                    echo json_encode(['success' => true, 'pending' => true, 'duplicate' => true, 'message' => $msg, 'new_balance' => $balance]);
                     exit;
                 }
-                $_SESSION['flash_success'] = '₹' . number_format($amount, 2) . ' added to your wallet successfully!';
-            } else {
-                if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-                    header('Content-Type: application/json');
-                    echo json_encode(['success' => false, 'message' => 'Failed to credit wallet']);
-                    exit;
-                }
-                $_SESSION['flash_error'] = 'Failed to top up wallet.';
+                $_SESSION['flash_success'] = $msg;
+                $isAssociate = (($_SESSION['role'] ?? '') === 'associate');
+                header('Location: ' . BASE_URL . ($isAssociate ? '/associate/wallet' : '/wallet'));
+                exit;
             }
+
+            $desc = "Wallet deposit request via " . strtoupper($method) . ($utr ? " (Ref: {$utr})" : "") . " - pending admin verification";
+            $this->db->insert('wallet_transactions', [
+                'tenant_id' => (int)$this->tenantId(),
+                'user_id' => $userId,
+                'transaction_type' => 'credit',
+                'transaction_category' => 'adjustment',
+                'amount' => $amount,
+                'balance_before' => $balance,
+                'balance_after' => $balance,
+                'description' => $desc,
+                'reference_id' => $userId,
+                'reference_type' => 'topup_request',
+                'related_user_id' => $userId,
+                'status' => 'pending',
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            $msg = 'Deposit request of Rs ' . number_format($amount, 2) . ' submitted. Balance will be credited after admin/payment verification.';
+            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'success' => true,
+                    'pending' => true,
+                    'message' => $msg,
+                    'new_balance' => $balance
+                ]);
+                exit;
+            }
+            $_SESSION['flash_success'] = $msg;
         } catch (\Throwable $e) {
             error_log("WalletController::topUp error: " . $e->getMessage());
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Content-Type: application/json');
-                echo json_encode(['success' => false, 'message' => 'Server error during top-up']);
+                echo json_encode(['success' => false, 'message' => 'Server error during top-up request']);
                 exit;
             }
-            $_SESSION['flash_error'] = 'Server error during top-up.';
+            $_SESSION['flash_error'] = 'Server error during top-up request.';
         }
 
         $isAssociate = (($_SESSION['role'] ?? '') === 'associate');
@@ -214,6 +259,219 @@ class WalletController extends BaseController
     /**
      * Transaction History Page
      */
+    /**
+     * Wallet top-up page (supports Option A manual request + Option B Razorpay verify).
+     */
+    public function topupPage()
+    {
+        @session_start();
+        if (!isset($_SESSION['user_id'])) {
+            header('Location: ' . BASE_URL . '/login');
+            exit;
+        }
+        $userId = (int)$_SESSION['user_id'];
+        $walletService = new \App\Services\WalletService();
+        $walletService->ensureWallet($userId);
+        $balance = (float)$walletService->getBalance($userId);
+        $rz = new \App\Services\Gateway\RazorpayService();
+        $data = [
+            'page_title' => 'Wallet Top-up - APS Dream Home',
+            'balance' => $balance,
+            'razorpay_key_id' => $rz->getKeyId(),
+            'razorpay_configured' => $rz->isConfigured(),
+            'csrf_token' => $_SESSION['csrf_token'] ?? '',
+            'user_name' => $_SESSION['user_name'] ?? 'User',
+        ];
+        $this->layout = ($_SESSION['role'] ?? '') === 'associate' ? 'layouts/associate' : 'layouts/base';
+        $this->render('wallet/topup', $data);
+    }
+
+    /**
+     * Option B: Create Razorpay order for wallet top-up (gateway-verified credit).
+     */
+    public function createTopupOrder()
+    {
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            @session_start();
+        }
+        if (!headers_sent()) {
+            header('Content-Type: application/json');
+        }
+        if (!isset($_SESSION['user_id'])) {
+            echo json_encode(['success' => false, 'message' => 'Please log in to continue']);
+            exit;
+        }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->validateCsrfOrFail();
+        }
+
+        $userId = (int)$_SESSION['user_id'];
+        $amount = round((float)($_POST['amount'] ?? 0), 2);
+        if ($amount < 1 || $amount > 500000) {
+            echo json_encode(['success' => false, 'message' => 'Invalid top-up amount.']);
+            exit;
+        }
+
+        try {
+            $walletService = new \App\Services\WalletService();
+            $walletService->ensureWallet($userId);
+            $balance = (float)$walletService->getBalance($userId);
+            $tid = (int)$this->tenantId();
+
+            $txId = $this->db->insert('wallet_transactions', [
+                'tenant_id' => $tid,
+                'user_id' => $userId,
+                'transaction_type' => 'credit',
+                'transaction_category' => 'adjustment',
+                'amount' => $amount,
+                'balance_before' => $balance,
+                'balance_after' => $balance,
+                'description' => 'Wallet top-up via Razorpay (pending gateway verification)',
+                'reference_id' => $userId,
+                'reference_type' => 'topup_request',
+                'related_user_id' => $userId,
+                'status' => 'pending',
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            $service = new \App\Services\Gateway\RazorpayService();
+            if (!$service->isConfigured()) {
+                echo json_encode(['success' => false, 'message' => 'Payment gateway is not configured. Please use manual deposit request or contact admin.']);
+                exit;
+            }
+            $receipt = 'WTOPUP_' . intval($txId) . '_' . $userId;
+            $resp = $service->createOrder($amount, 'INR', $receipt, [
+                'purpose' => 'wallet_topup',
+                'wallet_tx_id' => (int)$txId,
+                'user_id' => $userId,
+                'customer_name' => $_SESSION['user_name'] ?? null,
+                'customer_email' => $_SESSION['user_email'] ?? null,
+                'customer_phone' => $_SESSION['user_phone'] ?? null,
+                'description' => 'Wallet top-up #' . intval($txId),
+            ]);
+            if (!$resp['success']) {
+                echo json_encode(['success' => false, 'message' => $resp['error'] ?? 'Failed to create payment order']);
+                exit;
+            }
+
+            $orderId = (string)($resp['data']['id'] ?? '');
+            $this->db->query(
+                "UPDATE wallet_transactions SET description = ? WHERE id = ? AND user_id = ?",
+                ['Wallet top-up via Razorpay (pending verification) order_id=' . $orderId, (int)$txId, $userId]
+            );
+
+            echo json_encode([
+                'success' => true,
+                'order_id' => $orderId,
+                'amount_paise' => (int)($resp['data']['amount'] ?? round($amount * 100)),
+                'amount' => $amount,
+                'currency' => $resp['data']['currency'] ?? 'INR',
+                'key_id' => $service->getKeyId(),
+                'wallet_tx_id' => (int)$txId,
+                'name' => $_SESSION['user_name'] ?? 'APS Dream Home User',
+                'email' => $_SESSION['user_email'] ?? '',
+                'phone' => $_SESSION['user_phone'] ?? '',
+            ]);
+            exit;
+        } catch (\Throwable $e) {
+            error_log('WalletController::createTopupOrder error: ' . $e->getMessage());
+            echo json_encode(['success' => false, 'message' => 'Server error while creating top-up order']);
+            exit;
+        }
+    }
+
+    /**
+     * Option B: Verify Razorpay signature and credit wallet (idempotent).
+     */
+    public function verifyTopup()
+    {
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            @session_start();
+        }
+        if (!headers_sent()) {
+            header('Content-Type: application/json');
+        }
+        if (!isset($_SESSION['user_id'])) {
+            echo json_encode(['success' => false, 'message' => 'Please log in to continue']);
+            exit;
+        }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->validateCsrfOrFail();
+        }
+
+        $userId = (int)$_SESSION['user_id'];
+        $orderId = trim((string)($_POST['razorpay_order_id'] ?? ''));
+        $paymentId = trim((string)($_POST['razorpay_payment_id'] ?? ''));
+        $signature = trim((string)($_POST['razorpay_signature'] ?? ''));
+        $txId = (int)($_POST['wallet_tx_id'] ?? 0);
+        if ($orderId === '' || $paymentId === '' || $signature === '' || $txId <= 0) {
+            echo json_encode(['success' => false, 'message' => 'Missing payment verification details']);
+            exit;
+        }
+
+        try {
+            $service = new \App\Services\Gateway\RazorpayService();
+            if (!$service->verifyPaymentSignature($orderId, $paymentId, $signature)) {
+                echo json_encode(['success' => false, 'message' => 'Invalid payment signature']);
+                exit;
+            }
+
+            $this->db->beginTransaction();
+            try {
+                $tx = $this->db->fetchOne("SELECT * FROM wallet_transactions WHERE id = ? AND user_id = ? LIMIT 1 FOR UPDATE", [$txId, $userId]);
+                if (!$tx) {
+                    $this->db->rollBack();
+                    echo json_encode(['success' => false, 'message' => 'Top-up request not found']);
+                    exit;
+                }
+                if (($tx['reference_type'] ?? '') !== 'topup_request') {
+                    $this->db->rollBack();
+                    echo json_encode(['success' => false, 'message' => 'Invalid top-up transaction']);
+                    exit;
+                }
+                if (($tx['status'] ?? '') === 'completed') {
+                    $this->db->commit();
+                    echo json_encode(['success' => true, 'message' => 'Wallet already credited (idempotent).', 'new_balance' => (float)$tx['balance_after']]);
+                    exit;
+                }
+                if (($tx['status'] ?? '') !== 'pending') {
+                    $this->db->rollBack();
+                    echo json_encode(['success' => false, 'message' => 'Top-up request is not pending']);
+                    exit;
+                }
+
+                $amount = round((float)($tx['amount'] ?? 0), 2);
+                $wallet = $this->db->fetchOne("SELECT points_balance FROM wallet_points WHERE user_id = ? LIMIT 1 FOR UPDATE", [$userId]);
+                $before = (float)($wallet['points_balance'] ?? 0);
+                $after = $before + $amount;
+
+                $this->db->query(
+                    "UPDATE wallet_points SET points_balance = points_balance + ?, total_earned = total_earned + ?, updated_at = NOW() WHERE user_id = ?",
+                    [$amount, $amount, $userId]
+                );
+                $desc = (string)($tx['description'] ?? 'Wallet top-up via Razorpay');
+                $desc .= ' | Verified payment_id=' . $paymentId . ' order_id=' . $orderId;
+                $this->db->query(
+                    "UPDATE wallet_transactions SET status='completed', balance_before=?, balance_after=?, description=?, updated_at=NOW() WHERE id=? AND user_id=? AND status='pending'",
+                    [$before, $after, $desc, $txId, $userId]
+                );
+
+                $this->db->commit();
+            } catch (\Throwable $e) {
+                try { $this->db->rollBack(); } catch (\Throwable $ignored) {}
+                throw $e;
+            }
+
+            $newBalance = (float)(new \App\Services\WalletService())->getBalance($userId);
+            echo json_encode(['success' => true, 'message' => 'Payment verified and wallet credited successfully.', 'new_balance' => $newBalance]);
+            exit;
+        } catch (\Throwable $e) {
+            error_log('WalletController::verifyTopup error: ' . $e->getMessage());
+            echo json_encode(['success' => false, 'message' => 'Server error while verifying payment']);
+            exit;
+        }
+    }
+
     public function transactions()
     {
         @session_start();
@@ -223,15 +481,20 @@ class WalletController extends BaseController
             exit;
         }
 
-        $userId = $_SESSION['user_id'];
-        $page = $_GET['page'] ?? 1;
+        $userId = (int)$_SESSION['user_id'];
+        $tid = (int)$this->tenantId();
+        $page = max(1, (int)($_GET['page'] ?? 1));
         $limit = 20;
         $offset = ($page - 1) * $limit;
-        $filter = $_GET['filter'] ?? 'all';
-        $type = $_GET['type'] ?? '';
+        $filter = (string)($_GET['filter'] ?? 'all');
+        $type = (string)($_GET['type'] ?? '');
 
         $where = "WHERE user_id = ?";
         $params = [$userId];
+        if ($tid > 1) {
+            $where .= " AND tenant_id = ?";
+            $params[] = $tid;
+        }
 
         if ($filter !== 'all') {
             $where .= " AND transaction_category = ?";
@@ -243,19 +506,21 @@ class WalletController extends BaseController
             $params[] = $type;
         }
 
-        // Get transactions with pagination
+        // Get transactions with pagination (ints only)
+        $limit = (int)$limit;
+        $offset = (int)$offset;
         $transactions = $this->db->fetchAll(
             "SELECT * FROM wallet_transactions $where ORDER BY created_at DESC LIMIT $limit OFFSET $offset",
             $params
         );
 
         // Get total count
-        $total = $this->db->fetchOne(
+        $total = (int)($this->db->fetchOne(
             "SELECT COUNT(*) as count FROM wallet_transactions $where",
             $params
-        )['count'];
+        )['count'] ?? 0);
 
-        $totalPages = ceil($total / $limit);
+        $totalPages = max(1, (int)ceil($total / $limit));
 
         $data = [
             'page_title' => 'Transaction History - APS Dream Home',
@@ -494,7 +759,10 @@ class WalletController extends BaseController
         }
         $this->guardAssociateRoute();
 
-        $userId = $_SESSION['user_id'];
+        $userId = (int)$_SESSION['user_id'];
+        $tid = (int)$this->tenantId();
+        $tenantSql = ($tid > 1) ? ' AND tenant_id = ?' : '';
+        $tenantParams = ($tid > 1) ? [$tid] : [];
 
         // Pagination parameters
         $page = max(1, (int)($_GET['page'] ?? 1));
@@ -502,14 +770,14 @@ class WalletController extends BaseController
         $offset = ($page - 1) * $perPage;
 
         // Get wallet balance
-        $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ? LIMIT 1", [$userId]);
+        $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ?" . $tenantSql . " LIMIT 1", array_merge([$userId], $tenantParams));
 
         // Get bank accounts
         $bankAccounts = [];
         try {
             $bankAccounts = $this->db->fetchAll(
-                "SELECT * FROM user_bank_accounts WHERE user_id = ? AND status = 'active' ORDER BY is_primary DESC",
-                [$userId]
+                "SELECT * FROM user_bank_accounts WHERE user_id = ? AND status = 'active'" . $tenantSql . " ORDER BY is_primary DESC",
+                array_merge([$userId], $tenantParams)
             );
         } catch (\Throwable $e) {
             error_log('WalletController bank accounts: ' . $e->getMessage());
@@ -519,12 +787,12 @@ class WalletController extends BaseController
         $withdrawals = [];
         $totalWithdrawals = 0;
         try {
-            $totalStmt = $this->db->fetchOne("SELECT COUNT(*) FROM withdrawal_requests WHERE user_id = ?", [$userId]);
-            $totalWithdrawals = (int)($totalStmt['COUNT(*)'] ?? 0);
+            $totalStmt = $this->db->fetchOne("SELECT COUNT(*) as cnt FROM withdrawal_requests WHERE user_id = ?" . $tenantSql, array_merge([$userId], $tenantParams));
+            $totalWithdrawals = (int)($totalStmt['cnt'] ?? $totalStmt['COUNT(*)'] ?? 0);
 
             $withdrawals = $this->db->fetchAll(
-                "SELECT * FROM withdrawal_requests WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
-                [$userId, $perPage, $offset]
+                "SELECT * FROM withdrawal_requests WHERE user_id = ?" . $tenantSql . " ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                array_merge([$userId], $tenantParams, [$perPage, $offset])
             );
         } catch (\Throwable $e) {
             error_log('WalletController withdrawals: ' . $e->getMessage());
@@ -564,52 +832,86 @@ class WalletController extends BaseController
             exit;
         }
 
-        $userId = $_SESSION['user_id'];
-        $bankAccountId = $_POST['bank_account_id'] ?? 0;
-        $amount = floatval($_POST['amount'] ?? 0);
+        $userId = (int)$_SESSION['user_id'];
+        $bankAccountId = (int)($_POST['bank_account_id'] ?? 0);
+        $amount = round((float)($_POST['amount'] ?? 0), 2);
 
         // S264: CSRF + atomicity. The form field exists but the fetch() builds
-        // FormData by hand — the view now appends the token (withdrawal.php).
+        // FormData by hand - the view now appends the token (withdrawal.php).
         if (!$this->validateCsrfToken($_POST['csrf_token'] ?? '')) {
             echo json_encode(['success' => false, 'message' => 'Session expired. Please reload and try again.']);
             exit;
+        }
+        if ($amount <= 0) {
+            echo json_encode(['success' => false, 'message' => 'Invalid withdrawal amount']);
+            exit;
+        }
+
+        $tid = (int)$this->tenantId();
+        $tenantSql = '';
+        $tenantParams = [];
+        if ($tid > 1) {
+            $tenantSql = ' AND tenant_id = ?';
+            $tenantParams = [$tid];
         }
 
         try {
             $this->db->beginTransaction();
             // Lock the wallet row: concurrent double-clicks serialize here.
-            $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ? LIMIT 1 FOR UPDATE", [$userId]);
+            $wallet = $this->db->fetchOne(
+                "SELECT * FROM wallet_points WHERE user_id = ?" . $tenantSql . " LIMIT 1 FOR UPDATE",
+                array_merge([$userId], $tenantParams)
+            );
 
-            if (!$wallet || $wallet['points_balance'] < $amount) {
+            if (!$wallet || (float)($wallet['points_balance'] ?? 0) < $amount) {
                 $this->db->rollBack();
                 echo json_encode(['success' => false, 'message' => 'Insufficient wallet balance']);
                 exit;
             }
 
             // Get minimum withdrawal amount from config (schema: setting_key/setting_value)
-            $minRow = $this->db->fetchOne("SELECT setting_value FROM wallet_configuration WHERE setting_key = 'minimum_withdrawal'");
+            $minRow = $this->db->fetchOne(
+                "SELECT setting_value FROM wallet_configuration WHERE setting_key = 'minimum_withdrawal'" . ($tid > 1 ? " AND (tenant_id = ? OR tenant_id = 1) ORDER BY (tenant_id = ?) DESC LIMIT 1" : " LIMIT 1"),
+                $tid > 1 ? [$tid, $tid] : []
+            );
             $minWithdrawal = isset($minRow['setting_value']) ? (float)$minRow['setting_value'] : 500;
 
             if ($amount < $minWithdrawal) {
                 $this->db->rollBack();
-                echo json_encode(['success' => false, 'message' => "Minimum withdrawal amount is ₹$minWithdrawal"]);
+                echo json_encode(['success' => false, 'message' => "Minimum withdrawal amount is Rs " . number_format($minWithdrawal, 2)]);
                 exit;
             }
 
             // Verify bank account belongs to user
-            $bankAccount = $this->db->fetchOne("SELECT * FROM user_bank_accounts WHERE id = ? AND user_id = ? AND status = 'active'", [$bankAccountId, $userId]);
+            $bankAccount = $this->db->fetchOne(
+                "SELECT * FROM user_bank_accounts WHERE id = ? AND user_id = ? AND status = 'active'" . $tenantSql,
+                array_merge([$bankAccountId, $userId], $tenantParams)
+            );
             if (!$bankAccount) {
                 $this->db->rollBack();
                 echo json_encode(['success' => false, 'message' => 'Invalid bank account']);
                 exit;
             }
 
+            // Duplicate-submit guard (double click / retry)
+            $recentDup = $this->db->fetchOne(
+                "SELECT id FROM withdrawal_requests WHERE user_id = ? AND bank_account_id = ? AND amount = ? AND status = 'pending' AND created_at >= DATE_SUB(NOW(), INTERVAL 2 MINUTE)" . $tenantSql . " LIMIT 1",
+                array_merge([$userId, $bankAccountId, $amount], $tenantParams)
+            );
+            if ($recentDup) {
+                $this->db->rollBack();
+                echo json_encode(['success' => true, 'message' => 'Withdrawal request already submitted (duplicate ignored).']);
+                exit;
+            }
+
             // Deduct at request time (admin approve only flips status; reject refunds)
             $newBalance = (float)$wallet['points_balance'] - $amount;
-            $this->db->query("UPDATE wallet_points SET points_balance = ?, total_used = total_used + ?, updated_at = NOW() WHERE user_id = ? AND points_balance >= ?", [$newBalance, $amount, $userId, $amount]);
+            $this->db->query(
+                "UPDATE wallet_points SET points_balance = ?, total_used = total_used + ?, updated_at = NOW() WHERE user_id = ? AND points_balance >= ?" . $tenantSql,
+                array_merge([$newBalance, $amount, $userId, $amount], $tenantParams)
+            );
 
             // Create withdrawal request
-            $tid = (int)$this->tenantId();
             $withdrawalId = $this->db->insert('withdrawal_requests', [
                 'user_id' => $userId,
                 'bank_account_id' => $bankAccountId,
@@ -627,10 +929,12 @@ class WalletController extends BaseController
                 'amount' => $amount,
                 'balance_before' => (float)$wallet['points_balance'],
                 'balance_after' => $newBalance,
-                'description' => 'Withdrawal to bank: ' . ($bankAccount['account_holder_name'] ?? '') . ' - ' . substr($bankAccount['account_number'] ?? '', -4),
+                'description' => 'Withdrawal to bank: ' . ($bankAccount['account_holder_name'] ?? '') . ' - ' . substr((string)($bankAccount['account_number'] ?? ''), -4),
                 'reference_id' => (int)$withdrawalId,
                 'reference_type' => 'withdrawal_request',
                 'tenant_id' => $tid,
+                'status' => 'completed',
+                'created_at' => date('Y-m-d H:i:s'),
             ]);
 
             $this->db->commit();
@@ -657,14 +961,17 @@ class WalletController extends BaseController
         }
         $this->guardAssociateRoute();
 
-        $userId = $_SESSION['user_id'];
+        $userId = (int)$_SESSION['user_id'];
+        $tid = (int)$this->tenantId();
+        $tenantSql = ($tid > 1) ? ' AND tenant_id = ?' : '';
+        $tenantParams = ($tid > 1) ? [$tid] : [];
 
         // Get bank accounts
         $bankAccounts = [];
         try {
             $bankAccounts = $this->db->fetchAll(
-                "SELECT * FROM user_bank_accounts WHERE user_id = ? ORDER BY is_primary DESC, created_at DESC",
-                [$userId]
+                "SELECT * FROM user_bank_accounts WHERE user_id = ?" . $tenantSql . " ORDER BY is_primary DESC, created_at DESC",
+                array_merge([$userId], $tenantParams)
             );
         } catch (\Throwable $e) {
             error_log('WalletController bank accounts list: ' . $e->getMessage());

@@ -366,9 +366,28 @@ class WalletActivationController extends BaseController
             }
 
             // Check min withdrawal
-            if ($amount < 1000) {
+            // Check min withdrawal (config-driven, fallback 500)
+            $minWithdrawal = 500.0;
+            try {
+                $minStmt = $db->prepare("SELECT setting_value FROM wallet_configuration WHERE setting_key = 'minimum_withdrawal' LIMIT 1");
+                $minStmt->execute();
+                $minRow = $minStmt->fetch(\PDO::FETCH_ASSOC);
+                if ($minRow && isset($minRow['setting_value'])) {
+                    $minWithdrawal = (float)$minRow['setting_value'];
+                }
+            } catch (\Throwable $e) { /* use fallback */ }
+            if ($amount < $minWithdrawal) {
                 $db->rollBack();
-                echo json_encode(['success' => false, 'message' => 'Minimum withdrawal is ₹1,000']);
+                echo json_encode(['success' => false, 'message' => 'Minimum withdrawal amount is Rs ' . number_format($minWithdrawal, 2)]);
+                exit;
+            }
+
+            // Duplicate-submit guard (double click / retry)
+            $dupStmt = $db->prepare("SELECT id FROM withdrawal_requests WHERE user_id = ? AND bank_account_id = ? AND amount = ? AND status = 'pending' AND created_at >= DATE_SUB(NOW(), INTERVAL 2 MINUTE)" . $tenantWhere . " LIMIT 1");
+            $dupStmt->execute(array_merge([$userId, $bankAccountId, $amount], $tid > 1 ? [$tid] : []));
+            if ($dupStmt->fetch(\PDO::FETCH_ASSOC)) {
+                $db->rollBack();
+                echo json_encode(['success' => true, 'message' => 'Withdrawal request already submitted (duplicate ignored).']);
                 exit;
             }
 

@@ -90,11 +90,17 @@ class WithdrawalController extends AdminController
         }
         
         $csrf_token = $_SESSION['csrf_token'] ?? '';
+        $pendingTopupsCount = 0;
+        try {
+            $pt = $this->db->fetchOne("SELECT COUNT(*) as cnt FROM wallet_transactions WHERE reference_type = 'topup_request' AND status = 'pending'");
+            $pendingTopupsCount = (int)($pt['cnt'] ?? $pt['COUNT(*)'] ?? 0);
+        } catch (\Throwable $e) { /* non-blocking */ }
 
         return $this->render('admin/withdrawal/index', [
             'page_title' => 'Withdrawal Requests',
             'requests' => $requests,
             'stats' => $stats,
+            'pendingTopupsCount' => $pendingTopupsCount,
             'csrf_token' => $csrf_token,
         ]);
     }
@@ -139,28 +145,40 @@ class WithdrawalController extends AdminController
             }
             
             $update = ['status' => $status];
-            $tid = (int)$this->tenantId();
-            [$tenantSql, $tenantParams] = $this->tenantWhere();
-            
+            $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            $tenantSql = ($tid > 1) ? ' AND tenant_id = ?' : '';
+            $tenantParams = ($tid > 1) ? [$tid] : [];
             if ($status === 'rejected') {
                 $update['rejection_reason'] = $adminNotes;
-                $reqRole = '';
-                try {
-                    $roleRow = $this->db->fetchOne("SELECT role FROM users WHERE id = ? LIMIT 1", [$request['user_id']]);
-                    $reqRole = $roleRow['role'] ?? '';
-                } catch (\Throwable $e) { error_log('Withdrawal refund role lookup: ' . $e->getMessage()); }
-                
-                if ($reqRole === 'customer') {
+                // Refund locked wallet and write reversal ledger (no total_earned inflation).
+                $wallet = $this->db->fetchOne(
+                    "SELECT * FROM wallet_points WHERE user_id = ?" . $tenantSql . " LIMIT 1 FOR UPDATE",
+                    array_merge([$request['user_id']], $tenantParams)
+                );
+                if ($wallet) {
+                    $before = (float)($wallet['points_balance'] ?? 0);
+                    $after = $before + (float)$request['amount'];
                     $this->db->query(
-                        "UPDATE wallet_points SET points_balance = points_balance + ?, total_used = GREATEST(total_used - ?, 0) WHERE user_id = ?" . $tenantSql,
-                        array_merge([$request['amount'], $request['amount'], $request['user_id']], $tenantParams)
+                        "UPDATE wallet_points SET points_balance = points_balance + ?, total_used = GREATEST(total_used - ?, 0), updated_at = NOW() WHERE user_id = ?" . $tenantSql,
+                        array_merge([(float)$request['amount'], (float)$request['amount'], $request['user_id']], $tenantParams)
                     );
+                    $this->db->insert('wallet_transactions', [
+                        'tenant_id' => $tid ?: 1,
+                        'user_id' => (int)$request['user_id'],
+                        'transaction_type' => 'credit',
+                        'transaction_category' => 'withdrawal',
+                        'amount' => (float)$request['amount'],
+                        'balance_before' => $before,
+                        'balance_after' => $after,
+                        'description' => 'Withdrawal request #' . intval($id) . ' rejected - amount refunded' . ($adminNotes !== '' ? ' (' . mb_substr($adminNotes, 0, 120) . ')' : ''),
+                        'reference_id' => (int)$id,
+                        'reference_type' => 'withdrawal_request',
+                        'status' => 'completed',
+                        'created_at' => date('Y-m-d H:i:s'),
+                    ]);
                 } else {
-                    // Canonical wallet is wallet_points (user_wallets is dead since S476).
-                    $this->db->query(
-                        "UPDATE wallet_points SET points_balance = points_balance + ?, total_used = GREATEST(total_used - ?, 0), total_earned = total_earned + ?, updated_at = NOW() WHERE user_id = ?" . $tenantSql,
-                        array_merge([(float)$request['amount'], (float)$request['amount'], (float)$request['amount'], $request['user_id']], $tenantParams)
-                    );
+                    // No wallet row found; still mark request rejected but log loudly.
+                    error_log('Withdrawal reject: wallet_points row missing for user_id=' . $request['user_id'] . ' req=' . $id);
                 }
             } else {
                 $update['remarks'] = $adminNotes;

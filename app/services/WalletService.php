@@ -54,7 +54,7 @@ class WalletService
 
     private const VALID_CATEGORIES = ['referral', 'commission', 'bonus', 'emi_transfer', 'withdrawal', 'adjustment'];
 
-    public function credit(int $userId, float $amount, string $category, string $description, ?int $referenceId = null, string $referenceType = 'user'): bool
+    public function credit(int $userId, float $amount, string $category, string $description, ?int $referenceId = null, string $referenceType = 'user', ?string $idemKey = null, ?int $relatedUserId = null): bool
     {
         // Fail closed BEFORE any DB write: non-positive amounts and unknown
         // categories must never move money (ledger ENUM would throw after the
@@ -71,6 +71,13 @@ class WalletService
             $this->ensureWallet($userId);
             $this->db->beginTransaction();
             try {
+                if ($idemKey !== null && $idemKey !== '') {
+                    $dup = $this->db->fetchOne("SELECT id FROM wallet_transactions WHERE idem_key = ? AND user_id = ? LIMIT 1", [$idemKey, $userId]);
+                    if ($dup) {
+                        $this->db->rollBack();
+                        return true; // idempotent replay
+                    }
+                }
                 // S455: Lock row with FOR UPDATE inside transaction to prevent race conditions & double-credit overwrite
                 $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ?" . $this->tenantSql() . " LIMIT 1 FOR UPDATE", [$userId]);
                 if (!$wallet) {
@@ -100,9 +107,13 @@ class WalletService
                 if ($referenceId) {
                     $txn['reference_id'] = $referenceId;
                     $txn['reference_type'] = $referenceType;
-                    if ($referenceType === 'user') {
-                        $txn['related_user_id'] = $referenceId;
-                    }
+                }
+                $rel = $relatedUserId ?? (($referenceType === 'user' && $referenceId) ? $referenceId : null);
+                if ($rel) {
+                    $txn['related_user_id'] = $rel;
+                }
+                if ($idemKey !== null && $idemKey !== '') {
+                    $txn['idem_key'] = $idemKey;
                 }
                 $this->db->insert('wallet_transactions', $txn);
                 $this->db->commit();
@@ -119,7 +130,7 @@ class WalletService
         }
     }
 
-    public function debit(int $userId, float $amount, string $description, string $category = 'withdrawal'): bool
+    public function debit(int $userId, float $amount, string $description, string $category = 'withdrawal', ?int $referenceId = null, string $referenceType = 'user', ?string $idemKey = null, ?int $relatedUserId = null): bool
     {
         // Fail closed: negative/zero amounts would ADD money (balance check
         // passes since balance < negative is false); unknown categories would
@@ -135,6 +146,13 @@ class WalletService
         try {
             $this->db->beginTransaction();
             try {
+                if ($idemKey !== null && $idemKey !== '') {
+                    $dup = $this->db->fetchOne("SELECT id FROM wallet_transactions WHERE idem_key = ? AND user_id = ? LIMIT 1", [$idemKey, $userId]);
+                    if ($dup) {
+                        $this->db->rollBack();
+                        return true; // idempotent replay
+                    }
+                }
                 // S455: Lock row with FOR UPDATE inside transaction to prevent concurrent overdraft / race conditions
                 $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ?" . $this->tenantSql() . " LIMIT 1 FOR UPDATE", [$userId]);
                 if (!$wallet || (float)$wallet['points_balance'] < $amount) {
@@ -150,7 +168,7 @@ class WalletService
                     "UPDATE wallet_points SET points_balance = ?, total_used = ?, updated_at = NOW() WHERE user_id = ? AND points_balance >= ?" . $this->tenantSql(),
                     [$newBalance, $newTotalUsed, $userId, $amount]
                 );
-                $this->db->insert('wallet_transactions', array_merge([
+                $txn = array_merge([
                     'user_id' => $userId,
                     'transaction_type' => 'debit',
                     'transaction_category' => $category,
@@ -160,7 +178,19 @@ class WalletService
                     'description' => $description,
                     'status' => 'completed',
                     'created_at' => date('Y-m-d H:i:s')
-                ], $this->tenantInsertData()));
+                ], $this->tenantInsertData());
+                if ($referenceId) {
+                    $txn['reference_id'] = $referenceId;
+                    $txn['reference_type'] = $referenceType;
+                }
+                $rel = $relatedUserId ?? (($referenceType === 'user' && $referenceId) ? $referenceId : null);
+                if ($rel) {
+                    $txn['related_user_id'] = $rel;
+                }
+                if ($idemKey !== null && $idemKey !== '') {
+                    $txn['idem_key'] = $idemKey;
+                }
+                $this->db->insert('wallet_transactions', $txn);
                 $this->db->commit();
                 return true;
             } catch (\Throwable $e) {

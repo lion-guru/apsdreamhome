@@ -373,7 +373,13 @@ try {
                         }
                     }
                 }
+
+                    // Wallet top-up (Option B): credit only on verified gateway capture.
+                    if (isset($payment) && is_array($payment)) {
+                        $this->settleWalletTopupFromPayment($db, $payment, $tSql, $tParams);
+                    }
                 break;
+
             case 'payment.failed':
                 $payment = $payload['payload']['payment']['entity'] ?? null;
                 if ($payment && isset($payment['order_id'])) {
@@ -388,6 +394,90 @@ try {
                        ->execute(array_merge([($refund['amount'] ?? 0) / 100, $refund['payment_id']], $tParams));
                 }
                 break;
+        }
+    }
+
+    /**
+     * Option B: settle a wallet top-up when Razorpay payment is captured.
+     * Idempotent: only pending topup_request transactions are credited.
+     */
+    private function settleWalletTopupFromPayment(\PDO $db, array $payment, string $tSql, array $tParams): void
+    {
+        $orderId = (string)($payment['order_id'] ?? '');
+        $paymentId = (string)($payment['id'] ?? '');
+        if ($orderId === '' || $paymentId === '') return;
+
+        try {
+            $stmt = $db->prepare("SELECT order_id, user_id, amount, currency, notes, receipt, status FROM payment_orders WHERE order_id = ? LIMIT 1");
+            $stmt->execute([$orderId]);
+            $order = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$order) return;
+
+            $notes = [];
+            if (!empty($order['notes'])) {
+                $decoded = json_decode((string)$order['notes'], true);
+                if (is_array($decoded)) $notes = $decoded;
+            }
+            $purpose = (string)($notes['purpose'] ?? '');
+            $receipt = (string)($order['receipt'] ?? '');
+            $isWalletTopup = ($purpose === 'wallet_topup') || str_starts_with($receipt, 'WTOPUP_');
+            if (!$isWalletTopup) return;
+
+            $txId = (int)($notes['wallet_tx_id'] ?? $notes['tx_id'] ?? 0);
+            $userId = (int)($notes['user_id'] ?? $order['user_id'] ?? 0);
+            if ($txId <= 0 || $userId <= 0) {
+                // fallback: try parse receipt WTOPUP_{txId}_{userId}
+                if (preg_match('/^WTOPUP_(\d+)_(\d+)/', $receipt, $m)) {
+                    $txId = $txId > 0 ? $txId : (int)$m[1];
+                    $userId = $userId > 0 ? $userId : (int)$m[2];
+                }
+            }
+            if ($txId <= 0 || $userId <= 0) return;
+
+            if (!$db->inTransaction()) $db->beginTransaction();
+            $started = $db->inTransaction();
+            try {
+                $q = $db->prepare("SELECT * FROM wallet_transactions WHERE id = ? AND user_id = ? LIMIT 1 FOR UPDATE");
+                $q->execute([$txId, $userId]);
+                $tx = $q->fetch(\PDO::FETCH_ASSOC);
+                if (!$tx) { if ($started) $db->rollBack(); return; }
+                if (($tx['reference_type'] ?? '') !== 'topup_request' || ($tx['status'] ?? '') !== 'pending') {
+                    if ($started) $db->rollBack();
+                    return; // idempotent
+                }
+
+                $amount = round((float)($tx['amount'] ?? $order['amount'] ?? 0), 2);
+                if ($amount <= 0) { if ($started) $db->rollBack(); return; }
+
+                // ensure wallet row
+                $tid = 1;
+                try { $tid = (int)\App\Core\Middleware\TenantContext::getId(); } catch (\Throwable $e) { $tid = 1; }
+                $db->prepare("INSERT IGNORE INTO wallet_points (user_id, tenant_id) VALUES (?, ?)")->execute([$userId, $tid]);
+                $wq = $db->prepare("SELECT points_balance FROM wallet_points WHERE user_id = ? LIMIT 1 FOR UPDATE");
+                $wq->execute([$userId]);
+                $wallet = $wq->fetch(\PDO::FETCH_ASSOC) ?: ['points_balance' => 0];
+                $before = (float)($wallet['points_balance'] ?? 0);
+                $after = $before + $amount;
+
+                $db->prepare("UPDATE wallet_points SET points_balance = points_balance + ?, total_earned = total_earned + ?, updated_at = NOW() WHERE user_id = ?")
+                   ->execute([$amount, $amount, $userId]);
+
+                $desc = (string)($tx['description'] ?? 'Wallet deposit request');
+                $desc .= ' | Gateway verified (Razorpay) payment_id=' . $paymentId . ' order_id=' . $orderId;
+                $db->prepare("UPDATE wallet_transactions SET status='completed', balance_before=?, balance_after=?, description=?, updated_at=NOW() WHERE id=? AND user_id=? AND status='pending'")
+                   ->execute([$before, $after, $desc, $txId, $userId]);
+
+                // mark payment order paid if not already
+                $db->prepare("UPDATE payment_orders SET status='paid', payment_id=COALESCE(payment_id, ?), paid_at=COALESCE(paid_at, NOW()) WHERE order_id=?")
+                   ->execute([$paymentId, $orderId]);
+
+                $db->commit();
+            } catch (\Throwable $e) {
+                if ($db->inTransaction()) $db->rollBack();
+                throw $e;
+            }
+        } catch (\Throwable $e) {
+            error_log('settleWalletTopupFromPayment failed: ' . $e->getMessage());
         }
     }
 

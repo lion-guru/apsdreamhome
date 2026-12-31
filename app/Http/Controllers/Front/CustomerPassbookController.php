@@ -1483,6 +1483,8 @@ class CustomerPassbookController extends BaseController
 
         $wallet = null;
         $transactions = [];
+        $pendingTopups = [];
+        $pendingWithdrawals = [];
         $stats = ['balance' => 0, 'total_earned' => 0, 'total_redeemed' => 0];
 
         try {
@@ -1492,6 +1494,9 @@ class CustomerPassbookController extends BaseController
 
             if (!$wallet) {
                 $wallet = ['balance' => 0, 'total_earned' => 0, 'total_redeemed' => 0];
+            } else {
+                $wallet['balance'] = (float)($wallet['points_balance'] ?? $wallet['balance'] ?? 0);
+                $wallet['total_redeemed'] = (float)($wallet['total_used'] ?? $wallet['total_redeemed'] ?? 0);
             }
 
             $transactions = $this->db->fetchAll("
@@ -1501,9 +1506,18 @@ class CustomerPassbookController extends BaseController
                 LIMIT 50
             ", [$userId, $tid]);
 
-            $stats['balance'] = (float)($wallet['balance'] ?? 0);
+            $pendingTopups = $this->db->fetchAll(
+                "SELECT id, amount, description, status, created_at FROM wallet_transactions WHERE user_id = ? AND tenant_id = ? AND reference_type = 'topup_request' AND status = 'pending' ORDER BY created_at DESC LIMIT 10",
+                [$userId, $tid]
+            );
+            $pendingWithdrawals = $this->db->fetchAll(
+                "SELECT id, amount, status, created_at FROM withdrawal_requests WHERE user_id = ? AND tenant_id = ? AND status IN ('pending','processing','approved') ORDER BY created_at DESC LIMIT 10",
+                [$userId, $tid]
+            );
+
+            $stats['balance'] = (float)($wallet['points_balance'] ?? $wallet['balance'] ?? 0);
             $stats['total_earned'] = (float)($wallet['total_earned'] ?? 0);
-            $stats['total_redeemed'] = (float)($wallet['total_redeemed'] ?? 0);
+            $stats['total_redeemed'] = (float)($wallet['total_used'] ?? $wallet['total_redeemed'] ?? 0);
         } catch (\Throwable $e) {
             error_log('CustomerPassbookController::wallet error: ' . $e->getMessage());
         }
@@ -1515,6 +1529,8 @@ class CustomerPassbookController extends BaseController
             'current_page' => 'wallet',
             'wallet' => $wallet,
             'transactions' => $transactions,
+            'pendingTopups' => $pendingTopups ?? [],
+            'pendingWithdrawals' => $pendingWithdrawals ?? [],
             'stats' => $stats,
         ]);
     }

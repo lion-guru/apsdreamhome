@@ -1134,6 +1134,12 @@ class UserController extends AdminController
                 [$userId]
             );
 
+            // Pending top-up/deposit requests (Option A flow)
+            $pendingTopups = $this->db->fetchAll(
+                "SELECT * FROM wallet_transactions WHERE user_id = ? AND reference_type = 'topup_request' AND status = 'pending' ORDER BY created_at DESC LIMIT 20",
+                [$userId]
+            );
+
             // Commission ledger
             $commissions = $this->db->fetchAll(
                 "SELECT * FROM mlm_commission_ledger WHERE beneficiary_user_id = ? ORDER BY created_at DESC LIMIT 50",
@@ -1146,6 +1152,7 @@ class UserController extends AdminController
                 'user' => $user,
                 'wallet' => $wallet ?? ['balance' => 0, 'total_credited' => 0],
                 'transactions' => $transactions ?? [],
+                'pendingTopups' => $pendingTopups ?? [],
                 'commissions' => $commissions ?? [],
             ];
 
@@ -1294,6 +1301,146 @@ class UserController extends AdminController
     /**
      * Change user's sponsor/referrer — updates ALL related tables
      */
+    /**
+     * Approve a pending wallet top-up/deposit request (Option A).
+     * Credits real balance only after explicit admin verification.
+     */
+    public function approveWalletTopup($id, $txId)
+    {
+        $this->requireAdmin();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') return $this->jsonError('Invalid request', 400);
+        if (!$this->validateCsrfToken($_POST['csrf_token'] ?? '')) return $this->jsonError('Session expired. Reload and retry.', 403);
+        try {
+            $userId = intval($id);
+            $txId = intval($txId);
+            $adminId = $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0;
+            $tid = (int)$this->tenantId();
+            $note = trim((string)($_POST['note'] ?? ''));
+
+            $this->db->beginTransaction();
+            try {
+                $tx = $this->db->fetchOne(
+                    "SELECT * FROM wallet_transactions WHERE id = ? AND user_id = ? LIMIT 1 FOR UPDATE",
+                    [$txId, $userId]
+                );
+                if (!$tx) {
+                    $this->db->rollBack();
+                    return $this->jsonError('Top-up request not found', 404);
+                }
+                if (($tx['reference_type'] ?? '') !== 'topup_request' || ($tx['status'] ?? '') !== 'pending') {
+                    $this->db->rollBack();
+                    return $this->jsonError('Top-up request is not pending (already processed?)', 400);
+                }
+
+                $amount = round((float)($tx['amount'] ?? 0), 2);
+                if ($amount <= 0) {
+                    $this->db->rollBack();
+                    return $this->jsonError('Invalid top-up amount', 400);
+                }
+
+                $this->db->execute("INSERT IGNORE INTO wallet_points (user_id, tenant_id) VALUES (?, ?)", [$userId, $tid]);
+                $wallet = $this->db->fetchOne("SELECT points_balance FROM wallet_points WHERE user_id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1 FOR UPDATE", $tid > 1 ? [$userId, $tid] : [$userId]);
+                if (!$wallet) {
+                    $wallet = $this->db->fetchOne("SELECT points_balance FROM wallet_points WHERE user_id = ? LIMIT 1 FOR UPDATE", [$userId]);
+                }
+                $before = (float)($wallet['points_balance'] ?? 0);
+                $after = $before + $amount;
+
+                $this->db->execute(
+                    "UPDATE wallet_points SET points_balance = points_balance + ?, total_earned = total_earned + ?, updated_at = NOW() WHERE user_id = ?",
+                    [$amount, $amount, $userId]
+                );
+
+                $desc = (string)($tx['description'] ?? 'Wallet deposit request');
+                $desc = '[APPROVED] ' . $desc;
+                if ($note !== '') { $desc .= ' | Admin note: ' . mb_substr($note, 0, 120); }
+                $desc .= ' | Approved by admin #' . intval($adminId);
+
+                $this->db->execute(
+                    "UPDATE wallet_transactions SET status = 'completed', balance_before = ?, balance_after = ?, description = ?, updated_at = NOW() WHERE id = ? AND user_id = ? AND status = 'pending'",
+                    [$before, $after, $desc, $txId, $userId]
+                );
+
+                $this->db->commit();
+            } catch (\Throwable $e) {
+                try { $this->db->rollBack(); } catch (\Throwable $ignored) {}
+                throw $e;
+            }
+
+            $this->loggingService->logUserActivity((int)$adminId, 'wallet_topup_approved', ['user_id' => $userId, 'tx_id' => $txId]);
+            return $this->jsonResponse(['success' => true, 'message' => 'Top-up request approved and wallet credited.']);
+        } catch (\Throwable $e) {
+            return $this->jsonError('Failed: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /**
+     * Reject a pending wallet top-up/deposit request (Option A).
+     */
+    public function rejectWalletTopup($id, $txId)
+    {
+        $this->requireAdmin();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') return $this->jsonError('Invalid request', 400);
+        if (!$this->validateCsrfToken($_POST['csrf_token'] ?? '')) return $this->jsonError('Session expired. Reload and retry.', 403);
+        try {
+            $userId = intval($id);
+            $txId = intval($txId);
+            $adminId = $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0;
+            $reason = trim((string)($_POST['reason'] ?? ''));
+            if ($reason === '') return $this->jsonError('Rejection reason is required', 400);
+
+            $tx = $this->db->fetchOne("SELECT * FROM wallet_transactions WHERE id = ? AND user_id = ? LIMIT 1", [$txId, $userId]);
+            if (!$tx) return $this->jsonError('Top-up request not found', 404);
+            if (($tx['reference_type'] ?? '') !== 'topup_request' || ($tx['status'] ?? '') !== 'pending') {
+                return $this->jsonError('Top-up request is not pending (already processed?)', 400);
+            }
+
+            $desc = (string)($tx['description'] ?? 'Wallet deposit request');
+            $desc = '[REJECTED] ' . $desc . ' | Reason: ' . mb_substr($reason, 0, 120) . ' | Rejected by admin #' . intval($adminId);
+            $this->db->execute(
+                "UPDATE wallet_transactions SET status = 'failed', description = ?, updated_at = NOW() WHERE id = ? AND user_id = ? AND status = 'pending'",
+                [$desc, $txId, $userId]
+            );
+
+            $this->loggingService->logUserActivity((int)$adminId, 'wallet_topup_rejected', ['user_id' => $userId, 'tx_id' => $txId, 'reason' => $reason]);
+            return $this->jsonResponse(['success' => true, 'message' => 'Top-up request rejected.']);
+        } catch (\Throwable $e) {
+            return $this->jsonError('Failed: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /**
+     * Global list of pending wallet top-up requests (Option A discoverability).
+     */
+    public function pendingWalletTopups()
+    {
+        $this->requireAdmin();
+        try {
+            $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            $tenantSql = ($tid > 1) ? " AND wt.tenant_id = ?" : "";
+            $params = ($tid > 1) ? [$tid] : [];
+            $rows = $this->db->fetchAll(
+                "SELECT wt.*, u.name AS user_name, u.phone AS user_phone, u.email AS user_email, u.role AS user_role
+                 FROM wallet_transactions wt
+                 LEFT JOIN users u ON u.id = wt.user_id
+                 WHERE wt.reference_type = 'topup_request' AND wt.status = 'pending'" . $tenantSql . "
+                 ORDER BY wt.created_at DESC
+                 LIMIT 200",
+                $params
+            );
+            $data = [
+                'page_title' => 'Pending Wallet Top-ups - APS Dream Home',
+                'active_page' => 'users',
+                'pendingTopups' => $rows ?? [],
+            ];
+            return $this->render('admin/users/pending_wallet_topups', $data);
+        } catch (\Throwable $e) {
+            $this->loggingService->error('Pending wallet topups error: ' . $e->getMessage());
+            $this->setFlash('error', 'Failed to load pending top-up requests');
+            return $this->redirect('admin/users');
+        }
+    }
+
     public function changeSponsor($id)
     {
         $this->requireAdmin();

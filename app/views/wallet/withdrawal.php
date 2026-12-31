@@ -196,6 +196,11 @@ $base = defined('BASE_URL') ? BASE_URL : '';
         <!-- Withdrawal Form -->
         <div class="col-lg-8 mb-4">
             <h4 class="mb-4"><i class="fas fa-paper-plane me-2"></i>Request Withdrawal</h4>
+
+            <div class="alert alert-info small">
+                <i class="fas fa-info-circle me-1"></i>
+                Withdrawal request submit hote hi amount wallet se reserve/deduct ho jata hai. Admin approve/complete karega to payout process hoga; reject hone par amount automatically wallet me refund ho jayega.
+            </div>
             
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body aps-cp-card-body">

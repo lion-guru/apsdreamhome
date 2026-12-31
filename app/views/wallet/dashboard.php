@@ -409,6 +409,24 @@ $isAssociate = (!empty($is_associate) || ($_SESSION['role'] ?? '') === 'associat
     <div class="row">
         <!-- Main Content Area: Upcoming EMIs & Recent Transactions -->
         <div class="col-lg-8 mb-4">
+            <?php $pendingTopups = $pendingTopups ?? []; $pendingWithdrawals = $pendingWithdrawals ?? []; ?>
+            <?php if (!empty($pendingTopups) || !empty($pendingWithdrawals)): ?>
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body py-3 px-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <div class="fw-bold"><i class="fas fa-clock me-2 text-warning"></i>Pending Wallet Requests</div>
+                            <small class="text-muted">Deposit requests admin verification ke baad credit hote hain. Withdrawal request submit hone par amount reserve ho jata hai.</small>
+                        </div>
+                        <a href="<?= BASE_URL ?>/wallet/topup" class="btn btn-sm btn-outline-success">Open Top-up Page</a>
+                    </div>
+                    <div class="row g-2 mt-2">
+                        <div class="col-md-6"><div class="p-2 bg-light rounded"><strong>Pending deposits:</strong> <?= count($pendingTopups) ?><?php if(!empty($pendingTopups)): ?> (₹<?= number_format(array_sum(array_map(fn($x)=>(float)($x["amount"]??0), $pendingTopups)),2) ?>)<?php endif; ?></div></div>
+                        <div class="col-md-6"><div class="p-2 bg-light rounded"><strong>Pending withdrawals:</strong> <?= count($pendingWithdrawals) ?><?php if(!empty($pendingWithdrawals)): ?> (₹<?= number_format(array_sum(array_map(fn($x)=>(float)($x["amount"]??0), $pendingWithdrawals)),2) ?>)<?php endif; ?></div></div>
+                    </div>
+                </div>
+            </div>
+            <?php endif; ?>
             <?php if (!empty($upcomingEmis)): ?>
                 <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
                     <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3 px-4">
@@ -518,13 +536,13 @@ $isAssociate = (!empty($is_associate) || ($_SESSION['role'] ?? '') === 'associat
             
             <div class="card border-0 shadow-sm mb-3">
                 <div class="card-body aps-cp-card-body">
-                    <a href="#" data-bs-toggle="modal" data-bs-target="#topUpWalletModal" class="d-flex align-items-center text-decoration-none text-dark mb-3">
+                    <a href="<?= BASE_URL ?>/wallet/topup" class="d-flex align-items-center text-decoration-none text-dark mb-3">
                         <div class="text-white rounded-circle p-3 me-3" style="background:#10b981;">
                             <i class="fas fa-plus-circle"></i>
                         </div>
                         <div>
-                            <div class="fw-bold">Add Funds / Top-Up</div>
-                            <small class="text-muted">Deposit via UPI QR or NetBanking</small>
+                            <div class="fw-bold">Top Up Wallet</div>
+                            <small class="text-muted">Gateway verified / Manual deposit request</small>
                         </div>
                     </a>
 
@@ -613,7 +631,7 @@ $isAssociate = (!empty($is_associate) || ($_SESSION['role'] ?? '') === 'associat
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 rounded-4 shadow">
             <div class="modal-header bg-success text-white py-3 px-4">
-                <h5 class="modal-title" id="topUpWalletModalLabel"><i class="fas fa-plus-circle me-2"></i>Add Funds to Wallet</h5>
+                <h5 class="modal-title" id="topUpWalletModalLabel"><i class="fas fa-plus-circle me-2"></i>Wallet Deposit Request</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="topUpWalletForm" method="POST" action="<?php echo $isAssociate ? BASE_URL . '/associate/wallet/topup' : BASE_URL . '/wallet/topup'; ?>">
@@ -650,18 +668,18 @@ $isAssociate = (!empty($is_associate) || ($_SESSION['role'] ?? '') === 'associat
                                 <strong class="small">Company UPI VPA:</strong> <code><?= htmlspecialchars(\App\Services\PaymentAccountConfig::upiId()) ?></code>
                             </div>
                         </div>
-                        <small class="text-muted d-block">कंपनी खाते में जमा करने के बाद 12-अंकों का UTR / Transaction No नीचे दर्ज करें:</small>
+                        <small class="text-muted d-block">Payment karne ke baad UTR / Transaction number yahan dalein. Admin/payment verification ke baad hi wallet balance credit hoga (direct self-credit nahi).</small>
                     </div>
 
                     <div class="mb-2">
                         <label class="form-label fw-bold">Transaction Reference / UTR Number</label>
-                        <input type="text" name="utr_number" id="topUpUtr" class="form-control" placeholder="e.g. 432156789012" required>
+                        <input type="text" name="utr_number" id="topUpUtr" class="form-control" placeholder="e.g. 432156789012">
                     </div>
-                </div>
+                    <div class="small text-muted mt-2">Online gateway se instant verified top-up ke liye <a href="<?= BASE_URL ?>/wallet/topup">Wallet Top-up page</a> use karein.</div>
                 <div class="modal-footer bg-light border-0 py-3 px-4">
                     <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" id="btnSubmitTopUp" class="btn btn-success rounded-pill px-4 fw-bold">
-                        <i class="fas fa-check-circle me-1"></i>Confirm Deposit
+                        <i class="fas fa-check-circle me-1"></i>Submit Deposit Request
                     </button>
                 </div>
             </form>

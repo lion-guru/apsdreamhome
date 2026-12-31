@@ -17,6 +17,10 @@ $totalPages = ceil(($stats['total'] ?? 0) / 20);
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h4 class="m-0"><i class="fas fa-money-bill-wave me-2 text-info"></i>Withdrawal Requests</h4>
         <div class="d-flex gap-2">
+            <a href="<?= $base ?>/admin/wallet-topups" class="btn btn-outline-warning btn-sm">
+                <i class="fas fa-hourglass-half me-1"></i>Pending Top-ups
+                <?php if (!empty($pendingTopupsCount)): ?><span class="badge bg-danger ms-1"><?= (int)$pendingTopupsCount ?></span><?php endif; ?>
+            </a>
             <a href="<?= $base ?>/admin/withdrawals/export" class="btn btn-outline-success btn-sm">
                 <i class="fas fa-download me-1"></i>Export CSV
             </a>

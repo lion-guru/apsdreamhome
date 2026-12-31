@@ -40,6 +40,42 @@ $csrf = $_SESSION['csrf_token'] ?? '';
     </div>
 </div>
 
+<!-- Pending Top-up Requests (Option A: admin verification) -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h2 class="fs-6 fw-semibold mb-0"><i class="fas fa-hourglass-half me-2 text-warning"></i>Pending Deposit / Top-up Requests</h2>
+        <div class="d-flex gap-2 align-items-center"><a class="btn btn-sm btn-outline-secondary" href="<?= $base ?>/admin/wallet-topups">All pending</a><span class="badge bg-warning text-dark"><?= count($pendingTopups ?? []) ?> pending</span></div>
+    </div>
+    <div class="card-body p-0">
+        <?php if (empty($pendingTopups)): ?>
+        <div class="text-center py-4 text-muted">No pending top-up requests.</div>
+        <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light"><tr><th scope="col">Date</th><th scope="col">Amount</th><th scope="col">Details</th><th scope="col">Status</th><th scope="col" style="min-width:220px">Action</th></tr></thead>
+                <tbody>
+                <?php foreach (($pendingTopups ?? []) as $pt): ?>
+                <tr id="topup-row-<?= (int)$pt['id'] ?>">
+                    <td><small><?= date('M d, Y H:i', strtotime($pt['created_at'] ?? '')) ?></small></td>
+                    <td class="fw-bold text-success">?<?= number_format((float)($pt['amount'] ?? 0), 2) ?></td>
+                    <td><small class="text-muted"><?= htmlspecialchars((string)($pt['description'] ?? '')) ?></small></td>
+                    <td><span class="badge bg-warning text-dark">Pending</span></td>
+                    <td>
+                        <div class="d-flex gap-1 flex-wrap">
+                            <button type="button" class="btn btn-sm btn-success" onclick="approveTopup(<?= (int)$pt['id'] ?>, <?= json_encode((float)($pt['amount'] ?? 0)) ?>)">Approve & Credit</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="rejectTopup(<?= (int)$pt['id'] ?>)">Reject</button>
+                        </div>
+                    </td>
+                </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <div class="px-3 py-2 small text-muted border-top">Approve karne par hi wallet balance credit hoga. Reject par balance change nahi hoga (request sirf failed mark hogi).</div>
+        <?php endif; ?>
+    </div>
+</div>
+
 <!-- Wallet Transactions -->
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-header bg-white"><h2  class="fs-6 fw-semibold mb-0"><i class="fas fa-exchange-alt me-2"></i>Wallet Transactions (Last 50)</h2></div>
@@ -196,5 +232,32 @@ function debitWallet() {
         showWalletMsg('debitMsg', 'danger', 'Request failed. Please try again.');
         setWalletBtn('debitBtn', false, 'Processing...', 'Debit');
     }).finally(() => hideLoader());
+}
+function approveTopup(txId, amount) {
+    const note = prompt('Approve top-up request #' + txId + ' for ?' + amount + '?\nOptional admin note (leave blank if none):', '');
+    if (note === null) return;
+    if (!confirm('Confirm: credit ?' + amount + ' to user wallet? This will change real balance.')) return;
+    showLoader();
+    fetch('<?= $base ?>/admin/users/<?= $user['id'] ?>/wallet/topup/' + txId + '/approve', {
+        method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest'},
+        body: new URLSearchParams({csrf_token: '<?= $csrf ?>', note: note || ''})
+    }).then(r=>r.json()).then(d=>{
+        showToast(d.message || d.error || (d.success?'Approved':'Failed'), d.success?'success':'danger');
+        if (d.success) setTimeout(()=>location.reload(), 800);
+    }).catch(()=>showToast('Request failed','danger')).finally(()=>hideLoader());
+}
+function rejectTopup(txId) {
+    const reason = prompt('Reject top-up request #' + txId + '.\nReason (required):', '');
+    if (reason === null) return;
+    if (!reason.trim()) { showToast('Rejection reason is required','warning'); return; }
+    if (!confirm('Reject this top-up request? No balance will be credited.')) return;
+    showLoader();
+    fetch('<?= $base ?>/admin/users/<?= $user['id'] ?>/wallet/topup/' + txId + '/reject', {
+        method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest'},
+        body: new URLSearchParams({csrf_token: '<?= $csrf ?>', reason: reason.trim()})
+    }).then(r=>r.json()).then(d=>{
+        showToast(d.message || d.error || (d.success?'Rejected':'Failed'), d.success?'success':'danger');
+        if (d.success) setTimeout(()=>location.reload(), 800);
+    }).catch(()=>showToast('Request failed','danger')).finally(()=>hideLoader());
 }
 </script>
