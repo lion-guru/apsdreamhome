@@ -26,6 +26,7 @@ class CommissionController extends AdminController
      */
     public function index()
     {
+        $this->requireAdmin();
         try {
             $data = [
                 'page_title' => 'Commission Management - APS Dream Home',
@@ -48,6 +49,7 @@ class CommissionController extends AdminController
      */
     public function calculate()
     {
+        $this->requireAdmin();
         try {
             $data = [
                 'page_title' => 'Calculate Commissions - APS Dream Home',
@@ -69,6 +71,7 @@ class CommissionController extends AdminController
      */
     public function processCalculation()
     {
+        $this->requireAdmin();
         $this->validateCsrfOrFail();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return $this->jsonResponse(['success' => false, 'message' => 'Invalid request method'], 400);
@@ -102,14 +105,15 @@ class CommissionController extends AdminController
     /**
      * Approve Commissions
      */
-    public function approve()
+    public function approve($id = null)
     {
         $this->requireAdmin();
         try {
             $data = [
                 'page_title' => 'Approve Commissions - APS Dream Home',
                 'active_page' => 'commission_approve',
-                'pending_approvals' => $this->getPendingApprovals()
+                'pending_approvals' => $this->getPendingApprovals(),
+                'selected_commission_id' => $id !== null ? (int)$id : 0,
             ];
 
             return $this->render('admin/commission/approve', $data);
@@ -125,6 +129,7 @@ class CommissionController extends AdminController
      */
     public function processApproval()
     {
+        $this->requireAdmin();
         $this->validateCsrfOrFail();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return $this->jsonResponse(['success' => false, 'message' => 'Invalid request method'], 400);
@@ -161,6 +166,7 @@ class CommissionController extends AdminController
      */
     public function payout()
     {
+        $this->requireAdmin();
         try {
             $data = [
                 'page_title' => 'Commission Payouts - APS Dream Home',
@@ -182,6 +188,7 @@ class CommissionController extends AdminController
      */
     public function processPayout()
     {
+        $this->requireAdmin();
         $this->validateCsrfOrFail();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return $this->jsonResponse(['success' => false, 'message' => 'Invalid request method'], 400);
@@ -217,6 +224,7 @@ class CommissionController extends AdminController
      */
     public function reports()
     {
+        $this->requireAdmin();
         try {
             $data = [
                 'page_title' => 'Commission Reports - APS Dream Home',
@@ -342,15 +350,11 @@ class CommissionController extends AdminController
     private function getCalculationRules(): array
     {
         try {
-            try {
-                $sql = "SELECT * FROM commission_calculation_rules WHERE is_active = 1 ORDER BY priority";
-            } catch (\Throwable $e) {
-            // Gracefully handle dropped table ref
-            error_log($e->getMessage());
-            }
+            $sql = "SELECT * FROM commission_calculation_rules WHERE is_active = 1 ORDER BY priority";
             return $this->db->fetchAll($sql) ?: [];
         } catch (\Throwable $e) {
-            $this->loggingService->error("Get Calculation Rules error: " . $e->getMessage());
+            // Gracefully handle missing table/schema drift.
+            $this->loggingService->warning("Get Calculation Rules unavailable: " . $e->getMessage());
             return [];
         }
     }
@@ -362,52 +366,67 @@ class CommissionController extends AdminController
     {
         try {
             // Get booking details
-            $sql = "SELECT b.*, u.id as associate_id, u.mlm_rank
-                    FROM bookings b
-                    LEFT JOIN users u ON b.associate_id = u.id
-                    WHERE b.id = ?";
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([$bookingId]);
-            $booking = $stmt->fetch();
+            $booking = $this->db->fetchOne(
+                "SELECT b.*, u.id as associate_id, u.mlm_rank
+                 FROM bookings b
+                 LEFT JOIN users u ON b.associate_id = u.id
+                 WHERE b.id = ? LIMIT 1",
+                [$bookingId]
+            );
 
-            if (!$booking || !$booking['associate_id']) {
+            if (!$booking || empty($booking['associate_id'])) {
                 return ['success' => false, 'message' => 'Invalid booking or no associate assigned'];
             }
 
-            // Get commission rate based on rule and associate rank
-            $commissionRate = $this->getCommissionRate($rule, $booking['mlm_rank']);
-            $commissionAmount = $booking['total_amount'] * ($commissionRate / 100);
-
-            // Insert commission record
-            $sql = "INSERT INTO mlm_commission_ledger 
-                    (beneficiary_user_id, booking_id, commission_type, commission_percentage, amount, status, created_at)
-                    VALUES (?, ?, ?, ?, ?, 'pending', NOW())";
-            $stmt = $this->db->prepare($sql);
-            $result = $stmt->execute([
-                $booking['associate_id'],
-                $bookingId,
-                $rule,
-                $commissionRate,
-                $commissionAmount
-            ]);
-
-            if ($result) {
-                $commissionId = $this->db->lastInsertId();
-                $this->loggingService->logUserActivity($_SESSION['user_id'] ?? 0, 'commission_calculated', [
-                    'commission_id' => $commissionId,
-                    'booking_id' => $bookingId,
-                    'amount' => $commissionAmount
-                ]);
-
+            $existing = $this->db->fetchOne(
+                "SELECT id FROM mlm_commission_ledger WHERE booking_id = ? AND status != 'cancelled' LIMIT 1",
+                [$bookingId]
+            );
+            if ($existing) {
                 return [
                     'success' => true,
-                    'commission_id' => $commissionId,
-                    'amount' => $commissionAmount,
-                    'message' => 'Commission calculated successfully'
+                    'commission_id' => (int)$existing['id'],
+                    'amount' => 0.0,
+                    'message' => 'Commission already exists for this booking'
                 ];
             }
 
-            return ['success' => false, 'message' => 'Failed to save commission'];
+            // Get commission rate based on rule and associate rank
+            $commissionRate = $this->getCommissionRate($rule, (string)($booking['mlm_rank'] ?? ''));
+            $saleAmount = (float)($booking['total_amount'] ?? 0);
+            $commissionAmount = round($saleAmount * ($commissionRate / 100), 2);
+            if ($commissionAmount <= 0) {
+                return ['success' => false, 'message' => 'Commission amount is zero; check rule/rate'];
+            }
+
+            $ledgerService = new \App\Services\MLM\CommissionLedgerService($this->db->getConnection());
+            $commissionId = $ledgerService->writeLedger(
+                (int)$booking['associate_id'],
+                (int)$booking['associate_id'],
+                $saleAmount,
+                (float)$commissionRate,
+                $commissionAmount,
+                'manual_admin',
+                0,
+                $bookingId,
+                0,
+                'Manual commission calculation rule: ' . substr((string)$rule, 0, 100),
+                false
+            );
+
+            $this->loggingService->logUserActivity($_SESSION['user_id'] ?? 0, 'commission_calculated', [
+                'commission_id' => $commissionId,
+                'booking_id' => $bookingId,
+                'amount' => $commissionAmount,
+                'rule' => $rule,
+            ]);
+
+            return [
+                'success' => true,
+                'commission_id' => (int)$commissionId,
+                'amount' => $commissionAmount,
+                'message' => 'Commission calculated successfully'
+            ];
         } catch (\Throwable $e) {
             $this->loggingService->error("Calculate Commission For Booking error: " . $e->getMessage());
             return ['success' => false, 'message' => 'Calculation failed'];
@@ -420,21 +439,14 @@ class CommissionController extends AdminController
     private function getCommissionRate(string $rule, string $rank): float
     {
         try {
-            try {
-                $sql = "SELECT rate_percentage 
-                        FROM commission_calculation_rules 
-                        WHERE rule_name = ? AND mlm_rank = ? AND is_active = 1";
-            } catch (\Throwable $e) {
-            // Gracefully handle dropped table ref
-            error_log($e->getMessage());
-            }
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([$rule, $rank]);
-            $result = $stmt->fetch();
-
+            $sql = "SELECT rate_percentage
+                    FROM commission_calculation_rules
+                    WHERE rule_name = ? AND mlm_rank = ? AND is_active = 1
+                    LIMIT 1";
+            $result = $this->db->fetchOne($sql, [$rule, $rank]);
             return (float)($result['rate_percentage'] ?? 5.0); // Default 5%
         } catch (\Throwable $e) {
-            $this->loggingService->error("Get Commission Rate error: " . $e->getMessage());
+            $this->loggingService->warning("Get Commission Rate fallback used: " . $e->getMessage());
             return 5.0;
         }
     }
@@ -471,13 +483,15 @@ class CommissionController extends AdminController
             // as Api\AdminMobileController which maps rejected => cancelled).
             $status = $action === 'approve' ? 'approved' : 'cancelled';
 
-            $sql = "UPDATE mlm_commission_ledger 
-                    SET status = ?, notes = ?, approved_by = ?
-                    WHERE id = ?";
-            $stmt = $this->db->prepare($sql);
-            $result = $stmt->execute([$status, $notes, $_SESSION['user_id'] ?? 0, $commissionId]);
+            $stmt = $this->db->prepare(
+                "UPDATE mlm_commission_ledger
+                 SET status = ?, notes = ?, approved_by = ?, updated_at = NOW()
+                 WHERE id = ? AND status = 'pending'"
+            );
+            $stmt->execute([$status, $notes, $_SESSION['user_id'] ?? 0, $commissionId]);
+            $changed = method_exists($stmt, 'rowCount') ? $stmt->rowCount() : 0;
 
-            if ($result) {
+            if ($changed > 0) {
                 $this->loggingService->logUserActivity($_SESSION['user_id'] ?? 0, 'commission_' . $action, [
                     'commission_id' => $commissionId,
                     'notes' => $notes
@@ -491,7 +505,7 @@ class CommissionController extends AdminController
                 ];
             }
 
-            return ['success' => false, 'message' => 'Failed to update commission'];
+            return ['success' => false, 'commission_id' => $commissionId, 'message' => 'Commission not pending or not found'];
         } catch (\Throwable $e) {
             $this->loggingService->error("Process Commission Approval error: " . $e->getMessage());
             return ['success' => false, 'message' => 'Approval failed'];
@@ -545,55 +559,56 @@ class CommissionController extends AdminController
         try {
             $this->db->beginTransaction();
 
-            // Get commission details
-            $sql = "SELECT * FROM mlm_commission_ledger WHERE id = ? AND status = 'approved'";
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([$commissionId]);
-            $commission = $stmt->fetch();
+            $commission = $this->db->fetchOne(
+                "SELECT * FROM mlm_commission_ledger WHERE id = ? AND status = 'approved' LIMIT 1 FOR UPDATE",
+                [$commissionId]
+            );
 
             if (!$commission) {
                 $this->db->rollBack();
                 return ['success' => false, 'message' => 'Commission not found or not approved'];
             }
 
-            // Update commission status
-            $sql = "UPDATE mlm_commission_ledger 
-                    SET status = 'paid', paid_at = NOW()
-                    WHERE id = ?";
-            $stmt = $this->db->prepare($sql);
-            $result = $stmt->execute([$commissionId]);
-
-            if ($result) {
-                // Create payout record
-                $sql = "INSERT INTO commission_payouts 
-                        (associate_id, amount, payout_date)
-                        VALUES (?, ?, NOW())";
-                $stmt = $this->db->prepare($sql);
-                $stmt->execute([
-                    $commission['beneficiary_user_id'],
-                    $commission['amount']
-                ]);
-
-                $this->db->commit();
-
-                $this->loggingService->logUserActivity($_SESSION['user_id'] ?? 0, 'commission_paid', [
-                    'commission_id' => $commissionId,
-                    'amount' => $commission['amount'],
-                    'payout_method' => $payoutMethod
-                ]);
-
-                return [
-                    'success' => true,
-                    'commission_id' => $commissionId,
-                    'amount' => $commission['amount'],
-                    'message' => 'Payout processed successfully'
-                ];
+            $upd = $this->db->prepare(
+                "UPDATE mlm_commission_ledger
+                 SET status = 'paid', paid_at = NOW(), updated_at = NOW()
+                 WHERE id = ? AND status = 'approved'"
+            );
+            $upd->execute([$commissionId]);
+            $changed = method_exists($upd, 'rowCount') ? $upd->rowCount() : 0;
+            if ($changed <= 0) {
+                $this->db->rollBack();
+                return ['success' => false, 'message' => 'Commission payout state changed; refresh and retry'];
             }
 
-            $this->db->rollBack();
-            return ['success' => false, 'message' => 'Failed to process payout'];
+            $this->db->insert('commission_payouts', [
+                'associate_id' => (int)$commission['beneficiary_user_id'],
+                'amount' => (float)$commission['amount'],
+                'payout_date' => date('Y-m-d'),
+                'status' => 'paid',
+                'transaction_id' => 'COMM-' . (int)$commissionId . '-' . date('YmdHis'),
+                'notes' => 'Manual payout via commission-manage (' . substr((string)$payoutMethod, 0, 40) . ')',
+                'tenant_id' => (int)($commission['tenant_id'] ?? $this->tenantId()),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            $this->db->commit();
+
+            $this->loggingService->logUserActivity($_SESSION['user_id'] ?? 0, 'commission_paid', [
+                'commission_id' => $commissionId,
+                'amount' => $commission['amount'],
+                'payout_method' => $payoutMethod
+            ]);
+
+            return [
+                'success' => true,
+                'commission_id' => $commissionId,
+                'amount' => (float)$commission['amount'],
+                'message' => 'Payout processed successfully'
+            ];
         } catch (\Throwable $e) {
-            $this->db->rollBack();
+            try { $this->db->rollBack(); } catch (\Throwable $ignored) {}
             $this->loggingService->error("Process Commission Payout error: " . $e->getMessage());
             return ['success' => false, 'message' => 'Payout failed'];
         }

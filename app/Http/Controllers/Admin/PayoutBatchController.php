@@ -380,12 +380,7 @@ class PayoutBatchController extends AdminController
         }
 
         $filename = 'payout_batch_' . $id . '_' . $format . '_' . date('Y-m-d_His') . '.csv';
-        try {
-            $upd = $pdo->prepare("UPDATE payout_batches SET bank_export_file = ?, updated_at = NOW() WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""));
-            $upd->execute($tid > 1 ? [$filename, $id, $tid] : [$filename, $id]);
-        } catch (\Throwable $e) {
-            error_log('PayoutBatchController::exportBankCsv audit: ' . $e->getMessage());
-        }
+        // GET export must not mutate DB. bank_export_file audit can be recorded by a POST export flow.
 
         while (ob_get_level() > 0) {
             @ob_end_clean();
@@ -566,6 +561,7 @@ class PayoutBatchController extends AdminController
             $utr = $utrVal !== '' ? $utrVal : $refVal;
 
             try {
+                $pdo->beginTransaction();
                 if ($hasUtrCols) {
                     $upd = $pdo->prepare(
                         "UPDATE payout_entries
@@ -582,15 +578,39 @@ class PayoutBatchController extends AdminController
                     $upd->execute($tid > 1 ? [$utr, $entryId, $tid] : [$utr, $entryId]);
                 }
                 if ($upd->rowCount() === 0) {
+                    $pdo->rollBack();
                     $errors[] = 'Line ' . $lineNo . ': entry #' . $entryId . ' already processed.';
                     continue;
                 }
                 if (!empty($entry['ledger_id'])) {
-                    $lg = $pdo->prepare("UPDATE mlm_commission_ledger SET status = 'paid' WHERE id = ? AND status IN ('pending','processing') AND tenant_id = ?");
-                    $lg->execute([(int)$entry['ledger_id'], $tid > 0 ? $tid : 1]);
+                    $ledgerId = (int)$entry['ledger_id'];
+                    $lg = $pdo->prepare("UPDATE mlm_commission_ledger SET status = 'paid', paid_at = NOW(), updated_at = NOW() WHERE id = ? AND status IN ('pending','processing') AND tenant_id = ?");
+                    $lg->execute([$ledgerId, $tid > 0 ? $tid : 1]);
+                    // Mirror payout into booking commission split (keeps split/ledger in sync).
+                    try {
+                        $led = $pdo->prepare("SELECT booking_id, beneficiary_user_id FROM mlm_commission_ledger WHERE id = ? LIMIT 1");
+                        $led->execute([$ledgerId]);
+                        $ledRow = $led->fetch(\PDO::FETCH_ASSOC) ?: [];
+                        $bookingId = (int)($ledRow['booking_id'] ?? 0);
+                        $beneficiary = (int)($ledRow['beneficiary_user_id'] ?? 0);
+                        if ($bookingId > 0 && $beneficiary > 0) {
+                            $spl = $pdo->prepare(
+                                "UPDATE booking_commission_splits
+                                 SET status = 'paid', payment_reference = ?
+                                 WHERE booking_id = ? AND beneficiary_user_id = ? AND status = 'pending'"
+                            );
+                            $spl->execute([$utr !== '' ? $utr : ('LEDGER-' . $ledgerId), $bookingId, $beneficiary]);
+                        }
+                    } catch (\Throwable $e) {
+                        error_log('PayoutBatchController::importUtrCsv split mirror: ' . $e->getMessage());
+                    }
                 }
+                $pdo->commit();
                 $updated++;
             } catch (\Throwable $e) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
                 error_log('PayoutBatchController::importUtrCsv update: ' . $e->getMessage());
                 $errors[] = 'Line ' . $lineNo . ': database error.';
                 continue;
@@ -669,10 +689,9 @@ class PayoutBatchController extends AdminController
     }
 
     /**
-     * Idempotent schema guard: the mission-spec UTR columns
-     * (payout_entries.utr_number / paid_at) do not exist in the live schema,
-     * where payment_reference + processed_at + status='completed' are canonical.
-     * Adds them when missing; import always writes the canonical columns too.
+     * Schema guard only (no runtime DDL without owner-approved migration).
+     * payout_entries.utr_number / paid_at exist in live schema; if missing, log and rely on
+     * canonical payment_reference + processed_at + status='completed'.
      */
     private function ensureUtrColumns(\PDO $pdo): void
     {
@@ -681,11 +700,8 @@ class PayoutBatchController extends AdminController
             $chk = $pdo->prepare("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'payout_entries' AND COLUMN_NAME IN ('utr_number','paid_at')");
             $chk->execute([$dbName]);
             $have = $chk->fetchAll(\PDO::FETCH_COLUMN) ?: [];
-            if (!in_array('utr_number', $have, true)) {
-                $pdo->exec("ALTER TABLE payout_entries ADD COLUMN utr_number VARCHAR(100) NULL AFTER payment_reference");
-            }
-            if (!in_array('paid_at', $have, true)) {
-                $pdo->exec("ALTER TABLE payout_entries ADD COLUMN paid_at DATETIME NULL AFTER utr_number");
+            if (!in_array('utr_number', $have, true) || !in_array('paid_at', $have, true)) {
+                error_log('PayoutBatchController::ensureUtrColumns: missing payout_entries utr_number/paid_at; schema migration required (no runtime ALTER).');
             }
         } catch (\Throwable $e) {
             error_log('PayoutBatchController::ensureUtrColumns: ' . $e->getMessage());

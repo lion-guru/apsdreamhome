@@ -76,13 +76,13 @@ class PayoutBatchService
     /** Admin/processing fee % deducted on every payout (over TDS). */
     public const ADMIN_FEE_PCT = 5.0;
 
-    /** Idempotent guard for the admin_fee breakdown column (DDL outside txn). */
+    /** Schema guard: admin_fee must exist (no runtime DDL without owner-approved migration). */
     private function ensureAdminFeeColumn(): void
     {
         try {
             $cols = $this->pdo->query("SHOW COLUMNS FROM payout_entries LIKE 'admin_fee'")->fetchAll(\PDO::FETCH_ASSOC);
             if (empty($cols)) {
-                $this->pdo->exec("ALTER TABLE payout_entries ADD COLUMN admin_fee DECIMAL(15,2) NOT NULL DEFAULT 0 AFTER tds_amount");
+                error_log('[PayoutBatch] ensureAdminFeeColumn: missing payout_entries.admin_fee; schema migration required (no runtime ALTER).');
             }
         } catch (\Throwable $e) { error_log('[PayoutBatch] ensureAdminFeeColumn: ' . $e->getMessage()); }
     }
@@ -240,7 +240,11 @@ class PayoutBatchService
         if ($batch['status'] !== 'draft') return ['success' => false, 'error' => 'Only draft batches can be submitted'];
         if ($batch['total_entries'] == 0) return ['success' => false, 'error' => 'Batch has no entries'];
 
-        $this->pdo->prepare("UPDATE payout_batches SET status = 'pending_approval', updated_at = NOW() WHERE id = ? AND tenant_id = ?")->execute([$batchId, $this->tenantId()]);
+        $stmt = $this->pdo->prepare("UPDATE payout_batches SET status = 'pending_approval', updated_at = NOW() WHERE id = ? AND tenant_id = ? AND status = 'draft'");
+        $stmt->execute([$batchId, $this->tenantId()]);
+        if ($stmt->rowCount() !== 1) {
+            return ['success' => false, 'error' => 'Batch state changed, please refresh'];
+        }
         return ['success' => true];
     }
 
@@ -253,12 +257,15 @@ class PayoutBatchService
         if (!$batch) return ['success' => false, 'error' => 'Batch not found'];
         if ($batch['status'] !== 'pending_approval') return ['success' => false, 'error' => 'Batch not in pending approval status'];
 
-        $this->pdo->prepare("
+        $stmt = $this->pdo->prepare("
             UPDATE payout_batches
             SET status = 'approved', approved_by = ?, approved_at = NOW(), updated_at = NOW()
-            WHERE id = ? AND tenant_id = ?
-        ")->execute([$approvedBy, $batchId, $this->tenantId()]);
-
+            WHERE id = ? AND tenant_id = ? AND status = 'pending_approval'
+        ");
+        $stmt->execute([$approvedBy, $batchId, $this->tenantId()]);
+        if ($stmt->rowCount() !== 1) {
+            return ['success' => false, 'error' => 'Batch state changed, please refresh'];
+        }
         return ['success' => true];
     }
 
@@ -303,14 +310,22 @@ class PayoutBatchService
         $this->pdo->beginTransaction();
 
         try {
-            $this->pdo->prepare("
+            $stmt = $this->pdo->prepare("
                 UPDATE payout_batches
                 SET status = 'processing', processed_by = ?, processed_at = NOW(), updated_at = NOW()
-                WHERE id = ? AND tenant_id = ?
-            ")->execute([$processedBy, $batchId, $this->tenantId()]);
+                WHERE id = ? AND tenant_id = ? AND status = 'approved'
+            ");
+            $stmt->execute([$processedBy, $batchId, $this->tenantId()]);
+            if ($stmt->rowCount() !== 1) {
+                $this->pdo->rollBack();
+                return ['success' => false, 'error' => 'Batch state changed, please refresh'];
+            }
+
+            $tid = $this->tenantId();
+            $entriesStmt = $this->pdo->prepare("UPDATE payout_entries SET status = 'processing' WHERE batch_id = ? AND status = 'pending'" . ($tid > 1 ? " AND tenant_id = ?" : ""));
+            $entriesStmt->execute($tid > 1 ? [$batchId, $tid] : [$batchId]);
 
             // Mark ledger entries as processing
-            $tid = $this->tenantId();
             $ledgerIds = $this->pdo->prepare("SELECT ledger_id FROM payout_entries WHERE batch_id = ? AND ledger_id IS NOT NULL" . ($tid > 1 ? " AND tenant_id = ?" : ""));
             $ledgerIds->execute($tid > 1 ? [$batchId, $tid] : [$batchId]);
             foreach ($ledgerIds->fetchAll(PDO::FETCH_COLUMN) as $lid) {
@@ -330,58 +345,69 @@ class PayoutBatchService
      */
     public function completeEntry(int $entryId, string $paymentRef = ''): array
     {
-        $stmt = $this->pdo->prepare("
-            UPDATE payout_entries
-            SET status = 'completed', payment_reference = ?, processed_at = NOW()
-            WHERE id = ? AND status IN ('pending', 'processing') AND tenant_id = ?
-        ");
-        $stmt->execute([$paymentRef, $entryId, $this->tenantId()]);
+        $this->pdo->beginTransaction();
+        try {
+            $stmt = $this->pdo->prepare("
+                UPDATE payout_entries
+                SET status = 'completed', payment_reference = ?, processed_at = NOW()
+                WHERE id = ? AND status IN ('pending', 'processing') AND tenant_id = ?
+            ");
+            $stmt->execute([$paymentRef, $entryId, $this->tenantId()]);
 
-        if ($stmt->rowCount() === 0) {
-            return ['success' => false, 'error' => 'Entry not found or not in processable status'];
-        }
-
-        // Get ledger_id and update ledger
-        $tid = $this->tenantId();
-        $entry = $this->pdo->prepare("SELECT ledger_id FROM payout_entries WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""));
-        $entry->execute($tid > 1 ? [$entryId, $tid] : [$entryId]);
-        $ledgerId = $entry->fetchColumn();
-
-        if ($ledgerId) {
-            $this->pdo->prepare("UPDATE mlm_commission_ledger SET status = 'paid' WHERE id = ? AND status = 'processing' AND tenant_id = ?")->execute([$ledgerId, $this->tenantId()]);
-
-            // Mirror the payout into the booking commission split (when the
-            // booking has one) so a paid commission never leaves its split
-            // rows stuck on "pending".
-            try {
-                $led = $this->pdo->prepare("SELECT booking_id, beneficiary_user_id FROM mlm_commission_ledger WHERE id = ? LIMIT 1");
-                $led->execute([$ledgerId]);
-                $ledRow = $led->fetch(\PDO::FETCH_ASSOC) ?: [];
-                $bookingId = (int)($ledRow['booking_id'] ?? 0);
-                $beneficiary = (int)($ledRow['beneficiary_user_id'] ?? 0);
-                if ($bookingId > 0 && $beneficiary > 0) {
-                    $this->pdo->prepare(
-                        "UPDATE booking_commission_splits
-                         SET status = 'paid', payment_reference = ?
-                         WHERE booking_id = ? AND beneficiary_user_id = ? AND status = 'pending'"
-                    )->execute([
-                        $paymentRef !== '' ? $paymentRef : ('LEDGER-' . $ledgerId),
-                        $bookingId,
-                        $beneficiary,
-                    ]);
-                }
-            } catch (\Throwable $e) {
-                error_log('PayoutBatchService: commission split mirror failed: ' . $e->getMessage());
+            if ($stmt->rowCount() === 0) {
+                $this->pdo->rollBack();
+                return ['success' => false, 'error' => 'Entry not found or not in processable status'];
             }
+
+            // Get ledger_id and update ledger
+            $tid = $this->tenantId();
+            $entry = $this->pdo->prepare("SELECT ledger_id FROM payout_entries WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""));
+            $entry->execute($tid > 1 ? [$entryId, $tid] : [$entryId]);
+            $ledgerId = $entry->fetchColumn();
+
+            if ($ledgerId) {
+                // Accept pending/processing to avoid completed payout entry with pending ledger.
+                $this->pdo->prepare("UPDATE mlm_commission_ledger SET status = 'paid', paid_at = NOW(), updated_at = NOW() WHERE id = ? AND status IN ('pending', 'processing') AND tenant_id = ?")->execute([$ledgerId, $this->tenantId()]);
+
+                // Mirror the payout into the booking commission split (when the
+                // booking has one) so a paid commission never leaves its split
+                // rows stuck on "pending".
+                try {
+                    $led = $this->pdo->prepare("SELECT booking_id, beneficiary_user_id FROM mlm_commission_ledger WHERE id = ? LIMIT 1");
+                    $led->execute([$ledgerId]);
+                    $ledRow = $led->fetch(\PDO::FETCH_ASSOC) ?: [];
+                    $bookingId = (int)($ledRow['booking_id'] ?? 0);
+                    $beneficiary = (int)($ledRow['beneficiary_user_id'] ?? 0);
+                    if ($bookingId > 0 && $beneficiary > 0) {
+                        $this->pdo->prepare(
+                            "UPDATE booking_commission_splits
+                             SET status = 'paid', payment_reference = ?
+                             WHERE booking_id = ? AND beneficiary_user_id = ? AND status = 'pending'"
+                        )->execute([
+                            $paymentRef !== '' ? $paymentRef : ('LEDGER-' . $ledgerId),
+                            $bookingId,
+                            $beneficiary,
+                        ]);
+                    }
+                } catch (\Throwable $e) {
+                    error_log('PayoutBatchService: commission split mirror failed: ' . $e->getMessage());
+                }
+            }
+
+            // Check if batch is complete
+            $batchStmt = $this->pdo->prepare("SELECT batch_id FROM payout_entries WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""));
+            $batchStmt->execute($tid > 1 ? [$entryId, $tid] : [$entryId]);
+            $batchId = $batchStmt->fetchColumn();
+            $this->checkBatchCompletion((int) $batchId);
+
+            $this->pdo->commit();
+            return ['success' => true];
+        } catch (\Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $e;
         }
-
-        // Check if batch is complete
-        $batchStmt = $this->pdo->prepare("SELECT batch_id FROM payout_entries WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""));
-        $batchStmt->execute($tid > 1 ? [$entryId, $tid] : [$entryId]);
-        $batchId = $batchStmt->fetchColumn();
-        $this->checkBatchCompletion($batchId);
-
-        return ['success' => true];
     }
 
     /**
@@ -404,7 +430,15 @@ class PayoutBatchService
             return ['success' => false, 'error' => "$pending entries still pending"];
         }
 
-        $this->pdo->prepare("UPDATE payout_batches SET status = 'completed', updated_at = NOW() WHERE id = ? AND tenant_id = ?")->execute([$batchId, $this->tenantId()]);
+        $stmt = $this->pdo->prepare("UPDATE payout_batches SET status = 'completed', updated_at = NOW() WHERE id = ? AND tenant_id = ? AND status IN ('processing','approved')");
+        $stmt->execute([$batchId, $this->tenantId()]);
+        if ($stmt->rowCount() !== 1) {
+            $fresh = $this->getBatch($batchId);
+            if (($fresh['status'] ?? '') === 'completed') {
+                return ['success' => true];
+            }
+            return ['success' => false, 'error' => 'Batch state changed, please refresh'];
+        }
         return ['success' => true];
     }
 

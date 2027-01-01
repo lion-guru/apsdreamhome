@@ -159,13 +159,13 @@ class PayoutController extends AdminController
                 return $this->redirect('admin/payouts');
             }
 
-            // Get commission details for this payout
-            // NOTE: commission_payout_commissions table missing; link via ledger payout_batch_id
+            // Get commission details for this payout (legacy link table exists).
             $sql = "SELECT mcl.*, b.booking_number, c.name as customer_name
-                    FROM mlm_commission_ledger mcl
+                    FROM commission_payout_commissions cpc
+                    JOIN mlm_commission_ledger mcl ON mcl.id = cpc.commission_id
                     LEFT JOIN bookings b ON mcl.booking_id = b.id
                     LEFT JOIN users c ON b.customer_id = c.id
-                    WHERE mcl.payout_batch_id = ?
+                    WHERE cpc.payout_id = ?
                     ORDER BY mcl.created_at DESC";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([$payoutId]);
@@ -221,18 +221,18 @@ class PayoutController extends AdminController
                     return $this->jsonError('Payout not found or already processed', 404);
                 }
 
-                // Update payout status
-                $sql = "UPDATE commission_payouts 
-                        SET status = 'processed', transaction_id = ?, 
-                            notes = ?
+                // Update payout status (commission_payouts.status enum: pending/paid/cancelled)
+                $sql = "UPDATE commission_payouts
+                        SET status = 'paid', transaction_id = ?,
+                            notes = ?, updated_at = NOW()
                         WHERE id = ?";
                 $stmt = $this->db->prepare($sql);
                 $stmt->execute([$transactionId, $notes, $payoutId]);
 
-                // Update commission ledger status (commission_payout_commissions table missing; use payout_batch_id)
+                // Update commission ledger status via payout link table (fallback: no-op if none linked).
                 $sql = "UPDATE mlm_commission_ledger
-                        SET status = 'paid', paid_at = NOW()
-                        WHERE payout_batch_id = ?";
+                        SET status = 'paid', paid_at = NOW(), updated_at = NOW()
+                        WHERE id IN (SELECT commission_id FROM commission_payout_commissions WHERE payout_id = ?)";
                 $stmt = $this->db->prepare($sql);
                 $stmt->execute([$payoutId]);
 
@@ -452,19 +452,19 @@ class PayoutController extends AdminController
             $stats['pending_payouts'] = (int)($result['total'] ?? 0);
             $stats['pending_amount'] = (float)($result['total_amount'] ?? 0);
 
-            // Processed payouts
+            // Processed/paid payouts
             $sql = "SELECT COUNT(*) as total, COALESCE(SUM(amount), 0) as total_amount
-                    FROM commission_payouts WHERE status = 'processed'";
+                    FROM commission_payouts WHERE status = 'paid'";
             $result = $this->db->fetchOne($sql);
             $stats['processed_payouts'] = (int)($result['total'] ?? 0);
             $stats['processed_amount'] = (float)($result['total_amount'] ?? 0);
 
             // This month's payouts
             $sql = "SELECT COUNT(*) as total, COALESCE(SUM(amount), 0) as total_amount
-                    FROM commission_payouts 
-                    WHERE MONTH(payout_date) = MONTH(CURRENT_DATE) 
+                    FROM commission_payouts
+                    WHERE MONTH(payout_date) = MONTH(CURRENT_DATE)
                     AND YEAR(payout_date) = YEAR(CURRENT_DATE)
-                    AND status = 'processed'";
+                    AND status = 'paid'";
             $result = $this->db->fetchOne($sql);
             $stats['monthly_payouts'] = (int)($result['total'] ?? 0);
             $stats['monthly_amount'] = (float)($result['total_amount'] ?? 0);
@@ -504,7 +504,7 @@ class PayoutController extends AdminController
             $sql = "SELECT p.*, u.name as associate_name, u.email as associate_email
                     FROM commission_payouts p
                     JOIN users u ON p.associate_id = u.id
-                    WHERE p.status = 'processed'
+                    WHERE p.status = 'paid'
                     ORDER BY p.payout_date DESC
                     LIMIT 10";
             return $this->db->fetchAll($sql) ?: [];
@@ -520,27 +520,40 @@ class PayoutController extends AdminController
     private function processSinglePayout(int $payoutId, string $method, string $notes): array
     {
         try {
-            $sql = "SELECT * FROM commission_payouts WHERE id = ? AND status = 'pending'";
+            $this->db->beginTransaction();
+            $sql = "SELECT * FROM commission_payouts WHERE id = ? AND status = 'pending' LIMIT 1 FOR UPDATE";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([$payoutId]);
             $payout = $stmt->fetch();
 
             if (!$payout) {
+                $this->db->rollBack();
                 return ['payout_id' => $payoutId, 'success' => false, 'message' => 'Payout not found or already processed'];
             }
 
-            $sql = "UPDATE commission_payouts 
-                    SET status = 'processed', notes = ?
-                    WHERE id = ?";
+            $sql = "UPDATE commission_payouts
+                    SET status = 'paid', notes = ?, updated_at = NOW()
+                    WHERE id = ? AND status = 'pending'";
             $stmt = $this->db->prepare($sql);
-            $result = $stmt->execute([$notes, $payoutId]);
-
-            if ($result) {
-                return ['payout_id' => $payoutId, 'success' => true, 'message' => 'Payout processed successfully'];
+            $stmt->execute([$notes, $payoutId]);
+            if ($stmt->rowCount() !== 1) {
+                $this->db->rollBack();
+                return ['payout_id' => $payoutId, 'success' => false, 'message' => 'Payout state changed'];
             }
 
-            return ['payout_id' => $payoutId, 'success' => false, 'message' => 'Failed to process payout'];
+            // Keep ledger in sync via link table (no-op if no links exist).
+            $sql = "UPDATE mlm_commission_ledger
+                    SET status = 'paid', paid_at = NOW(), updated_at = NOW()
+                    WHERE id IN (SELECT commission_id FROM commission_payout_commissions WHERE payout_id = ?)";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$payoutId]);
+
+            $this->db->commit();
+            return ['payout_id' => $payoutId, 'success' => true, 'message' => 'Payout processed successfully'];
         } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
             return ['payout_id' => $payoutId, 'success' => false, 'message' => $e->getMessage()];
         }
     }
@@ -551,38 +564,51 @@ class PayoutController extends AdminController
     private function createPayoutForAssociate(int $associateId, bool $includePending): array
     {
         try {
-            // Get approved commissions for associate
-            $sql = "SELECT id, amount FROM mlm_commission_ledger 
-                    WHERE associate_id = ? AND status = 'approved'";
+            $tenantId = (int) ($_SESSION['tenant_id'] ?? 1);
+
+            // Get approved commissions for associate (exclude already-linked/paid in payout link table).
+            $sql = "SELECT mcl.id, mcl.amount FROM mlm_commission_ledger mcl
+                    WHERE mcl.beneficiary_user_id = ? AND mcl.status = 'approved'
+                      AND NOT EXISTS (
+                          SELECT 1 FROM commission_payout_commissions cpc
+                          WHERE cpc.commission_id = mcl.id
+                      )";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([$associateId]);
-            $commissions = $stmt->fetchAll();
+            $commissions = $stmt->fetchAll() ?: [];
 
             if ($includePending) {
-                // Also include pending commissions
-                $sql = "SELECT id, amount FROM mlm_commission_ledger 
-                        WHERE associate_id = ? AND status = 'pending'";
+                // Also include pending commissions (not already linked).
+                $sql = "SELECT mcl.id, mcl.amount FROM mlm_commission_ledger mcl
+                        WHERE mcl.beneficiary_user_id = ? AND mcl.status = 'pending'
+                          AND NOT EXISTS (
+                              SELECT 1 FROM commission_payout_commissions cpc
+                              WHERE cpc.commission_id = mcl.id
+                          )";
                 $stmt = $this->db->prepare($sql);
                 $stmt->execute([$associateId]);
-                $pendingCommissions = $stmt->fetchAll();
+                $pendingCommissions = $stmt->fetchAll() ?: [];
                 $commissions = array_merge($commissions, $pendingCommissions);
             }
 
             if (empty($commissions)) {
-                return ['associate_id' => $associateId, 'success' => false, 'message' => 'No commissions found'];
+                return ['associate_id' => $associateId, 'success' => false, 'message' => 'No eligible commissions found'];
             }
 
             $totalAmount = array_sum(array_column($commissions, 'amount'));
+            if ($totalAmount <= 0) {
+                return ['associate_id' => $associateId, 'success' => false, 'message' => 'Commission total is zero'];
+            }
 
             $this->db->beginTransaction();
 
             try {
-                // Create payout record
-                $sql = "INSERT INTO commission_payouts 
-                        (associate_id, amount, status, created_at)
-                        VALUES (?, ?, 'pending', NOW())";
+                // Create payout record (commission_payouts.payout_date is NOT NULL).
+                $sql = "INSERT INTO commission_payouts
+                        (tenant_id, associate_id, amount, payout_date, status, created_at, updated_at)
+                        VALUES (?, ?, ?, CURDATE(), 'pending', NOW(), NOW())";
                 $stmt = $this->db->prepare($sql);
-                $stmt->execute([$associateId, $totalAmount]);
+                $stmt->execute([$tenantId, $associateId, $totalAmount]);
                 $payoutId = $this->db->lastInsertId();
 
                 // Link commissions to payout
@@ -633,7 +659,7 @@ class PayoutController extends AdminController
             $sql = "SELECT u.name, u.email, COUNT(p.id) as payout_count, COALESCE(SUM(p.amount), 0) as total_earned
                     FROM commission_payouts p
                     JOIN users u ON p.associate_id = u.id
-                    WHERE p.status = 'processed'
+                    WHERE p.status = 'paid'
                     GROUP BY u.id
                     ORDER BY total_earned DESC
                     LIMIT 10";
