@@ -81,8 +81,12 @@ You asked for these 15 documents. Most already exist under `docs/` under differe
 | `COMMISSION_BREAKDOWN_1LAKH.md` | [`COMMISSION_BREAKDOWN_1LAKH.md`](COMMISSION_BREAKDOWN_1LAKH.md) | Exists - ₹1 lakh payment commission distribution breakdown across HybridCommissionEngine, Generation Bonus, Matching Bonus, Royalty Pool and Telecaller Incentive; point-in-time analysis of the commission engines - re-verify rates/caps against current code before quoting |
 | `COMMISSION_CONSOLIDATION_ARCHITECTURE.md` | [`COMMISSION_CONSOLIDATION_ARCHITECTURE.md`](COMMISSION_CONSOLIDATION_ARCHITECTURE.md) | Exists - commission/payout/salary service consolidation architecture (dated 2026-09-05) with a 32-file inventory of `app/Services/` commission/MLM/payout/payroll services and their ledger write status; design/analysis snapshot - re-verify against current code before acting |
 | `COMMISSION_ENGINE_DRAFT.md` | [`COMMISSION_ENGINE_DRAFT.md`](COMMISSION_ENGINE_DRAFT.md) | Exists - draft/review only, **not live**: `CommissionEngine` Phase 4.12 draft for Abhaay confirmation (19 duplicate-purpose service files → 1 unified engine, Strategy by track type); current files untouched until Abhaay confirms - registering it changes no behaviour |
+| `APS_E2E_AUDIT_AND_WORKFLOW_20261225.md` | [`APS_E2E_AUDIT_AND_WORKFLOW_20261225.md`](APS_E2E_AUDIT_AND_WORKFLOW_20261225.md) | Exists - end-to-end audit, bug catalogue & systematic workflow, 2026-12-25 — point-in-time; re-verify before acting |
+| `APS_FORWARD_PLAN_20261226.md` | [`APS_FORWARD_PLAN_20261226.md`](APS_FORWARD_PLAN_20261226.md) | Exists - forward implementation plan, 2026-12-26 — point-in-time; built from chat-transcript evidence + live source cross-verify |
+| `APS_IMAGE_ISSUE_CONTEXT_20261226.md` | [`APS_IMAGE_ISSUE_CONTEXT_20261226.md`](APS_IMAGE_ISSUE_CONTEXT_20261226.md) | Exists - image-issue context + plan, 2026-12-26 — point-in-time; screenshots/root-cause notes, re-verify before acting |
+| `APS_MASTER_PLAN_20261226.md` | [`APS_MASTER_PLAN_20261226.md`](APS_MASTER_PLAN_20261226.md) | Exists - master gaps/fixes/associate E2E + seed/cleanup plan, 2026-12-26 — point-in-time; re-verify before acting |
 
-## Legal / compliance (ALL NEW — drafts, not legal advice)
+## Legal / compliance (ALL NEW - drafts, not legal advice)
 
 See [`legal/README.md`](legal/README.md). Index: DPDP Act 2023 gap analysis, privacy policy, consent, grievance officer, cookies & tracking, terms & conditions, refund/cancellation, SSL & data security.
 
