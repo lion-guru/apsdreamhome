@@ -1263,6 +1263,34 @@ class UserController extends AdminController
                 ]);
             } catch (\Throwable $e) { error_log('wallet credit voucher log failed: ' . $e->getMessage()); }
 
+            // Cash/Bank custody trail: record actual money-in in daily cash book (best-effort).
+            if (in_array($mode, ['cash','bank_transfer','online_gateway','cheque'], true)) {
+                try {
+                    $cbMode = match ($mode) {
+                        'cash' => 'cash',
+                        'cheque' => 'cheque',
+                        default => 'upi', // bank_transfer / online_gateway
+                    };
+                    $this->db->insert('daily_cash_book', [
+                        'tenant_id' => $tid ?: 1,
+                        'transaction_date' => date('Y-m-d'),
+                        'transaction_type' => 'receipt',
+                        'reference_type' => 'wallet_admin_credit',
+                        'reference_id' => (int)$userId,
+                        'party_name' => $counterparty !== '' ? mb_substr($counterparty, 0, 255) : ('User#' . $userId),
+                        'party_ledger' => 'wallet',
+                        'amount' => (float)$amount,
+                        'payment_mode' => $cbMode,
+                        'narration' => mb_substr($auditLine . ($voucherNo ? " | voucher={$voucherNo}" : ''), 0, 500),
+                        'voucher_number' => $voucherNo,
+                        'bank_account_id' => null,
+                        'recorded_by' => (int)$adminId,
+                        'approved_by' => (int)$adminId,
+                        'created_at' => date('Y-m-d H:i:s'),
+                    ]);
+                } catch (\Throwable $e) { error_log('wallet credit cashbook log failed: ' . $e->getMessage()); }
+            }
+
             $this->loggingService->logUserActivity($adminId, 'wallet_credit', ['user_id' => $userId, 'amount' => $amount, 'reason' => $reason, 'mode' => $mode, 'reference' => $reference, 'counterparty' => $counterparty, 'voucher_no' => $voucherNo]);
             return $this->jsonResponse(['success' => true, 'message' => "₹" . number_format($amount) . " credited" . ($voucherNo ? " (Receipt: {$voucherNo})" : '')]);
         } catch (\Throwable $e) {
@@ -1357,6 +1385,34 @@ class UserController extends AdminController
                     'created_at' => date('Y-m-d H:i:s'),
                 ]);
             } catch (\Throwable $e) { error_log('wallet debit voucher log failed: ' . $e->getMessage()); }
+
+            // Cash/Bank custody trail: record actual money-out in daily cash book (best-effort).
+            if (in_array($mode, ['cash','bank_transfer','online_gateway','online_reversal','cheque'], true)) {
+                try {
+                    $cbMode = match ($mode) {
+                        'cash' => 'cash',
+                        'cheque' => 'cheque',
+                        default => 'upi', // bank_transfer / online_gateway / online_reversal
+                    };
+                    $this->db->insert('daily_cash_book', [
+                        'tenant_id' => $tid ?: 1,
+                        'transaction_date' => date('Y-m-d'),
+                        'transaction_type' => 'payment',
+                        'reference_type' => 'wallet_admin_debit',
+                        'reference_id' => (int)$userId,
+                        'party_name' => $counterparty !== '' ? mb_substr($counterparty, 0, 255) : ('User#' . $userId),
+                        'party_ledger' => 'wallet',
+                        'amount' => (float)$amount,
+                        'payment_mode' => $cbMode,
+                        'narration' => mb_substr($auditLine . ($voucherNo ? " | voucher={$voucherNo}" : ''), 0, 500),
+                        'voucher_number' => $voucherNo,
+                        'bank_account_id' => null,
+                        'recorded_by' => (int)$adminId,
+                        'approved_by' => (int)$adminId,
+                        'created_at' => date('Y-m-d H:i:s'),
+                    ]);
+                } catch (\Throwable $e) { error_log('wallet debit cashbook log failed: ' . $e->getMessage()); }
+            }
 
             $this->loggingService->logUserActivity($adminId, 'wallet_debit', ['user_id' => $userId, 'amount' => $amount, 'reason' => $reason, 'mode' => $mode, 'reference' => $reference, 'counterparty' => $counterparty, 'voucher_no' => $voucherNo]);
             return $this->jsonResponse(['success' => true, 'message' => "₹" . number_format($amount) . " debited" . ($voucherNo ? " (Voucher: {$voucherNo})" : '')]);
@@ -1455,6 +1511,29 @@ class UserController extends AdminController
                     'created_at' => date('Y-m-d H:i:s'),
                 ]);
             } catch (\Throwable $e) { error_log('wallet topup voucher log failed: ' . $e->getMessage()); }
+
+            // Cash/Bank custody trail for manual deposit approval (best-effort).
+            try {
+                $descLower = strtolower((string)$desc);
+                $cbMode = (str_contains($descLower, 'utr') || str_contains($descLower, 'upi') || str_contains($descLower, 'bank')) ? 'upi' : 'cash';
+                $this->db->insert('daily_cash_book', [
+                    'tenant_id' => $tid ?: 1,
+                    'transaction_date' => date('Y-m-d'),
+                    'transaction_type' => 'receipt',
+                    'reference_type' => 'wallet_topup_approved',
+                    'reference_id' => (int)$txId,
+                    'party_name' => 'User#' . $userId,
+                    'party_ledger' => 'wallet',
+                    'amount' => (float)$amount,
+                    'payment_mode' => $cbMode,
+                    'narration' => mb_substr('Wallet top-up approved tx#' . $txId . ' user#' . $userId . ($note !== '' ? ' | note: ' . $note : '') . ($voucherNo ? ' | voucher=' . $voucherNo : '') . ' | mode auto-detected, verify', 0, 500),
+                    'voucher_number' => $voucherNo,
+                    'bank_account_id' => null,
+                    'recorded_by' => (int)$adminId,
+                    'approved_by' => (int)$adminId,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+            } catch (\Throwable $e) { error_log('wallet topup cashbook log failed: ' . $e->getMessage()); }
 
             $this->loggingService->logUserActivity((int)$adminId, 'wallet_topup_approved', ['user_id' => $userId, 'tx_id' => $txId, 'voucher_no' => $voucherNo]);
             return $this->jsonResponse(['success' => true, 'message' => 'Top-up request approved and wallet credited.' . ($voucherNo ? ' Receipt: ' . $voucherNo : '')]);
