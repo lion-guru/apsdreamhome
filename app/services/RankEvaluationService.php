@@ -82,7 +82,7 @@ class RankEvaluationService
             // Log to mlm_rank_history
             try {
                 $insertCols = array_merge(['associate_id', 'from_rank', 'to_rank', 'qualifying_volume_at_promotion', 'leg_count_at_promotion', 'promoted_at'], array_keys($this->tenantInsertData()));
-                $insertVals = array_merge([$userId, $fromLevel, $highestEligible, $monthlySales, $teamSize], array_values($this->tenantInsertData()));
+                $insertVals = array_merge([$userId, $fromLevel, $highestEligible, $monthlySales, $teamSize, date('Y-m-d H:i:s')], array_values($this->tenantInsertData()));
                 $placeholders = implode(',', array_fill(0, count($insertCols), '?'));
                 $this->db->query(
                     "INSERT INTO mlm_rank_history (" . implode(', ', $insertCols) . ") VALUES (" . $placeholders . ")",
