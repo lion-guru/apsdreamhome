@@ -325,3 +325,6 @@ Format: `timestamp | task | result | gate | files touched | note`. Full session 
 | 2026-12-28 20:30:52 | A255 | skipped | 5/5 ran PASS (2 skipped, 0 env-down) | 0 | allowlisted files already dirty before run: docs/DEBUGGING.md |
 | 2026-12-29 14:00:03 | A256 | skipped | precondition | 0 | precondition dirty before model: M docs/DEBUGGING.md |
 | 2026-12-29 23:35:35 | A259 | done | DOCS_INDEX clean precondition verified (git status empty); 5 rows appended for AGENTIC_SYSTEM / BUG_QUEUE_DRAFT / CA_AGENT_KNOWLEDGE / LAWYER_AGENT_KNOWLEDGE / MOBILE_SCREEN_AUDIT_2026-12-25, each with one-line purpose from its own title/opening lines, evidence-only / not-a-task-intake, advisory / not-advice, point-in-time boundaries; all 5 targets exist on disk; diff = exactly 5 insertions, 0 deletions, no existing row altered; local_offload 5/5 PASS; BACKLOG row flipped ready->done | 0 | allowlist respected |
+| 2026-12-30 16:55:04 | A200 | skipped | precondition | 0 | precondition dirty before model: M docs/DOCS_INDEX.md |
+| 2026-12-30 17:25:46 | A201 | blocked | 5/5 ran PASS (2 skipped, 0 env-down) | 0 | no-op: agent produced no allowlisted changes (gates green); blocked to prevent repeat loop |
+| 2026-12-30 19:25:02 | A262 | skipped | precondition | 0 | precondition dirty before model: M docs/DOCS_INDEX.md |

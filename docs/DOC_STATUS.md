@@ -32,6 +32,10 @@ The project grew for months. Old documents were not deleted — they are point-i
 - `docs/FULLSTACK_TECHNICAL_IMPLEMENTATION_PLAN.md`, `docs/FINAL_PROJECT_REPORT.md`, `docs/PROJECT_HANDOVER.md`, `docs/WORKBOOK`-style files — plans/status snapshots.
 - `_archive/AGENTS_full_2026-12-01.md` — 683-session history; search on demand, never restore.
 - `docs/ai-team/OWNER_DECISIONS_PACKAGE_2026-12-16.md` - dated owner triage package (4 items: Employee Create, SMS Gateway, Customer Edit/Resubmit, Expiry Enum migration), recommendations only; point-in-time - re-verify code before acting; not a task queue (docs/ai-team/BACKLOG.md stays the only task intake).
+- `docs/APS_E2E_AUDIT_AND_WORKFLOW_20261225.md` - end-to-end audit, bug catalogue & systematic workflow, 2026-12-25 — point-in-time; re-verify before acting.
+- `docs/APS_FORWARD_PLAN_20261226.md` - forward implementation plan, 2026-12-26 — point-in-time; built from chat-transcript evidence + live source cross-verify.
+- `docs/APS_IMAGE_ISSUE_CONTEXT_20261226.md` - image-issue context + plan, 2026-12-26 — point-in-time; screenshots/root-cause notes, re-verify before acting.
+- `docs/APS_MASTER_PLAN_20261226.md` - master gaps/fixes/associate E2E + seed/cleanup plan, 2026-12-26 — point-in-time; re-verify before acting.
 
 ## Conflicts / stale references (verified)
 | File | Problem | Do not |
