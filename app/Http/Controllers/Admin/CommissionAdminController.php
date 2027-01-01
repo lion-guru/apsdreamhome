@@ -616,24 +616,31 @@ public function mlmLevelStore()
         }
         return $this->render('admin/commission/payments', $this->data);
     }
-    public function reports()
-    {
+    public function reports() {
         $this->requireAdmin();
         $this->data['page_title'] = 'Commission Reports';
         try {
-            $this->data['summary'] = $this->db->fetch("
+            [$tidSql, $tidParams] = $this->tenantWhere();
+            $summarySql = "
                 SELECT COALESCE(SUM(amount),0) as total_earned,
                        COALESCE(SUM(CASE WHEN status='paid' THEN amount ELSE 0 END),0) as total_paid,
                        COALESCE(SUM(CASE WHEN status='pending' THEN amount ELSE 0 END),0) as total_pending,
                        COALESCE(SUM(CASE WHEN commission_type='direct_sale' THEN amount ELSE 0 END),0) as direct,
                        COALESCE(SUM(CASE WHEN commission_type LIKE 'mlm_level_%' THEN amount ELSE 0 END),0) as team,
                        COALESCE(SUM(CASE WHEN commission_type IN ('performance_bonus','team_bonus') THEN amount ELSE 0 END),0) as bonus
-                FROM mlm_commission_ledger
-            ");
-            $this->data['by_type'] = $this->db->fetchAll("
+                FROM mlm_commission_ledger WHERE 1=1{$tidSql}
+            ";
+            $stmt = $this->db->prepare($summarySql);
+            $stmt->execute($tidParams);
+            $this->data['summary'] = $stmt->fetch(\PDO::FETCH_ASSOC) ?: ['total_earned'=>0,'total_paid'=>0,'total_pending'=>0,'direct'=>0,'team'=>0,'bonus'=>0];
+
+            $typeSql = "
                 SELECT commission_type, COUNT(*) as count, COALESCE(SUM(amount),0) as total
-                FROM mlm_commission_ledger GROUP BY commission_type ORDER BY total DESC
-            ");
+                FROM mlm_commission_ledger WHERE 1=1{$tidSql} GROUP BY commission_type ORDER BY total DESC
+            ";
+            $stmt = $this->db->prepare($typeSql);
+            $stmt->execute($tidParams);
+            $this->data['by_type'] = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) {
             $this->data['summary'] = ['total_earned'=>0,'total_paid'=>0,'total_pending'=>0,'direct'=>0,'team'=>0,'bonus'=>0];
             $this->data['by_type'] = [];
@@ -645,32 +652,39 @@ public function mlmLevelStore()
         $this->requireAdmin();
         try {
             $this->data['page_title'] = 'Commission Payouts';
+            $tid = $this->tenantId();
+            $tidSql = " AND mcl.tenant_id = ?";
+            $tidParams = [$tid];
 
             // Approved commissions ready for payout. Clawback reversals
-            // (negative amounts) are recoveries, not payables — they belong
+            // (negative amounts) are recoveries, not payables - they belong
             // to the Clawback Log page. Excluding them keeps this list (and
             // its total) payable-only instead of netting to a negative figure.
-            $this->data['approved_commissions'] = $this->db->fetchAll("
+            $stmt = $this->db->prepare("
                 SELECT mcl.*, u.name as associate_name, u.email as associate_email,
                        ass.bank_account, ass.bank_ifsc as ifsc_code,
                        mcl.created_at as approved_at
                 FROM mlm_commission_ledger mcl
                 JOIN users u ON mcl.beneficiary_user_id = u.id
                 LEFT JOIN associates ass ON ass.user_id = u.id
-                WHERE mcl.status = 'approved' AND mcl.amount > 0 AND (mcl.paid_at IS NULL OR mcl.paid_at = '')
+                WHERE mcl.status = 'approved' AND mcl.amount > 0 AND (mcl.paid_at IS NULL OR mcl.paid_at = ''){$tidSql}
                 ORDER BY mcl.created_at ASC
-            ") ?: [];
+            ");
+            $stmt->execute($tidParams);
+            $this->data['approved_commissions'] = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
 
             // Payout history
-            $this->data['payout_history'] = $this->db->fetchAll("
+            $stmt = $this->db->prepare("
                 SELECT mcl.*, u.name as associate_name, u.email as associate_email,
                        mcl.paid_at as payout_date
                 FROM mlm_commission_ledger mcl
                 JOIN users u ON mcl.beneficiary_user_id = u.id
-                WHERE mcl.status = 'paid' AND mcl.paid_at IS NOT NULL
+                WHERE mcl.status = 'paid' AND mcl.paid_at IS NOT NULL{$tidSql}
                 ORDER BY mcl.paid_at DESC
                 LIMIT 20
-            ") ?: [];
+            ");
+            $stmt->execute($tidParams);
+            $this->data['payout_history'] = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
 
             // Stats
             $this->data['stats'] = [
