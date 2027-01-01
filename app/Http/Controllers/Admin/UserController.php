@@ -1443,6 +1443,14 @@ class UserController extends AdminController
             $adminId = $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0;
             $tid = (int)$this->tenantId();
             $note = trim((string)($_POST['note'] ?? ''));
+            $receivedMode = trim((string)($_POST['received_mode'] ?? ''));
+            $bankRef = trim((string)($_POST['bank_ref'] ?? ''));
+            $depositedTo = trim((string)($_POST['deposited_to'] ?? ''));
+            $allowedModes = ['cash','bank_transfer','upi','cheque','online_gateway','manual_adjustment'];
+            if ($receivedMode !== '' && !in_array($receivedMode, $allowedModes, true)) $receivedMode = '';
+            if (in_array($receivedMode, ['bank_transfer','upi','cheque','online_gateway'], true) && $bankRef === '') {
+                return $this->jsonError('Bank/UTR/cheque reference is required for selected mode', 400);
+            }
 
             $this->db->beginTransaction();
             try {
@@ -1480,6 +1488,9 @@ class UserController extends AdminController
 
                 $desc = (string)($tx['description'] ?? 'Wallet deposit request');
                 $desc = '[APPROVED] ' . $desc;
+                if ($receivedMode !== '') { $desc .= ' | Received mode: ' . $receivedMode; }
+                if ($bankRef !== '') { $desc .= ' | Bank/UTR ref: ' . mb_substr($bankRef, 0, 120); }
+                if ($depositedTo !== '') { $desc .= ' | Deposited to: ' . mb_substr($depositedTo, 0, 120); }
                 if ($note !== '') { $desc .= ' | Admin note: ' . mb_substr($note, 0, 120); }
                 $desc .= ' | Approved by admin #' . intval($adminId);
 
@@ -1515,7 +1526,19 @@ class UserController extends AdminController
             // Cash/Bank custody trail for manual deposit approval (best-effort).
             try {
                 $descLower = strtolower((string)$desc);
-                $cbMode = (str_contains($descLower, 'utr') || str_contains($descLower, 'upi') || str_contains($descLower, 'bank')) ? 'upi' : 'cash';
+                $cbMode = match ($receivedMode !== '' ? $receivedMode : '') {
+                    'cash' => 'cash',
+                    'cheque' => 'cheque',
+                    'bank_transfer', 'upi', 'online_gateway' => 'upi',
+                    default => ((str_contains($descLower, 'utr') || str_contains($descLower, 'upi') || str_contains($descLower, 'bank')) ? 'upi' : 'cash'),
+                };
+                $narr = 'Wallet top-up approved tx#' . $txId . ' user#' . $userId;
+                if ($receivedMode !== '') $narr .= ' | mode=' . $receivedMode;
+                if ($bankRef !== '') $narr .= ' | ref=' . $bankRef;
+                if ($depositedTo !== '') $narr .= ' | deposited_to=' . $depositedTo;
+                if ($note !== '') $narr .= ' | note=' . $note;
+                if ($voucherNo) $narr .= ' | voucher=' . $voucherNo;
+                if ($receivedMode === '') $narr .= ' | mode auto-detected, verify';
                 $this->db->insert('daily_cash_book', [
                     'tenant_id' => $tid ?: 1,
                     'transaction_date' => date('Y-m-d'),
@@ -1526,7 +1549,7 @@ class UserController extends AdminController
                     'party_ledger' => 'wallet',
                     'amount' => (float)$amount,
                     'payment_mode' => $cbMode,
-                    'narration' => mb_substr('Wallet top-up approved tx#' . $txId . ' user#' . $userId . ($note !== '' ? ' | note: ' . $note : '') . ($voucherNo ? ' | voucher=' . $voucherNo : '') . ' | mode auto-detected, verify', 0, 500),
+                    'narration' => mb_substr($narr, 0, 500),
                     'voucher_number' => $voucherNo,
                     'bank_account_id' => null,
                     'recorded_by' => (int)$adminId,
