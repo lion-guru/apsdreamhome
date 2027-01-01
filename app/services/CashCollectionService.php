@@ -142,9 +142,62 @@ class CashCollectionService
             $vcParams = [$verifiedBy, $id];
             $stmt = $this->db->prepare($vcSql);
             $stmt->execute($vcParams);
-            return $stmt->rowCount() > 0;
+            $ok = $stmt->rowCount() > 0;
+            if ($ok) {
+                $this->logCashbookForCollection($id, $verifiedBy);
+            }
+            return $ok;
         } catch (\Throwable $e) {
             return false;
+        }
+    }
+
+    /**
+     * Best-effort finance trail for verified cash collections (idempotent by reference).
+     */
+    private function logCashbookForCollection(int $collectionId, int $actorUserId): void
+    {
+        try {
+            $stmt = $this->db->prepare("SELECT id, tenant_id, collection_number, booking_id, collector_id, customer_name, amount, collection_date, payment_method, reference_number, status FROM cash_collections WHERE id = ? LIMIT 1");
+            $stmt->execute([$collectionId]);
+            $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$row) return;
+            if (($row['status'] ?? '') !== 'verified') return;
+
+            // Idempotency: skip if cashbook entry already exists for this collection.
+            $check = $this->db->prepare("SELECT id FROM daily_cash_book WHERE reference_type = 'cash_collection' AND reference_id = ? LIMIT 1");
+            $check->execute([$collectionId]);
+            if ($check->fetch()) return;
+
+            $mode = strtolower((string)($row['payment_method'] ?? 'cash'));
+            $cbMode = match ($mode) {
+                'cash' => 'cash',
+                'cheque' => 'cheque',
+                'upi', 'bank_transfer', 'neft', 'rtgs', 'imps' => 'upi',
+                default => 'cash',
+            };
+            $narr = 'Cash collection verified #' . ($row['collection_number'] ?? $collectionId);
+            if (!empty($row['customer_name'])) $narr .= ' | customer=' . $row['customer_name'];
+            if (!empty($row['booking_id'])) $narr .= ' | booking=' . $row['booking_id'];
+            if (!empty($row['reference_number'])) $narr .= ' | ref=' . $row['reference_number'];
+            $narr .= ' | status=verified_pending_bank_deposit';
+
+            $ins = $this->db->prepare("INSERT INTO daily_cash_book (tenant_id, transaction_date, transaction_type, reference_type, reference_id, party_name, party_ledger, amount, payment_mode, narration, voucher_number, bank_account_id, recorded_by, approved_by, created_at)
+                VALUES (?, ?, 'receipt', 'cash_collection', ?, ?, 'cash_collection', ?, ?, ?, ?, NULL, ?, ?, NOW())");
+            $ins->execute([
+                (int)($row['tenant_id'] ?? 1),
+                !empty($row['collection_date']) ? $row['collection_date'] : date('Y-m-d'),
+                $collectionId,
+                mb_substr((string)($row['customer_name'] ?? ('Collector#' . ($row['collector_id'] ?? ''))), 0, 255),
+                (float)($row['amount'] ?? 0),
+                $cbMode,
+                mb_substr($narr, 0, 500),
+                $row['collection_number'] ?? null,
+                $actorUserId > 0 ? $actorUserId : null,
+                $actorUserId > 0 ? $actorUserId : null,
+            ]);
+        } catch (\Throwable $e) {
+            error_log('[CashCollection] cashbook log failed: ' . $e->getMessage());
         }
     }
 

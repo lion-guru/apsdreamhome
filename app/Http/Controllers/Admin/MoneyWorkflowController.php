@@ -1544,7 +1544,7 @@ class MoneyWorkflowController extends AdminController
         $summary['net'] = $summary['in'] - $summary['out'];
 
         // Cash-custody visibility (read-only): collected cash not fully verified/reconciled or receipt missing.
-        $cashGaps = ['pending_collections' => [], 'field_pending' => [], 'cashbook_pending' => [], 'counts' => ['pending_collections' => 0, 'field_pending' => 0, 'cashbook_pending' => 0]];
+        $cashGaps = ['pending_collections' => [], 'field_pending' => [], 'cashbook_pending' => [], 'pending_receipts' => [], 'counts' => ['pending_collections' => 0, 'field_pending' => 0, 'cashbook_pending' => 0, 'pending_receipts' => 0]];
         try {
             $params = [$from, $to];
             $sql = "SELECT cc.id, cc.created_at, cc.collection_number, cc.amount, cc.payment_method, cc.status, cc.verified_by, cc.verified_at, cc.receipt_photo, cc.reference_number, cc.customer_name,
@@ -1582,6 +1582,23 @@ class MoneyWorkflowController extends AdminController
             $cashGaps['cashbook_pending'] = $this->db->fetchAll($sql, $params) ?: [];
             $cashGaps['counts']['cashbook_pending'] = count($cashGaps['cashbook_pending']);
         } catch (\Throwable $e) { error_log('moneyRegister cash_book_entries: ' . $e->getMessage()); }
+
+        // Booking receipts pending clearance/verification (money received but not cleared)
+        $cashGaps['pending_receipts'] = [];
+        $cashGaps['counts']['pending_receipts'] = 0;
+        try {
+            $params = [$from, $to];
+            $sql = "SELECT bpr.id, bpr.created_at, bpr.receipt_number, bpr.receipt_date, bpr.amount, bpr.payment_mode, bpr.transaction_ref, bpr.status, bpr.booking_id, bpr.collected_by, u.name as customer_name
+                    FROM booking_payment_receipts bpr
+                    LEFT JOIN plot_bookings pb ON pb.id = bpr.booking_id
+                    LEFT JOIN users u ON u.id = pb.user_id
+                    WHERE DATE(COALESCE(bpr.receipt_date, bpr.created_at)) BETWEEN ? AND ?
+                      AND bpr.status IN ('pending','bounced')";
+            if ($tid > 0) { $sql .= " AND bpr.tenant_id = ?"; $params[] = $tid; }
+            $sql .= " ORDER BY bpr.created_at DESC LIMIT 50";
+            $cashGaps['pending_receipts'] = $this->db->fetchAll($sql, $params) ?: [];
+            $cashGaps['counts']['pending_receipts'] = count($cashGaps['pending_receipts']);
+        } catch (\Throwable $e) { error_log('moneyRegister pending_receipts: ' . $e->getMessage()); }
 
         return $this->render('admin/finance/money-register', [
             'page_title' => 'Money Register',
