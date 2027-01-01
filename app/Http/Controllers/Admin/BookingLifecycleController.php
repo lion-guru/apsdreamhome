@@ -1033,9 +1033,45 @@ class BookingLifecycleController extends AdminController
                     ->execute([(int)($booking['customer_id'] ?? 0) ?: null, (int)$booking['plot_id']]);
             }
 
-            // 3. Clear pending token payment receipts
+            // 3. Clear pending token payment receipts (and log cashbook trail for cleared receipts)
+            $pendingReceipts = [];
+            try {
+                $pendingReceipts = $this->db->fetchAll(
+                    "SELECT id, tenant_id, booking_id, receipt_number, amount, payment_mode, transaction_ref, receipt_date
+                     FROM booking_payment_receipts WHERE booking_id = ? AND status = 'pending'",
+                    [$id]
+                ) ?: [];
+            } catch (\Throwable $e) { $pendingReceipts = []; }
             $this->db->prepare("UPDATE booking_payment_receipts SET status = 'cleared', updated_at = NOW() WHERE booking_id = ? AND status = 'pending'")
                 ->execute([$id]);
+            foreach ($pendingReceipts as $pr) {
+                try {
+                    $exists = $this->db->fetchOne("SELECT id FROM daily_cash_book WHERE reference_type = 'booking_payment_receipt' AND voucher_number = ? LIMIT 1", [(string)($pr['receipt_number'] ?? '')]);
+                    if ($exists) continue;
+                    $mode = strtolower((string)($pr['payment_mode'] ?? 'cash'));
+                    $cbMode = match ($mode) {
+                        'cash' => 'cash',
+                        'cheque' => 'cheque',
+                        default => 'upi',
+                    };
+                    $this->db->execute(
+                        "INSERT INTO daily_cash_book (tenant_id, transaction_date, transaction_type, reference_type, reference_id, party_name, party_ledger, amount, payment_mode, narration, voucher_number, bank_account_id, recorded_by, approved_by, created_at)
+                         VALUES (?, ?, 'receipt', 'booking_payment_receipt', ?, ?, 'booking', ?, ?, ?, ?, NULL, ?, ?, NOW())",
+                        [
+                            (int)($pr['tenant_id'] ?? $tid ?: 1),
+                            !empty($pr['receipt_date']) ? date('Y-m-d', strtotime((string)$pr['receipt_date'])) : date('Y-m-d'),
+                            (int)($pr['booking_id'] ?? $id),
+                            'Booking#' . (int)($pr['booking_id'] ?? $id),
+                            (float)($pr['amount'] ?? 0),
+                            $cbMode,
+                            mb_substr('Booking receipt cleared ' . ($pr['receipt_number'] ?? '') . (($pr['transaction_ref'] ?? '') !== '' ? ' | ref=' . $pr['transaction_ref'] : ''), 0, 500),
+                            $pr['receipt_number'] ?? null,
+                            (int)($_SESSION['admin_id'] ?? 0) ?: null,
+                            (int)($_SESSION['admin_id'] ?? 0) ?: null,
+                        ]
+                    );
+                } catch (\Throwable $e) { error_log('BookingLifecycle cashbook log failed: ' . $e->getMessage()); }
+            }
 
             // 4. Mark pending booking documents as verified
             $this->db->prepare("UPDATE booking_documents SET status = 'verified', verified_by = ?, verified_at = NOW(), updated_at = NOW() WHERE booking_id = ? AND status = 'pending'")
