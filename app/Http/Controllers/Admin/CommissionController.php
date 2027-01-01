@@ -581,17 +581,34 @@ class CommissionController extends AdminController
                 return ['success' => false, 'message' => 'Commission payout state changed; refresh and retry'];
             }
 
+            $payoutRef = 'COMM-' . (int)$commissionId . '-' . date('YmdHis');
             $this->db->insert('commission_payouts', [
                 'associate_id' => (int)$commission['beneficiary_user_id'],
                 'amount' => (float)$commission['amount'],
                 'payout_date' => date('Y-m-d'),
                 'status' => 'paid',
-                'transaction_id' => 'COMM-' . (int)$commissionId . '-' . date('YmdHis'),
+                'transaction_id' => $payoutRef,
                 'notes' => 'Manual payout via commission-manage (' . substr((string)$payoutMethod, 0, 40) . ')',
                 'tenant_id' => (int)($commission['tenant_id'] ?? $this->tenantId()),
                 'created_at' => date('Y-m-d H:i:s'),
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
+
+            // Mirror payout into booking commission split so split/ledger do not diverge.
+            try {
+                $bookingId = (int)($commission['booking_id'] ?? 0);
+                $beneficiary = (int)($commission['beneficiary_user_id'] ?? 0);
+                if ($bookingId > 0 && $beneficiary > 0) {
+                    $spl = $this->db->prepare(
+                        "UPDATE booking_commission_splits
+                         SET status = 'paid', payment_reference = ?, updated_at = NOW()
+                         WHERE booking_id = ? AND beneficiary_user_id = ? AND status = 'pending'"
+                    );
+                    $spl->execute([$payoutRef, $bookingId, $beneficiary]);
+                }
+            } catch (\Throwable $e) {
+                $this->loggingService->error('Commission payout split mirror failed: ' . $e->getMessage());
+            }
 
             $this->db->commit();
 
