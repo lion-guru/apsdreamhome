@@ -3753,6 +3753,7 @@ $router->post('/admin/sales/nri-desk/verify/{id}',
 $router->get('/admin/finance',                                                    'App\\Http\\Controllers\\Admin\\MoneyWorkflowController@dashboard');
 $router->get('/admin/finance/dashboard',                                          'App\\Http\\Controllers\\Admin\\MoneyWorkflowController@dashboard');
 $router->get('/admin/finance/money-register',                                     'App\\Http\\Controllers\\Admin\\MoneyWorkflowController@moneyRegister');
+$router->get('/admin/finance/voucher/{id}',                                        'App\\Http\\Controllers\\Admin\\MoneyWorkflowController@voucherView');
 
 // Bank accounts
 $router->get('/admin/finance/bank-accounts',                                      'App\\Http\\Controllers\\Admin\\MoneyWorkflowController@bankAccounts');

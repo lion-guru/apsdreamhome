@@ -89,7 +89,12 @@ $summary = $summary ?? ['in'=>0,'out'=>0,'net'=>0,'count'=>0];
                             <td><small><?= htmlspecialchars((string)($r['category'] ?? '-')) ?></small></td>
                             <td>
                                 <div><small><?= htmlspecialchars((string)($r['narration'] ?? '')) ?></small></div>
-                                <small class="text-muted"><?= htmlspecialchars($ref) ?><?= ($refId !== '' && $refId !== null) ? ' #' . htmlspecialchars((string)$refId) : '' ?></small>
+                                <small class="text-muted">
+                                    <?= htmlspecialchars($ref) ?><?= ($refId !== '' && $refId !== null) ? ' #' . htmlspecialchars((string)$refId) : '' ?>
+                                    <?php if (($r['source'] ?? '') === 'voucher' && !empty($r['voucher_log_id'])): ?>
+                                        · <a href="<?= BASE_URL ?>/admin/finance/voucher/<?= (int)$r['voucher_log_id'] ?>" target="_blank">View/Print</a>
+                                    <?php endif; ?>
+                                </small>
                             </td>
                             <td><small><?= htmlspecialchars((string)($r['status'] ?? '-')) ?></small></td>
                             <td class="text-end fw-bold text-<?= $badge ?>">₹<?= number_format((float)($r['amount'] ?? 0), 2) ?></td>

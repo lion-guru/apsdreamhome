@@ -1531,7 +1531,7 @@ class MoneyWorkflowController extends AdminController
         // Manual payment vouchers (audit trail)
         try {
             $params = [$from, $to];
-            $sql = "SELECT pvl.created_at as dt, CASE WHEN pvl.voucher_type IN ('receipt','credit_note') THEN 'in' ELSE 'out' END as direction, pvl.amount, CONCAT('voucher/', pvl.voucher_type) as category, CONCAT(pvl.voucher_number, ' - ', IFNULL(pvl.narration,'')) as narration, pvl.generated_for as reference_type, pvl.reference_id, 'logged' as status, '' as party_name, '' as party_phone, 'voucher' as source
+            $sql = "SELECT pvl.created_at as dt, CASE WHEN pvl.voucher_type IN ('receipt','credit_note') THEN 'in' ELSE 'out' END as direction, pvl.amount, CONCAT('voucher/', pvl.voucher_type) as category, CONCAT(pvl.voucher_number, ' - ', IFNULL(pvl.narration,'')) as narration, pvl.generated_for as reference_type, pvl.reference_id, 'logged' as status, '' as party_name, '' as party_phone, 'voucher' as source, pvl.id as voucher_log_id
                     FROM payment_voucher_log pvl WHERE DATE(COALESCE(pvl.voucher_date, pvl.created_at)) BETWEEN ? AND ?";
             if ($tid > 0) { $sql .= " AND pvl.tenant_id = ?"; $params[] = $tid; }
             if ($q !== '') { $sql .= " AND (pvl.voucher_number LIKE ? OR pvl.narration LIKE ?)"; $like="%$q%"; $params[]=$like;$params[]=$like; }
@@ -1552,6 +1552,32 @@ class MoneyWorkflowController extends AdminController
         ]);
     }
 
+    /**
+     * Read-only voucher/receipt view for payment_voucher_log entries.
+     */
+    public function voucherView($id = null)
+    {
+        $this->requireAdmin();
+        $vid = (int)($id ?? ($_GET['id'] ?? 0));
+        if ($vid <= 0) { http_response_code(404); echo 'Voucher not found'; return; }
+        $tid = (int)$this->tenantId();
+        $row = null;
+        try {
+            if ($tid > 0) {
+                $row = $this->db->fetch("SELECT pvl.*, u.name as created_by_name FROM payment_voucher_log pvl LEFT JOIN users u ON u.id = pvl.created_by WHERE pvl.id = ? AND pvl.tenant_id = ? LIMIT 1", [$vid, $tid]);
+            } else {
+                $row = $this->db->fetch("SELECT pvl.*, u.name as created_by_name FROM payment_voucher_log pvl LEFT JOIN users u ON u.id = pvl.created_by WHERE pvl.id = ? LIMIT 1", [$vid]);
+            }
+        } catch (\Throwable $e) {
+            error_log('voucherView: ' . $e->getMessage());
+        }
+        if (!$row) { http_response_code(404); echo 'Voucher not found'; return; }
+        return $this->render('admin/finance/voucher-view', [
+            'page_title' => 'Voucher / Receipt',
+            'page_heading' => 'Voucher / Receipt',
+            'voucher' => $row,
+        ]);
+    }
     private function getReceiptUploadDir(): string
     {
         $dir = __DIR__ . '/../../../../storage/uploads/receipts';
