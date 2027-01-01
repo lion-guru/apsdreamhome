@@ -4,7 +4,7 @@ Generated: 2026-12-29 (local log scan). No code changes made.
 
 ## Candidate 1 (likely stale, verify before coding)
 - Signature: `[LoginNotification] Welcome WhatsApp failed: Call to undefined method App\Services\Communication\WhatsAppWebService::sendWelcomeMessage()`
-- Evidence: `logs/php_error.log` lines dated 2026-12-23 14:06:06/14:06:26/14:09:07.
+- Evidence: `logs/php_error.log` lines 16311-16314 dated 2026-12-23 14:00:44/14:06:06/14:06:26/14:09:07.
 - Current code check: `app/Services/Communication/LoginNotificationService.php` currently calls `$this->whatsappService->sendMessage(...)` (not `sendWelcomeMessage`). No `sendWelcomeMessage` symbol found under `app/`.
 - Action: confirm no remaining callers in runtime; if none, treat as stale historical signature. Only code-fix if a live caller appears.
 - Status: Documented in `docs/DEBUGGING.md` row 63 (family record; no live claim beyond that re-read).
