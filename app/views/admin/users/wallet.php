@@ -87,6 +87,38 @@ $csrf = $_SESSION['csrf_token'] ?? '';
     </div>
 </div>
 
+<!-- Wallet Voucher / Receipt Trail -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h2 class="fs-6 fw-semibold mb-0"><i class="fas fa-receipt me-2 text-success"></i>Wallet Receipts / Vouchers (Last 20)</h2>
+        <a class="btn btn-sm btn-outline-secondary" href="<?= $base ?>/admin/finance/money-register?q=<?= urlencode((string)($user['phone'] ?? $user['name'] ?? '')) ?>">Open Money Register</a>
+    </div>
+    <div class="card-body p-0">
+        <?php if (empty($walletVouchers)): ?>
+        <div class="text-center py-4 text-muted">No wallet voucher/receipt records yet.</div>
+        <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0 align-middle">
+                <thead class="table-light"><tr><th>Date</th><th>Voucher No</th><th>Type</th><th>For</th><th>Narration</th><th class="text-end">Amount</th><th>Action</th></tr></thead>
+                <tbody>
+                <?php foreach (($walletVouchers ?? []) as $wv): ?>
+                    <tr>
+                        <td><small><?= htmlspecialchars((string)($wv['voucher_date'] ?? $wv['created_at'] ?? '')) ?></small></td>
+                        <td><code><?= htmlspecialchars((string)($wv['voucher_number'] ?? '-')) ?></code></td>
+                        <td><small><?= htmlspecialchars((string)($wv['voucher_type'] ?? '-')) ?></small></td>
+                        <td><small><?= htmlspecialchars((string)($wv['generated_for'] ?? '-')) ?></small></td>
+                        <td><small class="text-muted"><?= htmlspecialchars((string)($wv['narration'] ?? '')) ?></small></td>
+                        <td class="text-end fw-bold">₹<?= number_format((float)($wv['amount'] ?? 0), 2) ?></td>
+                        <td><a class="btn btn-sm btn-outline-primary py-0" target="_blank" href="<?= $base ?>/admin/finance/voucher/<?= (int)($wv['id'] ?? 0) ?>">View/Print</a></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php endif; ?>
+    </div>
+</div>
+
 <!-- Wallet Transactions -->
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-header bg-white"><h2  class="fs-6 fw-semibold mb-0"><i class="fas fa-exchange-alt me-2"></i>Wallet Transactions (Last 50)</h2></div>

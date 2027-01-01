@@ -1543,12 +1543,53 @@ class MoneyWorkflowController extends AdminController
         $rows = array_slice($rows, 0, 300);
         $summary['net'] = $summary['in'] - $summary['out'];
 
+        // Cash-custody visibility (read-only): collected cash not fully verified/reconciled or receipt missing.
+        $cashGaps = ['pending_collections' => [], 'field_pending' => [], 'cashbook_pending' => [], 'counts' => ['pending_collections' => 0, 'field_pending' => 0, 'cashbook_pending' => 0]];
+        try {
+            $params = [$from, $to];
+            $sql = "SELECT cc.id, cc.created_at, cc.collection_number, cc.amount, cc.payment_method, cc.status, cc.verified_by, cc.verified_at, cc.receipt_photo, cc.reference_number, cc.customer_name,
+                           b.booking_number, u.name as collector_name
+                    FROM cash_collections cc
+                    LEFT JOIN plot_bookings b ON b.id = cc.booking_id
+                    LEFT JOIN users u ON u.id = cc.collector_id
+                    WHERE DATE(COALESCE(cc.collection_date, cc.created_at)) BETWEEN ? AND ?
+                      AND cc.status IN ('submitted','verified')";
+            if ($tid > 0) { $sql .= " AND cc.tenant_id = ?"; $params[] = $tid; }
+            $sql .= " ORDER BY cc.created_at DESC LIMIT 50";
+            $cashGaps['pending_collections'] = $this->db->fetchAll($sql, $params) ?: [];
+            $cashGaps['counts']['pending_collections'] = count($cashGaps['pending_collections']);
+        } catch (\Throwable $e) { error_log('moneyRegister cash_collections: ' . $e->getMessage()); }
+        try {
+            $params = [$from, $to];
+            $sql = "SELECT fc.id, fc.created_at, fc.receipt_number, fc.amount, fc.payment_mode, fc.status, fc.receipt_generated, fc.verified_by, fc.verified_at, fc.customer_name, fc.customer_phone, u.name as collector_name
+                    FROM field_collections fc
+                    LEFT JOIN users u ON u.id = fc.user_id
+                    WHERE DATE(COALESCE(fc.collection_date, fc.created_at)) BETWEEN ? AND ?
+                      AND (fc.status = 'pending' OR fc.receipt_generated = 0)";
+            if ($tid > 0) { $sql .= " AND fc.tenant_id = ?"; $params[] = $tid; }
+            $sql .= " ORDER BY fc.created_at DESC LIMIT 50";
+            $cashGaps['field_pending'] = $this->db->fetchAll($sql, $params) ?: [];
+            $cashGaps['counts']['field_pending'] = count($cashGaps['field_pending']);
+        } catch (\Throwable $e) { error_log('moneyRegister field_collections: ' . $e->getMessage()); }
+        try {
+            $params = [$from, $to];
+            $sql = "SELECT cbe.id, cbe.created_at, cbe.entry_date, cbe.type, cbe.amount, cbe.description, cbe.reference_type, cbe.reference_id, cbe.payment_mode, cbe.status, cbe.cheque_number, cbe.bank_name
+                    FROM cash_book_entries cbe
+                    WHERE DATE(COALESCE(cbe.entry_date, cbe.created_at)) BETWEEN ? AND ?
+                      AND cbe.status = 'pending'";
+            if ($tid > 0) { $sql .= " AND cbe.tenant_id = ?"; $params[] = $tid; }
+            $sql .= " ORDER BY cbe.created_at DESC LIMIT 50";
+            $cashGaps['cashbook_pending'] = $this->db->fetchAll($sql, $params) ?: [];
+            $cashGaps['counts']['cashbook_pending'] = count($cashGaps['cashbook_pending']);
+        } catch (\Throwable $e) { error_log('moneyRegister cash_book_entries: ' . $e->getMessage()); }
+
         return $this->render('admin/finance/money-register', [
             'page_title' => 'Money Register',
             'page_heading' => 'Money Register / Cashflow Trail',
             'rows' => $rows,
             'summary' => $summary,
             'filters' => ['from' => $from, 'to' => $to, 'type' => $type, 'q' => $q],
+            'cash_gaps' => $cashGaps,
         ]);
     }
 

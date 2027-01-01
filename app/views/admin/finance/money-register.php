@@ -7,6 +7,7 @@ $type = $filters['type'] ?? 'all';
 $q = $filters['q'] ?? '';
 $rows = $rows ?? [];
 $summary = $summary ?? ['in'=>0,'out'=>0,'net'=>0,'count'=>0];
+$cash_gaps = $cash_gaps ?? ['pending_collections'=>[],'field_pending'=>[],'cashbook_pending'=>[],'counts'=>['pending_collections'=>0,'field_pending'=>0,'cashbook_pending'=>0]];
 ?>
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
@@ -92,7 +93,7 @@ $summary = $summary ?? ['in'=>0,'out'=>0,'net'=>0,'count'=>0];
                                 <small class="text-muted">
                                     <?= htmlspecialchars($ref) ?><?= ($refId !== '' && $refId !== null) ? ' #' . htmlspecialchars((string)$refId) : '' ?>
                                     <?php if (($r['source'] ?? '') === 'voucher' && !empty($r['voucher_log_id'])): ?>
-                                        · <a href="<?= BASE_URL ?>/admin/finance/voucher/<?= (int)$r['voucher_log_id'] ?>" target="_blank">View/Print</a>
+                                        | <a href="<?= BASE_URL ?>/admin/finance/voucher/<?= (int)$r['voucher_log_id'] ?>" target="_blank">View/Print</a>
                                     <?php endif; ?>
                                 </small>
                             </td>
@@ -102,6 +103,84 @@ $summary = $summary ?? ['in'=>0,'out'=>0,'net'=>0,'count'=>0];
                     <?php endforeach; endif; ?>
                     </tbody>
                 </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-12">
+            <div class="aps-cp-card">
+                <div class="aps-cp-card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                        <h5 class="mb-0"><i class="fas fa-shield-alt me-2 text-warning"></i>Cash Custody / Reconciliation Gaps (read-only)</h5>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a class="btn btn-sm btn-outline-primary" href="<?= BASE_URL ?>/admin/cash-collections">Cash Collections</a>
+                            <a class="btn btn-sm btn-outline-primary" href="<?= BASE_URL ?>/admin/cash-collections/reconciliations">Reconciliations</a>
+                            <a class="btn btn-sm btn-outline-secondary" href="<?= BASE_URL ?>/admin/finance/cash-book">Cash Book</a>
+                            <a class="btn btn-sm btn-outline-secondary" href="<?= BASE_URL ?>/admin/finance/bank-accounts">Bank Accounts</a>
+                        </div>
+                    </div>
+                    <div class="small text-muted mb-2">Submitted/unverified collections, receipt-missing field collections, pending cash-book entries. Action yahan se nahi, linked admin screens se lo (verify/reconcile/deposit proof).</div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4"><div class="border rounded p-2"><div class="small text-muted">Cash collections (submitted/verified, not reconciled)</div><div class="fw-bold fs-5"><?= (int)($cash_gaps['counts']['pending_collections'] ?? 0) ?></div></div></div>
+                        <div class="col-md-4"><div class="border rounded p-2"><div class="small text-muted">Field collections pending / receipt missing</div><div class="fw-bold fs-5"><?= (int)($cash_gaps['counts']['field_pending'] ?? 0) ?></div></div></div>
+                        <div class="col-md-4"><div class="border rounded p-2"><div class="small text-muted">Cash-book entries pending</div><div class="fw-bold fs-5"><?= (int)($cash_gaps['counts']['cashbook_pending'] ?? 0) ?></div></div></div>
+                    </div>
+
+                    <?php if (!empty($cash_gaps['pending_collections'])): ?>
+                        <h6 class="mt-2">Cash Collections needing verify/reconcile</h6>
+                        <div class="table-responsive mb-3"><table class="table table-sm table-bordered align-middle mb-0"><thead class="table-light"><tr><th>Date</th><th>Collection No</th><th>Booking</th><th>Customer</th><th>Collector</th><th>Mode/Ref</th><th>Status</th><th class="text-end">Amount</th><th>Action</th></tr></thead><tbody>
+                        <?php foreach ($cash_gaps['pending_collections'] as $c): ?>
+                            <tr>
+                                <td><small><?= htmlspecialchars((string)($c['created_at'] ?? '')) ?></small></td>
+                                <td><small><?= htmlspecialchars((string)($c['collection_number'] ?? '-')) ?></small></td>
+                                <td><small><?= htmlspecialchars((string)($c['booking_number'] ?? '-')) ?></small></td>
+                                <td><small><?= htmlspecialchars((string)($c['customer_name'] ?? '-')) ?></small></td>
+                                <td><small><?= htmlspecialchars((string)($c['collector_name'] ?? '-')) ?></small></td>
+                                <td><small><?= htmlspecialchars((string)($c['payment_method'] ?? '-')) ?> <?= htmlspecialchars((string)($c['reference_number'] ?? '')) ?></small></td>
+                                <td><span class="badge bg-warning text-dark"><?= htmlspecialchars((string)($c['status'] ?? '-')) ?></span></td>
+                                <td class="text-end fw-bold">₹<?= number_format((float)($c['amount'] ?? 0), 2) ?></td>
+                                <td><a class="btn btn-sm btn-outline-primary py-0" href="<?= BASE_URL ?>/admin/cash-collections/<?= (int)($c['id'] ?? 0) ?>">Open</a></td>
+                            </tr>
+                        <?php endforeach; ?></tbody></table></div>
+                    <?php endif; ?>
+
+                    <?php if (!empty($cash_gaps['field_pending'])): ?>
+                        <h6 class="mt-2">Field Collections pending / receipt missing</h6>
+                        <div class="table-responsive mb-3"><table class="table table-sm table-bordered align-middle mb-0"><thead class="table-light"><tr><th>Date</th><th>Receipt No</th><th>Customer</th><th>Collector</th><th>Mode</th><th>Receipt</th><th>Status</th><th class="text-end">Amount</th></tr></thead><tbody>
+                        <?php foreach ($cash_gaps['field_pending'] as $c): ?>
+                            <tr>
+                                <td><small><?= htmlspecialchars((string)($c['created_at'] ?? '')) ?></small></td>
+                                <td><small><?= htmlspecialchars((string)($c['receipt_number'] ?? '-')) ?></small></td>
+                                <td><small><?= htmlspecialchars((string)($c['customer_name'] ?? '-')) ?> <?= htmlspecialchars((string)($c['customer_phone'] ?? '')) ?></small></td>
+                                <td><small><?= htmlspecialchars((string)($c['collector_name'] ?? '-')) ?></small></td>
+                                <td><small><?= htmlspecialchars((string)($c['payment_mode'] ?? '-')) ?></small></td>
+                                <td><small><?= !empty($c['receipt_generated']) ? 'Yes' : 'No' ?></small></td>
+                                <td><span class="badge bg-warning text-dark"><?= htmlspecialchars((string)($c['status'] ?? '-')) ?></span></td>
+                                <td class="text-end fw-bold">₹<?= number_format((float)($c['amount'] ?? 0), 2) ?></td>
+                            </tr>
+                        <?php endforeach; ?></tbody></table></div>
+                    <?php endif; ?>
+
+                    <?php if (!empty($cash_gaps['cashbook_pending'])): ?>
+                        <h6 class="mt-2">Cash Book Entries pending</h6>
+                        <div class="table-responsive mb-2"><table class="table table-sm table-bordered align-middle mb-0"><thead class="table-light"><tr><th>Date</th><th>Type</th><th>Description</th><th>Mode</th><th>Status</th><th class="text-end">Amount</th></tr></thead><tbody>
+                        <?php foreach ($cash_gaps['cashbook_pending'] as $c): ?>
+                            <tr>
+                                <td><small><?= htmlspecialchars((string)($c['entry_date'] ?? $c['created_at'] ?? '')) ?></small></td>
+                                <td><small><?= htmlspecialchars((string)($c['type'] ?? '-')) ?></small></td>
+                                <td><small><?= htmlspecialchars((string)($c['description'] ?? '-')) ?></small></td>
+                                <td><small><?= htmlspecialchars((string)($c['payment_mode'] ?? '-')) ?></small></td>
+                                <td><span class="badge bg-warning text-dark"><?= htmlspecialchars((string)($c['status'] ?? '-')) ?></span></td>
+                                <td class="text-end fw-bold">₹<?= number_format((float)($c['amount'] ?? 0), 2) ?></td>
+                            </tr>
+                        <?php endforeach; ?></tbody></table></div>
+                    <?php endif; ?>
+
+                    <?php if (empty($cash_gaps['pending_collections']) && empty($cash_gaps['field_pending']) && empty($cash_gaps['cashbook_pending'])): ?>
+                        <div class="text-muted small">Is date range me pending cash-custody gaps nahi mile (ya tables me data nahi).</div>
+                    <?php endif; ?>
+                </div>
             </div>
         </div>
     </div>

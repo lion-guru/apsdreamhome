@@ -1146,6 +1146,18 @@ class UserController extends AdminController
                 [$userId]
             );
 
+            // Wallet-related voucher/receipt trail (read-only)
+            $walletVouchers = [];
+            try {
+                $walletVouchers = $this->db->fetchAll(
+                    "SELECT id, voucher_type, voucher_number, voucher_date, amount, narration, generated_for, reference_id, created_at
+                     FROM payment_voucher_log
+                     WHERE reference_id = ? AND (generated_for LIKE 'wallet_%' OR generated_for = 'wallet_topup')
+                     ORDER BY id DESC LIMIT 20",
+                    [$userId]
+                ) ?: [];
+            } catch (\Throwable $e) { /* table may vary; keep page usable */ }
+
             $data = [
                 'page_title' => "Wallet: {$user['name']} - APS Dream Home",
                 'active_page' => 'users',
@@ -1154,6 +1166,7 @@ class UserController extends AdminController
                 'transactions' => $transactions ?? [],
                 'pendingTopups' => $pendingTopups ?? [],
                 'commissions' => $commissions ?? [],
+                'walletVouchers' => $walletVouchers,
             ];
 
             return $this->render('admin/users/wallet', $data);
