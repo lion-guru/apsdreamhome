@@ -593,6 +593,11 @@ class CommissionController extends AdminController
                 'created_at' => date('Y-m-d H:i:s'),
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
+            $payoutId = (int)$this->db->lastInsertId();
+            if ($payoutId > 0) {
+                $link = $this->db->prepare("INSERT INTO commission_payout_commissions (payout_id, commission_id) VALUES (?, ?)");
+                $link->execute([$payoutId, $commissionId]);
+            }
 
             // Mirror payout into booking commission split so split/ledger do not diverge.
             try {
