@@ -4,6 +4,7 @@
         <h2 class="mb-0"><i class="fas fa-wallet me-2 text-primary"></i><?php echo __('finance_money_workflow_dashboard'); ?></h2>
         <div>
             <a href="<?= BASE_URL ?>/admin/finance/bank-accounts" class="btn btn-outline-primary"><i class="fas fa-university me-1"></i><?php echo __('finance_bank_accounts'); ?></a>
+            <a href="<?= BASE_URL ?>/admin/finance/money-register" class="btn btn-outline-dark"><i class="fas fa-money-check-alt me-1"></i>Money Register</a>
             <a href="<?= BASE_URL ?>/admin/finance/cash-book" class="btn btn-outline-primary"><i class="fas fa-book me-1"></i><?php echo __('finance_cash_book'); ?></a>
             <a href="<?= BASE_URL ?>/admin/finance/expense-form" class="btn btn-primary"><i class="fas fa-plus me-1"></i><?php echo __('finance_new_expense'); ?></a>
         </div>

@@ -1470,6 +1470,88 @@ class MoneyWorkflowController extends AdminController
         try { return $fn(); } catch (\Throwable $e) { return $fallback; }
     }
 
+    /**
+     * Unified Money Register (read-only) - incoming/outgoing visibility across flows.
+     */
+    public function moneyRegister()
+    {
+        $this->requireAdmin();
+        $from = $_GET['from'] ?? date('Y-m-01');
+        $to = $_GET['to'] ?? date('Y-m-d');
+        $type = $_GET['type'] ?? 'all'; // all|in|out
+        $q = trim((string)($_GET['q'] ?? ''));
+        $tid = (int)$this->tenantId();
+        $rows = [];
+        $summary = ['in' => 0.0, 'out' => 0.0, 'net' => 0.0, 'count' => 0];
+
+        $add = function(array $r) use (&$rows, &$summary, $type) {
+            $dir = ($r['direction'] ?? '') === 'in' ? 'in' : 'out';
+            if ($type !== 'all' && $type !== $dir) return;
+            $amt = (float)($r['amount'] ?? 0);
+            $rows[] = $r;
+            $summary[$dir] += $amt;
+            $summary['count']++;
+        };
+
+        // Wallet transactions (money moved in/out of wallet)
+        try {
+            $params = [$from, $to];
+            $sql = "SELECT wt.created_at as dt, wt.transaction_type as direction, wt.amount, wt.transaction_category as category, wt.description as narration, wt.reference_type, wt.reference_id, wt.status, u.name as party_name, u.phone as party_phone, 'wallet' as source
+                    FROM wallet_transactions wt LEFT JOIN users u ON u.id = wt.user_id
+                    WHERE DATE(wt.created_at) BETWEEN ? AND ?";
+            if ($tid > 0) { $sql .= " AND wt.tenant_id = ?"; $params[] = $tid; }
+            if ($q !== '') { $sql .= " AND (wt.description LIKE ? OR u.name LIKE ? OR u.phone LIKE ?)"; $like = "%$q%"; $params[]=$like;$params[]=$like;$params[]=$like; }
+            $sql .= " ORDER BY wt.created_at DESC LIMIT 200";
+            foreach ($this->db->fetchAll($sql, $params) ?: [] as $r) { $r['direction'] = ($r['direction'] === 'credit') ? 'in' : 'out'; $add($r); }
+        } catch (\Throwable $e) { error_log('moneyRegister wallet: '.$e->getMessage()); }
+
+        // Booking payment receipts (money received)
+        try {
+            $params = [$from, $to];
+            $sql = "SELECT bpr.created_at as dt, 'in' as direction, bpr.amount, CONCAT('booking_receipt/', bpr.payment_mode) as category, CONCAT('Receipt ', bpr.receipt_number, ' booking#', bpr.booking_id, IFNULL(CONCAT(' ref:', bpr.transaction_ref),'')) as narration, 'booking_payment_receipt' as reference_type, bpr.id as reference_id, bpr.status, u.name as party_name, u.phone as party_phone, 'booking_receipt' as source
+                    FROM booking_payment_receipts bpr LEFT JOIN plot_bookings pb ON pb.id=bpr.booking_id LEFT JOIN users u ON u.id=pb.user_id
+                    WHERE DATE(COALESCE(bpr.receipt_date, bpr.created_at)) BETWEEN ? AND ?";
+            if ($tid > 0) { $sql .= " AND bpr.tenant_id = ?"; $params[] = $tid; }
+            if ($q !== '') { $sql .= " AND (bpr.receipt_number LIKE ? OR bpr.transaction_ref LIKE ? OR u.name LIKE ?)"; $like="%$q%"; $params[]=$like;$params[]=$like;$params[]=$like; }
+            $sql .= " ORDER BY bpr.created_at DESC LIMIT 200";
+            foreach ($this->db->fetchAll($sql, $params) ?: [] as $r) { $add($r); }
+        } catch (\Throwable $e) { error_log('moneyRegister receipts: '.$e->getMessage()); }
+
+        // Expenses (money out)
+        try {
+            $params = [$from, $to];
+            $sql = "SELECT e.created_at as dt, 'out' as direction, e.amount, CONCAT('expense/', e.category) as category, e.description as narration, 'expense' as reference_type, e.id as reference_id, e.status, '' as party_name, '' as party_phone, 'expense' as source
+                    FROM expenses e WHERE DATE(COALESCE(e.expense_date, e.created_at)) BETWEEN ? AND ?";
+            if ($tid > 0) { $sql .= " AND e.tenant_id = ?"; $params[] = $tid; }
+            if ($q !== '') { $sql .= " AND (e.description LIKE ? OR e.category LIKE ?)"; $like="%$q%"; $params[]=$like;$params[]=$like; }
+            $sql .= " ORDER BY e.created_at DESC LIMIT 200";
+            foreach ($this->db->fetchAll($sql, $params) ?: [] as $r) { $add($r); }
+        } catch (\Throwable $e) { error_log('moneyRegister expenses: '.$e->getMessage()); }
+
+        // Manual payment vouchers (audit trail)
+        try {
+            $params = [$from, $to];
+            $sql = "SELECT pvl.created_at as dt, CASE WHEN pvl.voucher_type IN ('receipt','credit_note') THEN 'in' ELSE 'out' END as direction, pvl.amount, CONCAT('voucher/', pvl.voucher_type) as category, CONCAT(pvl.voucher_number, ' - ', IFNULL(pvl.narration,'')) as narration, pvl.generated_for as reference_type, pvl.reference_id, 'logged' as status, '' as party_name, '' as party_phone, 'voucher' as source
+                    FROM payment_voucher_log pvl WHERE DATE(COALESCE(pvl.voucher_date, pvl.created_at)) BETWEEN ? AND ?";
+            if ($tid > 0) { $sql .= " AND pvl.tenant_id = ?"; $params[] = $tid; }
+            if ($q !== '') { $sql .= " AND (pvl.voucher_number LIKE ? OR pvl.narration LIKE ?)"; $like="%$q%"; $params[]=$like;$params[]=$like; }
+            $sql .= " ORDER BY pvl.created_at DESC LIMIT 200";
+            foreach ($this->db->fetchAll($sql, $params) ?: [] as $r) { $add($r); }
+        } catch (\Throwable $e) { error_log('moneyRegister vouchers: '.$e->getMessage()); }
+
+        usort($rows, function($a,$b){ return strtotime((string)($b['dt'] ?? '')) <=> strtotime((string)($a['dt'] ?? '')); });
+        $rows = array_slice($rows, 0, 300);
+        $summary['net'] = $summary['in'] - $summary['out'];
+
+        return $this->render('admin/finance/money-register', [
+            'page_title' => 'Money Register',
+            'page_heading' => 'Money Register / Cashflow Trail',
+            'rows' => $rows,
+            'summary' => $summary,
+            'filters' => ['from' => $from, 'to' => $to, 'type' => $type, 'q' => $q],
+        ]);
+    }
+
     private function getReceiptUploadDir(): string
     {
         $dir = __DIR__ . '/../../../../storage/uploads/receipts';

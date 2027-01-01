@@ -58,7 +58,18 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                 <tr id="topup-row-<?= (int)$pt['id'] ?>">
                     <td><small><?= date('M d, Y H:i', strtotime($pt['created_at'] ?? '')) ?></small></td>
                     <td class="fw-bold text-success">?<?= number_format((float)($pt['amount'] ?? 0), 2) ?></td>
-                    <td><small class="text-muted"><?= htmlspecialchars((string)($pt['description'] ?? '')) ?></small></td>
+                    <td>
+                        <?php
+                            $desc = (string)($pt['description'] ?? '');
+                            $proof = '';
+                            if (preg_match('/\|\s*Proof:\s*([^|]+)/', $desc, $m)) { $proof = trim($m[1]); }
+                            $descShown = trim(preg_replace('/\|\s*Proof:\s*[^|]+/', '', $desc));
+                        ?>
+                        <small class="text-muted d-block"><?= htmlspecialchars($descShown) ?></small>
+                        <?php if ($proof !== ''): ?>
+                            <a class="small" href="<?= htmlspecialchars(($base ?? '') . '/' . ltrim($proof, '/'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><i class="fas fa-paperclip me-1"></i>View proof</a>
+                        <?php endif; ?>
+                    </td>
                     <td><span class="badge bg-warning text-dark">Pending</span></td>
                     <td>
                         <div class="d-flex gap-1 flex-wrap">
@@ -138,11 +149,24 @@ $csrf = $_SESSION['csrf_token'] ?? '';
     <div class="modal-body">
         <div class="small text-muted mb-2">Current balance: <strong>₹<?= number_format((float)($wallet['balance'] ?? 0)) ?></strong></div>
         <div id="creditMsg" class="alert d-none mb-3" role="alert"></div>
-        <form id="creditForm" onsubmit="event.preventDefault(); creditWallet();">
+                <form id="creditForm" onsubmit="event.preventDefault(); creditWallet();">
             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
             <input type="hidden" name="idem_key" value="<?= bin2hex(random_bytes(8)) ?>">
             <div class="mb-3"><label class="form-label">Amount (₹)</label><input aria-label="Amount" type="number" class="form-control" name="amount" required min="1" step="1"></div>
-            <div class="mb-3"><label class="form-label">Reason</label><input aria-label="Reason" type="text" class="form-control" name="reason" placeholder="e.g. Bonus, Referral reward, Manual correction" required minlength="3"></div>
+            <div class="row g-2">
+                <div class="col-md-6 mb-3"><label class="form-label">Mode</label>
+                    <select name="mode" class="form-select form-select-sm">
+                        <option value="manual_adjustment">Manual Adjustment</option>
+                        <option value="cash">Cash Received</option>
+                        <option value="bank_transfer">Bank Transfer / UPI</option>
+                        <option value="online_gateway">Online Gateway (manual confirm)</option>
+                        <option value="cheque">Cheque</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3"><label class="form-label">Reference / UTR / Receipt No</label><input type="text" class="form-control form-control-sm" name="reference" placeholder="UTR / slip / receipt ref"></div>
+            </div>
+            <div class="mb-3"><label class="form-label">Received From / Source</label><input type="text" class="form-control form-control-sm" name="counterparty" placeholder="Customer / bank / staff name"></div>
+            <div class="mb-3"><label class="form-label">Reason</label><input aria-label="Reason" type="text" class="form-control" name="reason" placeholder="e.g. Cash deposit received, Bank transfer verified, Correction" required minlength="3"></div>
         </form>
         <small class="text-muted">Duplicate click safe hai (idempotency key). Success ke baad page refresh hoga.</small>
     </div>
@@ -158,11 +182,24 @@ $csrf = $_SESSION['csrf_token'] ?? '';
     <div class="modal-body">
         <div class="small text-muted mb-2">Current balance: <strong>₹<?= number_format((float)($wallet['balance'] ?? 0)) ?></strong></div>
         <div id="debitMsg" class="alert d-none mb-3" role="alert"></div>
-        <form id="debitForm" onsubmit="event.preventDefault(); debitWallet();">
+                <form id="debitForm" onsubmit="event.preventDefault(); debitWallet();">
             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
             <input type="hidden" name="idem_key" value="<?= bin2hex(random_bytes(8)) ?>">
             <div class="mb-3"><label class="form-label">Amount (₹)</label><input aria-label="Amount" type="number" class="form-control" name="amount" required min="1" step="1"></div>
-            <div class="mb-3"><label class="form-label">Reason</label><input aria-label="Reason" type="text" class="form-control" name="reason" placeholder="e.g. Penalty, Adjustment, Correction" required minlength="3"></div>
+            <div class="row g-2">
+                <div class="col-md-6 mb-3"><label class="form-label">Mode</label>
+                    <select name="mode" class="form-select form-select-sm">
+                        <option value="manual_adjustment">Manual Adjustment</option>
+                        <option value="cash">Cash Paid/Refunded</option>
+                        <option value="bank_transfer">Bank Transfer / UPI</option>
+                        <option value="online_reversal">Online Reversal (manual confirm)</option>
+                        <option value="cheque">Cheque</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3"><label class="form-label">Reference / UTR / Voucher No</label><input type="text" class="form-control form-control-sm" name="reference" placeholder="UTR / voucher / reason ref"></div>
+            </div>
+            <div class="mb-3"><label class="form-label">Paid To / Counterparty</label><input type="text" class="form-control form-control-sm" name="counterparty" placeholder="Customer / staff / beneficiary"></div>
+            <div class="mb-3"><label class="form-label">Reason</label><input aria-label="Reason" type="text" class="form-control" name="reason" placeholder="e.g. Penalty, Correction, Cash refund paid" required minlength="3"></div>
         </form>
         <div class="alert alert-warning py-2 small mb-2"><strong>Warning:</strong> Admin debit kisi bhi wallet balance par lag sakta hai (manual/online/commission/refund source ho sakta hai). Sirf valid reason + audit trail ke saath use karein.</div>
         <div class="form-check mb-2">

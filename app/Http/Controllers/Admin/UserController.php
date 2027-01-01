@@ -1171,17 +1171,28 @@ class UserController extends AdminController
     {
         $this->requireAdmin();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') return $this->jsonError('Invalid request', 400);
-        // S264: router-CSRF-excluded endpoint — the modal posts csrf_token; enforce it here.
+        // S264: router-CSRF-excluded endpoint - the modal posts csrf_token; enforce it here.
         if (!$this->validateCsrfToken($_POST['csrf_token'] ?? '')) return $this->jsonError('Session expired. Reload and retry.', 403);
         try {
             $userId = intval($id);
             $amount = (float)($_POST['amount'] ?? 0);
-            $reason = trim($_POST['reason'] ?? '');
+            $reason = trim((string)($_POST['reason'] ?? ''));
+            $mode = trim((string)($_POST['mode'] ?? 'manual_adjustment'));
+            $reference = trim((string)($_POST['reference'] ?? ''));
+            $counterparty = trim((string)($_POST['counterparty'] ?? ''));
+            $allowedModes = ['manual_adjustment','cash','bank_transfer','online_gateway','cheque'];
+            if (!in_array($mode, $allowedModes, true)) $mode = 'manual_adjustment';
             if ($amount <= 0) return $this->jsonError('Amount must be positive', 400);
             if ($reason === '') return $this->jsonError('Reason is required', 400);
+            if (in_array($mode, ['cash','bank_transfer','online_gateway','cheque'], true) && $reference === '') {
+                return $this->jsonError('Reference/UTR/receipt no is required for cash/online/bank/cheque mode', 400);
+            }
 
             $adminId = $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0;
             $tid = (int)$this->tenantId();
+            $auditLine = "Admin credit: {$reason} | mode={$mode}";
+            if ($reference !== '') $auditLine .= " | ref={$reference}";
+            if ($counterparty !== '') $auditLine .= " | from={$counterparty}";
 
             // S264: idempotent replay — same per-render key twice = one money move.
             $idemKey = trim((string)($_POST['idem_key'] ?? ''));
@@ -1213,7 +1224,7 @@ class UserController extends AdminController
                 $this->db->execute(
                     "INSERT INTO wallet_transactions (tenant_id, user_id, transaction_type, transaction_category, amount, balance_before, balance_after, description, reference_id, reference_type, idem_key)
                      VALUES (?, ?, 'credit', 'adjustment', ?, ?, ?, ?, ?, 'admin_credit', ?)",
-                    [$tid, $userId, $amount, $balanceBefore, $balanceBefore + $amount, "Admin credit: {$reason}", $adminId, ($idemKey !== '' ? $idemKey : null)]
+                    [$tid, $userId, $amount, $balanceBefore, $balanceBefore + $amount, $auditLine, $adminId, ($idemKey !== '' ? $idemKey : null)]
                 );
                 $this->db->commit();
             } catch (\Throwable $e) {
@@ -1230,7 +1241,7 @@ class UserController extends AdminController
                     'voucher_number' => $voucherNo,
                     'voucher_date' => date('Y-m-d'),
                     'amount' => (float)$amount,
-                    'narration' => 'Admin wallet credit user#' . $userId . ' | ' . mb_substr($reason, 0, 140),
+                    'narration' => 'Admin wallet credit user#' . $userId . ' | ' . mb_substr($auditLine, 0, 180),
                     'generated_for' => 'wallet_admin_credit',
                     'reference_id' => (int)$userId,
                     'created_by' => (int)$adminId,
@@ -1239,7 +1250,7 @@ class UserController extends AdminController
                 ]);
             } catch (\Throwable $e) { error_log('wallet credit voucher log failed: ' . $e->getMessage()); }
 
-            $this->loggingService->logUserActivity($adminId, 'wallet_credit', ['user_id' => $userId, 'amount' => $amount, 'reason' => $reason, 'voucher_no' => $voucherNo]);
+            $this->loggingService->logUserActivity($adminId, 'wallet_credit', ['user_id' => $userId, 'amount' => $amount, 'reason' => $reason, 'mode' => $mode, 'reference' => $reference, 'counterparty' => $counterparty, 'voucher_no' => $voucherNo]);
             return $this->jsonResponse(['success' => true, 'message' => "₹" . number_format($amount) . " credited" . ($voucherNo ? " (Receipt: {$voucherNo})" : '')]);
         } catch (\Throwable $e) {
             $postedKey = trim((string)($_POST['idem_key'] ?? ''));
@@ -1257,17 +1268,28 @@ class UserController extends AdminController
     {
         $this->requireAdmin();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') return $this->jsonError('Invalid request', 400);
-        // S264: same CSRF note as creditWallet — modal posts the token.
+        // S264: same CSRF note as creditWallet - modal posts the token.
         if (!$this->validateCsrfToken($_POST['csrf_token'] ?? '')) return $this->jsonError('Session expired. Reload and retry.', 403);
         try {
             $userId = intval($id);
             $amount = (float)($_POST['amount'] ?? 0);
-            $reason = trim($_POST['reason'] ?? '');
+            $reason = trim((string)($_POST['reason'] ?? ''));
+            $mode = trim((string)($_POST['mode'] ?? 'manual_adjustment'));
+            $reference = trim((string)($_POST['reference'] ?? ''));
+            $counterparty = trim((string)($_POST['counterparty'] ?? ''));
+            $allowedModes = ['manual_adjustment','cash','bank_transfer','online_gateway','online_reversal','cheque'];
+            if (!in_array($mode, $allowedModes, true)) $mode = 'manual_adjustment';
             if ($amount <= 0) return $this->jsonError('Amount must be positive', 400);
             if ($reason === '') return $this->jsonError('Reason is required', 400);
+            if (in_array($mode, ['cash','bank_transfer','online_gateway','online_reversal','cheque'], true) && $reference === '') {
+                return $this->jsonError('Reference/UTR/voucher no is required for cash/online/bank/cheque mode', 400);
+            }
 
             $adminId = $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0;
             $tid = (int)$this->tenantId();
+            $auditLine = "Admin debit: {$reason} | mode={$mode}";
+            if ($reference !== '') $auditLine .= " | ref={$reference}";
+            if ($counterparty !== '') $auditLine .= " | to={$counterparty}";
 
             // S264: idempotent replay (same note as creditWallet).
             $idemKey = trim((string)($_POST['idem_key'] ?? ''));
@@ -1297,7 +1319,7 @@ class UserController extends AdminController
                 $this->db->execute(
                     "INSERT INTO wallet_transactions (tenant_id, user_id, transaction_type, transaction_category, amount, balance_before, balance_after, description, reference_id, reference_type, idem_key)
                      VALUES (?, ?, 'debit', 'withdrawal', ?, ?, ?, ?, ?, 'admin_debit', ?)",
-                    [$tid, $userId, $amount, $balanceBefore, $balanceBefore - $amount, "Admin debit: {$reason}", $adminId, ($idemKey !== '' ? $idemKey : null)]
+                    [$tid, $userId, $amount, $balanceBefore, $balanceBefore - $amount, $auditLine, $adminId, ($idemKey !== '' ? $idemKey : null)]
                 );
                 $this->db->commit();
             } catch (\Throwable $e) {
@@ -1314,7 +1336,7 @@ class UserController extends AdminController
                     'voucher_number' => $voucherNo,
                     'voucher_date' => date('Y-m-d'),
                     'amount' => (float)$amount,
-                    'narration' => 'Admin wallet debit user#' . $userId . ' | ' . mb_substr($reason, 0, 140),
+                    'narration' => 'Admin wallet debit user#' . $userId . ' | ' . mb_substr($auditLine, 0, 180),
                     'generated_for' => 'wallet_admin_debit',
                     'reference_id' => (int)$userId,
                     'created_by' => (int)$adminId,
@@ -1323,7 +1345,7 @@ class UserController extends AdminController
                 ]);
             } catch (\Throwable $e) { error_log('wallet debit voucher log failed: ' . $e->getMessage()); }
 
-            $this->loggingService->logUserActivity($adminId, 'wallet_debit', ['user_id' => $userId, 'amount' => $amount, 'reason' => $reason, 'voucher_no' => $voucherNo]);
+            $this->loggingService->logUserActivity($adminId, 'wallet_debit', ['user_id' => $userId, 'amount' => $amount, 'reason' => $reason, 'mode' => $mode, 'reference' => $reference, 'counterparty' => $counterparty, 'voucher_no' => $voucherNo]);
             return $this->jsonResponse(['success' => true, 'message' => "₹" . number_format($amount) . " debited" . ($voucherNo ? " (Voucher: {$voucherNo})" : '')]);
         } catch (\Throwable $e) {
             $postedKey = trim((string)($_POST['idem_key'] ?? ''));
