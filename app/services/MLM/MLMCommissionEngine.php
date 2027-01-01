@@ -1763,9 +1763,10 @@ class MLMCommissionEngine
         $periodEnd = date('Y-m-t', strtotime($periodStart));
 
         try {
-            // Avoid duplicate batch for the same period
-            $dup = $this->db->prepare("SELECT id FROM mlm_payout_batches WHERE period_year = ? AND period_month = ? LIMIT 1");
-            $dup->execute([$year, $month]);
+            $tenantId = $this->getTenantId();
+            // Avoid duplicate batch for the same period (tenant-scoped).
+            $dup = $this->db->prepare("SELECT id FROM mlm_payout_batches WHERE period_year = ? AND period_month = ? AND tenant_id = ? LIMIT 1");
+            $dup->execute([$year, $month, $tenantId]);
             $existingId = (int)$dup->fetchColumn();
             if ($existingId > 0) {
                 return $existingId;
@@ -1784,21 +1785,23 @@ class MLMCommissionEngine
             $insB->execute([
                 $batchNumber, $year, $month, $periodStart, $periodEnd, $preparedBy,
                 "Auto-created batch for {$year}-{$month}",
-                $this->getTenantId(),
+                $tenantId,
             ]);
             $batchId = (int)$this->db->lastInsertId();
 
-            // Aggregate paid commissions for the period, grouped by beneficiary
+            // Aggregate approved/unbatched commissions for the period, grouped by beneficiary (tenant-scoped).
             $agg = $this->db->prepare("
                 SELECT beneficiary_user_id, COALESCE(SUM(amount), 0) AS total
                 FROM mlm_commission_ledger
-                WHERE status IN ('paid', 'approved')
+                WHERE tenant_id = ?
+                  AND status = 'approved'
+                  AND (payout_batch_id IS NULL OR payout_batch_id = 0)
                   AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)
                 GROUP BY beneficiary_user_id
                 HAVING total > 0
             ");
-            $agg->execute([$periodStart, $periodEnd]);
-            $rows = $agg->fetchAll(PDO::FETCH_ASSOC);
+            $agg->execute([$tenantId, $periodStart, $periodEnd]);
+            $rows = $agg->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
             $insP = $this->db->prepare("
                 INSERT INTO mlm_payouts
@@ -1821,27 +1824,29 @@ class MLMCommissionEngine
                 $net = $gross - $tds;
                 $resolveAssoc->execute([$benUserId]);
                 $assocId = (int)$resolveAssoc->fetchColumn();
-                $insP->execute([$this->getTenantId(), $batchId, $assocId, $benUserId, $gross, $tds, $net]);
+                $insP->execute([$tenantId, $batchId, $assocId, $benUserId, $gross, $tds, $net]);
                 $count++;
                 $totalGross += $gross;
                 $totalTds += $tds;
                 $totalNet += $net;
 
-                // Mark included commissions as paid (link to batch)
+                // Link included commissions to batch; keep status approved until payout is actually marked paid.
                 $this->db->prepare("
                     UPDATE mlm_commission_ledger
-                    SET status = 'paid', payout_batch_id = ?, updated_at = NOW()
-                    WHERE beneficiary_user_id = ?
-                      AND status IN ('paid', 'approved')
+                    SET payout_batch_id = ?, updated_at = NOW()
+                    WHERE tenant_id = ?
+                      AND beneficiary_user_id = ?
+                      AND status = 'approved'
+                      AND (payout_batch_id IS NULL OR payout_batch_id = 0)
                       AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)
-                ")->execute([$batchId, $benUserId, $periodStart, $periodEnd]);
+                ")->execute([$batchId, $tenantId, $benUserId, $periodStart, $periodEnd]);
             }
 
             $this->db->prepare("
                 UPDATE mlm_payout_batches
                 SET total_associates = ?, total_gross_amount = ?, total_tds_amount = ?, total_net_amount = ?, status = 'pending_approval'
-                WHERE id = ?
-            ")->execute([$count, $totalGross, $totalTds, $totalNet, $batchId]);
+                WHERE id = ? AND tenant_id = ?
+            ")->execute([$count, $totalGross, $totalTds, $totalNet, $batchId, $tenantId]);
 
             $this->db->commit();
             return $batchId;
@@ -1862,10 +1867,10 @@ class MLMCommissionEngine
         try {
             $stmt = $this->db->prepare("
                 UPDATE mlm_payout_batches
-                SET status = 'approved', approved_by = ?, payment_date = CURDATE()
-                WHERE id = ? AND status IN ('draft', 'pending_approval')
+                SET status = 'approved', approved_by = ?, payment_date = CURDATE(), updated_at = NOW()
+                WHERE id = ? AND status IN ('draft', 'pending_approval') AND tenant_id = ?
             ");
-            $stmt->execute([$approverId, $batchId]);
+            $stmt->execute([$approverId, $batchId, $this->getTenantId()]);
             return $stmt->rowCount() > 0;
         } catch (\Throwable $e) {
             error_log("[__CLASS__] __METHOD__() exception: " . $e->getMessage());
@@ -1881,6 +1886,9 @@ class MLMCommissionEngine
             return false;
         }
         try {
+            $tenantId = $this->getTenantId();
+            $this->db->beginTransaction();
+
             $stmt = $this->db->prepare("
                 UPDATE mlm_payouts
                 SET status = 'paid',
@@ -1891,7 +1899,8 @@ class MLMCommissionEngine
                     transaction_ref = ?,
                     cheque_number = ?,
                     paid_date = CURDATE(),
-                    processed_by = ?
+                    processed_by = ?,
+                    updated_at = NOW()
                 WHERE id = ? AND status IN ('pending', 'processing') AND tenant_id = ?
             ");
             $stmt->execute([
@@ -1903,17 +1912,40 @@ class MLMCommissionEngine
                 $txnMeta['cheque_number'] ?? null,
                 $processedBy,
                 $payoutId,
-                $this->getTenantId(),
+                $tenantId,
             ]);
             if ($stmt->rowCount() === 0) {
+                $this->db->rollBack();
                 return false;
             }
+
+            $stmt2 = $this->db->prepare("SELECT batch_id, associate_user_id FROM mlm_payouts WHERE id = ? AND tenant_id = ? LIMIT 1");
+            $stmt2->execute([$payoutId, $tenantId]);
+            $payoutRow = $stmt2->fetch(PDO::FETCH_ASSOC) ?: [];
+            $batchId = (int)($payoutRow['batch_id'] ?? 0);
+            $beneficiaryUserId = (int)($payoutRow['associate_user_id'] ?? 0);
+
+            if ($batchId > 0 && $beneficiaryUserId > 0) {
+                $updLedger = $this->db->prepare("
+                    UPDATE mlm_commission_ledger
+                    SET status = 'paid', paid_at = COALESCE(paid_at, NOW()), updated_at = NOW()
+                    WHERE tenant_id = ?
+                      AND beneficiary_user_id = ?
+                      AND payout_batch_id = ?
+                      AND status IN ('approved', 'processing', 'paid')
+                ");
+                $updLedger->execute([$tenantId, $beneficiaryUserId, $batchId]);
+            }
+
+            $this->db->commit();
+
             // Recalculate batch totals based on paid status
-            $stmt2 = $this->db->prepare("SELECT batch_id FROM mlm_payouts WHERE id = ? AND tenant_id = ?");
-            $stmt2->execute([$payoutId, $this->getTenantId()]);
-            $this->refreshBatchTotals((int)$stmt2->fetchColumn());
+            $this->refreshBatchTotals($batchId);
             return true;
         } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
             error_log("[__CLASS__] __METHOD__() exception: " . $e->getMessage());
 
             return false;
@@ -1926,27 +1958,29 @@ class MLMCommissionEngine
             return;
         }
         try {
+            $tenantId = $this->getTenantId();
             $row = $this->db->prepare("
                 SELECT
                     COUNT(*) AS total_associates,
                     COALESCE(SUM(gross_amount), 0) AS total_gross,
                     COALESCE(SUM(tds_amount), 0) AS total_tds,
                     COALESCE(SUM(net_amount), 0) AS total_net
-                FROM mlm_payouts WHERE batch_id = ?
+                FROM mlm_payouts WHERE batch_id = ? AND tenant_id = ?
             ");
-            $row->execute([$batchId]);
+            $row->execute([$batchId, $tenantId]);
             $r = $row->fetch(PDO::FETCH_ASSOC);
             if ($r) {
                 $this->db->prepare("
                     UPDATE mlm_payout_batches
-                    SET total_associates = ?, total_gross_amount = ?, total_tds_amount = ?, total_net_amount = ?
-                    WHERE id = ?
+                    SET total_associates = ?, total_gross_amount = ?, total_tds_amount = ?, total_net_amount = ?, updated_at = NOW()
+                    WHERE id = ? AND tenant_id = ?
                 ")->execute([
                     (int)$r['total_associates'],
                     (float)$r['total_gross'],
                     (float)$r['total_tds'],
                     (float)$r['total_net'],
                     $batchId,
+                    $tenantId,
                 ]);
             }
         } catch (\Throwable $e) {
@@ -1962,8 +1996,9 @@ class MLMCommissionEngine
             return ['batch' => null, 'payouts' => []];
         }
         try {
-            $b = $this->db->prepare("SELECT * FROM mlm_payout_batches WHERE id = ? LIMIT 1");
-            $b->execute([$batchId]);
+            $tenantId = $this->getTenantId();
+            $b = $this->db->prepare("SELECT * FROM mlm_payout_batches WHERE id = ? AND tenant_id = ? LIMIT 1");
+            $b->execute([$batchId, $tenantId]);
             $batch = $b->fetch(PDO::FETCH_ASSOC);
             if (!$batch) {
                 return ['batch' => null, 'payouts' => []];
@@ -1974,10 +2009,10 @@ class MLMCommissionEngine
                 LEFT JOIN users u ON u.id = p.associate_user_id AND u.tenant_id = ?
                 LEFT JOIN associate_profiles ap ON ap.legacy_id = p.associate_id OR ap.user_id = p.associate_id OR ap.id = p.associate_id
                 LEFT JOIN associates a ON a.id = p.associate_id
-                WHERE p.batch_id = ?
+                WHERE p.batch_id = ? AND p.tenant_id = ?
                 ORDER BY p.gross_amount DESC
             ");
-            $p->execute([$this->getTenantId(), $batchId]);
+            $p->execute([$tenantId, $batchId, $tenantId]);
             $payouts = $p->fetchAll(PDO::FETCH_ASSOC) ?: [];
             return ['batch' => $batch, 'payouts' => $payouts];
         } catch (\Throwable $e) {
@@ -1993,16 +2028,19 @@ class MLMCommissionEngine
             return [];
         }
         try {
+            $tenantId = $this->getTenantId();
             $stmt = $this->db->prepare("
                 SELECT p.*, b.batch_number, b.period_year, b.period_month, b.status AS batch_status
                 FROM mlm_payouts p
                 INNER JOIN mlm_payout_batches b ON b.id = p.batch_id
-                WHERE p.associate_id = ?
+                WHERE p.associate_id = ? AND p.tenant_id = ? AND b.tenant_id = ?
                 ORDER BY b.period_year DESC, b.period_month DESC
                 LIMIT ?
             ");
             $stmt->bindValue(1, $associateId, PDO::PARAM_INT);
-            $stmt->bindValue(2, $limit, PDO::PARAM_INT);
+            $stmt->bindValue(2, $tenantId, PDO::PARAM_INT);
+            $stmt->bindValue(3, $tenantId, PDO::PARAM_INT);
+            $stmt->bindValue(4, $limit, PDO::PARAM_INT);
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) {

@@ -455,6 +455,33 @@ class EMIController extends AdminController
             }
 
             $this->db->commit();
+
+            // Best-effort cash custody trail for EMI cash/bank receipts.
+            try {
+                $cbMode = match (strtolower((string)$method)) {
+                    'cash' => 'cash',
+                    'cheque' => 'cheque',
+                    default => 'upi', // upi/bank_transfer/online
+                };
+                foreach ($receipts as $rc) {
+                    $this->db->execute(
+                        "INSERT INTO daily_cash_book (tenant_id, transaction_date, transaction_type, reference_type, reference_id, party_name, party_ledger, amount, payment_mode, narration, voucher_number, bank_account_id, recorded_by, approved_by, created_at)
+                         VALUES (?, CURDATE(), 'receipt', 'booking_payment_receipt', ?, ?, 'emi', ?, ?, ?, ?, NULL, ?, ?, NOW())",
+                        [
+                            $tid ?: 1,
+                            (int)($inst['booking_id'] ?? 0),
+                            'Booking#' . (int)($inst['booking_id'] ?? 0),
+                            (float)$rc['amount'],
+                            $cbMode,
+                            mb_substr('EMI receipt ' . $rc['receipt'] . ' | schedule#' . $rc['installment_id'] . ($ref !== '' ? ' | ref=' . $ref : ''), 0, 500),
+                            $rc['receipt'],
+                            (int)$this->getUserId(),
+                            (int)$this->getUserId(),
+                        ]
+                    );
+                }
+            } catch (\Throwable $e) { error_log('EMI cashbook log failed: ' . $e->getMessage()); }
+
             return ['success' => true, 'applied' => $applied, 'receipts' => $receipts];
         } catch (\Throwable $e) {
             if ($this->db->inTransaction()) {

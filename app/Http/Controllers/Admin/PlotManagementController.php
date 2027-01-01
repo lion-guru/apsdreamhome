@@ -1380,6 +1380,31 @@ class PlotManagementController extends AdminController
                 [$amount, $amount, $installmentId]
             );
             $this->db->commit();
+
+            // Best-effort cash custody trail.
+            try {
+                $cbMode = match (strtolower((string)$mode)) {
+                    'cash' => 'cash',
+                    'cheque' => 'cheque',
+                    default => 'upi',
+                };
+                $this->db->execute(
+                    "INSERT INTO daily_cash_book (tenant_id, transaction_date, transaction_type, reference_type, reference_id, party_name, party_ledger, amount, payment_mode, narration, voucher_number, bank_account_id, recorded_by, approved_by, created_at)
+                     VALUES (?, CURDATE(), 'receipt', 'booking_payment_receipt', ?, ?, 'emi', ?, ?, ?, ?, NULL, ?, ?, NOW())",
+                    [
+                        $tid ?: 1,
+                        (int)$inst['booking_id'],
+                        'Booking#' . (int)$inst['booking_id'],
+                        (float)$amount,
+                        $cbMode,
+                        mb_substr('EMI receipt ' . $receiptNo . ' | plot#' . $plotId . ($ref !== '' ? ' | ref=' . $ref : ''), 0, 500),
+                        $receiptNo,
+                        (int)$this->getUserId(),
+                        (int)$this->getUserId(),
+                    ]
+                );
+            } catch (\Throwable $e) { error_log('PlotManagementController EMI cashbook log failed: ' . $e->getMessage()); }
+            $this->db->commit();
             $this->setFlash('success', 'EMI payment recorded: ₹' . number_format($amount) . ' (' . strtoupper($mode) . ').');
         } catch (\Throwable $e) {
             if ($this->db->inTransaction()) $this->db->rollBack();
