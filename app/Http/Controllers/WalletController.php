@@ -163,30 +163,74 @@ class WalletController extends BaseController
         $userId = (int)$_SESSION['user_id'];
         $amount = round((float)($_POST['amount'] ?? 0), 2);
         $method = trim((string)($_POST['payment_method'] ?? 'upi'));
+        // Backward compat: dashboard modal used "online" for manual request.
+        if ($method === 'online') { $method = 'upi'; }
         $method = in_array($method, ['upi', 'bank_transfer', 'cash', 'cheque'], true) ? $method : 'upi';
         $utr = trim((string)($_POST['utr_number'] ?? ''));
         $utr = substr($utr, 0, 100);
 
-        if ($amount <= 0) {
-            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-                header('Content-Type: application/json');
-                echo json_encode(['success' => false, 'message' => 'Invalid top-up amount']);
-                exit;
-            }
-            $_SESSION['flash_error'] = 'Invalid top-up amount.';
-            header('Location: ' . BASE_URL . '/wallet/dashboard');
-            exit;
-        }
-        if ($amount > 500000) {
-            $msg = 'Top-up request amount is too large. Please contact admin.';
+        $respondTopupError = function (string $msg) {
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Content-Type: application/json');
                 echo json_encode(['success' => false, 'message' => $msg]);
                 exit;
             }
             $_SESSION['flash_error'] = $msg;
-            header('Location: ' . BASE_URL . '/wallet/dashboard');
+            header('Location: ' . BASE_URL . '/wallet/topup');
             exit;
+        };
+
+        if ($amount <= 0) {
+            $respondTopupError('Invalid top-up amount.');
+        }
+        if ($amount > 500000) {
+            $respondTopupError('Top-up request amount is too large. Please contact admin.');
+        }
+        if (in_array($method, ['upi', 'bank_transfer'], true) && strlen($utr) < 4) {
+            $respondTopupError('UTR / transaction reference number is required for UPI or bank transfer (min 4 characters).');
+        }
+
+        // Optional payment proof upload (screenshot/photo/pdf). Stored outside web root.
+        $proofPath = '';
+        if (!empty($_FILES['payment_proof']) && is_array($_FILES['payment_proof']) && (int)($_FILES['payment_proof']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $file = $_FILES['payment_proof'];
+            if ((int)$file['error'] !== UPLOAD_ERR_OK) {
+                $respondTopupError('Payment proof upload failed. Please try again.');
+            }
+            $maxBytes = 5 * 1024 * 1024;
+            $size = (int)($file['size'] ?? 0);
+            if ($size <= 0 || $size > $maxBytes) {
+                $respondTopupError('Payment proof must be between 1 byte and 5 MB.');
+            }
+            $tmp = (string)($file['tmp_name'] ?? '');
+            $origName = (string)($file['name'] ?? 'proof');
+            $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+            $allowedExt = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
+            if (!in_array($ext, $allowedExt, true)) {
+                $respondTopupError('Payment proof must be JPG, PNG, WEBP, or PDF.');
+            }
+            $finfo = function_exists('finfo_open') ? finfo_open(FILEINFO_MIME_TYPE) : false;
+            $mime = $finfo ? (string)finfo_file($finfo, $tmp) : '';
+            if ($finfo) { finfo_close($finfo); }
+            $allowedMime = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'application/octet-stream'];
+            if ($mime !== '' && !in_array($mime, $allowedMime, true)) {
+                $respondTopupError('Payment proof file type is not allowed.');
+            }
+            $uploadDir = defined('PUBLIC_PATH') ? (PUBLIC_PATH . '/uploads/wallet_topups') : (__DIR__ . '/../../../public/uploads/wallet_topups');
+            if (!is_dir($uploadDir)) {
+                @mkdir($uploadDir, 0775, true);
+            }
+            // Prevent direct script execution in upload dir.
+            $ht = $uploadDir . '/.htaccess';
+            if (!is_file($ht)) {
+                @file_put_contents($ht, "Options -Indexes\n<FilesMatch \"\\.(php|phtml|phar|cgi|pl|sh)$\">\n  Deny from all\n</FilesMatch>\n");
+            }
+            $safeName = 'topup_u' . $userId . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+            $dest = $uploadDir . '/' . $safeName;
+            if (!@move_uploaded_file($tmp, $dest)) {
+                $respondTopupError('Could not save payment proof. Please try again.');
+            }
+            $proofPath = 'uploads/wallet_topups/' . $safeName;
         }
 
         try {
@@ -212,7 +256,7 @@ class WalletController extends BaseController
                 exit;
             }
 
-            $desc = "Wallet deposit request via " . strtoupper($method) . ($utr ? " (Ref: {$utr})" : "") . " - pending admin verification";
+            $desc = "Wallet deposit request via " . strtoupper($method) . ($utr ? " | UTR/Ref: {$utr}" : "") . ($proofPath ? " | Proof: {$proofPath}" : "") . " | pending admin verification";
             $this->db->insert('wallet_transactions', [
                 'tenant_id' => (int)$this->tenantId(),
                 'user_id' => $userId,
@@ -274,6 +318,31 @@ class WalletController extends BaseController
         $walletService->ensureWallet($userId);
         $balance = (float)$walletService->getBalance($userId);
         $rz = new \App\Services\Gateway\RazorpayService();
+
+        $pendingTopups = [];
+        $recentTopups = [];
+        try {
+            $pendingTopups = $this->db->fetchAll(
+                "SELECT id, amount, description, status, created_at FROM wallet_transactions WHERE user_id = ? AND reference_type = 'topup_request' AND status = 'pending' ORDER BY created_at DESC LIMIT 10",
+                [$userId]
+            ) ?: [];
+            $recentTopups = $this->db->fetchAll(
+                "SELECT id, amount, description, status, created_at FROM wallet_transactions WHERE user_id = ? AND reference_type = 'topup_request' ORDER BY created_at DESC LIMIT 10",
+                [$userId]
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('WalletController::topupPage topup list error: ' . $e->getMessage());
+        }
+
+        $upi = null;
+        $bank = null;
+        try {
+            $upi = \App\Services\PaymentAccountConfig::primaryUpi();
+            $bank = \App\Services\PaymentAccountConfig::bankTransferAccount();
+        } catch (\Throwable $e) {
+            error_log('WalletController::topupPage payment account config error: ' . $e->getMessage());
+        }
+
         $data = [
             'page_title' => 'Wallet Top-up - APS Dream Home',
             'balance' => $balance,
@@ -281,6 +350,10 @@ class WalletController extends BaseController
             'razorpay_configured' => $rz->isConfigured(),
             'csrf_token' => $_SESSION['csrf_token'] ?? '',
             'user_name' => $_SESSION['user_name'] ?? 'User',
+            'pendingTopups' => $pendingTopups,
+            'recentTopups' => $recentTopups,
+            'companyUpi' => $upi,
+            'companyBank' => $bank,
         ];
         $this->layout = ($_SESSION['role'] ?? '') === 'associate' ? 'layouts/associate' : 'layouts/base';
         $this->render('wallet/topup', $data);

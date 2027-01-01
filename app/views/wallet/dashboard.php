@@ -634,9 +634,10 @@ $isAssociate = (!empty($is_associate) || ($_SESSION['role'] ?? '') === 'associat
                 <h5 class="modal-title" id="topUpWalletModalLabel"><i class="fas fa-plus-circle me-2"></i>Wallet Deposit Request</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form id="topUpWalletForm" method="POST" action="<?php echo $isAssociate ? BASE_URL . '/associate/wallet/topup' : BASE_URL . '/wallet/topup'; ?>">
+                        <form id="topUpWalletForm" method="POST" action="<?php echo $isAssociate ? BASE_URL . '/associate/wallet/topup' : BASE_URL . '/wallet/topup'; ?>" onsubmit="event.preventDefault(); submitWalletTopupRequest();">
                 <?= \App\Helpers\SecurityHelper::csrfField() ?>
                 <div class="modal-body p-4">
+                    <div id="topUpModalMsg" class="alert d-none" role="alert"></div>
                     <div class="mb-3 text-center">
                         <small class="text-muted text-uppercase fw-bold">Select Top-Up Amount</small>
                         <div class="d-flex flex-wrap justify-content-center gap-2 mt-2">
@@ -654,10 +655,11 @@ $isAssociate = (!empty($is_associate) || ($_SESSION['role'] ?? '') === 'associat
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">Payment Method</label>
-                        <select name="payment_method" id="topUpMethod" class="form-select fw-semibold">
-                            <option value="upi" selected>UPI Transfer (Google Pay / PhonePe / Paytm)</option>
-                            <option value="bank_transfer">Bank Transfer (NEFT / RTGS)</option>
-                            <option value="online">Online Payment Gateway</option>
+                        <select name="payment_method" id="topUpMethod" class="form-select fw-semibold" onchange="toggleTopupUtrRequired()">
+                            <option value="upi" selected>UPI / QR Scan (Google Pay / PhonePe / Paytm)</option>
+                            <option value="bank_transfer">Bank Transfer (NEFT / RTGS / IMPS)</option>
+                            <option value="cash">Cash</option>
+                            <option value="cheque">Cheque</option>
                         </select>
                     </div>
 
@@ -668,14 +670,15 @@ $isAssociate = (!empty($is_associate) || ($_SESSION['role'] ?? '') === 'associat
                                 <strong class="small">Company UPI VPA:</strong> <code><?= htmlspecialchars(\App\Services\PaymentAccountConfig::upiId()) ?></code>
                             </div>
                         </div>
-                        <small class="text-muted d-block">Payment karne ke baad UTR / Transaction number yahan dalein. Admin/payment verification ke baad hi wallet balance credit hoga (direct self-credit nahi).</small>
+                        <small class="text-muted d-block">Pehle company account me payment karein, phir UTR/reference submit karein. Admin/accounts verification ke baad hi wallet balance credit hoga (direct self-credit nahi).</small>
                     </div>
 
                     <div class="mb-2">
-                        <label class="form-label fw-bold">Transaction Reference / UTR Number</label>
-                        <input type="text" name="utr_number" id="topUpUtr" class="form-control" placeholder="e.g. 432156789012">
+                        <label class="form-label fw-bold">Transaction Reference / UTR Number <span class="text-danger" id="topUpUtrReq">*</span></label>
+                        <input type="text" name="utr_number" id="topUpUtr" class="form-control" placeholder="e.g. 432156789012" required>
+                        <div class="form-text" id="topUpUtrHelp">UPI/Bank transfer ke liye UTR zaroori hai.</div>
                     </div>
-                    <div class="small text-muted mt-2">Online gateway se instant verified top-up ke liye <a href="<?= BASE_URL ?>/wallet/topup">Wallet Top-up page</a> use karein.</div>
+                    <div class="small text-muted mt-2">Screenshot/proof upload aur QR/bank details ke liye <a href="<?= BASE_URL ?>/wallet/topup">Wallet Top-up page</a> use karein. Online gateway (Razorpay) bhi wahi hai.</div>
                 <div class="modal-footer bg-light border-0 py-3 px-4">
                     <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" id="btnSubmitTopUp" class="btn btn-success rounded-pill px-4 fw-bold">
@@ -691,6 +694,44 @@ $isAssociate = (!empty($is_associate) || ($_SESSION['role'] ?? '') === 'associat
 function selectTopUp(amt) {
     document.getElementById('topUpAmount').value = amt;
 }
+function toggleTopupUtrRequired(){
+  const method = document.getElementById('topUpMethod')?.value || 'upi';
+  const utr = document.getElementById('topUpUtr');
+  const req = document.getElementById('topUpUtrReq');
+  const help = document.getElementById('topUpUtrHelp');
+  const needs = (method === 'upi' || method === 'bank_transfer');
+  if (utr) utr.required = needs;
+  if (req) req.style.display = needs ? '' : 'none';
+  if (help) help.textContent = needs ? 'UPI/Bank transfer ke liye UTR zaroori hai.' : 'Cash/Cheque ke liye reference optional hai (receipt/cheque no. ho to daalein).';
+}
+function showTopupModalMsg(type, msg){
+  const el = document.getElementById('topUpModalMsg');
+  if (!el) { alert(msg); return; }
+  el.className = 'alert alert-' + type;
+  el.textContent = msg;
+  el.classList.remove('d-none');
+}
+async function submitWalletTopupRequest(){
+  const form = document.getElementById('topUpWalletForm');
+  if (!form || !form.reportValidity()) return;
+  const btn = document.getElementById('btnSubmitTopUp');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Submitting...'; }
+  try {
+    const res = await fetch(form.action, {method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}, body:new FormData(form)});
+    const d = await res.json();
+    showTopupModalMsg(d.success ? 'success' : 'danger', d.message || (d.success ? 'Submitted' : 'Failed'));
+    if (d.success) {
+      form.reset();
+      toggleTopupUtrRequired();
+      setTimeout(() => window.location.reload(), 1200);
+    }
+  } catch (e) {
+    showTopupModalMsg('danger', 'Request failed. Please try again.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check-circle me-1"></i>Submit Deposit Request'; }
+  }
+}
+document.addEventListener('DOMContentLoaded', toggleTopupUtrRequired);
 
 function copyReferralCode() {
     const referralCode = '<?php echo e($user_referral_code); ?>';

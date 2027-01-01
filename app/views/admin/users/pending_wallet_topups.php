@@ -48,7 +48,22 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                         </td>
                         <td><span class="badge bg-light text-dark border"><?= htmlspecialchars((string)($r['user_role'] ?? '')) ?></span></td>
                         <td class="fw-bold text-success">?<?= number_format((float)($r['amount'] ?? 0), 2) ?></td>
-                        <td style="max-width:420px"><small class="text-muted"><?= htmlspecialchars((string)($r['description'] ?? '')) ?></small></td>
+                        <td style="max-width:420px">
+                            <?php
+                                $desc = (string)($r['description'] ?? '');
+                                $proof = '';
+                                if (preg_match('/\|\s*Proof:\s*([^|]+)/', $desc, $m)) {
+                                    $proof = trim($m[1]);
+                                }
+                                $descShown = trim(preg_replace('/\|\s*Proof:\s*[^|]+/', '', $desc));
+                            ?>
+                            <small class="text-muted d-block"><?= htmlspecialchars($descShown) ?></small>
+                            <?php if ($proof !== ''): ?>
+                                <a class="small" href="<?= htmlspecialchars($base . '/' . ltrim($proof, '/'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">
+                                    <i class="fas fa-paperclip me-1"></i>View proof
+                                </a>
+                            <?php endif; ?>
+                        </td>
                         <td>
                             <div class="d-flex gap-1 flex-wrap">
                                 <button type="button" class="btn btn-sm btn-success" onclick="approveTopupAdmin(<?= $uid ?>, <?= $txId ?>, <?= json_encode((float)($r['amount'] ?? 0)) ?>)">Approve</button>

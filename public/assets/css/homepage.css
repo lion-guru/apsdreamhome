@@ -54,10 +54,12 @@ html, body { overflow-x: hidden; max-width: 100vw; }
 }
 
 /* Hero Search Glass */
-.hero-search-glass .card-header h5 {
+.hero-search-glass .card-header h5,
+.hero-search-glass .card-header h2 {
   color: #fff;
 }
-.hero-search-glass .card-header i {
+.hero-search-glass .card-header h5 i,
+.hero-search-glass .card-header h2 i {
   color: #14b8a6;
 }
 
