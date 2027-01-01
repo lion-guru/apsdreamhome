@@ -183,7 +183,11 @@ class MLMCommissionController extends AdminController
         $this->requireAdmin();
         $batches = [];
         try {
-            $batches = $this->db->query("SELECT * FROM mlm_payout_batches ORDER BY period_year DESC, period_month DESC LIMIT 50")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            [$tidSql, $tidParams] = $this->tenantWhere();
+            $sql = "SELECT * FROM mlm_payout_batches WHERE 1=1{$tidSql} ORDER BY period_year DESC, period_month DESC LIMIT 50";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute($tidParams);
+            $batches = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) {
             $batches = [];
         }
