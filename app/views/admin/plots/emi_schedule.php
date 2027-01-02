@@ -116,13 +116,15 @@ $plotId = $plot['id'] ?? 0;
                                     <?= htmlspecialchars($s['paid_date'] ?? '-') ?>
                                     <?= !empty($s['paid_amount']) ? ' <small class="text-muted">₹' . number_format((float)$s['paid_amount']) . '</small>' : '' ?>
                                     <?php if (!in_array($st, ['paid', 'waived'], true)): ?>
-                                        <form method="POST" action="<?= htmlspecialchars($base) ?>/admin/plots/<?= (int)$plotId ?>/emi-payment" class="d-flex gap-1 mt-1 align-items-center">
+                                        <form method="POST" action="<?= htmlspecialchars($base) ?>/admin/plots/<?= (int)$plotId ?>/emi-payment" class="d-flex gap-1 mt-1 align-items-center flex-wrap">
                                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
                                             <input type="hidden" name="installment_id" value="<?= (int)($s['id'] ?? 0) ?>">
                                             <input type="number" name="amount" step="0.01" min="1" class="form-control form-control-sm" style="width:95px" value="<?= number_format((float)($s['amount'] ?? 0) - (float)($s['paid_amount'] ?? 0), 2, '.', '') ?>" aria-label="Payment amount">
                                             <select name="payment_mode" class="form-select form-select-sm" style="width:85px" aria-label="Payment mode">
                                                 <option value="neft">NEFT</option><option value="upi">UPI</option><option value="cheque">Cheque</option><option value="cash">Cash</option>
                                             </select>
+                                            <input type="text" name="transaction_ref" class="form-control form-control-sm" style="width:120px" placeholder="UTR/ref" aria-label="Reference">
+                                            <input type="text" name="deposit_to" class="form-control form-control-sm" style="width:120px" placeholder="Deposited to" aria-label="Deposited to">
                                             <button type="submit" class="btn btn-sm btn-outline-success" onclick="return confirm('Record this EMI payment?');" title="Record payment"><i class="fas fa-check"></i></button>
                                         </form>
                                     <?php endif; ?>

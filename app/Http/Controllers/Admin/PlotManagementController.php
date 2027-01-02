@@ -1334,13 +1334,21 @@ class PlotManagementController extends AdminController
         $amount = (float)($_POST['amount'] ?? 0);
         $mode = preg_replace('/[^a-z_]/i', '', (string)($_POST['payment_mode'] ?? 'neft'));
         $ref = trim((string)($_POST['transaction_ref'] ?? ''));
+        $depositTo = trim((string)($_POST['deposit_to'] ?? ''));
 
         if ($plotId <= 0 || $installmentId <= 0 || $amount <= 0) {
             $this->setFlash('error', 'Invalid payment details.');
             return $this->redirect('admin/plots/' . $plotId . '/emi-schedule');
         }
-        if (!in_array(strtolower($mode), ['neft', 'upi', 'cheque', 'cash', 'card', 'online'], true)) {
+        if (!in_array(strtolower($mode), ['neft', 'upi', 'cheque', 'cash', 'card', 'online', 'bank_transfer'], true)) {
             $mode = 'neft';
+        }
+        if (strtolower($mode) !== 'cash' && $ref === '') {
+            $this->setFlash('error', 'Transaction/UTR/cheque reference is required for non-cash payments.');
+            return $this->redirect('admin/plots/' . $plotId . '/emi-schedule');
+        }
+        if ($depositTo !== '') {
+            $ref = trim($ref . ($ref !== '' ? ' | ' : '') . 'Deposited to: ' . mb_substr($depositTo, 0, 120));
         }
 
         // Installment must belong to a booking of THIS plot (tenant-scoped).
