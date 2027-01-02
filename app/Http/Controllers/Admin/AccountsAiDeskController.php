@@ -30,7 +30,7 @@ class AccountsAiDeskController extends AdminController
         $pending = [];
         $pending['emi_overdue'] = $this->countSafe("SELECT COUNT(*) FROM booking_payment_schedules WHERE status IN ('pending','overdue') AND due_date < CURDATE(){$tidSql}", $tidParams);
         $pending['emi_due_7d'] = $this->countSafe("SELECT COUNT(*) FROM booking_payment_schedules WHERE status = 'pending' AND due_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY){$tidSql}", $tidParams);
-        $pending['commission_pending'] = $this->countSafe("SELECT COUNT(*) FROM mlm_commission_ledger WHERE status = 'pending'", []); // global by schema
+        $pending['commission_pending'] = $this->countSafe("SELECT COUNT(*) FROM mlm_commission_ledger WHERE status = 'pending'{$tidSql}", $tidParams);
         $pending['payout_pending'] = $this->countSafe("SELECT COUNT(*) FROM mlm_payout_requests WHERE status IN ('pending','requested','approved'){$tidSql}", $tidParams);
         $pending['rental_due_this_month'] = $this->rentalDueCount($tid);
         $pending['rental_collected_this_month'] = $this->sumSafe("SELECT COALESCE(SUM(amount),0) FROM rental_payments WHERE (period_label LIKE ? OR paid_date LIKE ?){$tidSql}", array_merge([date('Y-m') . '%', date('Y-m') . '%'], $tidParams));

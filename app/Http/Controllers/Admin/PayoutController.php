@@ -9,7 +9,10 @@ use Exception;
 
 /**
  * Payout Controller - Custom MVC Implementation
- * Admin UI endpoints for MLM payout automation
+ * Admin UI endpoints for legacy commission_payouts (READ-ONLY compatibility).
+ *
+ * Canonical disbursement/audit trail: payout_batches + payout_entries + mlm_commission_ledger.
+ * Legacy commission_payouts is retained for historical compatibility only.
  */
 class PayoutController extends AdminController
 {
@@ -25,7 +28,7 @@ class PayoutController extends AdminController
     }
 
     /**
-     * Display payout management dashboard
+     * Display payout management dashboard (canonical reporting).
      */
     public function index()
     {
@@ -34,7 +37,9 @@ class PayoutController extends AdminController
             $data = [
                 'page_title' => 'MLM Payout Management - APS Dream Home',
                 'active_page' => 'payouts',
+                'stats' => $this->getPayoutStats(),
                 'payout_stats' => $this->getPayoutStats(),
+                'payouts' => $this->getRecentCanonicalEntries(20),
                 'pending_payouts' => $this->getPendingPayouts(),
                 'recent_payouts' => $this->getRecentPayouts()
             ];
@@ -48,59 +53,65 @@ class PayoutController extends AdminController
     }
 
     /**
-     * Display list of payouts
+     * Display list of payouts (canonical payout_entries, read-only compatibility).
      */
     public function list()
     {
         $this->requireAdmin();
         try {
-            $search = $_GET['search'] ?? '';
-            $status = $_GET['status'] ?? '';
-            $method = $_GET['method'] ?? '';
-            $page = (int)($_GET['page'] ?? 1);
-            $perPage = (int)($_GET['per_page'] ?? 20);
+            $tenantId = (int)$this->tenantId();
+            if ($tenantId <= 0) { $tenantId = 1; }
 
+            $search = trim((string)($_GET['search'] ?? ''));
+            $status = trim((string)($_GET['status'] ?? ''));
+            $page = max(1, (int)($_GET['page'] ?? 1));
+            $perPage = min(100, max(1, (int)($_GET['per_page'] ?? 20)));
             $offset = ($page - 1) * $perPage;
 
-            // Build query
-            $sql = "SELECT p.*, u.name as associate_name, u.email as associate_email, ass.bank_account, ass.bank_ifsc as ifsc_code"
-                 . " FROM commission_payouts p"
-                 . " JOIN users u ON p.associate_id = u.id"
-                 . " LEFT JOIN associates ass ON ass.user_id = u.id"
-                 . " WHERE 1=1";
-            $params = [];
+            $sql = "SELECT pe.id, pe.amount, pe.net_amount, pe.status, pe.payment_reference, pe.utr_number,
+                           pe.created_at, pe.processed_at, pe.paid_at, pe.commission_type, pe.beneficiary_name,
+                           u.name as user_name, u.email as associate_email,
+                           pb.batch_name, pb.id as batch_id
+                    FROM payout_entries pe
+                    LEFT JOIN users u ON pe.beneficiary_user_id = u.id
+                    LEFT JOIN payout_batches pb ON pe.batch_id = pb.id
+                    WHERE pe.tenant_id = ?";
+            $params = [$tenantId];
 
-            // Apply filters
-            if (!empty($search)) {
-                $sql .= " AND (u.name LIKE ? OR u.email LIKE ? OR p.transaction_id LIKE ?)";
+            if ($search !== '') {
+                $sql .= " AND (u.name LIKE ? OR u.email LIKE ? OR pe.payment_reference LIKE ? OR pe.utr_number LIKE ? OR pb.batch_name LIKE ?)";
                 $searchParam = '%' . $search . '%';
-                $params[] = $searchParam;
-                $params[] = $searchParam;
-                $params[] = $searchParam;
+                array_push($params, $searchParam, $searchParam, $searchParam, $searchParam, $searchParam);
             }
 
-            if (!empty($status)) {
-                $sql .= " AND p.status = ?";
+            if ($status !== '') {
+                $sql .= " AND pe.status = ?";
                 $params[] = $status;
             }
 
-            $sql .= " ORDER BY p.created_at DESC";
+            $countSql = "SELECT COUNT(*) as total FROM payout_entries pe
+                         LEFT JOIN users u ON pe.beneficiary_user_id = u.id
+                         LEFT JOIN payout_batches pb ON pe.batch_id = pb.id
+                         WHERE pe.tenant_id = ?";
+            $countParams = [$tenantId];
+            if ($search !== '') {
+                $countSql .= " AND (u.name LIKE ? OR u.email LIKE ? OR pe.payment_reference LIKE ? OR pe.utr_number LIKE ? OR pb.batch_name LIKE ?)";
+                $searchParam = '%' . $search . '%';
+                array_push($countParams, $searchParam, $searchParam, $searchParam, $searchParam, $searchParam);
+            }
+            if ($status !== '') {
+                $countSql .= " AND pe.status = ?";
+                $countParams[] = $status;
+            }
 
-            // Count total
-            $countSql = str_replace("SELECT p.*, u.name as associate_name, u.email as associate_email, ass.bank_account, ass.bank_ifsc as ifsc_code", "SELECT COUNT(DISTINCT p.id) as total", $sql);
-            $countSql = str_replace("ORDER BY p.created_at DESC", "", $countSql);
             $countStmt = $this->db->prepare($countSql);
-            $countStmt->execute($params);
-            $total = $countStmt->fetch()['total'];
+            $countStmt->execute($countParams);
+            $total = (int)($countStmt->fetch()['total'] ?? 0);
 
-            // Apply pagination
-            $sql .= " LIMIT ?, ?";
-            $params[] = $offset;
-            $params[] = $perPage;
-
+            $sql .= " ORDER BY pe.created_at DESC LIMIT " . (int)$offset . ", " . (int)$perPage;
             $stmt = $this->db->prepare($sql);
             $stmt->execute($params);
-            $payouts = $stmt->fetchAll();
+            $payouts = $stmt->fetchAll() ?: [];
 
             $data = [
                 'page_title' => 'Payout List - APS Dream Home',
@@ -109,11 +120,11 @@ class PayoutController extends AdminController
                 'total' => $total,
                 'page' => $page,
                 'per_page' => $perPage,
-                'total_pages' => ceil($total / $perPage),
+                'total_pages' => max(1, (int)ceil($total / $perPage)),
                 'filters' => [
                     'search' => $search,
                     'status' => $status,
-                    'method' => $method
+                    'method' => ''
                 ]
             ];
 
@@ -126,20 +137,22 @@ class PayoutController extends AdminController
     }
 
     /**
-     * Display the specified payout
+     * Display the specified legacy payout (read-only compatibility).
      */
     public function show($id)
     {
         $this->requireAdmin();
         try {
             $payoutId = intval($id);
+            $tenantId = (int)$this->tenantId();
+            if ($tenantId <= 0) { $tenantId = 1; }
             if ($payoutId <= 0) {
                 $this->setFlash('error', 'Invalid payout ID');
                 return $this->redirect('admin/payouts');
             }
 
-            // Get payout details
-            $sql = "SELECT p.*, 
+            // Get payout details (legacy, tenant-scoped)
+            $sql = "SELECT p.*,
                            u.name as associate_name,
                            u.email as associate_email,
                            u.phone as associate_phone,
@@ -149,9 +162,9 @@ class PayoutController extends AdminController
                     FROM commission_payouts p
                     JOIN users u ON p.associate_id = u.id
                     LEFT JOIN associates ass ON ass.user_id = u.id
-                    WHERE p.id = ?";
+                    WHERE p.id = ? AND p.tenant_id = ?";
             $stmt = $this->db->prepare($sql);
-            $stmt->execute([$payoutId]);
+            $stmt->execute([$payoutId, $tenantId]);
             $payout = $stmt->fetch();
 
             if (!$payout) {
@@ -187,232 +200,34 @@ class PayoutController extends AdminController
     }
 
     /**
-     * Process payout
+     * Legacy mutation disabled - use canonical Payout Batches.
      */
     public function processPayout($id)
     {
         $this->requireAdmin();
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            return $this->jsonError('Invalid request method', 400);
-        }
-
-        try {
-            $payoutId = intval($id);
-            $method = $_POST['payout_method'] ?? '';
-            $transactionId = $_POST['transaction_id'] ?? '';
-            $notes = $_POST['notes'] ?? '';
-
-            if ($payoutId <= 0 || empty($method)) {
-                return $this->jsonError('Invalid payout details', 400);
-            }
-
-            $this->db->beginTransaction();
-
-            try {
-                                $tenantId = (int)$this->tenantId();
-                if ($tenantId <= 0) { $tenantId = 1; }
-                // Get payout details (locked — concurrent re-POSTs serialize here;
-                // the loser sees non-pending and exits at the guard below).
-                $sql = "SELECT * FROM commission_payouts WHERE id = ? AND tenant_id = ? AND status = 'pending' LIMIT 1 FOR UPDATE";
-                $stmt = $this->db->prepare($sql);
-                $stmt->execute([$payoutId, $tenantId]);
-                $payout = $stmt->fetch();
-
-                if (!$payout) {
-                    $this->db->rollBack();
-                    return $this->jsonError('Payout not found or already processed', 404);
-                }
-
-                // Update payout status (commission_payouts.status enum: pending/paid/cancelled)
-                $sql = "UPDATE commission_payouts
-                        SET status = 'paid', transaction_id = ?,
-                            notes = ?, updated_at = NOW()
-                        WHERE id = ? AND tenant_id = ? AND status = 'pending'";
-                $stmt = $this->db->prepare($sql);
-                $stmt->execute([$transactionId, $notes, $payoutId, $tenantId]);
-
-                // Update commission ledger status via payout link table (fallback: no-op if none linked).
-                $sql = "UPDATE mlm_commission_ledger
-                        SET status = 'paid', paid_at = NOW(), updated_at = NOW()
-                        WHERE id IN (SELECT commission_id FROM commission_payout_commissions WHERE payout_id = ?)";
-                $stmt = $this->db->prepare($sql);
-                $stmt->execute([$payoutId]);
-
-                // Wallet Integration: If payout method is 'wallet', credit the associate's wallet
-                if (strtolower($method) === 'wallet') {
-                    $walletSql = "UPDATE wallet_points
-                                  SET points_balance = points_balance + ?,
-                                      total_earned = total_earned + ?,
-                                      commission_earnings = commission_earnings + ?,
-                                      updated_at = NOW()
-                                  WHERE user_id = ?";
-                    $walletStmt = $this->db->prepare($walletSql);
-                    $walletStmt->execute([
-                        $payout['amount'],
-                        $payout['amount'],
-                        $payout['amount'],
-                        $payout['associate_id']
-                    ]);
-                    if ($walletStmt->rowCount() !== 1) {
-                        throw new \Exception('Payout wallet UPDATE matched 0 rows for user ' . $payout['associate_id'] . ' - payout aborted; no fake ledger row');
-                    }
-
-                    // Fetch the updated balance to record in transactions accurately
-                    $walletStmt = $this->db->prepare("SELECT points_balance FROM wallet_points WHERE user_id = ?");
-                    $walletStmt->execute([$payout['associate_id']]);
-                    $walletData = $walletStmt->fetch();
-                    $currentBalance = $walletData['points_balance'] ?? $payout['amount'];
-                    $balanceBefore = $currentBalance - $payout['amount'];
-
-                    $txnSql = "INSERT INTO wallet_transactions 
-                               (user_id, transaction_type, transaction_category, amount, balance_before, balance_after, description, reference_id, reference_type, status, created_at)
-                               VALUES (?, 'credit', 'commission', ?, ?, ?, ?, ?, 'payout', 'completed', NOW())";
-                    $desc = "Commission payout #" . $payoutId;
-                    $this->db->prepare($txnSql)->execute([
-                        $payout['associate_id'],
-                        $payout['amount'],
-                        $balanceBefore,
-                        $currentBalance,
-                        $desc,
-                        $payoutId
-                    ]);
-                }
-
-                $this->db->commit();
-
-                // Log activity
-                $this->loggingService->logUserActivity($_SESSION['user_id'] ?? 0, 'payout_processed', [
-                    'payout_id' => $payoutId,
-                    'amount' => $payout['amount'],
-                    'method' => $method
-                ]);
-
-                return $this->jsonResponse([
-                    'success' => true,
-                    'message' => 'Payout processed successfully'
-                ]);
-            } catch (\Throwable $e) {
-                $this->db->rollBack();
-                throw $e;
-            }
-        } catch (\Throwable $e) {
-            $this->loggingService->error("Process Payout error: " . $e->getMessage());
-            return $this->jsonError('Failed to process payout', 500);
-        }
+        return $this->jsonError('Legacy payout processing is disabled. Use /admin/payout-batches for canonical UTR-based payout flow.', 410);
     }
 
     /**
-     * Batch process payouts
+     * Legacy mutation disabled - use canonical Payout Batches.
      */
     public function batchProcess()
     {
         $this->requireAdmin();
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            return $this->jsonError('Invalid request method', 400);
-        }
-
-        try {
-            $payoutIds = $_POST['payout_ids'] ?? [];
-            $method = $_POST['payout_method'] ?? '';
-            $notes = $_POST['notes'] ?? '';
-
-            if (empty($payoutIds) || empty($method)) {
-                return $this->jsonError('Invalid parameters', 400);
-            }
-
-            $results = [];
-            $processed = 0;
-            $failed = 0;
-
-            foreach ($payoutIds as $payoutId) {
-                try {
-                    $result = $this->processSinglePayout((int)$payoutId, $method, $notes);
-                    if ($result['success']) {
-                        $processed++;
-                    } else {
-                        $failed++;
-                    }
-                    $results[] = $result;
-                } catch (\Throwable $e) {
-                    $failed++;
-                    $results[] = ['payout_id' => $payoutId, 'success' => false, 'message' => $e->getMessage()];
-                }
-            }
-
-            // Log batch activity
-            $this->loggingService->logUserActivity($_SESSION['user_id'] ?? 0, 'batch_payout_processed', [
-                'processed' => $processed,
-                'failed' => $failed,
-                'method' => $method
-            ]);
-
-            return $this->jsonResponse([
-                'success' => true,
-                'message' => "Batch processing completed: {$processed} processed, {$failed} failed",
-                'results' => $results
-            ]);
-        } catch (\Throwable $e) {
-            $this->loggingService->error("Batch Process Payout error: " . $e->getMessage());
-            return $this->jsonError('Failed to process batch payout', 500);
-        }
+        return $this->jsonError('Legacy batch payout processing is disabled. Use /admin/payout-batches for canonical UTR-based payout flow.', 410);
     }
 
     /**
-     * Create payout from approved commissions
+     * Legacy mutation disabled - use canonical Payout Batches.
      */
     public function create()
     {
         $this->requireAdmin();
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            return $this->jsonError('Invalid request method', 400);
-        }
-
-        try {
-            $associateIds = $_POST['associate_ids'] ?? [];
-            $includePending = (bool)($_POST['include_pending'] ?? false);
-
-            if (empty($associateIds)) {
-                return $this->jsonError('No users selected', 400);
-            }
-
-            $results = [];
-            $created = 0;
-            $failed = 0;
-
-            foreach ($associateIds as $associateId) {
-                try {
-                    $result = $this->createPayoutForAssociate((int)$associateId, $includePending);
-                    if ($result['success']) {
-                        $created++;
-                    } else {
-                        $failed++;
-                    }
-                    $results[] = $result;
-                } catch (\Throwable $e) {
-                    $failed++;
-                    $results[] = ['associate_id' => $associateId, 'success' => false, 'message' => $e->getMessage()];
-                }
-            }
-
-            // Log activity
-            $this->loggingService->logUserActivity($_SESSION['user_id'] ?? 0, 'payouts_created', [
-                'created' => $created,
-                'failed' => $failed
-            ]);
-
-            return $this->jsonResponse([
-                'success' => true,
-                'message' => "Payout creation completed: {$created} created, {$failed} failed",
-                'results' => $results
-            ]);
-        } catch (\Throwable $e) {
-            $this->loggingService->error("Create Payout error: " . $e->getMessage());
-            return $this->jsonError('Failed to create payouts', 500);
-        }
+        return $this->jsonError('Legacy payout creation is disabled. Use /admin/payout-batches auto-populate/create flow.', 410);
     }
 
     /**
-     * Display payout analytics
+     * Display payout analytics (canonical reporting).
      */
     public function analytics()
     {
@@ -423,6 +238,11 @@ class PayoutController extends AdminController
                 'active_page' => 'payouts',
                 'analytics_data' => $this->getPayoutAnalytics()
             ];
+            $stats = $this->getPayoutStats();
+            $data['totalPayouts'] = (int)($stats['total_payouts'] ?? 0);
+            $data['totalAmount'] = (float)($stats['total_amount'] ?? 0);
+            $data['pendingAmount'] = (float)($stats['pending_amount'] ?? 0);
+            $data['avgPayout'] = $stats['total_payouts'] > 0 ? ((float)$stats['total_amount'] / (float)$stats['total_payouts']) : 0.0;
 
             return $this->render('admin/payouts/analytics', $data);
         } catch (\Throwable $e) {
@@ -433,7 +253,7 @@ class PayoutController extends AdminController
     }
 
     /**
-     * Get payout statistics
+     * Get payout statistics (canonical: payout_entries).
      */
     private function getPayoutStats(): array
     {
@@ -442,37 +262,41 @@ class PayoutController extends AdminController
             if ($tenantId <= 0) { $tenantId = 1; }
             $stats = [];
 
-            // Total payouts
-            $sql = "SELECT COUNT(*) as total, COALESCE(SUM(amount), 0) as total_amount
-                    FROM commission_payouts WHERE tenant_id = ?";
-            $result = $this->db->fetchOne($sql, [$tenantId]);
+            $sql = "SELECT COUNT(*) as total, COALESCE(SUM(net_amount), 0) as total_amount
+                    FROM payout_entries WHERE tenant_id = ?";
+            $result = $this->db->fetchOne($sql, [$tenantId]) ?: [];
             $stats['total_payouts'] = (int)($result['total'] ?? 0);
             $stats['total_amount'] = (float)($result['total_amount'] ?? 0);
 
-            // Pending payouts
-            $sql = "SELECT COUNT(*) as total, COALESCE(SUM(amount), 0) as total_amount
-                    FROM commission_payouts WHERE tenant_id = ? AND status = 'pending'";
-            $result = $this->db->fetchOne($sql, [$tenantId]);
+            $sql = "SELECT COUNT(*) as total, COALESCE(SUM(net_amount), 0) as total_amount
+                    FROM payout_entries WHERE tenant_id = ? AND status IN ('pending','processing')";
+            $result = $this->db->fetchOne($sql, [$tenantId]) ?: [];
             $stats['pending_payouts'] = (int)($result['total'] ?? 0);
             $stats['pending_amount'] = (float)($result['total_amount'] ?? 0);
+            $stats['pending'] = (float)($result['total_amount'] ?? 0);
 
-            // Processed/paid payouts
-            $sql = "SELECT COUNT(*) as total, COALESCE(SUM(amount), 0) as total_amount
-                    FROM commission_payouts WHERE tenant_id = ? AND status = 'paid'";
-            $result = $this->db->fetchOne($sql, [$tenantId]);
+            $sql = "SELECT COUNT(*) as total, COALESCE(SUM(net_amount), 0) as total_amount
+                    FROM payout_entries WHERE tenant_id = ? AND status = 'completed'";
+            $result = $this->db->fetchOne($sql, [$tenantId]) ?: [];
             $stats['processed_payouts'] = (int)($result['total'] ?? 0);
             $stats['processed_amount'] = (float)($result['total_amount'] ?? 0);
 
-            // This month's payouts
-            $sql = "SELECT COUNT(*) as total, COALESCE(SUM(amount), 0) as total_amount
-                    FROM commission_payouts
-                    WHERE tenant_id = ?
-                    AND MONTH(payout_date) = MONTH(CURRENT_DATE)
-                    AND YEAR(payout_date) = YEAR(CURRENT_DATE)
-                    AND status = 'paid'";
-            $result = $this->db->fetchOne($sql, [$tenantId]);
+            $sql = "SELECT COUNT(*) as total, COALESCE(SUM(net_amount), 0) as total_amount
+                    FROM payout_entries
+                    WHERE tenant_id = ? AND status = 'completed'
+                      AND DATE(COALESCE(paid_at, processed_at, created_at)) = CURDATE()";
+            $result = $this->db->fetchOne($sql, [$tenantId]) ?: [];
+            $stats['processed_today'] = (float)($result['total_amount'] ?? 0);
+
+            $sql = "SELECT COUNT(*) as total, COALESCE(SUM(net_amount), 0) as total_amount
+                    FROM payout_entries
+                    WHERE tenant_id = ? AND status = 'completed'
+                      AND MONTH(COALESCE(paid_at, processed_at, created_at)) = MONTH(CURRENT_DATE)
+                      AND YEAR(COALESCE(paid_at, processed_at, created_at)) = YEAR(CURRENT_DATE)";
+            $result = $this->db->fetchOne($sql, [$tenantId]) ?: [];
             $stats['monthly_payouts'] = (int)($result['total'] ?? 0);
             $stats['monthly_amount'] = (float)($result['total_amount'] ?? 0);
+            $stats['month_total'] = (float)($result['total_amount'] ?? 0);
 
             return $stats;
         } catch (\Throwable $e) {
@@ -482,18 +306,18 @@ class PayoutController extends AdminController
     }
 
     /**
-     * Get pending payouts
+     * Get pending canonical payout entries.
      */
     private function getPendingPayouts(): array
     {
         try {
             $tenantId = (int)$this->tenantId();
             if ($tenantId <= 0) { $tenantId = 1; }
-            $sql = "SELECT p.*, u.name as associate_name, u.email as associate_email
-                    FROM commission_payouts p
-                    JOIN users u ON p.associate_id = u.id
-                    WHERE p.tenant_id = ? AND p.status = 'pending'
-                    ORDER BY p.created_at ASC
+            $sql = "SELECT pe.*, u.name as associate_name, u.email as associate_email
+                    FROM payout_entries pe
+                    LEFT JOIN users u ON pe.beneficiary_user_id = u.id
+                    WHERE pe.tenant_id = ? AND pe.status IN ('pending','processing')
+                    ORDER BY pe.created_at ASC
                     LIMIT 10";
             return $this->db->fetchAll($sql, [$tenantId]) ?: [];
         } catch (\Throwable $e) {
@@ -503,18 +327,18 @@ class PayoutController extends AdminController
     }
 
     /**
-     * Get recent payouts
+     * Get recent canonical paid payout entries.
      */
     private function getRecentPayouts(): array
     {
         try {
             $tenantId = (int)$this->tenantId();
             if ($tenantId <= 0) { $tenantId = 1; }
-            $sql = "SELECT p.*, u.name as associate_name, u.email as associate_email
-                    FROM commission_payouts p
-                    JOIN users u ON p.associate_id = u.id
-                    WHERE p.tenant_id = ? AND p.status = 'paid'
-                    ORDER BY p.payout_date DESC
+            $sql = "SELECT pe.*, u.name as associate_name, u.email as associate_email
+                    FROM payout_entries pe
+                    LEFT JOIN users u ON pe.beneficiary_user_id = u.id
+                    WHERE pe.tenant_id = ? AND pe.status = 'completed'
+                    ORDER BY COALESCE(pe.paid_at, pe.processed_at, pe.created_at) DESC
                     LIMIT 10";
             return $this->db->fetchAll($sql, [$tenantId]) ?: [];
         } catch (\Throwable $e) {
@@ -523,161 +347,61 @@ class PayoutController extends AdminController
         }
     }
 
-    /**
-     * Process single payout
-     */
-    private function processSinglePayout(int $payoutId, string $method, string $notes): array
-    {
-        try {
-            $this->db->beginTransaction();
-            $sql = "SELECT * FROM commission_payouts WHERE id = ? AND status = 'pending' LIMIT 1 FOR UPDATE";
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([$payoutId]);
-            $payout = $stmt->fetch();
-
-            if (!$payout) {
-                $this->db->rollBack();
-                return ['payout_id' => $payoutId, 'success' => false, 'message' => 'Payout not found or already processed'];
-            }
-
-            $sql = "UPDATE commission_payouts
-                    SET status = 'paid', notes = ?, updated_at = NOW()
-                    WHERE id = ? AND status = 'pending'";
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([$notes, $payoutId]);
-            if ($stmt->rowCount() !== 1) {
-                $this->db->rollBack();
-                return ['payout_id' => $payoutId, 'success' => false, 'message' => 'Payout state changed'];
-            }
-
-            // Keep ledger in sync via link table (no-op if no links exist).
-            $sql = "UPDATE mlm_commission_ledger
-                    SET status = 'paid', paid_at = NOW(), updated_at = NOW()
-                    WHERE id IN (SELECT commission_id FROM commission_payout_commissions WHERE payout_id = ?)";
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([$payoutId]);
-
-            $this->db->commit();
-            return ['payout_id' => $payoutId, 'success' => true, 'message' => 'Payout processed successfully'];
-        } catch (\Throwable $e) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
-            }
-            return ['payout_id' => $payoutId, 'success' => false, 'message' => $e->getMessage()];
-        }
-    }
-
-    /**
-     * Create payout for associate
-     */
-    private function createPayoutForAssociate(int $associateId, bool $includePending): array
+    private function getRecentCanonicalEntries(int $limit = 20): array
     {
         try {
             $tenantId = (int)$this->tenantId();
             if ($tenantId <= 0) { $tenantId = 1; }
-
-            // Get approved commissions for associate (tenant-scoped, exclude already-linked/paid).
-            $sql = "SELECT mcl.id, mcl.amount FROM mlm_commission_ledger mcl
-                    WHERE mcl.tenant_id = ?
-                      AND mcl.beneficiary_user_id = ?
-                      AND mcl.status = 'approved'
-                      AND NOT EXISTS (
-                          SELECT 1 FROM commission_payout_commissions cpc
-                          WHERE cpc.commission_id = mcl.id
-                      )";
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([$tenantId, $associateId]);
-            $commissions = $stmt->fetchAll() ?: [];
-
-            if ($includePending) {
-                // Also include pending commissions (tenant-scoped, not already linked).
-                $sql = "SELECT mcl.id, mcl.amount FROM mlm_commission_ledger mcl
-                        WHERE mcl.tenant_id = ?
-                          AND mcl.beneficiary_user_id = ?
-                          AND mcl.status = 'pending'
-                          AND NOT EXISTS (
-                              SELECT 1 FROM commission_payout_commissions cpc
-                              WHERE cpc.commission_id = mcl.id
-                          )";
-                $stmt = $this->db->prepare($sql);
-                $stmt->execute([$tenantId, $associateId]);
-                $pendingCommissions = $stmt->fetchAll() ?: [];
-                $commissions = array_merge($commissions, $pendingCommissions);
-            }
-
-            if (empty($commissions)) {
-                return ['associate_id' => $associateId, 'success' => false, 'message' => 'No eligible commissions found'];
-            }
-
-            $totalAmount = array_sum(array_column($commissions, 'amount'));
-            if ($totalAmount <= 0) {
-                return ['associate_id' => $associateId, 'success' => false, 'message' => 'Commission total is zero'];
-            }
-
-            $this->db->beginTransaction();
-
-            try {
-                // Create payout record (commission_payouts.payout_date is NOT NULL).
-                $sql = "INSERT INTO commission_payouts
-                        (tenant_id, associate_id, amount, payout_date, status, created_at, updated_at)
-                        VALUES (?, ?, ?, CURDATE(), 'pending', NOW(), NOW())";
-                $stmt = $this->db->prepare($sql);
-                $stmt->execute([$tenantId, $associateId, $totalAmount]);
-                $payoutId = $this->db->lastInsertId();
-
-                // Link commissions to payout
-                foreach ($commissions as $commission) {
-                    $sql = "INSERT INTO commission_payout_commissions (payout_id, commission_id)
-                            VALUES (?, ?)";
-                    $stmt = $this->db->prepare($sql);
-                    $stmt->execute([$payoutId, $commission['id']]);
-                }
-
-                $this->db->commit();
-
-                return ['associate_id' => $associateId, 'success' => true, 'payout_id' => $payoutId, 'amount' => $totalAmount];
-            } catch (\Throwable $e) {
-                $this->db->rollBack();
-                throw $e;
-            }
+            $limit = max(1, min(100, $limit));
+            $sql = "SELECT pe.id, pe.payment_reference as payout_id, u.name as user_name,
+                           pe.net_amount as amount, pe.status, pe.created_at
+                    FROM payout_entries pe
+                    LEFT JOIN users u ON pe.beneficiary_user_id = u.id
+                    WHERE pe.tenant_id = ?
+                    ORDER BY pe.created_at DESC
+                    LIMIT " . (int)$limit;
+            return $this->db->fetchAll($sql, [$tenantId]) ?: [];
         } catch (\Throwable $e) {
-            return ['associate_id' => $associateId, 'success' => false, 'message' => $e->getMessage()];
+            $this->loggingService->error("Get Recent Canonical Entries error: " . $e->getMessage());
+            return [];
         }
     }
 
     /**
-     * Get payout analytics
+     * Get payout analytics (canonical: payout_entries, tenant-scoped).
      */
     private function getPayoutAnalytics(): array
     {
         try {
+            $tenantId = (int)$this->tenantId();
+            if ($tenantId <= 0) { $tenantId = 1; }
             $analytics = [];
 
-            // Payout trends (last 30 days)
-            $sql = "SELECT DATE(payout_date) as date, COUNT(*) as count, COALESCE(SUM(amount), 0) as total
-                    FROM commission_payouts
-                    WHERE payout_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)
-                    GROUP BY DATE(payout_date)
+            $sql = "SELECT DATE(COALESCE(paid_at, processed_at, created_at)) as date,
+                           COUNT(*) as count, COALESCE(SUM(net_amount), 0) as total
+                    FROM payout_entries
+                    WHERE tenant_id = ?
+                      AND COALESCE(paid_at, processed_at, created_at) >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+                    GROUP BY DATE(COALESCE(paid_at, processed_at, created_at))
                     ORDER BY date DESC";
-            $analytics['trends'] = $this->db->fetchAll($sql) ?: [];
+            $analytics['trends'] = $this->db->fetchAll($sql, [$tenantId]) ?: [];
 
-            // Payout status distribution (commission_payouts has no payment_method column)
-            $sql = "SELECT status AS payment_method, COUNT(*) as count, COALESCE(SUM(amount), 0) as total
-                    FROM commission_payouts
-                    WHERE payout_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+            $sql = "SELECT status AS payment_method, COUNT(*) as count, COALESCE(SUM(net_amount), 0) as total
+                    FROM payout_entries
+                    WHERE tenant_id = ?
+                      AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
                     GROUP BY status
                     ORDER BY total DESC";
-            $analytics['methods'] = $this->db->fetchAll($sql) ?: [];
+            $analytics['methods'] = $this->db->fetchAll($sql, [$tenantId]) ?: [];
 
-            // Top earning users
-            $sql = "SELECT u.name, u.email, COUNT(p.id) as payout_count, COALESCE(SUM(p.amount), 0) as total_earned
-                    FROM commission_payouts p
-                    JOIN users u ON p.associate_id = u.id
-                    WHERE p.status = 'paid'
-                    GROUP BY u.id
+            $sql = "SELECT u.name, u.email, COUNT(pe.id) as payout_count, COALESCE(SUM(pe.net_amount), 0) as total_earned
+                    FROM payout_entries pe
+                    JOIN users u ON pe.beneficiary_user_id = u.id
+                    WHERE pe.tenant_id = ? AND pe.status = 'completed'
+                    GROUP BY u.id, u.name, u.email
                     ORDER BY total_earned DESC
                     LIMIT 10";
-            $analytics['top_associates'] = $this->db->fetchAll($sql) ?: [];
+            $analytics['top_associates'] = $this->db->fetchAll($sql, [$tenantId]) ?: [];
 
             return $analytics;
         } catch (\Throwable $e) {

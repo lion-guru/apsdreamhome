@@ -361,7 +361,8 @@ public function mlmLevelStore()
     {
         $this->requireAdmin();
         try {
-            // Per-user commission summary from ledger
+            $tid = (int)$this->tenantId(); if ($tid <= 0) { $tid = 1; }
+            // Per-user commission summary from ledger (tenant-scoped)
             $this->data['analytics'] = $this->db->fetchAll(
                 "SELECT mcl.beneficiary_user_id, u.name as associate_name,
                         COUNT(*) as total_entries,
@@ -373,11 +374,13 @@ public function mlmLevelStore()
                         COALESCE(SUM(CASE WHEN mcl.commission_type IN ('performance_bonus','team_bonus') THEN mcl.amount ELSE 0 END),0) as bonus_commissions
                  FROM mlm_commission_ledger mcl
                  LEFT JOIN users u ON mcl.beneficiary_user_id = u.id
+                 WHERE mcl.tenant_id = ?
                  GROUP BY mcl.beneficiary_user_id
-                 ORDER BY total_earned DESC LIMIT 50"
+                 ORDER BY total_earned DESC LIMIT 50",
+                [$tid]
             );
-            // Overall summary
-            $r = $this->db->fetchAll("SELECT COALESCE(SUM(amount),0) as earned, COALESCE(SUM(CASE WHEN status='paid' THEN amount ELSE 0 END),0) as paid, COALESCE(SUM(CASE WHEN status='pending' THEN amount ELSE 0 END),0) as pending, COALESCE(SUM(CASE WHEN commission_type='direct_sale' THEN amount ELSE 0 END),0) as direct, COALESCE(SUM(CASE WHEN commission_type LIKE 'mlm_level_%' THEN amount ELSE 0 END),0) as team, COALESCE(SUM(CASE WHEN commission_type IN ('performance_bonus','team_bonus') THEN amount ELSE 0 END),0) as bonus FROM mlm_commission_ledger");
+            // Overall summary (tenant-scoped)
+            $r = $this->db->fetchAll("SELECT COALESCE(SUM(amount),0) as earned, COALESCE(SUM(CASE WHEN status='paid' THEN amount ELSE 0 END),0) as paid, COALESCE(SUM(CASE WHEN status='pending' THEN amount ELSE 0 END),0) as pending, COALESCE(SUM(CASE WHEN commission_type='direct_sale' THEN amount ELSE 0 END),0) as direct, COALESCE(SUM(CASE WHEN commission_type LIKE 'mlm_level_%' THEN amount ELSE 0 END),0) as team, COALESCE(SUM(CASE WHEN commission_type IN ('performance_bonus','team_bonus') THEN amount ELSE 0 END),0) as bonus FROM mlm_commission_ledger WHERE tenant_id = ?", [$tid]);
             $this->data['summary'] = $r[0] ?? ['earned'=>0,'paid'=>0,'pending'=>0,'direct'=>0,'team'=>0,'bonus'=>0];
             $this->data['page_title'] = 'MLM Commission Analytics';
             return $this->render('admin/commission/mlm_analytics', $this->data);
@@ -393,10 +396,13 @@ public function mlmLevelStore()
     {
         $this->requireAdmin();
         try {
+            $tid = (int)$this->tenantId(); if ($tid <= 0) { $tid = 1; }
             $this->data['ledger'] = $this->db->fetchAll(
                 "SELECT mcl.*, u.name as associate_name FROM mlm_commission_ledger mcl
                  LEFT JOIN users u ON mcl.beneficiary_user_id = u.id
-                 ORDER BY mcl.created_at DESC LIMIT 100"
+                 WHERE mcl.tenant_id = ?
+                 ORDER BY mcl.created_at DESC LIMIT 100",
+                [$tid]
             );
             $this->data['page_title'] = 'MLM Commission Ledger (Audit)';
             return $this->render('admin/commission/commission_audit_log', $this->data);
@@ -412,6 +418,7 @@ public function mlmLevelStore()
     {
         $this->requireAdmin();
         try {
+            $tid = (int)$this->tenantId(); if ($tid <= 0) { $tid = 1; }
             $this->data['daily'] = $this->db->fetchAll(
                 "SELECT DATE(mcl.created_at) as stat_date, mcl.beneficiary_user_id, u.name as agent_name,
                         COUNT(*) as deals,
@@ -419,12 +426,14 @@ public function mlmLevelStore()
                         SUM(COALESCE(mcl.sale_amount, 0)) as revenue
                  FROM mlm_commission_ledger mcl
                  LEFT JOIN users u ON mcl.beneficiary_user_id = u.id
+                 WHERE mcl.tenant_id = ?
                  GROUP BY DATE(mcl.created_at), mcl.beneficiary_user_id
-                 ORDER BY stat_date DESC LIMIT 60"
+                 ORDER BY stat_date DESC LIMIT 60",
+                [$tid]
             );
-            $r = $this->db->fetchAll("SELECT COALESCE(SUM(COALESCE(sale_amount, 0)),0) as total_rev, COALESCE(SUM(amount),0) as total_comm, COUNT(DISTINCT DATE(created_at)) as total_deals FROM mlm_commission_ledger");
+            $r = $this->db->fetchAll("SELECT COALESCE(SUM(COALESCE(sale_amount, 0)),0) as total_rev, COALESCE(SUM(amount),0) as total_comm, COUNT(DISTINCT DATE(created_at)) as total_deals FROM mlm_commission_ledger WHERE tenant_id = ?", [$tid]);
             $this->data['summary'] = $r[0] ?? ['total_rev'=>0,'total_comm'=>0,'total_deals'=>0];
-            $this->data['users'] = $this->db->fetchAll("SELECT id, name FROM users WHERE role IN ('agent','associate') ORDER BY name");
+            $this->data['users'] = $this->db->fetchAll("SELECT id, name FROM users WHERE role IN ('agent','associate')" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY name", $tid > 1 ? [$tid] : []);
             $this->data['page_title'] = 'Daily Revenue Commission';
             return $this->render('admin/commission/revenue_daily', $this->data);
         } catch (\Throwable $e) {
@@ -594,10 +603,13 @@ public function mlmLevelStore()
         $this->requireAdmin();
         $this->data['page_title'] = 'Commission Calculations';
         try {
+            $tid = (int)$this->tenantId(); if ($tid <= 0) { $tid = 1; }
             $this->data['calculations'] = $this->db->fetchAll(
                 "SELECT mcl.*, u.name as associate_name FROM mlm_commission_ledger mcl
                  LEFT JOIN users u ON mcl.beneficiary_user_id = u.id
-                 ORDER BY mcl.created_at DESC LIMIT 100"
+                 WHERE mcl.tenant_id = ?
+                 ORDER BY mcl.created_at DESC LIMIT 100",
+                [$tid]
             );
         } catch (\Throwable $e) {
             $this->data['calculations'] = [];
@@ -609,10 +621,13 @@ public function mlmLevelStore()
         $this->requireAdmin();
         $this->data['page_title'] = 'Commission Payments';
         try {
+            $tid = (int)$this->tenantId(); if ($tid <= 0) { $tid = 1; }
             $this->data['payouts'] = $this->db->fetchAll(
                 "SELECT mcl.*, u.name as associate_name FROM mlm_commission_ledger mcl
                  LEFT JOIN users u ON mcl.beneficiary_user_id = u.id
-                 WHERE mcl.status='paid' ORDER BY mcl.paid_at DESC LIMIT 100"
+                 WHERE mcl.status='paid' AND mcl.tenant_id = ?
+                 ORDER BY mcl.paid_at DESC LIMIT 100",
+                [$tid]
             );
         } catch (\Throwable $e) {
             $this->data['payouts'] = [];
@@ -708,9 +723,17 @@ public function mlmLevelStore()
     {
         $this->requireAdmin();
         try {
-            // Real stats from mlm_commission_ledger
-            $ledger = $this->db->fetchOne("SELECT COUNT(*) as c, COALESCE(SUM(amount),0) as total, COALESCE(SUM(CASE WHEN status='paid' THEN amount ELSE 0 END),0) as paid, COALESCE(SUM(CASE WHEN status='pending' THEN amount ELSE 0 END),0) as pending FROM mlm_commission_ledger") ?? ['c'=>0,'total'=>0,'paid'=>0,'pending'=>0];
-            $userCount = $this->db->fetchOne("SELECT COUNT(*) as c FROM users WHERE role IN ('associate','agent')")['c'] ?? 0;
+            $tid = (int)$this->tenantId();
+            if ($tid <= 0) { $tid = 1; }
+            // Real stats from mlm_commission_ledger (tenant-scoped)
+            $ledger = $this->db->fetchOne(
+                "SELECT COUNT(*) as c, COALESCE(SUM(amount),0) as total, COALESCE(SUM(CASE WHEN status='paid' THEN amount ELSE 0 END),0) as paid, COALESCE(SUM(CASE WHEN status='pending' THEN amount ELSE 0 END),0) as pending FROM mlm_commission_ledger WHERE tenant_id = ?",
+                [$tid]
+            ) ?? ['c' => 0, 'total' => 0, 'paid' => 0, 'pending' => 0];
+            $userCount = $this->db->fetchOne(
+                "SELECT COUNT(*) as c FROM users WHERE role IN ('associate','agent')" . ($tid > 1 ? " AND tenant_id = ?" : ""),
+                $tid > 1 ? [$tid] : []
+            )['c'] ?? 0;
 
             $this->data['page_title'] = 'Commissions';
             $this->data['stats'] = [

@@ -97,7 +97,7 @@ $payoutStatusBadge = function ($s) {
                             <th scope="col" class="text-end">TDS</th>
                             <th scope="col" class="text-end">Net</th>
                             <th scope="col">Status</th>
-                            <th scope="col">Paid</th>
+                            <th scope="col">Paid / UTR</th>
                             <th scope="col"></th>
                         </tr>
                     </thead>
@@ -117,7 +117,7 @@ $payoutStatusBadge = function ($s) {
                                 <td>
                                     <?php if (in_array($p['status'] ?? '', ['pending', 'processing'], true) && in_array($batch['status'], ['approved', 'processing', 'completed'], true)): ?>
                                         <a class="btn btn-sm btn-outline-success" href="<?= htmlspecialchars($base ?? '') ?>/admin/mlm/payouts/<?= (int)($p['id'] ?? 0) ?>/mark-paid">
-                                            <i class="fas fa-check"></i> Mark Paid
+                                            <i class="fas fa-check"></i> Mark Paid (UTR)
                                         </a>
                                     <?php endif; ?>
                                 </td>

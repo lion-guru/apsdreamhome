@@ -36,7 +36,15 @@
                             <tr><td colspan="7" class="text-center py-5 text-muted"><i class="fas fa-money-bill-wave fa-3x d-block mb-3"></i>No payouts found</td></tr>
                         <?php else: ?>
                             <?php foreach ($payouts as $i => $p): ?>
-                            <tr><td class="ps-4"><?= $p['id'] ?? $i+1 ?></td><td data-label="User"><strong><?= $p['user_name'] ?? 'User #'.$p['user_id'] ?></strong></td><td class="fw-bold" data-label="Amount">₹<?= number_format($p['amount'] ?? 0, 2) ?></td><td data-label="Type"><?= $p['type'] ?? 'Commission' ?></td><td data-label="Status"><span class="badge bg-<?= ($p['status'] ?? 'pending') === 'paid' ? 'success' : (($p['status'] ?? 'pending') === 'processing' ? 'warning' : 'secondary') ?>-subtle text-<?= ($p['status'] ?? 'pending') === 'paid' ? 'success' : (($p['status'] ?? 'pending') === 'processing' ? 'warning' : 'secondary') ?> rounded-pill px-3"><?= ucfirst($p['status'] ?? 'Pending') ?></span></td><td data-label="Date"><?= date('d M Y', strtotime($p['created_at'] ?? 'now')) ?></td><td class="text-end pe-4" data-label="Actions"><a href="<?= BASE_URL ?>/admin/payouts/show/<?= $p['id'] ?>" class="btn btn-sm btn-outline-info"><i class="fas fa-eye"></i></a></td></tr>
+                            <?php
+                                $status = (string)($p['status'] ?? 'pending');
+                                $isPaid = in_array($status, ['paid', 'completed'], true);
+                                $isProc = $status === 'processing';
+                                $badge = $isPaid ? 'success' : ($isProc ? 'warning' : 'secondary');
+                                $type = $p['commission_type'] ?? ($p['type'] ?? 'Commission');
+                                $batchId = (int)($p['batch_id'] ?? 0);
+                            ?>
+                            <tr><td class="ps-4"><?= (int)($p['id'] ?? $i+1) ?></td><td data-label="User"><strong><?= htmlspecialchars((string)($p['user_name'] ?? ('User #'.($p['beneficiary_user_id'] ?? '')))) ?></strong><?php if (!empty($p['batch_name'])): ?><div class="small text-muted">Batch: <?= htmlspecialchars((string)$p['batch_name']) ?></div><?php endif; ?></td><td class="fw-bold" data-label="Amount">₹<?= number_format((float)($p['net_amount'] ?? $p['amount'] ?? 0), 2) ?></td><td data-label="Type"><?= htmlspecialchars((string)$type) ?></td><td data-label="Status"><span class="badge bg-<?= $badge ?>-subtle text-<?= $badge ?> rounded-pill px-3"><?= htmlspecialchars(ucfirst($status)) ?></span></td><td data-label="Date"><?= date('d M Y', strtotime($p['created_at'] ?? 'now')) ?></td><td class="text-end pe-4" data-label="Actions"><?php if ($batchId > 0): ?><a href="<?= BASE_URL ?>/admin/payout-batches/<?= $batchId ?>" class="btn btn-sm btn-outline-primary" title="Open canonical batch"><i class="fas fa-layer-group"></i></a><?php else: ?><a href="<?= BASE_URL ?>/admin/payouts/show/<?= (int)$p['id'] ?>" class="btn btn-sm btn-outline-info" title="Legacy view"><i class="fas fa-eye"></i></a><?php endif; ?></td></tr>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </tbody>

@@ -32,7 +32,7 @@ $statusBadge = function ($s) {
                     <th scope="col" class="text-end">TDS</th>
                     <th scope="col" class="text-end">Net</th>
                     <th scope="col">Status</th>
-                    <th scope="col">Paid</th>
+                    <th scope="col">Paid / UTR</th>
                     <th scope="col"></th>
                 </tr>
             </thead>

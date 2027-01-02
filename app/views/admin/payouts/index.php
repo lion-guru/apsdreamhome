@@ -97,7 +97,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <tbody>
                                 <?php foreach ($payouts as $payout): ?>
                                     <tr>
-                                        <td data-label="Payout ID"><?php echo htmlspecialchars($payout['payout_id'] ?? '-'); ?></td>
+                                        <td data-label="Payout ID"><?php echo htmlspecialchars((string)($payout['payout_id'] ?? $payout['id'] ?? '-')); ?></td>
                                         <td data-label="User"><?php echo htmlspecialchars($payout['user_name'] ?? '-'); ?></td>
                                         <td data-label="Amount">₹<?php echo number_format(floatval($payout['amount'] ?? 0) ?? 0); ?></td>
                                         <td data-label="Status">
@@ -107,7 +107,11 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                                         </td>
                                         <td data-label="Request Date"><?php echo isset($payout['created_at']) ? date('M d, Y', strtotime($payout['created_at'])) : '-'; ?></td>
                                         <td data-label="Actions">
-                                            <a href="<?php echo e($base); ?>/admin/payouts/show/<?php echo (int)($payout['id'] ?? 0); ?>" class="btn btn-sm btn-primary">View</a>
+                                            <?php if (!empty($payout['batch_id'])): ?>
+                                                <a href="<?php echo e($base); ?>/admin/payout-batches/<?php echo (int)$payout['batch_id']; ?>" class="btn btn-sm btn-primary">View Batch</a>
+                                            <?php else: ?>
+                                                <a href="<?php echo e($base); ?>/admin/payouts/show/<?php echo (int)($payout['id'] ?? 0); ?>" class="btn btn-sm btn-outline-secondary">Legacy View</a>
+                                            <?php endif; ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

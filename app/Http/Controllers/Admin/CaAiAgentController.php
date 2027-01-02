@@ -126,7 +126,7 @@ class CaAiAgentController extends AdminController
                     $row = $this->db->fetch("SELECT COUNT(*) AS cnt FROM booking_payment_schedules WHERE status IN ('pending','overdue') AND due_date < CURDATE(){$tidSql}", $tidParams);
                     $item['count'] = (int) (is_array($row) ? (array_values($row)[0] ?? 0) : 0);
                 } elseif ($item['id'] === 'verify_commission_tds') {
-                    $row = $this->db->fetch("SELECT COUNT(*) AS cnt FROM mlm_commission_ledger WHERE status = 'pending'", []);
+                    $row = $this->db->fetch("SELECT COUNT(*) AS cnt FROM mlm_commission_ledger WHERE status = 'pending'{$tidSql}", $tidParams);
                     $item['count'] = (int) (is_array($row) ? (array_values($row)[0] ?? 0) : 0);
                 } else {
                     $item['count'] = null;
