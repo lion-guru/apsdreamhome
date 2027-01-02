@@ -59,8 +59,8 @@ $bookings = $bookings ?? [];
 
                 <div class="aps-cp-form-row">
                     <div class="aps-cp-form-group">
-                        <label class="aps-cp-form-label">Reference Number</label>
-                        <input aria-label="Reference number" type="text" name="reference_number" class="aps-cp-form-input" placeholder="Cheque/UPI ref (optional)">
+                        <label class="aps-cp-form-label">Reference Number <span class="text-danger">*</span> <small class="text-muted">(non-cash)</small></label>
+                        <input aria-label="Reference number" type="text" name="reference_number" class="aps-cp-form-input" placeholder="UTR / cheque no / bank ref">
                     </div>
                     <div class="aps-cp-form-group">
                         <label class="aps-cp-form-label">Booking (Optional)</label>
