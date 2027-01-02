@@ -729,22 +729,22 @@ class MobileMLMApiController extends BaseController
             $nextRank = ($idx !== false && $idx < count($ranks) - 1) ? $ranks[$idx + 1] : null;
 
             $title = 'MLM Rank Review Request';
-            $description = 'Mobile user requested rank review.'
-                . ' user_id=' . $userId
-                . ', name=' . (string)($user['name'] ?? '')
-                . ', phone=' . (string)($user['phone'] ?? '')
-                . ', current_rank=' . $currentRank
-                . ', requested_next_rank=' . ($nextRank ?? 'n/a')
-                . ', lifetime_sales=' . (string)($profile['lifetime_sales'] ?? '0')
-                . ', team_size=' . (string)($profile['total_team_size'] ?? '0')
-                . ', direct_referrals=' . (string)($profile['direct_referrals'] ?? '0')
-                . '. No rank was changed automatically.';
+            $description = 'Mobile user requested rank review (no auto-promotion applied).'
+                . ' User ID: ' . $userId
+                . ', Name: ' . (string)($user['name'] ?? '')
+                . ', Phone: ' . (string)($user['phone'] ?? '')
+                . ', Current rank: ' . $currentRank
+                . ', Requested next rank: ' . ($nextRank ?? 'n/a')
+                . ', Lifetime sales: ' . (string)($profile['lifetime_sales'] ?? '0')
+                . ', Team size: ' . (string)($profile['total_team_size'] ?? '0')
+                . ', Direct referrals: ' . (string)($profile['direct_referrals'] ?? '0')
+                . '. Review in Admin > MLM > Ranks / Associate Ranks. No rank was changed automatically.';
 
             $requestId = null;
             try {
                 $dept = new \App\Services\DepartmentRequestService();
                 $result = $dept->submitRequest([
-                    'department_id' => 1,
+                    'department_id' => 6, // HR/people approvals queue; also visible in admin department-requests dashboard
                     'title' => $title,
                     'description' => $description,
                     'priority' => 'medium',
@@ -763,7 +763,7 @@ class MobileMLMApiController extends BaseController
             echo json_encode([
                 'success' => true,
                 'status' => 'pending_review',
-                'message' => 'Rank upgrade request submitted for admin review. No rank was changed automatically.',
+                'message' => 'Rank review request submitted. Admin can review it in Department Requests / MLM Ranks. No rank was changed automatically.',
                 'current_rank' => $currentRank,
                 'requested_next_rank' => $nextRank,
                 'request_id' => $requestId,
