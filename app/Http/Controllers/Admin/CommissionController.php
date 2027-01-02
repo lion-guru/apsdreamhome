@@ -262,6 +262,8 @@ class CommissionController extends AdminController
         try {
             $stats = [];
 
+            $tenantId = (int)$this->tenantId();
+            if ($tenantId <= 0) { $tenantId = 1; }
             // Total commissions
             $sql = "SELECT 
                         COUNT(*) as total_commissions,
@@ -269,8 +271,8 @@ class CommissionController extends AdminController
                         SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count,
                         SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) as approved_count,
                         SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) as paid_count
-                    FROM mlm_commission_ledger";
-            $result = $this->db->fetchOne($sql);
+                    FROM mlm_commission_ledger WHERE tenant_id = ?";
+            $result = $this->db->fetchOne($sql, [$tenantId]) ?: [];
             $stats = array_merge($stats, $result);
 
             // This month's commissions
@@ -278,9 +280,9 @@ class CommissionController extends AdminController
                         COUNT(*) as this_month_count,
                         COALESCE(SUM(amount), 0) as this_month_amount
                     FROM mlm_commission_ledger
-                    WHERE MONTH(created_at) = MONTH(CURRENT_DATE) 
+                    WHERE tenant_id = ? AND MONTH(created_at) = MONTH(CURRENT_DATE) 
                     AND YEAR(created_at) = YEAR(CURRENT_DATE)";
-            $result = $this->db->fetchOne($sql);
+            $result = $this->db->fetchOne($sql, [$tenantId]) ?: [];
             $stats['this_month_count'] = (int)($result['this_month_count'] ?? 0);
             $stats['this_month_amount'] = (float)($result['this_month_amount'] ?? 0);
 
@@ -297,16 +299,17 @@ class CommissionController extends AdminController
     private function getPendingCommissions(): array
     {
         try {
+            $tenantId = (int)$this->tenantId(); if ($tenantId <= 0) { $tenantId = 1; }
             $sql = "SELECT mcl.*, u.name as associate_name, u.email as associate_email,
                            b.booking_number, p.title as property_title
                     FROM mlm_commission_ledger mcl
                     JOIN users u ON mcl.beneficiary_user_id = u.id
                     LEFT JOIN bookings b ON mcl.booking_id = b.id
                     LEFT JOIN properties p ON b.property_id = p.id
-                    WHERE mcl.status = 'pending'
+                    WHERE mcl.status = 'pending' AND mcl.tenant_id = ?
                     ORDER BY mcl.created_at DESC
                     LIMIT 20";
-            return $this->db->fetchAll($sql) ?: [];
+            return $this->db->fetchAll($sql, [$tenantId]) ?: [];
         } catch (\Throwable $e) {
             $this->loggingService->error("Get Pending Commissions error: " . $e->getMessage());
             return [];
@@ -319,14 +322,15 @@ class CommissionController extends AdminController
     private function getRecentPayouts(): array
     {
         try {
+            $tenantId = (int)$this->tenantId(); if ($tenantId <= 0) { $tenantId = 1; }
             $sql = "SELECT mcl.*, u.name as associate_name, u.email as associate_email,
                            mcl.paid_at
                     FROM mlm_commission_ledger mcl
                     JOIN users u ON mcl.beneficiary_user_id = u.id
-                    WHERE mcl.status = 'paid' AND mcl.paid_at IS NOT NULL
+                    WHERE mcl.status = 'paid' AND mcl.paid_at IS NOT NULL AND mcl.tenant_id = ?
                     ORDER BY mcl.paid_at DESC
                     LIMIT 10";
-            return $this->db->fetchAll($sql) ?: [];
+            return $this->db->fetchAll($sql, [$tenantId]) ?: [];
         } catch (\Throwable $e) {
             $this->loggingService->error("Get Recent Payouts error: " . $e->getMessage());
             return [];
@@ -532,14 +536,15 @@ class CommissionController extends AdminController
     private function getApprovedCommissions(): array
     {
         try {
+            $tenantId = (int)$this->tenantId(); if ($tenantId <= 0) { $tenantId = 1; }
             $sql = "SELECT mcl.*, u.name as associate_name, u.email as associate_email,
                            ass.bank_account, ass.bank_ifsc as ifsc_code
                     FROM mlm_commission_ledger mcl
                     JOIN users u ON mcl.beneficiary_user_id = u.id
                     LEFT JOIN associates ass ON ass.user_id = u.id
-                    WHERE mcl.status = 'approved' AND (mcl.paid_at IS NULL OR mcl.paid_at = '')
+                    WHERE mcl.status = 'approved' AND (mcl.paid_at IS NULL OR mcl.paid_at = '') AND mcl.tenant_id = ?
                     ORDER BY mcl.created_at ASC";
-            return $this->db->fetchAll($sql) ?: [];
+            return $this->db->fetchAll($sql, [$tenantId]) ?: [];
         } catch (\Throwable $e) {
             $this->loggingService->error("Get Approved Commissions error: " . $e->getMessage());
             return [];
@@ -552,13 +557,14 @@ class CommissionController extends AdminController
     private function getPayoutHistory(): array
     {
         try {
+            $tenantId = (int)$this->tenantId(); if ($tenantId <= 0) { $tenantId = 1; }
             $sql = "SELECT mcl.*, u.name as associate_name, u.email as associate_email
                     FROM mlm_commission_ledger mcl
                     JOIN users u ON mcl.beneficiary_user_id = u.id
-                    WHERE mcl.status = 'paid' AND mcl.paid_at IS NOT NULL
+                    WHERE mcl.status = 'paid' AND mcl.paid_at IS NOT NULL AND mcl.tenant_id = ?
                     ORDER BY mcl.paid_at DESC
                     LIMIT 20";
-            return $this->db->fetchAll($sql) ?: [];
+            return $this->db->fetchAll($sql, [$tenantId]) ?: [];
         } catch (\Throwable $e) {
             $this->loggingService->error("Get Payout History error: " . $e->getMessage());
             return [];
@@ -572,10 +578,12 @@ class CommissionController extends AdminController
     {
         try {
             $this->db->beginTransaction();
+            $tenantId = (int)$this->tenantId();
+            if ($tenantId <= 0) { $tenantId = 1; }
 
             $commission = $this->db->fetchOne(
-                "SELECT * FROM mlm_commission_ledger WHERE id = ? AND status = 'approved' LIMIT 1 FOR UPDATE",
-                [$commissionId]
+                "SELECT * FROM mlm_commission_ledger WHERE id = ? AND tenant_id = ? AND status = 'approved' LIMIT 1 FOR UPDATE",
+                [$commissionId, $tenantId]
             );
 
             if (!$commission) {
@@ -586,9 +594,9 @@ class CommissionController extends AdminController
             $upd = $this->db->prepare(
                 "UPDATE mlm_commission_ledger
                  SET status = 'paid', paid_at = NOW(), updated_at = NOW()
-                 WHERE id = ? AND status = 'approved'"
+                 WHERE id = ? AND tenant_id = ? AND status = 'approved'"
             );
-            $upd->execute([$commissionId]);
+            $upd->execute([$commissionId, $tenantId]);
             $changed = method_exists($upd, 'rowCount') ? $upd->rowCount() : 0;
             if ($changed <= 0) {
                 $this->db->rollBack();
