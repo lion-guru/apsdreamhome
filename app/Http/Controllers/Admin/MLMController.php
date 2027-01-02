@@ -63,6 +63,7 @@ class MLMController extends AdminController
     
     public function createAssociate() 
     {
+        $this->requireAdmin();
         $this->data['page_title'] = 'Create Associate';
         
         $db = \App\Core\Database\Database::getInstance()->getPdo();
@@ -140,6 +141,7 @@ class MLMController extends AdminController
                 
                 // 6. Insert into mlm_profiles
                 $refCode = 'APS' . str_pad($userId, 4, '0', STR_PAD_LEFT);
+                $sponsorUserId = $sponsorId ?: null;
                 $stmt = $db->prepare("
                     INSERT INTO mlm_profiles 
                         (user_id, referral_code, sponsor_user_id, user_type, current_level, 
@@ -148,16 +150,19 @@ class MLMController extends AdminController
                     VALUES (?, ?, ?, ?, ?, 0, 0, 0, 0, 0, 'active', ?, NOW())
                 ");
                 $stmt->execute([
-                    $userId, $refCode, $sponsorId ?: 1, $role, $level,
+                    $userId, $refCode, $sponsorUserId, $role, $level,
                     $this->tenantId()
                 ]);
                 
                 // 7. Insert into mlm_network_tree
-                $parentId = $sponsorId ?: 1;
-                $stmtP = $db->prepare("SELECT level FROM mlm_network_tree WHERE associate_id = ? LIMIT 1");
-                $stmtP->execute([$parentId]);
-                $parentRow = $stmtP->fetch(\PDO::FETCH_ASSOC);
-                $levelNumber = $parentRow ? ($parentRow['level'] + 1) : 1;
+                $parentId = $sponsorUserId;
+                $levelNumber = 1;
+                if ($parentId !== null) {
+                    $stmtP = $db->prepare("SELECT level FROM mlm_network_tree WHERE associate_id = ? LIMIT 1");
+                    $stmtP->execute([$parentId]);
+                    $parentRow = $stmtP->fetch(\PDO::FETCH_ASSOC);
+                    $levelNumber = $parentRow ? ((int)$parentRow['level'] + 1) : 1;
+                }
                 
                 $treeCols = $db->query("SHOW COLUMNS FROM mlm_network_tree")->fetchAll(\PDO::FETCH_COLUMN, 0);
                 if (in_array('sponsor_id', $treeCols)) {
@@ -193,10 +198,19 @@ class MLMController extends AdminController
             }
         }
         
-        // Fetch sponsors for selection
+        // Fetch sponsors for selection (tenant-scoped)
         try {
-            $this->data['sponsors'] = $db->query("SELECT id, name, email FROM users WHERE role IN ('associate', 'admin', 'telecaller') ORDER BY name")->fetchAll(\PDO::FETCH_ASSOC);
-            $this->data['telecallers'] = $db->query("SELECT id, name, email FROM users WHERE role = 'telecaller' ORDER BY name")->fetchAll(\PDO::FETCH_ASSOC);
+            $tid = $this->tenantId();
+            $tenantSql = $tid > 1 ? " AND tenant_id = ?" : "";
+            $tenantParams = $tid > 1 ? [$tid] : [];
+
+            $stmt = $db->prepare("SELECT id, name, email FROM users WHERE role IN ('associate', 'admin', 'telecaller')" . $tenantSql . " ORDER BY name");
+            $stmt->execute($tenantParams);
+            $this->data['sponsors'] = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+            $stmt = $db->prepare("SELECT id, name, email FROM users WHERE role = 'telecaller'" . $tenantSql . " ORDER BY name");
+            $stmt->execute($tenantParams);
+            $this->data['telecallers'] = $stmt->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
             $this->data['sponsors'] = [];
             $this->data['telecallers'] = [];
@@ -207,24 +221,28 @@ class MLMController extends AdminController
     
     public function commission() 
     {
-        $this->data['page_title'] = 'Commission';
-        return $this->render('admin/mlm/commissions', $this->data);
+        $this->requireAdmin();
+        // Legacy route rendered an empty view (no data passed). Send admins to the real ledger page.
+        return $this->redirect('/admin/mlm/commissions');
     }
     
     public function network() 
     {
-        $this->data['page_title'] = 'Network';
-        return $this->render('admin/mlm/network/tree');
+        $this->requireAdmin();
+        // Legacy route rendered a no-data view. Tree page has actual network data.
+        return $this->redirect('/admin/mlm/tree');
     }
     
     public function payouts() 
     {
-        $this->data['page_title'] = 'Payouts';
-        return $this->render('admin/mlm/payouts', $this->data);
+        $this->requireAdmin();
+        // Legacy route rendered an empty view (no data passed). Send admins to the real payouts page.
+        return $this->redirect('/admin/mlm/payouts');
     }
     
     public function tree() 
     {
+        $this->requireAdmin();
         $this->data['page_title'] = 'Network Tree';
         $this->data['treeData'] = $this->getTreeData();
         return $this->render('admin/mlm/tree');
@@ -232,6 +250,7 @@ class MLMController extends AdminController
     
     public function genealogy() 
     {
+        $this->requireAdmin();
         $this->data['page_title'] = 'Genealogy';
         $this->data['genealogyData'] = $this->getGenealogyData();
         return $this->render('admin/mlm/genealogy');
@@ -239,6 +258,7 @@ class MLMController extends AdminController
     
     public function ranks() 
     {
+        $this->requireAdmin();
         $this->data['page_title'] = 'Ranks';
         $this->data['ranksData'] = $this->getRanksData();
         return $this->render('admin/mlm/ranks');
@@ -249,12 +269,43 @@ class MLMController extends AdminController
         $data = ['nodes' => [], 'stats' => ['total_downline' => 0, 'left_count' => 0, 'right_count' => 0, 'pairing_bonus' => 0]];
         try {
             $db = $this->db;
-            $nodes = $db->fetchAll("SELECT nt.id, nt.root_id, nt.parent_id, nt.level, nt.position, nt.total_left_count, nt.total_right_count, nt.total_left_bv, nt.total_right_bv, nt.personal_bv, nt.is_active, nt.joined_at, u.name, u.email, mp.current_level, mp.total_commission, mp.referral_code FROM network_tree nt LEFT JOIN users u ON nt.root_id = u.id LEFT JOIN mlm_profiles mp ON nt.root_id = mp.user_id ORDER BY nt.level ASC, nt.id ASC");
+            $params = [];
+            $tenantSql = '';
+            $tid = $this->tenantId();
+            if ($tid > 1) {
+                $tenantSql = ' WHERE nt.tenant_id = ?';
+                $params[] = $tid;
+            }
+            // Read from mlm_network_tree (canonical active table used by modern MLM services).
+            // Legacy network_tree had BV/left-right counters; mlm_network_tree does not, so expose safe defaults.
+            $sql = "SELECT
+                        nt.id,
+                        nt.associate_id AS root_id,
+                        nt.parent_id,
+                        nt.level,
+                        nt.position,
+                        0 AS total_left_count,
+                        0 AS total_right_count,
+                        0 AS total_left_bv,
+                        0 AS total_right_bv,
+                        0 AS personal_bv,
+                        1 AS is_active,
+                        nt.created_at AS joined_at,
+                        u.name,
+                        u.email,
+                        mp.current_level,
+                        mp.total_commission,
+                        mp.referral_code
+                    FROM mlm_network_tree nt
+                    LEFT JOIN users u ON nt.associate_id = u.id
+                    LEFT JOIN mlm_profiles mp ON nt.associate_id = mp.user_id" . $tenantSql . "
+                    ORDER BY nt.level ASC, nt.id ASC";
+            $nodes = $db->fetchAll($sql, $params);
             $data['nodes'] = $nodes ?? [];
             $data['stats']['total_downline'] = count($data['nodes']);
             foreach ($data['nodes'] as $n) {
-                if ($n['position'] === 'left') $data['stats']['left_count']++;
-                if ($n['position'] === 'right') $data['stats']['right_count']++;
+                if (($n['position'] ?? '') === 'left') $data['stats']['left_count']++;
+                if (($n['position'] ?? '') === 'right') $data['stats']['right_count']++;
             }
             try {
                 $bonus = $db->fetch("SELECT COALESCE(SUM(amount),0) as total FROM mlm_commission_ledger WHERE commission_type = 'pairing'");
@@ -269,15 +320,29 @@ class MLMController extends AdminController
         $data = ['members' => [], 'stats' => ['total' => 0, 'active' => 0, 'total_volume' => 0, 'max_depth' => 0]];
         try {
             $db = $this->db;
-            $members = $db->fetchAll("SELECT mp.id, mp.user_id, mp.referral_code, mp.sponsor_user_id, mp.current_level, mp.total_commission, mp.pending_commission, mp.lifetime_sales, mp.direct_referrals, mp.total_team_size, mp.status, mp.created_at, u.name, u.email, su.name as sponsor_name FROM mlm_profiles mp LEFT JOIN users u ON mp.user_id = u.id LEFT JOIN users su ON mp.sponsor_user_id = su.id ORDER BY mp.id ASC");
+            $params = [];
+            $tenantSql = '';
+            $tid = $this->tenantId();
+            if ($tid > 1) {
+                $tenantSql = ' WHERE mp.tenant_id = ?';
+                $params[] = $tid;
+            }
+            $members = $db->fetchAll("SELECT mp.id, mp.user_id, mp.referral_code, mp.sponsor_user_id, mp.current_level, mp.total_commission, mp.pending_commission, mp.lifetime_sales, mp.direct_referrals, mp.total_team_size, mp.status, mp.created_at, u.name, u.email, su.name as sponsor_name FROM mlm_profiles mp LEFT JOIN users u ON mp.user_id = u.id LEFT JOIN users su ON mp.sponsor_user_id = su.id" . $tenantSql . " ORDER BY mp.id ASC", $params);
             $data['members'] = $members ?? [];
             $data['stats']['total'] = count($data['members']);
             foreach ($data['members'] as $m) {
-                if ($m['status'] === 'active') $data['stats']['active']++;
-                $data['stats']['total_volume'] += (float)$m['lifetime_sales'];
+                if (($m['status'] ?? '') === 'active') $data['stats']['active']++;
+                $data['stats']['total_volume'] += (float)($m['lifetime_sales'] ?? 0);
             }
             try {
-                $depth = $db->fetch("SELECT COALESCE(MAX(level),0) as max_depth FROM network_tree");
+                $tid = $this->tenantId();
+                $depthSql = "SELECT COALESCE(MAX(level),0) as max_depth FROM mlm_network_tree";
+                $depthParams = [];
+                if ($tid > 1) {
+                    $depthSql .= " WHERE tenant_id = ?";
+                    $depthParams[] = $tid;
+                }
+                $depth = $db->fetch($depthSql, $depthParams);
                 $data['stats']['max_depth'] = (int)($depth['max_depth'] ?? 0);
             } catch (\Throwable $e) { $data['stats']['max_depth'] = 0; }
         } catch (\Throwable $e) { error_log('MLMController::getGenealogyData error: ' . $e->getMessage()); }

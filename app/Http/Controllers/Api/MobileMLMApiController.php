@@ -712,46 +712,15 @@ class MobileMLMApiController extends BaseController
         $userId = (int)($GLOBALS['api_user_id'] ?? 0);
         if (!$userId) { http_response_code(401); echo json_encode(['success'=>false,'error'=>'Auth required']); return; }
 
-        // Validate user_id exists in users table (already validated by $userId)
-        if ($userId <= 0) {
-            http_response_code(400); echo json_encode(['success'=>false,'error'=>'Valid user ID required']); return;
-        }
-        try {
-            // Resolve associate row for this user
-            $stmt = $this->db->prepare("SELECT id FROM associate_profiles WHERE user_id = ? LIMIT 1");
-            $stmt->execute([$userId]);
-            $assoc = $stmt->fetch(PDO::FETCH_ASSOC);
-            if (!$assoc) {
-                http_response_code(404); echo json_encode(['success'=>false,'error'=>'Associate record not found']); return;
-            }
-            $associateId = (int)$assoc['id'];
-
-            // Current rank = latest to_rank in rank history (default 'associate')
-            $stmt = $this->db->prepare("SELECT to_rank FROM mlm_rank_history WHERE associate_id = ? ORDER BY promoted_at DESC, id DESC LIMIT 1");
-            $stmt->execute([$associateId]);
-            $current = $stmt->fetch(PDO::FETCH_ASSOC);
-            $currentRank = $current['to_rank'] ?? 'associate';
-
-            $ranks = ['associate','sr_associate','bdm','sr_bdm','vice_president','president','site_manager'];
-            $idx = array_search($currentRank, $ranks);
-            if ($idx === false) {
-                $newRank = 'associate';
-                $fromRank = null;
-            } elseif ($idx < count($ranks) - 1) {
-                $newRank = $ranks[$idx + 1];
-                $fromRank = $currentRank;
-            } else {
-                http_response_code(400); echo json_encode(['success'=>false,'error'=>'Already at highest rank']); return;
-            }
-
-            $tid = (int)$this->tenantId();
-            $this->db->prepare("INSERT INTO mlm_rank_history (associate_id, from_rank, to_rank, qualifying_volume_at_promotion, leg_count_at_promotion, promoted_by, is_manual, reason, tenant_id, created_at) VALUES (?, ?, ?, 0, 0, ?, 1, 'Requested via mobile app', ?, NOW())")
-                ->execute([$associateId, $fromRank, $newRank, $userId, $tid]);
-            echo json_encode(['success'=>true,'message'=>"Rank upgraded to $newRank",'from_rank'=>$fromRank,'to_rank'=>$newRank]);
-        } catch (\Throwable $e) {
-            error_log('MobileMLMApiController::upgradeMlmRank error: ' . $e->getMessage());
-            http_response_code(500); echo json_encode(['success'=>false,'error'=>'Internal server error']);
-        }
+        // Self-service rank mutation is not allowed. Rank promotion must be evaluated
+        // by admin/rank-engine against real eligibility (volume/legs/rules), not by
+        // a mobile button that inserts history without updating actual rank state.
+        http_response_code(403);
+        echo json_encode([
+            'success' => false,
+            'error' => 'Rank upgrade requires admin review. Please contact your admin/team lead for rank evaluation.',
+        ]);
+        return;
     }
 
     public function getForm16() {
