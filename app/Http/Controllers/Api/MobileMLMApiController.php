@@ -713,14 +713,68 @@ class MobileMLMApiController extends BaseController
         if (!$userId) { http_response_code(401); echo json_encode(['success'=>false,'error'=>'Auth required']); return; }
 
         // Self-service rank mutation is not allowed. Rank promotion must be evaluated
-        // by admin/rank-engine against real eligibility (volume/legs/rules), not by
-        // a mobile button that inserts history without updating actual rank state.
-        http_response_code(403);
-        echo json_encode([
-            'success' => false,
-            'error' => 'Rank upgrade requires admin review. Please contact your admin/team lead for rank evaluation.',
-        ]);
-        return;
+        // by admin/rank-engine against real eligibility. We record a review request for admins.
+        try {
+            $stmt = $this->db->prepare("SELECT id, name, phone, role FROM users WHERE id = ? LIMIT 1");
+            $stmt->execute([$userId]);
+            $user = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+            $profileStmt = $this->db->prepare("SELECT current_level, total_commission, total_team_size, direct_referrals, lifetime_sales FROM mlm_profiles WHERE user_id = ? LIMIT 1");
+            $profileStmt->execute([$userId]);
+            $profile = $profileStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+            $currentRank = (string)($profile['current_level'] ?? 'associate');
+            $ranks = ['associate','sr_associate','bdm','sr_bdm','vice_president','president','site_manager'];
+            $idx = array_search($currentRank, $ranks, true);
+            $nextRank = ($idx !== false && $idx < count($ranks) - 1) ? $ranks[$idx + 1] : null;
+
+            $title = 'MLM Rank Review Request';
+            $description = 'Mobile user requested rank review.'
+                . ' user_id=' . $userId
+                . ', name=' . (string)($user['name'] ?? '')
+                . ', phone=' . (string)($user['phone'] ?? '')
+                . ', current_rank=' . $currentRank
+                . ', requested_next_rank=' . ($nextRank ?? 'n/a')
+                . ', lifetime_sales=' . (string)($profile['lifetime_sales'] ?? '0')
+                . ', team_size=' . (string)($profile['total_team_size'] ?? '0')
+                . ', direct_referrals=' . (string)($profile['direct_referrals'] ?? '0')
+                . '. No rank was changed automatically.';
+
+            $requestId = null;
+            try {
+                $dept = new \App\Services\DepartmentRequestService();
+                $result = $dept->submitRequest([
+                    'department_id' => 1,
+                    'title' => $title,
+                    'description' => $description,
+                    'priority' => 'medium',
+                    'requester_id' => $userId,
+                    'requester_role' => (string)($user['role'] ?? 'associate'),
+                    'requester_name' => (string)($user['name'] ?? 'Mobile User'),
+                ]);
+                if (!empty($result['success'])) {
+                    $requestId = $result['request_id'] ?? null;
+                }
+            } catch (\Throwable $e) {
+                error_log('MobileMLMApiController::upgradeMlmRank request log failed: ' . $e->getMessage());
+            }
+
+            http_response_code(202);
+            echo json_encode([
+                'success' => true,
+                'status' => 'pending_review',
+                'message' => 'Rank upgrade request submitted for admin review. No rank was changed automatically.',
+                'current_rank' => $currentRank,
+                'requested_next_rank' => $nextRank,
+                'request_id' => $requestId,
+            ]);
+            return;
+        } catch (\Throwable $e) {
+            error_log('MobileMLMApiController::upgradeMlmRank error: ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Unable to submit rank review request right now.']);
+            return;
+        }
     }
 
     public function getForm16() {

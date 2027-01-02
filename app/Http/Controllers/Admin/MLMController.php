@@ -302,6 +302,17 @@ class MLMController extends AdminController
                     LEFT JOIN mlm_profiles mp ON nt.associate_id = mp.user_id" . $tenantSql . "
                     ORDER BY nt.level ASC, nt.id ASC";
             $nodes = $db->fetchAll($sql, $params);
+            // Fallback for legacy installs where data still lives in network_tree.
+            if (empty($nodes)) {
+                $legacyParams = [];
+                $legacyTenantSql = '';
+                if ($tid > 1) {
+                    $legacyTenantSql = ' WHERE nt.tenant_id = ?';
+                    $legacyParams[] = $tid;
+                }
+                $legacySql = "SELECT nt.id, nt.root_id, nt.parent_id, nt.level, nt.position, nt.total_left_count, nt.total_right_count, nt.total_left_bv, nt.total_right_bv, nt.personal_bv, nt.is_active, nt.joined_at, u.name, u.email, mp.current_level, mp.total_commission, mp.referral_code FROM network_tree nt LEFT JOIN users u ON nt.root_id = u.id LEFT JOIN mlm_profiles mp ON nt.root_id = mp.user_id" . $legacyTenantSql . " ORDER BY nt.level ASC, nt.id ASC";
+                $nodes = $db->fetchAll($legacySql, $legacyParams);
+            }
             $data['nodes'] = $nodes ?? [];
             $data['stats']['total_downline'] = count($data['nodes']);
             foreach ($data['nodes'] as $n) {
@@ -344,7 +355,18 @@ class MLMController extends AdminController
                     $depthParams[] = $tid;
                 }
                 $depth = $db->fetch($depthSql, $depthParams);
-                $data['stats']['max_depth'] = (int)($depth['max_depth'] ?? 0);
+                $maxDepth = (int)($depth['max_depth'] ?? 0);
+                if ($maxDepth === 0) {
+                    $legacyDepthSql = "SELECT COALESCE(MAX(level),0) as max_depth FROM network_tree";
+                    $legacyDepthParams = [];
+                    if ($tid > 1) {
+                        $legacyDepthSql .= " WHERE tenant_id = ?";
+                        $legacyDepthParams[] = $tid;
+                    }
+                    $legacyDepth = $db->fetch($legacyDepthSql, $legacyDepthParams);
+                    $maxDepth = (int)($legacyDepth['max_depth'] ?? 0);
+                }
+                $data['stats']['max_depth'] = $maxDepth;
             } catch (\Throwable $e) { $data['stats']['max_depth'] = 0; }
         } catch (\Throwable $e) { error_log('MLMController::getGenealogyData error: ' . $e->getMessage()); }
         return $data;
@@ -355,18 +377,28 @@ class MLMController extends AdminController
         $data = ['benefits' => [], 'rankCounts' => [], 'recentPromotions' => [], 'stats' => ['total_ranks' => 0, 'total_members' => 0]];
         try {
             $db = $this->db;
+            $tid = $this->tenantId();
+            $tenantSql = $tid > 1 ? " WHERE mp.tenant_id = ?" : "";
+            $tenantParams = $tid > 1 ? [$tid] : [];
             try {
                 $data['benefits'] = $db->fetchAll("SELECT * FROM mlm_rank_benefits ORDER BY rank_order ASC") ?? [];
             } catch (\Throwable $e) { $data['benefits'] = []; }
             try {
-                $raw = $db->fetchAll("SELECT mp.current_level, COUNT(*) as cnt FROM mlm_profiles mp GROUP BY mp.current_level");
+                $raw = $db->fetchAll("SELECT mp.current_level, COUNT(*) as cnt FROM mlm_profiles mp" . $tenantSql . " GROUP BY mp.current_level", $tenantParams);
                 $data['rankCounts'] = [];
                 foreach ($raw as $r) { $data['rankCounts'][$r['current_level']] = (int)$r['cnt']; }
             } catch (\Throwable $e) { $data['rankCounts'] = []; }
             $data['stats']['total_ranks'] = count($data['benefits']);
             $data['stats']['total_members'] = array_sum($data['rankCounts']);
             try {
-                $data['recentPromotions'] = $db->fetchAll("SELECT mp.user_id, u.name, mp.current_level, mp.rank_updated_at FROM mlm_profiles mp LEFT JOIN users u ON mp.user_id = u.id WHERE mp.rank_updated_at IS NOT NULL ORDER BY mp.rank_updated_at DESC LIMIT 10") ?? [];
+                $promoSql = "SELECT mp.user_id, u.name, mp.current_level, mp.rank_updated_at FROM mlm_profiles mp LEFT JOIN users u ON mp.user_id = u.id WHERE mp.rank_updated_at IS NOT NULL";
+                $promoParams = [];
+                if ($tid > 1) {
+                    $promoSql .= " AND mp.tenant_id = ?";
+                    $promoParams[] = $tid;
+                }
+                $promoSql .= " ORDER BY mp.rank_updated_at DESC LIMIT 10";
+                $data['recentPromotions'] = $db->fetchAll($promoSql, $promoParams) ?? [];
             } catch (\Throwable $e) { $data['recentPromotions'] = []; }
         } catch (\Throwable $e) { error_log('MLMController::getRanksData error: ' . $e->getMessage()); }
         return $data;
