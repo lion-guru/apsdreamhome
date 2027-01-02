@@ -366,9 +366,26 @@ try {
                             if ($booking > 0) {
                                 $tid = $this->tenantInsertData();
                                 $insTid = $tid && isset($tid['tenant_id']) && (int)$tid['tenant_id'] > 0 ? (int)$tid['tenant_id'] : 1;
+                                $receiptNo = 'APS-EMI-' . $iid;
                                 $db->prepare("INSERT INTO booking_payment_receipts (tenant_id, booking_id, installment_id, receipt_number, receipt_date, amount, payment_mode, transaction_ref, collected_by, status, notes, created_at)
                                     VALUES (?, ?, ?, ?, CURDATE(), ?, 'bank_transfer', ?, NULL, 'cleared', ?, NOW())")
-                                    ->execute([$insTid, $booking, $iid, 'APS-EMI-' . $iid, $amt, 'RP-' . ($payment['id'] ?? ''), 'EMI auto-debit settled via Razorpay order ' . ($payment['order_id'] ?? '')]);
+                                    ->execute([$insTid, $booking, $iid, $receiptNo, $amt, 'RP-' . ($payment['id'] ?? ''), 'EMI auto-debit settled via Razorpay order ' . ($payment['order_id'] ?? '')]);
+                                try {
+                                    $exists = $db->prepare("SELECT id FROM daily_cash_book WHERE reference_type = 'booking_payment_receipt' AND voucher_number = ? LIMIT 1");
+                                    $exists->execute([$receiptNo]);
+                                    if (!$exists->fetch()) {
+                                        $db->prepare("INSERT INTO daily_cash_book (tenant_id, transaction_date, transaction_type, reference_type, reference_id, party_name, party_ledger, amount, payment_mode, narration, voucher_number, bank_account_id, recorded_by, approved_by, created_at)
+                                            VALUES (?, CURDATE(), 'receipt', 'booking_payment_receipt', ?, ?, 'emi', ?, 'upi', ?, ?, NULL, NULL, NULL, NOW())")
+                                            ->execute([
+                                                $insTid,
+                                                $booking,
+                                                'Booking#' . $booking,
+                                                (float)$amt,
+                                                mb_substr('Auto-debit EMI receipt ' . $receiptNo . ' | RP=' . ($payment['id'] ?? ''), 0, 500),
+                                                $receiptNo,
+                                            ]);
+                                    }
+                                } catch (\Throwable $e) { error_log('Checkout webhook cashbook log failed: ' . $e->getMessage()); }
                             }
                         }
                     }

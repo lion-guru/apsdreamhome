@@ -2946,6 +2946,26 @@ class UserController extends BaseController
             return;
         }
 
+        // Best-effort cashbook trail for cleared online installment receipt.
+        try {
+            $exists = $this->db->fetchOne("SELECT id FROM daily_cash_book WHERE reference_type = 'booking_payment_receipt' AND voucher_number = ? LIMIT 1", [(string)$receiptNumber]);
+            if (!$exists) {
+                $this->db->execute(
+                    "INSERT INTO daily_cash_book (tenant_id, transaction_date, transaction_type, reference_type, reference_id, party_name, party_ledger, amount, payment_mode, narration, voucher_number, bank_account_id, recorded_by, approved_by, created_at)
+                     VALUES (?, CURDATE(), 'receipt', 'booking_payment_receipt', ?, ?, 'emi', ?, 'upi', ?, ?, NULL, ?, NULL, NOW())",
+                    [
+                        (int)($installment['tenant_id'] ?? 1),
+                        (int)$bookingId,
+                        'Booking#' . (int)$bookingId,
+                        (float)$settled,
+                        mb_substr('Online EMI receipt ' . $receiptNumber . ' | inst#' . $instId . ' | ref=' . $razorpay_payment_id, 0, 500),
+                        $receiptNumber,
+                        (int)$userId,
+                    ]
+                );
+            }
+        } catch (\Throwable $e) { error_log('processInstallmentPayment cashbook log failed: ' . $e->getMessage()); }
+
         try {
             $notifier = new \App\Services\BookingNotificationService();
             $notifyUser = $this->db->fetch("SELECT * FROM users WHERE id = ?", [$userId]) ?: ['id' => $userId, 'name' => '', 'email' => ''];
