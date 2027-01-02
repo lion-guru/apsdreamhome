@@ -321,12 +321,17 @@ class MLMCommissionController extends AdminController
             'bank_account'    => $_POST['bank_account'] ?? null,
             'ifsc'            => $_POST['ifsc'] ?? null,
             'upi_id'          => $_POST['upi_id'] ?? null,
-            'transaction_ref' => $_POST['transaction_ref'] ?? null,
-            'cheque_number'   => $_POST['cheque_number'] ?? null,
+            'transaction_ref' => trim((string)($_POST['transaction_ref'] ?? '')),
+            'cheque_number'   => trim((string)($_POST['cheque_number'] ?? '')),
         ];
+        $ref = $txnMeta['transaction_ref'] !== '' ? $txnMeta['transaction_ref'] : $txnMeta['cheque_number'];
+        if ($ref === '') {
+            $this->setFlash('error', 'UTR/transaction reference (or cheque number) is required before marking payout paid.');
+            return $this->redirect('/admin/mlm/payouts/' . (int)$payoutId . '/mark-paid');
+        }
         $userId = $this->currentUserId();
         $ok = $this->engine->markPayoutPaid((int)$payoutId, $mode, $txnMeta, $userId);
-        $this->setFlash($ok ? 'success' : 'error', $ok ? 'Payout marked as paid' : 'Failed to mark payout as paid');
+        $this->setFlash($ok ? 'success' : 'error', $ok ? 'Payout marked as paid (UTR/ref recorded)' : 'Failed to mark payout as paid');
 
         // Redirect back to the batch view
         $batchId = 0;

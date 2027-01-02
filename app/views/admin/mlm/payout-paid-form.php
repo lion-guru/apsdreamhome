@@ -37,8 +37,9 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                     <input aria-label="Cheque number" type="text" name="cheque_number" class="form-control" placeholder="000123">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Transaction Reference</label>
-                    <input aria-label="Transaction ref" type="text" name="transaction_ref" class="form-control" placeholder="UTR / ref no.">
+                    <label class="form-label">UTR / Transaction Reference <span class="text-danger">*</span></label>
+                    <input aria-label="Transaction ref" type="text" name="transaction_ref" class="form-control" placeholder="UTR / ref no." required>
+                    <small class="text-muted">Required for manual payout audit trail (or enter cheque no. in cheque field).</small>
                 </div>
                 <div class="col-12">
                     <button type="submit" class="btn btn-success">
