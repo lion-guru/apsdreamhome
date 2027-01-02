@@ -215,9 +215,11 @@ class FnfSettlementController extends AdminController
     public function markPaid($id)
     {
         $this->requireAdmin();
-        $ref = $_POST['payment_reference'] ?? 'PAID-' . date('YmdHis');
+        $ref = trim((string)($_POST['payment_reference'] ?? ''));
+        if ($ref === '') $ref = 'PAID-' . date('YmdHis');
         
         try {
+            $row = $this->db->fetch("SELECT id, net_payable, tenant_id FROM employee_fnf_settlements WHERE id=? AND tenant_id=? LIMIT 1", [$id, $this->tenantId()]);
             $this->db->execute("
                 UPDATE employee_fnf_settlements 
                 SET status='paid', paid_at=NOW(), payment_reference=? 
@@ -230,6 +232,30 @@ class FnfSettlementController extends AdminController
                 SET payment_status='paid', payment_processed_at=NOW(), payment_processed_by=?
                 WHERE payment_type='fnf_settlement' AND remarks LIKE ? AND tenant_id=?
             ", [$_SESSION['admin_id'] ?? 0, '%' . $id . '%', $this->tenantId()]);
+
+            // Best-effort cashbook trail
+            try {
+                $voucherNo = 'FNF-' . (int)$id;
+                $exists = $this->db->fetchOne("SELECT id FROM daily_cash_book WHERE reference_type = 'fnf_settlement' AND reference_id = ? LIMIT 1", [(int)$id]);
+                if (!$exists) {
+                    $this->db->insert('daily_cash_book', [
+                        'tenant_id' => (int)$this->tenantId() ?: 1,
+                        'transaction_date' => date('Y-m-d'),
+                        'transaction_type' => 'payment',
+                        'category' => 'fnf_settlement',
+                        'amount' => (float)($row['net_payable'] ?? 0),
+                        'payment_mode' => null,
+                        'reference_type' => 'fnf_settlement',
+                        'reference_id' => (int)$id,
+                        'description' => mb_substr('F&F settlement paid #' . (int)$id . ' | ref=' . $ref, 0, 500),
+                        'voucher_number' => $voucherNo,
+                        'recorded_by' => (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0) ?: null,
+                        'created_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                error_log('FnfSettlementController::markPaid cashbook: ' . $e->getMessage());
+            }
             
             $_SESSION['success'] = 'Settlement marked as paid';
         } catch (\Throwable $e) {

@@ -150,8 +150,38 @@ class FarmerAcquisitionController extends AdminController
             'disbursed_at' => !empty($_POST['disbursed_at']) ? $_POST['disbursed_at'] : date('Y-m-d')
         ];
 
+        $mode = strtolower((string)$payoutData['payment_mode']);
+        if ($mode !== 'cash' && trim((string)$payoutData['payment_ref']) === '') {
+            $_SESSION['flash_error'] = 'Bank UTR / cheque reference is required for non-cash farmer disbursement.';
+            $this->redirect($acqId > 0 ? '/admin/farmer-acquisitions/' . $acqId : '/admin/farmer-acquisitions');
+            return;
+        }
+
         $res = $this->acquisitionService->disburseMilestone($mId, $payoutData);
         if ($res['success']) {
+            // Best-effort cashbook trail
+            try {
+                $voucherNo = (string)($res['voucher_token'] ?? ('FARM-' . $mId));
+                $exists = $this->db->fetchOne("SELECT id FROM daily_cash_book WHERE reference_type = 'farmer_milestone' AND voucher_number = ? LIMIT 1", [$voucherNo]);
+                if (!$exists) {
+                    $this->db->insert('daily_cash_book', [
+                        'tenant_id' => (int)$this->tenantId() ?: 1,
+                        'transaction_date' => (string)($payoutData['disbursed_at'] ?: date('Y-m-d')),
+                        'transaction_type' => 'payment',
+                        'category' => 'farmer_acquisition',
+                        'amount' => (float)($res['amount'] ?? 0),
+                        'payment_mode' => $mode ?: null,
+                        'reference_type' => 'farmer_milestone',
+                        'reference_id' => $mId,
+                        'description' => mb_substr('Farmer acquisition disbursement | milestone=' . $mId . ' | acquisition=' . $acqId . ' | ref=' . $payoutData['payment_ref'], 0, 500),
+                        'voucher_number' => $voucherNo,
+                        'recorded_by' => (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0) ?: null,
+                        'created_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                error_log('FarmerAcquisitionController::disburseMilestone cashbook: ' . $e->getMessage());
+            }
             $_SESSION['flash_success'] = "Milestone payment disbursed. Voucher: {$res['voucher_token']}";
         } else {
             $_SESSION['flash_error'] = $res['message'];
