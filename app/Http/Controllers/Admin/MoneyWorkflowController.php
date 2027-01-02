@@ -1630,12 +1630,63 @@ class MoneyWorkflowController extends AdminController
             error_log('voucherView: ' . $e->getMessage());
         }
         if (!$row) { http_response_code(404); echo 'Voucher not found'; return; }
+        $deliveryLogs = [];
+        try {
+            $deliveryLogs = $this->db->fetchAll(
+                "SELECT id, channel, recipient, status, message, created_by, created_at FROM receipt_delivery_logs WHERE reference_type = 'payment_voucher_log' AND reference_id = ? ORDER BY id DESC LIMIT 20",
+                [$vid]
+            ) ?: [];
+        } catch (\Throwable $e) { /* table may not exist yet */ }
         return $this->render('admin/finance/voucher-view', [
             'page_title' => 'Voucher / Receipt',
             'page_heading' => 'Voucher / Receipt',
             'voucher' => $row,
+            'deliveryLogs' => $deliveryLogs,
         ]);
     }
+
+    /**
+     * Log receipt/voucher delivery proof (manual/WhatsApp share initiated).
+     */
+    public function logVoucherDelivery()
+    {
+        $this->requireAdmin();
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') { http_response_code(405); echo 'Method not allowed'; return; }
+        $this->validateCsrfOrFail();
+        $refType = trim((string)($_POST['reference_type'] ?? 'payment_voucher_log'));
+        $refId = (int)($_POST['reference_id'] ?? 0);
+        $channel = trim((string)($_POST['channel'] ?? 'whatsapp'));
+        $recipient = trim((string)($_POST['recipient'] ?? ''));
+        $status = trim((string)($_POST['status'] ?? 'shared'));
+        $note = trim((string)($_POST['note'] ?? ''));
+        $allowed = ['whatsapp','sms','email','print','hand_delivered','other'];
+        if (!in_array($channel, $allowed, true)) $channel = 'other';
+        if (!in_array($status, ['queued','sent','shared','delivered','failed'], true)) $status = 'shared';
+        try {
+            $this->db->insert('receipt_delivery_logs', [
+                'tenant_id' => (int)$this->tenantId() ?: 1,
+                'channel' => $channel,
+                'recipient' => mb_substr($recipient, 0, 120),
+                'subject' => mb_substr('Receipt delivery ' . $refType . '#' . $refId, 0, 190),
+                'message' => mb_substr($note, 0, 1000),
+                'reference_type' => mb_substr($refType, 0, 60),
+                'reference_id' => $refId > 0 ? $refId : null,
+                'status' => $status,
+                'provider_response' => null,
+                'created_by' => (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0) ?: null,
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+            $this->setFlash('success', 'Delivery proof logged.');
+        } catch (\Throwable $e) {
+            error_log('logVoucherDelivery: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not log delivery proof.');
+        }
+        $back = (string)($_POST['back'] ?? '/admin/finance/money-register');
+        if (strpos($back, '/admin/') !== 0) $back = '/admin/finance/money-register';
+        header('Location: ' . BASE_URL . $back);
+        exit;
+    }
+
     private function getReceiptUploadDir(): string
     {
         $dir = __DIR__ . '/../../../../storage/uploads/receipts';
