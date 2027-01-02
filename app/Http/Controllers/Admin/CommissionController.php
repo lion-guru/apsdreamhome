@@ -475,15 +475,16 @@ class CommissionController extends AdminController
     private function getPendingApprovals(): array
     {
         try {
+            $tenantId = (int)$this->tenantId(); if ($tenantId <= 0) { $tenantId = 1; }
             $sql = "SELECT mcl.*, u.name as associate_name, u.email as associate_email,
                            b.booking_number, p.title as property_title
                     FROM mlm_commission_ledger mcl
                     JOIN users u ON mcl.beneficiary_user_id = u.id
                     LEFT JOIN bookings b ON mcl.booking_id = b.id
                     LEFT JOIN properties p ON b.property_id = p.id
-                    WHERE mcl.status = 'pending'
+                    WHERE mcl.status = 'pending' AND mcl.tenant_id = ?
                     ORDER BY mcl.created_at ASC";
-            return $this->db->fetchAll($sql) ?: [];
+            return $this->db->fetchAll($sql, [$tenantId]) ?: [];
         } catch (\Throwable $e) {
             $this->loggingService->error("Get Pending Approvals error: " . $e->getMessage());
             return [];
@@ -501,12 +502,13 @@ class CommissionController extends AdminController
             // as Api\AdminMobileController which maps rejected => cancelled).
             $status = $action === 'approve' ? 'approved' : 'cancelled';
 
+            $tenantId = (int)$this->tenantId(); if ($tenantId <= 0) { $tenantId = 1; }
             $stmt = $this->db->prepare(
                 "UPDATE mlm_commission_ledger
                  SET status = ?, notes = ?, approved_by = ?, updated_at = NOW()
-                 WHERE id = ? AND status = 'pending'"
+                 WHERE id = ? AND tenant_id = ? AND status = 'pending'"
             );
-            $stmt->execute([$status, $notes, $_SESSION['user_id'] ?? 0, $commissionId]);
+            $stmt->execute([$status, $notes, $_SESSION['user_id'] ?? 0, $commissionId, $tenantId]);
             $changed = method_exists($stmt, 'rowCount') ? $stmt->rowCount() : 0;
 
             if ($changed > 0) {
@@ -718,6 +720,7 @@ class CommissionController extends AdminController
     private function getCommissionReportData(): array
     {
         try {
+            $tenantId = (int)$this->tenantId(); if ($tenantId <= 0) { $tenantId = 1; }
             $data = [];
 
             // Monthly commission trends
@@ -725,31 +728,31 @@ class CommissionController extends AdminController
                            COUNT(*) as count, 
                            COALESCE(SUM(amount), 0) as total
                     FROM mlm_commission_ledger
-                    WHERE status = 'paid'
+                    WHERE status = 'paid' AND tenant_id = ?
                     GROUP BY DATE_FORMAT(created_at, '%Y-%m')
                     ORDER BY month DESC
                     LIMIT 12";
-            $data['monthly_trends'] = $this->db->fetchAll($sql) ?: [];
+            $data['monthly_trends'] = $this->db->fetchAll($sql, [$tenantId]) ?: [];
 
             // Top performers
             $sql = "SELECT u.name, u.email, 
                            COALESCE(SUM(mcl.amount), 0) as total_commission,
                            COUNT(mcl.id) as commission_count
                     FROM users u
-                    LEFT JOIN mlm_commission_ledger mcl ON u.id = mcl.beneficiary_user_id AND mcl.status = 'paid'
+                    LEFT JOIN mlm_commission_ledger mcl ON u.id = mcl.beneficiary_user_id AND mcl.status = 'paid' AND mcl.tenant_id = ?
                     WHERE u.role = 'associate'
                     GROUP BY u.id
                     ORDER BY total_commission DESC
                     LIMIT 10";
-            $data['top_performers'] = $this->db->fetchAll($sql) ?: [];
+            $data['top_performers'] = $this->db->fetchAll($sql, [$tenantId]) ?: [];
 
             // Commission by type
             $sql = "SELECT commission_type, COUNT(*) as count, COALESCE(SUM(amount), 0) as total
                     FROM mlm_commission_ledger
-                    WHERE status = 'paid'
+                    WHERE status = 'paid' AND tenant_id = ?
                     GROUP BY commission_type
                     ORDER BY total DESC";
-            $data['by_type'] = $this->db->fetchAll($sql) ?: [];
+            $data['by_type'] = $this->db->fetchAll($sql, [$tenantId]) ?: [];
 
             return $data;
         } catch (\Throwable $e) {
