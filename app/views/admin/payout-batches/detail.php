@@ -323,6 +323,86 @@
     </div>
 </div>
 
+<!-- Payout Notes / Question System -->
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h6 class="m-0 fw-bold text-primary"><i class="fas fa-comment-dots me-1"></i>Notes &amp; Questions</h6>
+        <span class="badge bg-info"><?= count($payout_notes ?? []) ?> note(s)</span>
+    </div>
+    <div class="card-body aps-cp-card-body">
+        <form method="POST" action="<?= BASE_URL ?>/admin/payout-batches/<?= intval($batch['id']) ?>/notes">
+            <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+            <div class="row g-2 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label small">Note Type</label>
+                    <select name="note_type" class="form-select form-select-sm">
+                        <option value="comment">Comment</option>
+                        <option value="question">Question</option>
+                        <option value="approval_note">Approval Note</option>
+                        <option value="discrepancy">Discrepancy</option>
+                        <option value="followup">Follow-up</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small">Note</label>
+                    <textarea name="note" class="form-control form-control-sm" rows="2" placeholder="Add a note or question about this payout batch..." required></textarea>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Add</button>
+                </div>
+            </div>
+        </form>
+
+        <?php if (!empty($payout_notes)): ?>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th style="width: 160px;">Author / Role</th>
+                            <th style="width: 110px;">Type</th>
+                            <th>Note</th>
+                            <th style="width: 150px;">Created</th>
+                            <th style="width: 100px;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($payout_notes as $n): ?>
+                        <tr>
+                            <td>
+                                <small class="text-muted d-block"><?= htmlspecialchars($n['author_name'] ?? 'Unknown') ?></small>
+                                <span class="badge bg-secondary"><?= htmlspecialchars($n['author_role'] ?? '-') ?></span>
+                            </td>
+                            <td>
+                                <span class="badge bg-<?= $n['note_type'] === 'question' ? 'info' : ($n['note_type'] === 'discrepancy' ? 'danger' : ($n['note_type'] === 'approval_note' ? 'success' : 'secondary')) ?>">
+                                    <?= ucfirst(htmlspecialchars($n['note_type'])) ?>
+                                </span>
+                            </td>
+                            <td><?= nl2br(htmlspecialchars($n['note'])) ?></td>
+                            <td><small><?= date('d M Y H:i', strtotime($n['created_at'])) ?></small></td>
+                            <td>
+                                <?php if ((int)$n['is_resolved']): ?>
+                                    <span class="badge bg-success">Resolved</span>
+                                <?php else: ?>
+                                    <form method="POST" action="<?= BASE_URL ?>/admin/payout-notes/<?= intval($n['id']) ?>/resolve" style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Resolve</button>
+                                    </form>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <div class="text-center text-muted py-3">
+                <i class="fas fa-comment-slash fa-2x mb-2 opacity-50"></i>
+                <p class="mb-0">No notes yet. Add a comment or question about this payout batch.</p>
+            </div>
+        <?php endif; ?>
+    </div>
+</div>
+
 <script>
 function completeEntry(id, name) {
     document.getElementById('completeEntryId').value = id;

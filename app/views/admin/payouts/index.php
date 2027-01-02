@@ -10,10 +10,17 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
 <div class="container-fluid py-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
-                <h2 class="mb-1"><i class="fas fa-money-bill-wave me-2 text-success"></i>Payouts</h2>
-                <p class="text-muted mb-0">Manage network commissions payouts</p>
+                <h2 class="mb-1"><i class="fas fa-money-bill-wave me-2 text-success"></i>Payouts (Compatibility)</h2>
+                <p class="text-muted mb-0">Legacy payout records. Canonical disbursement flow is Payout Batches (UTR/reference audit trail).</p>
             </div>
-            <a href="<?php echo e($base); ?>/admin/dashboard" class="btn btn-outline-secondary">Back</a>
+            <div class="d-flex gap-2">
+                <a href="<?php echo e($base); ?>/admin/payout-batches" class="btn btn-primary"><i class="fas fa-layer-group me-1"></i>Open Payout Batches</a>
+                <a href="<?php echo e($base); ?>/admin/dashboard" class="btn btn-outline-secondary">Back</a>
+            </div>
+        </div>
+
+        <div class="alert alert-info">
+            <strong>Flow:</strong> Approved commission queue → Payout Batch → Bank transfer/UPI → Mark paid with UTR (or import UTR CSV). This page shows legacy/compatibility payout records.
         </div>
         
         <!-- Stats -->
@@ -69,8 +76,8 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">Payout Requests</h5>
-                <a href="<?php echo e($base); ?>/admin/payouts/list/all" class="btn btn-sm btn-success">
-                    <i class="fas fa-sync me-2"></i>Process Batch
+                <a href="<?php echo e($base); ?>/admin/payout-batches" class="btn btn-sm btn-success">
+                    <i class="fas fa-layer-group me-2"></i>Canonical Payout Batches
                 </a>
             </div>
             <div class="card-body aps-cp-card-body">

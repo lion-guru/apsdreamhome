@@ -12,8 +12,9 @@ $totalAmount = array_sum(array_column($approved, 'amount'));
         <a href="<?= htmlspecialchars($base) ?>/admin/commission" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Back</a>
     </div>
 
-    <div class="alert alert-info">
-        <strong>Canonical rule:</strong> mark commission paid only after manual bank/UPI transfer is done. UTR/reference is required and will be recorded in payout audit trail.
+    <div class="alert alert-info d-flex justify-content-between align-items-center gap-2 flex-wrap">
+        <div><strong>Canonical rule:</strong> mark commission paid only after manual bank/UPI transfer is done. UTR/reference is required and will be recorded in payout audit trail.</div>
+        <a class="btn btn-sm btn-outline-primary" href="<?= htmlspecialchars($base) ?>/admin/payout-batches"><i class="fas fa-layer-group me-1"></i>Open Payout Batches</a>
     </div>
 
     <div class="row mb-4">

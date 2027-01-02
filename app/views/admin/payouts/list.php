@@ -3,18 +3,20 @@
     <div class="page-header mb-4">
         <div class="row align-items-center">
             <div class="col">
-                <h3 class="page-title"><i class="fas fa-money-bill-wave me-2"></i>Payout List</h3>
+                <h3 class="page-title"><i class="fas fa-money-bill-wave me-2"></i>Payout List (Compatibility)</h3>
                 <ul class="breadcrumb">
                     <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/dashboard">Dashboard</a></li>
                     <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/payouts">Payouts</a></li>
                     <li class="breadcrumb-item active">List</li>
                 </ul>
             </div>
-            <div class="col-auto">
+            <div class="col-auto d-flex gap-2">
+                <a href="<?= BASE_URL ?>/admin/payout-batches" class="btn btn-primary btn-sm"><i class="fas fa-layer-group me-1"></i>Payout Batches</a>
                 <a href="<?= BASE_URL ?>/admin/payouts/analytics" class="btn btn-info btn-sm"><i class="fas fa-chart-bar me-1"></i>Analytics</a>
             </div>
         </div>
     </div>
+    <div class="alert alert-info py-2"><strong>Canonical flow:</strong> Queue approved commissions → Payout Batch → UTR/Import CSV → Paid. This list is legacy compatibility.</div>
     <div class="card shadow-sm border-0">
         <div class="card-header bg-white py-3">
             <div class="row align-items-center">

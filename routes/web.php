@@ -5587,6 +5587,11 @@ $router->post('/admin/payout-batches/process/{id}',                          'Ap
 $router->post('/admin/payout-batches/complete-entry',                        'App\\Http\\Controllers\\Admin\\PayoutBatchController@completeEntry');
 $router->post('/admin/payout-batches/export/{id}',                           'App\\Http\\Controllers\\Admin\\PayoutBatchController@export');
 
+// Payout notes / question system
+$router->get('/admin/payout-batches/{id}/notes',                             'App\\Http\\Controllers\\Admin\\PayoutBatchController@notes');
+$router->post('/admin/payout-batches/{id}/notes',                            'App\\Http\\Controllers\\Admin\\PayoutBatchController@addNote');
+$router->post('/admin/payout-notes/{noteId}/resolve',                        'App\\Http\\Controllers\\Admin\\PayoutBatchController@resolveNote');
+
 // MLM section (redirect stubs to MlmRewardsController)
 $router->get('/admin/mlm/rank-criteria', 'App\\Http\\Controllers\\Admin\\MlmRewardsController@rankCriteria');
 $router->get('/admin/mlm/upgrades', 'App\\Http\\Controllers\\Admin\\MlmRewardsController@upgrades');

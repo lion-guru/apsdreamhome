@@ -7,8 +7,14 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
 ?>
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3"><i class="fas fa-money-bill-wave me-2 text-success"></i>Commission Payouts</h1>
-        <a href="<?php echo e($base); ?>/admin/commission" class="btn btn-secondary">Back</a>
+        <div>
+            <h1 class="h3 mb-1"><i class="fas fa-money-bill-wave me-2 text-success"></i>Commission Payouts</h1>
+            <div class="text-muted small">Use UTR/reference for manual disbursement. Canonical audit trail: payout batches/entries.</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="<?php echo e($base); ?>/admin/payout-batches" class="btn btn-primary"><i class="fas fa-layer-group me-1"></i>Payout Batches</a>
+            <a href="<?php echo e($base); ?>/admin/commission" class="btn btn-secondary">Back</a>
+        </div>
     </div>
 
     <!-- Stats -->
@@ -87,7 +93,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                 </div>
                 <div class="mt-3">
                     <button class="btn btn-success" id="btnBulkPay" disabled onclick="bulkPay()">
-                        <i class="fas fa-money-bill-wave me-2"></i>Process Selected Payouts
+                        <i class="fas fa-money-bill-wave me-2"></i>Mark Selected Paid (UTR)
                     </button>
                     <span id="selectedTotal" class="ms-3 text-muted"></span>
                 </div>

@@ -194,6 +194,13 @@ class CommissionController extends AdminController
             return $this->jsonResponse(['success' => false, 'message' => 'Invalid request method'], 400);
         }
 
+        // Role-based payout authorization: finance/executive roles can process manual payouts.
+        $userRole = $_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin';
+        $allowedPayoutRoles = ['super_admin','ceo','cfo','coo','finance_director','finance_head','finance_manager','senior_accountant','accountant','admin'];
+        if (!in_array(strtolower($userRole), $allowedPayoutRoles, true)) {
+            return $this->jsonResponse(['success' => false, 'message' => 'Your role is not authorized to process payouts.'], 403);
+        }
+
         try {
             $commissionIds = $_POST['commission_ids'] ?? [];
             $payoutMethod = trim((string)($_POST['payout_method'] ?? 'bank_transfer'));

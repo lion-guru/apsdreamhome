@@ -209,11 +209,13 @@ class PayoutController extends AdminController
             $this->db->beginTransaction();
 
             try {
+                                $tenantId = (int)$this->tenantId();
+                if ($tenantId <= 0) { $tenantId = 1; }
                 // Get payout details (locked — concurrent re-POSTs serialize here;
                 // the loser sees non-pending and exits at the guard below).
-                $sql = "SELECT * FROM commission_payouts WHERE id = ? AND status = 'pending' LIMIT 1 FOR UPDATE";
+                $sql = "SELECT * FROM commission_payouts WHERE id = ? AND tenant_id = ? AND status = 'pending' LIMIT 1 FOR UPDATE";
                 $stmt = $this->db->prepare($sql);
-                $stmt->execute([$payoutId]);
+                $stmt->execute([$payoutId, $tenantId]);
                 $payout = $stmt->fetch();
 
                 if (!$payout) {
@@ -225,9 +227,9 @@ class PayoutController extends AdminController
                 $sql = "UPDATE commission_payouts
                         SET status = 'paid', transaction_id = ?,
                             notes = ?, updated_at = NOW()
-                        WHERE id = ?";
+                        WHERE id = ? AND tenant_id = ? AND status = 'pending'";
                 $stmt = $this->db->prepare($sql);
-                $stmt->execute([$transactionId, $notes, $payoutId]);
+                $stmt->execute([$transactionId, $notes, $payoutId, $tenantId]);
 
                 // Update commission ledger status via payout link table (fallback: no-op if none linked).
                 $sql = "UPDATE mlm_commission_ledger
@@ -436,36 +438,39 @@ class PayoutController extends AdminController
     private function getPayoutStats(): array
     {
         try {
+            $tenantId = (int)$this->tenantId();
+            if ($tenantId <= 0) { $tenantId = 1; }
             $stats = [];
 
             // Total payouts
             $sql = "SELECT COUNT(*) as total, COALESCE(SUM(amount), 0) as total_amount
-                    FROM commission_payouts";
-            $result = $this->db->fetchOne($sql);
+                    FROM commission_payouts WHERE tenant_id = ?";
+            $result = $this->db->fetchOne($sql, [$tenantId]);
             $stats['total_payouts'] = (int)($result['total'] ?? 0);
             $stats['total_amount'] = (float)($result['total_amount'] ?? 0);
 
             // Pending payouts
             $sql = "SELECT COUNT(*) as total, COALESCE(SUM(amount), 0) as total_amount
-                    FROM commission_payouts WHERE status = 'pending'";
-            $result = $this->db->fetchOne($sql);
+                    FROM commission_payouts WHERE tenant_id = ? AND status = 'pending'";
+            $result = $this->db->fetchOne($sql, [$tenantId]);
             $stats['pending_payouts'] = (int)($result['total'] ?? 0);
             $stats['pending_amount'] = (float)($result['total_amount'] ?? 0);
 
             // Processed/paid payouts
             $sql = "SELECT COUNT(*) as total, COALESCE(SUM(amount), 0) as total_amount
-                    FROM commission_payouts WHERE status = 'paid'";
-            $result = $this->db->fetchOne($sql);
+                    FROM commission_payouts WHERE tenant_id = ? AND status = 'paid'";
+            $result = $this->db->fetchOne($sql, [$tenantId]);
             $stats['processed_payouts'] = (int)($result['total'] ?? 0);
             $stats['processed_amount'] = (float)($result['total_amount'] ?? 0);
 
             // This month's payouts
             $sql = "SELECT COUNT(*) as total, COALESCE(SUM(amount), 0) as total_amount
                     FROM commission_payouts
-                    WHERE MONTH(payout_date) = MONTH(CURRENT_DATE)
+                    WHERE tenant_id = ?
+                    AND MONTH(payout_date) = MONTH(CURRENT_DATE)
                     AND YEAR(payout_date) = YEAR(CURRENT_DATE)
                     AND status = 'paid'";
-            $result = $this->db->fetchOne($sql);
+            $result = $this->db->fetchOne($sql, [$tenantId]);
             $stats['monthly_payouts'] = (int)($result['total'] ?? 0);
             $stats['monthly_amount'] = (float)($result['total_amount'] ?? 0);
 
@@ -482,13 +487,15 @@ class PayoutController extends AdminController
     private function getPendingPayouts(): array
     {
         try {
+            $tenantId = (int)$this->tenantId();
+            if ($tenantId <= 0) { $tenantId = 1; }
             $sql = "SELECT p.*, u.name as associate_name, u.email as associate_email
                     FROM commission_payouts p
                     JOIN users u ON p.associate_id = u.id
-                    WHERE p.status = 'pending'
+                    WHERE p.tenant_id = ? AND p.status = 'pending'
                     ORDER BY p.created_at ASC
                     LIMIT 10";
-            return $this->db->fetchAll($sql) ?: [];
+            return $this->db->fetchAll($sql, [$tenantId]) ?: [];
         } catch (\Throwable $e) {
             $this->loggingService->error("Get Pending Payouts error: " . $e->getMessage());
             return [];
@@ -501,13 +508,15 @@ class PayoutController extends AdminController
     private function getRecentPayouts(): array
     {
         try {
+            $tenantId = (int)$this->tenantId();
+            if ($tenantId <= 0) { $tenantId = 1; }
             $sql = "SELECT p.*, u.name as associate_name, u.email as associate_email
                     FROM commission_payouts p
                     JOIN users u ON p.associate_id = u.id
-                    WHERE p.status = 'paid'
+                    WHERE p.tenant_id = ? AND p.status = 'paid'
                     ORDER BY p.payout_date DESC
                     LIMIT 10";
-            return $this->db->fetchAll($sql) ?: [];
+            return $this->db->fetchAll($sql, [$tenantId]) ?: [];
         } catch (\Throwable $e) {
             $this->loggingService->error("Get Recent Payouts error: " . $e->getMessage());
             return [];
@@ -564,29 +573,34 @@ class PayoutController extends AdminController
     private function createPayoutForAssociate(int $associateId, bool $includePending): array
     {
         try {
-            $tenantId = (int) ($_SESSION['tenant_id'] ?? 1);
+            $tenantId = (int)$this->tenantId();
+            if ($tenantId <= 0) { $tenantId = 1; }
 
-            // Get approved commissions for associate (exclude already-linked/paid in payout link table).
+            // Get approved commissions for associate (tenant-scoped, exclude already-linked/paid).
             $sql = "SELECT mcl.id, mcl.amount FROM mlm_commission_ledger mcl
-                    WHERE mcl.beneficiary_user_id = ? AND mcl.status = 'approved'
+                    WHERE mcl.tenant_id = ?
+                      AND mcl.beneficiary_user_id = ?
+                      AND mcl.status = 'approved'
                       AND NOT EXISTS (
                           SELECT 1 FROM commission_payout_commissions cpc
                           WHERE cpc.commission_id = mcl.id
                       )";
             $stmt = $this->db->prepare($sql);
-            $stmt->execute([$associateId]);
+            $stmt->execute([$tenantId, $associateId]);
             $commissions = $stmt->fetchAll() ?: [];
 
             if ($includePending) {
-                // Also include pending commissions (not already linked).
+                // Also include pending commissions (tenant-scoped, not already linked).
                 $sql = "SELECT mcl.id, mcl.amount FROM mlm_commission_ledger mcl
-                        WHERE mcl.beneficiary_user_id = ? AND mcl.status = 'pending'
+                        WHERE mcl.tenant_id = ?
+                          AND mcl.beneficiary_user_id = ?
+                          AND mcl.status = 'pending'
                           AND NOT EXISTS (
                               SELECT 1 FROM commission_payout_commissions cpc
                               WHERE cpc.commission_id = mcl.id
                           )";
                 $stmt = $this->db->prepare($sql);
-                $stmt->execute([$associateId]);
+                $stmt->execute([$tenantId, $associateId]);
                 $pendingCommissions = $stmt->fetchAll() ?: [];
                 $commissions = array_merge($commissions, $pendingCommissions);
             }

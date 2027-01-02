@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\PayoutBatchService;
+use App\Services\LoggingService;
 
 /**
  * Payout Batch Controller
@@ -15,10 +16,14 @@ class PayoutBatchController extends AdminController
     /** @var PayoutBatchService */
     private $service;
 
+    /** @var LoggingService */
+    private $loggingService;
+
     public function __construct()
     {
         parent::__construct();
         $this->service = new PayoutBatchService();
+        $this->loggingService = new LoggingService();
     }
 
     /**
@@ -125,13 +130,28 @@ class PayoutBatchController extends AdminController
         $page = max(1, (int)($_GET['page'] ?? 1));
         $entries = $this->service->getBatchEntries($id, $page, 50);
 
+        // Fetch notes for this batch
+        $tid = (int)$this->tenantId();
+        if ($tid <= 0) { $tid = 1; }
+        $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+        $stmt = $pdo->prepare("
+            SELECT pn.*, u.name as author_name
+            FROM payout_notes pn
+            LEFT JOIN users u ON u.id = pn.author_user_id
+            WHERE pn.payout_batch_id = ? AND pn.tenant_id = ?
+            ORDER BY pn.created_at DESC
+        ");
+        $stmt->execute([$id, $tid]);
+        $payoutNotes = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+
         $data = [
-            'title'   => 'Batch: ' . $batch['batch_name'],
-            'batch'   => $batch,
-            'entries' => $entries['items'],
+            'title'      => 'Batch: ' . $batch['batch_name'],
+            'batch'      => $batch,
+            'entries'    => $entries['items'],
             'total_entries' => $entries['total'],
             'entry_page' => $entries['page'],
             'entry_total_pages' => $entries['total_pages'],
+            'payout_notes' => $payoutNotes,
         ];
 
         $this->render('admin/payout-batches/detail', $data);
@@ -171,11 +191,47 @@ class PayoutBatchController extends AdminController
     }
 
     /**
+     * Payout action permissions by role (level-based, from RBACManager).
+     *
+     * Finance & executive roles can approve; operations roles can process;
+     * any admin can view and add notes.
+     *
+     * approve: super_admin, ceo, cfo, coo, finance_director, finance_head,
+     *          finance_manager, senior_accountant, accountant, admin
+     * process: super_admin, ceo, cfo, coo, operations_director,
+     *          operations_manager, finance_director, finance_head,
+     *          finance_manager, senior_accountant, accountant, admin
+     */
+    private function canApprovePayouts(string $role): bool
+    {
+        return in_array(strtolower($role), [
+            'super_admin','ceo','cfo','coo','finance_director','finance_head',
+            'finance_manager','senior_accountant','accountant','admin',
+        ], true);
+    }
+
+    private function canProcessPayouts(string $role): bool
+    {
+        return in_array(strtolower($role), [
+            'super_admin','ceo','cfo','coo','operations_director',
+            'operations_manager','finance_director','finance_head',
+            'finance_manager','senior_accountant','accountant','admin',
+        ], true);
+    }
+
+    /**
      * POST /admin/payout-batches/approve
      * Approve batch.
      */
     public function approve(int $id): void
     {
+        $this->requireAdmin();
+        $userRole = $_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin';
+        if (!$this->canApprovePayouts($userRole)) {
+            $this->setFlash('error', 'Your role is not authorized to approve payout batches.');
+            $this->redirect('/admin/payout-batches/' . $id);
+            return;
+        }
         $approvedBy = (int)($_SESSION['admin_id'] ?? 0);
         $result = $this->service->approveBatch($id, $approvedBy);
         $_SESSION[$result['success'] ? 'flash_success' : 'flash_error'] = $result['success'] ? 'Batch approved.' : $result['error'];
@@ -188,6 +244,7 @@ class PayoutBatchController extends AdminController
      */
     public function reject(int $id): void
     {
+        $this->requireAdmin();
         $rejectedBy = (int)($_SESSION['admin_id'] ?? 0);
         $reason = trim($_POST['reason'] ?? '');
         $result = $this->service->rejectBatch($id, $rejectedBy, $reason);
@@ -201,6 +258,13 @@ class PayoutBatchController extends AdminController
      */
     public function process(int $id): void
     {
+        $this->requireAdmin();
+        $userRole = $_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin';
+        if (!$this->canProcessPayouts($userRole)) {
+            $this->setFlash('error', 'Your role is not authorized to process payout batches.');
+            $this->redirect('/admin/payout-batches/' . $id);
+            return;
+        }
         $processedBy = (int)($_SESSION['admin_id'] ?? 0);
         $result = $this->service->startProcessing($id, $processedBy);
         $_SESSION[$result['success'] ? 'flash_success' : 'flash_error'] = $result['success'] ? 'Batch processing started.' : $result['error'];
@@ -213,6 +277,7 @@ class PayoutBatchController extends AdminController
      */
     public function completeEntry(): void
     {
+        $this->requireAdmin();
         $entryId = (int)($_POST['entry_id'] ?? 0);
         $ref = trim($_POST['payment_ref'] ?? '');
         $result = $this->service->completeEntry($entryId, $ref);
@@ -743,5 +808,122 @@ class PayoutBatchController extends AdminController
             $_SESSION['flash_error'] = $result['error'];
             $this->redirect('/admin/payout-batches/' . $id);
         }
+    }
+
+    /**
+     * GET /admin/payout-batches/{id}/notes
+     * List notes/questions on a payout batch.
+     */
+    public function notes(int $id): void
+    {
+        $this->requireAdmin();
+        $tid = (int)$this->tenantId();
+        if ($tid <= 0) { $tid = 1; }
+
+        $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+        $stmt = $pdo->prepare("
+            SELECT pn.*, u.name as author_name, u.role as author_role
+            FROM payout_notes pn
+            LEFT JOIN users u ON u.id = pn.author_user_id
+            WHERE pn.payout_batch_id = ? AND pn.tenant_id = ?
+            ORDER BY pn.created_at DESC
+        ");
+        $stmt->execute([$id, $tid]);
+        $notes = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+
+        $this->data = array_merge($this->data ?: [], [
+            'page_title' => 'Payout Notes',
+            'payout_notes' => $notes,
+            'payout_batch_id' => $id,
+        ]);
+        $this->render('admin/payout-batches/notes', $this->data);
+    }
+
+    /**
+     * POST /admin/payout-batches/{id}/notes
+     * Add a note/question on a payout batch.
+     */
+    public function addNote(int $id): void
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $noteType = trim($_POST['note_type'] ?? 'comment');
+        $note = trim($_POST['note'] ?? '');
+        $entryId = (int)($_POST['payout_entry_id'] ?? 0);
+
+        if ($note === '') {
+            $this->setFlash('error', 'Note cannot be empty.');
+            $this->redirect('/admin/payout-batches/' . $id);
+            return;
+        }
+
+        if (!in_array($noteType, ['question', 'comment', 'approval_note', 'discrepancy', 'followup'], true)) {
+            $noteType = 'comment';
+        }
+
+        $tid = (int)$this->tenantId();
+        if ($tid <= 0) { $tid = 1; }
+        $authorId = (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+        $authorRole = $_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin';
+
+        try {
+            $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+            $stmt = $pdo->prepare("
+                INSERT INTO payout_notes
+                    (payout_batch_id, payout_entry_id, author_user_id, author_role, note_type, note, is_internal, tenant_id, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, 1, ?, NOW(), NOW())
+            ");
+            $stmt->execute([$id, $entryId > 0 ? $entryId : null, $authorId, $authorRole, $noteType, $note, $tid]);
+
+            $this->loggingService->logUserActivity($authorId, 'payout_note_added', [
+                'payout_batch_id' => $id,
+                'payout_entry_id' => $entryId > 0 ? $entryId : null,
+                'note_type' => $noteType,
+            ]);
+
+            $this->setFlash('success', 'Note added.');
+        } catch (\Throwable $e) {
+            $this->loggingService->error('PayoutBatchController::addNote error: ' . $e->getMessage());
+            $this->setFlash('error', 'Failed to add note.');
+        }
+
+        $this->redirect('/admin/payout-batches/' . $id);
+    }
+
+    /**
+     * POST /admin/payout-notes/{noteId}/resolve
+     * Mark a payout note as resolved.
+     */
+    public function resolveNote(int $noteId): void
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $tid = (int)$this->tenantId();
+        if ($tid <= 0) { $tid = 1; }
+        $resolvedBy = (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+
+        try {
+            $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+            $stmt = $pdo->prepare("
+                UPDATE payout_notes
+                SET is_resolved = 1, resolved_by = ?, resolved_at = NOW(), updated_at = NOW()
+                WHERE id = ? AND tenant_id = ? AND is_resolved = 0
+            ");
+            $stmt->execute([$resolvedBy, $noteId, $tid]);
+
+            if ($stmt->rowCount() === 1) {
+                $this->setFlash('success', 'Note marked as resolved.');
+            } else {
+                $this->setFlash('error', 'Note not found or already resolved.');
+            }
+        } catch (\Throwable $e) {
+            $this->loggingService->error('PayoutBatchController::resolveNote error: ' . $e->getMessage());
+            $this->setFlash('error', 'Failed to resolve note.');
+        }
+
+        $referer = $_SERVER['HTTP_REFERER'] ?? '/admin/payout-batches';
+        $this->redirect($referer);
     }
 }
