@@ -254,8 +254,13 @@ $flashError = $this->getFlash('error');
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Transaction ID</label>
-                            <input aria-label="Transaction id" type="text" id="transactionId" class="form-control" placeholder="Optional">
+                            <label class="form-label">Transaction / UTR / Cheque Ref <span class="text-danger" id="emiRefReq">*</span></label>
+                            <input aria-label="Transaction id" type="text" id="transactionId" class="form-control" placeholder="UTR / cheque no / receipt ref">
+                            <div class="form-text">Cash ke alawa ref required. Cash me receipt/ref no daalna recommended hai.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Received In / Deposited To</label>
+                            <input aria-label="Deposit location" type="text" id="depositTo" class="form-control" placeholder="Cash drawer / bank account / teller">
                         </div>
                     </form>
                 </div>
@@ -290,12 +295,20 @@ $flashError = $this->getFlash('error');
         }
         
         function submitPayment() {
+            const method = document.getElementById('paymentMethod').value;
+            const ref = document.getElementById('transactionId').value.trim();
+            const depositTo = document.getElementById('depositTo').value.trim();
+            if (method !== 'cash' && !ref) {
+                showToast('Transaction/UTR/cheque reference is required for non-cash payments.', 'warning');
+                return;
+            }
             const formData = new FormData();
             formData.append('schedule_id', document.getElementById('scheduleId').value);
             formData.append('amount', document.getElementById('paymentAmount').value);
-            formData.append('payment_method', document.getElementById('paymentMethod').value);
-            formData.append('transaction_id', document.getElementById('transactionId').value);
-            
+            formData.append('payment_method', method);
+            formData.append('transaction_id', ref);
+            formData.append('deposit_to', depositTo);
+
             showLoader();
             fetch('<?php echo e($base); ?>/admin/emi/payment/<?php echo $emi_plan['id'] ?? 0; ?>', {
                 method: 'POST',
@@ -314,7 +327,7 @@ $flashError = $this->getFlash('error');
                 console.error('Error:', error);
                 showToast('An error occurred', 'danger');
             }).finally(() => hideLoader());
-            
+
             paymentModalInstance()?.hide();
         }
     </script>

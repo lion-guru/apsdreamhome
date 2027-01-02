@@ -74,8 +74,8 @@ ob_start();
                                 <input aria-label="Installment id" type="number" class="form-control" name="installment_id" placeholder="Leave blank if not EMI payment">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Reference Number</label>
-                                <input aria-label="Reference number" type="text" class="form-control" name="reference_number" placeholder="Cheque no, UPI ref, etc.">
+                                <label class="form-label">Reference Number <span class="text-danger">*</span> <small class="text-muted">(required for cheque/UPI/bank)</small></label>
+                                <input aria-label="Reference number" type="text" class="form-control" name="reference_number" placeholder="Cheque no, UPI ref, bank ref">
                             </div>
                         </div>
                     </div>

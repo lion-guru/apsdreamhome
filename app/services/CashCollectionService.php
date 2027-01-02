@@ -33,6 +33,11 @@ class CashCollectionService
         }
         $amount = (float)$data['amount'];
         if ($amount <= 0) return ['success' => false, 'error' => 'Amount must be positive'];
+        $method = strtolower((string)($data['payment_method'] ?? 'cash'));
+        $ref = trim((string)($data['reference_number'] ?? ''));
+        if (in_array($method, ['cheque','upi','bank_transfer'], true) && $ref === '') {
+            return ['success' => false, 'error' => 'Reference number is required for cheque/UPI/bank transfer'];
+        }
 
         try {
             $collectionNumber = 'CC-' . date('Ymd') . '-' . str_pad(mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);

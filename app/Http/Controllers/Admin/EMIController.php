@@ -501,8 +501,12 @@ class EMIController extends AdminController
             $amount = (float)($_POST['amount'] ?? 0);
             $method = preg_replace('/[^a-z_]/i','',(string)($_POST['payment_method'] ?? ''));
             $ref = trim((string)($_POST['transaction_id'] ?? ''));
+            $depositTo = trim((string)($_POST['deposit_to'] ?? ''));
             if ($pid <= 0 || $sid <= 0 || $amount <= 0 || $method === '') return $this->jsonError('Invalid payment details', 400);
-            if (!in_array(strtolower($method), ['neft','upi','cheque','cash','card','online'], true)) return $this->jsonError('Invalid payment method', 400);
+            $methodNorm = strtolower($method);
+            if (!in_array($methodNorm, ['neft','upi','cheque','cash','card','online','bank_transfer'], true)) return $this->jsonError('Invalid payment method', 400);
+            if ($methodNorm !== 'cash' && $ref === '') return $this->jsonError('Transaction/UTR/cheque reference is required for non-cash payments', 400);
+            if ($depositTo !== '') { $ref = trim($ref . ($ref !== '' ? ' | ' : '') . 'Deposited to: ' . mb_substr($depositTo, 0, 120)); }
 
             $result = $this->applyEmiPayment($pid, $sid, $amount, $method, $ref !== '' ? $ref : null);
             if (empty($result['success'])) {

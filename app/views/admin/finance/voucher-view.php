@@ -18,8 +18,12 @@ $createdAt = htmlspecialchars((string)($v['created_at'] ?? ''));
             <h2 class="mb-1"><i class="fas fa-receipt me-2 text-primary"></i>Voucher / Receipt</h2>
             <div class="text-muted small">Read-only audit record from <code>payment_voucher_log</code>.</div>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 flex-wrap">
             <button onclick="window.print()" class="btn btn-outline-primary btn-sm"><i class="fas fa-print me-1"></i>Print</button>
+            <?php
+              $waText = rawurlencode("APS Dream Homes Receipt/Voucher\nNo: " . ($v['voucher_number'] ?? '-') . "\nDate: " . ($v['voucher_date'] ?? ($v['created_at'] ?? '-')) . "\nAmount: Rs " . number_format((float)($v['amount'] ?? 0), 2) . "\nRef: " . ($v['generated_for'] ?? '-') . " #" . ($v['reference_id'] ?? '-') . "\n" . ($v['narration'] ?? ''));
+            ?>
+            <a class="btn btn-outline-success btn-sm" target="_blank" href="https://wa.me/?text=<?= $waText ?>"><i class="fab fa-whatsapp me-1"></i>WhatsApp Share</a>
             <a href="<?= BASE_URL ?>/admin/finance/money-register" class="btn btn-outline-secondary btn-sm">Money Register</a>
         </div>
     </div>
