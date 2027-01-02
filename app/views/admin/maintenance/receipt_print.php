@@ -87,11 +87,21 @@ $receiptNo = $due['receipt_id'] ?? ($due['receipt_number'] ?? ('MNT-' . ($due['i
                 </div>
                 <div class="detail-row">
                     <span class="detail-label">Payment Mode</span>
-                    <span class="detail-value"><?= htmlspecialchars($due['payment_mode'] ?? '—') ?></span>
+                    <span class="detail-value"><?= htmlspecialchars($due['payment_mode'] ?? '-') ?></span>
                 </div>
                 <div class="detail-row">
+                    <span class="detail-label">Transaction Ref / UTR</span>
+                    <span class="detail-value"><?= htmlspecialchars($due['transaction_ref'] ?? '-') ?></span>
+                </div>
+                <?php if (!empty($due['notes'])): ?>
+                <div class="detail-row">
+                    <span class="detail-label">Notes</span>
+                    <span class="detail-value"><?= htmlspecialchars($due['notes']) ?></span>
+                </div>
+                <?php endif; ?>
+                <div class="detail-row">
                     <span class="detail-label">Paid On</span>
-                    <span class="detail-value"><?= htmlspecialchars($due['paid_at'] ?? '—') ?></span>
+                    <span class="detail-value"><?= htmlspecialchars($due['paid_at'] ?? '-') ?></span>
                 </div>
                 <div class="detail-row">
                     <span class="detail-label">Due Date Was</span>

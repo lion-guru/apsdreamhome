@@ -157,9 +157,43 @@ class CommercialLeaseController extends AdminController
         $mode = trim((string)($_POST['payment_mode'] ?? 'upi'));
         $ref = trim((string)($_POST['payment_ref'] ?? ''));
         $notes = trim((string)($_POST['notes'] ?? ''));
+        $depositTo = trim((string)($_POST['deposit_to'] ?? ''));
+
+        if ($mode !== 'cash' && $ref === '') {
+            $_SESSION['flash_error'] = 'Reference/UTR/cheque no. required for non-cash rent receipt.';
+            $this->redirect($leaseId > 0 ? '/admin/commercial-leases/' . $leaseId : '/admin/commercial-leases');
+            return;
+        }
+        if ($depositTo !== '') {
+            $notes = trim($notes . ($notes !== '' ? ' | ' : '') . 'Deposited to: ' . $depositTo);
+        }
 
         $ok = $this->leaseService->recordPayment($invId, $amount, $mode, $ref, $notes);
         if ($ok) {
+            // Best-effort cashbook trail for rent receipt
+            try {
+                $inv = $this->db->fetch("SELECT id, invoice_no, lease_id, tenant_id FROM lease_rent_invoices WHERE id = ? LIMIT 1", [$invId]);
+                $voucherNo = 'LRI-' . $invId . '-' . strtoupper(substr(md5($invId . '|' . $amount . '|' . $ref . '|' . date('Y-m-d H:i:s')), 0, 6));
+                $exists2 = $this->db->fetchOne("SELECT id FROM daily_cash_book WHERE reference_type = 'lease_rent_invoice' AND voucher_number = ? LIMIT 1", [$voucherNo]);
+                if (!$exists2) {
+                    $this->db->insert('daily_cash_book', [
+                        'tenant_id' => (int)($inv['tenant_id'] ?? $this->tenantId() ?: 1),
+                        'transaction_date' => date('Y-m-d'),
+                        'transaction_type' => 'receipt',
+                        'category' => 'lease_rent',
+                        'amount' => $amount,
+                        'payment_mode' => $mode,
+                        'reference_type' => 'lease_rent_invoice',
+                        'reference_id' => $invId,
+                        'description' => mb_substr('Commercial rent receipt ' . ($inv['invoice_no'] ?? ('#' . $invId)) . ($ref !== '' ? ' | ref=' . $ref : '') . ($depositTo !== '' ? ' | deposited_to=' . $depositTo : ''), 0, 500),
+                        'voucher_number' => $voucherNo,
+                        'recorded_by' => (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0) ?: null,
+                        'created_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                error_log('CommercialLeaseController::payInvoice cashbook: ' . $e->getMessage());
+            }
             $_SESSION['flash_success'] = 'Payment of ₹' . number_format($amount, 2) . ' recorded successfully.';
         } else {
             $_SESSION['flash_error'] = 'Failed to record payment.';

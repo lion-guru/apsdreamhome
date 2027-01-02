@@ -151,13 +151,25 @@ $typeLabels = [
             <div class="col-md-2"><label class="form-label small mb-0">Period (blank = paid month)</label>
                 <input aria-label="Period label" type="text" name="period_label" class="form-control form-control-sm" maxlength="30" placeholder="e.g. 2026-12">
             </div>
-            <div class="col-md-1"><label class="form-label small mb-0">Mode</label>
-                <input aria-label="Mode" type="text" name="mode" class="form-control form-control-sm" maxlength="30" placeholder="cash / bank / upi">
+            <div class="col-md-2"><label class="form-label small mb-0">Mode</label>
+                <select aria-label="Mode" name="mode" class="form-select form-select-sm">
+                    <option value="cash">Cash</option>
+                    <option value="upi">UPI</option>
+                    <option value="bank_transfer">Bank Transfer</option>
+                    <option value="cheque">Cheque</option>
+                    <option value="other">Other</option>
+                </select>
             </div>
-            <div class="col-md-2"><label class="form-label small mb-0">Notes</label>
+            <div class="col-md-2"><label class="form-label small mb-0">Ref/UTR (non-cash required)</label>
+                <input aria-label="Payment reference" type="text" name="payment_ref" class="form-control form-control-sm" maxlength="100" placeholder="UTR / cheque / receipt no">
+            </div>
+            <div class="col-md-3"><label class="form-label small mb-0">Deposited to (bank/counter)</label>
+                <input aria-label="Deposited to" type="text" name="deposit_to" class="form-control form-control-sm" maxlength="120" placeholder="HDFC / cash counter">
+            </div>
+            <div class="col-md-3"><label class="form-label small mb-0">Notes</label>
                 <input aria-label="Payment notes" type="text" name="notes" class="form-control form-control-sm" maxlength="1000">
             </div>
-            <div class="col-md-1"><button type="submit" class="btn btn-success btn-sm w-100">Record payment</button></div>
+            <div class="col-md-2"><button type="submit" class="btn btn-success btn-sm w-100">Record payment</button></div>
         </form>
     </div></div>
     <?php endforeach; ?>

@@ -173,8 +173,12 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                                                                 </select>
                                                             </div>
                                                             <div class="mb-3">
-                                                                <label for="pay_ref_<?= $inv['id'] ?>" class="form-label">Transaction UTR / Cheque Ref</label>
+                                                                <label for="pay_ref_<?= $inv['id'] ?>" class="form-label">Transaction UTR / Cheque Ref <span class="text-danger">*</span> <small class="text-muted">(required for non-cash)</small></label>
                                                                 <input aria-label="Pay ref inv" type="text" class="form-control" id="pay_ref_<?= $inv['id'] ?>" name="payment_ref" placeholder="e.g. UTR-20261012-987654">
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label for="pay_dep_<?= $inv['id'] ?>" class="form-label">Deposited To (Bank/Cash Counter)</label>
+                                                                <input aria-label="Deposited to" type="text" class="form-control" id="pay_dep_<?= $inv['id'] ?>" name="deposit_to" placeholder="e.g. HDFC Current A/c / Cash counter">
                                                             </div>
                                                         </div>
                                                         <div class="modal-footer">

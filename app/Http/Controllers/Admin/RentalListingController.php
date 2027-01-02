@@ -225,9 +225,19 @@ class RentalListingController extends AdminController
         if ($periodLabel === '') {
             $periodLabel = substr($paidDate, 0, 7);
         }
-        $mode = mb_substr(trim((string) ($_POST['mode'] ?? '')), 0, 30);
-        $notes = mb_substr(trim((string) ($_POST['notes'] ?? '')), 0, 1000);
+        $mode = mb_substr(trim((string) ($_POST['mode'] ?? 'cash')), 0, 30);
+        $paymentRef = mb_substr(trim((string) ($_POST['payment_ref'] ?? '')), 0, 100);
+        $depositTo = mb_substr(trim((string) ($_POST['deposit_to'] ?? '')), 0, 120);
+        $notesRaw = mb_substr(trim((string) ($_POST['notes'] ?? '')), 0, 700);
         $recordedBy = $this->getUserId();
+
+        if ($mode !== '' && strtolower($mode) !== 'cash' && $paymentRef === '') {
+            $this->setFlash('error', 'Reference/UTR/cheque no. required for non-cash rental payment.');
+            $this->redirect('/admin/rental-listings');
+            return;
+        }
+        $noteParts = array_filter([$notesRaw, $paymentRef !== '' ? 'Ref: ' . $paymentRef : '', $depositTo !== '' ? 'Deposited to: ' . $depositTo : '']);
+        $notes = mb_substr(implode(' | ', $noteParts), 0, 1000);
 
         try {
             $this->db->insert('rental_payments', [
@@ -241,6 +251,43 @@ class RentalListingController extends AdminController
                 'recorded_by' => $recordedBy > 0 ? $recordedBy : null,
                 'notes' => $notes !== '' ? $notes : null,
             ]);
+            $paymentId = (int)$this->db->lastInsertId();
+
+            // Best-effort cashbook/voucher trail
+            try {
+                $voucherNo = 'RENT-' . $paymentId . '-' . strtoupper(substr(md5($paymentId . '|' . $amount . '|' . $paidDate), 0, 6));
+                $exists = $this->db->fetchOne("SELECT id FROM daily_cash_book WHERE reference_type = 'rental_payment' AND reference_id = ? LIMIT 1", [$paymentId]);
+                if (!$exists) {
+                    $this->db->insert('daily_cash_book', [
+                        'tenant_id' => $tid ?: 1,
+                        'transaction_date' => $paidDate,
+                        'transaction_type' => 'receipt',
+                        'category' => 'rental_payment',
+                        'amount' => round($amount, 2),
+                        'payment_mode' => $mode !== '' ? strtolower($mode) : null,
+                        'reference_type' => 'rental_payment',
+                        'reference_id' => $paymentId,
+                        'description' => mb_substr('Rental payment listing#' . (int)$listingId . ' period ' . $periodLabel . ($paymentRef !== '' ? ' | ref=' . $paymentRef : '') . ($depositTo !== '' ? ' | deposited_to=' . $depositTo : ''), 0, 500),
+                        'voucher_number' => $voucherNo,
+                        'recorded_by' => $recordedBy > 0 ? $recordedBy : null,
+                        'created_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
+                $this->db->insert('payment_voucher_log', [
+                    'tenant_id' => $tid ?: 1,
+                    'voucher_number' => $voucherNo,
+                    'voucher_type' => 'receipt',
+                    'amount' => round($amount, 2),
+                    'narration' => mb_substr('Rental payment | listing=' . (int)$listingId . ' | period=' . $periodLabel . ' | mode=' . $mode . ($paymentRef !== '' ? ' | ref=' . $paymentRef : '') . ($depositTo !== '' ? ' | deposited_to=' . $depositTo : ''), 0, 500),
+                    'generated_for' => 'rental_payment',
+                    'reference_id' => $paymentId,
+                    'created_by' => $recordedBy > 0 ? $recordedBy : null,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+            } catch (\Throwable $e) {
+                error_log('RentalListingController::recordPayment trail: ' . $e->getMessage());
+            }
+
             $this->setFlash('success', 'Rent payment recorded in the manual register. This entry does not create a lease or tenancy agreement.');
         } catch (\Throwable $e) {
             error_log('RentalListingController::recordPayment: ' . $e->getMessage());

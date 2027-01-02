@@ -173,6 +173,13 @@ class MaintenanceDuesController extends AdminController
         if (!in_array($mode, ['upi', 'cash', 'bank_transfer', 'cheque'], true)) {
             $mode = 'upi';
         }
+        $txnRef = trim((string)($_POST['transaction_ref'] ?? ''));
+        $depositTo = trim((string)($_POST['deposit_to'] ?? ''));
+        $note = trim((string)($_POST['note'] ?? ''));
+        if ($mode !== 'cash' && $txnRef === '') {
+            $this->setFlash('error', 'Reference/UTR/cheque no. required for non-cash maintenance collection.');
+            return $this->redirect('/admin/maintenance-dues');
+        }
         try {
             $tid = (int)$this->tenantId();
             $row = $this->db->fetchOne(
@@ -188,11 +195,54 @@ class MaintenanceDuesController extends AdminController
                 return $this->redirect('/admin/maintenance-dues');
             }
             $receiptId = 'MNT-' . date('Ymd') . '-' . strtoupper(substr(md5($id . microtime(true)), 0, 6));
+            $noteParts = array_filter([$note, $depositTo !== '' ? 'Deposited to: ' . $depositTo : '']);
+            $fullNote = mb_substr(implode(' | ', $noteParts), 0, 500);
             $this->db->execute(
                 "UPDATE maintenance_dues SET status = 'paid', paid_amount = total_due,
-                        paid_at = NOW(), receipt_id = ? WHERE id = ? LIMIT 1",
-                [$receiptId, $id]
+                        paid_at = NOW(), receipt_id = ?, payment_mode = ?, transaction_ref = ?, notes = ? WHERE id = ? LIMIT 1",
+                [$receiptId, $mode, ($txnRef !== '' ? mb_substr($txnRef, 0, 100) : null), ($fullNote !== '' ? $fullNote : null), $id]
             );
+
+            // Cashbook trail (idempotent by voucher_number)
+            try {
+                $exists = $this->db->fetchOne("SELECT id FROM daily_cash_book WHERE reference_type = 'maintenance_due' AND voucher_number = ? LIMIT 1", [$receiptId]);
+                if (!$exists) {
+                    $this->db->insert('daily_cash_book', [
+                        'tenant_id' => $tid ?: 1,
+                        'transaction_date' => date('Y-m-d'),
+                        'transaction_type' => 'receipt',
+                        'category' => 'maintenance_due',
+                        'amount' => (float)($row['total_due'] ?? 0),
+                        'payment_mode' => $mode,
+                        'reference_type' => 'maintenance_due',
+                        'reference_id' => $id,
+                        'description' => mb_substr('Maintenance collected ' . $receiptId . ' booking#' . ($row['booking_id'] ?? '') . ($txnRef !== '' ? ' | ref=' . $txnRef : '') . ($depositTo !== '' ? ' | deposited_to=' . $depositTo : ''), 0, 500),
+                        'voucher_number' => $receiptId,
+                        'recorded_by' => (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0) ?: null,
+                        'created_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                error_log('[MaintenanceDuesController::collectPayment cashbook] ' . $e->getMessage());
+            }
+
+            // Voucher/receipt log (best-effort)
+            try {
+                $this->db->insert('payment_voucher_log', [
+                    'tenant_id' => $tid ?: 1,
+                    'voucher_number' => $receiptId,
+                    'voucher_type' => 'receipt',
+                    'amount' => (float)($row['total_due'] ?? 0),
+                    'narration' => mb_substr('Maintenance due collected | due_id=' . $id . ' | booking=' . ($row['booking_id'] ?? '') . ' | mode=' . $mode . ($txnRef !== '' ? ' | ref=' . $txnRef : '') . ($depositTo !== '' ? ' | deposited_to=' . $depositTo : '') . ($fullNote !== '' ? ' | note=' . $fullNote : ''), 0, 500),
+                    'generated_for' => 'maintenance_due',
+                    'reference_id' => $id,
+                    'created_by' => (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0) ?: null,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+            } catch (\Throwable $e) {
+                error_log('[MaintenanceDuesController::collectPayment voucher] ' . $e->getMessage());
+            }
+
             $this->setFlash('success', "Collected {$receiptId} via {$mode}. NOC dues updated.");
         } catch (\Throwable $e) {
             error_log('[MaintenanceDuesController::collectPayment] ' . $e->getMessage());

@@ -73,9 +73,13 @@ $stBadge = ['pending' => 'warning text-dark', 'paid' => 'success', 'waived' => '
                 <td><span class="badge bg-<?= $stBadge[$r['status']] ?? 'secondary' ?>"><?= $e($r['status'] ?? '') ?></span><?= !empty($r['receipt_id']) ? '<br><small class="text-muted">' . $e($r['receipt_id']) . '</small>' : '' ?></td>
                 <td class="text-end">
                     <?php if (($r['status'] ?? '') === 'pending'): ?>
-                    <form method="POST" action="<?= $base ?>/admin/maintenance-dues/collect/<?= (int)$r['id'] ?>" class="d-inline-flex gap-1">
+                    <form method="POST" action="<?= $base ?>/admin/maintenance-dues/collect/<?= (int)$r['id'] ?>" class="d-flex flex-wrap gap-1 justify-content-end">
                         <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
-                        <select aria-label="Payment mode" name="payment_mode" class="form-select form-select-sm"><option value="upi">UPI</option><option value="cash">Cash</option><option value="bank_transfer">Bank</option><option value="cheque">Cheque</option></select>
+                        <select aria-label="Payment mode" name="payment_mode" class="form-select form-select-sm" style="max-width:110px">
+                            <option value="upi">UPI</option><option value="cash">Cash</option><option value="bank_transfer">Bank</option><option value="cheque">Cheque</option>
+                        </select>
+                        <input type="text" name="transaction_ref" class="form-control form-control-sm" style="max-width:140px" placeholder="UTR/Ref (non-cash)">
+                        <input type="text" name="deposit_to" class="form-control form-control-sm" style="max-width:140px" placeholder="Deposited to/bank">
                         <button type="submit" class="btn btn-sm btn-success" data-aps-confirm="Mark this bill paid?">Collect</button>
                     </form>
                     <?php elseif (($r['status'] ?? '') === 'paid'): ?>
