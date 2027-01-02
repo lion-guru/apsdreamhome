@@ -95,6 +95,12 @@ $cash_gaps = $cash_gaps ?? ['pending_collections'=>[],'field_pending'=>[],'cashb
                                     <?php if (($r['source'] ?? '') === 'voucher' && !empty($r['voucher_log_id'])): ?>
                                         | <a href="<?= BASE_URL ?>/admin/finance/voucher/<?= (int)$r['voucher_log_id'] ?>" target="_blank">View/Print</a>
                                     <?php endif; ?>
+                                    <?php if (($r['source'] ?? '') === 'booking_receipt' && !empty($r['reference_id'])): ?>
+                                        | <a href="<?= BASE_URL ?>/admin/payments/<?= (int)$r['reference_id'] ?>/receipt" target="_blank">Receipt</a>
+                                    <?php endif; ?>
+                                    <?php if (($r['source'] ?? '') === 'wallet' && !empty($r['party_user_id'])): ?>
+                                        | <a href="<?= BASE_URL ?>/admin/users/<?= (int)$r['party_user_id'] ?>/wallet" target="_blank">Wallet</a>
+                                    <?php endif; ?>
                                 </small>
                             </td>
                             <td><small><?= htmlspecialchars((string)($r['status'] ?? '-')) ?></small></td>

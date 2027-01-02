@@ -1496,7 +1496,7 @@ class MoneyWorkflowController extends AdminController
         // Wallet transactions (money moved in/out of wallet)
         try {
             $params = [$from, $to];
-            $sql = "SELECT wt.created_at as dt, wt.transaction_type as direction, wt.amount, wt.transaction_category as category, wt.description as narration, wt.reference_type, wt.reference_id, wt.status, u.name as party_name, u.phone as party_phone, 'wallet' as source
+            $sql = "SELECT wt.created_at as dt, wt.transaction_type as direction, wt.amount, wt.transaction_category as category, wt.description as narration, wt.reference_type, wt.reference_id, wt.status, u.name as party_name, u.phone as party_phone, 'wallet' as source, wt.user_id as party_user_id
                     FROM wallet_transactions wt LEFT JOIN users u ON u.id = wt.user_id
                     WHERE DATE(wt.created_at) BETWEEN ? AND ?";
             if ($tid > 0) { $sql .= " AND wt.tenant_id = ?"; $params[] = $tid; }
