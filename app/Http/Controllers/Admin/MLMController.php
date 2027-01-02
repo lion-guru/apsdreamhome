@@ -118,16 +118,19 @@ class MLMController extends AdminController
                 $stmt->execute([$name, $email, $phone, $hashedPassword, $role, $onboardingTrack, $status, $this->tenantId()]);
                 $userId = (int)$db->lastInsertId();
                 
-                // 4. Insert into associates
+                $refCode = 'APS' . str_pad((string)$userId, 4, '0', STR_PAD_LEFT);
+                $sponsorUserId = $sponsorId ?: null;
+
+                // 4. Insert into associates (include identity fields so admin lists don't show blanks)
                 $stmt = $db->prepare("
                     INSERT INTO associates 
-                        (user_id, status, agent_track, brokerage_model, brokerage_rate, 
+                        (user_id, name, email, phone, level, referral_code, sponsor_id, status, agent_track, brokerage_model, brokerage_rate, 
                          telecaller_salary, telecaller_incentive_rate, telecaller_sqft_rate, telecaller_parent_id, 
                          tenant_id, created_at) 
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
                 ");
                 $stmt->execute([
-                    $userId, $status, $agentTrack, $brokerageModel, $brokerageRate,
+                    $userId, $name, $email, $phone, $level, $refCode, $sponsorUserId, $status, $agentTrack, $brokerageModel, $brokerageRate,
                     $telecallerSalary, $telecallerIncentiveRate, $telecallerSqftRate, $telecallerParentId,
                     $this->tenantId()
                 ]);
@@ -140,8 +143,6 @@ class MLMController extends AdminController
                 $stmt->execute([$userId, $this->tenantId()]);
                 
                 // 6. Insert into mlm_profiles
-                $refCode = 'APS' . str_pad($userId, 4, '0', STR_PAD_LEFT);
-                $sponsorUserId = $sponsorId ?: null;
                 $stmt = $db->prepare("
                     INSERT INTO mlm_profiles 
                         (user_id, referral_code, sponsor_user_id, user_type, current_level, 
