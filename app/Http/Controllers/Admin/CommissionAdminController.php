@@ -16,18 +16,21 @@ class CommissionAdminController extends AdminController
         try {
             $stats = [];
 
+            [$tidSql, $tidParams] = $this->tenantWhere();
+            $tid = $this->tenantId();
+
             // Agent commission rates
-            $r = $this->db->fetchAll("SELECT acr.*, u.name as agent_name FROM agent_commission_rates acr LEFT JOIN users u ON acr.agent_id = u.id ORDER BY acr.agent_id, acr.property_type");
+            $r = $this->db->fetchAll("SELECT acr.*, u.name as agent_name FROM agent_commission_rates acr LEFT JOIN users u ON acr.agent_id = u.id WHERE acr.tenant_id = ? ORDER BY acr.agent_id, acr.property_type", [$tid]);
             $stats['agent_rates_count'] = count($r);
             $stats['agent_rates'] = $r;
 
             // Rank benefits (replaces associate_commission_structure)
-            $r = $this->db->fetchAll("SELECT * FROM mlm_rank_benefits ORDER BY FIELD(rank_name, 'associate','bronze','silver','gold','platinum','diamond')");
+            $r = $this->db->fetchAll("SELECT * FROM mlm_rank_benefits WHERE tenant_id = ? ORDER BY FIELD(rank_name, 'associate','bronze','silver','gold','platinum','diamond')", [$tid]);
             $stats['rank_benefits'] = $r;
 
             // MLM commission ledger stats (single source of truth)
             try {
-                $r = $this->db->fetchAll("SELECT COUNT(*) as c, COALESCE(SUM(amount),0) as total, COALESCE(SUM(CASE WHEN status='pending' THEN amount ELSE 0 END),0) as pending FROM mlm_commission_ledger");
+                $r = $this->db->fetchAll("SELECT COUNT(*) as c, COALESCE(SUM(amount),0) as total, COALESCE(SUM(CASE WHEN status='pending' THEN amount ELSE 0 END),0) as pending FROM mlm_commission_ledger WHERE tenant_id = ?", [$tid]);
                 $stats['mlm_records_stats'] = $r[0] ?? ['c'=>0,'total'=>0,'pending'=>0];
             } catch (\Throwable $e) {
                 $stats['mlm_records_stats'] = ['c'=>0,'total'=>0,'pending'=>0];
@@ -35,7 +38,7 @@ class CommissionAdminController extends AdminController
 
             // Bonus stats from ledger
             try {
-                $r = $this->db->fetchAll("SELECT COUNT(*) as c, COALESCE(SUM(amount),0) as total FROM mlm_commission_ledger WHERE commission_type IN ('performance_bonus','team_bonus')");
+                $r = $this->db->fetchAll("SELECT COUNT(*) as c, COALESCE(SUM(amount),0) as total FROM mlm_commission_ledger WHERE commission_type IN ('performance_bonus','team_bonus') AND tenant_id = ?", [$tid]);
                 $stats['bonus_stats'] = $r[0] ?? ['c'=>0,'total'=>0];
             } catch (\Throwable $e) {
                 $stats['bonus_stats'] = ['c'=>0,'total'=>0];
@@ -56,7 +59,7 @@ class CommissionAdminController extends AdminController
 
             // Telecaller rules
             try {
-                $r = $this->db->fetchAll("SELECT COUNT(*) as c FROM telecaller_commission_rules WHERE is_active=1");
+                $r = $this->db->fetchAll("SELECT COUNT(*) as c FROM telecaller_commission_rules WHERE is_active=1 AND tenant_id = ?", [$tid]);
                 $stats['tc_rules_count'] = $r[0]['c'] ?? 0;
             } catch (\Throwable $e) {
                 $stats['tc_rules_count'] = 0;
@@ -64,7 +67,7 @@ class CommissionAdminController extends AdminController
 
             // Telecaller commissions
             try {
-                $r = $this->db->fetchAll("SELECT COUNT(*) as c, COALESCE(SUM(commission_amount),0) as total, COALESCE(SUM(CASE WHEN status='pending' THEN commission_amount ELSE 0 END),0) as pending FROM telecaller_commissions");
+                $r = $this->db->fetchAll("SELECT COUNT(*) as c, COALESCE(SUM(commission_amount),0) as total, COALESCE(SUM(CASE WHEN status='pending' THEN commission_amount ELSE 0 END),0) as pending FROM telecaller_commissions WHERE tenant_id = ?", [$tid]);
                 $stats['tc_comm_stats'] = $r[0] ?? ['c'=>0,'total'=>0,'pending'=>0];
             } catch (\Throwable $e) {
                 $stats['tc_comm_stats'] = ['c'=>0,'total'=>0,'pending'=>0];
