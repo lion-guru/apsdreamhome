@@ -491,15 +491,53 @@ class SalaryController extends AdminController
         $month = (int)date('m', strtotime($payment_date));
         $year = (int)date('Y', strtotime($payment_date));
         
-        $method = $_POST['payment_method'] ?? 'bank_transfer';
-        $txn = $_POST['transaction_id'] ?? '';
-        $status = $_POST['payment_status'] ?? 'pending';
-        $notes = $_POST['remarks'] ?? '';
+        $method = trim((string)($_POST['payment_method'] ?? 'bank_transfer'));
+        $txn = trim((string)($_POST['transaction_id'] ?? ''));
+        $status = trim((string)($_POST['payment_status'] ?? 'pending'));
+        $notes = trim((string)($_POST['remarks'] ?? ''));
+        $depositTo = trim((string)($_POST['deposit_to'] ?? ''));
         $tid = (int)$this->tenantId();
+
+        if ($status === 'paid' && $method !== 'cash' && $txn === '') {
+            $this->setFlash('error', 'Transaction/reference required for non-cash paid salary.');
+            $this->redirect('/admin/salary/payments/create');
+            return;
+        }
+        if ($depositTo !== '') {
+            $notes = trim($notes . ($notes !== '' ? ' | ' : '') . 'Deposited/Paid from: ' . $depositTo);
+        }
+
         try {
             $stmt = $this->db->prepare("INSERT INTO salary_payments (employee_id, salary_structure_id, payment_month, payment_year, payment_date, basic_amount, gross_amount, deduction_amount, net_amount, payment_method, transaction_id, payment_status, created_by, remarks, tenant_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NOW())");
             $stmt->execute([$employee_id, $structure_id ?: null, $month, $year, $payment_date, $basic, $gross, $deductions, $net, $method, $txn, $status, (int)($_SESSION['admin_id'] ?? 0), $notes, $tid]);
+            $paymentId = (int)$this->db->lastInsertId();
             $this->logHistory($employee_id, 'payment_created', '0', number_format($net, 2), (int)($_SESSION['admin_id'] ?? 0));
+
+            // Best-effort cashbook trail for paid salary disbursement
+            if ($status === 'paid') {
+                try {
+                    $voucherNo = 'SAL-' . $paymentId;
+                    $exists = $this->db->fetch("SELECT id FROM daily_cash_book WHERE reference_type = 'salary_payment' AND reference_id = ? LIMIT 1", [$paymentId]);
+                    if (!$exists) {
+                        $this->db->insert('daily_cash_book', [
+                            'tenant_id' => $tid ?: 1,
+                            'transaction_date' => $payment_date,
+                            'transaction_type' => 'payment',
+                            'category' => 'salary_payment',
+                            'amount' => (float)$net,
+                            'payment_mode' => $method ?: null,
+                            'reference_type' => 'salary_payment',
+                            'reference_id' => $paymentId,
+                            'description' => mb_substr('Salary payment #' . $paymentId . ' employee=' . $employee_id . ($txn !== '' ? ' | ref=' . $txn : '') . ($depositTo !== '' ? ' | from=' . $depositTo : ''), 0, 500),
+                            'voucher_number' => $voucherNo,
+                            'recorded_by' => (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0) ?: null,
+                            'created_at' => date('Y-m-d H:i:s'),
+                        ]);
+                    }
+                } catch (\Throwable $e) {
+                    error_log('SalaryController::storePayment cashbook: ' . $e->getMessage());
+                }
+            }
             $this->setFlash('success', 'Payment record created');
         } catch (\Throwable $e) {
             $this->setFlash('error', 'Failed: ' . $e->getMessage());

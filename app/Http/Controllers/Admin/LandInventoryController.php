@@ -555,8 +555,41 @@ class LandInventoryController extends AdminController
     {
         $this->requireAdmin();
         $this->verifyCsrfOrDie();
-        $r = $this->service->recordPayment((int)$dealId, $_POST);
+        $dealId = (int)$dealId;
+        $data = $_POST;
+        // Form uses reference_number; service stores transaction_ref.
+        if (empty($data['transaction_ref']) && !empty($data['reference_number'])) {
+            $data['transaction_ref'] = $data['reference_number'];
+        }
+        $mode = strtolower(trim((string)($data['payment_mode'] ?? '')));
+        $ref = trim((string)($data['transaction_ref'] ?? ''));
+        if ($mode !== '' && $mode !== 'cash' && $ref === '') {
+            $this->setFlash('error', 'Reference/UTR/cheque no. required for non-cash land payment.');
+            return $this->redirect('/admin/land-inventory/acquisitions/' . $dealId . '/payments/create');
+        }
+        $r = $this->service->recordPayment($dealId, $data);
         if (!empty($r['success'])) {
+            // Best-effort cashbook trail
+            try {
+                $voucherNo = trim((string)($data['voucher_number'] ?? '')) ?: ('LDP-' . (int)($r['id'] ?? 0));
+                $exists = $this->db->prepare("SELECT id FROM daily_cash_book WHERE reference_type = 'land_deal_payment' AND reference_id = ? LIMIT 1");
+                $exists->execute([(int)($r['id'] ?? 0)]);
+                if (!$exists->fetch(\PDO::FETCH_ASSOC)) {
+                    $stmt = $this->db->prepare("INSERT INTO daily_cash_book (tenant_id, transaction_date, transaction_type, category, amount, payment_mode, reference_type, reference_id, description, voucher_number, recorded_by, created_at) VALUES (?, ?, 'payment', 'land_deal_payment', ?, ?, 'land_deal_payment', ?, ?, ?, ?, NOW())");
+                    $stmt->execute([
+                        (int)($_SESSION['tenant_id'] ?? 1),
+                        (string)($data['payment_date'] ?? date('Y-m-d')),
+                        (float)($data['amount'] ?? 0),
+                        $mode ?: null,
+                        (int)($r['id'] ?? 0),
+                        mb_substr('Land deal payment | deal=' . $dealId . ' | type=' . ($data['payment_type'] ?? '') . ($ref !== '' ? ' | ref=' . $ref : ''), 0, 500),
+                        mb_substr($voucherNo, 0, 100),
+                        (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0) ?: null,
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                error_log('LandInventoryController::paymentStore cashbook: ' . $e->getMessage());
+            }
             $this->setFlash('success', 'Payment recorded (#' . $r['id'] . ')');
         } else {
             $this->setFlash('error', 'Failed: ' . ($r['error'] ?? 'unknown'));
@@ -598,11 +631,36 @@ class LandInventoryController extends AdminController
     {
         $this->requireAdmin();
         $this->verifyCsrfOrDie();
-        $r = $this->service->recordPayment((int)$dealId, $_POST, (int)$pid);
-        if (!empty($r['success'])) {
+        $dealId = (int)$dealId;
+        $pid = (int)$pid;
+        $data = $_POST;
+        if (empty($data['transaction_ref']) && !empty($data['reference_number'])) {
+            $data['transaction_ref'] = $data['reference_number'];
+        }
+        $mode = strtolower(trim((string)($data['payment_mode'] ?? '')));
+        $ref = trim((string)($data['transaction_ref'] ?? ''));
+        if ($mode !== '' && $mode !== 'cash' && $ref === '') {
+            $this->setFlash('error', 'Reference/UTR/cheque no. required for non-cash land payment.');
+            return $this->redirect('/admin/land-inventory/acquisitions/' . $dealId . '/payments/' . $pid . '/edit');
+        }
+        try {
+            $stmt = $this->db->prepare("UPDATE land_deal_payments SET payment_type=?, amount=?, payment_date=?, payment_mode=?, transaction_ref=?, bank_name=?, status=?, voucher_number=? WHERE id=? AND land_deal_id=?");
+            $stmt->execute([
+                trim((string)($data['payment_type'] ?? 'other')),
+                (float)($data['amount'] ?? 0),
+                (string)($data['payment_date'] ?? date('Y-m-d')),
+                $mode ?: null,
+                $ref !== '' ? $ref : null,
+                trim((string)($data['bank_name'] ?? '')) ?: null,
+                trim((string)($data['status'] ?? 'pending')),
+                trim((string)($data['voucher_number'] ?? '')) ?: null,
+                $pid,
+                $dealId,
+            ]);
             $this->setFlash('success', 'Payment updated');
-        } else {
-            $this->setFlash('error', 'Failed: ' . ($r['error'] ?? 'unknown'));
+        } catch (\Throwable $e) {
+            error_log('LandInventoryController::paymentUpdate: ' . $e->getMessage());
+            $this->setFlash('error', 'Failed: ' . $e->getMessage());
         }
         return $this->redirect('/admin/land-inventory/acquisitions/' . $dealId . '/payments');
     }

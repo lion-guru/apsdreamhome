@@ -275,21 +275,53 @@ class PropertyTaxController extends AdminController
             'booking_id' => (int)($_POST['booking_id'] ?? 0) ?: null,
             'payment_date' => $_POST['payment_date'] ?? date('Y-m-d'),
             'payment_mode' => $_POST['payment_mode'] ?? 'cash',
-            'cheque_dd_number' => trim($_POST['cheque_dd_number'] ?? ''),
+            'cheque_dd_number' => trim((string)($_POST['cheque_dd_number'] ?? '')),
             'cheque_dd_date' => $_POST['cheque_dd_date'] ?? null,
-            'bank_name' => trim($_POST['bank_name'] ?? ''),
-            'bank_branch' => trim($_POST['bank_branch'] ?? ''),
-            'transaction_ref' => trim($_POST['transaction_ref'] ?? ''),
-            'upi_ref' => trim($_POST['upi_ref'] ?? ''),
+            'bank_name' => trim((string)($_POST['bank_name'] ?? '')),
+            'bank_branch' => trim((string)($_POST['bank_branch'] ?? '')),
+            'transaction_ref' => trim((string)($_POST['transaction_ref'] ?? '')),
+            'upi_ref' => trim((string)($_POST['upi_ref'] ?? '')),
             'base_tax_paid' => (float)($_POST['base_tax_paid'] ?? $master['net_tax_amount']),
             'interest_paid' => (float)($_POST['interest_paid'] ?? 0),
             'rebate_conditions' => json_decode($_POST['rebate_conditions'] ?? '{}', true),
-            'notes' => trim($_POST['notes'] ?? ''),
+            'notes' => trim((string)($_POST['notes'] ?? '')),
             'created_by' => $_SESSION['admin_id'] ?? 1,
         ];
 
+        $mode = strtolower(trim((string)$data['payment_mode']));
+        $ref = trim((string)$data['transaction_ref']);
+        $upi = trim((string)$data['upi_ref']);
+        $cheque = trim((string)$data['cheque_dd_number']);
+        if ($mode !== 'cash' && $ref === '' && $upi === '' && $cheque === '') {
+            $this->setFlash('error', 'Reference/UTR/cheque/UPI ref required for non-cash property tax payment.');
+            return $this->redirect("/admin/property-tax/payments/$taxMasterId");
+        }
+
         try {
             $paymentId = $this->taxService->recordPayment($data);
+            // Best-effort cashbook trail
+            try {
+                $voucherNo = 'PTAX-' . (int)$paymentId;
+                $exists = $this->db->fetchOne("SELECT id FROM daily_cash_book WHERE reference_type = 'property_tax_payment' AND reference_id = ? LIMIT 1", [(int)$paymentId]);
+                if (!$exists) {
+                    $this->db->insert('daily_cash_book', [
+                        'tenant_id' => (int)($_SESSION['tenant_id'] ?? $this->tenantId() ?: 1),
+                        'transaction_date' => (string)($data['payment_date'] ?: date('Y-m-d')),
+                        'transaction_type' => 'payment',
+                        'category' => 'property_tax',
+                        'amount' => (float)$data['base_tax_paid'] + (float)$data['interest_paid'],
+                        'payment_mode' => $mode ?: null,
+                        'reference_type' => 'property_tax_payment',
+                        'reference_id' => (int)$paymentId,
+                        'description' => mb_substr('Property tax payment #' . (int)$paymentId . ' master=' . (int)$taxMasterId . ($ref !== '' ? ' | ref=' . $ref : '') . ($upi !== '' ? ' | upi=' . $upi : '') . ($cheque !== '' ? ' | cheque=' . $cheque : ''), 0, 500),
+                        'voucher_number' => $voucherNo,
+                        'recorded_by' => (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0) ?: null,
+                        'created_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                error_log('PropertyTaxController::recordPayment cashbook: ' . $e->getMessage());
+            }
             $this->setFlash('success', "Payment recorded (ID: $paymentId). Awaiting verification.");
             return $this->redirect("/admin/property-tax/payments/$taxMasterId");
         } catch (\Throwable $e) {

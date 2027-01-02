@@ -186,8 +186,39 @@ class CompanyLoanController extends AdminController
             return;
         }
 
+        $method = strtolower(trim((string)($_POST['payment_method'] ?? '')));
+        $txn = trim((string)($_POST['transaction_id'] ?? $_POST['reference'] ?? ''));
+        if ($method !== '' && $method !== 'cash' && $txn === '') {
+            $this->setFlash('error', 'Reference/UTR/cheque no. required for non-cash loan payment.');
+            $this->redirect('/admin/company-loans/' . $id);
+            return;
+        }
+
         $result = $this->loanService->recordPayment($installmentId, $_POST);
         if ($result['success']) {
+            // Best-effort cashbook trail
+            try {
+                $voucherNo = 'LOAN-' . $installmentId . '-' . date('Ymd');
+                $exists = $this->db->fetch("SELECT id FROM daily_cash_book WHERE reference_type = 'loan_installment' AND voucher_number = ? LIMIT 1", [$voucherNo]);
+                if (!$exists) {
+                    $this->db->insert('daily_cash_book', [
+                        'tenant_id' => (int)$this->tenantId() ?: 1,
+                        'transaction_date' => date('Y-m-d'),
+                        'transaction_type' => 'payment',
+                        'category' => 'loan_repayment',
+                        'amount' => (float)($_POST['amount'] ?? 0),
+                        'payment_mode' => $method ?: null,
+                        'reference_type' => 'loan_installment',
+                        'reference_id' => $installmentId,
+                        'description' => mb_substr('Company loan repayment | loan=' . (int)$id . ' | installment=' . $installmentId . ($txn !== '' ? ' | ref=' . $txn : ''), 0, 500),
+                        'voucher_number' => $voucherNo,
+                        'recorded_by' => (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0) ?: null,
+                        'created_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                error_log('CompanyLoanController::recordPayment cashbook: ' . $e->getMessage());
+            }
             $this->setFlash('success', 'Payment recorded successfully');
         } else {
             $this->setFlash('error', $result['error']);

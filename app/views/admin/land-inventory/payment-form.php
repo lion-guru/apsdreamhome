@@ -60,8 +60,8 @@ $isEdit = !empty($payment['id']);
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small">Reference # (Cheque/DD/UTR)</label>
-                                <input aria-label="Reference number" type="text" name="reference_number" class="form-control form-control-sm" value="<?= htmlspecialchars($payment['reference_number'] ?? '') ?>">
+                                <label class="form-label small">Reference # (Cheque/DD/UTR) <span class="text-danger">*</span> <small class="text-muted">(required for non-cash)</small></label>
+                                <input aria-label="Reference number" type="text" name="transaction_ref" class="form-control form-control-sm" value="<?= htmlspecialchars($payment['transaction_ref'] ?? ($payment['reference_number'] ?? '')) ?>" placeholder="UTR / cheque / DD / receipt no">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small">Bank Name</label>

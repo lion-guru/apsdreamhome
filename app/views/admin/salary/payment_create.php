@@ -94,8 +94,15 @@
                                 </select>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="form-label text-muted small text-uppercase fw-bold">Transaction ID</label>
-                                <input aria-label="Transaction id" type="text" name="transaction_id" class="form-control" placeholder="Optional reference">
+                                <label class="form-label text-muted small text-uppercase fw-bold">Transaction ID / Ref <span class="text-danger">*</span> <small class="text-muted">(required for non-cash paid)</small></label>
+                                <input aria-label="Transaction id" type="text" name="transaction_id" class="form-control" placeholder="UTR / cheque / ref">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label text-muted small text-uppercase fw-bold">Paid From / Deposit To</label>
+                                <input aria-label="Deposit to" type="text" name="deposit_to" class="form-control" placeholder="Bank account / cash counter">
                             </div>
                         </div>
 
