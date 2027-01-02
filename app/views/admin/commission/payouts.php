@@ -166,18 +166,31 @@ function bulkPay() {
     const ids = [];
     document.querySelectorAll('.payout-check:checked').forEach(cb => ids.push(cb.value));
     if (!ids.length) return;
-    apsConfirm(`Process ${ids.length} commission payouts?`).then(function(ok) {
+    const utr = window.prompt('Enter UTR / bank reference for this manual payout (required):', '');
+    if (utr === null) return;
+    const ref = String(utr).trim();
+    if (!ref) {
+        showToast('UTR/reference is required for manual payout', 'error');
+        return;
+    }
+    apsConfirm(`Mark ${ids.length} commission(s) as paid with UTR/reference "${ref}"?`).then(function(ok) {
         if (!ok) return;
+
+        const params = new URLSearchParams();
+        ids.forEach(id => params.append('commission_ids[]', id));
+        params.append('payout_method', 'bank_transfer');
+        params.append('payment_ref', ref);
+        params.append('csrf_token', '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>');
 
         fetch('<?php echo e($base); ?>/admin/commission/payout', {
             method: 'POST',
             headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest'},
-            body: 'commission_ids[]=' + ids.join('&commission_ids[]=') + '&payout_method=bank_transfer&csrf_token=<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>'
+            body: params.toString()
         })
         .then(r => r.json())
         .then(data => {
             if (data.success) {
-                showToast('Payouts processed successfully!', 'success');
+                showToast('Payouts marked paid (manual UTR recorded).', 'success');
                 setTimeout(() => location.reload(), 1500);
             } else {
                 showToast(data.message || 'Failed to process payouts', 'error');

@@ -196,21 +196,35 @@ class CommissionController extends AdminController
 
         try {
             $commissionIds = $_POST['commission_ids'] ?? [];
-            $payoutMethod = $_POST['payout_method'] ?? 'bank_transfer';
+            $payoutMethod = trim((string)($_POST['payout_method'] ?? 'bank_transfer'));
+            $paymentRef = trim((string)($_POST['payment_ref'] ?? $_POST['transaction_id'] ?? ''));
 
             if (empty($commissionIds)) {
                 return $this->jsonResponse(['success' => false, 'message' => 'No commissions selected'], 400);
             }
+            if ($paymentRef === '') {
+                return $this->jsonResponse(['success' => false, 'message' => 'UTR/reference is required for manual payout'], 400);
+            }
 
+            $manualBatchId = $this->ensureManualPayoutBatch($paymentRef);
             $results = [];
             foreach ($commissionIds as $commissionId) {
-                $result = $this->processCommissionPayout((int)$commissionId, $payoutMethod);
+                $result = $this->processCommissionPayout((int)$commissionId, $payoutMethod, $paymentRef, $manualBatchId);
                 $results[] = $result;
+            }
+
+            $failed = array_values(array_filter($results, static fn($r) => empty($r['success'])));
+            if (!empty($failed)) {
+                return $this->jsonResponse([
+                    'success' => false,
+                    'message' => 'Some payouts failed: ' . ($failed[0]['message'] ?? 'unknown error'),
+                    'results' => $results
+                ], 400);
             }
 
             return $this->jsonResponse([
                 'success' => true,
-                'message' => 'Payout processed successfully',
+                'message' => 'Payout(s) marked paid with manual UTR/reference',
                 'results' => $results
             ]);
         } catch (\Throwable $e) {
@@ -554,7 +568,7 @@ class CommissionController extends AdminController
     /**
      * Process commission payout
      */
-    private function processCommissionPayout(int $commissionId, string $payoutMethod): array
+    private function processCommissionPayout(int $commissionId, string $payoutMethod, string $paymentRef = '', ?int $manualBatchId = null): array
     {
         try {
             $this->db->beginTransaction();
@@ -581,14 +595,14 @@ class CommissionController extends AdminController
                 return ['success' => false, 'message' => 'Commission payout state changed; refresh and retry'];
             }
 
-            $payoutRef = 'COMM-' . (int)$commissionId . '-' . date('YmdHis');
+            $payoutRef = $paymentRef !== '' ? $paymentRef : ('COMM-' . (int)$commissionId . '-' . date('YmdHis'));
             $this->db->insert('commission_payouts', [
                 'associate_id' => (int)$commission['beneficiary_user_id'],
                 'amount' => (float)$commission['amount'],
                 'payout_date' => date('Y-m-d'),
                 'status' => 'paid',
                 'transaction_id' => $payoutRef,
-                'notes' => 'Manual payout via commission-manage (' . substr((string)$payoutMethod, 0, 40) . ')',
+                'notes' => 'Manual payout via commission-manage (' . substr((string)$payoutMethod, 0, 40) . '); ref=' . substr($payoutRef, 0, 80),
                 'tenant_id' => (int)($commission['tenant_id'] ?? $this->tenantId()),
                 'created_at' => date('Y-m-d H:i:s'),
                 'updated_at' => date('Y-m-d H:i:s'),
@@ -597,6 +611,14 @@ class CommissionController extends AdminController
             if ($payoutId > 0) {
                 $link = $this->db->prepare("INSERT INTO commission_payout_commissions (payout_id, commission_id) VALUES (?, ?)");
                 $link->execute([$payoutId, $commissionId]);
+            }
+
+            // Canonical bridge: record manual paid payout in payout_batches/payout_entries (UTR/reference audit trail).
+            try {
+                $this->recordManualPayoutEntry($manualBatchId, $commission, $commissionId, $payoutRef, $payoutMethod);
+            } catch (\Throwable $e) {
+                // Do not break manual payout if canonical batch write fails; legacy+ledger+split are already recorded.
+                $this->loggingService->error('Manual payout canonical bridge failed: ' . $e->getMessage());
             }
 
             // Mirror payout into booking commission split so split/ledger do not diverge.
@@ -620,20 +642,66 @@ class CommissionController extends AdminController
             $this->loggingService->logUserActivity($_SESSION['user_id'] ?? 0, 'commission_paid', [
                 'commission_id' => $commissionId,
                 'amount' => $commission['amount'],
-                'payout_method' => $payoutMethod
+                'payout_method' => $payoutMethod,
+                'payment_ref' => $payoutRef,
             ]);
 
             return [
                 'success' => true,
                 'commission_id' => $commissionId,
                 'amount' => (float)$commission['amount'],
-                'message' => 'Payout processed successfully'
+                'payment_ref' => $payoutRef,
+                'message' => 'Payout marked paid with UTR/reference'
             ];
         } catch (\Throwable $e) {
             try { $this->db->rollBack(); } catch (\Throwable $ignored) {}
             $this->loggingService->error("Process Commission Payout error: " . $e->getMessage());
             return ['success' => false, 'message' => 'Payout failed'];
         }
+    }
+
+    private function ensureManualPayoutBatch(string $paymentRef): ?int
+    {
+        try {
+            $tenantId = (int)$this->tenantId();
+            if ($tenantId <= 0) { $tenantId = 1; }
+            $name = 'Manual Commission Payouts ' . date('Y-m-d');
+            $existing = $this->db->prepare("SELECT id FROM payout_batches WHERE batch_name = ? AND tenant_id = ? AND status IN ('draft','pending_approval','approved','processing') ORDER BY id DESC LIMIT 1");
+            $existing->execute([$name, $tenantId]);
+            $id = (int)($existing->fetchColumn() ?: 0);
+            if ($id > 0) {
+                return $id;
+            }
+            $ins = $this->db->prepare("INSERT INTO payout_batches (tenant_id, batch_name, batch_type, total_entries, total_amount, status, period_from, period_to, notes, created_by, created_at, updated_at) VALUES (?, ?, 'commission', 0, 0.00, 'processing', CURDATE(), CURDATE(), ?, ?, NOW(), NOW())");
+            $ins->execute([$tenantId, $name, 'Auto-created for manual commission payouts (UTR/manual settlement).', (int)($_SESSION['user_id'] ?? 0)]);
+            $newId = (int)$this->db->lastInsertId();
+            return $newId > 0 ? $newId : null;
+        } catch (\Throwable $e) {
+            $this->loggingService->error('ensureManualPayoutBatch failed: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    private function recordManualPayoutEntry(?int $batchId, array $commission, int $commissionId, string $payoutRef, string $payoutMethod): void
+    {
+        if (!$batchId) {
+            return;
+        }
+        $tenantId = (int)($commission['tenant_id'] ?? $this->tenantId());
+        if ($tenantId <= 0) { $tenantId = 1; }
+        $beneficiary = (int)($commission['beneficiary_user_id'] ?? 0);
+        $amount = (float)($commission['amount'] ?? 0);
+        $name = null;
+        try {
+            $u = $this->db->prepare("SELECT name FROM users WHERE id = ? LIMIT 1");
+            $u->execute([$beneficiary]);
+            $name = $u->fetchColumn() ?: null;
+        } catch (\Throwable $ignored) {}
+        $ins = $this->db->prepare("INSERT INTO payout_entries (tenant_id, batch_id, ledger_id, beneficiary_user_id, beneficiary_name, commission_type, amount, tds_amount, admin_fee, net_amount, payment_method, payment_reference, utr_number, paid_at, status, notes, created_at, processed_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0.00, 0.00, ?, ?, ?, ?, NOW(), 'completed', ?, NOW(), NOW())");
+        $note = 'Manual commission payout via commission-manage; UTR/ref recorded by admin.';
+        $ins->execute([$tenantId, $batchId, $commissionId, $beneficiary, $name, (string)($commission['commission_type'] ?? 'manual'), $amount, $amount, substr($payoutMethod, 0, 20), $payoutRef, $payoutRef, $note]);
+        $upd = $this->db->prepare("UPDATE payout_batches SET total_entries = total_entries + 1, total_amount = total_amount + ?, status = CASE WHEN status = 'draft' THEN 'processing' ELSE status END, updated_at = NOW() WHERE id = ? AND tenant_id = ?");
+        $upd->execute([$amount, $batchId, $tenantId]);
     }
 
     /**
